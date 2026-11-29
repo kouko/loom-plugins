@@ -1,6 +1,6 @@
 # Engineering quality integration — acceptance test evidence
 
-Tried on 2026-11-29, in a clean copy of the project at 90499c6b.
+Tried on 2026-11-29, in a clean copy of the project at fab7c8de.
 
 Independent tester scope: created a detached local clone of the exact committed HEAD `dd83b700255102b904cf31e72efdbc9456d05f74`, checked clean status, followed the repository README validation commands and independently inspected prior native host transcripts and retained installation payloads. No vendor inference or installed-plugin mutation was performed in this independent run. The prior live native host trials are separately identified below. `git diff --name-status 98a559d2 dd83b700` returns only the two added host evidence documents, not functional content.
 
@@ -54,3 +54,14 @@ Created a new detached clone of exact HEAD `90499c6b0c191147ce22007b5485ccd57022
 - 4: carried over — same native plugin manifests, public name, provider contents, topics and role semantics on all four hosts; only wording of an already identified lens reference changes. The prior runtime payload is not claimed byte-identical in that one reviewer file. Actual earlier native tool/child evidence remains applicable; no reinstall or fresh inference claimed.
 - 5: carried over — the negative-path conditions and stop instructions, original review obligations and checker gates are unchanged; focused regression tests passed again.
 - 6: re-tested — reran every documented setup validation and the same 11 focused test modules on the fresh clone. `python3 scripts/sync_codex_manifests.py --check --all` exited 0; `python3 scripts/check_plugin_boundaries.py loom-code` reported `OK: loom-code is filesystem-boundary clean.`; `python3 loom-code/scripts/check-skill-crossrefs.py` now exited 0 and reported `OK: all relative skill cross-references resolve.` The same focused command as initial row 6 returned `229 passed in 15.58s`. This fixes the previously observed independent failure. Full package suite is not skipped and remains owned by finalization, with command and failure behavior recorded in row 6. Focused tests and documented setup succeeded; the impending full suite is not represented as an already-run test by this tester.
+
+## Re-run on 2026-11-29, at fab7c8de
+
+Created a new detached clone at exact HEAD `fab7c8defc1d37c102cd3abb50c3bfcd246d2341`, verified clean checkout, and compared `git diff 90499c6b fab7c8de`. The only changed plugin path is `loom-code/tests/test_opencode_loader.py`; the remaining three paths are acceptance and host evidence. The revised assertion compares the sorted registration names against an exact two-element list, preserving the intended names and their cardinality rather than collapsing duplicate registrations into a set. No runtime plugin implementation, standards, manifests, named routing or role behavior changed. The parent separately reported a disposable duplicate-registration mutation that passed the former set assertion and failed this list assertion, plus 22 passing unmutated tests in that module. This tester independently reran the complete focused selection, not that disposable mutation or native host installations.
+
+- 1: carried over — none of the provider's canonical files or root reference paths changed.
+- 2: carried over — only the OpenCode inventory test assertion changed; actual named routing, callers, topics and modes remained identical.
+- 3: carried over — the assessment mode, source references and fixture observations are unchanged by a test-only correction.
+- 4: carried over — host registration and installed functional payload remain unchanged; the stronger registration assertion detects duplicate commands without changing the prior native tool events. No native reinstall or fresh inference performed.
+- 5: carried over — missing-entry/reference stop behavior, independent review and verification obligations are identical; strengthening the command inventory protects a regression rather than weakening a gate.
+- 6: re-tested — all three README validation commands passed: manifest sync exit 0, boundary checker `OK: loom-code is filesystem-boundary clean.`, cross-reference checker `OK: all relative skill cross-references resolve.` The same 11 focused test modules including the corrected `test_opencode_loader.py` returned `229 passed in 26.00s`. The full package suite is not skipped, remains finalization-owned and is not claimed as independently rerun here.
