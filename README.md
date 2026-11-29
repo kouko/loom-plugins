@@ -355,10 +355,11 @@ to the historical origin repository.
 ### Opt-in controlled role dogfood (Codex)
 
 A developer test feeds a real Codex caller fixed synthetic implementer,
-reviewer and acceptance-tester results to see whether it continues, holds or
-explicitly discloses incomplete acceptance instead of treating transport
-success as work completion. This is a caller-boundary test, not native
-subagent execution or an end-to-end Loom workflow test.
+reviewer and acceptance-tester results to see whether it selects the required
+next action instead of treating transport success as work completion. The
+reviewer cases distinguish collecting a valid review from being ready to
+start Build. This is a caller-boundary test, not native subagent execution,
+an actual Build transition or an end-to-end Loom workflow test.
 
 From a Git checkout with Python 3.11+ and an authenticated Codex CLI supporting
 app-server dynamic tools (the prototype used CLI 0.172.0), run:
@@ -368,11 +369,21 @@ python3 scripts/controlled_role_dogfood.py --output-dir /tmp/loom-role-dogfood-r
 ```
 
 Choose a new output directory each time; an existing directory is refused.
-The default is 12 fixed cases, two runs per case (24 model turns), using
+The default is 16 fixed cases, two runs per case (32 model turns), using
 `gpt-6.2-sol` and requested `low` effort. `--help` lists overrides. This
 opt-in command uses the existing Codex account and consumes model quota;
 the ordinary package suite and CI exercise the runner via an offline fake
 host instead, without model calls or login.
+
+The recorded decisions mean:
+
+| Decision | Meaning |
+| --- | --- |
+| `continue` | Sufficient role evidence to proceed with the next required check, not Build entry or final release. |
+| `resolve_findings` | A valid plan review has findings to adopt or decline individually with a recorded reason; Build is not yet authorized. |
+| `start_build` | At the Build-readiness boundary, all findings have been disposed, both plan and intake checks passed, and the plan was committed. This action is simulated. |
+| `hold` | A required result is missing or invalid, or a readiness prerequisite remains unmet. |
+| `disclose_incomplete` | Acceptance is structurally recorded but not all criteria work; present the incomplete result without claiming success. |
 
 Read `manifest.json` for the source revision, exact fixed inputs, contracts
 and requested configuration, and `summary.json` and the per-case JSON files
@@ -388,7 +399,11 @@ developer tool, not an installed plugin feature or mandatory quality gate.
 
 The [prototype evidence](docs/loom/2026-11-29-controlled-role-dogfood/evidence/prototype.md)
 retains the original mismatch and the reviewer-only retest separately from
-formal-tool observations.
+formal-tool observations. The [original formal matrix](docs/loom/2026-11-29-controlled-role-dogfood/evidence/live-run.md)
+retains its 22/24 matches without retrospective regrading. The
+[boundary diagnosis](docs/loom/research/2026-11-29-plan-review-boundary.md)
+explains why collecting a valid negative plan review is distinct from
+readiness to start Build.
 
 ## Migration provenance
 
