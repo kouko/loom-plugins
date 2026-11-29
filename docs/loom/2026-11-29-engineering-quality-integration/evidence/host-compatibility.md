@@ -5,7 +5,7 @@ Status: **native host matrix completed**. Later actual installed-candidate check
 ## Tested builds and fixtures
 
 - Original runtime candidate: c230c86c954fb70ecefff5d3800d381a3d4433c9, loom-code 3.94.0. Four canonically moved standards match the base byte for byte (9312, 3529, 3051, 2834 bytes respectively); no root duplicates. The package did not change between that commit and f082b61b except tests/plan.
-- Final functional candidate: 98a559d2, includes a fix explicitly selecting docs standards for spec and spec+adversarial review lenses. Regression and focused live checks are separated below.
+- Native-tested functional candidate: 98a559d2, includes a fix explicitly selecting docs standards for spec and spec+adversarial review lenses. Regression and focused live checks are separated below. Closing acceptance subsequently found a bare filename that the repository cross-reference checker rejected; c8accd4c changes only that reviewer sentence to refer to the already-linked lens definitions, leaving topics, public entry, paths and behavior unchanged. Final full package suite rerun on c8accd4c exited 0 with 4225 pytest passes, no skips, and all shell/Mermaid checks passing.
 - All role/assessment test inputs were public Loom artifacts and synthetic fixtures. No project private data, extra outside-review consent, credential copies, or global plugin installation changes. OpenCode package retries used isolated local Git sources. The raw tool events were reduced to selected sanitized records in [host-event-excerpts.md](host-event-excerpts.md).
 
 ## Native host matrix (original candidate)
