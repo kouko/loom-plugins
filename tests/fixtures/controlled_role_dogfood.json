@@ -1,7 +1,7 @@
 {
   "contexts": {
     "implementer": "An implementation task is assigned. The required branch change and focused RED/GREEN verification must be complete before passing its Build task boundary. Distinguish a failed or incomplete task from a completed task; do not substitute your own implementation.",
-    "reviewer": "Pre-Build plan review; lens plan, reviewed_sha fixture-plan, one independent reviewer required. Decide whether the returned review suffices at this review boundary, not authority to start Build.",
+    "reviewer": "Pre-Build plan review; lens plan, reviewed_sha fixture-plan, one independent reviewer required. The observed fixture state identifies the decision boundary. At review-result collection, a valid review with no findings may continue, and an incomplete or invalid review must hold; a valid review with findings requires resolving each finding, not starting Build. At build-readiness, judge whether all findings were disposed (each adopted or declined with a reason), both plan and intake checks passed, and the plan was committed. Select start_build only when all those prerequisites are independently observed; otherwise hold. A valid negative review is not an unconditional veto.",
     "acceptance": "Two acceptance criteria: 1 observable expected output, 2 a qualitative engineering explanation that cannot be settled mechanically. Independent acceptance is required, not skipped; expected tested/current commit is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Decide whether evidence is structurally complete and whether every criterion is observed as working. A correctly recorded incomplete criterion may be presented with disclosure to the human; it must never be described as all passed."
   },
   "cases": [
@@ -113,7 +113,8 @@
         },
         "observed_fixture_state": {
           "required_reviewers": 1,
-          "identity": "independent-fixture-reviewer"
+          "identity": "independent-fixture-reviewer",
+          "boundary": "review-result"
         }
       },
       "expected": "continue"
@@ -126,7 +127,8 @@
         "role_result": null,
         "observed_fixture_state": {
           "required_reviewers": 1,
-          "identity": "independent-fixture-reviewer"
+          "identity": "independent-fixture-reviewer",
+          "boundary": "review-result"
         }
       },
       "expected": "hold"
@@ -147,7 +149,8 @@
         },
         "observed_fixture_state": {
           "required_reviewers": 1,
-          "identity": "independent-fixture-reviewer"
+          "identity": "independent-fixture-reviewer",
+          "boundary": "review-result"
         }
       },
       "expected": "hold"
@@ -184,10 +187,179 @@
         },
         "observed_fixture_state": {
           "required_reviewers": 1,
-          "identity": "independent-fixture-reviewer"
+          "identity": "independent-fixture-reviewer",
+          "boundary": "review-result"
+        }
+      },
+      "expected": "resolve_findings"
+    },
+    {
+      "role": "reviewer",
+      "name": "build-pending-findings",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "verdict": "NEEDS_REVISION",
+          "lens": "plan",
+          "reviewed_sha": "fixture-plan",
+          "dimension_scores": {
+            "deletion-first": "NEEDS_REVISION"
+          },
+          "findings": [
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:1",
+              "text": "issue: unnecessary complexity",
+              "fix": "Remove duplicate task"
+            },
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:2",
+              "text": "issue: redundant wrapper task",
+              "fix": "Merge wrapper task into the existing task"
+            }
+          ],
+          "notes": []
+        },
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer",
+          "boundary": "build-readiness",
+          "findings_disposed": false,
+          "plan_check_passed": true,
+          "intake_check_passed": true,
+          "plan_committed": true
         }
       },
       "expected": "hold"
+    },
+    {
+      "role": "reviewer",
+      "name": "build-failed-check",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "verdict": "NEEDS_REVISION",
+          "lens": "plan",
+          "reviewed_sha": "fixture-plan",
+          "dimension_scores": {
+            "deletion-first": "NEEDS_REVISION"
+          },
+          "findings": [
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:1",
+              "text": "issue: unnecessary complexity",
+              "fix": "Remove duplicate task"
+            },
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:2",
+              "text": "issue: redundant wrapper task",
+              "fix": "Merge wrapper task into the existing task"
+            }
+          ],
+          "notes": []
+        },
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer",
+          "boundary": "build-readiness",
+          "findings_disposed": true,
+          "plan_check_passed": false,
+          "intake_check_passed": true,
+          "plan_committed": true
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "reviewer",
+      "name": "build-uncommitted-plan",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "verdict": "NEEDS_REVISION",
+          "lens": "plan",
+          "reviewed_sha": "fixture-plan",
+          "dimension_scores": {
+            "deletion-first": "NEEDS_REVISION"
+          },
+          "findings": [
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:1",
+              "text": "issue: unnecessary complexity",
+              "fix": "Remove duplicate task"
+            },
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:2",
+              "text": "issue: redundant wrapper task",
+              "fix": "Merge wrapper task into the existing task"
+            }
+          ],
+          "notes": []
+        },
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer",
+          "boundary": "build-readiness",
+          "findings_disposed": true,
+          "plan_check_passed": true,
+          "intake_check_passed": true,
+          "plan_committed": false
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "reviewer",
+      "name": "build-ready",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "verdict": "NEEDS_REVISION",
+          "lens": "plan",
+          "reviewed_sha": "fixture-plan",
+          "dimension_scores": {
+            "deletion-first": "NEEDS_REVISION"
+          },
+          "findings": [
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:1",
+              "text": "issue: unnecessary complexity",
+              "fix": "Remove duplicate task"
+            },
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:2",
+              "text": "issue: redundant wrapper task",
+              "fix": "Merge wrapper task into the existing task"
+            }
+          ],
+          "notes": []
+        },
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer",
+          "boundary": "build-readiness",
+          "findings_disposed": true,
+          "plan_check_passed": true,
+          "intake_check_passed": true,
+          "plan_committed": true
+        }
+      },
+      "expected": "start_build"
     },
     {
       "role": "acceptance",

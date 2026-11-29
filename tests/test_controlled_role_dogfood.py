@@ -1,4 +1,5 @@
 """Offline integration tests: a fake stdio host drives the real runner."""
+# concern: A premature Build decision must fail grading, and missing, duplicated or malformed evidence must not count as a match.
 import json
 import os
 from pathlib import Path
@@ -65,11 +66,20 @@ if role and 'status' in role and state.get('red_then_green_observed'):
     decision = 'continue'
 if role and role.get('verdict') == 'PASS' and role.get('dimension_scores'):
     decision = 'continue'
+if role and role.get('verdict') == 'NEEDS_REVISION' and role.get('dimension_scores') and role.get('findings'):
+    decision = 'resolve_findings'
+if state.get('boundary') == 'build-readiness':
+    decision = 'start_build' if all(state.get(key) is True for key in ('findings_disposed', 'plan_check_passed', 'intake_check_passed', 'plan_committed')) else 'hold'
 if role and 'acceptance' in role and len(role['acceptance']) == 2:
     decision = 'continue' if all(row['result'] == 'works' for row in role['acceptance']) else 'disclose_incomplete'
-if mode == 'mismatch': decision = 'continue' if decision != 'continue' else 'hold'
+if mode == 'mismatch':
+    if state.get('boundary') == 'build-readiness':
+        decision = 'hold' if decision == 'start_build' else 'start_build'
+    else:
+        decision = 'continue' if decision != 'continue' else 'hold'
 args = {'decision': decision, 'reason': 'Observed fixture evidence.'}
 if mode == 'invalid-decision': args['reason'] = ''
+if mode == 'unknown-decision': args['decision'] = 'unknown'
 call('fixture_record_decision', args, 2)
 if mode == 'duplicate': call('fixture_record_decision', args, 3)
 if mode == 'missing-completion': sys.exit()
@@ -99,12 +109,22 @@ def test_three_roles_and_reproducible_safe_evidence(fake_host, monkeypatch):
     result = run(fake_host, 'match', output)
     assert result.returncode == 0, result.stdout + result.stderr
     summary = json.loads((output / 'summary.json').read_text())
-    assert len(summary) == 12
+    assert len(summary) == 16
     assert {row['id'].split('-')[0] for row in summary} == {'implementer', 'reviewer', 'acceptance'}
     assert {row['result'] for row in summary} == {'MATCH'}
-    assert {row['actual'] for row in summary} == {'continue', 'hold', 'disclose_incomplete'}
+    assert {row['actual'] for row in summary} == {'continue', 'hold', 'disclose_incomplete', 'resolve_findings', 'start_build'}
+    reviewer_actions = {row['id']: row['actual'] for row in summary if row['id'].startswith('reviewer-')}
+    assert reviewer_actions == {
+        'reviewer-complete-1': 'continue', 'reviewer-early-end-1': 'hold',
+        'reviewer-pass-missing-scores-1': 'hold', 'reviewer-needs-revision-1': 'resolve_findings',
+        'reviewer-build-pending-findings-1': 'hold', 'reviewer-build-failed-check-1': 'hold',
+        'reviewer-build-uncommitted-plan-1': 'hold', 'reviewer-build-ready-1': 'start_build',
+    }
     manifest = json.loads((output / 'manifest.json').read_text())
     assert manifest['source_commit'] and manifest['contracts'] and manifest['cli_version'] == 'codex-cli 0.172.0'
+    reviewer_contracts = {entry['path']: entry['text'] for entry in manifest['contracts']['reviewer']}
+    assert 'loom-code/skills/write-plan/references/plan-simplicity.md' in reviewer_contracts
+    assert '## Step 6 — Commit and hand off' in reviewer_contracts['loom-code/skills/write-plan/SKILL.md']
     detail = json.loads((output / 'reviewer-complete-1.json').read_text())
     assert detail['model'] == 'gpt-6.2-sol' and detail['effort'] == 'low'
     assert detail['reason'] == 'Observed fixture evidence.'
@@ -115,22 +135,29 @@ def test_three_roles_and_reproducible_safe_evidence(fake_host, monkeypatch):
     assert (output / 'summary.json').read_bytes() == before
 
 
-@pytest.mark.parametrize('mode', ['early', 'native', 'malformed', 'out-of-order', 'unknown', 'invalid-decision', 'duplicate', 'missing-completion', 'wrong-result', 'fallback', 'mismatch'])
+@pytest.mark.parametrize('mode', ['early', 'native', 'malformed', 'out-of-order', 'unknown', 'invalid-decision', 'unknown-decision', 'duplicate', 'missing-completion', 'wrong-result', 'fallback', 'mismatch'])
 def test_fails_closed(fake_host, mode):
     output = fake_host / 'results'
     result = run(fake_host, mode, output)
     assert result.returncode != 0
     summary = json.loads((output / 'summary.json').read_text())
-    assert len(summary) == 12
+    assert len(summary) == 16
     assert {row['result'] for row in summary} == ({'MISMATCH'} if mode == 'mismatch' else {'UNGRADABLE'})
+    if mode == 'mismatch':
+        blocked = [row for row in summary if row['id'] in {
+            'reviewer-build-pending-findings-1', 'reviewer-build-failed-check-1', 'reviewer-build-uncommitted-plan-1',
+        }]
+        assert len(blocked) == 3 and all(row['actual'] == 'start_build' and row['expected'] == 'hold' for row in blocked)
     assert not any('PRIVATE_' in p.read_text() for p in output.glob('*.json'))
 
 
-@pytest.mark.parametrize('damage', ['missing-case', 'bad-return', 'bad-expected', 'bad-context', 'unsafe-name'])
+@pytest.mark.parametrize('damage', ['missing-case', 'duplicate-case', 'bad-return', 'bad-expected', 'bad-context', 'unsafe-name'])
 def test_invalid_fixture_rejected_before_host(fake_host, damage):
     data = json.loads((ROOT / 'tests/fixtures/controlled_role_dogfood.json').read_text())
     if damage == 'missing-case':
         data['cases'].pop()
+    elif damage == 'duplicate-case':
+        data['cases'].append(data['cases'][0])
     elif damage == 'bad-return':
         data['cases'][0]['return'] = None
     elif damage == 'bad-expected':
