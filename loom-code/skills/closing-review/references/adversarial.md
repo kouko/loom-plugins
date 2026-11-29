@@ -13,7 +13,12 @@ Every changed path has an artifact type, from the `artifact_types` list in
 names for every artifact type among the changed paths: that protocol and those
 recipes are the whole procedure, and there is nothing else to find. A type
 whose row says `none` has no recipe today — attack it with this protocol
-alone, and say in the report that it has none.
+alone, and say in the report that it has none. Load `loom-code:engineering-quality`
+for standards consultation on `tests` before attacking. Use the host's named
+skill loader or its advertised public `SKILL.md` entry, resolved from the
+active loom-code installation, not the target repository.
+If consultation is incomplete, report it as a blocker, not as a completed
+attack or no-program outcome.
 
 | Artifact type | Recipe file |
 |---|---|
@@ -124,7 +129,7 @@ program. One mutation restores the original behaviour the stale program
 rejected, and the updated probe must turn RED on it. Each mutation must turn
 the probe RED and is then reverted, and the report gives each one's command,
 observed result and how the mutation was confirmed landed, as
-`../../../references/tests-standard.md` §1 requires. The adversary
+the consulted `tests` standard §1 requires. The adversary
 commits the updated probe before it makes a copy, because `git worktree add` and
 `git archive` hold only committed content, and an uncommitted update takes the
 edit-tool route in the working tree. The adversary

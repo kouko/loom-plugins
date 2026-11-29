@@ -76,10 +76,16 @@ On Antigravity CLI or OpenCode, map tool and agent names with
 [`../../references/antigravity-tools.md`](../../references/antigravity-tools.md) or
 [`../../references/opencode-tools.md`](../../references/opencode-tools.md).
 
+Load `loom-code:engineering-quality` for standards consultation on `baseline`
+and its dependencies before applying the rules below or implementing a task
+yourself. Use the host's named
+skill loader or its advertised public `SKILL.md` entry, resolved from the
+active loom-code installation, not the target repository.
+Report an incomplete consultation and stop rather than claiming Build passed.
+
 Unless `tdd` is skipped by the user's plain-words instruction — a skip that
 covers only code written before the flow began
-([engineering-baseline.md](../../references/engineering-baseline.md),
-Code-first backfill) — for every behavior change:
+(the consulted `baseline`, Code-first backfill) — for every behavior change:
 
 1. Write the smallest failing test and run it to observe RED.
 2. Implement the minimum change and run it to GREEN.

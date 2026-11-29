@@ -1,6 +1,6 @@
 """The tests standard is the one text writer and judge read for test rules.
 
-`loom-code/references/tests-standard.md` holds every test-writing rule;
+`loom-code/skills/engineering-quality/references/tests-standard.md` holds every test-writing rule;
 engineering-baseline.md and the closing-review `tests` lens row point to it
 instead of restating it. Pins follow the prose-pin rule: an affirmative verb
 before the pinned literal, no negation token in that sentence, and synthetic
@@ -14,8 +14,8 @@ from pathlib import Path
 from prose_pin import affirms, flat_prose, pins_exact_sentence, rule_prose
 
 REPO = Path(__file__).resolve().parents[2]
-STANDARD = REPO / "loom-code/references/tests-standard.md"
-BASELINE = REPO / "loom-code/references/engineering-baseline.md"
+STANDARD = REPO / "loom-code/skills/engineering-quality/references/tests-standard.md"
+BASELINE = REPO / "loom-code/skills/engineering-quality/references/engineering-baseline.md"
 LENSES = REPO / "loom-code/skills/closing-review/references/lenses.md"
 
 # One literal per moved or added rule; each lives in the standard only.
@@ -88,7 +88,7 @@ BASELINE_MUTATION_POINTERS = (
 ADVERSARIAL = REPO / "loom-code/skills/closing-review/references/adversarial.md"
 ADVERSARIAL_MUTATION_POINTER = (
     "Each mutation must turn the probe RED and is then reverted, and the report gives each one's command, "
-    "observed result and how the mutation was confirmed landed, as `../../../references/tests-standard.md` "
+    "observed result and how the mutation was confirmed landed, as the consulted `tests` standard "
     "§1 requires."
 )
 BASELINE_POINTER = (
@@ -96,7 +96,7 @@ BASELINE_POINTER = (
     "the reviewer judges every test against it."
 )
 LENS_POINTER = (
-    "every rule in `../../../references/tests-standard.md` — tests that cannot fail for the behaviour "
+    "every rule in the consulted `tests` standard — tests that cannot fail for the behaviour "
     "they name, tautological assertions, tests coupled to the implementation, module entry versus "
     "internal-function tests, prose-pin tests, new tests against existing cases — is judged here, and a breach of it is a finding;"
 )
@@ -115,7 +115,7 @@ def _impl_coupled_ban(text: str) -> bool:
 
 
 def test_standard_exists_and_lens_row_cites_it() -> None:
-    """A1: the standard exists; the lens `tests` row cites it by relative path."""
+    """A1: the standard exists; the lens `tests` row cites the consulted topic."""
     assert STANDARD.is_file()
     tests_row = next(l for l in LENSES.read_text(encoding="utf-8").splitlines() if l.startswith("| tests |"))
     assert LENS_POINTER in tests_row

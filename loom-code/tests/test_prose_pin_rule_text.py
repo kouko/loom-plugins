@@ -23,8 +23,8 @@ _REPO_RESULT = subprocess.run(
 REPO = Path(_REPO_RESULT.stdout.strip())
 
 ADVERSARY_MD = REPO / "loom-code" / "agents" / "adversary.md"
-BASELINE_MD = REPO / "loom-code" / "references" / "engineering-baseline.md"
-TESTS_STANDARD_MD = REPO / "loom-code" / "references" / "tests-standard.md"
+BASELINE_MD = REPO / "loom-code" / "skills" / "engineering-quality" / "references" / "engineering-baseline.md"
+TESTS_STANDARD_MD = REPO / "loom-code" / "skills" / "engineering-quality" / "references" / "tests-standard.md"
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 from prose_pin import NEGATION_RE as _NEGATION_RE  # shared matcher, one place to widen
@@ -71,7 +71,7 @@ def test_adversarymd_prosepinpointer_present() -> None:
     """adversary.md points at the tests standard's prose-pin section
     instead of restating the rule."""
     sentences = _sentences(ADVERSARY_MD.read_text(encoding="utf-8"))
-    assert "A test that pins a sentence of prose follows `../references/tests-standard.md` §5." in sentences
+    assert "A test that pins a sentence of prose follows the consulted `tests` standard §5." in sentences
     assert not any(_sentence_pins_prose_rule(s) for s in sentences)
 
 
@@ -83,7 +83,7 @@ def test_testsstandardmd_prosepinsentence_present() -> None:
     text = TESTS_STANDARD_MD.read_text(encoding="utf-8")
     hits = [s for s in _sentences(text) if _sentence_pins_prose_rule(s)]
     assert hits, (
-        "loom-code/references/tests-standard.md has no sentence "
+        "loom-code/skills/engineering-quality/references/tests-standard.md has no sentence "
         "pinning the prose-pin rule"
     )
     assert any(re.search(r"\brejects any negation token\b", s) for s in hits), (
@@ -205,7 +205,7 @@ def test_engineeringbaselinemd_codefirstbackfill_present() -> None:
     assert (
         "Unless `tdd` is skipped by the user's plain-words instruction — a skip "
         "that covers only code written before the flow began "
-        "([engineering-baseline.md](../../references/engineering-baseline.md), "
+        "(the consulted `baseline`, "
         "Code-first backfill) — for every behavior change:"
     ) in build
 

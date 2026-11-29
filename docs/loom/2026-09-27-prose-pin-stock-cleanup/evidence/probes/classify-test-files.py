@@ -1153,6 +1153,11 @@ def _classify(path: Path) -> tuple[str, dict]:
 # Explicit, visible overrides applied after automatic classification (fix
 # round). Each row prints `auto=<class>, override=<class>` in the table.
 MANUAL_OVERRIDES = {
+    "loom-code/tests/test_engineering_quality_contract.py": (
+        "structure",
+        "canonical reference ownership, public skill names and absence of private "
+        "reference paths; no body sentence asserted",
+    ),
     "loom-code/tests/test_adversary_recipe_shape.py": (
         "structure",
         "split_sentences feeds a duplicate-sentence check across recipe files; "

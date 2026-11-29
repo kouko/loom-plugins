@@ -265,9 +265,12 @@ declared dependencies, positive plus negative/boundary cases. Split unrelated
 behaviour; scenarios stay in the spec; never size by time. Tasks changing
 non-test code: Files marks the entry other modules call; case-ids
 name behaviour seen there; logic beyond that entry's reach is its own module,
-tested at its entry. Read
-[`../../references/code-design-standard.md`](../../references/code-design-standard.md)
-when choosing each task's module boundary and entry.
+tested at its entry. Load `loom-code:engineering-quality` for standards
+consultation on `code-design` before choosing each task's module boundary and entry. Use the host's named
+skill loader or its advertised public `SKILL.md` entry, resolved from the
+active loom-code installation, not the target repository.
+Report an incomplete consultation and stop rather than claiming a complete
+plan.
 
 **Architecture.** Read root `ARCHITECTURE.md` before the Task DAG when it
 carries `ratified-by: <name> <date>`; unratified drafts are advisory. Place

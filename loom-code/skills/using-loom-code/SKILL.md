@@ -18,6 +18,7 @@ follow its linked SKILL.md. A directly named skill goes straight to that skill.
 | Open or reuse a PR awaiting merge for a branch, normally one with a matching review attestation | [ship](../ship/SKILL.md) |
 | Alert, CI or regression failure, or dogfood incident outside an active unmerged change, arriving without a user's request to fix a bug | [maintain](../maintain/SKILL.md) |
 | Run one consented outside review for an owning Loom review skill | [external-review](../external-review/SKILL.md) |
+| Explicitly consult engineering quality standards or request a read-only quality assessment of existing code | [engineering-quality](../engineering-quality/SKILL.md) |
 | Resolve a factual evidence gap that could change an engineering decision, in an existing task or standalone discussion, including a small capability/version check, or consider preserving research from a merged change | [engineering-research](../engineering-research/SKILL.md) |
 
 For a change, the default is the full flow: skip a step only when the user tells
@@ -28,5 +29,8 @@ The selected skill owns prerequisites, execution, and handoffs. Research is
 optional, preserves the owning task and its authorization, and returns evidence
 or uncertainty there; standalone research does not start a change. Routine
 factual lookups without a consequential evidence gap need no research skill.
+Quality consultation returns standards to the caller; standalone quality
+assessment stays read-only. Neither replaces ordinary implementation or
+closing-review.
 Requests only for product design or workflow tools belong to their available
 skills, not this implementation router.

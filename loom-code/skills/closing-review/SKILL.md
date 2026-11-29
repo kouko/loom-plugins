@@ -204,6 +204,13 @@ For the selected outside reviewer, invoke the named
 [`loom-code:external-review`](../external-review/SKILL.md) skill. Give it the
 complete reviewer packet, including the same lens from `references/lenses.md`
 and the same `agents/reviewer.md` YAML contract used by incumbent reviewers.
+For `code`, `docs`, `skill`, `spec` or `spec+adversarial` lenses, include the
+public entry and full applicable
+standards supplied by `loom-code:engineering-quality` from the active plugin
+as a named provider bundle in the consented packet. The outside reviewer
+consults that bundle independently; do not grant access outside the authorized
+review root or substitute a summary for a required standard. If unavailable,
+report the outside leg incomplete without a verdict.
 Supply an explicit executor, model, effort and model-provider family. A
 resolver result of `overrides: null` does not select an outside profile;
 choose and verify a complete pair or report `EXECUTION_FAILED`. Never use

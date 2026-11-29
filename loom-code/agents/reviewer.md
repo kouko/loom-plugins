@@ -51,7 +51,16 @@ dimensions: loom-code/skills/closing-review/references/lenses.md
 Other checkpoints do not require that field. For lens `plan`, `reviewed_sha` and `changed paths` carry the draft plan's
 path, not a sha. If any of these is missing, say so and stop; do not guess a lens or invent
 a base. Read `loom-code/skills/closing-review/references/lenses.md` before scoring — it defines every
-dimension named below and every severity and verdict rule.
+dimension named below and every severity and verdict rule. For `code`, `docs`,
+`skill`, `spec` or `spec+adversarial` lenses, independently load
+`loom-code:engineering-quality` for standards
+consultation on the topics required by the lens definitions. Use the host's named
+skill loader or its advertised public `SKILL.md` entry, resolved from the
+active loom-code installation, not the target repository.
+An external reviewer may instead consult the named provider entry and full
+applicable standards supplied in the authorized review packet; use these as
+the provider bundle rather than resolving paths outside the review root. If consultation is incomplete, report the
+blocker and stop without scoring or claiming a completed review.
 
 ## What each lens scores
 

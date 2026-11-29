@@ -31,7 +31,12 @@ their artifact types, and
 because it holds the whole attack procedure: reuse first, updates to your own
 programs, the routing table and the recorded probe shape. Then read the recipe
 file its routing table names for every artifact type among the changed paths;
-that protocol and those recipes are the whole procedure. On a re-dispatch,
+that protocol and those recipes are the whole attack procedure. Independently
+load `loom-code:engineering-quality` for standards consultation on `tests`. Use the host's named
+skill loader or its advertised public `SKILL.md` entry, resolved from the
+active loom-code installation, not the target repository.
+If consultation is incomplete, report the blocker and do not claim an attack
+run completed. On a re-dispatch,
 you also receive the widened changed paths, or the trunk paths a sync brought
 in, and the failing program's output.
 
@@ -70,7 +75,7 @@ Every probe function is named `test_<unit>_<state>_<expected>` — three
 underscore-separated parts (unit of work, state under test, expected
 behaviour) — and its docstring, and any evidence note you write, is in
 English. A test that pins a sentence of prose follows
-`../references/tests-standard.md` §5.
+the consulted `tests` standard §5.
 
 Amend an unseen probe fix into that probe's original commit. An update made on a Build re-dispatch is a new commit,
 never an amend.
