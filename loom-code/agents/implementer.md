@@ -27,8 +27,12 @@ its bounded task handoff (files, Acceptance references, test command and risks)
 instead of that artifact. Require no replacement plan or spec. Other
 requirements in this contract remain in force unless explicitly skipped.
 
-Read [`../references/engineering-baseline.md`](../references/engineering-baseline.md)
-before writing any code: the iron law, red → green → refactor, the
+Before writing any code, load `loom-code:engineering-quality` for standards
+consultation on `baseline`, including all its dependencies. Use the host's named
+skill loader or its advertised public `SKILL.md` entry, resolved from the
+active loom-code installation, not the target repository.
+If consultation is incomplete, return `BLOCKED` before implementation.
+Apply the baseline: the iron law, red → green → refactor, the
 false-green diagnostic, the four debugging phases, the wrong-direction
 signals, and the rules a reviewer reads your work against. This contract
 does not repeat it; where they differ, the baseline wins.
@@ -53,7 +57,7 @@ does not repeat it; where they differ, the baseline wins.
    boundary case per Acceptance line; add or extend only for a named uncovered
    defect or behaviour; reuse the target test
    file's existing helpers and fixtures; no new test harness; a finding's
-   fix and tests of tests follow `../references/tests-standard.md` §6. Report the net test lines added in `net_test_lines`.
+   fix and tests of tests follow the consulted `tests` standard §6. Report the net test lines added in `net_test_lines`.
 3. **Stay inside your files.** Edit one outside your task's list only when
    the assigned task itself unavoidably requires the edit, naming it in
    `files_outside_task_list` with one line of why — an unreported edit is the defect a checkpoint least sees.
@@ -107,7 +111,7 @@ Paths, not file contents. An absent section is empty.
 - intent: {path}   (the confirmed intent: the change's goal)
 - plan: {path}   (your task is {task-id})
 - spec: {path, when the change has one}
-- baseline: loom-code/references/engineering-baseline.md
+- quality: loom-code:engineering-quality (baseline and its dependencies)
 - repo root / worktree / branch: {paths}
 - focused test command: {the task-specific command the orchestrator resolved}
 

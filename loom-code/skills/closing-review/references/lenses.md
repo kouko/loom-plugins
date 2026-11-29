@@ -47,38 +47,50 @@ literally wrong the text is:
   `DESIGN.md`, no `ARCHITECTURE.md` — scores `N/A` with the reason. `N/A` is not a pass and is
   never given for convenience.
 
+## Engineering standards used in scoring
+
+Independently load `loom-code:engineering-quality` for standards consultation
+before scoring a code lens (`baseline`, `tests`, `code-design`) or a docs or
+skill lens (`docs` and its `code-design` dependency). Use the host's named
+skill loader or its advertised public `SKILL.md` entry, resolved from the
+active loom-code installation, not the target repository. For an external
+reviewer, the authorized packet may supply the named provider bundle as
+defined by the reviewer contract.
+If consultation is incomplete, report the missing standards and stop without
+scoring. The section numbers below refer to the consulted topic standards.
+
 ## Code — twelve dimensions
 
 | Dimension | What it asks | Settled by |
 |---|---|---|
 | security | Injection, authn/authz, secrets, unsafe deserialization, encoding confusion in every changed path | OWASP ASVS; 徳丸本 Ch.6 for character-encoding attacks |
-| architecture | Does the shape the change produces hold — responsibilities, dependency direction, boundaries; module depth, the deletion test and code a test can drive are judged against `../../../references/code-design-standard.md` §5–6 | SOLID (Martin) |
+| architecture | Does the shape the change produces hold — responsibilities, dependency direction, boundaries; module depth, the deletion test and code a test can drive are judged against the consulted `code-design` standard §5–6 | SOLID (Martin) |
 | correctness | Does it do what it claims, at the boundaries as well as the middle; is there RED→GREEN evidence in the history | the changed test files, run by the reviewer |
-| naming | Names and function length, judged against `../../../references/code-design-standard.md` §1 | Clean Code Ch.2–3 (Martin) |
-| tests | Every shipped behaviour has focused RED→GREEN evidence; the reviewer runs the test files the change added or changed, except the adversarial programs still under `docs/loom/<change-id>/evidence/probes/` (a probe graduated into the repository's tests is a changed test file the reviewer runs), and a test in a changed test file the reviewer ran that is skipped or never actually executes is a finding, since a green exit code does not show that it ran; committed tests and adversarial artifacts must exercise the changed behavior rather than merely exit successfully; every rule in `../../../references/tests-standard.md` — tests that cannot fail for the behaviour they name, tautological assertions, tests coupled to the implementation, module entry versus internal-function tests, prose-pin tests, new tests against existing cases — is judged here, and a breach of it is a finding; an adversarial artifact whose command is a shell builtin (`true`, `:`), or whose command never names it, exits 0 for unrelated reasons — score `tests` `NEEDS_REVISION` and raise a finding naming that artifact; duplicate findings name surviving protection and a smaller shape; prose artifacts' qualified evidence = the checker's recomputed rules, fresh-context review, and — only when behavior changes — independent acceptance testing; a prose-only change needs no new executable test file. the carve-out: lens definition rows in this file are executed by closing-review reviewers, not recomputed by checker rules; only paragraphs carrying `<!-- gate: <id> -->` are checker-recomputed. | Beck, *Test-Driven Development* (2002) |
-| refactoring | Duplication, smells and extraction, judged against `../../../references/code-design-standard.md` §4 | Fowler, *Refactoring*; the Pragmatic Programmer's DRY |
+| naming | Names and function length, judged against the consulted `code-design` standard §1 | Clean Code Ch.2–3 (Martin) |
+| tests | Every shipped behaviour has focused RED→GREEN evidence; the reviewer runs the test files the change added or changed, except the adversarial programs still under `docs/loom/<change-id>/evidence/probes/` (a probe graduated into the repository's tests is a changed test file the reviewer runs), and a test in a changed test file the reviewer ran that is skipped or never actually executes is a finding, since a green exit code does not show that it ran; committed tests and adversarial artifacts must exercise the changed behavior rather than merely exit successfully; every rule in the consulted `tests` standard — tests that cannot fail for the behaviour they name, tautological assertions, tests coupled to the implementation, module entry versus internal-function tests, prose-pin tests, new tests against existing cases — is judged here, and a breach of it is a finding; an adversarial artifact whose command is a shell builtin (`true`, `:`), or whose command never names it, exits 0 for unrelated reasons — score `tests` `NEEDS_REVISION` and raise a finding naming that artifact; duplicate findings name surviving protection and a smaller shape; prose artifacts' qualified evidence = the checker's recomputed rules, fresh-context review, and — only when behavior changes — independent acceptance testing; a prose-only change needs no new executable test file. the carve-out: lens definition rows in this file are executed by closing-review reviewers, not recomputed by checker rules; only paragraphs carrying `<!-- gate: <id> -->` are checker-recomputed. | Beck, *Test-Driven Development* (2002) |
+| refactoring | Duplication, smells and extraction, judged against the consulted `code-design` standard §4 | Fowler, *Refactoring*; the Pragmatic Programmer's DRY |
 | cross-task-coherence | Only a whole-delta reviewer can see this: abstractions that disagree between tasks, logic duplicated because each task saw one slice, a task that quietly did more than its title | — |
 | external-surface-grounding | Every call into a surface the author does not own — HTTP API, SDK package, MCP tool, CLI flag, a sibling team's contract — carries a grounding citation. Missing on the first four is fatal; missing on a sibling contract is important; two tasks calling the same surface with conflicting shapes is important | — |
 | principles-conformance | Does the change violate a falsifiable clause of the repo's `PRINCIPLES.md`? Scored only when that file exists, else `N/A` | the consumer's own `PRINCIPLES.md` |
 | architecture-conformance | Does the diff follow the repo's ratified `ARCHITECTURE.md` rules and decisions — file placement, module boundaries and dependency direction, file size, CI stages? A violation is a finding whose fix is concrete: conform to the rule, or change the rule and its guard together. A violation of a ratified `ARCHITECTURE.md` rule is at least `important`, so the round sends it back to Build. Scored only for ratified rules in a document carrying `ratified-by: <name> <date>`; an absent document or unratified draft is `N/A`, with the draft advisory only | the consumer's own ratified `ARCHITECTURE.md` |
-| deliberate-simplification | A shortcut taken on purpose, judged against `../../../references/code-design-standard.md` §7 | — |
-| deletion-first | Every new abstraction, flag, config or extension point, and every new module or function that only forwards, judged against `../../../references/code-design-standard.md` §2–3 | — |
+| deliberate-simplification | A shortcut taken on purpose, judged against the consulted `code-design` standard §7 | — |
+| deletion-first | Every new abstraction, flag, config or extension point, and every new module or function that only forwards, judged against the consulted `code-design` standard §2–3 | — |
 
 ## Docs — five dimensions, plus deletion-first
 
 | Dimension | What fires it |
 |---|---|
-| omission | A missing obligation or referent, judged against `../../../references/docs-standard.md` §1 |
-| ambiguity | An unsupported absolute or a forking reading, judged against `../../../references/docs-standard.md` §2 |
-| inconsistency | Contradicting passages, judged against `../../../references/docs-standard.md` §3 |
-| incorrect-fact | A wrong citation, number or path, judged against `../../../references/docs-standard.md` §4 — open the source and read the cited span before scoring |
-| missing-population | A number with no population, judged against `../../../references/docs-standard.md` §5 |
-| deletion-first | New station text or contract machinery, judged against `../../../references/docs-standard.md` §7, severity by consequence as in the code lens's `deletion-first` |
+| omission | A missing obligation or referent, judged against the consulted `docs` standard §1 |
+| ambiguity | An unsupported absolute or a forking reading, judged against the consulted `docs` standard §2 |
+| inconsistency | Contradicting passages, judged against the consulted `docs` standard §3 |
+| incorrect-fact | A wrong citation, number or path, judged against the consulted `docs` standard §4 — open the source and read the cited span before scoring |
+| missing-population | A number with no population, judged against the consulted `docs` standard §5 |
+| deletion-first | New station text or contract machinery, judged against the consulted `docs` standard §7, severity by consequence as in the code lens's `deletion-first` |
 
 **Polarity against the base.** This sharpens `inconsistency` for changed
 against base, in the docs lens and so in the skill lens that scores these
 five dimensions: every changed sentence carrying a polarity word is judged
-against `../../../references/docs-standard.md` §6, severity by consequence.
+against the consulted `docs` standard §6, severity by consequence.
 
 <!-- gate: charter.plan-omission-narrow -->
 **Plan omission, narrowed by the charter.** Omission on a `plan` is
@@ -106,7 +118,7 @@ spec's REQ list, scored by the code lens.
 
 A `SKILL.md` or an agent contract is prose that an agent executes, so it is
 scored on the five docs dimensions plus `user-judgment-leak` and
-`deletion-first` (judged against `../../../references/docs-standard.md` §7), with two
+`deletion-first` (judged against the consulted `docs` standard §7), with two
 sharpenings: a step whose input the reader must guess is an omission; a rule
 subject to Loom's gate-registration contract that lacks its required
 `<!-- gate: <id> -->` comment or registration is an omission too — an
