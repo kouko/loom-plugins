@@ -99,7 +99,7 @@ class Host:
                 require(isinstance(message.get('result'), dict) and 'error' not in message, 'host-request-error')
                 return message['result']
             # No native action is permitted, even before turn/start replies.
-            require(message.get('method') in ('thread/started', 'thread/status/changed', 'turn/started', 'account/rateLimits/updated', 'account/updated', 'configWarning', 'deprecationNotice', 'skills/changed', 'mcpServer/startupStatus/updated', 'app/list/updated', 'thread/settings/updated', 'thread/environment/connected', 'thread/name/updated', 'thread/readState/changed'), 'unexpected-startup-event')
+            require(message.get('method') in ('thread/started', 'thread/status/changed', 'turn/started', 'account/rateLimits/updated', 'account/updated', 'configWarning', 'deprecationNotice', 'skills/changed', 'mcpServer/startupStatus/updated', 'app/list/updated', 'thread/settings/updated', 'thread/environment/connected', 'thread/name/updated', 'thread/readState/changed', 'remoteControl/status/changed'), 'unexpected-startup-event')
 
     def close(self):
         if self.process.poll() is None:

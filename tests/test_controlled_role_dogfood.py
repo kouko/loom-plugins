@@ -28,6 +28,7 @@ assert not list(Path.cwd().iterdir())
 print('PRIVATE_STDERR', file=sys.stderr)
 r = receive(); assert r['method'] == 'initialize'; reply(r, {'private': 'PRIVATE_STARTUP'})
 assert receive()['method'] == 'initialized'
+notify('remoteControl/status/changed', {'status': 'disconnected', 'serverName': 'PRIVATE_REMOTE', 'installationId': 'PRIVATE_INSTALLATION', 'environmentId': None})
 r = receive(); assert r['method'] == 'thread/start'
 p = r['params']; assert p['ephemeral'] and p['sandbox'] == 'read-only' and p['approvalPolicy'] == 'never'
 assert p['environments'] == [] and p['allowProviderModelFallback'] is False
