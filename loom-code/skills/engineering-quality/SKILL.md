@@ -1,6 +1,7 @@
 ---
 name: engineering-quality
-description: Supply engineering quality standards on explicit request, including named calls from planning, implementation, independent review and adversarial checks, or perform a read-only assessment of existing code when requested. Not an implementation procedure or a closing-review verdict.
+description: |
+  Supply engineering quality standards on explicit request, including named calls from planning, implementation, independent review and adversarial checks, or perform a read-only assessment of existing code when requested. Not an implementation procedure or a closing-review verdict.
 user-invocable: true
 ---
 
