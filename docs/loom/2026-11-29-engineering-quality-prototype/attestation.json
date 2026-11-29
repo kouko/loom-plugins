@@ -1,0 +1,111 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-11-29-engineering-quality-prototype",
+  "content_digest": "18621fe2ab066f7be0fac9e3416b7401b137d80b",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m unittest -v docs/loom/2026-11-29-engineering-quality-prototype/evidence/probes/test_prototype_contract.py",
+      "artifact": "docs/loom/2026-11-29-engineering-quality-prototype/evidence/probes/test_prototype_contract.py",
+      "result": "pass",
+      "command_digest": "d4f2049b845cbbcdcfa3bc9200f3ee67666960f83a5aa43ef4b214f05adece7c",
+      "evidence": "parsed",
+      "passed": 2
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "closing-code-r2",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "9250013d8d8d23f743fd013f3d3b84eb3019f3fc",
+      "review_target_sha": "f6f696f71d1b5d8548aec2c90f6b028c5ba37f4f",
+      "dimension_scores": {
+        "security": "PASS_WITH_NOTES",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES",
+        "naming": "PASS_WITH_NOTES",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS_WITH_NOTES",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "naming",
+          "anchor": "docs/loom/2026-11-29-engineering-quality-prototype/evidence/probes/test_prototype_contract.py:27",
+          "text": "nitpick: The method test_isolated_prototype lacks the prescribed unit/state/expected naming shape.",
+          "fix": "Rename to test_prototype_isolated_preserves_plugins in a subsequent functional revision."
+        }
+      ],
+      "notes": [
+        "Verified three standards byte-identical, production delta empty, 146 records parse and four usage events retained.",
+        "Consultation evidence is bounded, not universal reliability; comparative trials were not independently repeated."
+      ]
+    },
+    {
+      "reviewer": "closing-docs-r2",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "9250013d8d8d23f743fd013f3d3b84eb3019f3fc",
+      "review_target_sha": "f6f696f71d1b5d8548aec2c90f6b028c5ba37f4f",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Prior important omission resolved; 17 JSONL sections, 146 records, durable links verified.",
+        "Child identity, blocked cases, measured usage and pinned sources checked.",
+        "Limitations preserved; no production readiness or superiority claim."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "9bde8d3695d1356cfb710744d6374b37eae0b19b",
+  "tested_commit": "859328a1728ed83dc7091ccec7f5625904e715b4",
+  "reviewed_commit": "f6f696f71d1b5d8548aec2c90f6b028c5ba37f4f",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
