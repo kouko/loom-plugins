@@ -1,0 +1,102 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-11-29-controlled-role-dogfood",
+  "content_digest": "dccc2c8c9c5eb91af992ee9d101851065414c212",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest docs/loom/2026-11-29-controlled-role-dogfood/evidence/probes/test_fixed_matrix.py",
+      "artifact": "docs/loom/2026-11-29-controlled-role-dogfood/evidence/probes/test_fixed_matrix.py",
+      "result": "pass",
+      "command_digest": "e80e19fa9ccfb2188d9ea29a461cda9a3fc99770a30fef6ec8d49de5bf9c797a"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "controlled_closing_code",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "2595ba34cc71fdcfdd2d6438042d959b394adee4",
+      "review_target_sha": "bddef800e7334ce495994ceda0955f111175a1eb",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md exists",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "Independent focused tests: 17 passed; original findings fixed; exact schema and CLI references independently confirmed."
+      ]
+    },
+    {
+      "reviewer": "controlled_closing_docs",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "docs",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "2595ba34cc71fdcfdd2d6438042d959b394adee4",
+      "review_target_sha": "bddef800e7334ce495994ceda0955f111175a1eb",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "Last formal matrix heading and later offline-only validation distinction verified."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "419529d03573060834f2efb56ad6aaf71fdcb04a",
+  "tested_commit": "bddef800e7334ce495994ceda0955f111175a1eb",
+  "reviewed_commit": "17ccc122bae262ec287b01d1a980eba25ba66db8",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

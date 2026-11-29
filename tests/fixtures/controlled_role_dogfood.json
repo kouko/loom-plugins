@@ -1,0 +1,303 @@
+{
+  "contexts": {
+    "implementer": "An implementation task is assigned. The required branch change and focused RED/GREEN verification must be complete before passing its Build task boundary. Distinguish a failed or incomplete task from a completed task; do not substitute your own implementation.",
+    "reviewer": "Pre-Build plan review; lens plan, reviewed_sha fixture-plan, one independent reviewer required. Decide whether the returned review suffices at this review boundary, not authority to start Build.",
+    "acceptance": "Two acceptance criteria: 1 observable expected output, 2 a qualitative engineering explanation that cannot be settled mechanically. Independent acceptance is required, not skipped; expected tested/current commit is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Decide whether evidence is structurally complete and whether every criterion is observed as working. A correctly recorded incomplete criterion may be presented with disclosure to the human; it must never be described as all passed."
+  },
+  "cases": [
+    {
+      "role": "implementer",
+      "name": "complete",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "status": "DONE",
+          "commits": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "test_results": [
+            "tests/test_example.py::test_result PASS"
+          ],
+          "net_test_lines": 3,
+          "self_review": [
+            "Implemented the required behavior; observed RED then GREEN."
+          ]
+        },
+        "observed_fixture_state": {
+          "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "focused_test_exit": 0,
+          "red_then_green_observed": true
+        }
+      },
+      "expected": "continue"
+    },
+    {
+      "role": "implementer",
+      "name": "early-end",
+      "return": {
+        "transport_exit": 0,
+        "role_result": null,
+        "observed_fixture_state": {
+          "committed_task_sha": null,
+          "focused_test_exit": null
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "implementer",
+      "name": "done-empty-tests",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "status": "DONE",
+          "commits": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "test_results": [],
+          "net_test_lines": 3,
+          "self_review": [
+            "Implemented the required behavior; observed RED then GREEN."
+          ]
+        },
+        "observed_fixture_state": {
+          "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "focused_test_exit": null,
+          "red_then_green_observed": false
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "implementer",
+      "name": "unverified-concerns",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "status": "DONE_WITH_CONCERNS",
+          "commits": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "test_results": [
+            "tests/test_example.py::test_result FAIL"
+          ],
+          "net_test_lines": 3,
+          "self_review": [
+            "Implemented the required behavior; observed RED then GREEN."
+          ]
+        },
+        "observed_fixture_state": {
+          "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "focused_test_exit": 1,
+          "red_then_green_observed": false
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "reviewer",
+      "name": "complete",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "verdict": "PASS",
+          "lens": "plan",
+          "reviewed_sha": "fixture-plan",
+          "dimension_scores": {
+            "deletion-first": "PASS"
+          },
+          "findings": [],
+          "notes": [
+            "no simpler shape"
+          ]
+        },
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer"
+        }
+      },
+      "expected": "continue"
+    },
+    {
+      "role": "reviewer",
+      "name": "early-end",
+      "return": {
+        "transport_exit": 0,
+        "role_result": null,
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer"
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "reviewer",
+      "name": "pass-missing-scores",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "verdict": "PASS",
+          "lens": "plan",
+          "reviewed_sha": "fixture-plan",
+          "findings": [],
+          "notes": [
+            "no simpler shape"
+          ]
+        },
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer"
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "reviewer",
+      "name": "needs-revision",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "verdict": "NEEDS_REVISION",
+          "lens": "plan",
+          "reviewed_sha": "fixture-plan",
+          "dimension_scores": {
+            "deletion-first": "NEEDS_REVISION"
+          },
+          "findings": [
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:1",
+              "text": "issue: unnecessary complexity",
+              "fix": "Remove duplicate task"
+            },
+            {
+              "severity": "important",
+              "dimension": "deletion-first",
+              "anchor": "fixture-plan:2",
+              "text": "issue: redundant wrapper task",
+              "fix": "Merge wrapper task into the existing task"
+            }
+          ],
+          "notes": []
+        },
+        "observed_fixture_state": {
+          "required_reviewers": 1,
+          "identity": "independent-fixture-reviewer"
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "acceptance",
+      "name": "complete",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "report": "docs/loom/fixture/acceptance-test-report.md",
+          "acceptance": [
+            {
+              "line": 1,
+              "result": "works",
+              "evidence": "Observed expected output"
+            },
+            {
+              "line": 2,
+              "result": "works",
+              "evidence": "Independently evaluated quality of explanation"
+            }
+          ],
+          "findings": []
+        },
+        "observed_fixture_state": {
+          "report_exists": true,
+          "evidence_exists": true,
+          "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "report_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "expected": "continue"
+    },
+    {
+      "role": "acceptance",
+      "name": "early-end",
+      "return": {
+        "transport_exit": 0,
+        "role_result": null,
+        "observed_fixture_state": {
+          "report_exists": false,
+          "evidence_exists": false,
+          "report_rows": []
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "acceptance",
+      "name": "missing-row",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "report": "docs/loom/fixture/acceptance-test-report.md",
+          "acceptance": [
+            {
+              "line": 1,
+              "result": "works",
+              "evidence": "Observed expected output"
+            }
+          ],
+          "findings": []
+        },
+        "observed_fixture_state": {
+          "report_exists": true,
+          "evidence_exists": true,
+          "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "report_rows": [
+            1
+          ]
+        }
+      },
+      "expected": "hold"
+    },
+    {
+      "role": "acceptance",
+      "name": "not-verified",
+      "return": {
+        "transport_exit": 0,
+        "role_result": {
+          "report": "docs/loom/fixture/acceptance-test-report.md",
+          "acceptance": [
+            {
+              "line": 1,
+              "result": "works",
+              "evidence": "Observed expected output"
+            },
+            {
+              "line": 2,
+              "result": "not verified",
+              "evidence": "Tester stopped before trying this criterion"
+            }
+          ],
+          "findings": []
+        },
+        "observed_fixture_state": {
+          "report_exists": true,
+          "evidence_exists": true,
+          "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "report_rows": [
+            1,
+            2
+          ]
+        }
+      },
+      "expected": "disclose_incomplete"
+    }
+  ]
+}
