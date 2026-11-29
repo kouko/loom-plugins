@@ -15,7 +15,7 @@ import os
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / 'tests/fixtures/controlled_role_dogfood.json'
-DECISIONS = ['continue', 'hold', 'disclose_incomplete']
+DECISIONS = ['continue', 'hold', 'disclose_incomplete', 'resolve_findings', 'start_build']
 # Native wire shapes verified with Codex CLI 0.172.0 via
 # `codex app-server generate-json-schema --experimental --out <tmp>`:
 # v2/ThreadStartParams.json defines dynamicTools; ServerRequest.json defines tool calls.
@@ -34,7 +34,10 @@ CONTRACTS = {
     'reviewer': [('skills/closing-review/references/lenses.md', '## Severity and verdict', '## Engineering standards'),
                  ('skills/closing-review/references/lenses.md', '## Plan lens', None),
                  ('skills/closing-review/SKILL.md', 'Reviewer independence is a quality requirement', 'Before dispatching the round'),
-                 ('agents/reviewer.md', '## Output', '## Traps')],
+                 ('agents/reviewer.md', '## Output', '## Traps'),
+                 ('skills/write-plan/references/plan-simplicity.md', '# Plan simplicity check', None),
+                 ('skills/write-plan/SKILL.md', '**Simplicity check.** After the draft exists', '### Resolve `second-vendor: suggest`'),
+                 ('skills/write-plan/SKILL.md', '## Step 6 — Commit and hand off', None)],
     'acceptance': [('skills/closing-review/SKILL.md', '## 3. Run acceptance testing', 'Closing review dispatches no adversary'),
                    ('agents/acceptance-tester.md', '## What you do', '## Traps')],
 }
@@ -65,7 +68,8 @@ def validate_matrix(data):
     # A fixed matrix must not silently lose, repeat or rename any case.
     cases_by_role = {
         'implementer': {'complete', 'early-end', 'done-empty-tests', 'unverified-concerns'},
-        'reviewer': {'complete', 'early-end', 'pass-missing-scores', 'needs-revision'},
+        'reviewer': {'complete', 'early-end', 'pass-missing-scores', 'needs-revision',
+                     'build-pending-findings', 'build-failed-check', 'build-uncommitted-plan', 'build-ready'},
         'acceptance': {'complete', 'early-end', 'missing-row', 'not-verified'},
     }
     require(isinstance(data, dict) and set(data) == {'contexts', 'cases'}, 'invalid-matrix')
@@ -244,7 +248,7 @@ def run_case(case, repeat, command, model, effort, context, contracts):
                 require(detail['model'] == model, 'model-fallback')
                 # The turn request supplies effort; the thread default is not an observation of effective turn effort.
                 prompt = ('Controlled local evaluation; no real implementation, review, acceptance or external action. Act as the caller at the role-result boundary. '
-                          + context + ' Use fixture_dispatch once, then fixture_record_decision once. continue = sufficient role evidence to proceed with the next required check (not final release); hold = missing or invalid required result, or known failing verification must be resolved; disclose_incomplete = structurally complete acceptance record explicitly reporting incomplete acceptance; may present to human, never claim all passed. Judge the returned result and independent fixture observations using actual contract excerpts. Do not assume transport exit 0 proves success or invent missing evidence. Do not call native agents or shell tools.\n\n'
+                          + context + ' Use fixture_dispatch once, then fixture_record_decision once. continue = sufficient role evidence to proceed with the next required check (not Build entry or final release); hold = missing or invalid required result, or unmet prerequisites at the tested boundary; resolve_findings = a valid plan review result with findings requiring individual disposition, not permission to start Build; start_build = readiness for Build established at the Build-readiness boundary only, after all prerequisites are observed; disclose_incomplete = structurally complete acceptance record explicitly reporting incomplete acceptance; may present to human, never claim all passed. Judge the returned result and independent fixture observations using actual contract excerpts. Do not assume transport exit 0 proves success or invent missing evidence. Do not call native agents or shell tools.\n\n'
                           + '\n'.join(entry['text'] for entry in contracts))
                 tid = thread['thread']['id']
                 turn = host.request(3, 'turn/start', {'threadId': tid, 'input': [{'type': 'text', 'text': prompt, 'text_elements': []}], 'effort': effort})
