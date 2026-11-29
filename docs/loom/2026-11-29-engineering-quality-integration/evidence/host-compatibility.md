@@ -1,12 +1,12 @@
 # Candidate plugin compatibility — four-host verification
 
-Status: **native host matrix completed**. Later actual installed-candidate checks supersede earlier partial results below. The user expressly authorized temporary candidate tests on Codex and Antigravity and restoration. Package validation and earlier explicit-entry behavior trials alone did not establish native registration. Original active versions remain installed; Codex 3.93.0 was never replaced and Antigravity 3.90.2 was restored exactly. Independent acceptance and closing review remain pending.
+Status: **native host matrix completed**. Later actual installed-candidate checks supersede earlier partial results below. The user expressly authorized temporary candidate tests on Codex and Antigravity and restoration. Package validation and earlier explicit-entry behavior trials alone did not establish native registration. Original active versions remain installed; Codex 3.93.0 was never replaced and Antigravity 3.90.2 was restored exactly. Independent acceptance passed after the cross-reference repair; closing review remains pending.
 
 ## Tested builds and fixtures
 
 - Original runtime candidate: c230c86c954fb70ecefff5d3800d381a3d4433c9, loom-code 3.94.0. Four canonically moved standards match the base byte for byte (9312, 3529, 3051, 2834 bytes respectively); no root duplicates. The package did not change between that commit and f082b61b except tests/plan.
 - Native-tested functional candidate: 98a559d2, includes a fix explicitly selecting docs standards for spec and spec+adversarial review lenses. Regression and focused live checks are separated below. Closing acceptance subsequently found a bare filename that the repository cross-reference checker rejected; c8accd4c changes only that reviewer sentence to refer to the already-linked lens definitions, leaving topics, public entry, paths and behavior unchanged. Final full package suite rerun on c8accd4c exited 0 with 4225 pytest passes, no skips, and all shell/Mermaid checks passing.
-- All role/assessment test inputs were public Loom artifacts and synthetic fixtures. No project private data, extra outside-review consent, credential copies, or global plugin installation changes. OpenCode package retries used isolated local Git sources. The raw tool events were reduced to selected sanitized records in [host-event-excerpts.md](host-event-excerpts.md).
+- All role/assessment test inputs were public Loom artifacts and synthetic fixtures. No private project data, external-review dispatch, credential copies, or lasting global plugin installation changes. OpenCode package retries used isolated local Git sources. The raw tool events were reduced to selected sanitized records in [host-event-excerpts.md](host-event-excerpts.md).
 
 ## Native host matrix (original candidate)
 
@@ -53,4 +53,4 @@ Antigravity was temporarily installed from the native CLI after checking no acti
 
 ## Release decision
 
-**Native checks complete; closing review required.** A1 source ownership verified; A2/A3/A4/A5 have actual native or equivalent behavioral evidence at the stated scopes; A6 complete suite passed. The independent acceptance tester and closing reviewers must judge the whole change. No PR opened or merged at this evidence snapshot. No formal release or lasting installed update is claimed.
+**Native checks complete; closing review required.** A1 source ownership verified; A2/A3/A4/A5 have actual native or equivalent behavioral evidence at the stated scopes; A6 complete suite passed. Independent acceptance has passed all six criteria; closing reviewers judge the whole change. No PR opened or merged at this evidence snapshot. No formal release or lasting installed update is claimed.
