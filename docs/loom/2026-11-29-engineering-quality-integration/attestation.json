@@ -1,0 +1,107 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-11-29-engineering-quality-integration",
+  "content_digest": "24dab3c03eeda228d8bcf1349d83e59b460c4224",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest tests/test_loom_plugin_install_layout.py",
+      "artifact": "tests/test_loom_plugin_install_layout.py",
+      "result": "pass",
+      "command_digest": "0bef716cbc0e85f36eee80a8489909a438f6d50d5b7bd5e66ca564e5d3959b30"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "integration_closing_code",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "a08d58a6495579f028e24ff9929f5acb33c296ff",
+      "review_target_sha": "12ff8d901a09fda67fc5c7583921cccb0b176d95",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Previous important finding fixed: exact sorted-list equality preserves command membership and cardinality.",
+        "Independently reran entire OpenCode loader test module: 22 passed.",
+        "Repair changes only test and acceptance evidence; manual local coexistence scenario not independently rerun."
+      ]
+    },
+    {
+      "reviewer": "integration_closing_skill",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "a08d58a6495579f028e24ff9929f5acb33c296ff",
+      "review_target_sha": "12ff8d901a09fda67fc5c7583921cccb0b176d95",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Evidence distinguishes temporary installation from lasting changes and records passing acceptance.",
+        "No runtime skill instructions, standards or routing changed in repair.",
+        "Cross-reference, plugin boundary and manifest synchronization pass; prior native evidence remains applicable, no live external review."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "d6e25b5d43d4c6f8718bf20a7ccc3d622cda8245",
+  "tested_commit": "fab7c8de",
+  "reviewed_commit": "12ff8d901a09fda67fc5c7583921cccb0b176d95",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
