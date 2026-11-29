@@ -1,4 +1,5 @@
 """Offline integration tests: a fake stdio host drives the real runner."""
+# concern: A premature Build decision must fail grading, and missing, duplicated or malformed evidence must not count as a match.
 import json
 import os
 from pathlib import Path
