@@ -46,7 +46,12 @@ charter: 1.1
 - Test: A6 positive: current-navigation-and-version; boundary: link-and-count-parity.
 - Risk: agent-decided — update only skill inventory, version and description of this capability; preserve other documentation.
 
-**W4-01 Validate actual packaged host integration** after: W3-04 acceptance: 2,3,4,5,6
+**W3-05 Preserve executable inventory checks** after: W3-04 acceptance: 6
+- Files: `docs/loom/2026-09-27-prose-pin-stock-cleanup/evidence/probes/classify-test-files.py`, `loom-code/tests/test_opencode_loader.py`
+- Test: A6 positive: named-structure-class; negative: unexpected-command.
+- Risk: agent-decided — complete suite found the new structural test unclassified and the intentional second user-invocable command outside the exact old inventory. Maintain both existing checks, not a waiver.
+
+**W4-01 Validate actual packaged host integration** after: W3-05 acceptance: 2,3,4,5,6
 - Files: `docs/loom/2026-11-29-engineering-quality-integration/evidence/host-compatibility.md`, `docs/loom/2026-11-29-engineering-quality-integration/evidence/host-event-excerpts.md`
 - Test: A2 positive: actual-reader; negative: private-path. A3 positive: direct-health-check; negative: edit. A4 positive: four-host-role-matrix; boundary: missing-auth. A5 positive: blocked-dependency; negative: false-success. A6 positive: package-suite; boundary: release-hold.
 - Risk: agent-decided — test candidate plugin in isolated hosts with public/synthetic fixtures; retain actual event and child identities; missing authentication or other unverified host blocks release, not implementation.

@@ -1,3 +1,4 @@
+# concern: An independently installed engineering-quality skill missing its public entry or any canonical standard must fail dependency validation.
 """Installation-layout proof for the independently packaged loom plugins.
 
 Each plugin must be usable installed alone, under an arbitrary cache path,
