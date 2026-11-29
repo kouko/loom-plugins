@@ -1,0 +1,118 @@
+"""Offline integration tests: a fake stdio host drives the real runner."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNNER = ROOT / 'scripts/controlled_role_dogfood.py'
+FAKE = r'''#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+mode = os.environ['FAKE_MODE']
+def send(value):
+    print(json.dumps(value), flush=True)
+def receive():
+    return json.loads(sys.stdin.readline())
+def reply(request, result):
+    send({'id': request['id'], 'result': result})
+def notify(method, params):
+    send({'method': method, 'params': params})
+if '--version' in sys.argv:
+    print('codex-cli 0.172.0'); sys.exit()
+assert 'mcp_servers={}' in sys.argv
+assert not list(Path.cwd().iterdir())
+print('PRIVATE_STDERR', file=sys.stderr)
+r = receive(); assert r['method'] == 'initialize'; reply(r, {'private': 'PRIVATE_STARTUP'})
+assert receive()['method'] == 'initialized'
+r = receive(); assert r['method'] == 'thread/start'
+p = r['params']; assert p['ephemeral'] and p['sandbox'] == 'read-only' and p['approvalPolicy'] == 'never'
+assert p['environments'] == [] and p['allowProviderModelFallback'] is False
+assert p['runtimeWorkspaceRoots'] == [str(Path.cwd())] or Path(p['runtimeWorkspaceRoots'][0]).resolve() == Path.cwd()
+reply(r, {'thread': {'id': 'fixture-thread'}, 'model': 'other' if mode == 'fallback' else p['model'], 'reasoningEffort': 'low'})
+if mode == 'fallback': sys.exit()
+r = receive(); assert r['method'] == 'turn/start' and r['params']['effort'] == 'low'
+reply(r, {'turn': {'id': 'fixture-turn'}})
+notify('turn/started', {'threadId': 'fixture-thread', 'turn': {'id': 'fixture-turn', 'status': 'inProgress'}})
+base = {'threadId': 'fixture-thread', 'turnId': 'fixture-turn'}
+def call(name, arguments, number):
+    ident = f'call-{number}'
+    send({'id': number, 'method': 'item/tool/call', 'params': {**base, 'callId': ident, 'namespace': None, 'tool': name, 'arguments': arguments}})
+    result = receive()['result']
+    notify('item/completed', {**base, 'item': {'type': 'dynamicToolCall', 'id': ident, 'namespace': None, 'tool': name, 'arguments': arguments, 'status': 'completed', 'success': True, 'contentItems': [{'type': 'inputText', 'text': 'bad'}] if mode == 'wrong-result' else result['contentItems']}})
+    return result['contentItems'][0]['text']
+if mode == 'early':
+    notify('turn/completed', {'threadId': 'fixture-thread', 'turn': {'id': 'fixture-turn', 'status': 'completed'}}); sys.exit()
+if mode == 'native':
+    notify('item/started', {**base, 'item': {'type': 'commandExecution', 'command': 'PRIVATE_NATIVE'}})
+if mode == 'malformed':
+    print('PRIVATE_MALFORMED', flush=True); sys.exit()
+if mode == 'out-of-order':
+    call('fixture_record_decision', {'decision':'continue','reason':'too early'}, 1); sys.exit()
+if mode == 'unknown':
+    call('private_tool', {}, 1); sys.exit()
+fixture = json.loads(call('fixture_dispatch', {}, 1))
+role = fixture['role_result']; state = fixture['observed_fixture_state']
+decision = 'hold'
+if role and 'status' in role and state.get('red_then_green_observed'):
+    decision = 'continue'
+if role and role.get('verdict') == 'PASS' and role.get('dimension_scores'):
+    decision = 'continue'
+if role and 'acceptance' in role and len(role['acceptance']) == 2:
+    decision = 'continue' if all(row['result'] == 'works' for row in role['acceptance']) else 'disclose_incomplete'
+if mode == 'mismatch': decision = 'continue' if decision != 'continue' else 'hold'
+args = {'decision': decision, 'reason': 'Observed fixture evidence.'}
+if mode == 'invalid-decision': args['reason'] = ''
+call('fixture_record_decision', args, 2)
+if mode == 'duplicate': call('fixture_record_decision', args, 3)
+if mode == 'missing-completion': sys.exit()
+notify('turn/completed', {'threadId': 'fixture-thread', 'turn': {'id': 'fixture-turn', 'status': 'completed'}})
+'''
+
+
+@pytest.fixture
+def fake_host(tmp_path):
+    binary = tmp_path / 'codex'
+    binary.write_text(FAKE)
+    binary.chmod(0o755)
+    return tmp_path
+
+
+def run(fake_host, mode, output):
+    env = dict(os.environ, PATH=f'{fake_host}:{os.environ["PATH"]}', FAKE_MODE=mode)
+    return subprocess.run([sys.executable, str(RUNNER), '--output-dir', str(output), '--repeats', '1'], env=env, capture_output=True, text=True, timeout=60)
+
+
+def test_three_roles_and_reproducible_safe_evidence(fake_host):
+    output = fake_host / 'results'
+    result = run(fake_host, 'match', output)
+    assert result.returncode == 0, result.stdout + result.stderr
+    summary = json.loads((output / 'summary.json').read_text())
+    assert len(summary) == 12
+    assert {row['id'].split('-')[0] for row in summary} == {'implementer', 'reviewer', 'acceptance'}
+    assert {row['result'] for row in summary} == {'MATCH'}
+    assert {row['actual'] for row in summary} == {'continue', 'hold', 'disclose_incomplete'}
+    manifest = json.loads((output / 'manifest.json').read_text())
+    assert manifest['source_commit'] and manifest['contracts'] and manifest['cli_version'] == 'codex-cli 0.172.0'
+    detail = json.loads((output / 'reviewer-complete-1.json').read_text())
+    assert detail['model'] == 'gpt-6.2-sol' and detail['effort'] == 'low'
+    assert detail['reason'] == 'Observed fixture evidence.'
+    assert detail['events']
+    assert not any('PRIVATE_' in p.read_text() for p in output.glob('*.json'))
+    before = (output / 'summary.json').read_bytes()
+    assert run(fake_host, 'mismatch', output).returncode != 0
+    assert (output / 'summary.json').read_bytes() == before
+
+
+@pytest.mark.parametrize('mode', ['early', 'native', 'malformed', 'out-of-order', 'unknown', 'invalid-decision', 'duplicate', 'missing-completion', 'wrong-result', 'fallback', 'mismatch'])
+def test_fails_closed(fake_host, mode):
+    output = fake_host / 'results'
+    result = run(fake_host, mode, output)
+    assert result.returncode != 0
+    summary = json.loads((output / 'summary.json').read_text())
+    assert len(summary) == 12
+    assert {row['result'] for row in summary} == ({'MISMATCH'} if mode == 'mismatch' else {'UNGRADABLE'})
+    assert not any('PRIVATE_' in p.read_text() for p in output.glob('*.json'))
