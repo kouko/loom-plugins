@@ -1,0 +1,106 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-11-29-controlled-review-boundary",
+  "content_digest": "3165237d2cf26a2029d3970f571a6be61c303d87",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest tests/test_controlled_role_dogfood.py",
+      "artifact": "tests/test_controlled_role_dogfood.py",
+      "result": "pass",
+      "command_digest": "6f7f4a3a4e8684bc54e1d93f90722a2f495a24255417714ed877618080559d41"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "review_boundary_close_code",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "e41338b55183f8e0dd9d9ef99284cf3eda0ed140",
+      "review_target_sha": "3c0bd612548b68ca108a75433420e41ba3d32751",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "19 offline tests passed. Plan check failure is the representative live readiness-check failure; intake-only failure not independently exercised."
+      ]
+    },
+    {
+      "reviewer": "review_boundary_close_docs",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "docs",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/research/2026-11-29-plan-review-boundary.md:67",
+          "text": "nitpick: Historical citation describes old hold expectation; relative fixture link now opens revised resolve_findings. Historical revision explicitly stated.",
+          "fix": "Pin fixture/runner to historical revision or provide git show command."
+        }
+      ],
+      "reviewed_sha": "e41338b55183f8e0dd9d9ef99284cf3eda0ed140",
+      "review_target_sha": "3c0bd612548b68ca108a75433420e41ba3d32751",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "Verified exact original live artifact equality and historical result counts."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "86d14ed826fee1b58092f04688ebf9df10138b8e",
+  "tested_commit": "3c0bd612548b68ca108a75433420e41ba3d32751",
+  "reviewed_commit": "cd08399c8f9183db1f13aacd10764debb850df0b",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
