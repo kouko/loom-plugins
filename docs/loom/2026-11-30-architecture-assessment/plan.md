@@ -17,9 +17,14 @@ charter: 1.1
 - Risk: agent-decided — edit only assessment prose, compare baseline and candidate using identical scope and source budget with independent contexts; keep actual reports and evidence limits, accept only a concrete improvement without worse grounding; otherwise retain baseline and record outcome.
 
 **W2-01 Release only if comparison supports adoption** after: W1-01 acceptance: 5
-- Files: `loom-code/skills/engineering-quality/README.md`, `loom-code/.claude-plugin/plugin.json`, `loom-code/.codex-plugin/plugin.json`, `loom-code/plugin.json`, `loom-code/package.json`, `loom-code/CHANGELOG.md`, `loom-code/README.md`, `loom-code/README.ja.md`, `loom-code/README.zh-TW.md`, `README.md`, `loom-code/tests/test_write_plan_station_text.py`
+- Files: `loom-code/.claude-plugin/plugin.json`, `loom-code/.codex-plugin/plugin.json`, `loom-code/plugin.json`, `loom-code/package.json`, `loom-code/CHANGELOG.md`, `loom-code/tests/test_write_plan_station_text.py`
 - Test: A5 positive: synchronized-release-metadata-and-package-suite; boundary: unchanged-standards-and-mechanisms.
 - Risk: agent-decided — if adopted, patch bump (non-station assessment guidance), new changelog entry, existing release pin rewrite and generated metadata sync; otherwise no plugin release or new mechanism.
+
+**W2-02 Synchronize existing documentation** after: W2-01 acceptance: 5
+- Files: `loom-code/skills/engineering-quality/README.md`, `loom-code/README.md`, `loom-code/README.ja.md`, `loom-code/README.zh-TW.md`, `README.md`
+- Test: A5 positive: assessment-guide-and-version-sync; boundary: no-new-skill-doc.
+- Risk: agent-decided — update existing guides and version strings only when release is adopted, no new README.
 
 ## Simplicity check
 - none found
