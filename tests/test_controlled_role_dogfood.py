@@ -86,11 +86,15 @@ def fake_host(tmp_path):
 
 
 def run(fake_host, mode, output):
-    env = dict(os.environ, PATH=f'{fake_host}:{os.environ["PATH"]}', FAKE_MODE=mode)
+    env = dict(os.environ, PATH=f'{fake_host}:{os.environ["PATH"]}', FAKE_MODE=mode, CODEX_HOME=str(fake_host))
     return subprocess.run([sys.executable, str(RUNNER), '--output-dir', str(output), '--repeats', '1'], env=env, capture_output=True, text=True, timeout=60)
 
 
-def test_three_roles_and_reproducible_safe_evidence(fake_host):
+def test_three_roles_and_reproducible_safe_evidence(fake_host, monkeypatch):
+    inherited_home = fake_host / 'inherited-home'
+    inherited_home.mkdir()
+    (inherited_home / 'config.toml').write_text('[broken')
+    monkeypatch.setenv('CODEX_HOME', str(inherited_home))
     output = fake_host / 'results'
     result = run(fake_host, 'match', output)
     assert result.returncode == 0, result.stdout + result.stderr

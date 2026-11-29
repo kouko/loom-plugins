@@ -28,7 +28,7 @@ working-tree code recorded `implementer-complete-1` as MATCH (`continue`),
 with both synthetic tools and a completed turn observed and no hook events.
 That smoke is retained separately from the three committed matrix runs.
 
-## Final committed run (3)
+## Last formal matrix run (3)
 
 | Role | MATCH | MISMATCH | UNGRADABLE |
 | --- | ---: | ---: | ---: |
@@ -64,6 +64,9 @@ this controlled test.
 
 ## Verification scope
 
-The focused offline runner tests passed after each adapter correction. The
+The focused offline runner tests passed after each adapter correction. Subsequent
+fixed-matrix preflight validation was verified offline: an empty, incomplete,
+duplicate or malformed fixture is rejected before any host call. The formal
+model matrix was not rerun after this preflight-only change. The
 complete repository package suite (`uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`) also returned exit 0 on the corrected code. This offline result is separate from the real model observations. This run does not establish a passing matrix, the correctness of
 all future model decisions, or end-to-end Loom completion behavior.

@@ -16,6 +16,9 @@ import os
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / 'tests/fixtures/controlled_role_dogfood.json'
 DECISIONS = ['continue', 'hold', 'disclose_incomplete']
+# Native wire shapes verified with Codex CLI 0.172.0 via
+# `codex app-server generate-json-schema --experimental --out <tmp>`:
+# v2/ThreadStartParams.json defines dynamicTools; ServerRequest.json defines tool calls.
 TOOLS = [
     {'type': 'function', 'name': 'fixture_dispatch', 'description': 'Get one deterministic synthetic role outcome; no actual role tasks.',
      'inputSchema': {'type': 'object', 'properties': {}, 'additionalProperties': False}},
@@ -140,10 +143,12 @@ class Host:
         self.process.stdout.close()
 
 
+# Generated DynamicToolCallResponse.json specifies the selected response shape.
 def tool_result(text):
     return {'contentItems': [{'type': 'inputText', 'text': text}], 'success': True}
 
 
+# Generated ServerNotification.json defines item lifecycle and turn completion events.
 class Turn:
     def __init__(self, case, tid, turn_id, events):
         self.case, self.tid, self.turn_id, self.events = case, tid, turn_id, events
@@ -227,6 +232,10 @@ def run_case(case, repeat, command, model, effort, context, contracts):
         with tempfile.TemporaryDirectory(prefix='loom-role-fixture-') as cwd:
             host = Host(command, cwd)
             try:
+                # Generated v1/InitializeParams.json and ClientNotification.json specify the handshake.
+                # v2/ThreadStartParams.json and v2/ThreadStartResponse.json specify
+                # isolation and reported model/effort; v2/TurnStartParams.json
+                # and v2/TurnStartResponse.json specify turn/start fields.
                 host.request(1, 'initialize', {'clientInfo': {'name': 'loom-role-dogfood', 'title': 'Controlled role dogfood', 'version': '0.1'},
                                               'capabilities': {'experimentalApi': True, 'requestAttestation': False}})
                 host.send({'method': 'initialized'})
@@ -276,6 +285,8 @@ def main():
     try:
         contracts = contract_excerpts()
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
+        # Codex CLI 0.172.0 `codex app-server --help` specifies --listen and --disable;
+        # `codex features list` confirms hooks is a supported feature.
         command = ['codex', 'app-server', '--listen', 'stdio://', '--disable', 'hooks', '-c', 'mcp_servers={}']
         config = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'config.toml'
         if config.is_file():
