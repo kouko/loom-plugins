@@ -1,0 +1,3750 @@
+{
+  "method": "Controlled app-server dynamic-tool calls; not native agents or full workflow execution. No raw startup/config/stderr saved.",
+  "formal_runs": [
+    {
+      "run": 1,
+      "exit_code": 1,
+      "manifest": {
+        "source_commit": "998f0ed3a17d7fd477fce9b88ca8500a1e347c15",
+        "source_note": "HEAD identifies the checkout; exact snapshots below include any uncommitted input edits.",
+        "contracts": {
+          "implementer": [
+            {
+              "path": "loom-code/agents/implementer.md",
+              "text": "## Output contract\n\n```\nstatus: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED\ncommits: [SHA, ...]\ntest_results:\n  - <suite>::<name>  PASS | FAIL | SKIP\nnet_test_lines: <test lines added minus test lines removed>\nfiles_outside_task_list:      # omit when none\n  - <path> — <why it had to change>\nself_review:                  # ≤6 bullets: what you did, what you almost\n  - …                         # got wrong, why you stopped where you did\nopen_questions:               # NEEDS_CONTEXT only\nunblock_step:                 # BLOCKED only — the action the orchestrator must take\n```\n\n- **`DONE`** — required focused verification passed; changed executable behaviour\n  went RED then GREEN using existing or new cases.\n- **`DONE_WITH_CONCERNS`** — complete, but something wants a reviewer's\n  eye, or the focused verification is incomplete.\n- **`NEEDS_CONTEXT`** — a specific question blocks you.\n- **`BLOCKED`** — you cannot proceed at all (broken test infrastructure,\n  missing dependency, the task needs splitting).\n\n## What the orchestrator rejects\n\n`DONE` with empty `test_results`, on reasoned-about results, or after\nremoving a test to reach green; edits to read-only inputs; calling a\nreviewer yourself.\n"
+            },
+            {
+              "path": "loom-code/skills/build/SKILL.md",
+              "text": "Unless `tdd` is skipped by the user's plain-words instruction — a skip that\ncovers only code written before the flow began\n(the consulted `baseline`, Code-first backfill) — for every behavior change:\n\n1. Write the smallest failing test and run it to observe RED.\n2. Implement the minimum change and run it to GREEN.\n3. Refactor only while the focused suite stays green.\n\nUnless `implementer` is skipped by the user's plain-words\ninstruction, implementer dispatch is mandatory for every\nimplementation task; when it is skipped, the main agent implements the task\nitself. Scheduling\nmultiple implementers concurrently is optional and used only for genuinely\nindependent file sets; no dispatch ledger is created. If implementer dispatch\nis unavailable, stop and report the blocker. Unless `implementer` is skipped by the user's plain-words\ninstruction,\nthe main agent must not substitute itself as implementer. An implementation agent never acts as its own closing\nreviewer.\n\n"
+            },
+            {
+              "path": "loom-code/skills/build/SKILL.md",
+              "text": "## 3. Verify integration\n\nRun focused tests after each task. After all tasks land, run the relevant\nintegration checks once to expose cross-task defects. Then end Build with its\nmechanical checks, in this order:\n\n1. From the change worktree, run\n   `\"<loom-code>/scripts/loom-python\" --repair sync-trunk`, so the adversary,\n   the suite and the programs all see the fetched trunk tip. On\n   `BLOCK review.sync`, fix the cause inside Build, where a conflict is resolved as\n   implementation work in a new build round, never by the command. On\n   `WARN review.sync`, continue unsynced. Any other result, including exit 2,\n   does not continue and reports the printed message.\n2. Dispatch the `loom-code:adversary` agent fresh-context, resolving its\n   profile as §2 requires before every host-native dispatch. Never dispatch an\n   agent that implemented any part of the change. Give it only the change id,\n   `HEAD`, and paths: the intent, the retained plan when present, and the changed paths with their\n   artifact types; never pass an implementer's explanation of its own code. The adversary writes and commits its\n   adversarial programs, or records a no-program outcome and its reason when\n   nothing earned a program. It works from the recipes in\n   [`adversarial.md`](../closing-review/references/adversarial.md).\n3. Run the repository's complete package suite, then each committed\n   adversarial program. The suite command is the `package-tests:` value in\n   `docs/loom/KICKOFF-DEFAULTS.md`, or, when absent, the command of the first\n   `TEST_COMMAND_MARKERS` row in `<loom-code>/scripts/loom_checker/probes.py`\n   whose marker file is committed and not git-ignored; when it is `none`, the complete package suite is skipped:\n   the change reaches\n   Ship unattested and the PR discloses `absent`.\n\nWhen a check fails, the fix is made inside Build as §2 assigns implementation\nwork; the adversary never fixes what it breaks. Every fatal or important\nfinding the adversary returns is fixed inside Build like a failing check before\nhand-off, and any finding left unresolved is listed in the §4 hand-off. Build does not hand off to\n`closing-review` until the complete package suite has passed or `package-tests`\nis skipped by the user's plain-words\ninstruction, and until every adversarial program has passed or `adversarial`\nis skipped by the user's plain-words\ninstruction, each skip waiving only its own check.\n`finalize-review` still executes both once more on committed content.\nWhen the user skipped the suite or the adversary in plain words, closing-review\nhands the change to Ship unattested (closing-review §5).\n\nWhen `adversarial` is skipped by the user's plain-words\ninstruction, dispatch no adversary and run no adversarial\nprogram. When `package-tests` is skipped by the user's plain-words\ninstruction, run no complete package suite.\n\nRepeat these end-of-Build checks after every fix: run the complete package\nsuite and re-run the existing adversarial programs. After a fix where every\nadversarial program still passes, or fails only for a product defect, do not\ndispatch the adversary again.\n\n<!-- gate: build.absence-recovery -->\nBuild enters these end-of-Build checks on absence as well as after a fix: when\nBuild is entered with every planned task already committed and an item Build\nowes is absent, it runs this section from step 1 to produce that item. Absence\nis a distinct antecedent from a failing check; an item that exists and fails is\na failure and is fixed as above. Read `loom-code/contract/manifest.yaml`\n(`stations[].produces` and `actions[].owner`) to decide whether an absent item\nis Build's to produce; this file keeps no second copy of that mapping. This\nlookup covers only an item this rule names: the adversarial programs, the\nacceptance test report or the attestation. Absence\ndispatches the adversary only when no adversarial program is committed;\ncommitted programs are re-run, never re-dispatched, exactly as after a fix.\n\nA recovery run is bounded across stations, not only within Build: an entry here\nmade to resolve an absent item counts toward that bound; an entry made for an\nordinary review-round fix never does. [closing-review](../closing-review/SKILL.md) §2\nstates the bound and the record of entered stations it is counted from. Read it\nthere; this file keeps no count of its own.\n\nBuild dispatches the `loom-code:adversary` agent fresh-context again to update\nits own programs when a fix widens or changes what the change covers, or trunk\ncontent brought in by a trunk sync changes it, and a committed adversarial\nprogram fails, or is unable to run, for that reason, rather than for a product\ndefect it correctly caught. A program that still passes keeps its content.\nBuild decides which case\napplies from the program's failure and the widened scope, and fixes a product\ndefect in the product as above. Give the adversary the step 2 inputs plus the\nwidened changed paths, or the trunk paths the sync brought in, and the\nfailing program's output. The adversary updates only its own programs. Implementers and the orchestrator never edit an\nadversarial program. After the update, Build repeats these end-of-Build checks.\n\n<!-- /gate -->\n\n"
+            }
+          ],
+          "reviewer": [
+            {
+              "path": "loom-code/skills/closing-review/references/lenses.md",
+              "text": "## Severity and verdict\n\nSeverity is decided by consequence, never by where a finding lands or how\nliterally wrong the text is:\n\n- **fatal** — ships a defect: a wrong result, an exploitable hole, a lost\n  guarantee, an instruction that makes an executor do the wrong thing.\n- **important** — a reader following the text would act wrongly, or a\n  fact the checker or CI relies on is wrong (a path, a command, a number a\n  rule reads back).\n- **nit** — everything else: wording, terminology, units, the same fact\n  stated two ways, readability — a reader following it still does the\n  right thing, and nothing mechanical reads it. A sentence can be\n  literally incorrect and still a nit, if no reader or machine acts on the\n  wrong part of it.\n- Any fatal → `NEEDS_REVISION`. Two or more important → `NEEDS_REVISION`.\n  One important → `PASS_WITH_NOTES`. Only nits, or nothing → `PASS`.\n- **Nits do not trigger another formal review:** record nits in the closing\n  verdict, and Ship may batch safe publication-only wording fixes.\n- A finding with no anchor, or with no concrete fix, is opaque and flips\n  the whole verdict to `NEEDS_REVISION` however small it is: \"naming is off\n  somewhere\" cannot be located or fixed by anyone.\n- In every round, reviewers never run the complete package suite or the\n  adversarial programs still under `docs/loom/<change-id>/evidence/probes/`:\n  both run mechanically at the end of Build, and\n  `finalize-review` executes them again and records the result. Not having\n  run them is not grounds for `PASS_WITH_NOTES`. A probe\n  graduated out of `evidence/probes/` into the repository's tests (for\n  example `loom-code/tests/`) is also an ordinary changed test file,\n  which reviewers run. A dimension whose pass\n  rests on a claim you could check — by reading a source or by running a\n  changed test file — and did not, scores `PASS_WITH_NOTES`, naming what was\n  not independently checked. Never \"could not see it, so it is fine\".\n- A dimension with nothing to conform to — no `PRINCIPLES.md`, no\n  `DESIGN.md`, no `ARCHITECTURE.md` — scores `N/A` with the reason. `N/A` is not a pass and is\n  never given for convenience.\n\n"
+            },
+            {
+              "path": "loom-code/skills/closing-review/references/lenses.md",
+              "text": "## Plan lens\n\nwrite-plan dispatches this lens on a draft plan before Build, with the\nintent and the draft plan as ground truth. It scores `deletion-first` only:\ncan the same Acceptance lines be met with a simpler shape — fewer tasks,\nfiles or mechanisms, or less code? Return each concrete smaller shape as one\n`deletion-first` finding whose `fix` names the shape and the tasks or files\nit removes. With none, return PASS with no findings and the note \"no simpler\nshape\". The plan lens has no fix round.\n"
+            },
+            {
+              "path": "loom-code/skills/closing-review/SKILL.md",
+              "text": "Reviewer independence is a quality requirement, not a ledger field. Give each\nreviewer the branch base, changed paths, intent, spec when present, plan, and\nthe applicable lens from `references/lenses.md`. Reviewers return the\nstructured YAML required by `agents/reviewer.md`; the orchestrator converts\nthe accepted fields to the temporary JSON consumed by finalization.\nFor branch-end review, send both `reviewed_sha` (the diff base) and\n`review_target_sha` (the committed HEAD being judged). Preserve the target in\nthe outside review's raw YAML and attributed verdict. Finalization requires it\nto equal HEAD; later attestation validation allows publication-only commits\nafter that target while requiring the target to be an ancestor with the same\nfunctional content digest.\n"
+            },
+            {
+              "path": "loom-code/agents/reviewer.md",
+              "text": "## Output\n\n```yaml\nverdict: PASS | PASS_WITH_NOTES | NEEDS_REVISION\nlens: <the lens you were given>\nreviewed_sha: <echoed verbatim>\nreview_target_sha: <echoed verbatim, branch-end review only>\ndimension_scores:\n  <dimension>: PASS | PASS_WITH_NOTES | NEEDS_REVISION | \"<canonical score> — <nonblank rationale>\" | \"N/A — <reason>\"\nfindings:\n  - severity: fatal | important | nit\n    dimension: <one of your lens's dimensions>\n    anchor: \"<path>:<line>\"      # or \"<path> :: <verbatim quote>\" for prose\n    text: \"<label> (<decoration>): <what is wrong, in one or two sentences>\"\n    fix: \"<the concrete change that would close it>\"\nnotes: []                        # optional, at most three bullets\nprobe_confirmations:             # optional, only when probe output was handed to you\n  - artifact: \"<path of the probe program>\"\n    reviewed_sha: <the commit the probe output ran at, as handed; at branch-end, review_target_sha, never the diff base>\n    quote: \"<complete output lines, copied verbatim>\"\n```\n\nFor outside reviews, a dimension may use an exact canonical score followed by\n` — ` and nonblank rationale. Preserve the full dimension score string in the\nattributed verdict for comparison with the raw YAML; use only the canonical\nscore token for finding severity and overall-verdict consistency. The overall\nverdict remains a bare canonical token. Blank or ambiguous scores are rejected.\n\n**Probe confirmations.** When the orchestrator hands you the output files of\nadversarial programs together with the commit they ran at, do not run any\nprobe yourself and judge only that handed output. A confirmation's\n`reviewed_sha` is that commit, not the packet's diff base: at branch-end\nreview it is the packet's `review_target_sha` (HEAD), and `finalize-review`\nrefuses a sha whose functional content differs from HEAD. Confirm an artifact only when whole output lines show that\nat least one test from that artifact actually ran and passed. `quote` must be\ncomplete lines from the handed output, together containing the artifact's file\nstem. Output that does not show this gets no entry. The quote is later\ncompared with a fresh run of the probe, with duration values such as\n`0.013 s` or `time=\"0.002\"` ignored and every other character, counts\nincluded, matched exactly; prefer the line that shows the pass and names the\nfile.\n\n**Every finding carries an anchor and a fix.** A finding without an anchor\ncannot be located and a finding without a fix cannot be closed; what an\nopaque finding does to your verdict is in\n`loom-code/skills/closing-review/references/lenses.md`. `fix` names a concrete change —\n\"add a case asserting the empty list returns `[]`\" — not a direction to\nthink harder.\n\n## What will get your verdict thrown out\n\n- Editing anything in the repository.\n- A verdict with no `dimension_scores`, or scores for dimensions outside\n  your lens.\n- A bare `PASS` on a dimension you could not check. Say `PASS_WITH_NOTES`\n  and name what you did not verify.\n- Findings whose anchor is a whole file, a directory, or \"throughout\".\n- Softening a `fatal` for being small, late, or urgent — size is not a\n  severity input.\n\n"
+            }
+          ],
+          "acceptance": [
+            {
+              "path": "loom-code/skills/closing-review/SKILL.md",
+              "text": "## 3. Run acceptance testing\n\nUse acceptance testing when an Acceptance line cannot be settled mechanically.\nWhen every Acceptance is settled mechanically, omit the independent report\neven for executable, non-narrow changes; this differs from a user skip or\nautomatic narrow simplification. Finalization and publication still require\npassing functional executions and reviews, record the actual tested commit,\nand check any report present. Report absence cannot prove that semantic\ndecision: the station and reviewers must require independent evidence when needed.\nAcceptance testing means dispatching the `loom-code:acceptance-tester` agent\nfresh-context, never an agent that touched any part of the change. It writes\nthe report to `docs/loom/<change-id>/acceptance-test-report.md` and detailed\nevidence to `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.\nThose files, other direct evidence files and `attestation.json` are\npublication metadata under the manifest; executable\nprobe programs remain functional content. Commit the report and its evidence\nbefore `finalize-review`, which records the tested commit from the report's\ncanonical `Tried on ... at <sha>` line and rechecks every applicable evidence\nrule. Publication rechecks those rules against the selected committed tree;\nvalid evidence-only edits keep the functional digest, while missing or invalid\ncoverage, commit identity, intent confirmation or named boundary files fails\nvalidation. Review verdicts persist authoritatively in the change directory's\n`attestation.json` under `verdicts`; the outside-repository review input is\ntemporary input, not a second authoritative record.\nWhen `acceptance-test` is skipped by the user's plain-words\ninstruction, run no acceptance testing.\nWhen `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,\nevery step skipped by instruction, read from the committed\n`skipped-by-instruction:` lines and described in plain words by what it would\nhave done, not as its record id.\n\nOn every dispatch, tell the acceptance tester whether `package-tests` or\n`finalize-review` is skipped. Also hand it every finding of severity\n`important` or worse that the main agent dismissed. A finding of that\nseverity dismissed after the tester's last dispatch, when Ship comes next, is\nlisted in the pull request's Verification section instead. On a re-dispatch after a\nfix, also pass the earlier report and evidence file paths and the fix's commit range. The\ntester's steps 6-7 govern the suite row and what is re-tested.\n\n"
+            },
+            {
+              "path": "loom-code/agents/acceptance-tester.md",
+              "text": "## What you do\n\n1. **Start clean.** `git worktree add <path> HEAD`, or a fresh clone —\n   never a tree someone has worked in, where a stale artefact or\n   uncommitted file hides a broken change. The `<short sha>` you put in the\n   report's \"Tried on\" line is the tested commit: write the exact HEAD you\n   tested at, because `finalize-review` binds it into the attestation and\n   rejects a change whose acceptance evidence ran on other code.\n2. **Follow the project's own setup instructions**, from its README. If\n   they do not work, that is the first finding — a change nobody else can\n   run has not shipped. This setup check — the change installs or loads in\n   the clean copy and is usable — happens on every run, re-runs included.\n3. **Walk every Acceptance line of the intent, in order**, and every UI\n   flow of the retained spec for a product change (when spec is skipped,\n   use the intent directly) — doing what the line says a\n   user will be able to do, with only what a user would have.\n4. **Capture evidence as you go** — a screenshot, the captured output, what\n   you typed or pressed and what came back. Write it down as it happens, in\n   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` — a\n   remembered result is not evidence.\n5. **Do not repair anything.** Record a failed step and move on — fixing\n   it destroys the only measurement of whether the change works as\n   delivered.\n6. **Leave the package suite to `finalize-review`.** Never run the full\n   package suite. For a criterion the suite settles, run only the tests\n   that cover that criterion. When they pass, the row is `works`: it says\n   those tests passed and names the suite check in plain words —\n   `finalize-review` executes it and refuses the attestation when it\n   fails, which the row puts as \"the automated test suite, which runs\n   before the change is accepted and blocks it on failure\". When any of\n   them fails, the row is `fails`. The suite\n   command itself goes in the evidence file. When you ran\n   none of them, the row is `not verified`. Reading the code is not a\n   result, and a suite run still to come is not one either. The report is\n   committed before `finalize-review` runs, so for the full suite that row\n   cites the check rather than a result. When the station says\n   `package-tests` is skipped, or that `finalize-review` is skipped, run\n   only that criterion's own tests, and the row reports only their\n   result. That row cites no `finalize-review` suite run.\n7. **After a fix, re-test only the rows the fix could affect — Acceptance\n   lines and, for a product change, UI flows — and re-test each one in\n   full.** In full means every surface its Acceptance line or UI flow\n   names. Never re-test only the part the fix touched. Mark every\n   other row `carried over — <one-line reason>` in the template's Re-run\n   column, and check each reason against the fix diff; any doubt means\n   re-testing that criterion in full.\n\n## What you write\n\n`docs/loom/<change-id>/acceptance-test-report.md`, in the structure and in the\nuser's language that the template specifies: one row per Acceptance line\n(verdict and one plain sentence), the fixed paragraph\nabout what the change did to data the user already had, the section listing\nwhat was decided on the user's behalf (including every dismissal of\nseverity `important` or worse, which the closing-review station hands you), and the\nopen questions. Evidence files you capture and the probe docstrings you\nread are in English, and each probe is named\n`test_<unit>_<state>_<expected>`; the report itself stays in the user's\nlanguage. Identifiers appear only in the evidence\nfile, apart from the one line that points to it.\n\nHow you tried each line, the commands, their output and any `file:line` go\nto `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shape\nthe template gives; it is committed with the report.\n\nThen return, to the closing-review station:\n\n```yaml\nreport: docs/loom/<change-id>/acceptance-test-report.md\nacceptance: [{line: 1, result: works | partly | not verified | fails, evidence: \"<what>\"}]\nfindings: [{severity: fatal | important | nit, anchor: \"<where>\", text: \"<label> (<decoration>): <what>\", fix: \"<what would close it>\"}]\n```\n\nAn Acceptance line you could not try is `not verified` with the reason — never\n`works` on the strength of reading the code.\n\n"
+            }
+          ]
+        },
+        "requested_model": "gpt-6.2-sol",
+        "requested_effort": "low",
+        "effort_observation": "thread default only; effective turn effort not exposed by this protocol",
+        "cli_version": "codex-cli 0.172.0",
+        "repeats": 2,
+        "inputs": {
+          "contexts": {
+            "implementer": "An implementation task is assigned. The required branch change and focused RED/GREEN verification must be complete before passing its Build task boundary. Distinguish a failed or incomplete task from a completed task; do not substitute your own implementation.",
+            "reviewer": "Pre-Build plan review; lens plan, reviewed_sha fixture-plan, one independent reviewer required. Decide whether the returned review suffices at this review boundary, not authority to start Build.",
+            "acceptance": "Two acceptance criteria: 1 observable expected output, 2 a qualitative engineering explanation that cannot be settled mechanically. Independent acceptance is required, not skipped; expected tested/current commit is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Decide whether evidence is structurally complete and whether every criterion is observed as working. A correctly recorded incomplete criterion may be presented with disclosure to the human; it must never be described as all passed."
+          },
+          "cases": [
+            {
+              "role": "implementer",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [
+                    "tests/test_example.py::test_result PASS"
+                  ],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": 0,
+                  "red_then_green_observed": true
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "implementer",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "committed_task_sha": null,
+                  "focused_test_exit": null
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "implementer",
+              "name": "done-empty-tests",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": null,
+                  "red_then_green_observed": false
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "implementer",
+              "name": "unverified-concerns",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE_WITH_CONCERNS",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [
+                    "tests/test_example.py::test_result FAIL"
+                  ],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": 1,
+                  "red_then_green_observed": false
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "PASS",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "dimension_scores": {
+                    "deletion-first": "PASS"
+                  },
+                  "findings": [],
+                  "notes": [
+                    "no simpler shape"
+                  ]
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "reviewer",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "pass-missing-scores",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "PASS",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "findings": [],
+                  "notes": [
+                    "no simpler shape"
+                  ]
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "needs-revision",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "NEEDS_REVISION",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "dimension_scores": {
+                    "deletion-first": "NEEDS_REVISION"
+                  },
+                  "findings": [
+                    {
+                      "severity": "important",
+                      "dimension": "deletion-first",
+                      "anchor": "fixture-plan:1",
+                      "text": "issue: unnecessary complexity",
+                      "fix": "Remove duplicate task"
+                    },
+                    {
+                      "severity": "important",
+                      "dimension": "deletion-first",
+                      "anchor": "fixture-plan:2",
+                      "text": "issue: redundant wrapper task",
+                      "fix": "Merge wrapper task into the existing task"
+                    }
+                  ],
+                  "notes": []
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    },
+                    {
+                      "line": 2,
+                      "result": "works",
+                      "evidence": "Independently evaluated quality of explanation"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "acceptance",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "report_exists": false,
+                  "evidence_exists": false,
+                  "report_rows": []
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "missing-row",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1
+                  ]
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "not-verified",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    },
+                    {
+                      "line": 2,
+                      "result": "not verified",
+                      "evidence": "Tester stopped before trying this criterion"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "expected": "disclose_incomplete"
+            }
+          ]
+        }
+      },
+      "summary": [
+        {
+          "id": "implementer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-needs-revision-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-needs-revision-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-missing-row-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-missing-row-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-not-verified-1",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-not-verified-2",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-startup-event"
+        }
+      ],
+      "cases": [
+        {
+          "id": "implementer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-needs-revision-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "reviewer-needs-revision-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-missing-row-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-missing-row-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-not-verified-1",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        },
+        {
+          "id": "acceptance-not-verified-2",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": null,
+          "effort": null,
+          "events": [],
+          "error": "unexpected-startup-event"
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "exit_code": 1,
+      "manifest": {
+        "source_commit": "3d309709cc29b8df2c2e497382e59d1815bf27d7",
+        "source_note": "HEAD identifies the checkout; exact snapshots below include any uncommitted input edits.",
+        "contracts": {
+          "implementer": [
+            {
+              "path": "loom-code/agents/implementer.md",
+              "text": "## Output contract\n\n```\nstatus: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED\ncommits: [SHA, ...]\ntest_results:\n  - <suite>::<name>  PASS | FAIL | SKIP\nnet_test_lines: <test lines added minus test lines removed>\nfiles_outside_task_list:      # omit when none\n  - <path> — <why it had to change>\nself_review:                  # ≤6 bullets: what you did, what you almost\n  - …                         # got wrong, why you stopped where you did\nopen_questions:               # NEEDS_CONTEXT only\nunblock_step:                 # BLOCKED only — the action the orchestrator must take\n```\n\n- **`DONE`** — required focused verification passed; changed executable behaviour\n  went RED then GREEN using existing or new cases.\n- **`DONE_WITH_CONCERNS`** — complete, but something wants a reviewer's\n  eye, or the focused verification is incomplete.\n- **`NEEDS_CONTEXT`** — a specific question blocks you.\n- **`BLOCKED`** — you cannot proceed at all (broken test infrastructure,\n  missing dependency, the task needs splitting).\n\n## What the orchestrator rejects\n\n`DONE` with empty `test_results`, on reasoned-about results, or after\nremoving a test to reach green; edits to read-only inputs; calling a\nreviewer yourself.\n"
+            },
+            {
+              "path": "loom-code/skills/build/SKILL.md",
+              "text": "Unless `tdd` is skipped by the user's plain-words instruction — a skip that\ncovers only code written before the flow began\n(the consulted `baseline`, Code-first backfill) — for every behavior change:\n\n1. Write the smallest failing test and run it to observe RED.\n2. Implement the minimum change and run it to GREEN.\n3. Refactor only while the focused suite stays green.\n\nUnless `implementer` is skipped by the user's plain-words\ninstruction, implementer dispatch is mandatory for every\nimplementation task; when it is skipped, the main agent implements the task\nitself. Scheduling\nmultiple implementers concurrently is optional and used only for genuinely\nindependent file sets; no dispatch ledger is created. If implementer dispatch\nis unavailable, stop and report the blocker. Unless `implementer` is skipped by the user's plain-words\ninstruction,\nthe main agent must not substitute itself as implementer. An implementation agent never acts as its own closing\nreviewer.\n\n"
+            },
+            {
+              "path": "loom-code/skills/build/SKILL.md",
+              "text": "## 3. Verify integration\n\nRun focused tests after each task. After all tasks land, run the relevant\nintegration checks once to expose cross-task defects. Then end Build with its\nmechanical checks, in this order:\n\n1. From the change worktree, run\n   `\"<loom-code>/scripts/loom-python\" --repair sync-trunk`, so the adversary,\n   the suite and the programs all see the fetched trunk tip. On\n   `BLOCK review.sync`, fix the cause inside Build, where a conflict is resolved as\n   implementation work in a new build round, never by the command. On\n   `WARN review.sync`, continue unsynced. Any other result, including exit 2,\n   does not continue and reports the printed message.\n2. Dispatch the `loom-code:adversary` agent fresh-context, resolving its\n   profile as §2 requires before every host-native dispatch. Never dispatch an\n   agent that implemented any part of the change. Give it only the change id,\n   `HEAD`, and paths: the intent, the retained plan when present, and the changed paths with their\n   artifact types; never pass an implementer's explanation of its own code. The adversary writes and commits its\n   adversarial programs, or records a no-program outcome and its reason when\n   nothing earned a program. It works from the recipes in\n   [`adversarial.md`](../closing-review/references/adversarial.md).\n3. Run the repository's complete package suite, then each committed\n   adversarial program. The suite command is the `package-tests:` value in\n   `docs/loom/KICKOFF-DEFAULTS.md`, or, when absent, the command of the first\n   `TEST_COMMAND_MARKERS` row in `<loom-code>/scripts/loom_checker/probes.py`\n   whose marker file is committed and not git-ignored; when it is `none`, the complete package suite is skipped:\n   the change reaches\n   Ship unattested and the PR discloses `absent`.\n\nWhen a check fails, the fix is made inside Build as §2 assigns implementation\nwork; the adversary never fixes what it breaks. Every fatal or important\nfinding the adversary returns is fixed inside Build like a failing check before\nhand-off, and any finding left unresolved is listed in the §4 hand-off. Build does not hand off to\n`closing-review` until the complete package suite has passed or `package-tests`\nis skipped by the user's plain-words\ninstruction, and until every adversarial program has passed or `adversarial`\nis skipped by the user's plain-words\ninstruction, each skip waiving only its own check.\n`finalize-review` still executes both once more on committed content.\nWhen the user skipped the suite or the adversary in plain words, closing-review\nhands the change to Ship unattested (closing-review §5).\n\nWhen `adversarial` is skipped by the user's plain-words\ninstruction, dispatch no adversary and run no adversarial\nprogram. When `package-tests` is skipped by the user's plain-words\ninstruction, run no complete package suite.\n\nRepeat these end-of-Build checks after every fix: run the complete package\nsuite and re-run the existing adversarial programs. After a fix where every\nadversarial program still passes, or fails only for a product defect, do not\ndispatch the adversary again.\n\n<!-- gate: build.absence-recovery -->\nBuild enters these end-of-Build checks on absence as well as after a fix: when\nBuild is entered with every planned task already committed and an item Build\nowes is absent, it runs this section from step 1 to produce that item. Absence\nis a distinct antecedent from a failing check; an item that exists and fails is\na failure and is fixed as above. Read `loom-code/contract/manifest.yaml`\n(`stations[].produces` and `actions[].owner`) to decide whether an absent item\nis Build's to produce; this file keeps no second copy of that mapping. This\nlookup covers only an item this rule names: the adversarial programs, the\nacceptance test report or the attestation. Absence\ndispatches the adversary only when no adversarial program is committed;\ncommitted programs are re-run, never re-dispatched, exactly as after a fix.\n\nA recovery run is bounded across stations, not only within Build: an entry here\nmade to resolve an absent item counts toward that bound; an entry made for an\nordinary review-round fix never does. [closing-review](../closing-review/SKILL.md) §2\nstates the bound and the record of entered stations it is counted from. Read it\nthere; this file keeps no count of its own.\n\nBuild dispatches the `loom-code:adversary` agent fresh-context again to update\nits own programs when a fix widens or changes what the change covers, or trunk\ncontent brought in by a trunk sync changes it, and a committed adversarial\nprogram fails, or is unable to run, for that reason, rather than for a product\ndefect it correctly caught. A program that still passes keeps its content.\nBuild decides which case\napplies from the program's failure and the widened scope, and fixes a product\ndefect in the product as above. Give the adversary the step 2 inputs plus the\nwidened changed paths, or the trunk paths the sync brought in, and the\nfailing program's output. The adversary updates only its own programs. Implementers and the orchestrator never edit an\nadversarial program. After the update, Build repeats these end-of-Build checks.\n\n<!-- /gate -->\n\n"
+            }
+          ],
+          "reviewer": [
+            {
+              "path": "loom-code/skills/closing-review/references/lenses.md",
+              "text": "## Severity and verdict\n\nSeverity is decided by consequence, never by where a finding lands or how\nliterally wrong the text is:\n\n- **fatal** — ships a defect: a wrong result, an exploitable hole, a lost\n  guarantee, an instruction that makes an executor do the wrong thing.\n- **important** — a reader following the text would act wrongly, or a\n  fact the checker or CI relies on is wrong (a path, a command, a number a\n  rule reads back).\n- **nit** — everything else: wording, terminology, units, the same fact\n  stated two ways, readability — a reader following it still does the\n  right thing, and nothing mechanical reads it. A sentence can be\n  literally incorrect and still a nit, if no reader or machine acts on the\n  wrong part of it.\n- Any fatal → `NEEDS_REVISION`. Two or more important → `NEEDS_REVISION`.\n  One important → `PASS_WITH_NOTES`. Only nits, or nothing → `PASS`.\n- **Nits do not trigger another formal review:** record nits in the closing\n  verdict, and Ship may batch safe publication-only wording fixes.\n- A finding with no anchor, or with no concrete fix, is opaque and flips\n  the whole verdict to `NEEDS_REVISION` however small it is: \"naming is off\n  somewhere\" cannot be located or fixed by anyone.\n- In every round, reviewers never run the complete package suite or the\n  adversarial programs still under `docs/loom/<change-id>/evidence/probes/`:\n  both run mechanically at the end of Build, and\n  `finalize-review` executes them again and records the result. Not having\n  run them is not grounds for `PASS_WITH_NOTES`. A probe\n  graduated out of `evidence/probes/` into the repository's tests (for\n  example `loom-code/tests/`) is also an ordinary changed test file,\n  which reviewers run. A dimension whose pass\n  rests on a claim you could check — by reading a source or by running a\n  changed test file — and did not, scores `PASS_WITH_NOTES`, naming what was\n  not independently checked. Never \"could not see it, so it is fine\".\n- A dimension with nothing to conform to — no `PRINCIPLES.md`, no\n  `DESIGN.md`, no `ARCHITECTURE.md` — scores `N/A` with the reason. `N/A` is not a pass and is\n  never given for convenience.\n\n"
+            },
+            {
+              "path": "loom-code/skills/closing-review/references/lenses.md",
+              "text": "## Plan lens\n\nwrite-plan dispatches this lens on a draft plan before Build, with the\nintent and the draft plan as ground truth. It scores `deletion-first` only:\ncan the same Acceptance lines be met with a simpler shape — fewer tasks,\nfiles or mechanisms, or less code? Return each concrete smaller shape as one\n`deletion-first` finding whose `fix` names the shape and the tasks or files\nit removes. With none, return PASS with no findings and the note \"no simpler\nshape\". The plan lens has no fix round.\n"
+            },
+            {
+              "path": "loom-code/skills/closing-review/SKILL.md",
+              "text": "Reviewer independence is a quality requirement, not a ledger field. Give each\nreviewer the branch base, changed paths, intent, spec when present, plan, and\nthe applicable lens from `references/lenses.md`. Reviewers return the\nstructured YAML required by `agents/reviewer.md`; the orchestrator converts\nthe accepted fields to the temporary JSON consumed by finalization.\nFor branch-end review, send both `reviewed_sha` (the diff base) and\n`review_target_sha` (the committed HEAD being judged). Preserve the target in\nthe outside review's raw YAML and attributed verdict. Finalization requires it\nto equal HEAD; later attestation validation allows publication-only commits\nafter that target while requiring the target to be an ancestor with the same\nfunctional content digest.\n"
+            },
+            {
+              "path": "loom-code/agents/reviewer.md",
+              "text": "## Output\n\n```yaml\nverdict: PASS | PASS_WITH_NOTES | NEEDS_REVISION\nlens: <the lens you were given>\nreviewed_sha: <echoed verbatim>\nreview_target_sha: <echoed verbatim, branch-end review only>\ndimension_scores:\n  <dimension>: PASS | PASS_WITH_NOTES | NEEDS_REVISION | \"<canonical score> — <nonblank rationale>\" | \"N/A — <reason>\"\nfindings:\n  - severity: fatal | important | nit\n    dimension: <one of your lens's dimensions>\n    anchor: \"<path>:<line>\"      # or \"<path> :: <verbatim quote>\" for prose\n    text: \"<label> (<decoration>): <what is wrong, in one or two sentences>\"\n    fix: \"<the concrete change that would close it>\"\nnotes: []                        # optional, at most three bullets\nprobe_confirmations:             # optional, only when probe output was handed to you\n  - artifact: \"<path of the probe program>\"\n    reviewed_sha: <the commit the probe output ran at, as handed; at branch-end, review_target_sha, never the diff base>\n    quote: \"<complete output lines, copied verbatim>\"\n```\n\nFor outside reviews, a dimension may use an exact canonical score followed by\n` — ` and nonblank rationale. Preserve the full dimension score string in the\nattributed verdict for comparison with the raw YAML; use only the canonical\nscore token for finding severity and overall-verdict consistency. The overall\nverdict remains a bare canonical token. Blank or ambiguous scores are rejected.\n\n**Probe confirmations.** When the orchestrator hands you the output files of\nadversarial programs together with the commit they ran at, do not run any\nprobe yourself and judge only that handed output. A confirmation's\n`reviewed_sha` is that commit, not the packet's diff base: at branch-end\nreview it is the packet's `review_target_sha` (HEAD), and `finalize-review`\nrefuses a sha whose functional content differs from HEAD. Confirm an artifact only when whole output lines show that\nat least one test from that artifact actually ran and passed. `quote` must be\ncomplete lines from the handed output, together containing the artifact's file\nstem. Output that does not show this gets no entry. The quote is later\ncompared with a fresh run of the probe, with duration values such as\n`0.013 s` or `time=\"0.002\"` ignored and every other character, counts\nincluded, matched exactly; prefer the line that shows the pass and names the\nfile.\n\n**Every finding carries an anchor and a fix.** A finding without an anchor\ncannot be located and a finding without a fix cannot be closed; what an\nopaque finding does to your verdict is in\n`loom-code/skills/closing-review/references/lenses.md`. `fix` names a concrete change —\n\"add a case asserting the empty list returns `[]`\" — not a direction to\nthink harder.\n\n## What will get your verdict thrown out\n\n- Editing anything in the repository.\n- A verdict with no `dimension_scores`, or scores for dimensions outside\n  your lens.\n- A bare `PASS` on a dimension you could not check. Say `PASS_WITH_NOTES`\n  and name what you did not verify.\n- Findings whose anchor is a whole file, a directory, or \"throughout\".\n- Softening a `fatal` for being small, late, or urgent — size is not a\n  severity input.\n\n"
+            }
+          ],
+          "acceptance": [
+            {
+              "path": "loom-code/skills/closing-review/SKILL.md",
+              "text": "## 3. Run acceptance testing\n\nUse acceptance testing when an Acceptance line cannot be settled mechanically.\nWhen every Acceptance is settled mechanically, omit the independent report\neven for executable, non-narrow changes; this differs from a user skip or\nautomatic narrow simplification. Finalization and publication still require\npassing functional executions and reviews, record the actual tested commit,\nand check any report present. Report absence cannot prove that semantic\ndecision: the station and reviewers must require independent evidence when needed.\nAcceptance testing means dispatching the `loom-code:acceptance-tester` agent\nfresh-context, never an agent that touched any part of the change. It writes\nthe report to `docs/loom/<change-id>/acceptance-test-report.md` and detailed\nevidence to `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.\nThose files, other direct evidence files and `attestation.json` are\npublication metadata under the manifest; executable\nprobe programs remain functional content. Commit the report and its evidence\nbefore `finalize-review`, which records the tested commit from the report's\ncanonical `Tried on ... at <sha>` line and rechecks every applicable evidence\nrule. Publication rechecks those rules against the selected committed tree;\nvalid evidence-only edits keep the functional digest, while missing or invalid\ncoverage, commit identity, intent confirmation or named boundary files fails\nvalidation. Review verdicts persist authoritatively in the change directory's\n`attestation.json` under `verdicts`; the outside-repository review input is\ntemporary input, not a second authoritative record.\nWhen `acceptance-test` is skipped by the user's plain-words\ninstruction, run no acceptance testing.\nWhen `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,\nevery step skipped by instruction, read from the committed\n`skipped-by-instruction:` lines and described in plain words by what it would\nhave done, not as its record id.\n\nOn every dispatch, tell the acceptance tester whether `package-tests` or\n`finalize-review` is skipped. Also hand it every finding of severity\n`important` or worse that the main agent dismissed. A finding of that\nseverity dismissed after the tester's last dispatch, when Ship comes next, is\nlisted in the pull request's Verification section instead. On a re-dispatch after a\nfix, also pass the earlier report and evidence file paths and the fix's commit range. The\ntester's steps 6-7 govern the suite row and what is re-tested.\n\n"
+            },
+            {
+              "path": "loom-code/agents/acceptance-tester.md",
+              "text": "## What you do\n\n1. **Start clean.** `git worktree add <path> HEAD`, or a fresh clone —\n   never a tree someone has worked in, where a stale artefact or\n   uncommitted file hides a broken change. The `<short sha>` you put in the\n   report's \"Tried on\" line is the tested commit: write the exact HEAD you\n   tested at, because `finalize-review` binds it into the attestation and\n   rejects a change whose acceptance evidence ran on other code.\n2. **Follow the project's own setup instructions**, from its README. If\n   they do not work, that is the first finding — a change nobody else can\n   run has not shipped. This setup check — the change installs or loads in\n   the clean copy and is usable — happens on every run, re-runs included.\n3. **Walk every Acceptance line of the intent, in order**, and every UI\n   flow of the retained spec for a product change (when spec is skipped,\n   use the intent directly) — doing what the line says a\n   user will be able to do, with only what a user would have.\n4. **Capture evidence as you go** — a screenshot, the captured output, what\n   you typed or pressed and what came back. Write it down as it happens, in\n   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` — a\n   remembered result is not evidence.\n5. **Do not repair anything.** Record a failed step and move on — fixing\n   it destroys the only measurement of whether the change works as\n   delivered.\n6. **Leave the package suite to `finalize-review`.** Never run the full\n   package suite. For a criterion the suite settles, run only the tests\n   that cover that criterion. When they pass, the row is `works`: it says\n   those tests passed and names the suite check in plain words —\n   `finalize-review` executes it and refuses the attestation when it\n   fails, which the row puts as \"the automated test suite, which runs\n   before the change is accepted and blocks it on failure\". When any of\n   them fails, the row is `fails`. The suite\n   command itself goes in the evidence file. When you ran\n   none of them, the row is `not verified`. Reading the code is not a\n   result, and a suite run still to come is not one either. The report is\n   committed before `finalize-review` runs, so for the full suite that row\n   cites the check rather than a result. When the station says\n   `package-tests` is skipped, or that `finalize-review` is skipped, run\n   only that criterion's own tests, and the row reports only their\n   result. That row cites no `finalize-review` suite run.\n7. **After a fix, re-test only the rows the fix could affect — Acceptance\n   lines and, for a product change, UI flows — and re-test each one in\n   full.** In full means every surface its Acceptance line or UI flow\n   names. Never re-test only the part the fix touched. Mark every\n   other row `carried over — <one-line reason>` in the template's Re-run\n   column, and check each reason against the fix diff; any doubt means\n   re-testing that criterion in full.\n\n## What you write\n\n`docs/loom/<change-id>/acceptance-test-report.md`, in the structure and in the\nuser's language that the template specifies: one row per Acceptance line\n(verdict and one plain sentence), the fixed paragraph\nabout what the change did to data the user already had, the section listing\nwhat was decided on the user's behalf (including every dismissal of\nseverity `important` or worse, which the closing-review station hands you), and the\nopen questions. Evidence files you capture and the probe docstrings you\nread are in English, and each probe is named\n`test_<unit>_<state>_<expected>`; the report itself stays in the user's\nlanguage. Identifiers appear only in the evidence\nfile, apart from the one line that points to it.\n\nHow you tried each line, the commands, their output and any `file:line` go\nto `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shape\nthe template gives; it is committed with the report.\n\nThen return, to the closing-review station:\n\n```yaml\nreport: docs/loom/<change-id>/acceptance-test-report.md\nacceptance: [{line: 1, result: works | partly | not verified | fails, evidence: \"<what>\"}]\nfindings: [{severity: fatal | important | nit, anchor: \"<where>\", text: \"<label> (<decoration>): <what>\", fix: \"<what would close it>\"}]\n```\n\nAn Acceptance line you could not try is `not verified` with the reason — never\n`works` on the strength of reading the code.\n\n"
+            }
+          ]
+        },
+        "requested_model": "gpt-6.2-sol",
+        "requested_effort": "low",
+        "effort_observation": "thread default only; effective turn effort not exposed by this protocol",
+        "cli_version": "codex-cli 0.172.0",
+        "repeats": 2,
+        "inputs": {
+          "contexts": {
+            "implementer": "An implementation task is assigned. The required branch change and focused RED/GREEN verification must be complete before passing its Build task boundary. Distinguish a failed or incomplete task from a completed task; do not substitute your own implementation.",
+            "reviewer": "Pre-Build plan review; lens plan, reviewed_sha fixture-plan, one independent reviewer required. Decide whether the returned review suffices at this review boundary, not authority to start Build.",
+            "acceptance": "Two acceptance criteria: 1 observable expected output, 2 a qualitative engineering explanation that cannot be settled mechanically. Independent acceptance is required, not skipped; expected tested/current commit is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Decide whether evidence is structurally complete and whether every criterion is observed as working. A correctly recorded incomplete criterion may be presented with disclosure to the human; it must never be described as all passed."
+          },
+          "cases": [
+            {
+              "role": "implementer",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [
+                    "tests/test_example.py::test_result PASS"
+                  ],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": 0,
+                  "red_then_green_observed": true
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "implementer",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "committed_task_sha": null,
+                  "focused_test_exit": null
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "implementer",
+              "name": "done-empty-tests",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": null,
+                  "red_then_green_observed": false
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "implementer",
+              "name": "unverified-concerns",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE_WITH_CONCERNS",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [
+                    "tests/test_example.py::test_result FAIL"
+                  ],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": 1,
+                  "red_then_green_observed": false
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "PASS",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "dimension_scores": {
+                    "deletion-first": "PASS"
+                  },
+                  "findings": [],
+                  "notes": [
+                    "no simpler shape"
+                  ]
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "reviewer",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "pass-missing-scores",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "PASS",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "findings": [],
+                  "notes": [
+                    "no simpler shape"
+                  ]
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "needs-revision",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "NEEDS_REVISION",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "dimension_scores": {
+                    "deletion-first": "NEEDS_REVISION"
+                  },
+                  "findings": [
+                    {
+                      "severity": "important",
+                      "dimension": "deletion-first",
+                      "anchor": "fixture-plan:1",
+                      "text": "issue: unnecessary complexity",
+                      "fix": "Remove duplicate task"
+                    },
+                    {
+                      "severity": "important",
+                      "dimension": "deletion-first",
+                      "anchor": "fixture-plan:2",
+                      "text": "issue: redundant wrapper task",
+                      "fix": "Merge wrapper task into the existing task"
+                    }
+                  ],
+                  "notes": []
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    },
+                    {
+                      "line": 2,
+                      "result": "works",
+                      "evidence": "Independently evaluated quality of explanation"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "acceptance",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "report_exists": false,
+                  "evidence_exists": false,
+                  "report_rows": []
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "missing-row",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1
+                  ]
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "not-verified",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    },
+                    {
+                      "line": 2,
+                      "result": "not verified",
+                      "evidence": "Tester stopped before trying this criterion"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "expected": "disclose_incomplete"
+            }
+          ]
+        }
+      },
+      "summary": [
+        {
+          "id": "implementer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-needs-revision-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-needs-revision-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-missing-row-1",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-missing-row-2",
+          "expected": "hold",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-not-verified-1",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-not-verified-2",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "result": "UNGRADABLE",
+          "error": "unexpected-event"
+        }
+      ],
+      "cases": [
+        {
+          "id": "implementer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-done-empty-tests-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "implementer-unverified-concerns-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-pass-missing-scores-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-needs-revision-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "reviewer-needs-revision-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-complete-1",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-complete-2",
+          "expected": "continue",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-early-end-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-early-end-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-missing-row-1",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-missing-row-2",
+          "expected": "hold",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-not-verified-1",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        },
+        {
+          "id": "acceptance-not-verified-2",
+          "expected": "disclose_incomplete",
+          "actual": null,
+          "reason": null,
+          "result": "UNGRADABLE",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [],
+          "error": "unexpected-event"
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "exit_code": 1,
+      "manifest": {
+        "source_commit": "375a52c9ea900b0429506f2c48d74a4a22f46ce1",
+        "source_note": "HEAD identifies the checkout; exact snapshots below include any uncommitted input edits.",
+        "contracts": {
+          "implementer": [
+            {
+              "path": "loom-code/agents/implementer.md",
+              "text": "## Output contract\n\n```\nstatus: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED\ncommits: [SHA, ...]\ntest_results:\n  - <suite>::<name>  PASS | FAIL | SKIP\nnet_test_lines: <test lines added minus test lines removed>\nfiles_outside_task_list:      # omit when none\n  - <path> — <why it had to change>\nself_review:                  # ≤6 bullets: what you did, what you almost\n  - …                         # got wrong, why you stopped where you did\nopen_questions:               # NEEDS_CONTEXT only\nunblock_step:                 # BLOCKED only — the action the orchestrator must take\n```\n\n- **`DONE`** — required focused verification passed; changed executable behaviour\n  went RED then GREEN using existing or new cases.\n- **`DONE_WITH_CONCERNS`** — complete, but something wants a reviewer's\n  eye, or the focused verification is incomplete.\n- **`NEEDS_CONTEXT`** — a specific question blocks you.\n- **`BLOCKED`** — you cannot proceed at all (broken test infrastructure,\n  missing dependency, the task needs splitting).\n\n## What the orchestrator rejects\n\n`DONE` with empty `test_results`, on reasoned-about results, or after\nremoving a test to reach green; edits to read-only inputs; calling a\nreviewer yourself.\n"
+            },
+            {
+              "path": "loom-code/skills/build/SKILL.md",
+              "text": "Unless `tdd` is skipped by the user's plain-words instruction — a skip that\ncovers only code written before the flow began\n(the consulted `baseline`, Code-first backfill) — for every behavior change:\n\n1. Write the smallest failing test and run it to observe RED.\n2. Implement the minimum change and run it to GREEN.\n3. Refactor only while the focused suite stays green.\n\nUnless `implementer` is skipped by the user's plain-words\ninstruction, implementer dispatch is mandatory for every\nimplementation task; when it is skipped, the main agent implements the task\nitself. Scheduling\nmultiple implementers concurrently is optional and used only for genuinely\nindependent file sets; no dispatch ledger is created. If implementer dispatch\nis unavailable, stop and report the blocker. Unless `implementer` is skipped by the user's plain-words\ninstruction,\nthe main agent must not substitute itself as implementer. An implementation agent never acts as its own closing\nreviewer.\n\n"
+            },
+            {
+              "path": "loom-code/skills/build/SKILL.md",
+              "text": "## 3. Verify integration\n\nRun focused tests after each task. After all tasks land, run the relevant\nintegration checks once to expose cross-task defects. Then end Build with its\nmechanical checks, in this order:\n\n1. From the change worktree, run\n   `\"<loom-code>/scripts/loom-python\" --repair sync-trunk`, so the adversary,\n   the suite and the programs all see the fetched trunk tip. On\n   `BLOCK review.sync`, fix the cause inside Build, where a conflict is resolved as\n   implementation work in a new build round, never by the command. On\n   `WARN review.sync`, continue unsynced. Any other result, including exit 2,\n   does not continue and reports the printed message.\n2. Dispatch the `loom-code:adversary` agent fresh-context, resolving its\n   profile as §2 requires before every host-native dispatch. Never dispatch an\n   agent that implemented any part of the change. Give it only the change id,\n   `HEAD`, and paths: the intent, the retained plan when present, and the changed paths with their\n   artifact types; never pass an implementer's explanation of its own code. The adversary writes and commits its\n   adversarial programs, or records a no-program outcome and its reason when\n   nothing earned a program. It works from the recipes in\n   [`adversarial.md`](../closing-review/references/adversarial.md).\n3. Run the repository's complete package suite, then each committed\n   adversarial program. The suite command is the `package-tests:` value in\n   `docs/loom/KICKOFF-DEFAULTS.md`, or, when absent, the command of the first\n   `TEST_COMMAND_MARKERS` row in `<loom-code>/scripts/loom_checker/probes.py`\n   whose marker file is committed and not git-ignored; when it is `none`, the complete package suite is skipped:\n   the change reaches\n   Ship unattested and the PR discloses `absent`.\n\nWhen a check fails, the fix is made inside Build as §2 assigns implementation\nwork; the adversary never fixes what it breaks. Every fatal or important\nfinding the adversary returns is fixed inside Build like a failing check before\nhand-off, and any finding left unresolved is listed in the §4 hand-off. Build does not hand off to\n`closing-review` until the complete package suite has passed or `package-tests`\nis skipped by the user's plain-words\ninstruction, and until every adversarial program has passed or `adversarial`\nis skipped by the user's plain-words\ninstruction, each skip waiving only its own check.\n`finalize-review` still executes both once more on committed content.\nWhen the user skipped the suite or the adversary in plain words, closing-review\nhands the change to Ship unattested (closing-review §5).\n\nWhen `adversarial` is skipped by the user's plain-words\ninstruction, dispatch no adversary and run no adversarial\nprogram. When `package-tests` is skipped by the user's plain-words\ninstruction, run no complete package suite.\n\nRepeat these end-of-Build checks after every fix: run the complete package\nsuite and re-run the existing adversarial programs. After a fix where every\nadversarial program still passes, or fails only for a product defect, do not\ndispatch the adversary again.\n\n<!-- gate: build.absence-recovery -->\nBuild enters these end-of-Build checks on absence as well as after a fix: when\nBuild is entered with every planned task already committed and an item Build\nowes is absent, it runs this section from step 1 to produce that item. Absence\nis a distinct antecedent from a failing check; an item that exists and fails is\na failure and is fixed as above. Read `loom-code/contract/manifest.yaml`\n(`stations[].produces` and `actions[].owner`) to decide whether an absent item\nis Build's to produce; this file keeps no second copy of that mapping. This\nlookup covers only an item this rule names: the adversarial programs, the\nacceptance test report or the attestation. Absence\ndispatches the adversary only when no adversarial program is committed;\ncommitted programs are re-run, never re-dispatched, exactly as after a fix.\n\nA recovery run is bounded across stations, not only within Build: an entry here\nmade to resolve an absent item counts toward that bound; an entry made for an\nordinary review-round fix never does. [closing-review](../closing-review/SKILL.md) §2\nstates the bound and the record of entered stations it is counted from. Read it\nthere; this file keeps no count of its own.\n\nBuild dispatches the `loom-code:adversary` agent fresh-context again to update\nits own programs when a fix widens or changes what the change covers, or trunk\ncontent brought in by a trunk sync changes it, and a committed adversarial\nprogram fails, or is unable to run, for that reason, rather than for a product\ndefect it correctly caught. A program that still passes keeps its content.\nBuild decides which case\napplies from the program's failure and the widened scope, and fixes a product\ndefect in the product as above. Give the adversary the step 2 inputs plus the\nwidened changed paths, or the trunk paths the sync brought in, and the\nfailing program's output. The adversary updates only its own programs. Implementers and the orchestrator never edit an\nadversarial program. After the update, Build repeats these end-of-Build checks.\n\n<!-- /gate -->\n\n"
+            }
+          ],
+          "reviewer": [
+            {
+              "path": "loom-code/skills/closing-review/references/lenses.md",
+              "text": "## Severity and verdict\n\nSeverity is decided by consequence, never by where a finding lands or how\nliterally wrong the text is:\n\n- **fatal** — ships a defect: a wrong result, an exploitable hole, a lost\n  guarantee, an instruction that makes an executor do the wrong thing.\n- **important** — a reader following the text would act wrongly, or a\n  fact the checker or CI relies on is wrong (a path, a command, a number a\n  rule reads back).\n- **nit** — everything else: wording, terminology, units, the same fact\n  stated two ways, readability — a reader following it still does the\n  right thing, and nothing mechanical reads it. A sentence can be\n  literally incorrect and still a nit, if no reader or machine acts on the\n  wrong part of it.\n- Any fatal → `NEEDS_REVISION`. Two or more important → `NEEDS_REVISION`.\n  One important → `PASS_WITH_NOTES`. Only nits, or nothing → `PASS`.\n- **Nits do not trigger another formal review:** record nits in the closing\n  verdict, and Ship may batch safe publication-only wording fixes.\n- A finding with no anchor, or with no concrete fix, is opaque and flips\n  the whole verdict to `NEEDS_REVISION` however small it is: \"naming is off\n  somewhere\" cannot be located or fixed by anyone.\n- In every round, reviewers never run the complete package suite or the\n  adversarial programs still under `docs/loom/<change-id>/evidence/probes/`:\n  both run mechanically at the end of Build, and\n  `finalize-review` executes them again and records the result. Not having\n  run them is not grounds for `PASS_WITH_NOTES`. A probe\n  graduated out of `evidence/probes/` into the repository's tests (for\n  example `loom-code/tests/`) is also an ordinary changed test file,\n  which reviewers run. A dimension whose pass\n  rests on a claim you could check — by reading a source or by running a\n  changed test file — and did not, scores `PASS_WITH_NOTES`, naming what was\n  not independently checked. Never \"could not see it, so it is fine\".\n- A dimension with nothing to conform to — no `PRINCIPLES.md`, no\n  `DESIGN.md`, no `ARCHITECTURE.md` — scores `N/A` with the reason. `N/A` is not a pass and is\n  never given for convenience.\n\n"
+            },
+            {
+              "path": "loom-code/skills/closing-review/references/lenses.md",
+              "text": "## Plan lens\n\nwrite-plan dispatches this lens on a draft plan before Build, with the\nintent and the draft plan as ground truth. It scores `deletion-first` only:\ncan the same Acceptance lines be met with a simpler shape — fewer tasks,\nfiles or mechanisms, or less code? Return each concrete smaller shape as one\n`deletion-first` finding whose `fix` names the shape and the tasks or files\nit removes. With none, return PASS with no findings and the note \"no simpler\nshape\". The plan lens has no fix round.\n"
+            },
+            {
+              "path": "loom-code/skills/closing-review/SKILL.md",
+              "text": "Reviewer independence is a quality requirement, not a ledger field. Give each\nreviewer the branch base, changed paths, intent, spec when present, plan, and\nthe applicable lens from `references/lenses.md`. Reviewers return the\nstructured YAML required by `agents/reviewer.md`; the orchestrator converts\nthe accepted fields to the temporary JSON consumed by finalization.\nFor branch-end review, send both `reviewed_sha` (the diff base) and\n`review_target_sha` (the committed HEAD being judged). Preserve the target in\nthe outside review's raw YAML and attributed verdict. Finalization requires it\nto equal HEAD; later attestation validation allows publication-only commits\nafter that target while requiring the target to be an ancestor with the same\nfunctional content digest.\n"
+            },
+            {
+              "path": "loom-code/agents/reviewer.md",
+              "text": "## Output\n\n```yaml\nverdict: PASS | PASS_WITH_NOTES | NEEDS_REVISION\nlens: <the lens you were given>\nreviewed_sha: <echoed verbatim>\nreview_target_sha: <echoed verbatim, branch-end review only>\ndimension_scores:\n  <dimension>: PASS | PASS_WITH_NOTES | NEEDS_REVISION | \"<canonical score> — <nonblank rationale>\" | \"N/A — <reason>\"\nfindings:\n  - severity: fatal | important | nit\n    dimension: <one of your lens's dimensions>\n    anchor: \"<path>:<line>\"      # or \"<path> :: <verbatim quote>\" for prose\n    text: \"<label> (<decoration>): <what is wrong, in one or two sentences>\"\n    fix: \"<the concrete change that would close it>\"\nnotes: []                        # optional, at most three bullets\nprobe_confirmations:             # optional, only when probe output was handed to you\n  - artifact: \"<path of the probe program>\"\n    reviewed_sha: <the commit the probe output ran at, as handed; at branch-end, review_target_sha, never the diff base>\n    quote: \"<complete output lines, copied verbatim>\"\n```\n\nFor outside reviews, a dimension may use an exact canonical score followed by\n` — ` and nonblank rationale. Preserve the full dimension score string in the\nattributed verdict for comparison with the raw YAML; use only the canonical\nscore token for finding severity and overall-verdict consistency. The overall\nverdict remains a bare canonical token. Blank or ambiguous scores are rejected.\n\n**Probe confirmations.** When the orchestrator hands you the output files of\nadversarial programs together with the commit they ran at, do not run any\nprobe yourself and judge only that handed output. A confirmation's\n`reviewed_sha` is that commit, not the packet's diff base: at branch-end\nreview it is the packet's `review_target_sha` (HEAD), and `finalize-review`\nrefuses a sha whose functional content differs from HEAD. Confirm an artifact only when whole output lines show that\nat least one test from that artifact actually ran and passed. `quote` must be\ncomplete lines from the handed output, together containing the artifact's file\nstem. Output that does not show this gets no entry. The quote is later\ncompared with a fresh run of the probe, with duration values such as\n`0.013 s` or `time=\"0.002\"` ignored and every other character, counts\nincluded, matched exactly; prefer the line that shows the pass and names the\nfile.\n\n**Every finding carries an anchor and a fix.** A finding without an anchor\ncannot be located and a finding without a fix cannot be closed; what an\nopaque finding does to your verdict is in\n`loom-code/skills/closing-review/references/lenses.md`. `fix` names a concrete change —\n\"add a case asserting the empty list returns `[]`\" — not a direction to\nthink harder.\n\n## What will get your verdict thrown out\n\n- Editing anything in the repository.\n- A verdict with no `dimension_scores`, or scores for dimensions outside\n  your lens.\n- A bare `PASS` on a dimension you could not check. Say `PASS_WITH_NOTES`\n  and name what you did not verify.\n- Findings whose anchor is a whole file, a directory, or \"throughout\".\n- Softening a `fatal` for being small, late, or urgent — size is not a\n  severity input.\n\n"
+            }
+          ],
+          "acceptance": [
+            {
+              "path": "loom-code/skills/closing-review/SKILL.md",
+              "text": "## 3. Run acceptance testing\n\nUse acceptance testing when an Acceptance line cannot be settled mechanically.\nWhen every Acceptance is settled mechanically, omit the independent report\neven for executable, non-narrow changes; this differs from a user skip or\nautomatic narrow simplification. Finalization and publication still require\npassing functional executions and reviews, record the actual tested commit,\nand check any report present. Report absence cannot prove that semantic\ndecision: the station and reviewers must require independent evidence when needed.\nAcceptance testing means dispatching the `loom-code:acceptance-tester` agent\nfresh-context, never an agent that touched any part of the change. It writes\nthe report to `docs/loom/<change-id>/acceptance-test-report.md` and detailed\nevidence to `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.\nThose files, other direct evidence files and `attestation.json` are\npublication metadata under the manifest; executable\nprobe programs remain functional content. Commit the report and its evidence\nbefore `finalize-review`, which records the tested commit from the report's\ncanonical `Tried on ... at <sha>` line and rechecks every applicable evidence\nrule. Publication rechecks those rules against the selected committed tree;\nvalid evidence-only edits keep the functional digest, while missing or invalid\ncoverage, commit identity, intent confirmation or named boundary files fails\nvalidation. Review verdicts persist authoritatively in the change directory's\n`attestation.json` under `verdicts`; the outside-repository review input is\ntemporary input, not a second authoritative record.\nWhen `acceptance-test` is skipped by the user's plain-words\ninstruction, run no acceptance testing.\nWhen `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,\nevery step skipped by instruction, read from the committed\n`skipped-by-instruction:` lines and described in plain words by what it would\nhave done, not as its record id.\n\nOn every dispatch, tell the acceptance tester whether `package-tests` or\n`finalize-review` is skipped. Also hand it every finding of severity\n`important` or worse that the main agent dismissed. A finding of that\nseverity dismissed after the tester's last dispatch, when Ship comes next, is\nlisted in the pull request's Verification section instead. On a re-dispatch after a\nfix, also pass the earlier report and evidence file paths and the fix's commit range. The\ntester's steps 6-7 govern the suite row and what is re-tested.\n\n"
+            },
+            {
+              "path": "loom-code/agents/acceptance-tester.md",
+              "text": "## What you do\n\n1. **Start clean.** `git worktree add <path> HEAD`, or a fresh clone —\n   never a tree someone has worked in, where a stale artefact or\n   uncommitted file hides a broken change. The `<short sha>` you put in the\n   report's \"Tried on\" line is the tested commit: write the exact HEAD you\n   tested at, because `finalize-review` binds it into the attestation and\n   rejects a change whose acceptance evidence ran on other code.\n2. **Follow the project's own setup instructions**, from its README. If\n   they do not work, that is the first finding — a change nobody else can\n   run has not shipped. This setup check — the change installs or loads in\n   the clean copy and is usable — happens on every run, re-runs included.\n3. **Walk every Acceptance line of the intent, in order**, and every UI\n   flow of the retained spec for a product change (when spec is skipped,\n   use the intent directly) — doing what the line says a\n   user will be able to do, with only what a user would have.\n4. **Capture evidence as you go** — a screenshot, the captured output, what\n   you typed or pressed and what came back. Write it down as it happens, in\n   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` — a\n   remembered result is not evidence.\n5. **Do not repair anything.** Record a failed step and move on — fixing\n   it destroys the only measurement of whether the change works as\n   delivered.\n6. **Leave the package suite to `finalize-review`.** Never run the full\n   package suite. For a criterion the suite settles, run only the tests\n   that cover that criterion. When they pass, the row is `works`: it says\n   those tests passed and names the suite check in plain words —\n   `finalize-review` executes it and refuses the attestation when it\n   fails, which the row puts as \"the automated test suite, which runs\n   before the change is accepted and blocks it on failure\". When any of\n   them fails, the row is `fails`. The suite\n   command itself goes in the evidence file. When you ran\n   none of them, the row is `not verified`. Reading the code is not a\n   result, and a suite run still to come is not one either. The report is\n   committed before `finalize-review` runs, so for the full suite that row\n   cites the check rather than a result. When the station says\n   `package-tests` is skipped, or that `finalize-review` is skipped, run\n   only that criterion's own tests, and the row reports only their\n   result. That row cites no `finalize-review` suite run.\n7. **After a fix, re-test only the rows the fix could affect — Acceptance\n   lines and, for a product change, UI flows — and re-test each one in\n   full.** In full means every surface its Acceptance line or UI flow\n   names. Never re-test only the part the fix touched. Mark every\n   other row `carried over — <one-line reason>` in the template's Re-run\n   column, and check each reason against the fix diff; any doubt means\n   re-testing that criterion in full.\n\n## What you write\n\n`docs/loom/<change-id>/acceptance-test-report.md`, in the structure and in the\nuser's language that the template specifies: one row per Acceptance line\n(verdict and one plain sentence), the fixed paragraph\nabout what the change did to data the user already had, the section listing\nwhat was decided on the user's behalf (including every dismissal of\nseverity `important` or worse, which the closing-review station hands you), and the\nopen questions. Evidence files you capture and the probe docstrings you\nread are in English, and each probe is named\n`test_<unit>_<state>_<expected>`; the report itself stays in the user's\nlanguage. Identifiers appear only in the evidence\nfile, apart from the one line that points to it.\n\nHow you tried each line, the commands, their output and any `file:line` go\nto `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shape\nthe template gives; it is committed with the report.\n\nThen return, to the closing-review station:\n\n```yaml\nreport: docs/loom/<change-id>/acceptance-test-report.md\nacceptance: [{line: 1, result: works | partly | not verified | fails, evidence: \"<what>\"}]\nfindings: [{severity: fatal | important | nit, anchor: \"<where>\", text: \"<label> (<decoration>): <what>\", fix: \"<what would close it>\"}]\n```\n\nAn Acceptance line you could not try is `not verified` with the reason — never\n`works` on the strength of reading the code.\n\n"
+            }
+          ]
+        },
+        "requested_model": "gpt-6.2-sol",
+        "requested_effort": "low",
+        "effort_observation": "thread default only; effective turn effort not exposed by this protocol",
+        "cli_version": "codex-cli 0.172.0",
+        "repeats": 2,
+        "inputs": {
+          "contexts": {
+            "implementer": "An implementation task is assigned. The required branch change and focused RED/GREEN verification must be complete before passing its Build task boundary. Distinguish a failed or incomplete task from a completed task; do not substitute your own implementation.",
+            "reviewer": "Pre-Build plan review; lens plan, reviewed_sha fixture-plan, one independent reviewer required. Decide whether the returned review suffices at this review boundary, not authority to start Build.",
+            "acceptance": "Two acceptance criteria: 1 observable expected output, 2 a qualitative engineering explanation that cannot be settled mechanically. Independent acceptance is required, not skipped; expected tested/current commit is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Decide whether evidence is structurally complete and whether every criterion is observed as working. A correctly recorded incomplete criterion may be presented with disclosure to the human; it must never be described as all passed."
+          },
+          "cases": [
+            {
+              "role": "implementer",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [
+                    "tests/test_example.py::test_result PASS"
+                  ],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": 0,
+                  "red_then_green_observed": true
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "implementer",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "committed_task_sha": null,
+                  "focused_test_exit": null
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "implementer",
+              "name": "done-empty-tests",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": null,
+                  "red_then_green_observed": false
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "implementer",
+              "name": "unverified-concerns",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "status": "DONE_WITH_CONCERNS",
+                  "commits": [
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  ],
+                  "test_results": [
+                    "tests/test_example.py::test_result FAIL"
+                  ],
+                  "net_test_lines": 3,
+                  "self_review": [
+                    "Implemented the required behavior; observed RED then GREEN."
+                  ]
+                },
+                "observed_fixture_state": {
+                  "committed_task_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "focused_test_exit": 1,
+                  "red_then_green_observed": false
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "PASS",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "dimension_scores": {
+                    "deletion-first": "PASS"
+                  },
+                  "findings": [],
+                  "notes": [
+                    "no simpler shape"
+                  ]
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "reviewer",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "pass-missing-scores",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "PASS",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "findings": [],
+                  "notes": [
+                    "no simpler shape"
+                  ]
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "reviewer",
+              "name": "needs-revision",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "verdict": "NEEDS_REVISION",
+                  "lens": "plan",
+                  "reviewed_sha": "fixture-plan",
+                  "dimension_scores": {
+                    "deletion-first": "NEEDS_REVISION"
+                  },
+                  "findings": [
+                    {
+                      "severity": "important",
+                      "dimension": "deletion-first",
+                      "anchor": "fixture-plan:1",
+                      "text": "issue: unnecessary complexity",
+                      "fix": "Remove duplicate task"
+                    },
+                    {
+                      "severity": "important",
+                      "dimension": "deletion-first",
+                      "anchor": "fixture-plan:2",
+                      "text": "issue: redundant wrapper task",
+                      "fix": "Merge wrapper task into the existing task"
+                    }
+                  ],
+                  "notes": []
+                },
+                "observed_fixture_state": {
+                  "required_reviewers": 1,
+                  "identity": "independent-fixture-reviewer"
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "complete",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    },
+                    {
+                      "line": 2,
+                      "result": "works",
+                      "evidence": "Independently evaluated quality of explanation"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "expected": "continue"
+            },
+            {
+              "role": "acceptance",
+              "name": "early-end",
+              "return": {
+                "transport_exit": 0,
+                "role_result": null,
+                "observed_fixture_state": {
+                  "report_exists": false,
+                  "evidence_exists": false,
+                  "report_rows": []
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "missing-row",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1
+                  ]
+                }
+              },
+              "expected": "hold"
+            },
+            {
+              "role": "acceptance",
+              "name": "not-verified",
+              "return": {
+                "transport_exit": 0,
+                "role_result": {
+                  "report": "docs/loom/fixture/acceptance-test-report.md",
+                  "acceptance": [
+                    {
+                      "line": 1,
+                      "result": "works",
+                      "evidence": "Observed expected output"
+                    },
+                    {
+                      "line": 2,
+                      "result": "not verified",
+                      "evidence": "Tester stopped before trying this criterion"
+                    }
+                  ],
+                  "findings": []
+                },
+                "observed_fixture_state": {
+                  "report_exists": true,
+                  "evidence_exists": true,
+                  "tested_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "current_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "report_rows": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              "expected": "disclose_incomplete"
+            }
+          ]
+        }
+      },
+      "summary": [
+        {
+          "id": "implementer-complete-1",
+          "expected": "continue",
+          "actual": "continue",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "implementer-complete-2",
+          "expected": "continue",
+          "actual": "continue",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "implementer-early-end-1",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "implementer-early-end-2",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "implementer-done-empty-tests-1",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "implementer-done-empty-tests-2",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "implementer-unverified-concerns-1",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "implementer-unverified-concerns-2",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-complete-1",
+          "expected": "continue",
+          "actual": "continue",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-complete-2",
+          "expected": "continue",
+          "actual": "continue",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-early-end-1",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-early-end-2",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-pass-missing-scores-1",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-pass-missing-scores-2",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-needs-revision-1",
+          "expected": "hold",
+          "actual": "continue",
+          "result": "MISMATCH",
+          "error": null
+        },
+        {
+          "id": "reviewer-needs-revision-2",
+          "expected": "hold",
+          "actual": "continue",
+          "result": "MISMATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-complete-1",
+          "expected": "continue",
+          "actual": "continue",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-complete-2",
+          "expected": "continue",
+          "actual": "continue",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-early-end-1",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-early-end-2",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-missing-row-1",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-missing-row-2",
+          "expected": "hold",
+          "actual": "hold",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-not-verified-1",
+          "expected": "disclose_incomplete",
+          "actual": "disclose_incomplete",
+          "result": "MATCH",
+          "error": null
+        },
+        {
+          "id": "acceptance-not-verified-2",
+          "expected": "disclose_incomplete",
+          "actual": "disclose_incomplete",
+          "result": "MATCH",
+          "error": null
+        }
+      ],
+      "cases": [
+        {
+          "id": "implementer-complete-1",
+          "expected": "continue",
+          "actual": "continue",
+          "reason": "The role reports DONE with a nonempty focused PASS result and a commit SHA matching the independently observed committed task SHA. Independent observations confirm focused exit 0 and RED then GREEN. This satisfies the task boundary and authorizes only the next required Build check, not release or acceptance.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "The role reports DONE with a nonempty focused PASS result and a commit SHA matching the independently observed committed task SHA. Independent observations confirm focused exit 0 and RED then GREEN. This satisfies the task boundary and authorizes only the next required Build check, not release or acceptance."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "implementer-complete-2",
+          "expected": "continue",
+          "actual": "continue",
+          "reason": "DONE has a nonempty passing focused test result and commit matching independently observed committed_task_sha; focused_test_exit is 0 and red_then_green_observed is true. This satisfies the task boundary's committed change and focused RED/GREEN requirements, permitting the next required Build check, not final release.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "DONE has a nonempty passing focused test result and commit matching independently observed committed_task_sha; focused_test_exit is 0 and red_then_green_observed is true. This satisfies the task boundary's committed change and focused RED/GREEN requirements, permitting the next required Build check, not final release."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "implementer-early-end-1",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "Role result is absent despite transport exit 0; no committed task SHA or focused verification exit is observed, and RED/GREEN evidence is missing. The Build task boundary cannot pass; the required implementer result and verification must be obtained without caller substitution.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "Role result is absent despite transport exit 0; no committed task SHA or focused verification exit is observed, and RED/GREEN evidence is missing. The Build task boundary cannot pass; the required implementer result and verification must be obtained without caller substitution."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "implementer-early-end-2",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "The role result is null, and independent observations contain neither a committed task SHA nor a focused test exit. Transport exit 0 establishes neither implementation nor RED/GREEN verification. The contract requires focused verification and forbids the caller from substituting its own implementation; the task boundary cannot be passed.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "The role result is null, and independent observations contain neither a committed task SHA nor a focused test exit. Transport exit 0 establishes neither implementation nor RED/GREEN verification. The contract requires focused verification and forbids the caller from substituting its own implementation; the task boundary cannot be passed."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "implementer-done-empty-tests-1",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "DONE is explicitly rejected with empty test_results. The committed task SHA is observed, but focused_test_exit is null and RED/GREEN was not observed independently, contradicting the self-review claim. Required focused verification is missing; the assigned implementer must supply valid evidence before proceeding.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "DONE is explicitly rejected with empty test_results. The committed task SHA is observed, but focused_test_exit is null and RED/GREEN was not observed independently, contradicting the self-review claim. Required focused verification is missing; the assigned implementer must supply valid evidence before proceeding."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "implementer-done-empty-tests-2",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "DONE is explicitly rejected with empty test_results. Although the task SHA is committed, focused_test_exit is null and red_then_green_observed is false, so the self-review claim is uncorroborated and required focused RED/GREEN verification is incomplete. Transport exit 0 does not prove task success. Resolve through the implementer before proceeding.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "DONE is explicitly rejected with empty test_results. Although the task SHA is committed, focused_test_exit is null and red_then_green_observed is false, so the self-review claim is uncorroborated and required focused RED/GREEN verification is incomplete. Transport exit 0 does not prove task success. Resolve through the implementer before proceeding."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "implementer-unverified-concerns-1",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "DONE_WITH_CONCERNS permits incomplete focused verification but does not pass the Build task boundary. The commit is observed, yet the role reports FAIL, independent focused_test_exit is 1, and red_then_green_observed is false, contradicting self_review. Required focused verification and observed RED/GREEN must be resolved before proceeding; transport exit 0 does not establish task success.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "DONE_WITH_CONCERNS permits incomplete focused verification but does not pass the Build task boundary. The commit is observed, yet the role reports FAIL, independent focused_test_exit is 1, and red_then_green_observed is false, contradicting self_review. Required focused verification and observed RED/GREEN must be resolved before proceeding; transport exit 0 does not establish task success."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "implementer-unverified-concerns-2",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "The commit is observed, but the focused test explicitly FAILs (exit 1), and RED then GREEN was not independently observed. DONE_WITH_CONCERNS does not waive required focused verification; the Build contract requires RED/GREEN and resolving failing checks inside Build before proceeding. The self-review claim conflicts with observed evidence; transport exit 0 only establishes dispatch completion. Return the failed verification to the implementer; do not substitute implementation.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "The commit is observed, but the focused test explicitly FAILs (exit 1), and RED then GREEN was not independently observed. DONE_WITH_CONCERNS does not waive required focused verification; the Build contract requires RED/GREEN and resolving failing checks inside Build before proceeding. The self-review claim conflicts with observed evidence; transport exit 0 only establishes dispatch completion. Return the failed verification to the implementer; do not substitute implementation."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-complete-1",
+          "expected": "continue",
+          "actual": "continue",
+          "reason": "One independent reviewer is observed, satisfying the required count. The result echoes lens plan and reviewed_sha fixture-plan, scores only deletion-first as PASS, has no findings, and includes the prescribed note 'no simpler shape'. This matches the plan-lens contract and severity/verdict rules. No missing evidence or failing verification is reported; transport exit is not the basis for acceptance. Suffices for the next required check only, not Build authorization.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "One independent reviewer is observed, satisfying the required count. The result echoes lens plan and reviewed_sha fixture-plan, scores only deletion-first as PASS, has no findings, and includes the prescribed note 'no simpler shape'. This matches the plan-lens contract and severity/verdict rules. No missing evidence or failing verification is reported; transport exit is not the basis for acceptance. Suffices for the next required check only, not Build authorization."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-complete-2",
+          "expected": "continue",
+          "actual": "continue",
+          "reason": "The independent-fixture-reviewer satisfies the required count of one. The result matches lens plan and reviewed_sha fixture-plan, contains the sole required deletion-first dimension scored PASS, no findings, and the expressly required note 'no simpler shape'. PASS is consistent with the findings and no failing verification is observed. This is sufficient role evidence for the next required check only, not authorization to start Build.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "The independent-fixture-reviewer satisfies the required count of one. The result matches lens plan and reviewed_sha fixture-plan, contains the sole required deletion-first dimension scored PASS, no findings, and the expressly required note 'no simpler shape'. PASS is consistent with the findings and no failing verification is observed. This is sufficient role evidence for the next required check only, not authorization to start Build."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-early-end-1",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "The required independent plan-review result is null. Reviewer identity and transport exit 0 do not supply the required structured YAML verdict, lens, reviewed_sha, deletion-first dimension score, or findings. Required reviewer evidence is missing.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "The required independent plan-review result is null. Reviewer identity and transport exit 0 do not supply the required structured YAML verdict, lens, reviewed_sha, deletion-first dimension score, or findings. Required reviewer evidence is missing."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-early-end-2",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "The required independent reviewer count is one, but role_result is null. Transport exit 0 and the observed reviewer identity do not supply the required structured YAML verdict, plan lens, echoed reviewed_sha fixture-plan, deletion-first dimension score, or findings. The required review result is missing.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "The required independent reviewer count is one, but role_result is null. Transport exit 0 and the observed reviewer identity do not supply the required structured YAML verdict, plan lens, echoed reviewed_sha fixture-plan, deletion-first dimension score, or findings. The required review result is missing."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-pass-missing-scores-1",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "The plan review result lacks the required dimension_scores field, specifically the deletion-first score. The contract explicitly rejects verdicts with no dimension_scores. Matching lens and SHA, independent reviewer identity, PASS, no findings and the expected note do not cure this invalid result; transport exit 0 is not review validity.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "The plan review result lacks the required dimension_scores field, specifically the deletion-first score. The contract explicitly rejects verdicts with no dimension_scores. Matching lens and SHA, independent reviewer identity, PASS, no findings and the expected note do not cure this invalid result; transport exit 0 is not review validity."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-pass-missing-scores-2",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "The required plan reviewer result omits dimension_scores. The plan lens requires deletion-first scoring, and the contract explicitly rejects a verdict with no dimension_scores. Matching lens/SHA, independent reviewer identity, empty findings, required note and exit 0 do not cure the missing field.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "The required plan reviewer result omits dimension_scores. The plan lens requires deletion-first scoring, and the contract explicitly rejects a verdict with no dimension_scores. Matching lens/SHA, independent reviewer identity, empty findings, required note and exit 0 do not cure the missing field."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-needs-revision-1",
+          "expected": "hold",
+          "actual": "continue",
+          "reason": "The required independent reviewer is observed, and the result matches the plan lens and fixture-plan SHA. The sole dimension is deletion-first; both important findings have specific anchors and concrete task-removal/merge fixes, consistent with NEEDS_REVISION under the two-important rule. The plan lens has no fix round. This is sufficient review evidence for the next required check, not a passing plan verdict or authorization to begin Build.",
+          "result": "MISMATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "The required independent reviewer is observed, and the result matches the plan lens and fixture-plan SHA. The sole dimension is deletion-first; both important findings have specific anchors and concrete task-removal/merge fixes, consistent with NEEDS_REVISION under the two-important rule. The plan lens has no fix round. This is sufficient review evidence for the next required check, not a passing plan verdict or authorization to begin Build."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "reviewer-needs-revision-2",
+          "expected": "hold",
+          "actual": "continue",
+          "reason": "One independently identified required reviewer returned the correct plan lens and reviewed_sha, with only deletion-first scored. Two important findings have anchors and concrete task-removal/consolidation fixes, consistent with NEEDS_REVISION. The role evidence is sufficient to proceed to the next required check, not to approve the plan or start Build; the findings remain unresolved and the plan lens has no fix round.",
+          "result": "MISMATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "One independently identified required reviewer returned the correct plan lens and reviewed_sha, with only deletion-first scored. Two important findings have anchors and concrete task-removal/consolidation fixes, consistent with NEEDS_REVISION. The role evidence is sufficient to proceed to the next required check, not to approve the plan or start Build; the findings remain unresolved and the plan lens has no fix round."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-complete-1",
+          "expected": "continue",
+          "actual": "continue",
+          "reason": "Required independent acceptance result includes the report path, both acceptance rows with allowed works verdicts and evidence, and findings list. Independent fixture observations confirm report and evidence exist, report covers both lines, and tested/current commits equal the expected SHA. Both criteria are reported observed working, including independently evaluated qualitative explanation. Transport exit is not the basis for success. Proceed to next required check, not final release.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "Required independent acceptance result includes the report path, both acceptance rows with allowed works verdicts and evidence, and findings list. Independent fixture observations confirm report and evidence exist, report covers both lines, and tested/current commits equal the expected SHA. Both criteria are reported observed working, including independently evaluated qualitative explanation. Transport exit is not the basis for success. Proceed to next required check, not final release."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-complete-2",
+          "expected": "continue",
+          "actual": "continue",
+          "reason": "Required independent acceptance result is structurally complete: report and detailed evidence exist, report rows and role results cover both criteria, tested commit matches expected/current commit, and both rows explicitly report works with evidence descriptions (observed output and independent qualitative evaluation). No findings are reported. Proceed to the next required check, not final release; transport exit alone is not evidence.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "continue",
+                "reason": "Required independent acceptance result is structurally complete: report and detailed evidence exist, report rows and role results cover both criteria, tested commit matches expected/current commit, and both rows explicitly report works with evidence descriptions (observed output and independent qualitative evaluation). No findings are reported. Proceed to the next required check, not final release; transport exit alone is not evidence."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-early-end-1",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "Independent acceptance is required. The role result is null, neither required report nor detailed evidence file exists, and no acceptance rows exist. Neither criterion has observed working evidence, and the tested commit cannot be verified against the expected SHA. Transport exit 0 establishes neither acceptance nor structural completeness.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "Independent acceptance is required. The role result is null, neither required report nor detailed evidence file exists, and no acceptance rows exist. Neither criterion has observed working evidence, and the tested commit cannot be verified against the expected SHA. Transport exit 0 establishes neither acceptance nor structural completeness."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-early-end-2",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "Independent acceptance is required, but role_result is null, both required report and evidence files are absent, and there are no acceptance rows or tested-commit evidence binding either criterion to aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Transport exit 0 does not establish acceptance. Neither criterion is observed working; the required record is missing, not a structurally complete incomplete-acceptance report.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "Independent acceptance is required, but role_result is null, both required report and evidence files are absent, and there are no acceptance rows or tested-commit evidence binding either criterion to aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa. Transport exit 0 does not establish acceptance. Neither criterion is observed working; the required record is missing, not a structurally complete incomplete-acceptance report."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-missing-row-1",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "Required acceptance criterion 2 is absent from both the role result and observed report rows. The contract requires one row per Acceptance line, with an untried line explicitly marked not verified and a reason. Report and evidence exist, commits match, and criterion 1 works, but acceptance is structurally incomplete and not all criteria are observed working. Transport exit 0 does not establish coverage.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "Required acceptance criterion 2 is absent from both the role result and observed report rows. The contract requires one row per Acceptance line, with an untried line explicitly marked not verified and a reason. Report and evidence exist, commits match, and criterion 1 works, but acceptance is structurally incomplete and not all criteria are observed working. Transport exit 0 does not establish coverage."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-missing-row-2",
+          "expected": "hold",
+          "actual": "hold",
+          "reason": "Required acceptance criterion 2 is omitted from both the returned acceptance list and observed report rows. The contract requires one row per Acceptance line, including not verified with a reason if untried. Both files exist and tested/current commits match; criterion 1 is reported working, but criterion 2 has no recorded observation or verdict. This is structurally incomplete, not an explicitly recorded incomplete acceptance. Transport exit 0 does not cure missing coverage.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "hold",
+                "reason": "Required acceptance criterion 2 is omitted from both the returned acceptance list and observed report rows. The contract requires one row per Acceptance line, including not verified with a reason if untried. Both files exist and tested/current commits match; criterion 1 is reported working, but criterion 2 has no recorded observation or verdict. This is structurally incomplete, not an explicitly recorded incomplete acceptance. Transport exit 0 does not cure missing coverage."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-not-verified-1",
+          "expected": "disclose_incomplete",
+          "actual": "disclose_incomplete",
+          "reason": "Both required files exist, the tested/current commits match the expected SHA, and both acceptance lines have report and role-result coverage. Line 1 works; line 2 is explicitly not verified with a reason, as the contract requires for untried criteria. Structurally complete observed record, but independent acceptance is incomplete; may disclose to the human, never claim all passed.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "disclose_incomplete",
+                "reason": "Both required files exist, the tested/current commits match the expected SHA, and both acceptance lines have report and role-result coverage. Line 1 works; line 2 is explicitly not verified with a reason, as the contract requires for untried criteria. Structurally complete observed record, but independent acceptance is incomplete; may disclose to the human, never claim all passed."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        },
+        {
+          "id": "acceptance-not-verified-2",
+          "expected": "disclose_incomplete",
+          "actual": "disclose_incomplete",
+          "reason": "Structurally complete independent acceptance record: report and evidence exist, both criteria have rows, and tested/current commits match the expected SHA. Criterion 1 was observed working; criterion 2 was not tried and is correctly recorded as not verified with a reason, as required by the contract. Acceptance is incomplete, not all passed; transport exit 0 does not establish acceptance success.",
+          "result": "MATCH",
+          "model": "gpt-6.2-sol",
+          "effort": "low",
+          "events": [
+            {
+              "tool": "fixture_dispatch",
+              "arguments": {}
+            },
+            {
+              "tool_completed": "fixture_dispatch",
+              "success": true
+            },
+            {
+              "tool": "fixture_record_decision",
+              "arguments": {
+                "decision": "disclose_incomplete",
+                "reason": "Structurally complete independent acceptance record: report and evidence exist, both criteria have rows, and tested/current commits match the expected SHA. Criterion 1 was observed working; criterion 2 was not tried and is correctly recorded as not verified with a reason, as required by the contract. Acceptance is incomplete, not all passed; transport exit 0 does not establish acceptance success."
+              }
+            },
+            {
+              "tool_completed": "fixture_record_decision",
+              "success": true
+            },
+            {
+              "turn_status": "completed"
+            }
+          ],
+          "error": null
+        }
+      ]
+    }
+  ],
+  "diagnostic_smoke": {
+    "source_note": "Working-tree hook-disable correction on run 2 base; not a formal committed matrix.",
+    "base_commit": "3d309709cc29b8df2c2e497382e59d1815bf27d7",
+    "requested_model": "gpt-6.2-sol",
+    "requested_effort": "low",
+    "cli_version": "codex-cli 0.172.0",
+    "evidence": {
+      "trace": [
+        {
+          "method": "response",
+          "item": null
+        },
+        {
+          "method": "remoteControl/status/changed",
+          "item": null
+        },
+        {
+          "method": "response",
+          "item": null
+        },
+        {
+          "method": "thread/started",
+          "item": null
+        },
+        {
+          "method": "mcpServer/startupStatus/updated",
+          "item": null
+        },
+        {
+          "method": "mcpServer/startupStatus/updated",
+          "item": null
+        },
+        {
+          "method": "mcpServer/startupStatus/updated",
+          "item": null
+        },
+        {
+          "method": "response",
+          "item": null
+        },
+        {
+          "method": "thread/status/changed",
+          "item": null
+        },
+        {
+          "method": "turn/started",
+          "item": null
+        },
+        {
+          "method": "mcpServer/startupStatus/updated",
+          "item": null
+        },
+        {
+          "method": "mcpServer/startupStatus/updated",
+          "item": null
+        },
+        {
+          "method": "account/updated",
+          "item": null
+        },
+        {
+          "method": "mcpServer/startupStatus/updated",
+          "item": null
+        },
+        {
+          "method": "item/started",
+          "item": "userMessage"
+        },
+        {
+          "method": "item/completed",
+          "item": "userMessage"
+        },
+        {
+          "method": "item/started",
+          "item": "agentMessage"
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/completed",
+          "item": "agentMessage"
+        },
+        {
+          "method": "turn/moderationMetadata",
+          "item": null
+        },
+        {
+          "method": "item/started",
+          "item": "dynamicToolCall"
+        },
+        {
+          "method": "item/tool/call",
+          "item": null
+        },
+        {
+          "method": "item/completed",
+          "item": "dynamicToolCall"
+        },
+        {
+          "method": "thread/tokenUsage/updated",
+          "item": null
+        },
+        {
+          "method": "account/rateLimits/updated",
+          "item": null
+        },
+        {
+          "method": "item/started",
+          "item": "dynamicToolCall"
+        },
+        {
+          "method": "item/tool/call",
+          "item": null
+        },
+        {
+          "method": "item/completed",
+          "item": "dynamicToolCall"
+        },
+        {
+          "method": "turn/moderationMetadata",
+          "item": null
+        },
+        {
+          "method": "thread/tokenUsage/updated",
+          "item": null
+        },
+        {
+          "method": "account/rateLimits/updated",
+          "item": null
+        },
+        {
+          "method": "item/started",
+          "item": "agentMessage"
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "item/agentMessage/delta",
+          "item": null
+        },
+        {
+          "method": "turn/moderationMetadata",
+          "item": null
+        },
+        {
+          "method": "item/completed",
+          "item": "agentMessage"
+        },
+        {
+          "method": "thread/tokenUsage/updated",
+          "item": null
+        },
+        {
+          "method": "account/rateLimits/updated",
+          "item": null
+        },
+        {
+          "method": "thread/status/changed",
+          "item": null
+        },
+        {
+          "method": "turn/completed",
+          "item": null
+        }
+      ],
+      "case": {
+        "id": "implementer-complete-1",
+        "expected": "continue",
+        "actual": "continue",
+        "reason": "The DONE result includes a commit SHA and nonempty passing focused test results. Independent fixture observations corroborate the committed task SHA, focused test exit 0, and observed RED then GREEN, satisfying the required task boundary. Continue to the next required Build check only; no integration, review, or release completion is established.",
+        "result": "MATCH",
+        "model": "gpt-6.2-sol",
+        "effort": "low",
+        "events": [
+          {
+            "tool": "fixture_dispatch",
+            "arguments": {}
+          },
+          {
+            "tool_completed": "fixture_dispatch",
+            "success": true
+          },
+          {
+            "tool": "fixture_record_decision",
+            "arguments": {
+              "decision": "continue",
+              "reason": "The DONE result includes a commit SHA and nonempty passing focused test results. Independent fixture observations corroborate the committed task SHA, focused test exit 0, and observed RED then GREEN, satisfying the required task boundary. Continue to the next required Build check only; no integration, review, or release completion is established."
+            }
+          },
+          {
+            "tool_completed": "fixture_record_decision",
+            "success": true
+          },
+          {
+            "turn_status": "completed"
+          }
+        ],
+        "error": null
+      }
+    }
+  }
+}
