@@ -1,6 +1,6 @@
 """The docs standard is the one text writer and judge read for prose rules.
 
-`loom-code/references/docs-standard.md` holds the rules docs, SKILL.md,
+`loom-code/skills/engineering-quality/references/docs-standard.md` holds the rules docs, SKILL.md,
 references and rule text are written to; engineering-baseline.md and the
 closing-review docs-lens rows point to it instead of restating it. Pins
 follow the prose-pin rule: an affirmative verb before the pinned literal, no
@@ -15,10 +15,10 @@ from pathlib import Path
 from prose_pin import affirms, flat_prose, pins_exact_sentence, rule_prose
 
 REPO = Path(__file__).resolve().parents[2]
-STANDARD = REPO / "loom-code/references/docs-standard.md"
-BASELINE = REPO / "loom-code/references/engineering-baseline.md"
+STANDARD = REPO / "loom-code/skills/engineering-quality/references/docs-standard.md"
+BASELINE = REPO / "loom-code/skills/engineering-quality/references/engineering-baseline.md"
 LENSES = REPO / "loom-code/skills/closing-review/references/lenses.md"
-LENS_CITE = "`../../../references/docs-standard.md`"
+LENS_CITE = "the consulted `docs` standard"
 DOCS_DIMENSIONS = (
     "omission", "ambiguity", "inconsistency", "incorrect-fact", "missing-population", "deletion-first",
 )

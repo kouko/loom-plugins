@@ -224,7 +224,12 @@ def _resolve_local_contract(source: Path, reference: str, plugin_root: Path) -> 
             target = reference
     if target is None:
         raise FileNotFoundError(f"{source} does not resolve {reference}")
-    resolved = (source.parent / target).resolve()
+    if target.startswith(f"{_manifest(plugin_root)['name']}:"):
+        # Resolve the qualified public name in this installed plugin copy.
+        skill = target.split(":", 1)[1]
+        resolved = (plugin_root / "skills" / skill / "SKILL.md").resolve()
+    else:
+        resolved = (source.parent / target).resolve()
     resolved.relative_to(plugin_root.resolve())
     if not resolved.is_file():
         raise FileNotFoundError(resolved)
@@ -249,11 +254,14 @@ def _assert_local_contract_graph(design_root: Path, code_root: Path) -> None:
     )
 
     implementer = code_root / "agents/implementer.md"
-    _resolve_local_contract(
-        implementer,
-        "../references/engineering-baseline.md",
-        code_root,
+    quality = _resolve_local_contract(
+        implementer, "loom-code:engineering-quality", code_root
     )
+    for standard in (
+        "engineering-baseline.md", "code-design-standard.md",
+        "tests-standard.md", "docs-standard.md",
+    ):
+        _resolve_local_contract(quality, f"references/{standard}", code_root)
     write_plan = code_root / "skills/write-plan/SKILL.md"
     confirm_intent = _resolve_local_contract(
         write_plan, "references/confirm-intent.md", code_root
@@ -365,7 +373,11 @@ def _assert_local_behavior_executes(
         design_root / "skills/design-system/references/knowledge-triage.md",
         design_root / DESIGN_EXECUTABLE,
         code_root / "agents/implementer.md",
-        code_root / "references/engineering-baseline.md",
+        code_root / "skills/engineering-quality/SKILL.md",
+        code_root / "skills/engineering-quality/references/engineering-baseline.md",
+        code_root / "skills/engineering-quality/references/code-design-standard.md",
+        code_root / "skills/engineering-quality/references/tests-standard.md",
+        code_root / "skills/engineering-quality/references/docs-standard.md",
         code_root / "skills/write-plan/references/one-way-door.md",
     )
     for contract in required_contracts:

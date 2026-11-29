@@ -115,8 +115,9 @@ Offline checks PASSED. Live verification (manual, in fresh Claude session):
      - On code-team PASS, agent routes to loom-code:write-plan, which
        asks for the intent and then plans the work (active construction)
      - Both skills used in same session without conflict
-     - loom-code's TDD rule lives in references/engineering-baseline.md
-       and is carried by the implementer agent, not by a skill of its own
+     - loom-code's TDD rule is retrieved from loom-code:engineering-quality
+       (baseline topic) by the implementer agent; that consultation is not
+       another implementation or audit workflow
 
   5. PASS if both skills load + execute their respective roles without
      deadlock / collision / contradiction.

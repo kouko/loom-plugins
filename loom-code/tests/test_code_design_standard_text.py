@@ -1,6 +1,6 @@
 """The code-design standard is the one text writer, planner and judge read.
 
-`loom-code/references/code-design-standard.md` holds the code-design rules;
+`loom-code/skills/engineering-quality/references/code-design-standard.md` holds the code-design rules;
 engineering-baseline.md, the closing-review code-lens rows and write-plan's
 Task size paragraph point to it instead of restating it. Pins follow the
 prose-pin rule: an affirmative verb before the pinned literal, no negation
@@ -16,11 +16,11 @@ from pathlib import Path
 from prose_pin import affirms, flat_prose, pins_exact_sentence, rule_prose
 
 REPO = Path(__file__).resolve().parents[2]
-STANDARD = REPO / "loom-code/references/code-design-standard.md"
-BASELINE = REPO / "loom-code/references/engineering-baseline.md"
+STANDARD = REPO / "loom-code/skills/engineering-quality/references/code-design-standard.md"
+BASELINE = REPO / "loom-code/skills/engineering-quality/references/engineering-baseline.md"
 LENSES = REPO / "loom-code/skills/closing-review/references/lenses.md"
 WRITE_PLAN = REPO / "loom-code/skills/write-plan/SKILL.md"
-LENS_CITE = "`../../../references/code-design-standard.md`"
+LENS_CITE = "the consulted `code-design` standard"
 
 # One literal per moved rule; each lives in the standard only.
 MOVED_RULES = (
@@ -106,7 +106,7 @@ def _testability(text: str) -> bool:
 
 
 def _task_size_points(paragraph: str) -> bool:
-    return affirms(paragraph, "Read", "../../references/code-design-standard.md", "module boundary")
+    return affirms(paragraph, "Load", "loom-code:engineering-quality", "`code-design`", "module boundary")
 
 
 def _task_size() -> str:
@@ -205,10 +205,10 @@ def test_task_size_cites_standard() -> None:
 
 def test_task_size_matcher_rejects_missing_pointer() -> None:
     """A8 negative (task-size-no-pointer), on synthetic text."""
-    pointer = "Read `../../references/code-design-standard.md` when choosing each task's module boundary."
+    pointer = "Load `loom-code:engineering-quality` for standards consultation on `code-design` before choosing each task's module boundary."
     assert _task_size_points(pointer)
     assert not _task_size_points("Each task owns one module boundary.")
-    assert not _task_size_points(pointer.replace("Read", "Do not read"))
+    assert not _task_size_points(pointer.replace("Load", "Do not load"))
 
 
 def test_forward_only_finding_kept() -> None:

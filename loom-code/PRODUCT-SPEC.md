@@ -8,7 +8,7 @@ and their templates. What each station does is its own `SKILL.md`.
   `contract/templates/`
 - Deterministic layer: `scripts/loom_checker.py --list-rules`
 - Engineering rules the implementer works under:
-  `references/engineering-baseline.md`
+  `loom-code:engineering-quality` (baseline and applicable standards)
 
 The pre-1.0 product spec described a router, a 13-skill surface and a
 per-task review layer, none of which exist. It is not migrated: read the
