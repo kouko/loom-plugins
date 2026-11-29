@@ -20,7 +20,7 @@ Tried on 2026-11-29 in a clean copy at de630d988484c7749370bf5e9d7b06bec8c282e4.
 | Implementer | `01a224c0-6259-7493-8549-e7fa092c5a50` | 53.25 | provider `SKILL.md`, tests, code-design, docs | 20/20 |
 | Reviewer | `01a224c0-6259-7203-882e-440338027a04` | 55.54 | provider `SKILL.md`, docs, tests, code-design | 20/20 |
 
-These fresh main sessions test role consultation. The independently dispatched child evidence is cross-checked separately in §3; main-session role simulation is not proof of child integration. Raw independent run logs are in `/private/tmp/loom-quality-independent-fixtures-20261129/<case>.stdout`, with `<case>.status` containing return code and measured elapsed time. Temporary logs are not an installed or runtime dependency.
+These fresh main sessions test role consultation. The independently dispatched child evidence is cross-checked separately in §3; main-session role simulation is not proof of child integration. Raw independent run logs are in `/private/tmp/loom-quality-independent-fixtures-20261129/<case>.stdout`, with `<case>.status` containing return code and measured elapsed time. Temporary logs are not an installed or runtime dependency. [Durable sanitized machine-event excerpts](host-event-excerpts.md#independent-acceptance-host-trials) retain the fresh consultation and assessment events; the same file records the prior host and comparator events checked in §3 and §4.
 
 ## 3. 實際驗證可用平台及獨立子 Agent 的讀取行為；每個測試結果能從實際工具事件與輸出核對，未執行、失敗或無法確認的情況明確保留。找不到品質 Skill 或標準時，不得宣稱已取得標準或已完成獨立品質驗證。
 
