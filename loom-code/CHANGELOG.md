@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.94.0] — 2026-11-29 — Shared engineering-quality skill
+
+- The new `engineering-quality` skill owns the existing engineering baseline, test, code design and documentation standards. The station and agent consumers load the skill by its public name rather than reading another skill's private reference files; the original quality obligations and gate ownership stay unchanged.
+- Users can request a standalone read-only assessment of existing engineering work. This is advisory, not a closing-review verdict or an authorization to edit.
+- budget-exception: engineering-quality — adds one counted shared quality skill; regression eval `loom-code/tests/test_engineering_quality_contract.py`.
+- budget-exception: tool:engineering-quality — adds its counted contract registration; regression eval `loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner`.
+
 ## [3.93.0] — 2026-11-28 — Reviewer raises behaviour the intent did not ask for
 
 - `agents/reviewer.md`: reconciliation now runs a fourth direction, excess, beside omission, overclaim and contradiction. Behaviour the change delivers that the intent leaves unrequested, or that the intent's Out of scope excludes, is a finding the reviewer must raise. This applies to every change, including one that skipped the spec, and under every lens; the lens rows themselves are unchanged. An excess finding is filed under `deletion-first`, or under the lens's only dimension for the `design` and `principles` lenses.

@@ -59,7 +59,7 @@ mechanisms:
   - id: "Stop::loom-python@codex"
     class: hook
     eval: loom-code/tests/test_delivery_stop.py
-  # --- skill (27; 7 stations + 17 non-standalone tools + 3 optional routers;
+  # --- skill (29; 7 stations + 19 non-standalone tools + 3 optional routers;
   #     the 3 standalone tools are excluded from this population) ---
   - id: using-loom-code
     class: skill
@@ -109,6 +109,9 @@ mechanisms:
   - id: engineering-research
     class: skill
     eval: loom-code/tests/engineering-research/test_package.py
+  - id: engineering-quality
+    class: skill
+    eval: loom-code/tests/test_engineering_quality_contract.py
   - id: design-research
     class: skill
     eval: loom-design/tests/test_design_research_package.py
@@ -290,7 +293,7 @@ mechanisms:
     class: host-hygiene   # excluded from the net count, like its Claude twin.
     eval: loom-code/tests/test_opencode_loader.py
 
-  # --- contract (64; loom-code/contract/manifest.yaml — stations, the 11
+  # --- contract (74; loom-code/contract/manifest.yaml — stations,
   #     non-standalone tools, actions and per-field artifact schemas) ---
   - {id: "station:capture-intent", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_seven_stations_with_owner"}
   - {id: "station:write-spec",     class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_seven_stations_with_owner"}
@@ -304,6 +307,7 @@ mechanisms:
   - {id: "tool:architecture-design", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:roadmap",             class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:engineering-research", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
+  - {id: "tool:engineering-quality", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:design-research", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:handoff",             class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:recap-state",         class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}

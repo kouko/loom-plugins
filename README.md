@@ -14,7 +14,7 @@ Codex, Antigravity CLI and OpenCode:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.27.0 | 7 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research. |
-| [`loom-code`](loom-code/README.md) | 3.93.0 | 8 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research. |
+| [`loom-code`](loom-code/README.md) | 3.94.0 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.26.3 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -102,7 +102,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.93.0. Five stations carry one change from plan to PR with
+Version 3.94.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All sixteen CLI commands define optional advisory next steps; five have direct
 JSON modes and two have checked station consumers. Advice changes neither
@@ -119,6 +119,7 @@ decisions nor authorization. See the
 | [`using-loom-code`](loom-code/skills/using-loom-code/README.md) | Optional router to the right station. |
 | [`external-review`](loom-code/skills/external-review/README.md) | Execute one authorized outside review with an explicit model and effort; the caller keeps its review criteria. |
 | [`engineering-research`](loom-code/skills/engineering-research/README.md) | Resolve consequential evidence gaps and retain question-scoped research records; offer authorized long-term preservation after merge. |
+| [`engineering-quality`](loom-code/skills/engineering-quality/README.md) | Share engineering standards between implementation and independent review; optionally assess existing code and tests without edits or a closing-review verdict. |
 
 It also ships the `implementer`, `reviewer`, `acceptance-tester` and `adversary`
 agents that the stations dispatch.
