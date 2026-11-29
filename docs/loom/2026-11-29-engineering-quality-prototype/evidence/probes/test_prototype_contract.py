@@ -1,4 +1,5 @@
 """Mechanical prototype checks; host invocation is verified separately."""
+# concern: Changed obligations or matching edits to prototype and production standards must not pass as an isolated, byte-identical prototype.
 
 import subprocess
 import unittest
