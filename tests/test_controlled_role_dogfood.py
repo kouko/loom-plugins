@@ -24,6 +24,7 @@ def notify(method, params):
 if '--version' in sys.argv:
     print('codex-cli 0.172.0'); sys.exit()
 assert 'mcp_servers={}' in sys.argv
+assert '--disable' in sys.argv and sys.argv[sys.argv.index('--disable')+1] == 'hooks'
 assert not list(Path.cwd().iterdir())
 print('PRIVATE_STDERR', file=sys.stderr)
 r = receive(); assert r['method'] == 'initialize'; reply(r, {'private': 'PRIVATE_STARTUP'})

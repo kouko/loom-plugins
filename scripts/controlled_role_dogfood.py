@@ -245,7 +245,7 @@ def main():
         data = json.loads(FIXTURE.read_text())
         contracts = contract_excerpts()
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
-        command = ['codex', 'app-server', '--listen', 'stdio://', '-c', 'mcp_servers={}']
+        command = ['codex', 'app-server', '--listen', 'stdio://', '--disable', 'hooks', '-c', 'mcp_servers={}']
         config = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'config.toml'
         if config.is_file():
             for name in tomllib.loads(config.read_text()).get('plugins', {}):
