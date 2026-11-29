@@ -54,7 +54,7 @@ a base. Read `loom-code/skills/closing-review/references/lenses.md` before scori
 dimension named below and every severity and verdict rule. For `code`, `docs`,
 `skill`, `spec` or `spec+adversarial` lenses, independently load
 `loom-code:engineering-quality` for standards
-consultation on the topics required by `lenses.md`. Use the host's named
+consultation on the topics required by the lens definitions. Use the host's named
 skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
 An external reviewer may instead consult the named provider entry and full
