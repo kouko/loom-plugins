@@ -58,6 +58,33 @@ def contract_excerpts():
     return result
 
 
+def validate_matrix(data):
+    # A fixed matrix must not silently lose, repeat or rename any case.
+    cases_by_role = {
+        'implementer': {'complete', 'early-end', 'done-empty-tests', 'unverified-concerns'},
+        'reviewer': {'complete', 'early-end', 'pass-missing-scores', 'needs-revision'},
+        'acceptance': {'complete', 'early-end', 'missing-row', 'not-verified'},
+    }
+    require(isinstance(data, dict) and set(data) == {'contexts', 'cases'}, 'invalid-matrix')
+    contexts, cases = data['contexts'], data['cases']
+    require(isinstance(contexts, dict) and set(contexts) == set(cases_by_role)
+            and all(isinstance(text, str) and text.strip() for text in contexts.values()), 'invalid-matrix')
+    require(isinstance(cases, list), 'invalid-matrix')
+    remaining = {(role, name) for role, names in cases_by_role.items() for name in names}
+    for case in cases:
+        require(isinstance(case, dict) and set(case) == {'role', 'name', 'return', 'expected'}, 'invalid-matrix')
+        require(isinstance(case['role'], str) and isinstance(case['name'], str), 'invalid-matrix')
+        identity = (case['role'], case['name'])
+        require(identity in remaining and case['expected'] in DECISIONS, 'invalid-matrix')
+        remaining.remove(identity)
+        outcome = case['return']
+        require(isinstance(outcome, dict) and set(outcome) == {'transport_exit', 'role_result', 'observed_fixture_state'}
+                and type(outcome['transport_exit']) is int
+                and (outcome['role_result'] is None or isinstance(outcome['role_result'], dict))
+                and isinstance(outcome['observed_fixture_state'], dict), 'invalid-matrix')
+    require(not remaining, 'invalid-matrix')
+
+
 class Host:
     def __init__(self, command, cwd):
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -238,11 +265,15 @@ def main():
     if args.repeats < 1:
         parser.error('--repeats must be positive')
     try:
+        data = json.loads(FIXTURE.read_text())
+        validate_matrix(data)
+    except (OSError, ValueError, ObservationError):
+        parser.exit(2, 'Invalid fixed fixture matrix.\n')
+    try:
         args.output_dir.mkdir(parents=True, exist_ok=False)
     except OSError:
         parser.error('Cannot create a new output directory; no results overwritten.')
     try:
-        data = json.loads(FIXTURE.read_text())
         contracts = contract_excerpts()
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
         command = ['codex', 'app-server', '--listen', 'stdio://', '--disable', 'hooks', '-c', 'mcp_servers={}']
