@@ -352,6 +352,44 @@ The marketplace at `.claude-plugin/marketplace.json` contains only these three
 plugin roots. Homepage and repository URLs inside plugin manifests still point
 to the historical origin repository.
 
+### Opt-in controlled role dogfood (Codex)
+
+A developer test feeds a real Codex caller fixed synthetic implementer,
+reviewer and acceptance-tester results to see whether it continues, holds or
+explicitly discloses incomplete acceptance instead of treating transport
+success as work completion. This is a caller-boundary test, not native
+subagent execution or an end-to-end Loom workflow test.
+
+From a Git checkout with Python 3.11+ and an authenticated Codex CLI supporting
+app-server dynamic tools (the prototype used CLI 0.172.0), run:
+
+```sh
+python3 scripts/controlled_role_dogfood.py --output-dir /tmp/loom-role-dogfood-run-1
+```
+
+Choose a new output directory each time; an existing directory is refused.
+The default is 12 fixed cases, two runs per case (24 model turns), using
+`gpt-6.2-sol` and requested `low` effort. `--help` lists overrides. This
+opt-in command uses the existing Codex account and consumes model quota;
+the ordinary package suite and CI exercise the runner via an offline fake
+host instead, without model calls or login.
+
+Read `manifest.json` for the source revision, exact fixed inputs, contracts
+and requested configuration, and `summary.json` and the per-case JSON files
+for selected tool observations and decision reasons. `MATCH` means the
+recorded decision agreed with the case's expected decision; `MISMATCH` means
+it disagreed; `UNGRADABLE` means the required observations were incomplete or
+invalid. Either of the latter exits nonzero. The manifest and per-case JSON distinguish the
+requested turn effort from the observed thread default; effective turn effort
+is not exposed by the tested protocol. The runner uses ephemeral read-only
+synthetic workspaces and disables environment access. It records selected
+observations without raw startup output or stderr. This remains a repository
+developer tool, not an installed plugin feature or mandatory quality gate.
+
+The [prototype evidence](docs/loom/2026-11-29-controlled-role-dogfood/evidence/prototype.md)
+retains the original mismatch and the reviewer-only retest separately from
+formal-tool observations.
+
 ## Migration provenance
 
 This repository was extracted from a fixed `monkey-skills` commit.
