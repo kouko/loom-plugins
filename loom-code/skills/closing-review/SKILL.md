@@ -204,7 +204,8 @@ For the selected outside reviewer, invoke the named
 [`loom-code:external-review`](../external-review/SKILL.md) skill. Give it the
 complete reviewer packet, including the same lens from `references/lenses.md`
 and the same `agents/reviewer.md` YAML contract used by incumbent reviewers.
-For code, docs or skill lenses, include the public entry and full applicable
+For `code`, `docs`, `skill`, `spec` or `spec+adversarial` lenses, include the
+public entry and full applicable
 standards supplied by `loom-code:engineering-quality` from the active plugin
 as a named provider bundle in the consented packet. The outside reviewer
 consults that bundle independently; do not grant access outside the authorized

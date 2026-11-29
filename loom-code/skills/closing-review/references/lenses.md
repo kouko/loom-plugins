@@ -50,8 +50,9 @@ literally wrong the text is:
 ## Engineering standards used in scoring
 
 Independently load `loom-code:engineering-quality` for standards consultation
-before scoring a code lens (`baseline`, `tests`, `code-design`) or a docs or
-skill lens (`docs` and its `code-design` dependency). Use the host's named
+before scoring a `code` lens (`baseline`, `tests`, `code-design`) or any lens
+that includes docs dimensions (`docs`, `skill`, `spec`, `spec+adversarial`: the
+`docs` standard and its `code-design` dependency). Use the host's named
 skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository. For an external
 reviewer, the authorized packet may supply the named provider bundle as

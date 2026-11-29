@@ -29,7 +29,7 @@ charter: 1.1
 **W3-01 Register, route and document the public skill** after: W2-02 acceptance: 2,3,6
 - Files: `loom-code/contract/manifest.yaml`, `loom-code/tests/test_contract_manifest.py`, `loom-code/skills/using-loom-code/SKILL.md`, `loom-code/skills/engineering-quality/README.md`, `tests/test_loom_skill_description_catalog.py`, `loom-code/skills/using-loom-code/README.md`, `loom-code/skills/closing-review/SKILL.md`, `loom-code/skills/engineering-quality/SKILL.md`
 - Test: A2 positive: registered-provider; negative: missing-public-name. A3 positive: assessment-route; negative: ordinary-build-route. A6 positive: manifest-ownership; boundary: nonstation.
-- Risk: agent-decided — one nonstation capability, no new gate; route explicit existing-code assessment and consultation separately from engineering research and closing-review. Include the named provider bundle in existing authorized outside-review packets for applicable lenses; restricted Claude tools cannot read installed references outside the review root. No new access grant or permanent duplicate.
+- Risk: agent-decided — one nonstation capability; route assessment and consultation separately. Supply the named provider bundle in existing consented outside-review packets because restricted Claude cannot read outside the review root; no new access grant, duplicate, or gate.
 
 **W3-02 Admit the counted nonstation capability** after: W3-01 acceptance: 6
 - Files: `docs/loom/evidence/mechanisms.yaml`, `loom-code/scripts/check_mechanisms.py` (entry), `loom-code/tests/test_check_mechanisms.py`

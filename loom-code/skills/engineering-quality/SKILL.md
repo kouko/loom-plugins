@@ -18,7 +18,8 @@ Use the caller's requested topics. If the caller names only its role, a planner
 gets `code-design`; an implementer gets `baseline` and the applicable standards;
 an adversary gets `tests`. An independent reviewer requests the topics for its
 assigned lenses: for code, `baseline`, `tests` and `code-design` as applicable;
-for docs or skill text, `docs` and its `code-design` dependency.
+for `docs`, `skill`, `spec` or `spec+adversarial` lenses, `docs` and its
+`code-design` dependency.
 
 The provider owns the topic-to-file mapping:
 
