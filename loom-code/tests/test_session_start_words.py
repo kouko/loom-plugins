@@ -1,3 +1,4 @@
+# concern: the shared startup guidance omits the selected same-turn continuation paragraph or changes its position relative to human decision points.
 """W0-05 / REQ-8 — the SessionStart injection must shrink to at most half
 the pre-change baseline (plan §0: baseline 923fb84a = 5278 words, target
 <= 2639) and must carry only the orientation a session cannot derive: the
