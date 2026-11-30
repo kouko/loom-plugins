@@ -14,9 +14,14 @@ Ask your coding agent to use the skill. For example:
 Use loom-code:engineering-quality to assess the maintainability of this module.
 ```
 
-An assessment reports evidence-backed candidate problems, smaller alternatives
-and test ideas, with code, history, test evidence and limitations. It does not
-modify the project or substitute for formal closing review or acceptance testing.
+An assessment uses code paths that are costly to understand as exploration
+leads, checks them against code, history and tests, and orders candidates by
+evidence strength and expected maintenance or testing impact. Each candidate
+compares a smaller alternative with the current shape and explains how to
+verify the expected difference.
+Unverified leads remain separate from confirmed problems. The assessment does
+not modify the project or substitute for formal closing review or acceptance
+testing.
 
 Callers in the development flow consult this skill by name for their applicable
 topics: engineering baseline (`baseline`), test quality (`tests`), code design
