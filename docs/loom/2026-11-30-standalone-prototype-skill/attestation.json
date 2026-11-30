@@ -1,0 +1,111 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-11-30-standalone-prototype-skill",
+  "content_digest": "b484a0302291494df2d2cc8c34c50dc4df6b2cf9",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-design/tests/test_prototype_package.py",
+      "artifact": "loom-design/tests/test_prototype_package.py",
+      "result": "pass",
+      "command_digest": "593bd165c96e30b7ef936693797e39dfc3de06971a88cec19bbede9e4b78efe3"
+    }
+  ],
+  "verdicts": [
+    {
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "reviewed_sha": "c2a352104d5a83a2868b4b0065ef5c75f0007666",
+      "review_target_sha": "929053b2246c074d03d5a29af9559f2e934c1cb2",
+      "verdict": "PASS",
+      "reviewer": "standalone_proto_review_code",
+      "lens": "code",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists."
+      },
+      "findings": [],
+      "notes": [
+        "Independently ran all seven changed test files; 201 tests passed in 38.78 seconds.",
+        "Manifest synchronization and cumulative Git diff whitespace verification passed. Counted skill capacity increases by exactly one, with explicit budget exceptions and rejection coverage for the thirty-first skill.",
+        "Existing stations, discovery routers, and quality gates retain their responsibilities. Native CLI evidence is scoped to isolated observations, not installed-plugin reliability."
+      ]
+    },
+    {
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "reviewed_sha": "c2a352104d5a83a2868b4b0065ef5c75f0007666",
+      "review_target_sha": "929053b2246c074d03d5a29af9559f2e934c1cb2",
+      "verdict": "PASS",
+      "reviewer": "standalone_proto_review_skill",
+      "lens": "skill",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-design/README.zh-TW.md:9",
+          "text": "nitpick: The existing translation can imply that every optional artifact, including a disposable prototype, requires a closing-review verdict, rather than identifying who owns formal review verdicts.",
+          "fix": "Clarify that when formal review is required, closing-review owns its verdict; optional exploration is not itself a mandatory review stage."
+        }
+      ],
+      "notes": [
+        "80 focused tests passed; derived manifests are synchronized.",
+        "The complete runtime body and both references exactly match the previously evaluated candidate; the normalized description also matches. Existing station and router instructions are unchanged.",
+        "Verified upstream revision and MIT attribution. Retained evidence distinguishes observed selection, artifact interaction replay, and unverified installed-plugin reliability; it does not assert description-only causality."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "e47ec6764008aaee21604f5e7d426352537e7dfd",
+  "tested_commit": "28440faf28f0bac03a3a2260c06282e67fe81943",
+  "reviewed_commit": "929053b2246c074d03d5a29af9559f2e934c1cb2",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
