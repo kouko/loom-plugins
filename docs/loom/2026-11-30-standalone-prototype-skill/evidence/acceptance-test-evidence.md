@@ -1,0 +1,36 @@
+# Standalone prototype skill — acceptance test evidence
+
+Tried on 2026-11-30, in a clean copy of the project at 28440faf28f0bac03a3a2260c06282e67fe81943.
+
+Setup: extracted only committed content from the specified functional HEAD using `git archive HEAD | tar -x` into a newly created temporary directory. The project README describes independently installable plugins; the scoped install-layout suite exercises distribution into temporary directories without upgrading the user's installed plugins. No product files were repaired during acceptance.
+
+## 1. Portable and discoverable independent skill
+
+- How I tried it: in the clean copy, ran `python3 -m pytest loom-design/tests/test_prototype_package.py loom-design/tests/test_marketplace_entry.py loom-design/tests/test_plugin_manifest.py loom-design/tests/spec/test_capture_intent_contract.py tests/test_loom_plugin_install_layout.py tests/test_loom_skill_description_catalog.py tests/test_readme_navigation.py loom-code/tests/test_contract_manifest.py -q`.
+- What came back: exit 0, `107 passed in 5.83s`. The isolated installation layout includes the new skill; the package check parses metadata, verifies the named references resolve inside the skill, and the catalog includes its description. Both references describe concrete operational exploration, not a production station. No global plugin installation was performed.
+- Evidence: named tests above, including `test_agy_install_every_skill_folder_discoverable` and `test_isolated_loom_design_keeps_complete_surface_without_loom_memory_sibling`.
+
+## 2. Appropriate choice of exploration method
+
+- How I tried it: parsed frontmatter with PyYAML and compared the committed entry to the local decision-focused candidate, stripping description's surrounding whitespace; checked the body and both reference file bytes against the independently exercised candidate. Inspected original candidate outputs for natural requests and decision cases, not only their score table.
+- What came back: initial strict frontmatter comparison failed on the block scalar's trailing newline; normalized description, complete body and both references then matched exactly. Original case 41 proposed competing interruption/recovery interfaces on the same data and observable omission/duplicate outcomes; case 42 used static examples; case 44 selected ordinary implementation for decided Markdown format. Decision cases 05/06/10 respectively performed source lookup, proposed measurement instead of interaction, and sought a concrete clarification. These cover the cheaper-method categories. Raw fresh CLI trace verification for the positive and matched negative appears in section 4.
+- Evidence: retained `pilot.md` and `behavior.md` give provenance, prompts, outputs and limitations. Original local candidate outputs were independently inspected, not generated again. The comparison establishes relevance of the earlier evidence to the unchanged shipped guidance, not universal selection accuracy or description-only causality.
+
+## 3. Runnable isolated prototype and actual operations
+
+- How I tried it: loaded the prior independent executor's transcript-undo HTML in the already available JSDOM dependency with file origin and a VirtualConsole recording errors. Independently clicked the actual DOM event handlers, compared both rendered panels' row counts and speaker values, checked guide state before and after free-play, and required zero jsdomError events. This was a separate execution, not a new model generation.
+- What came back: initial 3 rows with original speaker 乙; guided merge to 2; split back to 3 with speaker 甲; correction to 丙; undo diverged (A 甲, B 乙); redo converged to 丙; reset restored 乙. Free-play merge/undo restored rows and disabled the guide until reset. Final reset re-enabled guide. `guided/free-play, divergent undo and reset: PASS (no DOM errors)`.
+- How I tried the UI branch: ran `node check-interactions.cjs` in the original prototype-pilot directory; the candidate logic file and candidate UI file both passed, including hop count adjustment, variant change with comparable state, unlimited value and reset. Baseline files passed too. The command exited 1 because the upstream UI specimen failed under file origin with a history replaceState SecurityError; upstream UI passed at synthetic HTTPS origin. This was retained as a comparator failure, not a candidate failure.
+- Evidence: original local artifact `prototype-decision-pilot/revised/logic.html` and original `prototype-pilot/check-interactions.cjs`; exact shipped guidance parity is established in section 2. Neither experiment uses persistence or production integration. No user's design preference was inferred. Real-browser appearance, accessibility, real user behavior and host production installation remain unverified.
+
+## 4. Existing workflow and observed host behavior retained
+
+- How I tried it: compared the functional commit against baseline `c2a352104`, scoped to all design skill paths and the shared manifest, then parsed both manifests and removed exactly the new prototype tool from the changed manifest before checking equality. Re-read actual original JSONL trace events for each positive and corrected negative run from the retained native-probe fixture directory.
+- What came back: design skill path diff lists only the four new prototype files. Manifest equality held after removing the one prototype registration, including station sequence and decision/gate configuration. Raw Codex positive command read candidate entry and logic reference with exit 0 and completed turn; raw Claude positive Read calls named both files and result was not an error. Corrected negative Codex/Claude runs had no corresponding candidate reads and completed. The retained responses describe useful isolated interaction in the positive case and ordinary specification preparation in the negative case. The initial negative scope mismatch and denied Claude Write attempt are retained in `behavior.md`, rather than counted as clean successes.
+- Evidence: original trace files `codex-positive.jsonl`, `claude-positive.jsonl`, `codex-negative-matched.jsonl`, `claude-negative-matched.jsonl` independently inspected; see retained excerpts in `behavior.md`. These are native project-local discovery runs, not global installed-plugin runs; no new native model invocation took place during this acceptance. No native Skill-tool invocation of prototype or stable trigger rate is claimed.
+
+## 5. Release and focused regressions
+
+- How I tried it: ran the focused command in section 1 from the clean archive and `python3 scripts/sync_codex_manifests.py --all --check`.
+- What came back: 107 tests passed; manifest sync exited zero. Tests cover marketplace parity, plugin manifests, release-version pins, install layouts, navigation, description-budget accounting and contract registration. No skipped step was directed in the confirmed intent or plan.
+- Evidence: the full suite command required at finalization is `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`. Acceptance tester did not run the complete suite or issue a closing-review verdict; finalization runs this suite and requires the independent review results before the change is accepted.
