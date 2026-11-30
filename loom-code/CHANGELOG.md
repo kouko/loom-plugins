@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.94.1] — 2026-11-30 — Clarify architecture exploration in existing-code assessments
+
+- `engineering-quality` clarifies how to use comprehension friction as exploration leads, compare the maintenance and testing impact of the smallest viable alternative, and order candidates by evidence strength and expected impact. The assessment remains advisory and read-only; standards consultation, shared standards and gate ownership are unchanged.
+- Independent comparisons did not demonstrate improved discovery rates or changed principal recommendations; this patch adopts clearer guidance, not a claim of superior assessment performance.
+
 ## [3.94.0] — 2026-11-29 — Shared engineering-quality skill
 
 - The new `engineering-quality` skill owns the existing engineering baseline, test, code design and documentation standards. The station and agent consumers load the skill by its public name rather than reading another skill's private reference files; the original quality obligations and gate ownership stay unchanged.
