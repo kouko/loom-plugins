@@ -13,8 +13,8 @@ Codex, Antigravity CLI and OpenCode:
 
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
-| [`loom-design`](loom-design/README.md) | 2.28.0 | 7 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research. |
-| [`loom-code`](loom-code/README.md) | 3.94.1 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
+| [`loom-design`](loom-design/README.md) | 2.29.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
+| [`loom-code`](loom-code/README.md) | 3.95.0 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.26.3 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -86,8 +86,8 @@ acceptance. Existing maps remain readable history without migration or rewriting
 
 ## loom-design
 
-Version 2.28.0. Turns a rough idea into a confirmed intent and a risk-declared
-spec, and provides product-definition tools and optional design research. Requires `loom-code` for
+Version 2.29.0. Turns a rough idea into a confirmed intent and a risk-declared
+spec, and provides product-definition tools and optional design research and prototyping. Requires `loom-code` for
 planning onward; intent and spec work alone.
 
 | Skill | Role |
@@ -98,11 +98,12 @@ planning onward; intent and spec work alone.
 | [`design-system`](loom-design/skills/design-system/README.md) | Ratify a visual `DESIGN.md`: colour, type, layout and component tokens. |
 | [`architecture-design`](loom-design/skills/architecture-design/README.md) | Design and ratify `ARCHITECTURE.md`: module boundaries, tech choices, folder layout and CI stages, each rule backed by a guard test. |
 | [`design-research`](loom-design/skills/design-research/README.md) | Resolve consequential design evidence gaps, compare relevant alternatives and retain research before returning to the original task. |
+| [`prototype`](loom-design/skills/prototype/README.md) | Independently assess whether interactive exploration would resolve a design choice, then build an isolated logic or UI prototype when useful. |
 | [`using-loom-design`](loom-design/skills/using-loom-design/README.md) | Optional router to the right product-definition skill. |
 
 ## loom-code
 
-Version 3.94.1. Five stations carry one change from plan to PR with
+Version 3.95.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All sixteen CLI commands define optional advisory next steps; five have direct
 JSON modes and two have checked station consumers. Advice changes neither
