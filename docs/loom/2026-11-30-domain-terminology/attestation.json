@@ -1,0 +1,93 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-11-30-domain-terminology",
+  "content_digest": "fc618f46b184ae9088f9f944a2202c341c7cb39e",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-design/tests/spec/test_write_spec_contract.py",
+      "artifact": "loom-design/tests/spec/test_write_spec_contract.py",
+      "result": "pass",
+      "command_digest": "0ae28a2fe9d7dab6b4c5a233a00af5482e155db34440f69fc245b6eb137ce4db"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "domain_close_skill",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "cd9c7f83bb1eddc8cd66640dab35c136d0340f31",
+      "review_target_sha": "828193ba0efa005a02f05d3694f3f441157c7845",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "53 changed focused tests passed; manifest sync; read-only and confirmation boundaries unchanged; actual source-loaded comparison, no general superiority."
+      ]
+    },
+    {
+      "reviewer": "domain_close_docs",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "docs",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "cd9c7f83bb1eddc8cd66640dab35c136d0340f31",
+      "review_target_sha": "828193ba0efa005a02f05d3694f3f441157c7845",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "Verified prior provenance, exact candidate, all three arms and limitations; version 2.28.0 synchronized. Extra independent pytest attempt blocked by cache permissions, docs result independent of it."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "332719dc9e5e2a4cf071bb326a54262c4475e166",
+  "tested_commit": "828193ba0efa005a02f05d3694f3f441157c7845",
+  "reviewed_commit": "e9ed96c13fe767a63d59f5c652e06567412c89d3",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

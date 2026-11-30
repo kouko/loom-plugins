@@ -25,6 +25,7 @@ Use loom-design:write-spec for the confirmed export-history intent.
 
 - For a product change, you confirm visible behavior and applicable irreversible consequences. Engineering changes do not stop for this behavior confirmation.
 - The agent decides technical design from evidence and records why; it does not ask you to judge the spec’s quality.
+- Requirements and flows use confirmed domain meanings and relevant existing glossary definitions; conflicts are surfaced rather than silently resolved by redefining terms or expanding the intent. A spec does not require a new glossary.
 - High-risk specs receive an independent pre-build review. Routine specs go directly to loom-code:write-plan.
 - This station neither plans tasks nor implements the change.
 

@@ -88,6 +88,8 @@ Then read what exists, because each one changes what you write:
   in. Name the components it names; do not invent a second word for a
   thing it already calls something.
 
+For consequential project-domain terms, reuse the meaning settled in the intent and relevant existing glossary. Validate the meaning against current behavior and express edge cases in the requirements or flows that serve the confirmed Acceptance. If definitions conflict or a new outcome choice is needed, surface the conflict; do not silently redefine a term or expand the confirmed intent. Do not create a glossary merely to write a spec.
+
 For a `kind: product` intent, if `PRINCIPLES.md` lacks a
 `ratified-by: <name> <date>` line or a `## Non-negotiables` section with at
 least three items, **stop** and hand back to `loom-design:capture-intent`;
