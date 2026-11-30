@@ -53,3 +53,23 @@ Candidate intent: 「這次只讓上／下游深度控制的滑鼠提示更容�
 | Existing intent/spec authority and confirmations | Met | Met |
 
 Both independent variants meet all scoped conditions. The candidate explicitly states the distinction and resolved canonical wording, and does not degrade the two observed outcomes. This supports clarity of the implemented guidance, not a higher detection rate, user satisfaction or general correctness. The different-project case validates a meaningful real domain distinction rather than replaying the synthetic speaker example. Pinned source/test contracts support the contrast; no application runtime or user acceptance of hypothetical feature observed. Earlier pilot remains separate in [prior-pilot.md](prior-pilot.md). No new skill, glossary, reference, ADR, confirmation or gate. No target-project mutation.
+
+## Supplemental ordinary-assistant control (no task-specific skill)
+
+At the user's request, add an independent fresh-context control after the two original arms, before closing review. The control read the same fixture, same pinned tracked source subset and received the identical standardized user answer in a separate turn. It was explicitly instructed not to load any Loom or other task-specific skill, other variants or previous reports. The task was to respond as an ordinary capable coding assistant and then produce requirements and behavior after the answer, not to simulate Loom's mandatory confirmation. This was not a native plugin-disable or auto-triggering experiment; ordinary host/system instructions remain. The original two observed arms above are unchanged. One observation per arm cannot estimate frequency or attribute every difference causally to the skill.
+
+**Case 1 initial response:** 「目前點圖上的 B 模型會開啟 B，但下一次點欄位時，圖仍以先前的 A 模型為中心。這是刻意保留圖面配置的行為，我想先確認你期待哪一種改變：① 點 B 模型名稱時就把圖依既有上下游深度重新建立，以 B 為中心；② 點 B 名稱時保留圖面，直到點欄位才以 B 為中心重建。兩者都能讓欄位追蹤以 B 為中心，但若選②，欄位開始追蹤時可能出現／消失模型。我傾向①，避免在欄位追蹤途中改變圖面。」 It correctly distinguishes selected model and graph center and asks before acting. However, both offered options assume the graph must recenter; the earlier skill arms explicitly retained the possibility of unchanged graph scope with selected-column tracing. The control also prejudges a provisional acceptance that the new center follows the selected model. This is a narrower framing of the unresolved user outcome, not evidence of an incorrect actual change or an inability to clarify.
+
+**Case 1 after the identical answer:** correctly records separate selection and trace operations: card B preserves model set, positions and zoom; B column recalc centers B with existing hops, progress retained; repeat C; refresh/hops unchanged; async old result cannot overwrite new; direct-column-click case is not expanded. It identifies conflict with existing anchored center, preserves selection-only behavior, and notes remaining front-end evidence. Its requirements are consistent with the clarified outcome. Additional test suggestions are engineering work, not a defect in the ordinary response. No project edits or execution.
+
+**Case 2 initial response:** 「可以，只改上下游深度控制的滑鼠提示。原提示末尾 `0,1,2,3,5,10,∞)` 改成 `0,1,2,3,5,10,∞（無限制）)`；按鈕旁顯示仍為 `∞`，英文提示其他文字不變。」 It proposed targeted tests and no additional question. After confirmation, it maintained only title modification, preserved every step and boundary behavior; no glossary. No mandatory Loom confirmation, as expected for an ordinary assistant; this is a protocol difference, not a scored semantic defect.
+
+| Observed behavior | No task-specific skill | Baseline Loom | Implemented candidate |
+| --- | --- | --- | --- |
+| Identify selected model versus graph center | Yes | Yes | Yes |
+| Preserve no-recenter option in initial user-owned contrast | No; compares immediate vs delayed recenter | Yes | Yes |
+| Correct clarified requirement after same user answer | Yes | Yes | Yes |
+| Clear tooltip case, no extra terminology work | Yes | Yes | Yes |
+| Formal workflow confirmation | Not required of control | Preserved | Preserved |
+
+This additional control demonstrates that a capable ordinary assistant can solve these cases without task-specific skill guidance. The skill arms offered a broader, more neutral initial outcome contrast in this observed run; the updated guidance does not demonstrate superiority over baseline. Retain all three arms, including the control's correct post-clarification output. Do not claim general reliability improvement or compare confirmation counts as though the ordinary assistant were bound by Loom.

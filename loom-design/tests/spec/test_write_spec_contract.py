@@ -1,3 +1,4 @@
+# concern: terminology clarification must not reopen settled user outcomes or create another confirmation gate
 """write-spec station contract (plan W2-02).
 
 write-spec turns a confirmed intent into `docs/loom/<change-id>/spec.md`
