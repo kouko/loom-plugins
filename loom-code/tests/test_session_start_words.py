@@ -1,3 +1,4 @@
+# concern: the shared startup guidance omits the selected same-turn continuation paragraph or changes its position relative to human decision points.
 """W0-05 / REQ-8 — the SessionStart injection must shrink to at most half
 the pre-change baseline (plan §0: baseline 923fb84a = 5278 words, target
 <= 2639) and must carry only the orientation a session cannot derive: the
@@ -97,6 +98,16 @@ def test_names_every_station_in_manifest_order(empty_repo, manifest):
     flow = [n for n in names if n != "maintain"]
     assert " → ".join(flow) in context
     assert "maintain" in context
+
+
+def test_injects_authorized_same_turn_continuation_before_decision_points(empty_repo):
+    context = _context(_run(empty_repo))
+    paragraph = (
+        "When the user requests execution or confirms pending work, continue with the next authorized "
+        "action in the same turn. Acknowledging the request or describing future work is not completion."
+    )
+    assert context.count(paragraph) == 1
+    assert paragraph + "\n\nYou ask the user exactly three times." in context
 
 
 def test_states_the_three_decision_points_in_plain_words(empty_repo):
