@@ -1,3 +1,4 @@
+# concern: The independent prototype skill cannot be discovered or its required bundled references cannot be resolved.
 """Verify the standalone skill entry and its bundled references are portable."""
 
 from pathlib import Path
