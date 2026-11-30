@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.28.0] — 2026-11-30 — clarify consequential domain terminology
+
+- In capture-intent, use existing project definitions, code or documentation to clarify domain terms whose meaning changes the requested outcome; ask only unresolved user-owned choices.
+- In write-spec, carry confirmed meanings into requirements and observable flows, surface conflicting definitions, and avoid unnecessary glossary creation or additional confirmation steps.
+- Retain the original comparison and a matched Dogfood comparison against committed `intellij-dbtree` source. The change makes guidance explicit without claiming higher discovery rates or broader reliability.
+
 ## [2.27.0] — 2026-11-19 — capture-intent disclosure says open a PR
 
 - Reword capture-intent's disclosure of the PR-opening step so it describes opening a pull request instead of publishing.
