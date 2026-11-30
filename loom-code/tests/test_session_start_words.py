@@ -99,6 +99,16 @@ def test_names_every_station_in_manifest_order(empty_repo, manifest):
     assert "maintain" in context
 
 
+def test_injects_authorized_same_turn_continuation_before_decision_points(empty_repo):
+    context = _context(_run(empty_repo))
+    paragraph = (
+        "When the user requests execution or confirms pending work, continue with the next authorized "
+        "action in the same turn. Acknowledging the request or describing future work is not completion."
+    )
+    assert context.count(paragraph) == 1
+    assert paragraph + "\n\nYou ask the user exactly three times." in context
+
+
 def test_states_the_three_decision_points_in_plain_words(empty_repo):
     context = _context(_run(empty_repo))
     for marker in ("①", "②", "③"):
