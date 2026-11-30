@@ -30,6 +30,8 @@ INTERACTIVE_DIAGRAM_DESCRIPTION_CHARS = 213
 # catalog and its 60% limit remain unchanged.
 ENGINEERING_RESEARCH_DESCRIPTION_CHARS = 238
 DESIGN_RESEARCH_DESCRIPTION_CHARS = 222
+# Explicit admission for the independent, optional prototype tool.
+PROTOTYPE_DESCRIPTION_CHARS = 168
 # Explicit admission for the shared standards and advisory assessment provider.
 ENGINEERING_QUALITY_DESCRIPTION_CHARS = 281
 # Explicit admission for bounded next-action advice; keep the frozen catalog.
@@ -60,6 +62,7 @@ ADDED_LEAVES = {
     "loom-code/skills/engineering-research/SKILL.md",
     "loom-code/skills/engineering-quality/SKILL.md",
     "loom-design/skills/design-research/SKILL.md",
+    "loom-design/skills/prototype/SKILL.md",
     "loom-workflow/skills/whats-next/SKILL.md",
     "loom-workflow/skills/loom-herdr/SKILL.md",
 }
@@ -191,6 +194,8 @@ def test_candidate_rendered_description_total_counts_router_overhead() -> None:
     assert len(research) == ENGINEERING_RESEARCH_DESCRIPTION_CHARS
     design_research = _description(_skills()["loom-design"]["design-research"])
     assert len(design_research) == DESIGN_RESEARCH_DESCRIPTION_CHARS
+    prototype = _description(_skills()["loom-design"]["prototype"])
+    assert len(prototype) == PROTOTYPE_DESCRIPTION_CHARS
     engineering_quality = _description(_skills()["loom-code"]["engineering-quality"])
     assert len(engineering_quality) == ENGINEERING_QUALITY_DESCRIPTION_CHARS
     whats_next = _description(_skills()["loom-workflow"]["whats-next"])
@@ -199,7 +204,8 @@ def test_candidate_rendered_description_total_counts_router_overhead() -> None:
     assert len(loom_herdr) == LOOM_HERDR_DESCRIPTION_CHARS
     exception = (PROJECT_RETRO_DESCRIPTION_CHARS + SKILL_RETRO_DESCRIPTION_DELTA
                  + INTERACTIVE_DIAGRAM_DESCRIPTION_CHARS + ENGINEERING_RESEARCH_DESCRIPTION_CHARS
-                 + DESIGN_RESEARCH_DESCRIPTION_CHARS + ENGINEERING_QUALITY_DESCRIPTION_CHARS
+                 + DESIGN_RESEARCH_DESCRIPTION_CHARS + PROTOTYPE_DESCRIPTION_CHARS
+                 + ENGINEERING_QUALITY_DESCRIPTION_CHARS
                  + WHATS_NEXT_DESCRIPTION_CHARS
                  + LOOM_HERDR_DESCRIPTION_CHARS)
     assert candidate <= DESCRIPTION_BUDGET + exception
@@ -234,7 +240,10 @@ def test_router_tables_preserve_direct_leaf_targets() -> None:
         router = skills[router_name].read_text(encoding="utf-8")
         targets = re.findall(r"\]\(\.\./([^/]+)/SKILL\.md\)", router)
         assert len(targets) == len(set(targets))
-        assert set(targets) == set(skills) - {router_name}
+        # Prototype is discovered independently; the existing router still
+        # preserves every previously routable leaf and does not call it.
+        independent = {"prototype"} if plugin == "loom-design" else set()
+        assert set(targets) == set(skills) - {router_name} - independent
 
 
 def test_routing_corpus_covers_positive_boundary_and_non_trigger_cases() -> None:

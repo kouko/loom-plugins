@@ -50,7 +50,7 @@ REQUIRED_LOOM_WORKFLOW_SKILLS = {
     "using-loom-workflow",
 }
 
-# loom-design's whole skill surface: two stations, four tools, one optional router.
+# loom-design's whole skill surface: two stations, five tools, one optional router.
 DESIGN_SKILLS = {
     "capture-intent",
     "write-spec",
@@ -58,6 +58,7 @@ DESIGN_SKILLS = {
     "design-system",
     "architecture-design",
     "design-research",
+    "prototype",
     "using-loom-design",
 }
 
