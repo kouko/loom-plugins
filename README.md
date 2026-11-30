@@ -13,7 +13,7 @@ Codex, Antigravity CLI and OpenCode:
 
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
-| [`loom-design`](loom-design/README.md) | 2.27.0 | 7 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research. |
+| [`loom-design`](loom-design/README.md) | 2.28.0 | 7 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research. |
 | [`loom-code`](loom-code/README.md) | 3.94.1 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.26.3 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 
@@ -86,7 +86,7 @@ acceptance. Existing maps remain readable history without migration or rewriting
 
 ## loom-design
 
-Version 2.27.0. Turns a rough idea into a confirmed intent and a risk-declared
+Version 2.28.0. Turns a rough idea into a confirmed intent and a risk-declared
 spec, and provides product-definition tools and optional design research. Requires `loom-code` for
 planning onward; intent and spec work alone.
 
