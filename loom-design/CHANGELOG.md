@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.29.0] — 2026-11-30 — standalone prototype exploration
+
+- Add `prototype` as an independent, optional skill: assess whether interaction resolves an important design choice; build an isolated logic or UI prototype only when useful.
+- Adapt Matt Pocock’s prototype guidance, retaining source attribution and license. The prototype does not confirm intent, replace a spec, or authorize production implementation.
+- Keep existing station and router calls unchanged; selection is available through the skill description or direct invocation.
+
 ## [2.28.0] — 2026-11-30 — clarify consequential domain terminology
 
 - In capture-intent, use existing project definitions, code or documentation to clarify domain terms whose meaning changes the requested outcome; ask only unresolved user-owned choices.

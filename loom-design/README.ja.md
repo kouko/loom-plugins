@@ -5,12 +5,12 @@
 skill の詳細は、同じ言語の翻訳がある場合はその版、それ以外は英語版にリンクします。
 
 > **Loom フローの入口：2 つのステーションが漠然としたアイデアを確認済みの
-> intent に変え、設計が要る変更ならさらに spec に変える。3 つのツールが
-> プロダクトの原則とビジュアルシステムとアーキテクチャを決める。** loom-design は下書きを
+> intent に変え、設計が要る変更ならさらに spec に変える。5 つのツールが
+> プロダクトの原則、ビジュアルシステム、アーキテクチャ、設計調査、プロトタイプ探索を支援する。** loom-design は下書きを
 > 書くだけで、採点はしない。ここで作ったものへの verdict はすべて
 > `loom-code:closing-review` が、下書きを書いていない agent の手で下す。
 
-**Version**: 2.28.0 — 6 skills + 任意のルーター 1 個。リリースは
+**Version**: 2.29.0 — 7 skills + 任意のルーター 1 個。リリースは
 [CHANGELOG.md](CHANGELOG.md) を参照。
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
@@ -53,6 +53,8 @@ flowchart TD
 - **ツール** — `product-principles`・`design-system`・`architecture-design` は頼まれたときに
   動き、それぞれプロジェクトのルートに常設ドキュメントを 1 つ書く。フローの段階
   ではない。
+- **プロトタイプ** — `prototype` は、重要な設計判断に操作による比較が役立つとき、
+  description から独立して選択できる。必須の段階ではなく、既存ステーション間の引き渡しは変わらない。
 
 ## Skills
 
@@ -64,7 +66,8 @@ flowchart TD
 | [`design-system`](skills/design-system/README.md) | ツール | `DESIGN.md` | UI を持つプロダクトのビジュアルシステムを ratify する：色・タイポグラフィ・余白・形状・コンポーネントの token。 |
 | [`architecture-design`](skills/architecture-design/README.md) | ツール | `ARCHITECTURE.md` | ユーザーと一緒にプロジェクトのアーキテクチャを設計する：モジュール境界・技術選定・フォルダ構成・CI ステージ。その後、各ルールをガードテストで裏付ける。 |
 | [`design-research`](skills/design-research/README.md) | ツール | 調査記録 | 設計判断に影響する証拠の不足を調べ、選択肢を比較し、結果を元のタスクに戻す。 |
-| [`using-loom-design`](skills/using-loom-design/README.md) | ルーター | — | 任意：プロダクト定義に関する幅広い依頼を上の 6 skills のどれかに振り分ける。前提条件ではなく、各 skill は直接呼び出せる。 |
+| [`prototype`](skills/prototype/README.md) | ツール | 隔離されたプロトタイプ | 操作による探索が有用か判断し、ロジックや UI の選択肢を比較する。プロトタイプを本番コードへ持ち込まない。 |
+| [`using-loom-design`](skills/using-loom-design/README.md) | ルーター | — | 任意：プロダクト定義に関する幅広い依頼を既存のプロダクト定義用 6 skills のどれかに振り分ける。`prototype` は独立して選択できる。前提条件ではなく、各 skill は直接呼び出せる。 |
 
 **常設ドキュメント。** リポジトリに ratify 済みの `PRINCIPLES.md` が無い
 間は、`kind: product` の変更を loom-code の checker

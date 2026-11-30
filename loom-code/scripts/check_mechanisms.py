@@ -716,13 +716,15 @@ def run_measure(repo: Path) -> int:
     # herdr's own instructions rather than installing two).
     # The shared engineering-quality provider is admitted in release 3.94.0
     # with matching skill/tool budget exceptions.
-    if skill_count > 29:
-        print(f"RED: skill count {skill_count} exceeds the loom budget of 29")
+    # Prototype adds one optional in-flow skill with matching skill/tool
+    # budget exceptions.
+    if skill_count > 30:
+        print(f"RED: skill count {skill_count} exceeds the loom budget of 30")
     if artifact_types > 8:
         print(f"RED: artifact-type count {artifact_types} exceeds the per-change budget of 8")
     print(f"session-start word count: {words}")
 
-    exit_code = 1 if (skill_count > 29 or artifact_types > 8) else 0
+    exit_code = 1 if (skill_count > 30 or artifact_types > 8) else 0
     if words < 0:
         print("RED: no loom-code/hooks/session-start to measure; the injection "
               "budget cannot be recomputed")

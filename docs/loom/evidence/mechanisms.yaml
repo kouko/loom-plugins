@@ -115,6 +115,9 @@ mechanisms:
   - id: design-research
     class: skill
     eval: loom-design/tests/test_design_research_package.py
+  - id: prototype
+    class: skill
+    eval: loom-design/tests/test_prototype_package.py
   - id: handoff
     class: skill
     eval: "loom-workflow/tests/scripts/test_handoff_compaction.py"
@@ -309,6 +312,7 @@ mechanisms:
   - {id: "tool:engineering-research", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:engineering-quality", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:design-research", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
+  - {id: "tool:prototype", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:handoff",             class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:recap-state",         class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:loom-visualization",  class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}

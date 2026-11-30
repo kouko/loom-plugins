@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.95.0] — 2026-11-30 — Register optional prototype exploration
+
+- Register loom-design’s independent optional prototype tool without creating a station, gate or caller rule; raise the counted skill ceiling from 29 to 30 for this explicit addition.
+- budget-exception: prototype — adds one counted prototype skill; regression eval `loom-design/tests/test_prototype_package.py`.
+- budget-exception: tool:prototype — adds its counted contract registration; regression eval `loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner`.
+
 ## [3.94.1] — 2026-11-30 — Clarify architecture exploration in existing-code assessments
 
 - `engineering-quality` clarifies how to use comprehension friction as exploration leads, compare the maintenance and testing impact of the smallest viable alternative, and order candidates by evidence strength and expected impact. The assessment remains advisory and read-only; standards consultation, shared standards and gate ownership are unchanged.
