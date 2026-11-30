@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.96.0] — 2026-11-30 — Clarify same-turn continuation
+
+- The shared SessionStart guidance tells agents to take the next authorized action in the same turn after an execution request or confirmation, rather than stop at a promise. Existing confirmation, permission and Stop boundaries remain unchanged.
+- In bounded, isolated Codex CLI dogfood comparisons, the original prompt and both candidate variants each completed 2/2 authorized execution cases and held on 3/3 legitimate stop cases. The shortest candidate is adopted for clarity; the baseline ceiling means these results do not demonstrate improved continuation or a root-cause fix.
+
 ## [3.95.0] — 2026-11-30 — Register optional prototype exploration
 
 - Register loom-design’s independent optional prototype tool without creating a station, gate or caller rule; raise the counted skill ceiling from 29 to 30 for this explicit addition.
