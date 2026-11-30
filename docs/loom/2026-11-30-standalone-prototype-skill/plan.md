@@ -27,7 +27,7 @@ charter: 1.1
 - Risk: agent-decided — preserve prior raw findings and limitations; verify isolated positive/negative cases on Codex and Claude, no claims about unavailable hosts or description-only causality.
 
 **W3-01 Update design package release and guides** after: W2-01,W2-02 acceptance: 5
-- Files: `loom-design/.claude-plugin/plugin.json`, `loom-design/.codex-plugin/plugin.json`, `loom-design/plugin.json`, `loom-design/package.json`, `loom-design/CHANGELOG.md`, `loom-design/tests/spec/test_capture_intent_contract.py`
+- Files: `loom-design/.claude-plugin/plugin.json`, `loom-design/.codex-plugin/plugin.json`, `loom-design/plugin.json`, `loom-design/package.json`, `loom-design/CHANGELOG.md`, `loom-design/tests/spec/test_capture_intent_contract.py`, `.claude-plugin/marketplace.json`
 - Test: A5 positive: design-release-pin-and-manifest-sync; boundary: no-station-changes.
 - Risk: agent-decided — minor release for new skill; changelog entry, pin test and canonical manifest first, generated manifests sync.
 
