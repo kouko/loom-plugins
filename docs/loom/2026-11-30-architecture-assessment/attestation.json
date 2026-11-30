@@ -1,0 +1,93 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-11-30-architecture-assessment",
+  "content_digest": "dad6e90159d693fa7baa36863fc705f8f3e09d89",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_engineering_quality_contract.py",
+      "artifact": "loom-code/tests/test_engineering_quality_contract.py",
+      "result": "pass",
+      "command_digest": "029f853c5b32e6b33b281c5303dfc88d39de1fa797c3f5a1325ece1a14b800fd"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "architecture_adopt_closing_skill",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "1ffb58fe100b5a081b7259be96785834d12dfd8e",
+      "review_target_sha": "2e9b17b5724136974ce1ea69358fa56fa951c949",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "Exact evaluated patch, unchanged consultation and shared standards, four prior reports retained; 47 related tests passed. No superiority claim."
+      ]
+    },
+    {
+      "reviewer": "architecture_adopt_closing_docs",
+      "vendor": "openai",
+      "model": "inherited/unverified",
+      "lens": "docs",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "1ffb58fe100b5a081b7259be96785834d12dfd8e",
+      "review_target_sha": "2e9b17b5724136974ce1ea69358fa56fa951c949",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "notes": [
+        "Verified original no-adoption/no-superiority and revised clarity disposition; 3.94.1 metadata and guide synchronization."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "d9693d803f0b1645adaf590aba2c5d3315487d37",
+  "tested_commit": "2e9b17b5724136974ce1ea69358fa56fa951c949",
+  "reviewed_commit": "347e7aaa9cd83130f9d3d0a9e00a0d540412ef32",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
