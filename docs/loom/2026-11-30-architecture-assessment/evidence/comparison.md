@@ -2,7 +2,9 @@
 
 ## Decision
 
-Retain engineering-quality 3.94.0 unchanged. The candidate was implemented and tested in an isolated worktree, but the comparison did not substantiate a material improvement in the assessment decision. Do not bump the plugin, change standards, or publish a Skill change. This is the confirmed intent's conditional no-adoption outcome, not an assertion that the candidate can never help.
+**Original disposition — no adoption.** The candidate was implemented and tested in an isolated worktree, but the comparison did not substantiate a material improvement in the assessment decision. Engineering-quality 3.94.0 remained unchanged at that point. This was the original confirmed intent's conditional no-adoption outcome, not an assertion that the candidate can never help.
+
+**Reconfirmed disposition — adopt for guidance clarity.** The user confirmed a revised adoption outcome in intent commit `de8ab3ce`: clearer exploration leads and evidence boundaries, a concrete before/after comparison, and evidence-based candidate ordering, without a requirement to find more principal defects. The exact previously compared candidate meets those wording objectives, and the two observed comparison pairs did not show a decline in grounding, recommendations or read-only scope. Reapply that exact candidate and synchronize the release metadata and existing documentation under the revised plan. The original finding that the comparison did not demonstrate material superiority remains unchanged; this is a clarity decision, not a claim of improved discovery rates or universal non-regression. No additional model runs were needed.
 
 ## Conditions and method
 
@@ -21,7 +23,9 @@ Criterion before comparison: retain only concrete material improvement in findin
 
 Parent source spot checks confirmed config.go:126–147,182–203,282–300; transcribe.go:283–307,377–414; speaker/enroll.go:113–138,215–243,318–341,425–433,465–487; speaker/store.go:94–129,211–229,250–264,311–342; diarize/merge.go:213–218. These support conditional code paths, not observed runtime failures. Candidate details in pair 1 are not independent new high-priority findings. Pair 2 produced no additional finding or changed decision. Both variants remained read-only. The prior upstream-method comparison likewise found overlapping observations; this does not establish the new wording is necessary.
 
-Focused existing provider contract tests on candidate: 4 passed. Candidate scope verified: only Existing-code assessment prose changed; consultation and shared standards byte-identical. No new static prose pins, release metadata changes, Skill, gate or target app edits. After retaining the exact comparison and reversing the candidate patch, the full repository package suite (`uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`) returned exit 0. The plugin tree is identical to baseline `1ffb58fe1`.
+Focused existing provider contract tests on the original candidate: 4 passed. Candidate scope verified: only Existing-code assessment prose changed; consultation and shared standards byte-identical. No new static prose pins, release metadata changes, Skill, gate or target app edits in that comparison round. After retaining the exact comparison and reversing the candidate patch, the full repository package suite (`uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`) returned exit 0. At the end of the original no-adoption round, the plugin tree was identical to baseline `1ffb58fe1`; the current clarity adoption reuses the exact candidate rather than changing the comparison inputs.
+
+Reapplication verification: the candidate patch matches the embedded original patch byte-for-byte (2,494 bytes); the reapplied diff matches it exactly, adding a net 87 words and nine lines. The consultation prefix, read-only boundary and all four shared standards remain byte-identical. The focused provider contract suite (`uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest -q loom-code/tests/test_engineering_quality_contract.py`) passed again: 4 passed. These are structural and regression checks, not a new comparative assessment.
 
 ## Exact candidate diff
 
