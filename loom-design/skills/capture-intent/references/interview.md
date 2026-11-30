@@ -15,6 +15,10 @@ conversation and evidence may already be sufficient. Stop when the field boundar
 in `SKILL.md` can be satisfied without guessing; never ask a fixed
 question count merely to make the interview look complete.
 
+## Domain terminology
+
+When a project-specific term has multiple meanings that would change the requested outcome, consult relevant existing glossary or definitions and current code or documentation. Explain the concrete behavioral difference and ask only the unresolved user-owned meaning; do not ask the user to investigate facts or choose implementation details. Record the confirmed meaning in the intent where it affects Acceptance. Do not invent a glossary or update one before its meaning is settled.
+
 ## Engineering question bank
 
 1. **(what)** What goes wrong today, and who notices it?
