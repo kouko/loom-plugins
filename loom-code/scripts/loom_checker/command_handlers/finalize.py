@@ -336,13 +336,6 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         if not git_ok(repo, "cat-file", "-e", f"{head_sha}:{artifact}"):
             return [("finalize.adversarial", "artifact must exist in the selected commit")]
         reused_swift = False
-        if "native_result" in item:
-            if command != "native-xcresult" or Path(artifact).suffix != ".swift":
-                return [("finalize.adversarial", "native_result requires native-xcresult and a Swift artifact")]
-            work.append(("adversarial", command, artifact,
-                         {"route": "native", "selection": item["native_result"],
-                          "confirmation": item.get("confirmation")}))
-            continue
         if not artifact.startswith(probe_directory(change_id)):
             collected, collection_error = suite_collection(repo, artifact)
             if collected is None and collection_error:
@@ -358,6 +351,13 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
             reused_swift = Path(artifact).suffix == ".swift"
             if reused_swift:
                 route, row = "reviewer", None
+        if "native_result" in item:
+            if command != "native-xcresult" or Path(artifact).suffix != ".swift":
+                return [("finalize.adversarial", "native_result requires native-xcresult and a Swift artifact")]
+            work.append(("adversarial", command, artifact,
+                         {"route": "native", "selection": item["native_result"],
+                          "confirmation": item.get("confirmation")}))
+            continue
         work.append(("adversarial", command, artifact,
                      {"route": route, "row": row, "confirmation": item.get("confirmation"),
                       "reused_swift": reused_swift}))

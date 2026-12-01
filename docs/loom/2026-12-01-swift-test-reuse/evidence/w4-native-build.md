@@ -100,3 +100,25 @@ Prose self-review checked dropped sentences, changed numbers/names, obligation
 polarity and relative links in all changed reviewer/station/reference/manifest
 paragraphs. Legacy source_to_test and text whole-line obligations remain in
 their original route. No attestation or acceptance report was edited.
+
+## W4-01 admission correction
+
+Main identified a supported-collector bypass. Whole-content scan of finalize.py
+and attestation.py found the new native enqueue/continue ran before the shared
+membership check; legacy admission already rejected proven nonmembership and
+collection errors. Attestation validation intentionally stays committed-only,
+with no package recollection.
+
+RED: extending the native public-finalize case with a real pytest package
+collector that only collected another file returned success for the native
+Swift artifact, instead of the expected membership refusal. The fix moves native
+enqueue after the existing shared admission. The same case also verifies that
+a supported collector's import error is refused as collection unavailable.
+Unknown Swift collectors still admit reviewer-bound native evidence. No
+collector was added to attestation validation and no native outcome overrides
+proven nonmembership.
+
+GREEN: native, confirmation-finalize, language-suite collection and same-line
+ambiguity focused files: 43 passed (31.68s). The subsequent native-only rerun
+passed (7.96s), including a dirty-checkout package-command control showing
+later native validation uses committed content without recollecting tests.

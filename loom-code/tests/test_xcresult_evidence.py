@@ -7,7 +7,7 @@ import plistlib
 import sys
 
 from test_probe_confirmation_finalize import adversarial, confirmation, probe_repo
-from test_selection_finalize import PASSING, commit_all, finalize, git, review_input, validate, written
+from test_selection_finalize import CHANGE, PASSING, commit_all, finalize, git, review_input, validate, written
 
 
 def test_native_result_bound_to_reviewer_run_and_retained_after_bundle_removal(tmp_path):
@@ -69,7 +69,11 @@ def test_native_result_bound_to_reviewer_run_and_retained_after_bundle_removal(t
     assert adversarial(att)["evidence"] == "native-xcresult"
     (bundle / "Info.plist").unlink()
     bundle.rmdir()
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    committed_command = kickoff.read_text()
+    kickoff.write_text("- package-tests: python3 -m pytest absent-tests — fixture\n")
     assert validate(repo, att) == []
+    kickoff.write_text(committed_command)
     for key, value in [("run_id", "old-run"), ("source_blob", "wrong"), ("build_sha", "deadbeef"),
                        ("snapshot_digest", "wrong"), ("provenance", "")]:
         forged = copy.deepcopy(att)
@@ -87,3 +91,21 @@ def test_native_result_bound_to_reviewer_run_and_retained_after_bundle_removal(t
         native["snapshot_digest"] = hashlib.sha256(json.dumps(native["snapshot"], sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         execution["confirmation"]["native_run"]["snapshot_digest"] = native["snapshot_digest"]
         assert validate(repo, forged), mutation
+    # Native outcomes do not waive the supported package collector's membership rule.
+    (repo / f"docs/loom/{CHANGE}/attestation.json").unlink()
+    bundle.mkdir()
+    (bundle / "Info.plist").write_bytes(plistlib.dumps({"rootId": {"hash": "native-run-1"}}))
+    (repo / "docs/loom/KICKOFF-DEFAULTS.md").write_text("- package-tests: python3 -m pytest tests — fixture\n")
+    (repo / "tests").mkdir()
+    (repo / "tests/test_other.py").write_text("def test_other(): pass\n")
+    commit_all(repo, "supported collector excludes native artifact")
+    bind["reviewed_sha"] = git(repo, "rev-parse", "HEAD")
+    bind["native_run"]["build_sha"] = bind["reviewed_sha"]
+    result = finalize(repo, review_input(tmp_path, PASSING, [item]), env)
+    assert result.returncode == 1 and "package suite already runs" in result.stderr, result.stderr
+    (repo / "tests/conftest.py").write_text("raise RuntimeError('collector unavailable')\n")
+    commit_all(repo, "supported collector errors")
+    bind["reviewed_sha"] = git(repo, "rev-parse", "HEAD")
+    bind["native_run"]["build_sha"] = bind["reviewed_sha"]
+    result = finalize(repo, review_input(tmp_path, PASSING, [item]), env)
+    assert result.returncode == 1 and "collection unavailable" in result.stderr, result.stderr
