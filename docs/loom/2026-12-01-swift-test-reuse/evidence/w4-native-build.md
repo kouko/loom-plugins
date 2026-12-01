@@ -69,3 +69,34 @@ This is ingestion evidence only: its unrelated working-copy build has no
 reviewer provenance for this Loom revision. CLI initiation remains unverified;
 fake xcresulttool integration tests verify shared ingestion without claiming a
 real CLI test run. Neither existing attestation nor acceptance report was edited.
+
+## W4-02 contract carriage
+
+Whole-class scan: reviewer.md, closing-review/SKILL.md, adversarial.md,
+reviewers.py, attestation.py and manifest execution grammar were read/searched
+for source_to_test, probe_confirmations and native execution assumptions.
+Legacy-only universal wording in the reviewer, station and adversarial
+reference was narrowed to text routes; the manifest now describes native
+ingestion. Main approved and updated W4-02's plan Files for both extra consumers.
+
+RED: the existing public outside-receipt test was extended with a complete
+native_run; attach_outside_receipt rejected it as malformed. A second RED
+showed substitution of the attributed native run_id was accepted despite
+unchanged raw YAML. The fix validates all native binding fields and compares
+native confirmation lists with raw YAML. This comparison is native-only;
+historical text/raw-attribution shapes retain their prior behavior.
+
+GREEN: `python3 -m pytest -q loom-code/tests/test_external_review_adversarial.py
+loom-code/tests/test_probe_confirmation_finalize.py
+loom-code/tests/test_xcresult_evidence.py` — 23 passed (37.77s).
+
+Guidance now identifies the acquisition entry and canonical digest algorithm,
+committed provenance path/blob, independent content inspection, source/build
+assurance and the distinction between ingestion and test initiation. It does
+not claim hashes establish provenance or require sourceLocation. Native known
+negatives never route to the standalone text fallback.
+
+Prose self-review checked dropped sentences, changed numbers/names, obligation
+polarity and relative links in all changed reviewer/station/reference/manifest
+paragraphs. Legacy source_to_test and text whole-line obligations remain in
+their original route. No attestation or acceptance report was edited.

@@ -57,7 +57,7 @@ Agent-decided native boundary: accept a completed result-bundle path and target-
 - Risk: agent-decided — installed xcresulttool only; preserve legacy confirmation tests. Qualify identity by target; retain reviewer source/build mapping and immutable run evidence. Known negatives never fall back. CLI result ingestion is tested; CLI initiation remains unverified.
 
 **W4-02 Carry native evidence and release guidance** after: W4-01 acceptance: 5,6,7
-- Files: loom-code/agents/reviewer.md, loom-code/skills/closing-review/SKILL.md, loom-code/scripts/loom_checker/reviewers.py (entry: outside_verdict_failure), loom-code/tests/test_external_review_adversarial.py
+- Files: loom-code/agents/reviewer.md, loom-code/skills/closing-review/SKILL.md, loom-code/skills/closing-review/references/adversarial.md, loom-code/contract/manifest.yaml, loom-code/scripts/loom_checker/reviewers.py (entry: outside_verdict_failure), loom-code/tests/test_external_review_adversarial.py
 - Test: A5 positive: synchronized-release; negative: mismatch-pin. A6 positive: native-contract-carriage; boundary: legacy-receipt. A7 positive: bound-result-receipt; negative: missing-run-provenance. Reuse receipt cases, run full package inventory and independent acceptance; explicitly separate CLI ingestion from blocked CLI initiation.
 - Risk: agent-decided — share native evidence between in-host/outside reviewers; preserve legacy receipts. Document acquisition separately from source/build assurance. No app source changes, remote triggers or merge.
 

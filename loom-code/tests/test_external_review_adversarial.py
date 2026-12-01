@@ -33,7 +33,17 @@ def test_outside_receipt_preserves_optional_swift_mapping() -> None:
     confirmation = {"artifact": "checks/Boundary.swift", "reviewed_sha": target,
                     "quote": "✔ Test cancellation() passed after 0.01 seconds."}
     mapping = {"suite": "CancelChecks", "test": "cancellation"}
+    native = {"run_id": "bundle-root", "snapshot_digest": "a" * 64,
+              "artifact": confirmation["artifact"], "target": "AppTests",
+              "test_id": "First/repeated()", "source_blob": "c" * 40,
+              "build_sha": target, "provenance": "evidence/run.md", "provenance_blob": "d" * 40}
     for extra, accepted in (({"source_to_test": mapping}, True), ({}, True),
+                            ({"native_run": native}, True),
+                            ({"native_run": {k: v for k, v in native.items() if k != "provenance"}}, False),
+                            ({"native_run": {**native, "snapshot_digest": ""}}, False),
+                            ({"native_run": {**native, "artifact": "other.swift"}}, False),
+                            ({"native_run": native, "source_to_test": mapping}, False),
+                            ({"native_run": None}, False),
                             ({"source_to_test": {"suite": "CancelChecks"}}, False),
                             ({"source_to_test": {**mapping, "test": ""}}, False),
                             ({"source_to_test": None}, False)):
@@ -50,6 +60,11 @@ def test_outside_receipt_preserves_optional_swift_mapping() -> None:
         assert (failure is None) is accepted, failure
         if accepted:
             assert prepared[1]["probe_confirmations"] == fields["probe_confirmations"]
+            if "native_run" in extra:
+                outside["probe_confirmations"] = [{**confirmation, "native_run": {**native, "run_id": "forged"}}]
+                _, mismatch = reviewers.attach_outside_receipt(
+                    [{"vendor": "openai", "lens": "plan"}, outside], "anthropic", target)
+                assert mismatch and "differs" in mismatch
         else:
             assert "malformed probe confirmations" in failure
 

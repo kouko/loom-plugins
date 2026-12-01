@@ -155,8 +155,9 @@ notes: []                        # optional, at most three bullets
 probe_confirmations:             # optional, only when probe output was handed to you
   - artifact: "<path of the probe program>"
     reviewed_sha: <the commit the probe output ran at, as handed; at branch-end, review_target_sha, never the diff base>
-    quote: "<complete output lines, copied verbatim>"
+    quote: "<complete text output lines, or nonblank native pass explanation>"
     source_to_test: {suite: "<Swift suite identifier>", test: "<test identifier>"} # optional; reused Swift outside the change's store
+    native_run: {run_id: "<bundle rootId.hash>", snapshot_digest: "<sha256>", artifact: "<source path>", target: "<bundle target>", test_id: "<opaque nodeIdentifier>", source_blob: "<git blob>", build_sha: "<commit>", provenance: "<committed evidence path>", provenance_blob: "<git blob>"} # native route instead of source_to_test
 ```
 
 For outside reviews, a dimension may use an exact canonical score followed by
@@ -165,7 +166,7 @@ attributed verdict for comparison with the raw YAML; use only the canonical
 score token for finding severity and overall-verdict consistency. The overall
 verdict remains a bare canonical token. Blank or ambiguous scores are rejected.
 
-**Probe confirmations.** When the orchestrator hands you the output files of
+**Text probe confirmations.** When the orchestrator hands you the output files of
 adversarial programs together with the commit they ran at, do not run any
 probe yourself and judge only that handed output. A confirmation's
 `reviewed_sha` is that commit, not the packet's diff base: at branch-end
@@ -185,6 +186,31 @@ compared with a fresh run of the probe, with duration values such as
 `0.013 s` or `time="0.002"` ignored and every other character, counts
 included, matched exactly; prefer lines showing the pass and identifying the
 mapped suite/test or file.
+
+**Native Xcode confirmations.** For a handed completed `.xcresult`, use the
+shared `acquire_native_result({bundle, target, test_id})` entry in
+`scripts/loom_checker/xcresult.py` under the installed loom-code root (import
+with that root's `scripts` on PYTHONPATH). This reads summary/tests with
+xcresulttool schema 0.4.0; GUI and CLI bundles share it. Inspect the returned
+snapshot and copy its `snapshot_digest`, the SHA256 of UTF-8
+`json.dumps(snapshot, sort_keys=True, separators=(",", ":"), allow_nan=False)`.
+`run_id` is the bundle's Info.plist `rootId.hash`. Identify the target and opaque
+test ID, including parameter/repetition children; known failure, skipped,
+zero, incomplete or unsupported results get no confirmation or text fallback.
+No sourceLocation is required. Do not launch tests or change application sources.
+
+Return `native_run` instead of `source_to_test`. Independently inspect the
+committed `provenance` evidence artifact's content to establish that this
+identified execution built and tested `build_sha` and maps `artifact` to this
+target/test. Pin that file's `provenance_blob` and the source's `source_blob`;
+build_sha and reviewed_sha must have the reviewed functional content. A new
+HEAD assertion, timestamps, matching names or mere blob existence cannot prove
+that run/build relationship. Hashes detect mismatches, not genuine provenance;
+you own that source/build assurance. Keep `quote` nonblank, explaining the
+identified pass; native validation checks the snapshot rather than matching
+text lines or requiring globally unique Swift names. Standalone text routes
+above remain available. CLI result ingestion is supported; CLI initiation in
+the measured environment remains blocked and is not proved by ingestion.
 
 **Every finding carries an anchor and a fix.** A finding without an anchor
 cannot be located and a finding without a fix cannot be closed; what an
