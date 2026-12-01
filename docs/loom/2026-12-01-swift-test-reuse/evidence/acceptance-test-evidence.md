@@ -186,6 +186,106 @@ Actual independent fixture reviewer /root/native_mapping_review inspected origin
 ]
 ```
 
+## Re-run on 2026-12-01, at a4372448dc02c2b6de957c8ddf4235107be7e542
+
+Independent tester: /root/native_acceptance, fresh inherited dispatch, no implementation authorship.
+Clean checkout: git clone --shared . /private/tmp/loom-native-acceptance-clean; git -C /private/tmp/loom-native-acceptance-clean checkout a4372448dc02c2b6de957c8ddf4235107be7e542.
+Clean git status after testing: empty. No original app writes, GUI actions, CLI app-host launch, service restart or broad test launches.
+
+### Setup and scoped commands
+README marketplace instructions describe installation into hosts; this source-checker acceptance loaded the clean local plugin instead, avoiding changes to active host installations.
+Working directory /private/tmp/loom-native-acceptance-clean unless stated.
+- UV_CACHE_DIR=/private/tmp/loom-swift-uv uv run --offline --no-project --with pytest==8.4.2 --with pyyaml==6.0.3 python loom-code/scripts/loom_checker.py --list-rules
+  Result exit 0, rule inventory printed (captured /private/tmp/loom-native-acceptance-setup.log).
+- python3 scripts/sync_codex_manifests.py --all --check
+  Result exit 0.
+- UV_CACHE_DIR=/private/tmp/loom-swift-uv uv run --offline --no-project --with pytest==8.4.2 --with pyyaml==6.0.3 python -m pytest -q loom-code/tests/test_xcresult_evidence.py loom-code/tests/test_xcresult_oversized_time.py loom-code/tests/test_probe_confirmation_finalize.py loom-code/tests/test_probe_language_suite_collection.py loom-code/tests/test_adversarial_probe_cap_coverage.py loom-code/tests/test_swift_same_line_ambiguity.py loom-code/tests/test_external_review_adversarial.py loom-code/tests/test_write_plan_station_text.py
+  Result exit 0: 111 passed in 50.94s. Captured /private/tmp/loom-native-acceptance-focused.log.
+  This is targeted testing, not the complete suite. Complete-suite command remains python3 scripts/run_package_tests.py --loom-family; finalize-review's blocking full-suite prerequisite is owned by the calling station.
+
+### 1. Existing-test reuse finalization
+Re-tested. Executed test_reused_swift_requires_bound_suite_and_passing_test through the current checker, together with test_native_result_bound_to_reviewer_run_and_retained_after_bundle_removal.
+These controls create isolated adopter repos and call the actual public finalize-review command; they check emitted attestations with validate_attestation, including retained validation after native bundle deletion.
+Native control substitutes xcrun output and fixture reviewers; it is not a genuine Xcode run or independent app code review. Historical real-adopter finalizations above remain applicable evidence for unchanged standalone routing, not current native provenance.
+
+### 2. Refusal controls
+Re-tested all focused modules above. Missing/mismatched reviewer, output, source/build, skipped/failed/unknown selected test, absent bundle, incorrect target, symbolic commit references, zero counts, incomplete summary, unsupported schema and oversized timestamps were exercised. Public finalization refuses supported collection failure/nonmembership even with native evidence. All 111 tests passed.
+
+### 3. Real isolated native selections and framework controls
+Re-tested after reading the complete selected class sources in the existing isolated app clones:
+- /private/tmp/loom-accept-refs/komadoRefsTests/Window/ReaderViewModelLoadCancelTests.swift: temporary fixtures, cancellation and loading state; no clipboard/device/UI test initiation.
+- /private/tmp/loom-accept-viewfinder/komadoViewfinderTests/Unit/Utilities/DropFrameStatsTests.swift: pure accumulator with injected time.
+
+Commands, cwd /private/tmp:
+- LLVM_PROFILE_FILE=/private/tmp/loom-current-refs-%p.profraw xcrun xctest -XCTest komadoRefsTests.ReaderViewModelLoadCancelTests /private/tmp/loom-accept-refs-dd/Build/Products/Debug/komadoRefs.app/Contents/PlugIns/komadoRefsTests.xctest
+  exit 0; separate XCTest reports zero, followed by Swift Testing: Test run with 10 tests in 1 suite passed after 0.038 seconds.
+- LLVM_PROFILE_FILE=/private/tmp/loom-current-viewfinder-%p.profraw xcrun xctest -XCTest komadoViewfinderTests.DropFrameStatsTests /private/tmp/loom-accept-viewfinder-dd/Build/Products/Debug/komadoViewfinder.app/Contents/PlugIns/komadoViewfinderTests.xctest
+  exit 0; Executed 12 tests, with 0 failures.
+Logs /private/tmp/loom-native-acceptance-refs.log and /private/tmp/loom-native-acceptance-viewfinder.log.
+These use existing isolated compiled artifacts; no fresh build or native xcresult is claimed. Prior source/build mapping remains historical. Current generic mixed-framework and arbitrary-path acceptance was exercised by focused tests.
+
+### 4. Shared discovery and existing collectors
+Re-tested test_adversarial_probe_cap_coverage.py and test_probe_language_suite_collection.py, including ordinary nonexecutable Swift discovery and existing accepted/refused collector cases. Passed.
+
+### 5. Release, checks and traceability
+Re-tested release synchronization checks and generation check, exit 0; 111 focused tests passed. Full suite and independent change code review remain the caller's blocking checks; no full-suite rerun by this tester. Historical report and evidence retained below. No important findings were handed over as dismissed.
+
+### 6. Real native ingestion versus controls
+Re-tested actual acquire_native_result from the clean checkout using the READ-ONLY bundle recorded in research/evidence/native-viewfinder-gui-observation.json. Exact invocation:
+
+UV_CACHE_DIR=/private/tmp/loom-swift-uv uv run --offline --no-project --with pyyaml==6.0.3 python -c 'import sys,json; sys.path.insert(0,"loom-code/scripts"); from loom_checker.xcresult import acquire_native_result; obs=json.load(open("docs/loom/2026-12-01-swift-test-reuse/research/evidence/native-viewfinder-gui-observation.json")); r=acquire_native_result({"bundle":obs["result_bundle"],"target":"komadoViewfinderTests","test_id":"DropFrameStatsTests/testZeroDropsNoEmit_FreshAccumulatorStaysSilent()"}); print(json.dumps(r,indent=2))'
+
+Exit 0; captured /private/tmp/loom-native-acceptance-real-ingest.json. First bare-system-Python attempt failed on missing PyYAML; reran with declared isolated dependency environment, without package installation changes.
+Reader invoked real installed xcrun xcresulttool get test-results summary/tests --schema-version 0.4.0 --path BUNDLE.
+Observed summary Passed, totalTestCount 2407, passedTests 2391, skippedTests 16, failedTests 0.
+Independent traversal found target komadoViewfinderTests and nodeIdentifier DropFrameStatsTests/testZeroDropsNoEmit_FreshAccumulatorStaysSilent(), result Passed.
+Retained snapshot digest 5991df897696aa01c2bceba3ea974f94b50f2a44e51ad1f6c0e113bcb3bd6bf9.
+No test was triggered. Same-display-name/different-suite and parameterized results pass the synthetic public-finalize control. CLI-produced result structure is exercised by substituted xcresulttool output, not a true CLI-produced bundle from this machine.
+
+### 7. Native provenance and negative boundaries
+Re-tested public finalization plus subsequent validate_attestation through test_xcresult_evidence.py; tests passed.
+Rejects old run ID, wrong immutable source/build, missing committed provenance, unrelated target, negative/unknown outcome, malformed/incomplete/zero summary, unknown schema and symbolic reviewed/build references; test_xcresult_oversized_time.py confirms malformed huge timestamp refuses without crash.
+Real GUI bundle only proves ingestion and selected outcome; its original working-copy build is not this isolated app revision. No attempt made to misrepresent its provenance as new accepted evidence.
+CLI initiation previously failed with launch assertion; historical research/02-project-result-acquisition.md and native-viewfinder-xcode.log are preserved. No attempt to repair or rerun it. Thus real CLI end-to-end and fresh real-bundle provenance remain not verified, while executable ingestion/boundary controls passed.
+
+### Historical report retained verbatim (superseded by current report)
+
+# 重用既有 Swift 驗證測試 — 實際驗收結果
+
+Tried on 2026-12-01, in a clean copy of the project at ef73d333ba6f65fe98a25ab797e141b2acb9d687.
+操作與輸出見：`docs/loom/2026-12-01-swift-test-reuse/evidence/acceptance-test-evidence.md`。
+
+## 逐條驗收
+
+| # | 你要求的結果 | 判定 | 實際結果 | 重驗 |
+|---|---|---|---|---|
+| 1 | 對目前工具尚未支援辨識的 Swift 測試執行方式，已提交的既有驗證測試能藉由合格的當輪 reviewer 確認完成 finalize-review，且產生的審查證明通過 checker 驗證；不必為各語言新增專屬辨識器、複製測試或增加僅為繞過檢查的包裝程式。 | works | 兩個完整專案副本直接重用原位既有測試，經真實當輪審查確認後完成收尾，產生的證明均通過驗證。 | — |
+| 2 | 工具已確認未執行或未通過的測試仍被拒收；工具無法判斷時，沒有合格確認亦被拒收。零測試、全跳過、只通過其他測試、測試未納入執行，以及錯誤版本、錯誤 reviewer 或錯誤輸出的確認，不能被當成該測試的有效通過證據。 | works | 實際執行的回歸案例通過，包含無效執行與不符確認的拒收。 | — |
+| 3 | 在乾淨隔離環境中，以 komado-Refs 的既有 Swift Testing 測試與 komado-Viewfinder 的既有 XCTest 測試及各自實際執行方式驗證上述通用能力，確認修補不依賴專案名稱、固定目錄或腳本名稱；混合框架輸出中的有效通過不會只因另一框架回報零測試而被誤拒收。 | works | 兩個副本實際建置並以既有本機方式執行，安全選取的測試分別通過 23 與 12 項；混合輸出中的有效通過成功獲接納。 | — |
+| 4 | 已提交的普通 Swift 程式與測試檔能被 Loom 的共用程式檔辨識納入，不再因缺少可執行權限或 shebang 而漏算；現有已支援測試的接受與拒收保障維持成立。 | works | 普通 Swift 檔案的辨識與既有支援方式的保障均有實際通過的回歸案例。 | — |
+| 5 | 相關回歸測試、完整 Loom package suite、獨立審查與獨立驗收通過；變更的 plugin 版本及發行資料一致，保留研究、實驗與驗收的可追溯證據。 | works | 本輪 109 項針對性測試與發行資料檢查通過並保留證據；完整測試在接納前自動執行且失敗即阻擋，變更本身的獨立審查由收尾流程另行完成。 | — |
+
+## 對你既有的資料做了什麼
+
+原始專案及使用者資料未變更。僅在暫存副本建置、執行安全選取的測試，並修改測試副本的執行設定與一行測試說明；產生的建置檔與測試資料均留在暫存環境。
+
+## 代理替你決定的事
+
+- **採用既有本機執行方式並限縮測試範圍** — 只執行事先檢查過的測試，避免完整應用程式測試碰觸剪貼簿、視窗或裝置；這不代表完整應用程式測試已通過。
+- **以現有確認流程補足無法自動辨識的結果** — 保留來源、當輪審查者與本次輸出的對應要求；未新增完整的原生測試解析器。
+- **發行使用次版本更新** — 因為確認資料與審查指引有變更，版本及相關發行資料一併更新。
+- **限定確認引用的格式** — 這次採用同一測試的通過行及緊接的測試組通過行；目前不代表任何自訂名稱或輸出排列都能接受。
+
+未收到被駁回的重大問題。
+
+## 你要求略過的步驟
+
+沒有；未依使用者指示略過任何步驟。
+
+## 尚不確定你是否接受的事
+
+原生專案的重用能力已實測通過；本次變更的其餘獨立審查與完整測試仍由收尾流程完成。
+
 ### viewfinder: actual finalize command result, genuine input and emitted attestation
 
 ```json
