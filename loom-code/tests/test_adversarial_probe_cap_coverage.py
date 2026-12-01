@@ -69,6 +69,13 @@ def test_plain_swift_source_and_tests_are_programs_but_notes_are_not() -> None:
              "notes/Model.md": "Ordinary nonexecutable documentation.\n"}
     repo, head = _commit(files)
     assert tree_programs(repo, head, files) == {"src/Model.swift", "checks/ModelTests.swift"}
+    _git(repo, "checkout", "-q", "-b", "feature")
+    _write(repo, {"docs/loom/KICKOFF-DEFAULTS.md": "- package-tests: npm test — fixture\n",
+                  "checks/Attack.js": "// concern: unsupported runner must not expand cap discovery\n",
+                  "checks/Attack.java": "// concern: unsupported runner must not expand cap discovery\n",
+                  "checks/Attack.swift": "// concern: Swift unknown collection remains counted\n"})
+    head = _commit_branch(repo)
+    assert graduated_probe_programs(repo, head, CHANGE_ID) == ["checks/Attack.swift"]
 
 
 def test_cap_programs_beside_the_expected_directory_are_refused() -> None:
