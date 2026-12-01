@@ -39,6 +39,11 @@ charter: 1.1
 - Test: A1 positive: mapped-confirmation-accepted; negative: missing-required-fields. A2 positive: legacy-confirmation-preserved; negative: malformed-mapping. A3 positive: mapped-source-independent-stem; boundary: outside-review-receipt. Extend existing receipt cases for the omitted optional mapping field.
 - Risk: agent-decided — propagate the existing new mapping unchanged through reviewer output, orchestration and outside receipt checks; preserve old confirmation shape. Existing test_external_review_adversarial.py coverage widens; no new reviewer process or authorization.
 
+**W3-03 Preserve non-Swift graduated discovery** after: W3-02 acceptance: 4,5
+- Files: loom-code/scripts/loom_checker/probes.py (entry: graduated_probe_programs), loom-code/tests/test_adversarial_probe_cap_coverage.py
+- Test: A4 positive: unknown-swift-counted; boundary: unsupported-non-swift-preserved. A5 positive: existing-cap-regressions; negative: over-cap. Extend existing discovery cases for unknown collection's capability boundary.
+- Risk: agent-decided — unsupported non-Swift collection remains excluded from graduation as before; Swift unknown collection counts. Preserve proven collection and existing collector-error behavior. Existing cap coverage widens without changing limits or expanding framework support.
+
 ## Simplicity check
 - none found
 
@@ -56,3 +61,5 @@ charter: 1.1
 6. agent-decided — Build adversary found two formatting variants of one declaration-counting defect, recorded in adversarial-report.md. W3-01 corrects that class within unchanged Acceptance; no review episode has started.
 
 7. agent-decided — source-to-test mapping also needs reviewer output and orchestration carriage; whole-contract scan found old field lists in reviewer.md, closing-review/SKILL.md and reviewers.py. W3-02 closes this integration omission without changing requirements.
+
+8. agent-decided — generic unknown classification incidentally admitted unsupported non-Swift concern-marked files to graduated discovery. W3-03 preserves prior non-Swift behavior and limits this delivery to Swift, as requested.
