@@ -12,6 +12,7 @@ from loom_checker.probes import command_names_artifact
 from loom_checker.probes import declared_test_command
 from loom_checker.probes import missing_adversarial_execution
 from loom_checker.probes import stored_probe_programs
+from loom_checker.probes import probe_directory
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import required_reviewer_count
 from loom_checker.reviewers import outside_verdict_failure
@@ -20,6 +21,7 @@ from loom_checker.rule_checks.intent_version import pinned_confirmation
 from pathlib import Path
 import hashlib
 import posixpath
+import re
 
 
 ATTESTATION_SCHEMA_V1 = "loom-attestation/v1"
@@ -121,6 +123,49 @@ def adversarial_route(command: str, artifact: str, repo: Path,
     return "reviewer", None
 
 
+def reused_swift_confirmation_failure(repo: Path, revision: str, artifact: str,
+                                      confirmation: dict) -> str | None:
+    """Check the bounded Swift quote format; the reviewer owns source mapping.
+
+    This checks declarations and positive result lines, not Swift semantics or
+    build membership. Unsupported display names/parameterized output fail closed.
+    """
+    mapping = confirmation.get("source_to_test")
+    if (Path(artifact).suffix != ".swift" or not isinstance(mapping, dict)
+            or set(mapping) != {"suite", "test"}
+            or any(not isinstance(value, str) or not re.fullmatch(r"[A-Za-z_]\w*", value)
+                   for value in mapping.values())):
+        return "unsupported collection needs a Swift source_to_test mapping (suite and test)"
+    suite, test = mapping["suite"], mapping["test"]
+    from loom_checker.helpers import git_maybe
+    source = git_maybe(repo, "show", f"{revision}:{artifact}") or ""
+    if (not re.search(r"\b(?:struct|class|enum)\s+" + re.escape(suite) + r"\b", source)
+            or not re.search(r"\bfunc\s+" + re.escape(test) + r"\s*\(", source)):
+        return "source_to_test does not name declarations in the committed artifact"
+    quote = confirmation.get("quote", "")
+    if not isinstance(quote, str):
+        return "source_to_test quote must be text"
+    # XCTest qualifies the individual result by suite; Swift Testing prints
+    # separate individual and suite results, so require both in the same quote.
+    xctest = re.search(r"(?m)^Test Case '-\[[\w.]*\b" + re.escape(suite)
+                       + r" " + re.escape(test) + r"\]' passed \([0-9.]+ seconds\)\.?$", quote)
+    swift_test = re.search(r"(?m)^[✔􁁛] Test " + re.escape(test)
+                          + r"\(\) passed after [0-9.]+ seconds\.$", quote)
+    swift_suite = re.search(r"(?m)^[✔􁁛] Suite " + re.escape(suite)
+                           + r" passed after [0-9.]+ seconds\.$", quote)
+    if swift_test and swift_suite:
+        # Swift Testing's separate lines do not qualify the method by suite.
+        # Only a unique declaration can use that bounded output form safely.
+        declarations = git_maybe(repo, "grep", "-n", "-E",
+                                 r"func[[:space:]]+" + test + r"[[:space:]]*\(",
+                                 revision, "--", "*.swift") or ""
+        if len(declarations.splitlines()) != 1:
+            return "Swift Testing result is ambiguous across committed declarations"
+    if not (xctest or (swift_test and swift_suite)):
+        return "source_to_test quote needs the named suite and a passing, non-skipped test"
+    return None
+
+
 def _evidence_failure(execution: dict, route: str, reviewers: set[str], digest: str) -> str | None:
     """Recompute what an adversarial execution's `evidence` may say."""
     evidence = execution.get("evidence")
@@ -135,8 +180,9 @@ def _evidence_failure(execution: dict, route: str, reviewers: set[str], digest: 
         return "adversarial execution records neither a parsed passing result nor a reviewer confirmation"
     confirmation = execution.get("confirmation")
     if (not isinstance(confirmation, dict)
-            or set(confirmation) != {"reviewer", "reviewed_sha", "content_digest", "quote"}
-            or any(not isinstance(value, str) or not value.strip() for value in confirmation.values())):
+            or set(confirmation) - {"source_to_test"} != {"reviewer", "reviewed_sha", "content_digest", "quote"}
+            or any(not isinstance(confirmation.get(key), str) or not confirmation[key].strip()
+                   for key in ("reviewer", "reviewed_sha", "content_digest", "quote"))):
         return "adversarial reviewer confirmation is malformed"
     if confirmation["reviewer"].strip() not in reviewers:
         return "adversarial confirmation reviewer is not one of the verdict reviewers"
@@ -273,6 +319,15 @@ def validate_attestation(
             if route == "not-accepted":
                 return [(rule, f"adversarial command is a {row.name} command but not in its "
                                f"accepted form for its artifact")]
+            if (Path(artifact).suffix == ".swift"
+                    and not artifact.startswith(probe_directory(change_id))):
+                route = "reviewer"
+                confirmation = execution.get("confirmation", {})
+                if not isinstance(confirmation, dict):
+                    return [(rule, "reused Swift needs reviewer confirmation")]
+                failure = reused_swift_confirmation_failure(repo, head_sha, artifact, confirmation)
+                if execution.get("evidence") != "reviewer" or failure:
+                    return [(rule, failure or "reused Swift needs reviewer evidence")]
             evidence_failure = _evidence_failure(execution, route, verdict_reviewers, expected)
             if evidence_failure:
                 return [(rule, evidence_failure)]

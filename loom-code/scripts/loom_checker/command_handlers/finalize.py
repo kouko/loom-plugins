@@ -5,6 +5,7 @@ from loom_checker.attestation import _command_digest
 from loom_checker.attestation import adversarial_route
 from loom_checker.attestation import artifact_path_form_failure
 from loom_checker.attestation import check_attestation_evidence
+from loom_checker.attestation import reused_swift_confirmation_failure
 from loom_checker.digest import functional_content_digest
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
@@ -212,13 +213,21 @@ def _runner_evidence(
             or functional_content_digest(repo, resolved, change_id, manifest) != head_digest):
         return {}, (f"the confirmation's reviewed_sha {sha} does not have HEAD's functional "
                     f"content, so it confirms another run. {needed}")
-    if not _quotes_whole_lines(confirmation["quote"], output, stem):
+    reused_swift = how.get("reused_swift", False)
+    if reused_swift:
+        failure = reused_swift_confirmation_failure(repo, head_sha, artifact, confirmation)
+        if failure:
+            return {}, failure
+    if not _quotes_whole_lines(confirmation["quote"], output, "" if reused_swift else stem):
         return {}, (f"the confirmation's quote is not one or more whole, non-blank lines of "
                     f"this run's output naming `{stem}`. {needed}")
-    return {"evidence": "reviewer", "confirmation": {
+    recorded = {
         "reviewer": reviewer, "reviewed_sha": sha,
         "content_digest": head_digest, "quote": confirmation["quote"],
-    }}, None
+    }
+    if reused_swift:
+        recorded["source_to_test"] = confirmation["source_to_test"]
+    return {"evidence": "reviewer", "confirmation": recorded}, None
 
 
 def cmd_finalize_review(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
@@ -325,20 +334,25 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
                      f"cannot stand in for it")]
         if not git_ok(repo, "cat-file", "-e", f"{head_sha}:{artifact}"):
             return [("finalize.adversarial", "artifact must exist in the selected commit")]
+        reused_swift = False
         if not artifact.startswith(probe_directory(change_id)):
             collected, collection_error = suite_collection(repo, artifact)
-            if collected is None:
+            if collected is None and collection_error:
                 return [("finalize.adversarial",
                          f"package suite collection unavailable: {collection_error}")]
-            if not collected:
+            if collected is False or (collected is None and Path(artifact).suffix != ".swift"):
                 # A graduated test must be collected by the package suite
                 # and counted against the adversarial cap.
                 return [("finalize.adversarial",
                          f"adversarial artifact must be committed under "
                          f"{probe_directory(change_id)} or be a program the "
                          f"package suite already runs")]
+            reused_swift = Path(artifact).suffix == ".swift"
+            if reused_swift:
+                route, row = "reviewer", None
         work.append(("adversarial", command, artifact,
-                     {"route": route, "row": row, "confirmation": item.get("confirmation")}))
+                     {"route": route, "row": row, "confirmation": item.get("confirmation"),
+                      "reused_swift": reused_swift}))
 
     proportionate = check_adversarial_proportionate(
         repo, head_sha, change_id,
