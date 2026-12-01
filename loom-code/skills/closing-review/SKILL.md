@@ -497,8 +497,10 @@ hand-off lists.
 
 Copy each returned `probe_confirmations` entry into that probe's `adversarial` item as
 `"confirmation": {"reviewer": "<id>", "reviewed_sha": "<sha>", "quote": "<lines>"}`.
-`finalize-review` uses a confirmation only for a run whose runner is unlisted
-or whose output it cannot read.
+Preserve its optional `source_to_test` mapping unchanged; obtain it from the
+reviewer, never invent it. `finalize-review` requires it for reused Swift
+outside the change's store, and uses other confirmations for unlisted runners
+or unreadable results (see `references/adversarial.md`).
 
 For a selected outside reviewer, copy its `dimension_scores` and `notes` into
 the attributed verdict as well as the fields shown above; finalization compares

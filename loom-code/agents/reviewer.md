@@ -156,6 +156,7 @@ probe_confirmations:             # optional, only when probe output was handed t
   - artifact: "<path of the probe program>"
     reviewed_sha: <the commit the probe output ran at, as handed; at branch-end, review_target_sha, never the diff base>
     quote: "<complete output lines, copied verbatim>"
+    source_to_test: {suite: "<Swift suite identifier>", test: "<test identifier>"} # optional; reused Swift outside the change's store
 ```
 
 For outside reviews, a dimension may use an exact canonical score followed by
@@ -172,11 +173,18 @@ review it is the packet's `review_target_sha` (HEAD), and `finalize-review`
 refuses a sha whose functional content differs from HEAD. Confirm an artifact only when whole output lines show that
 at least one test from that artifact actually ran and passed. `quote` must be
 complete lines from the handed output, together containing the artifact's file
-stem. Output that does not show this gets no entry. The quote is later
+stem. For reused Swift outside the change's store, inspect committed source
+and build membership and instead return `source_to_test: {suite, test}` with
+the whole lines showing that XCTest case passing, or both that Swift Testing
+test and suite passing, as defined in
+[`adversarial.md`](../skills/closing-review/references/adversarial.md).
+The mapping identifies source and execution independently
+of the filename; never infer it from a passing name alone. Output that does not
+show the required pass gets no entry. The quote is later
 compared with a fresh run of the probe, with duration values such as
 `0.013 s` or `time="0.002"` ignored and every other character, counts
-included, matched exactly; prefer the line that shows the pass and names the
-file.
+included, matched exactly; prefer lines showing the pass and identifying the
+mapped suite/test or file.
 
 **Every finding carries an anchor and a fix.** A finding without an anchor
 cannot be located and a finding without a fix cannot be closed; what an

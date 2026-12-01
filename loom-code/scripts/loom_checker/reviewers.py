@@ -127,8 +127,15 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
         return "selected outside execution has malformed reviewer notes"
     confirmations = parsed.get("probe_confirmations", [])
     if not isinstance(confirmations, list) or any(
-        not isinstance(entry, dict) or set(entry) != {"artifact", "reviewed_sha", "quote"}
-        or any(not isinstance(value, str) or not value.strip() for value in entry.values())
+        not isinstance(entry, dict)
+        or set(entry) - {"source_to_test"} != {"artifact", "reviewed_sha", "quote"}
+        or any(not isinstance(entry.get(key), str) or not entry[key].strip()
+               for key in ("artifact", "reviewed_sha", "quote"))
+        or ("source_to_test" in entry and (
+            not isinstance(entry["source_to_test"], dict)
+            or set(entry["source_to_test"]) != {"suite", "test"}
+            or any(not isinstance(value, str) or not re.fullmatch(r"[A-Za-z_]\w*", value)
+                   for value in entry["source_to_test"].values())))
         for entry in confirmations
     ):
         return "selected outside execution has malformed probe confirmations"
