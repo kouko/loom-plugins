@@ -27,6 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "loom-code" / "scripts"))
 
 from loom_checker.helpers import git_ok  # noqa: E402
+from loom_checker.helpers import tree_programs  # noqa: E402
 from loom_checker.probes import MAX_PROBE_PROGRAMS  # noqa: E402
 from loom_checker.probes import check_adversarial_proportionate  # noqa: E402
 from loom_checker.probes import command_executes_artifact  # noqa: E402
@@ -60,6 +61,14 @@ def _commit(files: dict[str, str]) -> tuple[Path, str]:
 
 
 PROGRAM = "# concern: a stated concern\nprint(1)\n"
+
+
+def test_plain_swift_source_and_tests_are_programs_but_notes_are_not() -> None:
+    files = {"src/Model.swift": "struct Model {}\n",
+             "checks/ModelTests.swift": "struct ModelTests {}\n",
+             "notes/Model.md": "Ordinary nonexecutable documentation.\n"}
+    repo, head = _commit(files)
+    assert tree_programs(repo, head, files) == {"src/Model.swift", "checks/ModelTests.swift"}
 
 
 def test_cap_programs_beside_the_expected_directory_are_refused() -> None:

@@ -278,7 +278,7 @@ PROGRAM_SUFFIXES = frozenset(
     {
         ".py", ".pyw", ".sh", ".bash", ".zsh", ".fish", ".ps1",
         ".rb", ".pl", ".lua", ".js", ".mjs", ".cjs", ".ts", ".tsx",
-        ".go", ".rs", ".java", ".kt", ".exe",
+        ".go", ".rs", ".java", ".kt", ".swift", ".exe",
     }
 )
 
