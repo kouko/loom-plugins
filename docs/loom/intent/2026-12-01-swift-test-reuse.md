@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — 修正 checker 內部對既有測試與本次執行證據的接受判定，沿用現有 finalize-review 及 reviewer 確認流程，不新增使用者介面；每筆驗證仍為接受或拒收的單一結果
 status: confirmed 2026-12-01
-intent_confirmed_sha: 6a0515e3d197ddf3a84acf15950369e51ff8d0d7
+intent_confirmed_sha: fc22939d2f772a3ea2ffb5d86689ff351eb49903
 publication: automatic — authorized 2026-12-01 by kouko
 evidence: [docs/loom/research/2026-12-01-swift-test-reuse.md]
 
