@@ -1,0 +1,168 @@
+{
+  "result_bundle": "/private/var/folders/m5/4cb4p8h938qc4qcpdykwz2480000gn/T/ActionArtifacts/default/RunAllTests/Test-komadoViewfinder-2026.12.01_15-51-26-+0800.xcresult",
+  "session": "01a22a8b-f349-7102-ae3c-164bf31b1a89",
+  "trigger": "Xcode native MCP RunAllTests, request id 4, tab windowtab-9ng6pGn99q",
+  "summary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "00006041-000C40992E31801C",
+          "deviceName": "My Mac",
+          "modelName": "Mac Studio",
+          "osBuildNumber": "26B123",
+          "osVersion": "27.2",
+          "platform": "macOS"
+        },
+        "expectedFailures": 0,
+        "failedTests": 0,
+        "passedTests": 2394,
+        "skippedTests": 16,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Test Scheme Action"
+        }
+      }
+    ],
+    "environmentDescription": "komadoViewfinder \u00b7 Built with macOS 27.2",
+    "expectedFailures": 0,
+    "failedTests": 0,
+    "finishTime": 1796111753.418,
+    "passedTests": 2391,
+    "result": "Passed",
+    "runtimeWarnings": [],
+    "skippedTests": 16,
+    "startTime": 1796111486.928,
+    "statistics": [
+      {
+        "subtitle": "4 test runs",
+        "title": "1 test ran with dynamic parameters"
+      },
+      {
+        "subtitle": "3 test runs",
+        "title": "3 tests collected performance metrics"
+      }
+    ],
+    "testFailures": [],
+    "title": "Test - komadoViewfinder",
+    "topInsights": [
+      {
+        "category": "Longest Test Runs",
+        "impact": "43% of duration",
+        "text": "21 longest test runs with outlier durations exceeding 0.75s (three standard deviations)"
+      }
+    ],
+    "totalTestCount": 2407
+  },
+  "selected_cases": [
+    {
+      "duration": "0.00045s",
+      "durationInSeconds": 0.00044989585876464844,
+      "name": "testBatchReachesInterval_EmitsSummaryWithCountsTotalSpan()",
+      "nodeIdentifier": "DropFrameStatsTests/testBatchReachesInterval_EmitsSummaryWithCountsTotalSpan()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testBatchReachesInterval_EmitsSummaryWithCountsTotalSpan",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00035s",
+      "durationInSeconds": 0.00034999847412109375,
+      "name": "testDistinctReasons_NotMerged()",
+      "nodeIdentifier": "DropFrameStatsTests/testDistinctReasons_NotMerged()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testDistinctReasons_NotMerged",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00042s",
+      "durationInSeconds": 0.0004190206527709961,
+      "name": "testIndefiniteLastTimestamp_StillEmitsSummaryWithZeroSpan()",
+      "nodeIdentifier": "DropFrameStatsTests/testIndefiniteLastTimestamp_StillEmitsSummaryWithZeroSpan()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testIndefiniteLastTimestamp_StillEmitsSummaryWithZeroSpan",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00033s",
+      "durationInSeconds": 0.0003300905227661133,
+      "name": "testInjectedTimestamps_SpanIsDeterministic()",
+      "nodeIdentifier": "DropFrameStatsTests/testInjectedTimestamps_SpanIsDeterministic()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testInjectedTimestamps_SpanIsDeterministic",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00035s",
+      "durationInSeconds": 0.0003490447998046875,
+      "name": "testMonotonicSpan_RendersPositiveSeconds()",
+      "nodeIdentifier": "DropFrameStatsTests/testMonotonicSpan_RendersPositiveSeconds()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testMonotonicSpan_RendersPositiveSeconds",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00038s",
+      "durationInSeconds": 0.0003840923309326172,
+      "name": "testNonMonotonicSpan_RendersZeroSeconds()",
+      "nodeIdentifier": "DropFrameStatsTests/testNonMonotonicSpan_RendersZeroSeconds()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testNonMonotonicSpan_RendersZeroSeconds",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00033s",
+      "durationInSeconds": 0.0003349781036376953,
+      "name": "testOverflowSpan_RendersZeroWithoutTrap()",
+      "nodeIdentifier": "DropFrameStatsTests/testOverflowSpan_RendersZeroWithoutTrap()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testOverflowSpan_RendersZeroWithoutTrap",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00031s",
+      "durationInSeconds": 0.00030601024627685547,
+      "name": "testSingleDrop_SpanIsZero()",
+      "nodeIdentifier": "DropFrameStatsTests/testSingleDrop_SpanIsZero()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testSingleDrop_SpanIsZero",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00036s",
+      "durationInSeconds": 0.0003579854965209961,
+      "name": "testThirtiethDrop_EmitsOncePerBatch()",
+      "nodeIdentifier": "DropFrameStatsTests/testThirtiethDrop_EmitsOncePerBatch()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testThirtiethDrop_EmitsOncePerBatch",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00035s",
+      "durationInSeconds": 0.0003490447998046875,
+      "name": "testTwentyNinthDrop_IsSilent()",
+      "nodeIdentifier": "DropFrameStatsTests/testTwentyNinthDrop_IsSilent()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testTwentyNinthDrop_IsSilent",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.0004s",
+      "durationInSeconds": 0.00039708614349365234,
+      "name": "testUnknownReason_AppearsInBreakdown()",
+      "nodeIdentifier": "DropFrameStatsTests/testUnknownReason_AppearsInBreakdown()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testUnknownReason_AppearsInBreakdown",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    },
+    {
+      "duration": "0.00035s",
+      "durationInSeconds": 0.0003510713577270508,
+      "name": "testZeroDropsNoEmit_FreshAccumulatorStaysSilent()",
+      "nodeIdentifier": "DropFrameStatsTests/testZeroDropsNoEmit_FreshAccumulatorStaysSilent()",
+      "nodeIdentifierURL": "test://com.apple.xcode/komadoViewfinder/komadoViewfinderTests/DropFrameStatsTests/testZeroDropsNoEmit_FreshAccumulatorStaysSilent",
+      "nodeType": "Test Case",
+      "result": "Passed"
+    }
+  ],
+  "verification": "Existing result read only; not rerun; no claim of Loom revision/content binding."
+}

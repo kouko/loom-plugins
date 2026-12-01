@@ -1,0 +1,36 @@
+[
+  {
+    "name": "refs",
+    "command": [
+      "xcrun",
+      "xctest",
+      "-XCTest",
+      "komadoRefsTests.ReaderViewModelLoadCancelTests",
+      "--event-stream-output-path",
+      "/private/tmp/loom-native-result-probe/refs.jsonl",
+      "--event-stream-version",
+      "6.4",
+      "/private/tmp/loom-accept-refs-dd/Build/Products/Debug/komadoRefs.app/Contents/PlugIns/komadoRefsTests.xctest"
+    ],
+    "exit": 0,
+    "output_exists": false,
+    "bytes": 0
+  },
+  {
+    "name": "viewfinder",
+    "command": [
+      "xcrun",
+      "xctest",
+      "-XCTest",
+      "komadoViewfinderTests.DropFrameStatsTests",
+      "--event-stream-output-path",
+      "/private/tmp/loom-native-result-probe/viewfinder.jsonl",
+      "--event-stream-version",
+      "6.4",
+      "/private/tmp/loom-accept-viewfinder-dd/Build/Products/Debug/komadoViewfinder.app/Contents/PlugIns/komadoViewfinderTests.xctest"
+    ],
+    "exit": 0,
+    "output_exists": false,
+    "bytes": 0
+  }
+]

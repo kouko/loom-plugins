@@ -44,8 +44,30 @@ charter: 1.1
 - Test: A4 positive: unknown-swift-counted; boundary: unsupported-non-swift-preserved. A5 positive: existing-cap-regressions; negative: over-cap. Extend existing discovery cases for unknown collection's capability boundary.
 - Risk: agent-decided — unsupported non-Swift collection remains excluded from graduation as before; Swift unknown collection counts. Preserve proven collection and existing collector-error behavior. Existing cap coverage widens without changing limits or expanding framework support.
 
+### Native-result extension — user confirmed 2026-12-01
+
+The user explicitly requested the minimum native Xcode result reader for both GUI and CLI, after research/02-project-result-acquisition.md demonstrated real GUI acquisition. This extends the same unmerged Swift reuse task; earlier evidence remains historical for A1–5, not proof for A6–7. The existing attestation must be replaced after new functional content passes Build and fresh closing review. No spec is needed for this internal evidence change.
+
+Agent-decided native boundary: accept a completed result-bundle path and target-qualified native test ID; one module reads summary and tests using the measured schema. Retain a normalized immutable snapshot and digest for later attestation validation, independent of DerivedData lifetime. The current reviewer separately confirms the identified run's committed source/build, source artifact and native identity, bound to that run and snapshot; neither a fresh read, file timestamp nor a HEAD claim proves build freshness. Reject unknown schemas, incomplete bundles and known negative outcomes without text fallback. Native identity replaces global method-name uniqueness only on this route. A preexisting GUI report proves ingestion, not new acceptance for this Loom revision.
+
+### Wave 4 — Native Xcode evidence
+**W4-01 Read and bind native Xcode results** after: W3-03 acceptance: 1,2,3,6,7
+- Files: loom-code/scripts/loom_checker/xcresult.py (entry: native result acquisition and validation), loom-code/scripts/loom_checker/command_handlers/finalize.py (entry: _finalize), loom-code/scripts/loom_checker/attestation.py (entry: check_attestation_evidence), loom-code/tests/test_probe_confirmation_finalize.py, loom-code/tests/test_xcresult_evidence.py
+- Test: Extend existing finalize fixtures; A1 positive: native-reused; negative: missing-reviewer. A2 positive: matching-pass; negative: skipped-failed-zero. A3 positive: existing-native-result; boundary: route-independent. A6 positive: gui-cli-shared-results; boundary: duplicate-display-parameterized. A7 positive: current-bound-run; negative: stale-wrong-target-incomplete. Observe RED before production; no project paths.
+- Risk: agent-decided — installed xcresulttool only; preserve legacy confirmation tests. Qualify identity by target; retain reviewer source/build mapping and immutable run evidence. Known negatives never fall back. CLI result ingestion is tested; CLI initiation remains unverified.
+
+**W4-02 Carry native evidence and release guidance** after: W4-01 acceptance: 5,6,7
+- Files: loom-code/agents/reviewer.md, loom-code/skills/closing-review/SKILL.md, loom-code/scripts/loom_checker/reviewers.py (entry: outside_verdict_failure), loom-code/tests/test_external_review_adversarial.py
+- Test: A5 positive: synchronized-release; negative: mismatch-pin. A6 positive: native-contract-carriage; boundary: legacy-receipt. A7 positive: bound-result-receipt; negative: missing-run-provenance. Reuse receipt cases, run full package inventory and independent acceptance; explicitly separate CLI ingestion from blocked CLI initiation.
+- Risk: agent-decided — share native evidence between in-host/outside reviewers; preserve legacy receipts. Document acquisition separately from source/build assurance. No app source changes, remote triggers or merge.
+
+**W4-03 Synchronize release and retained evidence** after: W4-02 acceptance: 5
+- Files: loom-code/.claude-plugin/plugin.json, loom-code/CHANGELOG.md, loom-code/README.md, loom-code/README.ja.md, loom-code/README.zh-TW.md, README.md, loom-code/tests/test_write_plan_station_text.py, derived plugin manifests
+- Test: A5 positive: synchronized-release; negative: mismatch-pin. Run focused release checks and the complete package inventory; retain independent native acceptance and explicit CLI initiation limitations.
+- Risk: agent-decided — retain existing unmerged minor bump unless trunk requires advancement; generate manifests through sync_codex_manifests.py. Finalize only after release metadata is stable.
+
 ## Simplicity check
-- none found
+- One shared result reader with retained run/source evidence and no launcher — taken
 
 ## Questions asked
 ① — what — 這是否就是你要的修補？
