@@ -1,0 +1,103 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-01-swift-test-reuse",
+  "content_digest": "c7e9e90719f6b9eb9e10171896ff57d641ba4206",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_swift_same_line_ambiguity.py -q",
+      "artifact": "loom-code/tests/test_swift_same_line_ambiguity.py",
+      "result": "pass",
+      "command_digest": "7683485f6fb259f68074db0f5a5225865dcc7b3ae97e974548ed63fed49c214e"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "dee532d9faafae3701ceb155977d85255a059519",
+      "review_target_sha": "6531f698a373e91386dbeabff1472c97c508bcb4",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists in this repository.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently consulted installed reviewer/lenses and engineering-quality baseline, tests, code-design and docs standards; reviewed intent, plan, changed production functions and callers, changed tests, committed RED/GREEN, adversarial and native acceptance evidence. Reviewer /root/closing_code; vendor codex; model inherited-exact-model-unobservable; inherited profile without overrides.",
+        "From loom-code/: UV_CACHE_DIR=/private/tmp/loom-swift-uv uv run --offline --no-project --with pytest==8.4.2 --with pyyaml==6.0.3 python -m pytest tests/test_adversarial_probe_cap_coverage.py tests/test_external_review_adversarial.py tests/test_probe_confirmation_finalize.py tests/test_swift_same_line_ambiguity.py tests/test_write_plan_station_text.py tests/test_probe_language_suite_collection.py -q — 109 passed in 50.50s; no skips.",
+        "Translated reviewer note: Full package and native application tests were not rerun in this review; native acceptance rests on committed independent evidence. The reviewer establishes Swift semantics and build membership; the machine checks bounded declarations and passing output."
+      ],
+      "reviewer": "/root/closing_code",
+      "vendor": "codex",
+      "model": "inherited-exact-model-unobservable"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "dee532d9faafae3701ceb155977d85255a059519",
+      "review_target_sha": "6531f698a373e91386dbeabff1472c97c508bcb4",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently consulted the installed reviewer contract, lenses, and engineering-quality public entry with the complete docs and code-design standards.",
+        "Reconciled the reviewer mapping instructions and orchestration with finalization, attestation validation and outside-review receipt validation; retained evidence distinguishes historical diagnosis, selected native executions and fixture reviews from this closing review.",
+        "Release synchronization test passed independently (1 test). Full package suites and native application suites were not rerun in this skill review."
+      ],
+      "reviewer": "/root/closing_skill",
+      "vendor": "codex",
+      "model": "inherited-exact-model-unobservable"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "6a0515e3d197ddf3a84acf15950369e51ff8d0d7",
+  "tested_commit": "ef73d333ba6f65fe98a25ab797e141b2acb9d687",
+  "reviewed_commit": "6531f698a373e91386dbeabff1472c97c508bcb4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
