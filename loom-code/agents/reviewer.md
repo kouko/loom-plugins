@@ -206,7 +206,9 @@ target/test. Pin that file's `provenance_blob` and the source's `source_blob`.
 Prefer the change's existing evidence store (for example,
 `docs/loom/<change-id>/evidence/build-run.md`) so committing post-run evidence
 does not itself change functional content and invalidate the build binding.
-build_sha and reviewed_sha must have the reviewed functional content. A new
+Native build_sha and reviewed_sha must be full 40/64 lowercase commit SHA
+values from `git rev-parse`, with the reviewed functional content; symbolic
+references and abbreviations are refused on this route. A new
 HEAD assertion, timestamps, matching names or mere blob existence cannot prove
 that run/build relationship. Hashes detect mismatches, not genuine provenance;
 you own that source/build assurance. Keep `quote` nonblank, explaining the

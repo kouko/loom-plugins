@@ -67,6 +67,17 @@ Agent-decided native boundary: accept a completed result-bundle path and target-
 - Test: A5 positive: synchronized-release; negative: mismatch-pin. Run focused release checks and the complete package inventory; retain independent native acceptance and explicit CLI initiation limitations.
 - Risk: agent-decided — retain existing unmerged minor bump unless trunk requires advancement; generate manifests through sync_codex_manifests.py. Finalize only after release metadata is stable.
 
+### Wave 5 — Native evidence boundary correction
+**W5-01 Refuse overflowing native timestamps without crashing** after: W4-03 acceptance: 7
+- Files: loom-code/scripts/loom_checker/xcresult.py (entry: native_result_failure), loom-code/tests/test_xcresult_oversized_time.py, docs/loom/2026-12-01-swift-test-reuse/evidence/probes/test_xcresult_oversized_time.py
+- Test: A7 positive: finite-native-timestamps; negative: overflowing-native-timestamps. Graduate the independent adversary's demonstrated RED program unchanged; rerun native finalize and retained-evidence cases.
+- Risk: agent-decided — one unsafe numeric conversion found by full-content search of changed evidence code and A7 native surfaces. Preserve timestamp validation; reject malformed values without broad parser changes. Earlier passing tests do not cover this boundary.
+
+**W5-02 Pin native commit references** after: W5-01 acceptance: 7
+- Files: loom-code/scripts/loom_checker/xcresult.py (entry: native_result_failure), loom-code/tests/test_xcresult_evidence.py, loom-code/agents/reviewer.md
+- Test: A7 positive: immutable-native-revisions; negative: symbolic-native-revisions. Extend the existing public finalize case before changing validation; preserve selected-tree checking independent of current checkout.
+- Risk: agent-decided — native reviewed_sha/build_sha lack the legacy fixed-commit syntax guard. Search covered both native revision consumers and the finalize guard. Symbolic references must not become persistent build identity; the extra independent adversary continuation failed before producing a result.
+
 ## Simplicity check
 - One shared result reader with retained run/source evidence and no launcher — taken
 

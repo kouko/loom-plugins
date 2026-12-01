@@ -142,3 +142,31 @@ changelog, reviewer and plan prose for dropped obligations, version numbers,
 names and relative links; original text-route safeguards remain intact.
 No full suite, adversary, acceptance, attestation generation or publication was
 performed by this task.
+
+## W5 bounded boundary corrections
+
+Numeric conversion class: independent committed program e5711f44 reproduced
+OverflowError at `math.isfinite(summary[key])` for JSON-valid `10 ** 400`
+timestamps. Full-content search of changed native evidence and legacy evidence
+modules found this single unsafe conversion. The native refusal boundary now
+catches OverflowError. The exact adversary program was git-moved unchanged to
+`loom-code/tests/test_xcresult_oversized_time.py` (100% rename).
+
+Persistent reference class: native reviewed_sha and build_sha reached git/digest
+without the fixed-hash syntax check present in legacy finalize confirmation.
+The bounded scan covered both native consumers and the legacy finalize and
+attestation surfaces. Extending the existing public finalize case reproduced
+success for reviewed_sha=HEAD; a separate unmodified-production run reproduced
+success for build_sha=HEAD. Native references now require full lowercase
+40/64-character commit hashes before git/digest use. Reviewer guidance names
+that native requirement; legacy abbreviated-hash behavior is unchanged.
+
+The additional independent follow-up attempt failed before producing a result
+and supplies no tested finding. These fixes do not claim an extra independent
+review or acceptance run. No acceptance report or attestation was edited.
+
+GREEN: `python3 -m pytest -q loom-code/tests/test_xcresult_evidence.py
+loom-code/tests/test_xcresult_oversized_time.py
+loom-code/tests/test_probe_confirmation_finalize.py` — 14 passed (30.66s).
+Plan checker and `git diff --check` passed. Full package/adversarial execution
+remains assigned to the main agent.

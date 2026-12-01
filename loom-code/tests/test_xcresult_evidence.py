@@ -45,7 +45,8 @@ def test_native_result_bound_to_reviewer_run_and_retained_after_bundle_removal(t
     runner.write_text(runner_source)
     runner.chmod(0o755)
     env = {"PATH": str(bin_dir) + os.pathsep + os.environ["PATH"]}
-    for mutation in ("reviewer", "run", "build", "provenance", "target", "missing-info", "malformed"):
+    for mutation in ("reviewer", "run", "build", "provenance", "target", "missing-info", "malformed",
+                     "symbolic-build", "symbolic-review"):
         rejected = copy.deepcopy(item)
         if mutation == "reviewer": rejected["confirmation"]["reviewer"] = "outsider"
         elif mutation == "run": rejected["confirmation"]["native_run"]["run_id"] = "old-run"
@@ -53,6 +54,8 @@ def test_native_result_bound_to_reviewer_run_and_retained_after_bundle_removal(t
         elif mutation == "provenance": rejected["confirmation"]["native_run"].pop("provenance")
         elif mutation == "target": rejected["native_result"]["target"] = "OtherTests"
         elif mutation == "missing-info": rejected["native_result"]["bundle"] = str(tmp_path / "absent.xcresult")
+        elif mutation == "symbolic-review": rejected["confirmation"]["reviewed_sha"] = "HEAD"
+        elif mutation == "symbolic-build": rejected["confirmation"]["native_run"]["build_sha"] = "HEAD"
         else: rejected["native_result"] = None
         result = finalize(repo, review_input(tmp_path, PASSING, [rejected]), env)
         assert result.returncode == 1 and "native" in result.stderr, (mutation, result.stderr)

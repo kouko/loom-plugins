@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import plistlib
+import re
 import subprocess
 
 from loom_checker.digest import functional_content_digest
@@ -87,6 +88,9 @@ def native_result_failure(repo: Path, revision: str, change_id: str, manifest: d
                 or confirmation.get("reviewer") not in reviewers):
             raise ValueError("native result needs this round's reviewer")
         binding = confirmation["native_run"]
+        if any(not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", sha)
+               for sha in (confirmation["reviewed_sha"], binding["build_sha"])):
+            raise ValueError("native revisions need full immutable commit hashes")
         expected = functional_content_digest(repo, revision, change_id, manifest)
         if expected is None:
             raise ValueError("native functional content cannot be computed")
@@ -108,6 +112,6 @@ def native_result_failure(repo: Path, revision: str, change_id: str, manifest: d
                 or not git_maybe(repo, "show", f"{revision}:{provenance}")
                 or binding["provenance_blob"] != git_maybe(repo, "rev-parse", f"{revision}:{provenance}")):
             raise ValueError("native run needs committed provenance and its blob")
-    except (KeyError, TypeError, ValueError, RecursionError) as exc:
+    except (KeyError, TypeError, ValueError, OverflowError, RecursionError) as exc:
         return f"native xcresult evidence refused: {exc}"
     return None
