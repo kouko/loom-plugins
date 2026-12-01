@@ -17,11 +17,56 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import external_review  # noqa: E402
 from loom_checker import reviewers  # noqa: E402
+
+
+def test_outside_receipt_preserves_optional_swift_mapping() -> None:
+    target = "b" * 40
+    fields = {"verdict": "PASS", "lens": "plan", "reviewed_sha": target,
+              "review_target_sha": target, "dimension_scores": {"deletion-first": "PASS"},
+              "findings": [], "notes": []}
+    confirmation = {"artifact": "checks/Boundary.swift", "reviewed_sha": target,
+                    "quote": "✔ Test cancellation() passed after 0.01 seconds."}
+    mapping = {"suite": "CancelChecks", "test": "cancellation"}
+    native = {"run_id": "bundle-root", "snapshot_digest": "a" * 64,
+              "artifact": confirmation["artifact"], "target": "AppTests",
+              "test_id": "First/repeated()", "source_blob": "c" * 40,
+              "build_sha": target, "provenance": "evidence/run.md", "provenance_blob": "d" * 40}
+    for extra, accepted in (({"source_to_test": mapping}, True), ({}, True),
+                            ({"native_run": native}, True),
+                            ({"native_run": {k: v for k, v in native.items() if k != "provenance"}}, False),
+                            ({"native_run": {**native, "snapshot_digest": ""}}, False),
+                            ({"native_run": {**native, "artifact": "other.swift"}}, False),
+                            ({"native_run": native, "source_to_test": mapping}, False),
+                            ({"native_run": None}, False),
+                            ({"source_to_test": {"suite": "CancelChecks"}}, False),
+                            ({"source_to_test": {**mapping, "test": ""}}, False),
+                            ({"source_to_test": None}, False)):
+        fields["probe_confirmations"] = [{**confirmation, **extra}]
+        outside = {**fields, "reviewer": "outside", "vendor": "anthropic", "model": "sonnet",
+                   "external_review": {"status": "completed", "reason": None,
+                       "executor": "claude", "requested_model": "sonnet",
+                       "requested_effort": "high", "requested_family": "anthropic",
+                       "evidence_level": "accepted-explicit-settings",
+                       "observed_model": "claude-sonnet-4-5", "observed_effort": None,
+                       "review_output": yaml.safe_dump(fields)}}
+        prepared, failure = reviewers.attach_outside_receipt(
+            [{"vendor": "openai", "lens": "plan"}, outside], "anthropic", target)
+        assert (failure is None) is accepted, failure
+        if accepted:
+            assert prepared[1]["probe_confirmations"] == fields["probe_confirmations"]
+            if "native_run" in extra:
+                outside["probe_confirmations"] = [{**confirmation, "native_run": {**native, "run_id": "forged"}}]
+                _, mismatch = reviewers.attach_outside_receipt(
+                    [{"vendor": "openai", "lens": "plan"}, outside], "anthropic", target)
+                assert mismatch and "differs" in mismatch
+        else:
+            assert "malformed probe confirmations" in failure
 
 
 def test_codex_spoof_rejected():

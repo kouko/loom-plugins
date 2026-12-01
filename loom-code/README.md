@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.96.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.97.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -225,6 +225,16 @@ command starts the shell input on `main` or `master`, even if `&&` or `;`
 follows it. Feature-branch work continues. A prefixed command such as
 `cd ... && git push`, a wrapper, or a script is outside this guard; the
 repo-local `loom.protectMain=false` setting opts out a specific repository.
+
+Existing Swift verification can also use completed `.xcresult` bundles from
+Xcode app or xcodebuild through the same schema-0.4.0 reader. Native target/test
+identity supports duplicate names and parameterized tests; a current reviewer
+must inspect committed build/run provenance and bind it to the tested source.
+Retained snapshots survive bundle deletion; hashes alone do not prove provenance.
+Failed, skipped, zero, incomplete or unsupported selected results are refused.
+Standalone text confirmation remains available. CLI result ingestion is covered;
+actual CLI test initiation remains unavailable in the measured environment.
+See [review finalization](skills/closing-review/SKILL.md#5-finalize).
 
 Stations use `scripts/loom-python --repair` to prepare their own checker Python
 and dependencies in a user cache, then rerun the original check. This does not

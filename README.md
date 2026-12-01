@@ -14,7 +14,7 @@ Codex, Antigravity CLI and OpenCode:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.29.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.96.0 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
+| [`loom-code`](loom-code/README.md) | 3.97.0 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.26.3 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -103,12 +103,18 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.96.0. Five stations carry one change from plan to PR with
+Version 3.97.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All sixteen CLI commands define optional advisory next steps; five have direct
 JSON modes and two have checked station consumers. Advice changes neither
 decisions nor authorization. See the
 [CLI result guide](loom-code/references/cli-results.md) for command coverage and protocol exceptions.
+
+Swift verification can consume completed Xcode app or xcodebuild `.xcresult`
+bundles through one reader, with current-reviewer source/build provenance and
+retained result snapshots; standalone confirmation remains available. CLI result
+ingestion is covered, while actual CLI test initiation remains unavailable in
+the measured environment. See [native evidence guidance](loom-code/agents/reviewer.md).
 
 | Skill | Role |
 | --- | --- |

@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.96.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.97.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -195,6 +195,14 @@ hook 在 `git push` 與 `gh pr create` 之前再跑一次：重算內容 digest�
 `&&` 或 `;` 也會阻止。功能分支可照常工作。`cd ... && git push` 這類
 前面有其他指令的輸入、包裝命令與腳本不在保護範圍內；特定儲存庫可透過
 `loom.protectMain=false` 本機設定停用保護。
+
+既有 Swift 驗證也能使用 Xcode app 或 xcodebuild 產生的完整 `.xcresult`，
+共用 schema 0.4.0 結果讀取器。原生 target／測試識別可區分同名與參數化測試；
+當輪 reviewer 必須檢查已提交的建置與執行證據，確認其對應受測來源。
+保留的結果快照可在原始 bundle 刪除後繼續驗證；雜湊本身不能證明建置來源。
+指定測試失敗、跳過、零測試、不完整或不支援的結果仍拒收，standalone 文字確認途徑保留。
+CLI 結果讀取已驗證；實測環境中的 CLI 測試啟動仍不可用。
+詳見[審查收尾](skills/closing-review/SKILL.md#5-finalize)。
 
 各站透過 `scripts/loom-python --repair` 在使用者快取中備妥 checker 專用的
 Python 與套件，接著重跑原本的檢查；使用者專案的測試環境不受影響。只用標準函式庫

@@ -127,11 +127,31 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
         return "selected outside execution has malformed reviewer notes"
     confirmations = parsed.get("probe_confirmations", [])
     if not isinstance(confirmations, list) or any(
-        not isinstance(entry, dict) or set(entry) != {"artifact", "reviewed_sha", "quote"}
-        or any(not isinstance(value, str) or not value.strip() for value in entry.values())
+        not isinstance(entry, dict)
+        or set(entry) - {"source_to_test", "native_run"} != {"artifact", "reviewed_sha", "quote"}
+        or any(not isinstance(entry.get(key), str) or not entry[key].strip()
+               for key in ("artifact", "reviewed_sha", "quote"))
+        or ("source_to_test" in entry and (
+            not isinstance(entry["source_to_test"], dict)
+            or set(entry["source_to_test"]) != {"suite", "test"}
+            or any(not isinstance(value, str) or not re.fullmatch(r"[A-Za-z_]\w*", value)
+                   for value in entry["source_to_test"].values())))
+        or ("native_run" in entry and (
+            "source_to_test" in entry
+            or not isinstance(entry["native_run"], dict)
+            or set(entry["native_run"]) != {"run_id", "snapshot_digest", "artifact", "target",
+                                            "test_id", "source_blob", "build_sha", "provenance", "provenance_blob"}
+            or any(not isinstance(value, str) or not value.strip()
+                   for value in entry["native_run"].values())
+            or entry["native_run"]["artifact"] != entry["artifact"]))
         for entry in confirmations
     ):
         return "selected outside execution has malformed probe confirmations"
+    attributed = verdict.get("probe_confirmations", [])
+    if (any(isinstance(entry, dict) and "native_run" in entry
+            for entry in confirmations + (attributed if isinstance(attributed, list) else []))
+            and confirmations != attributed):
+        return "selected outside execution native confirmation list differs from its verdict"
     canonical_scores = {dimension: _canonical_score(score)
                         for dimension, score in scores.items()}
     for dimension, score in canonical_scores.items():

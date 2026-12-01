@@ -213,9 +213,32 @@ is a claimed runner in another form. Any other command (for example
 confirmation that closing review obtains. The `concern:` line may use the
 language's line comment (`//`).
 
+For a reused Swift file on the standalone text route outside the change's store, the same confirmation
+also carries `source_to_test: {suite, test}`, even when collection is known. The
+unknown-collection admission is limited to Swift; unsupported collection
+for other languages still refuses reuse. The
+reviewer inspects the committed source and build membership and maps that
+file to the named suite and test. Its whole-line quote must show the named
+XCTest case passing, or both the named Swift Testing test and suite passing;
+Swift Testing's unqualified test name must have one declaration across the
+committed Swift files. This bounded format rejects display-name and
+parameterized output it cannot bind. The checker checks declarations and
+positive result lines; it does not parse Swift or prove build membership.
+An unsupported collector is unknown, while supported collection errors and
+confirmed non-membership still refuse the artifact. A zero-test summary
+from another framework does not override these positive result lines.
+
+For completed Xcode bundles, use the native-result declaration and reviewer
+`native_run` contract in `../SKILL.md` and `../../../agents/reviewer.md`.
+This route checks pinned structured outcomes and target-qualified identity;
+it needs no source_to_test or global method-name uniqueness. The reviewer
+independently inspects committed build/run provenance. Native known negatives,
+unknown formats and incomplete results cannot fall back to text confirmation.
+
 - Record every attempt that failed to break anything, for every artifact
   type — that is what makes the attempts an eval rather than an anecdote.
-- `command` must be re-runnable by someone else in a clean tree.
+- Executable `command` must be re-runnable by someone else in a clean tree;
+  `native-xcresult` instead declares ingestion of a completed bundle and starts no test.
 - Every probe program carries a `concern:` line among its first lines, naming
   in free text the kind of defect it defends against. The checker rule
   `adversarial.proportionate` refuses a program without one.

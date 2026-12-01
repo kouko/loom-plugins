@@ -1,0 +1,57 @@
+Building for debugging...
+[Planning deferred tasks]
+[25 / 36]
+[26 / 37] ResultProbeTests-product
+[37 / 109]
+[43 / 109]
+[48 / 109]
+[50 / 109]
+[56 / 109]
+[60 / 109]
+[67 / 109]
+[72 / 109]
+[73 / 109]
+[84 / 109]
+[87 / 109]
+[89 / 109]
+[92 / 109]
+[93 / 109]
+[98 / 109] ResultProbeTests-product
+[103 / 109] ResultProbeTests-product
+[105 / 109] ResultProbeTests-product
+Build complete! (6.29 sec)
+Test Suite 'Selected tests' started at 2026-12-01 13:39:30.023.
+Test Suite 'ResultProbeTests.xctest' started at 2026-12-01 13:39:30.023.
+Test Suite 'Legacy' started at 2026-12-01 13:39:30.023.
+Test Case '-[ResultProbeTests.Legacy testPlain]' started.
+Test Case '-[ResultProbeTests.Legacy testPlain]' passed (0.001 seconds).
+Test Case '-[ResultProbeTests.Legacy testSkipped]' started.
+/private/tmp/loom-swift-result-research/Tests/ResultProbeTests/Legacy.swift:4: -[ResultProbeTests.Legacy testSkipped] : Test skipped - intentional research control
+Test Case '-[ResultProbeTests.Legacy testSkipped]' skipped (0.000 seconds).
+Test Suite 'Legacy' passed at 2026-12-01 13:39:30.025.
+	 Executed 2 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'ResultProbeTests.xctest' passed at 2026-12-01 13:39:30.025.
+	 Executed 2 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'Selected tests' passed at 2026-12-01 13:39:30.025.
+	 Executed 2 tests, with 1 test skipped and 0 failures (0 unexpected) in 0.002 (0.003) seconds
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite Second started.
+􀟈  Suite "Displayed group" started.
+􀟈  Test "Friendly name" started.
+􀟈  Test plain() started.
+􀟈  Test knownIssue() started.
+􀟈  Test "Friendly name" started.
+􀙟  Test skipped() skipped: "intentional research control"
+􀟈  Test case passing 1 argument value → 2 to "Friendly name" started.
+􁁛  Test "Friendly name" passed after 0.001 seconds.
+􀟈  Test case passing 1 argument value → 1 to "Friendly name" started.
+􁁛  Test plain() passed after 0.001 seconds.
+􁁛  Suite Second passed after 0.001 seconds.
+􀢂  Test knownIssue() recorded a known issue at First.swift:8:48: Expectation failed: 1 == 2
+􀄵  1 == 2 → false
+􁁛  Test "Friendly name" with 2 test cases passed after 0.001 seconds.
+􀢂  Test knownIssue() passed after 0.001 seconds with 1 known issue.
+􀢂  Suite "Displayed group" passed after 0.001 seconds with 1 known issue.
+􀢂  Test run with 5 tests in 2 suites passed after 0.001 seconds with 1 known issue.

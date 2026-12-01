@@ -179,7 +179,7 @@ def _direct_pytest_collects(repo: Path, artifact: str) -> tuple[bool | None, str
         pytest_command = tokens[:cut]
         args = tokens[cut:]
     else:
-        return False, ""
+        return None, ""
     if pytest_positionals(args) is None:
         return False, ""
     return _pytest_collects(repo, artifact, pytest_command, args)
@@ -377,6 +377,8 @@ def suite_collection(repo: Path, artifact: str) -> tuple[bool | None, str]:
             return _cargo_collects(repo, wanted)
         if tokens[:2] == ["go", "test"]:
             return _go_collects(repo, wanted, tokens)
+        if tokens and tokens[0] == "cargo":
+            return False, ""
         return _direct_pytest_collects(repo, artifact)
     commands, error, launcher = _declared_suite_commands(repo)
     if commands is None:
@@ -518,7 +520,10 @@ def graduated_probe_programs(repo: Path, head_sha: str, change_id: str) -> list[
         if path not in moved
         and is_program_path(path)
         and _carries_concern(repo, head_sha, path)
-        and suite_collection(repo, path)[0] is not False
+        and (collection := suite_collection(repo, path))[0] is not False
+        # Unsupported collection admits Swift only; collector errors retain
+        # their existing conservative counting for every language.
+        and (collection != (None, "") or Path(path).suffix == ".swift")
     }
     if not candidates:
         return []

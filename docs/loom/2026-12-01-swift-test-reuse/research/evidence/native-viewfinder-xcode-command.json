@@ -1,0 +1,19 @@
+{
+  "command": [
+    "xcrun",
+    "xcodebuild",
+    "test-without-building",
+    "-xctestrun",
+    "/private/tmp/loom-native-result-probe/viewfinder-selected.xctestrun",
+    "-destination",
+    "platform=macOS",
+    "-only-testing:komadoViewfinderTests/DropFrameStatsTests",
+    "-parallel-testing-enabled",
+    "NO",
+    "-resultBundlePath",
+    "/private/tmp/loom-native-result-probe/viewfinder.xcresult"
+  ],
+  "exit": -6,
+  "source": "/private/tmp/loom-accept-viewfinder-dd/Build/Products/komadoViewfinder_komadoViewfinder_macosx27.0-arm64.xctestrun",
+  "changes": "Only selected unit target; mock services argument; execution timeouts; absolute generated artifact roots"
+}

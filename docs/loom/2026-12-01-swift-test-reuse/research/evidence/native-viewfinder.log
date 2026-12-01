@@ -1,0 +1,33 @@
+Test Suite 'Selected tests' started at 2026-12-01 15:39:09.370.
+Test Suite 'komadoViewfinderTests.xctest' started at 2026-12-01 15:39:09.371.
+Test Suite 'DropFrameStatsTests' started at 2026-12-01 15:39:09.371.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testBatchReachesInterval_EmitsSummaryWithCountsTotalSpan]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testBatchReachesInterval_EmitsSummaryWithCountsTotalSpan]' passed (0.001 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testDistinctReasons_NotMerged]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testDistinctReasons_NotMerged]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testIndefiniteLastTimestamp_StillEmitsSummaryWithZeroSpan]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testIndefiniteLastTimestamp_StillEmitsSummaryWithZeroSpan]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testInjectedTimestamps_SpanIsDeterministic]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testInjectedTimestamps_SpanIsDeterministic]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testMonotonicSpan_RendersPositiveSeconds]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testMonotonicSpan_RendersPositiveSeconds]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testNonMonotonicSpan_RendersZeroSeconds]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testNonMonotonicSpan_RendersZeroSeconds]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testOverflowSpan_RendersZeroWithoutTrap]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testOverflowSpan_RendersZeroWithoutTrap]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testSingleDrop_SpanIsZero]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testSingleDrop_SpanIsZero]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testThirtiethDrop_EmitsOncePerBatch]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testThirtiethDrop_EmitsOncePerBatch]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testTwentyNinthDrop_IsSilent]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testTwentyNinthDrop_IsSilent]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testUnknownReason_AppearsInBreakdown]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testUnknownReason_AppearsInBreakdown]' passed (0.000 seconds).
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testZeroDropsNoEmit_FreshAccumulatorStaysSilent]' started.
+Test Case '-[komadoViewfinderTests.DropFrameStatsTests testZeroDropsNoEmit_FreshAccumulatorStaysSilent]' passed (0.000 seconds).
+Test Suite 'DropFrameStatsTests' passed at 2026-12-01 15:39:09.373.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'komadoViewfinderTests.xctest' passed at 2026-12-01 15:39:09.373.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'Selected tests' passed at 2026-12-01 15:39:09.373.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds

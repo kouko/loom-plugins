@@ -281,3 +281,55 @@ def test_python_noop_still_refused(tmp_path: Path) -> None:
     }]))
     assert result.returncode == 1
     assert "command must execute the artifact directly" in result.stderr
+
+
+def test_reused_swift_requires_bound_suite_and_passing_test(tmp_path: Path) -> None:
+    artifact = "checks/nested/Boundary.swift"
+    repo = make_repo(tmp_path, package="bash verify.sh")
+    path = repo / artifact
+    path.parent.mkdir(parents=True)
+    path.write_text('// concern: cancellation loses state\nstruct CancelChecks {\n'
+                    '@Test func cancellation() {}\n}\n', encoding="utf-8")
+    output = ('Executed 0 tests\n􁁛 Test cancellation() passed after 0.01 seconds.\n'
+              '􁁛 Suite CancelChecks passed after 0.02 seconds.\n')
+    (repo / "verify.sh").write_text("printf '%s\\n' '" + output.rstrip() + "'\n", encoding="utf-8")
+    commit_all(repo, "existing verification")
+    item = {"command": "bash verify.sh", "artifact": artifact}
+    assert finalize(repo, review_input(tmp_path, PASSING, [item])).returncode == 1
+    item["confirmation"] = {**confirmation(repo, quote=output.rstrip()),
+                            "source_to_test": {"suite": "CancelChecks", "test": "cancellation"}}
+    result = finalize(repo, review_input(tmp_path, PASSING, [item]))
+    assert result.returncode == 0, result.stderr
+    attestation = written(repo)
+    assert validate(repo, attestation) == []
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    original = kickoff.read_text()
+    kickoff.write_text("- package-tests: python3 -m pytest tests — fixture\n")
+    tests = repo / "tests"
+    tests.mkdir()
+    (tests / "conftest.py").write_text('from pathlib import Path\nPath("COLLECTED").touch()\n')
+    (tests / "test_other.py").write_text("def test_other(): pass\n")
+    assert validate(repo, attestation) == []  # committed evidence ignores checkout runner changes
+    assert not (repo / "COLLECTED").exists()
+    kickoff.write_text(original)
+    (tests / "conftest.py").unlink()
+    (tests / "test_other.py").unlink()
+    adversarial(attestation)["confirmation"]["source_to_test"]["suite"] = "OtherChecks"
+    assert validate(repo, attestation)
+    (repo / f"docs/loom/{CHANGE}/attestation.json").unlink()
+    for bad in (output.replace("CancelChecks", "OtherChecks"),
+                output.replace("Test cancellation() passed", "Test cancellation() skipped"),
+                "Executed 0 tests\nCancelChecks cancellation\n"):
+        item["confirmation"]["quote"] = bad.rstrip()
+        (repo / "verify.sh").write_text("printf '%s\\n' '" + bad.rstrip() + "'\n", encoding="utf-8")
+        commit_all(repo, "bad execution")
+        item["confirmation"]["reviewed_sha"] = git(repo, "rev-parse", "HEAD")
+        assert finalize(repo, review_input(tmp_path, PASSING, [item])).returncode == 1
+    output = "Test Case '-[Module.CancelChecks cancellation]' passed (0.001 seconds)."
+    (repo / "verify.sh").write_text('printf "%s\\n" "' + output + '"\n', encoding="utf-8")
+    commit_all(repo, "XCTest execution")
+    item["confirmation"] = {**confirmation(repo, quote=output),
+                            "source_to_test": {"suite": "CancelChecks", "test": "cancellation"}}
+    result = finalize(repo, review_input(tmp_path, PASSING, [item]))
+    assert result.returncode == 0, result.stderr
+    assert validate(repo, written(repo)) == []

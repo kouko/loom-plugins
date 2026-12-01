@@ -1,0 +1,36 @@
+Test Suite 'Selected tests' started at 2026-12-01 15:39:08.983.
+Test Suite 'komadoRefsTests.xctest' started at 2026-12-01 15:39:08.984.
+Test Suite 'komadoRefsTests.xctest' passed at 2026-12-01 15:39:08.984.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-01 15:39:08.984.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+􀟈 Test run started.
+􀄵 Testing Library Version: 2403
+􀄵 Target Platform: arm64e-apple-macos14.0
+􀟈 Suite ReaderViewModelLoadCancelTests started.
+􀟈 Test pendingThumbnailCannotReturnPreviousDocument() started.
+􁁛 Test pendingThumbnailCannotReturnPreviousDocument() passed after 0.012 seconds.
+􀟈 Test supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → false to supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → true to supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) started.
+􁁛 Test supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) with 2 test cases passed after 0.002 seconds.
+􀟈 Test supersededSecondaryCannotReplaceLatestSecondary(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → false to supersededSecondaryCannotReplaceLatestSecondary(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → true to supersededSecondaryCannotReplaceLatestSecondary(oldFails:) started.
+􁁛 Test supersededSecondaryCannotReplaceLatestSecondary(oldFails:) with 2 test cases passed after 0.004 seconds.
+􀟈 Test nextPageSupersedesPendingPageInSameDocument() started.
+􁁛 Test nextPageSupersedesPendingPageInSameDocument() passed after 0.001 seconds.
+􀟈 Test failedReplacementDiscardsOldDocument() started.
+􁁛 Test failedReplacementDiscardsOldDocument() passed after 0.001 seconds.
+􀟈 Test replacingLooseSequenceWithSharedFirstFileUsesNewSecondary() started.
+􁁛 Test replacingLooseSequenceWithSharedFirstFileUsesNewSecondary() passed after 0.001 seconds.
+􀟈 Test test_loadTask_seam_exists() started.
+􁁛 Test test_loadTask_seam_exists() passed after 0.001 seconds.
+􀟈 Test test_concurrentLoad_url_secondSupersedes() started.
+􁁛 Test test_concurrentLoad_url_secondSupersedes() passed after 0.004 seconds.
+􀟈 Test test_concurrentLoad_imageFiles_secondSupersedes() started.
+􁁛 Test test_concurrentLoad_imageFiles_secondSupersedes() passed after 0.001 seconds.
+􀟈 Test test_sequentialLoad_url_replacesState() started.
+􁁛 Test test_sequentialLoad_url_replacesState() passed after 0.001 seconds.
+􁁛 Suite ReaderViewModelLoadCancelTests passed after 0.031 seconds.
+􁁛 Test run with 10 tests in 1 suite passed after 0.031 seconds.

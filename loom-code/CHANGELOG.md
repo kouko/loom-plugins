@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.97.0] — 2026-12-01 — Reuse existing Swift verification
+
+- Reused Swift tests outside the change's store can complete review when collection is unsupported, with a current reviewer's source-to-test mapping and matching passing output. Supported collection failures and confirmed non-membership remain refused; store-contained probe confirmation stays compatible.
+- Recognize ordinary Swift source and test files in shared program discovery. Attestation validation checks committed evidence without executing collection commands.
+- Read completed `.xcresult` bundles from Xcode app or xcodebuild through one schema-0.4.0 reader. Target-qualified native IDs support duplicate methods, display names and parameterized cases; retained snapshots support later validation without the original bundle. A current reviewer must inspect committed run/build provenance and bind the source, build and native result; hashes alone do not prove provenance. Known negative or incomplete results cannot fall back to text confirmation. Standalone Swift confirmation remains available. CLI result ingestion is covered; actual CLI test initiation remains unavailable in the measured environment.
+
 ## [3.96.0] — 2026-11-30 — Clarify same-turn continuation
 
 - The shared SessionStart guidance tells agents to take the next authorized action in the same turn after an execution request or confirmation, rather than stop at a promise. Existing confirmation, permission and Stop boundaries remain unchanged.

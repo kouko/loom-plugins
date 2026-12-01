@@ -1,0 +1,118 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-01-swift-test-reuse",
+  "content_digest": "35c4c9cc72463e96c20f5dcb6d5b54c8aeed4ce7",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_swift_same_line_ambiguity.py",
+      "artifact": "loom-code/tests/test_swift_same_line_ambiguity.py",
+      "result": "pass",
+      "command_digest": "32ebf37eac5d28379427a924c3dbbb64675378b1d69401605dbf942359cbe9fd"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_xcresult_oversized_time.py",
+      "artifact": "loom-code/tests/test_xcresult_oversized_time.py",
+      "result": "pass",
+      "command_digest": "ef1373700c6d44d299a4dfa71f6208d72e958d4a6178a8ff4a9709066205cac4"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "code",
+      "reviewed_sha": "dee532d9faafae3701ceb155977d85255a059519",
+      "review_target_sha": "2155e44d46d311cb6ae8a233edc96fdbd8fcc270",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — Current native source/build/run binding is verified through controlled public-finalize cases, not a newly built real adopter xcresult; actual xcodebuild initiation remains unverified as disclosed in Acceptance 6–7.",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists in the review tree.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Reviewer /root/native_closing_code; model and effort inherited and independently unobservable. Independently consulted the installed engineering-quality entry and complete baseline, tests, code-design and docs dependencies.",
+        "Ran all seven added/changed test files: test_adversarial_probe_cap_coverage.py, test_external_review_adversarial.py, test_probe_confirmation_finalize.py, test_swift_same_line_ambiguity.py, test_write_plan_station_text.py, test_xcresult_evidence.py and test_xcresult_oversized_time.py: 83 passed in 51.29s, no skips. Did not run the full package suite or evidence/probes programs.",
+        "Reviewed cumulative source changes and their finalize/validation/receipt/discovery callers against intent and plan. Native known-negative and supported-collector refusals remain closed; retained snapshots do not claim cryptographic build provenance. Existing GUI ingestion observations and reported A6/A7 limitations remain distinct from fixture coverage."
+      ],
+      "reviewer": "/root/native_closing_code",
+      "vendor": "codex",
+      "model": "host-inherited/unverified"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "dee532d9faafae3701ceb155977d85255a059519",
+      "review_target_sha": "2155e44d46d311cb6ae8a233edc96fdbd8fcc270",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independent skill review by /root/native_closing_skill; model inherited and not independently observable. Consulted the installed engineering-quality entry and complete docs/code-design standards. Runtime field carriage and legacy text exceptions agree with the native reader, finalizer, retained-evidence validator and outside-review receipt consumer.",
+        "Ran python3 -m pytest -q loom-code/tests/test_xcresult_evidence.py loom-code/tests/test_external_review_adversarial.py loom-code/tests/test_write_plan_station_text.py: 54 passed in 17.27s. Did not run the complete package suite, application tests, service changes or installation changes. No probe confirmations are supplied.",
+        "Acceptance 6 and 7 remain partly. Structured result reading and controlled rejection tests do not establish successful real CLI initiation or newly built real native-result provenance. The contract assigns independent source/build assurance to the reviewer and expressly says metadata hashes alone cannot prove it; this verdict neither supplies that assurance for an adopter run nor upgrades the acceptance statuses."
+      ],
+      "reviewer": "/root/native_closing_skill",
+      "vendor": "codex",
+      "model": "host-inherited/unverified"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "fc22939d2f772a3ea2ffb5d86689ff351eb49903",
+  "tested_commit": "a4372448dc02c2b6de957c8ddf4235107be7e542",
+  "reviewed_commit": "2155e44d46d311cb6ae8a233edc96fdbd8fcc270",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "partly"
+    },
+    {
+      "acceptance": 7,
+      "status": "partly"
+    }
+  ]
+}

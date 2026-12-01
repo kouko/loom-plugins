@@ -1,0 +1,93 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /private/tmp/loom-native-result-probe/viewfinder-selected.xctestrun -destination platform=macOS "-only-testing:komadoViewfinderTests/DropFrameStatsTests" -parallel-testing-enabled NO -resultBundlePath /private/tmp/loom-native-result-probe/viewfinder.xcresult
+
+2026-12-01 15:42:01.703 xcodebuild[90282:327538313]  DVTErrorPresenter: Unable to load simulator devices.
+Domain: DVTCoreSimulatorAdditionsErrorDomain
+Code: 3
+Failure Reason: The version of the CoreSimulator framework installed on this Mac is out-of-date and not supported by this version of Xcode.
+Recovery Suggestion: Please ensure that you have installed all available updates to your Mac's software, and that you are running the most recent version of Xcode supported by macOS.
+--
+CoreSimulator is out of date. Current version (1171.7.0) is older than build version (1174.21.0).
+Domain: DVTCoreSimulatorAdditionsErrorDomain
+Code: 3
+--
+
+2026-12-01 15:42:01.703 xcodebuild[90282:327538313]  iOSSimulator: [SimServiceContext sharedServiceContextForDeveloperDir:error:] returned nil (Error Domain=DVTCoreSimulatorAdditionsErrorDomain Code=3 "CoreSimulator is out of date. Current version (1171.7.0) is older than build version (1174.21.0)." UserInfo={NSLocalizedDescription=CoreSimulator is out of date. Current version (1171.7.0) is older than build version (1174.21.0).}). Simulator device support disabled.
+Writing result bundle at path:
+	/private/tmp/loom-native-result-probe/viewfinder.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64e, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:arm64, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Mac Catalyst, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:DriverKit, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Designed for [iPad,iPhone], id:00006041-000C40992E31801C, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00006041-000C40992E31801C, name:My Mac }
+2026-12-01 15:42:02.001 xcodebuild[90282:327538274]  DVTAssertions: ASSERTION FAILURE in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchServicesLauncher.m:445
+Details:  Assertion failed: childPID > 0
+Object:   <IDELaunchServicesLauncher: 0x7b510ff840>
+Method:   -_waitForChildExit:
+Thread:   <NSThread: 0x7b512e6a80>{number = 3, name = (null)}
+Open FDs: 36/10496
+Open Mach Ports: 115
+Hints:   
+
+2026-12-01 15:42:02.148 xcodebuild[90282:327538274]  DVTAssertions: 
+Backtrace:
+  0   -[DVTAssertionHandler handleFailureInMethod:object:fileName:lineNumber:assertionSignature:messageFormat:arguments:] (in DVTFoundation)
+  1   _DVTAssertionHandler (in DVTFoundation)
+  2   _DVTAssertionFailureHandler (in DVTFoundation)
+  3   _DVTAssertionWarningHandler (in DVTFoundation)
+  4   __47-[IDELaunchServicesLauncher _waitForChildExit:]_block_invoke.119.cold.1 (in IDEFoundation)
+  5   -[IDELaunchServicesLauncher _waitForChildExit:] (in IDEFoundation)
+  6   __49-[IDELaunchServicesLauncher _launchWithPtyGroup:]_block_invoke_2 (in IDEFoundation)
+  7   __53-[DVTDispatchLock_Recursive asyncPerformLockedBlock:]_block_invoke (in DVTFoundation)
+  8   __43-[DVTDispatchLock asyncPerformLockedBlock:]_block_invoke (in DVTFoundation)
+  9   __DVT_CALLING_CLIENT_BLOCK__ (in DVTFoundation)
+ 10   __DVTDispatchBarrierAsync_block_invoke (in DVTFoundation)
+ 11   _dispatch_call_block_and_release (in libdispatch.dylib)
+ 12   _dispatch_client_callout (in libdispatch.dylib)
+ 13   _dispatch_lane_serial_drain (in libdispatch.dylib)
+ 14   _dispatch_lane_invoke (in libdispatch.dylib)
+ 15   _dispatch_root_queue_drain_deferred_wlh (in libdispatch.dylib)
+ 16   _dispatch_workloop_worker_thread (in libdispatch.dylib)
+ 17   _pthread_wqthread (in libsystem_pthread.dylib)
+ 18   start_wqthread (in libsystem_pthread.dylib)
+
+** INTERNAL ERROR: childPID > 0 **
+Assertion failure: ProductBuildVersion: 27B52
+ASSERTION FAILURE in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchServicesLauncher.m:445
+Details:  Assertion failed: childPID > 0
+Object:   <IDELaunchServicesLauncher: 0x7b510ff840>
+Method:   -_waitForChildExit:
+Thread:   <NSThread: 0x7b512e6a80>{number = 3, name = (null)}
+Open FDs: 36/10496
+Open Mach Ports: 115
+Hints:   
+
+Backtrace:
+  0   -[DVTAssertionHandler handleFailureInMethod:object:fileName:lineNumber:assertionSignature:messageFormat:arguments:] (in DVTFoundation)
+  1   _DVTAssertionHandler (in DVTFoundation)
+  2   _DVTAssertionFailureHandler (in DVTFoundation)
+  3   _DVTAssertionWarningHandler (in DVTFoundation)
+  4   __47-[IDELaunchServicesLauncher _waitForChildExit:]_block_invoke.119.cold.1 (in IDEFoundation)
+  5   -[IDELaunchServicesLauncher _waitForChildExit:] (in IDEFoundation)
+  6   __49-[IDELaunchServicesLauncher _launchWithPtyGroup:]_block_invoke_2 (in IDEFoundation)
+  7   __53-[DVTDispatchLock_Recursive asyncPerformLockedBlock:]_block_invoke (in DVTFoundation)
+  8   __43-[DVTDispatchLock asyncPerformLockedBlock:]_block_invoke (in DVTFoundation)
+  9   __DVT_CALLING_CLIENT_BLOCK__ (in DVTFoundation)
+ 10   __DVTDispatchBarrierAsync_block_invoke (in DVTFoundation)
+ 11   _dispatch_call_block_and_release (in libdispatch.dylib)
+ 12   _dispatch_client_callout (in libdispatch.dylib)
+ 13   _dispatch_lane_serial_drain (in libdispatch.dylib)
+ 14   _dispatch_lane_invoke (in libdispatch.dylib)
+ 15   _dispatch_root_queue_drain_deferred_wlh (in libdispatch.dylib)
+ 16   _dispatch_workloop_worker_thread (in libdispatch.dylib)
+ 17   _pthread_wqthread (in libsystem_pthread.dylib)
+ 18   start_wqthread (in libsystem_pthread.dylib)
+
+Testing started

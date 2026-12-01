@@ -1,0 +1,67 @@
+{
+  "checker_scripts": "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.96.0/scripts",
+  "cases": [
+    {
+      "repo": "/private/tmp/komado-reader-stability-worktree",
+      "artifact": "komadoRefsTests/Window/ReaderViewModelLoadCancelTests.swift",
+      "declared_test_command": [
+        "bash scripts/run-tests.sh",
+        "docs/loom/KICKOFF-DEFAULTS.md"
+      ],
+      "route": "reviewer",
+      "suite_collection": [
+        false,
+        ""
+      ],
+      "program_suffix": false,
+      "tree_programs": []
+    },
+    {
+      "repo": "/Users/kouko/XcodeProjects/komado-Viewfinder",
+      "artifact": "komadoViewfinderTests/komadoViewfinderTests.swift",
+      "declared_test_command": [
+        "xcodebuild test -scheme komadoViewfinder -destination 'platform=macOS' -skip-testing:komadoViewfinderUITests",
+        "docs/loom/KICKOFF-DEFAULTS.md"
+      ],
+      "route": "reviewer",
+      "suite_collection": [
+        false,
+        ""
+      ],
+      "program_suffix": false,
+      "tree_programs": []
+    }
+  ],
+  "refs_finalize": [
+    [
+      "finalize.adversarial",
+      "adversarial artifact must be committed under docs/loom/2026-11-30-reader-correctness-stability/evidence/probes/ or be a program the package suite already runs"
+    ]
+  ],
+  "refs_finalize_output": "",
+  "reviewer_evidence_isolated": {
+    "evidence_kind": "reviewer",
+    "failure": null,
+    "limit": "historical focused log only; no fresh test execution"
+  },
+  "suffix_only_trial": {
+    "tree_programs": [
+      "komadoRefsTests/Window/ReaderViewModelLoadCancelTests.swift"
+    ],
+    "suite_collection": [
+      false,
+      ""
+    ],
+    "finalize": [
+      [
+        "finalize.adversarial",
+        "adversarial artifact must be committed under docs/loom/2026-11-30-reader-correctness-stability/evidence/probes/ or be a program the package suite already runs"
+      ]
+    ]
+  },
+  "vf_native_command_route": "reviewer",
+  "vf_native_command_collection": [
+    false,
+    ""
+  ]
+}
