@@ -34,6 +34,11 @@ charter: 1.1
 - Test: A1 positive: existing-reused-confirmed; negative: same-line-ambiguity. A2 positive: unique-declaration; boundary: multiline-ambiguity. A3 positive: existing-mixed-swift-frameworks; negative: duplicate-method. Reuse existing confirmation tests and graduate the adversary's demonstrated RED program unchanged.
 - Risk: agent-decided — count declarations in committed source rather than matching physical lines. Existing confirmation coverage is preserved; no Swift semantic parser. Move the adversary program unchanged into the permanent suite before final review.
 
+**W3-02 Carry Swift mapping through reviewer contracts** after: W3-01 acceptance: 1,2,3
+- Files: loom-code/scripts/loom_checker/reviewers.py (entry: outside_verdict_failure), loom-code/agents/reviewer.md, loom-code/skills/closing-review/SKILL.md, loom-code/tests/test_external_review_adversarial.py
+- Test: A1 positive: mapped-confirmation-accepted; negative: missing-required-fields. A2 positive: legacy-confirmation-preserved; negative: malformed-mapping. A3 positive: mapped-source-independent-stem; boundary: outside-review-receipt. Extend existing receipt cases for the omitted optional mapping field.
+- Risk: agent-decided — propagate the existing new mapping unchanged through reviewer output, orchestration and outside receipt checks; preserve old confirmation shape. Existing test_external_review_adversarial.py coverage widens; no new reviewer process or authorization.
+
 ## Simplicity check
 - none found
 
@@ -49,3 +54,5 @@ charter: 1.1
 5. agent-decided — intake complexity verdict PROCEED-WITH-CAVEAT: reuse collection and confirmation responsibilities instead of native adapters; estimate 40–100 production lines plus focused tests, no new service/dependency; no safe unrelated deletions.
 
 6. agent-decided — Build adversary found two formatting variants of one declaration-counting defect, recorded in adversarial-report.md. W3-01 corrects that class within unchanged Acceptance; no review episode has started.
+
+7. agent-decided — source-to-test mapping also needs reviewer output and orchestration carriage; whole-contract scan found old field lists in reviewer.md, closing-review/SKILL.md and reviewers.py. W3-02 closes this integration omission without changing requirements.
