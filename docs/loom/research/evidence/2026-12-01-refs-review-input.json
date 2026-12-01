@@ -1,0 +1,70 @@
+{
+  "verdicts": [
+    {
+      "reviewer": "closing_review_a",
+      "vendor": "codex",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "4d19f3fe7a21476147d430a2fd9d9a614e648d21",
+      "review_target_sha": "8653d4986df12187c838c5c2cbbb7d71427f3dc2",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "principles-conformance": "N/A — no PRINCIPLES.md",
+        "architecture-conformance": "N/A — no ARCHITECTURE.md"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2 test-only delta verified; 10 focused tests passed."
+      ]
+    },
+    {
+      "reviewer": "closing_review_b",
+      "vendor": "codex",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "4d19f3fe7a21476147d430a2fd9d9a614e648d21",
+      "review_target_sha": "8653d4986df12187c838c5c2cbbb7d71427f3dc2",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "principles-conformance": "N/A — no PRINCIPLES.md",
+        "architecture-conformance": "N/A — no ARCHITECTURE.md"
+      },
+      "findings": [],
+      "notes": [
+        "Previous important finding fixed; 10 focused tests passed."
+      ]
+    }
+  ],
+  "findings": [],
+  "adversarial": [
+    {
+      "command": "bash scripts/run-tests.sh",
+      "artifact": "komadoRefsTests/Window/ReaderViewModelLoadCancelTests.swift",
+      "confirmation": {
+        "reviewer": "closing_review_a",
+        "reviewed_sha": "8653d4986df12187c838c5c2cbbb7d71427f3dc2",
+        "quote": "􁁛 Suite ReaderViewModelLoadCancelTests passed after 0.017 seconds."
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+Test Suite 'Selected tests' started at 2026-12-01 08:17:29.857.
+Test Suite 'komadoRefsTests.xctest' started at 2026-12-01 08:17:29.858.
+Test Suite 'komadoRefsTests.xctest' passed at 2026-12-01 08:17:29.858.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Selected tests' passed at 2026-12-01 08:17:29.858.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+􀟈 Test run started.
+􀄵 Testing Library Version: 2084
+􀄵 Target Platform: arm64e-apple-macos14.0
+􀟈 Suite PageCachePrefetchTests started.
+􀟈 Test prefetch_aroundIndex5_warmsForwardNeighbors() started.
+􁁛 Test prefetch_aroundIndex5_warmsForwardNeighbors() passed after 0.317 seconds.
+􀟈 Test prefetch_atUpperBoundary_stopsCorrectly() started.
+􁁛 Test prefetch_atUpperBoundary_stopsCorrectly() passed after 0.310 seconds.
+􀟈 Test prefetch_noCapacityForNeighbor_doesNotFetch(byteBound:spreadMode:) started.
+􀟈 Test case passing 2 arguments byteBound → false, spreadMode → false to prefetch_noCapacityForNeighbor_doesNotFetch(byteBound:spreadMode:) started.
+􀟈 Test case passing 2 arguments byteBound → false, spreadMode → true to prefetch_noCapacityForNeighbor_doesNotFetch(byteBound:spreadMode:) started.
+􀟈 Test case passing 2 arguments byteBound → true, spreadMode → false to prefetch_noCapacityForNeighbor_doesNotFetch(byteBound:spreadMode:) started.
+􀟈 Test case passing 2 arguments byteBound → true, spreadMode → true to prefetch_noCapacityForNeighbor_doesNotFetch(byteBound:spreadMode:) started.
+􁁛 Test prefetch_noCapacityForNeighbor_doesNotFetch(byteBound:spreadMode:) with 4 test cases passed after 1.239 seconds.
+􀟈 Test prefetch_slowFetch_reducesDepth() started.
+􁁛 Test prefetch_slowFetch_reducesDepth() passed after 2.083 seconds.
+􀟈 Test prefetch_spreadMode_warmsSevenForward() started.
+􁁛 Test prefetch_spreadMode_warmsSevenForward() passed after 0.622 seconds.
+􁁛 Suite PageCachePrefetchTests passed after 4.574 seconds.
+􀟈 Suite PageScrubberModelTests started.
+􀟈 Test resetDiscardsOldDocumentThumbnails() started.
+􁁛 Test resetDiscardsOldDocumentThumbnails() passed after 0.001 seconds.
+􀟈 Test updateHoverRequestsWindowAndCaches() started.
+􁁛 Test updateHoverRequestsWindowAndCaches() passed after 0.001 seconds.
+􀟈 Test endHoverClearsCenterIndex() started.
+􁁛 Test endHoverClearsCenterIndex() passed after 0.001 seconds.
+􀟈 Test secondUpdateHoverCancelsPreviousTask() started.
+􁁛 Test secondUpdateHoverCancelsPreviousTask() passed after 0.001 seconds.
+􀟈 Test updateHoverWithZeroPageCountProducesEmptyWindow() started.
+􁁛 Test updateHoverWithZeroPageCountProducesEmptyWindow() passed after 0.001 seconds.
+􁁛 Suite PageScrubberModelTests passed after 0.002 seconds.
+􀟈 Suite ReaderViewModelLoadCancelTests started.
+􀟈 Test pendingThumbnailCannotReturnPreviousDocument() started.
+􁁛 Test pendingThumbnailCannotReturnPreviousDocument() passed after 0.004 seconds.
+􀟈 Test supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → false to supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → true to supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) started.
+􁁛 Test supersededPageCannotPublishOrClearLatestLoadingFlag(oldFails:) with 2 test cases passed after 0.003 seconds.
+􀟈 Test supersededSecondaryCannotReplaceLatestSecondary(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → false to supersededSecondaryCannotReplaceLatestSecondary(oldFails:) started.
+􀟈 Test case passing 1 argument oldFails → true to supersededSecondaryCannotReplaceLatestSecondary(oldFails:) started.
+􁁛 Test supersededSecondaryCannotReplaceLatestSecondary(oldFails:) with 2 test cases passed after 0.007 seconds.
+􀟈 Test failedReplacementDiscardsOldDocument() started.
+􁁛 Test failedReplacementDiscardsOldDocument() passed after 0.002 seconds.
+􀟈 Test replacingLooseSequenceWithSharedFirstFileUsesNewSecondary() started.
+􁁛 Test replacingLooseSequenceWithSharedFirstFileUsesNewSecondary() passed after 0.002 seconds.
+􀟈 Test test_loadTask_seam_exists() started.
+􁁛 Test test_loadTask_seam_exists() passed after 0.001 seconds.
+􀟈 Test test_concurrentLoad_url_secondSupersedes() started.
+􁁛 Test test_concurrentLoad_url_secondSupersedes() passed after 0.005 seconds.
+􀟈 Test test_concurrentLoad_imageFiles_secondSupersedes() started.
+􁁛 Test test_concurrentLoad_imageFiles_secondSupersedes() passed after 0.004 seconds.
+􀟈 Test test_sequentialLoad_url_replacesState() started.
+􁁛 Test test_sequentialLoad_url_replacesState() passed after 0.002 seconds.
+􁁛 Suite ReaderViewModelLoadCancelTests passed after 0.035 seconds.
+􀟈 Suite ReaderViewModelThumbnailTests started.
+􀟈 Test replacingDocumentDiscardsCachedThumbnail() started.
+􁁛 Test replacingDocumentDiscardsCachedThumbnail() passed after 0.002 seconds.
+􀟈 Test fetchesDecodesAndCaches() started.
+􁁛 Test fetchesDecodesAndCaches() passed after 0.001 seconds.
+􀟈 Test noArchiveReturnsNil() started.
+􁁛 Test noArchiveReturnsNil() passed after 0.001 seconds.
+􁁛 Suite ReaderViewModelThumbnailTests passed after 0.003 seconds.
+􁁛 Test run with 22 tests in 4 suites passed after 4.617 seconds.
