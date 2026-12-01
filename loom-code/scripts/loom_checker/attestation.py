@@ -139,8 +139,9 @@ def reused_swift_confirmation_failure(repo: Path, revision: str, artifact: str,
     suite, test = mapping["suite"], mapping["test"]
     from loom_checker.helpers import git_maybe
     source = git_maybe(repo, "show", f"{revision}:{artifact}") or ""
+    declaration = re.compile(r"\bfunc\s+" + re.escape(test) + r"\s*\(")
     if (not re.search(r"\b(?:struct|class|enum)\s+" + re.escape(suite) + r"\b", source)
-            or not re.search(r"\bfunc\s+" + re.escape(test) + r"\s*\(", source)):
+            or not declaration.search(source)):
         return "source_to_test does not name declarations in the committed artifact"
     quote = confirmation.get("quote", "")
     if not isinstance(quote, str):
@@ -156,10 +157,18 @@ def reused_swift_confirmation_failure(repo: Path, revision: str, artifact: str,
     if swift_test and swift_suite:
         # Swift Testing's separate lines do not qualify the method by suite.
         # Only a unique declaration can use that bounded output form safely.
-        declarations = git_maybe(repo, "grep", "-n", "-E",
-                                 r"func[[:space:]]+" + test + r"[[:space:]]*\(",
-                                 revision, "--", "*.swift") or ""
-        if len(declarations.splitlines()) != 1:
+        listing = git_maybe(repo, "ls-tree", "-rz", "--name-only", revision)
+        if listing is None:
+            return "committed Swift declarations could not be read"
+        count = 0
+        for path in listing.split("\0"):
+            if not path.endswith(".swift"):
+                continue
+            text = git_maybe(repo, "show", f"{revision}:{path}")
+            if text is None:
+                return "committed Swift declarations could not be read"
+            count += len(declaration.findall(text))
+        if count != 1:
             return "Swift Testing result is ambiguous across committed declarations"
     if not (xctest or (swift_test and swift_suite)):
         return "source_to_test quote needs the named suite and a passing, non-skipped test"
