@@ -70,6 +70,38 @@ reviewer provenance for this Loom revision. CLI initiation remains unverified;
 fake xcresulttool integration tests verify shared ingestion without claiming a
 real CLI test run. Neither existing attestation nor acceptance report was edited.
 
+## Completed Build integration
+
+Functional target: a4372448dc02c2b6de957c8ddf4235107be7e542. Base:
+dee532d9faafae3701ceb155977d85255a059519. sync-trunk reported up to date,
+with no commit added, both before and after the final correction.
+
+The declared full command was executed with an isolated uv environment:
+`uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`.
+The first run exited 1: 3,049 tests in the code group passed, but the
+change-store guard refused six exploratory source samples outside its probe
+store. W5-03 preserves those samples byte-for-byte as documentary Markdown
+snapshots; the guard itself was not changed.
+
+The repeated complete command exited 0. Its 17 pytest group summaries add up
+to **4,253 passed**; every shell inventory command also completed successfully.
+Full local output: /private/tmp/loom-native-package-final.log. The prior failed
+output remains /private/tmp/loom-native-package.log.
+
+Separate committed adversarial executions after the successful suite:
+
+- `python3 -m pytest loom-code/tests/test_xcresult_oversized_time.py -q`:
+  exit 0, 1 passed in 0.16s.
+- `python3 -m pytest loom-code/tests/test_swift_same_line_ambiguity.py -q`:
+  exit 0, 2 passed in 1.29s.
+
+The independent native adversary reported 13 attack points, one demonstrated
+timestamp defect and one earned program, now graduated unchanged. Its
+additional immutable-reference check observed post-fix rejection only;
+the implementer's public-finalize REDs establish the earlier HEAD acceptance.
+No important finding was dismissed. No acceptance or review result is implied
+by these Build checks; fresh closing review follows.
+
 ## W4-02 contract carriage
 
 Whole-class scan: reviewer.md, closing-review/SKILL.md, adversarial.md,
