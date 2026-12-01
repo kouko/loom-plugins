@@ -28,6 +28,12 @@ charter: 1.1
 - Test: A5 positive: synchronized-release-and-suite; negative: mismatched-release-pin. Existing release synchronization test plus full package inventory; retain focused RED/GREEN and real-project acceptance evidence.
 - Risk: agent-decided — minor bump for evidence-contract guidance; generate derived manifests using scripts/sync_codex_manifests.py --all before closing review. Real app acceptance uses disposable copies and avoids clipboard/UI side effects.
 
+### Wave 3 — Adversarial correction
+**W3-01 Reject ambiguous declarations independently of source formatting** after: W2-01 acceptance: 1,2,3
+- Files: loom-code/scripts/loom_checker/attestation.py (entry: reused_swift_confirmation_failure), loom-code/tests/test_swift_same_line_ambiguity.py, docs/loom/2026-12-01-swift-test-reuse/evidence/probes/test_swift_same_line_ambiguity.py
+- Test: A1 positive: existing-reused-confirmed; negative: same-line-ambiguity. A2 positive: unique-declaration; boundary: multiline-ambiguity. A3 positive: existing-mixed-swift-frameworks; negative: duplicate-method. Reuse existing confirmation tests and graduate the adversary's demonstrated RED program unchanged.
+- Risk: agent-decided — count declarations in committed source rather than matching physical lines. Existing confirmation coverage is preserved; no Swift semantic parser. Move the adversary program unchanged into the permanent suite before final review.
+
 ## Simplicity check
 - none found
 
@@ -41,3 +47,5 @@ charter: 1.1
 3. agent-decided — preserve functional-content, reviewer identity and current-output binding. Broader automatic Xcode/SwiftPM parsing is excluded; source-to-suite mapping requires explicit reviewer inspection.
 4. agent-decided — no product surface or irreversible data changes; engineering-only needs-design no. No carried command behavior requires a spec. Release/documentation changes follow repository conventions.
 5. agent-decided — intake complexity verdict PROCEED-WITH-CAVEAT: reuse collection and confirmation responsibilities instead of native adapters; estimate 40–100 production lines plus focused tests, no new service/dependency; no safe unrelated deletions.
+
+6. agent-decided — Build adversary found two formatting variants of one declaration-counting defect, recorded in adversarial-report.md. W3-01 corrects that class within unchanged Acceptance; no review episode has started.
