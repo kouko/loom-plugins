@@ -122,3 +122,23 @@ GREEN: native, confirmation-finalize, language-suite collection and same-line
 ambiguity focused files: 43 passed (31.68s). The subsequent native-only rerun
 passed (7.96s), including a dirty-checkout package-command control showing
 later native validation uses committed content without recollecting tests.
+
+## W4-03 release coherence
+
+Verified local origin/main's loom-code manifest is 3.96.0; retain the existing
+unmerged minor 3.97.0. Updated that changelog section, the three plugin README
+translations and root overview with shared GUI/CLI result ingestion, reviewer
+provenance, standalone fallback and the observed CLI-initiation limitation.
+Reviewer guidance recommends the existing publication-only evidence store for
+post-run provenance so recording evidence does not change build content.
+Refreshed plan intent reference to canonical confirmation 930f32fa and retained
+the supported-collector correction under W4-01.
+
+`python3 scripts/sync_codex_manifests.py --all` completed without generated
+changes. Existing focused release metadata/README pin tests: 5 passed (0.11s).
+The plan checker and `git diff --check` passed. No redundant release tests were
+added because the version remains unchanged. Re-read all added README,
+changelog, reviewer and plan prose for dropped obligations, version numbers,
+names and relative links; original text-route safeguards remain intact.
+No full suite, adversary, acceptance, attestation generation or publication was
+performed by this task.

@@ -110,6 +110,12 @@ JSON modes and two have checked station consumers. Advice changes neither
 decisions nor authorization. See the
 [CLI result guide](loom-code/references/cli-results.md) for command coverage and protocol exceptions.
 
+Swift verification can consume completed Xcode app or xcodebuild `.xcresult`
+bundles through one reader, with current-reviewer source/build provenance and
+retained result snapshots; standalone confirmation remains available. CLI result
+ingestion is covered, while actual CLI test initiation remains unavailable in
+the measured environment. See [native evidence guidance](loom-code/agents/reviewer.md).
+
 | Skill | Role |
 | --- | --- |
 | [`write-plan`](loom-code/skills/write-plan/README.md) | Turn a confirmed intent into a task DAG with tests and risks per task. |

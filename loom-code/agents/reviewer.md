@@ -202,7 +202,10 @@ No sourceLocation is required. Do not launch tests or change application sources
 Return `native_run` instead of `source_to_test`. Independently inspect the
 committed `provenance` evidence artifact's content to establish that this
 identified execution built and tested `build_sha` and maps `artifact` to this
-target/test. Pin that file's `provenance_blob` and the source's `source_blob`;
+target/test. Pin that file's `provenance_blob` and the source's `source_blob`.
+Prefer the change's existing evidence store (for example,
+`docs/loom/<change-id>/evidence/build-run.md`) so committing post-run evidence
+does not itself change functional content and invalidate the build binding.
 build_sha and reviewed_sha must have the reviewed functional content. A new
 HEAD assertion, timestamps, matching names or mere blob existence cannot prove
 that run/build relationship. Hashes detect mismatches, not genuine provenance;

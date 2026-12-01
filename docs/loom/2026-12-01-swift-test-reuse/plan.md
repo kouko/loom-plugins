@@ -1,5 +1,5 @@
 # Reuse existing Swift verification — plan
-intent: 2026-12-01-swift-test-reuse@861bdd92
+intent: 2026-12-01-swift-test-reuse@930f32fa
 charter: 1.1
 
 ## Current State Evidence
@@ -55,6 +55,7 @@ Agent-decided native boundary: accept a completed result-bundle path and target-
 - Files: loom-code/scripts/loom_checker/xcresult.py (entry: native result acquisition and validation), loom-code/scripts/loom_checker/command_handlers/finalize.py (entry: _finalize), loom-code/scripts/loom_checker/attestation.py (entry: check_attestation_evidence), loom-code/tests/test_probe_confirmation_finalize.py, loom-code/tests/test_xcresult_evidence.py
 - Test: Extend existing finalize fixtures; A1 positive: native-reused; negative: missing-reviewer. A2 positive: matching-pass; negative: skipped-failed-zero. A3 positive: existing-native-result; boundary: route-independent. A6 positive: gui-cli-shared-results; boundary: duplicate-display-parameterized. A7 positive: current-bound-run; negative: stale-wrong-target-incomplete. Observe RED before production; no project paths.
 - Risk: agent-decided — installed xcresulttool only; preserve legacy confirmation tests. Qualify identity by target; retain reviewer source/build mapping and immutable run evidence. Known negatives never fall back. CLI result ingestion is tested; CLI initiation remains unverified.
+- Correction: the native route uses shared suite admission before ingestion; public-finalize regression rejects supported collection errors and proven nonmembership. Later attestation validation remains committed-only without recollection.
 
 **W4-02 Carry native evidence and release guidance** after: W4-01 acceptance: 5,6,7
 - Files: loom-code/agents/reviewer.md, loom-code/skills/closing-review/SKILL.md, loom-code/skills/closing-review/references/adversarial.md, loom-code/contract/manifest.yaml, loom-code/scripts/loom_checker/reviewers.py (entry: outside_verdict_failure), loom-code/tests/test_external_review_adversarial.py
