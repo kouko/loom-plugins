@@ -6,6 +6,7 @@ from loom_checker.attestation import adversarial_route
 from loom_checker.attestation import artifact_path_form_failure
 from loom_checker.attestation import check_attestation_evidence
 from loom_checker.attestation import reused_swift_confirmation_failure
+from loom_checker.xcresult import acquire_native_result, native_result_failure
 from loom_checker.digest import functional_content_digest
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
@@ -335,6 +336,13 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         if not git_ok(repo, "cat-file", "-e", f"{head_sha}:{artifact}"):
             return [("finalize.adversarial", "artifact must exist in the selected commit")]
         reused_swift = False
+        if "native_result" in item:
+            if command != "native-xcresult" or Path(artifact).suffix != ".swift":
+                return [("finalize.adversarial", "native_result requires native-xcresult and a Swift artifact")]
+            work.append(("adversarial", command, artifact,
+                         {"route": "native", "selection": item["native_result"],
+                          "confirmation": item.get("confirmation")}))
+            continue
         if not artifact.startswith(probe_directory(change_id)):
             collected, collection_error = suite_collection(repo, artifact)
             if collected is None and collection_error:
@@ -370,6 +378,20 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
 
     executions: list[dict] = []
     for kind, command, artifact, how in work:
+        if how.get("route") == "native":
+            try:
+                native = acquire_native_result(how["selection"])
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+                return [("finalize.adversarial", f"native xcresult acquisition failed: {exc}")]
+            failure = native_result_failure(repo, head_sha, change_id, manifest, artifact,
+                                            native, how["confirmation"], reviewers)
+            if failure:
+                return [("finalize.adversarial", failure)]
+            executions.append({"kind": kind, "command": command, "artifact": artifact,
+                               "result": "pass", "command_digest": _command_digest(command),
+                               "evidence": "native-xcresult", "native_result": native,
+                               "confirmation": how["confirmation"]})
+            continue
         pytest_probe = (kind == "adversarial" and how["route"] == "direct"
                         and runs_pytest(command))
         scratch = tempfile.TemporaryDirectory() if pytest_probe else None

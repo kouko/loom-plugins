@@ -320,6 +320,17 @@ def validate_attestation(
             path_failure = artifact_path_form_failure(artifact)
             if path_failure:
                 return [(rule, path_failure)]
+            if "native_result" in execution or execution.get("evidence") == "native-xcresult":
+                from loom_checker.xcresult import native_result_failure
+                if (command != "native-xcresult" or Path(artifact).suffix != ".swift"
+                        or execution.get("evidence") != "native-xcresult"):
+                    return [(rule, "malformed native execution")]
+                failure = native_result_failure(
+                    repo, head_sha, change_id, manifest or load_manifest(), artifact,
+                    execution.get("native_result"), execution.get("confirmation"), verdict_reviewers)
+                if failure:
+                    return [(rule, failure)]
+                continue
             route, row = adversarial_route(command, artifact, repo, head_sha)
             if route == "unnamed":
                 return [(rule, "adversarial command does not name its artifact")]
