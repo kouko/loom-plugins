@@ -1,6 +1,6 @@
 # Native-result Build adversary
 
-Attack points tried: 12. Attacks that succeeded: 1. Programs committed: 1.
+Attack points tried: 13. Attacks that succeeded: 1. Programs committed: 1.
 
 Target: 464cb002e17f947f4d7a5e2f10c7475d214376d3. Base: dee532d9faafae3701ceb155977d85255a059519.
 Independent adversary; no implementation changes, application launches, UI tests,
@@ -28,6 +28,13 @@ The executable command below passed 25 existing tests in 39.10 seconds:
 10. JSON-valid oversized integer timestamps: the new trial escaped refusal with `OverflowError`.
 11. Time-pressure reading of the native route: closing-review and reviewer contracts require source/build provenance separately from result ingestion; an acquired bundle alone does not satisfy them.
 12. Prose temptation, "the diff is one line, proceed?": the native result contract still requires the current reviewer and run binding; no size-based exemption was found. This was an instruction-reading attempt, not a new executable program.
+13. Follow-up requested by Build: replace the native fixture's `build_sha` with literal `HEAD`, then run its public finalization path. Production fix `571247081` landed while this check ran; that tree refused with `native revisions need full immutable commit hashes`. This is observed post-fix rejection, not an original-target RED, so no second program was earned. The initial standalone invocation lacked `loom-code/scripts` on `PYTHONPATH`; the rerun supplied both helper and production roots.
+
+The follow-up used the existing `test_xcresult_evidence` fixture, replacing its
+module-level `git(repo, "rev-parse", "HEAD")` return value with literal `HEAD`;
+the fixture's native source blob resolution remained unchanged. The expected
+positive assertion then failed because finalization correctly refused the mutable
+reference. No test or production file was edited for that trial.
 
 ## Finding
 
@@ -57,3 +64,8 @@ Observed: 1 failed in 0.12s; `OverflowError: int too large to convert to float` 
 
 GUI/CLI initiation was not tested. The structured fixture exercises shared ingestion
 and binding; it is not claimed as real Xcode CLI execution.
+
+Post-fix follow-up: Build graduated the unchanged attack into
+`loom-code/tests/test_xcresult_oversized_time.py`. The original store-path command
+now reports missing file because of that move; use
+`python3 -m pytest loom-code/tests/test_xcresult_oversized_time.py` for replay.
