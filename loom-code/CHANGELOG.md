@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.97.0] — 2026-12-01 — Reuse existing Swift verification
+
+- Reused Swift tests outside the change's store can complete review when collection is unsupported, with a current reviewer's source-to-test mapping and matching passing output. Supported collection failures and confirmed non-membership remain refused; store-contained probe confirmation stays compatible.
+- Recognize ordinary Swift source and test files in shared program discovery. Attestation validation checks committed evidence without executing collection commands.
+
 ## [3.96.0] — 2026-11-30 — Clarify same-turn continuation
 
 - The shared SessionStart guidance tells agents to take the next authorized action in the same turn after an execution request or confirmation, rather than stop at a promise. Existing confirmation, permission and Stop boundaries remain unchanged.
