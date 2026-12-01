@@ -37,9 +37,9 @@ xcodebuild terminated with signal 6 (Python returncode -6), asserting childPID >
 
 Retained evidence:
 
-- [Standalone commands and exit statuses](evidence/native-results.json), [Refs execution](evidence/native-refs.log), [Viewfinder execution](evidence/native-viewfinder.log), [probe program](evidence/native-standalone-probe.py).
+- [Standalone commands and exit statuses](evidence/native-results.json), [Refs execution](evidence/native-refs.log), [Viewfinder execution](evidence/native-viewfinder.log), [probe source snapshot](evidence/native-research-sources.md#native-standalone-probepy).
 - [Missing framework](evidence/native-refs-helper.log), [missing support dylib](evidence/native-refs-helper-fixed.log), [loaded helper's empty output](evidence/native-refs-helper-loaded.log). Commands: SwiftPM helper --test-bundle-path BINARY --testing-library swift-testing --filter ReaderViewModelLoadCancelTests --event-stream-output-path OUTPUT --event-stream-version 6.4; final attempt adds DYLD_FRAMEWORK_PATH=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks and DYLD_LIBRARY_PATH=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib. First two attempts exit 133, final attempt exits 0 without execution evidence.
-- [Xcode command/status](evidence/native-viewfinder-xcode-command.json), [probe program and derived-configuration construction](evidence/native-xcode-probe.py), [launch failure](evidence/native-viewfinder-xcode.log), [result-reader failure](evidence/native-viewfinder-result-read.json).
+- [Xcode command/status](evidence/native-viewfinder-xcode-command.json), [probe source snapshot and derived-configuration construction](evidence/native-research-sources.md#native-xcode-probepy), [launch failure](evidence/native-viewfinder-xcode.log), [result-reader failure](evidence/native-viewfinder-result-read.json).
 
 The helper generated default.profraw in the Loom working directory; it was moved into the temporary experiment directory. It is not a source change. No original application working directory was modified.
 

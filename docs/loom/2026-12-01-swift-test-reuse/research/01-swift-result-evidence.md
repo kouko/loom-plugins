@@ -42,7 +42,7 @@ These examples do not use repository-wide source method-name uniqueness as test 
 
 ### Native measurements
 
-Installed environment: Xcode 27.0, Swift 6.4, Testing Library 2084. The disposable package combines XCTest and Swift Testing, with repeated method/display names, two parameter values and explicit negative controls. Retained [fixture](evidence/Package.swift), [First](evidence/First.swift), [Second](evidence/Second.swift), [Legacy](evidence/Legacy.swift).
+Installed environment: Xcode 27.0, Swift 6.4, Testing Library 2084. The disposable package combines XCTest and Swift Testing, with repeated method/display names, two parameter values and explicit negative controls. Retained source snapshots: [fixture](evidence/native-research-sources.md#packageswift), [First](evidence/native-research-sources.md#firstswift), [Second](evidence/native-research-sources.md#secondswift), [Legacy](evidence/native-research-sources.md#legacyswift).
 
 Command family: xcrun swift test --package-path /private/tmp/loom-swift-result-research --scratch-path /private/tmp/loom-swift-result-research/build --disable-sandbox --skip-build --filter FILTER --event-stream-output-path OUTPUT --event-stream-version 6.4. The initial compilation needed host execution because the sandbox denied the standard Clang module cache; that environment error is not a test failure.
 

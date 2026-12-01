@@ -76,7 +76,12 @@ Agent-decided native boundary: accept a completed result-bundle path and target-
 **W5-02 Pin native commit references** after: W5-01 acceptance: 7
 - Files: loom-code/scripts/loom_checker/xcresult.py (entry: native_result_failure), loom-code/tests/test_xcresult_evidence.py, loom-code/agents/reviewer.md
 - Test: A7 positive: immutable-native-revisions; negative: symbolic-native-revisions. Extend the existing public finalize case before changing validation; preserve selected-tree checking independent of current checkout.
-- Risk: agent-decided — native reviewed_sha/build_sha lack the legacy fixed-commit syntax guard. Search covered both native revision consumers and the finalize guard. Symbolic references must not become persistent build identity; the extra independent adversary continuation failed before producing a result.
+- Risk: agent-decided — native reviewed_sha/build_sha lack the legacy fixed-commit syntax guard. Search covered both native revision consumers and the finalize guard. Symbolic references must not become persistent build identity; the extra independent check observed only post-fix rejection.
+
+**W5-03 Archive research samples as document snapshots** after: W5-02 acceptance: 5
+- Files: docs/loom/2026-12-01-swift-test-reuse/research/01-swift-result-evidence.md, docs/loom/2026-12-01-swift-test-reuse/research/02-project-result-acquisition.md, docs/loom/2026-12-01-swift-test-reuse/research/evidence
+- Test: A5 positive: research-snapshots-retained; negative: misplaced-executable-samples. Reuse test_adversarial_change_store_programs.py and verify research links and snapshot content.
+- Risk: agent-decided — full suite identified six exploratory sample programs outside the executable probe store. Preserve their exact text in a Markdown evidence snapshot and remove standalone copies; do not weaken the existing store guard or register research as adversarial tests.
 
 ## Simplicity check
 - One shared result reader with retained run/source evidence and no launcher — taken

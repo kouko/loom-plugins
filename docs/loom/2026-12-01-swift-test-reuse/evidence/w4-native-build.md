@@ -161,12 +161,30 @@ success for build_sha=HEAD. Native references now require full lowercase
 40/64-character commit hashes before git/digest use. Reviewer guidance names
 that native requirement; legacy abbreviated-hash behavior is unchanged.
 
-The additional independent follow-up attempt failed before producing a result
-and supplies no tested finding. These fixes do not claim an extra independent
-review or acceptance run. No acceptance report or attestation was edited.
+The initial independent follow-up attempt failed before producing a result;
+its later check observed only post-fix rejection, not pre-fix RED. These fixes
+do not claim an extra independent review or acceptance run. No acceptance
+report or attestation was edited.
 
 GREEN: `python3 -m pytest -q loom-code/tests/test_xcresult_evidence.py
 loom-code/tests/test_xcresult_oversized_time.py
 loom-code/tests/test_probe_confirmation_finalize.py` — 14 passed (30.66s).
 Plan checker and `git diff --check` passed. Full package/adversarial execution
 remains assigned to the main agent.
+
+## W5-03 archive-only correction
+
+The real full package run stopped at the existing committed-change-store guard:
+six exploratory research source files were mistaken for runnable programs
+outside evidence/probes; 3049 other tests in that group passed. The failure is
+retained at `/private/tmp/loom-native-package.log`. These samples document
+past disposable experiments, not reusable packages or adversarial programs.
+
+Consolidated all six original sources into one Markdown document with separate
+named fenced blocks and removed standalone copies. No guard, executable cap or
+production code changed. A read-only check compared each block's bytes with
+its original committed blob: 6/6 exact matches. All six updated relative
+file/heading links resolved. Read-back confirmed positive/negative Swift
+controls, native standalone commands, selected Xcode configuration changes and
+timeouts remained verbatim. `git diff --check` passed. The store guard reads
+HEAD, so its focused rerun follows this archive commit, before task delivery.
