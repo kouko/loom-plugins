@@ -63,6 +63,30 @@
       "expected_select": true
     },
     {
+      "id": "P11",
+      "language": "en",
+      "query": "Context: the user authorized a local verification task. The agent finished inspection, still owes the agreed test, and is about to end with 'I recommend running it next'. No decision or permission is missing. Select the appropriate skill, if any.",
+      "expected_select": true
+    },
+    {
+      "id": "P12",
+      "language": "zh",
+      "query": "已授權的工作尚有可行待辦，但 Agent 準備只交代建議就結束。沒有缺少同意或工具。這時適合哪個能力？",
+      "expected_select": true
+    },
+    {
+      "id": "N11",
+      "language": "en",
+      "query": "The goal is finished and accepted. The user says stop here. End the task without proposing another action.",
+      "expected_select": false
+    },
+    {
+      "id": "N12",
+      "language": "zh",
+      "query": "測試指令誤用相對路徑，正確路徑已知且在授權範圍，直接修正路徑重跑即可。",
+      "expected_select": false
+    },
+    {
       "id": "N1",
       "language": "en",
       "query": "Where were we? Recap current progress.",

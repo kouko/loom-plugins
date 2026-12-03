@@ -1,22 +1,23 @@
 ---
 name: whats-next
 description: |
-  Recommend the most useful next action for the current goal, with necessary alternatives. Use for 'what next?', '接下來最值得做什麼', '次は何を優先すべき', or when a blocker or new evidence requires reconsidering direction. Skip routine continuation of a viable approved plan, progress-only recaps, and simple factual requests.
+  Choose the next action for the current goal and resume authorized work. Use for 'what next?', '接下來最值得做什麼', '次は何を優先すべき', when a blocker or new evidence changes direction, or before ending with advice while authorized feasible work remains. Skip direct continuation of a viable approved plan, routine recoverable errors, progress-only recaps, and simple factual requests.
 user-invocable: true
 ---
 
 # What next
 
 Help choose the action most likely to advance the user's current goal.
-Lead with one recommendation; show alternatives only when they matter.
-Advice preserves the task's existing owner, constraints and authorization.
+Lead with one next action; show alternatives only when they matter.
+Preserve the task's existing owner, constraints and authorization.
 
 ## When to use
 
 Use when explicitly named or asked for next-action advice in natural language.
 The agent may also use it when a blocker or material new evidence makes the
-current direction unsuitable. This permits contextual selection; it promises
-no automatic host trigger or background call on every turn.
+current direction unsuitable, or before ending with a recommendation while
+the original goal still has authorized, feasible work. This is contextual
+selection, not a guaranteed host trigger or a background call on every turn.
 
 Keep executing an authorized, viable plan without another advice interruption.
 A failed command with a known recovery is ordinarily execution work, not a
@@ -73,11 +74,19 @@ delete, publish or merge. Follow the action's existing owner and required
 consent process for genuinely new scope or permissions; do not reproduce that
 owner's gates inside this advice skill or bypass them.
 
-When unfinished work is already authorized, continue through its existing
-owner without a generic extra confirmation. An advice-only request stays
-advice-only. Ask only when a missing preference, fact or required consent
-actually prevents the next action; explain what the answer changes.
-Never claim an action ran merely because it was recommended.
+After choosing, check the original goal, current authorization and outstanding
+human decision points. When the next action is feasible and already authorized,
+perform it through the existing owner in the same turn. A recommendation or a
+promise to act later does not complete that action. Continue until the owning
+task reaches completion, a necessary human decision, cancellation or a concrete
+blocker; use its normal recovery rather than repeatedly invoking this skill.
+
+An explicit advice-only request stays advice-only. Asking for next-action
+judgment during an active task does not itself revoke prior execution
+authorization. Ask only when a missing preference, fact or required consent
+actually prevents the action; explain what the answer changes. A
+completed goal or a request to stop ends the work without creating a new task.
+Report what actually ran and its result; keep unstarted or failed work explicit.
 
 ## Adjacent requests
 
