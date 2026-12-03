@@ -1,6 +1,10 @@
 # Conversation guidance validation
 
-Status: live historical execution is in progress, with an observed timeout. Masked reading and registered-entry acceptance remain pending. No model-quality improvement or automatic-entry success is claimed.
+Status: 40 real generation attempts completed: 32 historical and eight entry
+attempts, with four timeouts and no retries. The original full historical
+comparison is incomplete. Exploratory reading and a separate zero-LLM registered
+host-context capture are complete. Real-provider behavior after normal hook
+trust remains unverified; this is not a complete acceptance pass.
 
 ## Responsibilities and limits
 
@@ -10,9 +14,12 @@ Status: live historical execution is in progress, with an observed timeout. Mask
 - Response generation requests OpenAI `gpt-6.1-sol`, `low` effort. These are requested settings, not a claim that the host exposes effective effort. Monetary cost remains unknown; this procedure does not expand the existing 40-response/two-reader authorization.
 - Raw prompts, responses, events, quotes, reader reasons and source mappings stay in private local storage. Publish only protocol, mechanical results and aggregate/category-level conclusions.
 
-## Historical pairing
+## Original historical pairing
 
 `evaluate_conversation.py` uses Python's standard library. Supply private cases JSON, the baseline `plain-language.md` frozen from commit `4f95caa2`, the candidate guide and an existing auth file as arguments. Exactly eight cases are required, with fields `id`, `task`, `required` (exact-string list) and `must` (mandatory-content string or list). `required` is a mechanical oracle only; `must` is reader-only. Neither is appended to generation prompts.
+
+The external CLI surface is grounded in the locally observed help and version
+recorded in [codex-cli-grounding.md](codex-cli-grounding.md).
 
 The main executor checks the frozen baseline's source and candidate revision before running. Uppercase paths below are executor-supplied placeholders, not default locations for private data:
 
@@ -34,7 +41,7 @@ python3 loom-workflow/tests/local/evaluate_conversation.py packets --output PRIV
 
 The summary includes per-arm attempts, failures, missing exact literals, response character counts, tool calls and API usage. Reduced length is not success; exact-literal checks are not semantic or factual verification. Reader packets require all 32 attempts to complete without errors or tools. Report incomplete evidence rather than selecting successful replacements.
 
-## Two independent masked readers
+## Original complete-reader protocol (not completed)
 
 Each packet contains the same 16 pairs with neutral pair IDs, `task`, `mandatory_content` and A/B responses, without source labels or mechanical scores. Each reader receives eight candidate-as-A and eight candidate-as-B pairs. Reader two swaps A/B and reverses pair order. The source mapping is saved separately as private `reader-key.json`, which readers must not see. Masking cannot guarantee that a reader cannot guess the source from style.
 
@@ -85,10 +92,109 @@ before decoding, preserving ties, uncertainty, disagreement and negative finding
 The same two reader contexts and 40-attempt ceiling apply; no extra material or
 model generations are authorized by this amendment.
 
-## Pending results
+## Observed historical results
 
-- Historical 32 responses: pending.
-- Live mechanical statistics, tools and failures: pending.
-- Two readers' completeness, clarity, ties and disagreements: pending.
-- Eight registered-entry runs, hook trust, loading and visual verification: pending.
-- Adoption judgment: pending; absent evidence cannot support an improvement or reliable-entry claim.
+All 32 scheduled attempts ran. There were 29 nonempty successful replies and
+three 300-second timeouts, all in the baseline arm; no cause was established
+beyond incomplete invocations. There were no observed tool calls. Thirteen
+complete pairs cover all eight approved contexts; three successful orphaned
+replies and all failures remain in the private record. The strict full-packet
+command refused this incomplete experiment, as intended. The separately
+recorded amendment selected all complete pairs before quality inspection.
+All 29 nonempty replies passed the local marker audit for fenced code, box
+drawing, headings, lists, tables and inline Markdown; no formatting was stripped
+or rewritten. This supports the prose-only comparison condition, not semantics.
+
+| Matched complete-pair measure | Baseline | Candidate |
+|---|---:|---:|
+| Replies | 13 | 13 |
+| Characters | 6,898 | 5,794 |
+| Reported output tokens | 5,250 | 4,492 |
+| Reported input tokens | 257,664 | 263,373 |
+| Reported cached input tokens | 112,512 | 116,224 |
+| Exact-literal misses | 1 | 1 |
+
+Candidate characters decreased 16.00% and output tokens 14.44% in these matched
+pairs: 11 replies were shorter, one equal and one longer. Input usage increased
+by 5,709 tokens. Neither literal matching nor length measures establish semantic
+quality, billing savings or the cause of a timeout. Failed invocations have no
+complete usage record, and completion-based selection may relate to condition.
+
+## Masked reading
+
+Both readers supplied all 13 IDs and exact quotations from both sides; all
+finding quotations and classifications were validated before decoding. Source
+mapping and raw answers, reasons and quotations remain private. The readers
+used fresh inherited native contexts on the same service; their actual model
+and effort were not observable, and they are not independent humans or vendors.
+The exploratory extraction and validation used a separate preserved local
+analysis helper; the public runner's strict complete-experiment guard was not
+weakened or used to claim a successful original experiment.
+
+| Result | Reader one | Reader two | Agreement between readers |
+|---|---:|---:|---:|
+| Candidate preferred | 6 | 6 | 5 |
+| Baseline preferred | 3 | 3 | 2 |
+| Tie | 4 | 4 | 2 |
+| Uncertain | 0 | 0 | 0 |
+| Different judgments | — | — | 4 |
+
+Both readers recorded two candidate-side requested-important judgment calls:
+retaining inference limits from earlier comparisons, and separating task
+outcomes from evidence about readability. Neither reported a factual-error
+finding. Separate clarifications retained their frozen judgments while stating
+that importance could be overstated: the responses already preserved some
+uncertainty or lack-of-improvement boundaries, and neither omission established
+a false claim or an inability to answer the current question.
+
+The orchestrator retains these negative findings and declines a mandatory
+recap expansion based on them alone: the guide already protects relevant prior
+constraints and verification limits, while requiring every background detail
+would conflict with request-specific concision. This is not evidence that
+necessary-content loss has been eliminated. The two warnings and their
+disposition are handed to independent acceptance and branch-end review.
+
+## Registered entry and mechanical verification
+
+The independent tester installed candidate 5.27.0 normally in an isolated clean
+adopter. Eight initial parser rejections occurred before generation because of
+incompatible flags; they were preserved separately, then the harness was
+corrected. Of the eight actual model attempts, seven produced replies; the
+real-decision case timed out without retry. Those real replies preceded hook
+trust and cannot establish a candidate-guidance effect.
+
+Normal native hook review subsequently showed one installed, zero active and
+one pending review. After individual native trust of the source-matched
+candidate, one hook was active. No trust bypass or global installation change
+was used. Native prompt-input inspection showed the skill catalog, but no card;
+its UserPromptSubmit scope was not established.
+
+A separate localhost-only transport capture exercised the actual registered
+host after normal trust. One outgoing request contained the public card heading,
+core policy and skill catalog. It used dummy local-provider authentication,
+returned HTTP 400 and produced no model output; no request body or headers were
+stored. This proves host-context availability under the instrumented condition,
+not real-provider behavior or full-reference reading. See the independent
+[acceptance evidence](acceptance-test-evidence.md) and
+[bounded investigation](../research/02-codex-entry-observability.md).
+
+The complete package suite passed after correction of the evaluation runner's
+location; the reused adversarial callback program passed 58 tests. The first
+complete suite had correctly rejected the original misplaced runner. The
+adversary tried ten attack points and found no reproducible defect; its reused
+test remains the declared adversarial execution. The registered-entry tester
+also ran 84 focused existing tests in a clean clone.
+
+## Decision and limits
+
+The tested selective wording shows a conditional concision benefit and mixed
+quality preferences, with two retained content-selection warnings. This pilot
+does not establish an overall quality win, causal latency improvement, token
+cost savings or reliable behavior across all conversations. Missing pairs,
+repeated contexts, same-service judges and post-failure exploratory selection
+limit generalization. The original full comparison remains incomplete.
+
+The independent acceptance report is partial for entry behavior and complete
+decision explanation. The original 40-attempt authorization is exhausted;
+additional real-provider attempts require separate user authorization. No
+extra generation is implied by this report or by the zero-LLM observation.

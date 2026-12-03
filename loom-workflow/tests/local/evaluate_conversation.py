@@ -4,6 +4,8 @@
 Inputs and raw outputs remain local. Only aggregate counts are printed.
 This replay does not test registered plugin entry or prove factual accuracy.
 """
+# CLI surface grounding (local help and observed version):
+# docs/loom/2026-12-03-conversation-guidance/evidence/codex-cli-grounding.md
 from __future__ import annotations
 
 import argparse
