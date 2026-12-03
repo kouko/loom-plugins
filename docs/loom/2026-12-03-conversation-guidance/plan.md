@@ -13,9 +13,9 @@ charter: 1.1
 - Risk: agent-decided — REQ-1/5 retain public identity and visual paths. Existing callback/reference tests preserve host/coexistence coverage; narrow forced-menu applicability deliberately. Reuse tests; behavioral prose is verified by independent reading, not new sentence pins.
 
 **W1-02 Discovery documentation and minor release** after: W1-01 acceptance: 1,5
-- Files: entry scripts/sync_codex_manifests.py, loom-workflow/.claude-plugin/plugin.json, loom-workflow/.codex-plugin/plugin.json, loom-workflow/CHANGELOG.md, loom-workflow/README*.md, README.md, loom-workflow/tests/scripts/test_release_metadata.py, loom-workflow/skills/using-loom-workflow/SKILL.md
+- Files: entry loom-workflow/.claude-plugin/plugin.json, .claude-plugin/marketplace.json, loom-workflow/CHANGELOG.md, loom-workflow/README*.md, README.md, loom-workflow/tests/scripts/test_release_metadata.py, loom-workflow/skills/using-loom-workflow/SKILL.md, loom-workflow/skills/loom-visualization/README.md
 - Test: A1 positive: catalog-prose-entry; boundary: stable-skill-id. A5 positive: visual-docs-preserved; boundary: no-new-mode. Existing release metadata and manifest synchronization tests.
-- Risk: agent-decided — REQ-1/5 update actual discovery consumers without a rename. Bump Claude SSOT to 5.27.0; include dated CHANGELOG and release pin rewrite, synchronize derived manifests and all README versions before finalization.
+- Risk: agent-decided — REQ-1/5 retain identity, update discovery and human guide. Release 5.27.0 includes dated CHANGELOG, pin rewrite and derived manifests/README versions before finalization. Existing generator correctly copies shared fields; preserve its code.
 
 ### Wave 2 — Bounded behavior evidence
 
