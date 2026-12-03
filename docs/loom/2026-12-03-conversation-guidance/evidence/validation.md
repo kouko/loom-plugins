@@ -1,17 +1,19 @@
 # Conversation guidance validation
 
-Status: 40 real generation attempts completed: 32 historical and eight entry
-attempts, with four timeouts and no retries. The original full historical
-comparison is incomplete. Exploratory reading and a separate zero-LLM registered
-host-context capture are complete. Real-provider behavior after normal hook
-trust remains unverified; this is not a complete acceptance pass.
+Status: 42 authorized real generation attempts completed: the original 32
+historical and eight entry attempts, plus two separately authorized public
+post-trust attempts. The original 40 retain four timeouts and no retries;
+the supplementary two both succeeded. Independent acceptance now records all
+five conditions as works within the tested cases. The original full historical
+comparison remains incomplete; exploratory reading does not establish an
+overall quality advantage.
 
 ## Responsibilities and limits
 
 - The implementer prepares the runner and synthetic checks only, without reading private historical content or making model calls.
 - The main executor uses the eight already approved sanitized contexts: 8 cases × 2 repetitions × baseline/candidate = 32 response generations, then two independent reader contexts on the same service. No failed-call retries or replacement samples.
 - The independent closing-review acceptance tester reserves eight public cases for actual Codex plugin registration/loading. Historical replay cannot substitute for entry evidence.
-- Response generation requests OpenAI `gpt-6.1-sol`, `low` effort. These are requested settings, not a claim that the host exposes effective effort. Monetary cost remains unknown; this procedure does not expand the existing 40-response/two-reader authorization.
+- Response generation requests OpenAI `gpt-6.1-sol`, `low` effort. These are requested settings, not a claim that the host exposes effective effort. Monetary cost remains unknown. The original procedure used a 40-response/two-reader authorization; the separately authorized two-case supplement is recorded below.
 - Raw prompts, responses, events, quotes, reader reasons and source mappings stay in private local storage. Publish only protocol, mechanical results and aggregate/category-level conclusions.
 
 ## Original historical pairing
