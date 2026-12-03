@@ -578,3 +578,107 @@ copy: `git worktree add --detach <scratch>/r3-clean 9121f78d4`; base tree at
   `test_release_metadata.py` passed (in the 279 above). The full package
   suite is not run here; finalize-review executes it and refuses the
   attestation on failure.
+
+## Re-run on 2026-12-04, at 9b6798a253964fdba97cfcd4eaa744a4dbce89fe
+
+Range 091bae92d..9b6798a25 (091bae92d has the same functional content as
+9121f78d4): 52431df8f drops the 5.27.0 bump, 04c191b1d merges origin/main
+(#196 "extend conversation guidance to prose", #198 "continue authorized
+work after reassessment"), 9b6798a25 releases 5.29.0. Inside
+`loom-workflow/skills/loom-visualization/` the range touches `SKILL.md`
+(description, title, opening paragraph, routing-table first row, Step 1
+lead sentence, one failure-mode bullet), `README.md`,
+`references/plain-language.md` (§5, §6, §7), `assets/trigger-card.md` and
+`assets/trigger-card-coexist.md`; tests touched are
+`tests/loom-visualization/test_references.py` and
+`tests/scripts/test_visualization_card_hook.py`.
+`git diff --stat 091bae92d 9b6798a25 -- loom-workflow/skills/loom-visualization/scripts loom-workflow/skills/loom-visualization/templates loom-workflow/skills/loom-visualization/references/box-drawing-palette.md loom-workflow/skills/loom-visualization/NOTICE.md`
+is empty.
+
+Clean copy: `git worktree add --detach <scratch>/r4-clean 9b6798a253964fdba97cfcd4eaa744a4dbce89fe`;
+base tree `<scratch>/r4-base` at 4f95caa25; a third copy `<scratch>/r4-mix`
+at 9b6798a25 with the base-era test files dropped in.
+
+Setup check: in the clean copy `claude plugin validate ./loom-workflow` and
+`claude plugin validate .` both → "✔ Validation passed with warnings"
+(the unquoted `${CLAUDE_PLUGIN_ROOT}` PostToolUse hook warning and "No icon
+(ICON_MISSING)", same as earlier runs; `hooks/hooks.json` and the icon are
+outside this change). Every `templates/`, `references/`, `scripts/`,
+`assets/` path SKILL.md names exists (scripted check, no MISSING line).
+
+- 1: re-tested — SKILL.md opening at HEAD: "A trivial one-line answer can
+  follow the per-prompt reminder directly. For other chat replies, read
+  `references/plain-language.md` first. … Follow the visual steps below when
+  a useful table or diagram is needed". Step 1 now opens "For a visual reply,
+  name the one shape …"; SKILL.md:79 row unchanged:
+  `| Task dependencies | parallel prerequisites or a DAG / data lineage (dbt models) feeding a required join | templates/12-task-dependencies.md | none |`.
+  `references/plain-language.md` §6 at HEAD: "Use a table or diagram for …
+  flows of three or more steps, branches and state changes when it helps,
+  following loom-visualization's `SKILL.md`" — it sends a lineage back to
+  the visual steps. Template 12: line 8 "any DAG or data lineage (such as
+  dbt models) where upstreams fan out and join"; line 27 "Draw in
+  box-drawing glyphs, one layer per row"; line 34 `┬` fan-out / `┴` fan-in.
+  `grep -n -- '+--\|--+\|-->' templates/12-task-dependencies.md` → only the
+  four Mermaid edges at lines 116–119.
+- 2: re-tested — followed the HEAD skill as a model would: opening →
+  `references/plain-language.md` (§6 → visual steps) → Step 1 "Task
+  dependencies" → `templates/12-task-dependencies.md` → Step 4 →
+  `references/box-drawing-palette.md`. Template and palette are byte-identical
+  to the previous run (empty diff above), so the drawing their rules yield is
+  the four sub-diagrams in the 2026-12-03 ab8b74af0 re-run section (copied
+  from this file's lines 348–482 into `<scratch>/answer4.md`; the same four
+  in one fence as `<scratch>/answer1.md`).
+  - HEAD `align.py -` on `answer4.md` → `✓ no drift`, exit 0; on
+    `answer1.md` → `✓ no drift`, exit 0; each fenced block alone → exit 0 (×4).
+  - New tracer written for this run (`<scratch>/trace_edges.py`, reads only
+    the rendered text: from each `┬` finds the enclosing `└…┘` box name
+    above, follows `│` to a `▼`, requires `┴` directly under it, reads the
+    `┌…┐` box name below; parses the fixture's Models and Edges tables) →
+    `traced 35 edges; fixture 35 edges; models in traced edges 29` /
+    `TRACED-MATCH`. Glyph counts `┬ 35`, `┴ 35`, `▼ 35`: no dangling arrow
+    or junction. Widest line 72 columns. No abbreviation, no key table.
+- 3: carried over — `scripts/` (`align.py`, `checks_ascii.py`, `glyphs.py`)
+  is not in the range (empty diff above); the verdicts recorded at 9121f78d4
+  stand, including the `glued_bad` gap.
+- 4: re-tested — `python3 -I <scratch>/diff_examples.py <scratch>` (every
+  fenced block with a U+2500–U+257F glyph in every `.md` under the skill, in
+  the base tree and the HEAD tree, each run through base `align.py` and HEAD
+  `align.py`, comparing exit code and every `line N: col C:` finding) →
+  `39 box-drawing example blocks compared; 0 differ; HEAD exit codes {0: 35, 1: 4}`.
+  The four exit-1 blocks fail at both: `templates/02-linear-steps.md` (a
+  Python snippet with box glyphs) and `templates/06-actor-sequence.md` (`seq`
+  output, exempt from `align.py`), once per tree.
+  Base-era `test_ascii_checks.py`, `test_ascii_cli.py`,
+  `test_adversarial_probes.py`, `test_ascii_generators.py`,
+  `test_ascii_width.py` against HEAD scripts in `r4-mix`:
+  `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest -q -p no:cacheprovider <those five>`
+  → `1 failed, 184 passed, 5 skipped`; the failure is again
+  `test_ascii_cli.py::test_ported_scripts_import_only_stdlib_and_siblings`
+  (`align.py` imports sibling `checks_ascii`, unknown to the base allow-list).
+  HEAD's own `loom-workflow/tests/loom-visualization` +
+  `loom-workflow/tests/scripts/test_release_metadata.py` → `279 passed, 5 skipped`;
+  adding `loom-workflow/tests/scripts/test_visualization_card_hook.py`
+  (touched by the merge) → `337 passed, 5 skipped`.
+- 5: re-tested — glyph column of each palette row compared with
+  `~/.claude/plugins/cache/monkey-skills/ascii-graph-toolkit/0.6.1/skills/ascii-graph/SKILL.md`
+  lines 264–269: Light `┌┐└┘ ├┤┬┴┼ │ ─`, Rounded `╭╮╰╯`, Heavy
+  `┏┓┗┛ ┣┫┳┻╋ ┃ ━`, Double `╔╗╚╝ ╠╣╦╩╬ ║ ═`, Dashed `┄┅┆┇` / `┈┉┊┋`,
+  Arrows `▼ ▲ ► ◄` — all six "glyphs identical". Suggested-use column is
+  present in every row, reworded from the source (e.g. "soft / start–end
+  nodes" → "soft nodes, such as start and end"; Light adds how `┬`/`┴` are
+  placed). `references/box-drawing-palette.md:46` and `NOTICE.md:12-14`
+  credit ascii-graph-toolkit 0.6.1 (MIT). SKILL.md:144-146 at HEAD: "Before
+  drawing by hand, read `references/box-drawing-palette.md` for the line
+  styles, junctions and arrows to use."
+- 6: re-tested — `"version": "5.29.0"` in `loom-workflow/.claude-plugin/plugin.json`,
+  `.codex-plugin/plugin.json`, `plugin.json`, `package.json`;
+  `loom-workflow/README.md`, `README.ja.md`, `README.zh-TW.md` line 11
+  `Version … 5.29.0`; root `README.md` line 18 (table) and line 136
+  (`Version 5.29.0.`). No `5.27.0` left in those files or in
+  `.claude-plugin/marketplace.json`. `loom-workflow/CHANGELOG.md:7`
+  `## [5.29.0] — 2026-12-04 — loom-visualization draws DAG / lineage with box-drawing layers; align.py checks plain-ASCII connectors`,
+  above trunk's `[5.28.0]` and `[5.27.0]`. `test_release_metadata.py` passed
+  (in the 279 above). I did not run the full package suite; the suite check
+  is `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`,
+  which finalize-review executes and which refuses the attestation on
+  failure.
