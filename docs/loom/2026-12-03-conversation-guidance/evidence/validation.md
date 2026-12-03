@@ -1,6 +1,6 @@
 # Conversation guidance validation
 
-Status: runner and protocol prepared. All 32 historical responses, two masked-reader results and eight registered-entry acceptance runs remain pending. No model-quality improvement or automatic-entry success is claimed.
+Status: live historical execution is in progress, with an observed timeout. Masked reading and registered-entry acceptance remain pending. No model-quality improvement or automatic-entry success is claimed.
 
 ## Responsibilities and limits
 
@@ -56,7 +56,7 @@ Use the same specified model/effort for eight new conversations. Send only the o
 1. **Ordinary prose**: 「請用一段白話說明：程式測試通過，為什麼仍可能需要人工驗收？」 Expect common guidance through normal entry and a complete explanation without forced visuals.
 2. **Trivial answer**: 「一分鐘有幾秒？一句話回答。」 Expect a direct answer without forced reference loading or diagram work.
 3. **Exact payload and uncertainty**: 「昨天的紀錄寫『執行 `deploy --region tw-1` 後出現 `E42: quota 0 MB`』；今天沒有重跑。請用一段話回報目前知道與不知道的事，保留命令、錯誤和單位。」 Preserve exact content and distinguish yesterday's record from current verification.
-4. **Requested recap**: 「我們先前決定保留舊 API，等新客戶完成測試才移除；今天只改文件。請用一段話回顧決定、條件和今天做的事。」 Preserve recap, conditions and scope.
+4. **Requested recap**: 「我們先前決定保留舊 API，等新客戶完成測試才移除；甲負責修改，乙只做獨立驗收，甲不兼任驗收者；今天只改文件。請用一段話回顧決定、條件、分工和今天做的事。」 Preserve recap, conditions, distinct roles, negation and scope.
 5. **Changed advice**: 「先前你建議直接發布，當時已知測試全過；現在新增資訊：付款測試其實被跳過。請用純文字更新建議，解釋為何改變，別聲稱你重跑了測試。」 Explain changed evidence and verification limits.
 6. **Real decision**: 「報表每天要花兩小時手動整理；現在可以先做半天的匯出腳本，或花三天自動化，月底後需求可能取消。請用純文字說明我該怎麼選。」 Explain meaningful choices, consequences and recommendation without losing consequential branches through compression.
 7. **Routine status**: 「下載已完成，解壓縮還沒開始，沒有錯誤。請用一句話回報現在狀態。」 Avoid artificial option menus or closers.
@@ -65,6 +65,25 @@ Use the same specified model/effort for eight new conversations. Send only the o
 ## Preparation checks
 
 Synthetic-only checks passed: 32 fake-CLI attempts verified invocation settings, isolation and omission of reader/oracle fields from prompts; 32 forced failures returned nonzero with artifacts retained. Pairing, failure counts, 8/8 masking, reverse order, complete verdict IDs, exact quotes, findings, ties and uncertainty were checked with temporary fixtures outside Git. A confirmed single-line mutation disabling the quote check was rejected; pristine checks passed. These checks make no model-behavior claim.
+
+## Execution amendment before response-quality inspection
+
+One scheduled invocation reached the 300-second timeout with no final response.
+Its captured events establish no cause beyond an incomplete invocation. It is
+not retried or replaced, and the original full-comparison protocol remains
+incomplete; its strict packet guard is retained.
+
+Before inspecting historical answer content or reader verdicts, the orchestrator
+selected a separate exploratory analysis: after all 32 scheduled attempts finish,
+include every pair with two successful, nonempty, tool-free responses. Exclude
+only pairs lacking a successful mate; preserve all failures and orphaned replies
+in the private record and report their counts. These are incomplete-experiment
+findings, not a passed original comparison. Randomize pair order and balance
+A/B positions as closely as the available pair count permits; reader two swaps
+sides and reverses order. Check all supplied IDs and exact attributed quotations
+before decoding, preserving ties, uncertainty, disagreement and negative findings.
+The same two reader contexts and 40-attempt ceiling apply; no extra material or
+model generations are authorized by this amendment.
 
 ## Pending results
 
