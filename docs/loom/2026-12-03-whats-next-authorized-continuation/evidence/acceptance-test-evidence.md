@@ -1,6 +1,12 @@
 # Authorized continuation — independent acceptance evidence
 
-Tried on 2026-12-03, in a clean copy of the project at a407e7b.
+Tried on 2026-12-03, in a clean copy of the project at 0998dde.
+
+## Re-run on 2026-12-03, at 0998dde
+
+Independent clean clone fetched and checked out detached `0998ddec52801d72dc1d3b643f2b6550839917e6`. Compared full diff/stat against a407e7b and targeted diff for whats-next skill, using-loom-workflow router and whats-next corpus. Skill and corpus have no diff. Router changes only the conversation/visualization route and prose reminder; its whats-next selection edge and owner/permission rule are unchanged. Independently read merged conversation skill and generated reminder: these govern response clarity and preserve required confirmations; they do not grant execution authority or change task completion/cancellation. Integration also synchronizes release 5.28.0. No source-level gap warrants pretending to repeat native model trials; observed runtime cases below remain attributed to 8a0b093.
+
+Ran `UV_CACHE_DIR=/private/tmp/acceptance-uv-cache uv run --with pytest python -m pytest loom-workflow/tests/whats-next/test_contract.py tests/test_loom_skill_description_catalog.py loom-workflow/tests/scripts/test_release_metadata.py loom-workflow/tests/loom-visualization/test_references.py loom-workflow/tests/scripts/test_visualization_card_hook.py -q` in clean clone: `110 passed in 0.57s`. This independently covers discovery, catalog, merged release metadata, conversation references and generated hook reminder. A1–A6 carried over after checking complete integration diff against their behavior; guidance/corpus underlying original observations remain unchanged. Conversation phrasing and generation effects remain model-dependent and are not proven by reuse. Full package suite remains the parent's finalize-review responsibility.
 
 ## Re-run on 2026-12-03, at a407e7b
 
