@@ -8,7 +8,7 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 
 > Claude Code と Codex 向けの、Loom の station を取り巻く workflow ツール群：任意の段階的なプロジェクト計画、git memory、repository memory、critique、recap、handoff、1 回のプロジェクト振り返りと複数 session の skill 振り返り、chat の図表と推論ページ、second opinion。
 
-**Version**：5.26.3 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：5.27.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 名前の移行
 
@@ -221,7 +221,8 @@ UserPromptSubmit hook で、メッセージを送るたびに agent に届ける
 ## 使い方
 
 `whats-next` を名前で呼ぶか、「次は何をすべき？」と相談します。障害や新しい
-根拠で方針を見直す必要がある時も選択できます。承認済みの計画が有効なら、
+根拠で方針を見直す時、または承認済みの実行可能な作業が残るのに助言だけで終える前にも
+選択できます。選んだ承認済み行動は同じターンに開始し、助言のみの明示的な依頼では実行しません。承認済みの計画が有効なら、
 助言のために繰り返し中断しません。助言は新たな権限を与えず、実行と必要な
 承認は元のフローが担当します。`recap-state` のような現状確認の停止は必須では
 ありません。選択可能であることは、インストール済み host での自動起動保証ではありません。

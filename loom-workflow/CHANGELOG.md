@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.27.0] — 2026-12-03 — resume authorized work after next-action judgment
+
+- Expand whats-next's description and optional router to cover impending advice-only endings while the original goal still has authorized feasible work.
+- Require the chosen authorized action to start in the same turn through its existing workflow; retain explicit advice-only limits, human decisions, cancellation and completed-goal stopping.
+- Keep contextual selection distinct from guaranteed host triggering. Retain matched selection and actual-operation evidence, including unchanged baseline success and unverified general reliability.
+
 ## [5.26.3] — 2026-11-23 — restore literal em-dash in manifest description
 
 - The plugin description stores the em-dash as `—` again instead of the `\u2014` escape the 5.26.2 bump wrote.
