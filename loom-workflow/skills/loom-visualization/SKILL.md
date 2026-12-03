@@ -1,10 +1,10 @@
 ---
 name: loom-visualization
 description: |
-  Show comparisons, flows, decisions, states or reasoning chains as tables, ASCII or Mermaid in coding chat, including when a Loom station reports to the user (intent restatement, choices, acceptance test results); not Obsidian notes.
+  Write clear, concise and complete coding-chat replies, including prose explanations, decisions and Loom station reports; use tables, ASCII or Mermaid when useful. Not Obsidian notes or artifact-writing conventions.
 ---
 
-# Loom Visualization
+# Loom Conversation and Visualization
 
 Deliver local documents with actual absolute paths from the active worktree or
 external location, including in copyable instructions. For known local Markdown
@@ -13,18 +13,19 @@ basename) and absolute targets; otherwise show full absolute paths. Enclose
 targets with spaces in angle brackets: `[doc.md](</worktree name/doc.md>)`. Preserve bundled references, stored
 relative paths, quoted examples and incidental filenames.
 
-Pick the right shape and form for information in a coding-harness
-conversation, so the reader gets a table or a diagram that actually displays
-in their client instead of prose or broken Mermaid source.
+Use common conversation guidance for prose and visual replies. Preserve what
+the reader needs before shortening; choose a visual form when it helps them
+understand or act.
 
 `<skill-dir>` is this skill's folder: `${CLAUDE_SKILL_DIR}` on Claude Code;
 on any other host, the directory that holds this SKILL.md. Run every script
 as `python3 <skill-dir>/scripts/<name>.py`; all other paths below are
 relative to `<skill-dir>`. The scripts need only the Python standard library.
 
-A one-line fact needs no table. Reach for this skill when the answer has a
-shape: options side by side, three or more steps, a branch, a lifecycle, a
-message exchange, a structure, dates, or numbers to compare.
+A trivial one-line answer can follow the per-prompt reminder directly. For
+other chat replies, read `references/plain-language.md` first. Prose needs no
+client detection, template or diagram tool. Follow the visual steps below
+when a useful table or diagram is needed; honor an explicit prose-only request.
 
 ## Boundary
 
@@ -54,17 +55,18 @@ Step 1 stay as they are.
 
 | Need | Read |
 |---|---|
-| A plainer explanation, a decision question, or a table for a conversation situation (decision, before and after, progress, checklist, confirmed and unconfirmed, findings, risks, support matrix) | `references/plain-language.md` |
+| Prose replies, a plainer explanation, a decision question, or a table for a conversation situation (decision, before and after, progress, checklist, confirmed and unconfirmed, findings, risks, support matrix) | `references/plain-language.md` |
 | A software document: incident postmortem or incident report, test plan, traceability or compatibility matrix, migration guide, API parameters, runbook, RACI, ADR or RFC options, technology selection, feature-flag rollout, release notes, risk register, RAID log, threat model (STRIDE), decision table, state-transition table, truth table, morphological box, risk matrix, feature table, confusion matrix, correlation matrix | `references/tables-software.md` |
 | A design document: heuristic evaluation, usability test report, content audit, design critique, design tokens, component states, accessibility audit, journey map, personas or JTBD, design decision log | `references/tables-design.md` |
 | A business document: weighted or Pugh matrix, RICE, ICE, MoSCoW or WSJF, SWOT or TOWS, competitive analysis, Five Forces, stakeholder analysis, scenario planning, business case, OKR, assumption log, go/no-go, pricing tiers, Kano, decisional balance sheet, roadmap, 2×2 quadrants | `references/tables-business.md` |
 
-Read only the one file whose row matches; a conversation-situation reply never opens a domain file.
+After common guidance, read only the domain file whose row matches when needed;
+a conversation-situation reply never opens a domain file.
 
 ## Step 1 — Classify the information shape
 
-Name the one shape the information has. If it has two, draw the one the
-reader must act on, and state the other in a sentence.
+For a visual reply, name the one shape the information has. If it has two,
+draw the one the reader must act on, and state the other in a sentence.
 
 | Shape | Signals | Template | Generator |
 |---|---|---|---|
@@ -189,8 +191,8 @@ never publish before the fidelity check passes.
 
 ## Failure modes to refuse
 
-- **Prose for a shaped answer.** Three options described in paragraphs make
-  the reader build the table themselves.
+- **Unhelpful prose for a comparison.** Unless prose was requested, three
+  options described in paragraphs make the reader build the table themselves.
 - **Mermaid "because it looks better".** Outside a confirmed client the user
   sees raw source. The client check decides, not taste.
 - **Hand-padded CJK boxes sent without `scripts/align.py`.** Eyeballed widths
