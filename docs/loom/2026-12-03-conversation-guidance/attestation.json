@@ -1,0 +1,111 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-03-conversation-guidance",
+  "content_digest": "8d03b8e628cd8d724aa882c3895e9719970d7406",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/scripts/test_visualization_card_hook.py",
+      "artifact": "loom-workflow/tests/scripts/test_visualization_card_hook.py",
+      "result": "pass",
+      "command_digest": "d6c486e94c27b9af147dc1187fd83505bed0fbd33e388de7c507c2a0076d9b5d"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "code",
+      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
+      "review_target_sha": "0a3c84d4ab542e75793e568a8ad0d4cacd9d85bf",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — Runtime policy and public aggregate evidence reconcile, but post-trust real-provider behavior and the timed-out decision case remain unverified; the acceptance report explicitly preserves both gaps. Private historical answers were outside this review's authorized scope.",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists in the repository.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently consulted installed engineering-quality baseline, tests, code-design and dependent docs standards. Ran all three changed pytest modules together: 99 passed, no skips. Exercised the local evaluator through its public CLI using only newly created synthetic public data and a fake executable: 32 fake attempts, packet generation and two complete 16-tie validations passed; no provider call.",
+        "The common prose path avoids visual tools, preserves existing visual routing and stable identities, and scopes shortened responses to relevant content. The source and report distinguish 40 bounded real attempts, four timeouts, incomplete original comparison, exploratory complete-pair analysis and localhost receipt from post-trust real-provider effects. Aggregate reader warnings remain disclosed; unavailable private quotations do not independently establish an actionable source defect. No overall-quality-win claim was found in the inspected validation/report.",
+        "This is one fresh inherited native reviewer identity; model and effort are unobservable, not asserted. No full package suite, adversarial program, private packet/history, other-agent verdict, live model call, plugin installation, trust mutation, repository edit or GitHub publication was performed. Oracle inherited/null; complex/unobservable-main-profile; count 0."
+      ],
+      "reviewer": "/root/conversation_code_review",
+      "vendor": "codex",
+      "model": "inherited (unobservable)"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
+      "review_target_sha": "0a3c84d4ab542e75793e568a8ad0d4cacd9d85bf",
+      "dimension_scores": {
+        "omission": "PASS — Common prose entry, trivial-answer exception, completeness protections, conditional visual steps and artifact boundaries are present. The acceptance gaps are explicitly retained rather than represented as completed evidence.",
+        "ambiguity": "PASS — Necessary context takes precedence over compression; real decisions retain alternatives while routine factual/status answers need no artificial menu. Explicit prose-only requests prevail.",
+        "inconsistency": "PASS — Runtime routing, full/coexistence cards, generated rule, manifests and public guides agree; one non-blocking example still includes an unnecessary closer. Intentional relaxation of forced menus and visuals matches the approved spec.",
+        "incorrect-fact": "PASS — Stable identity and bundled paths match the actual hook/registration consumers; release metadata is synchronized. Aggregate reports distinguish historical attempts, incomplete pairs, pre-trust replies, catalog loading and post-trust localhost receipt without claiming real-provider improvement.",
+        "missing-population": "PASS — The published original and exploratory populations, timeouts, completed-pair selection, reader counts and scope limits are separately named; percentage changes recompute from the published counts.",
+        "user-judgment-leak": "PASS — The guidance preserves real choices, consequences and confirmation requirements without turning diagnostic or routine next steps into artificial user decisions. No new account, paid service or data-transfer obligation is introduced by the runtime change.",
+        "deletion-first": "PASS — The implementation extends the existing shared reference and reminder while retaining public identity and visual tools; no parallel prose skill, state tracker, new hook or mode is added. Added protections correspond to observed omission and attribution failures."
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-workflow/skills/loom-visualization/references/plain-language.md:179",
+          "text": "nitpick (non-blocking): The retained plain-language example ends with 'Ask if you want the steps I took', although the new rule immediately above says to omit unrequested closers. The example can be made consistent without changing the policy.",
+          "fix": "Change the example's Plain cell to 'The tests pass.'"
+        }
+      ],
+      "notes": [
+        "Independently consulted installed reviewer/lenses and the full engineering-quality docs and code-design standards. Read intent before implementation, inspected whole changed runtime prose and its hook/catalog/generated-rule consumers, and compared changed polarity against the base.",
+        "Ran the three changed focused pytest modules with existing system Python: 99 passed in 0.59s. Initial uv attempts could not write the default cache or resolve the empty offline alternate cache; no packages were installed. No full suite, live provider calls, trust changes or private evidence reads were performed.",
+        "This is a source-contract review, not a complete behavioral acceptance pass. Post-trust real-provider output, full-reference reading and the timed-out decision case remain unverified. The two aggregate requested-important judgment-call warnings remain disclosed; private answers were not independently reread, and no overall quality win is inferred. Native model/effort are inherited and unobservable."
+      ],
+      "reviewer": "/root/conversation_skill_review",
+      "vendor": "codex",
+      "model": "inherited (unobservable)"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "8bcd070106f6a5c2b761434e4168d89cd3d241ed",
+  "tested_commit": "e92969707",
+  "reviewed_commit": "0a3c84d4ab542e75793e568a8ad0d4cacd9d85bf",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "partly"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "partly"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
