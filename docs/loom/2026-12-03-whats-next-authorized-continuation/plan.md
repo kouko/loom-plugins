@@ -12,9 +12,9 @@ charter: 1.1
 ## Task DAG
 ### Wave 1
 **W1-01 Improve contextual selection and authorized continuation** after: none acceptance: 1,2,3,4,5,6
-- Files: loom-workflow/skills/whats-next/SKILL.md (entry), loom-workflow/skills/using-loom-workflow/SKILL.md, loom-workflow/tests/whats-next, docs/loom/2026-12-03-whats-next-authorized-continuation/evidence
+- Files: loom-workflow/skills/whats-next/SKILL.md (entry), loom-workflow/skills/using-loom-workflow/SKILL.md, loom-workflow/tests/whats-next, tests/test_loom_skill_description_catalog.py, docs/loom/2026-12-03-whats-next-authorized-continuation/evidence
 - Test: A1 positive: resume; boundary: advice-only. A2 positive: stalled; negative: ordinary. A3 positive: permission; negative: scope. A4 positive: done; negative: cancelled. A5 positive: recovery; negative: ceremony. A6 positive: paired; boundary: ungradable.
-- Risk: agent-decided — reuse existing corpora and preserve test_contract.py coverage; extend pre-stop selection and operation cases without a runtime mechanism.
+- Risk: agent-decided — preserve test_contract.py and root catalog coverage; admit the measured description length without changing the frozen aggregate budget. Extend selection and operation cases without a runtime mechanism.
 ### Wave 2
 **W2-01 Synchronize release documentation and metadata** after: W1-01 acceptance: 1,2,3,4,5,6
 - Files: loom-workflow/.claude-plugin/plugin.json, loom-workflow/CHANGELOG.md, loom-workflow/README.md, loom-workflow/README.ja.md, loom-workflow/README.zh-TW.md, README.md, loom-workflow/tests/scripts/test_release_metadata.py, generated manifests
