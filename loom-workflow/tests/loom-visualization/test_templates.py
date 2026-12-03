@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 SCRIPTS = Path(__file__).resolve().parents[2] / "skills" / "loom-visualization" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+from align import analyze  # noqa: E402
 from checks_kink import find_issues as kink_issues  # noqa: E402
 from checks_seam import find_issues as seam_issues  # noqa: E402
 from checks_table import find_issues as table_issues  # noqa: E402
@@ -144,7 +145,8 @@ def test_ascii_blocks_pass_ported_checks():
         generated = {out for s, _, out in generator_examples(text)}
         ascii_blocks = fences(sections(text)["ASCII"])
         if name in ("12-task-dependencies.md", "13-cross-role-workflow.md"):
-            assert len([block for lang, block in ascii_blocks if lang == ""]) == 1, name
+            expected_blocks = 2 if name == "12-task-dependencies.md" else 1
+            assert len([block for lang, block in ascii_blocks if lang == ""]) == expected_blocks, name
         for lang, block in ascii_blocks:
             if lang in ("json", "mermaid"):
                 continue
@@ -157,9 +159,9 @@ def test_ascii_blocks_pass_ported_checks():
             # Ported checks alone miss connector drift in these unboxed examples.
             lines = block.splitlines()
             if name == "12-task-dependencies.md":
-                join_columns = [display_width(line.rsplit(mark, 1)[0])
-                                for line, mark in ((lines[2], "+"), (lines[3], "|"), (lines[4], "+"))]
-                assert len(set(join_columns)) == 1, name
+                # Box-drawing seams, junctions and arrowheads: the full align.py oracle.
+                assert analyze(block)[1] == [], f"{name}: {analyze(block)[1]}"
+                assert "┬" in block and "┴" in block, name
             if name == "13-cross-role-workflow.md":
                 handoff_columns = {display_width(line[:line.index(mark)])
                                    for line, mark in ((lines[1], "|"), (lines[2], "|"), (lines[3], "v"),
@@ -218,6 +220,59 @@ def test_task_dependencies_do_not_confuse_join_with_choice():
     text = _read("12-task-dependencies.md")
     (mermaid,) = [b for lang, b in fences(sections(text)["Mermaid"]) if lang == "mermaid"]
     assert not re.search(r"-->\|(?:yes|no|是|否)\|", mermaid, re.IGNORECASE)
+
+
+DAG_PIN = ("feeding", ("a required join", "DAG", "lineage"))
+
+
+def test_dag_signal_routes_to_template_12():
+    """A1 positive: the Step 1 row routing to template 12 names DAG and lineage."""
+    assert pinned_sentence_ok("parallel prerequisites or a DAG / data lineage feeding a required join", *DAG_PIN)
+    assert not pinned_sentence_ok("not a DAG / data lineage feeding a required join", *DAG_PIN)
+    skill = SKILL_MD.read_text(encoding="utf-8")
+    (row,) = [line for line in skill.splitlines()
+              if line.startswith("|") and "`templates/12-task-dependencies.md`" in line]
+    signals = row.strip("|").split("|")[1].strip()
+    assert pinned_sentence_ok(signals, *DAG_PIN), signals
+
+
+def test_template_12_ascii_has_no_plus_arrow():
+    """A1 negative: the dependency template no longer teaches `+-->`."""
+    text = _read("12-task-dependencies.md")
+    assert "+-->" not in text
+    assert "+--" not in sections(text)["ASCII"]
+
+
+def _grid(block):
+    """Map (row, display column) -> glyph; a wide character takes one key."""
+    grid = {}
+    for row, line in enumerate(block.splitlines()):
+        col = 0
+        for ch in line:
+            grid[row, col] = ch
+            col += display_width(ch)
+    return grid
+
+
+def test_template_dag_every_node_connected():
+    """A2 positive: every box in the DAG examples has a junction on its edge."""
+    text = _read("12-task-dependencies.md")
+    blocks = [b for lang, b in fences(sections(text)["ASCII"]) if lang == ""]
+    labels = []
+    for block in blocks:
+        grid = _grid(block)
+        for (row, left), ch in sorted(grid.items()):
+            if ch != "┌":
+                continue
+            right = min(c for (r, c), g in grid.items() if r == row and c > left and g == "┐")
+            bottom = min(r for (r, c), g in grid.items() if c == left and r > row and g == "└")
+            label = "".join(grid.get((row + 1, c), "") for c in range(left + 1, right)).strip()
+            edges = ([grid.get((bottom, c)) for c in range(left, right + 1)]
+                     + [grid.get((row, c)) for c in range(left, right + 1)])
+            assert "┬" in edges or "┴" in edges, f"unconnected node: {label}"
+            labels.append(label)
+    for label in ("A: 定義介面契約", "B: 建立 API", "C: 撰寫用戶端", "D: 執行整合測試"):
+        assert label in labels, labels
 
 
 def test_cross_role_workflow_routes_owned_steps_and_handoffs():

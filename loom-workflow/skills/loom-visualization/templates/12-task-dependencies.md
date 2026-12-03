@@ -4,10 +4,12 @@ target: coding-harness
 
 ## When to use
 
-Use this shape for a task plan with parallel prerequisites and a join. An arrow
-points from a prerequisite to the task it enables. A join requires all incoming
-prerequisites: D can start only after B and C finish. This is not a conditional
-choice; use `templates/03-branching-decision.md` when one answer selects a path.
+Use this shape for a task plan with parallel prerequisites and a join, and for
+any DAG or data lineage (such as dbt models) where upstreams fan out and join.
+An arrow points from a prerequisite to the task it enables. A join requires all
+incoming prerequisites: D can start only after B and C finish. This is not a
+conditional choice; use `templates/03-branching-decision.md` when one answer
+selects a path.
 
 ## Table
 
@@ -22,20 +24,58 @@ choice; use `templates/03-branching-decision.md` when one answer selects a path.
 
 A reply defaults to the table above; draw this when the dependency shape itself
 is the information, or when the destination does not render markdown. No
-generator covers a join. Adapt this diagram and verify it with
-`python3 <skill-dir>/scripts/align.py -` (`<skill-dir>` is defined in
-`SKILL.md`).
+generator covers a join. Draw in box-drawing glyphs, one layer per row, and
+verify with `python3 <skill-dir>/scripts/align.py -` (`<skill-dir>` is defined
+in `SKILL.md`).
+
+- Each node is a box named directly: the task title or the model name.
+  Abbreviate only a name too long for the width, then add a key below the
+  diagram with one name per cell.
+- A `┬` on a box's bottom edge starts each outgoing line (fan-out); a `┴` on a
+  box's top edge, under a `▼`, ends each incoming line (fan-in). One junction
+  per edge, so every edge can be traced, and each join lands in its downstream
+  box, so its direction is unambiguous.
+- Every node in the data has at least one edge drawn.
+- Past about 72 columns, split the diagram into layers stacked vertically
+  rather than widening a row.
 
 ```
-A: 定義介面契約
-|
-+--> B: 建立 API ----+
-|                    |
-+--> C: 撰寫用戶端 --+--> D: 執行整合測試
+   ┌──────────────────────────┐
+   │ A: 定義介面契約          │
+   └───┬──────────────────┬───┘
+       ▼                  ▼
+┌──────┴──────┐   ┌───────┴───────┐
+│ B: 建立 API │   │ C: 撰寫用戶端 │
+└──────┬──────┘   └───────┬───────┘
+       ▼                  ▼
+┌──────┴──────────────────┴─────────┐
+│ D: 執行整合測試                   │
+└───────────────────────────────────┘
 ```
 
 Both B and C become available after A. The two incoming lines to D mean D
 waits for both tasks, not whichever finishes first.
+
+For a data lineage, label each layer at the left, source → staging → int →
+mart:
+
+```
+source       ┌─────────────┐   ┌─────────────┐
+             │ raw_orders  │   │ raw_users   │
+             └──────┬──────┘   └──────┬──────┘
+                    ▼                 ▼
+staging      ┌──────┴──────┐   ┌──────┴──────┐
+             │ stg_orders  │   │ stg_users   │
+             └──────┬──────┘   └──────┬──────┘
+                    ▼                 ▼
+int          ┌──────┴─────────────────┴──────┐
+             │ int_orders_joined             │
+             └───────────────┬───────────────┘
+                             ▼
+mart         ┌───────────────┴───────────────┐
+             │ fct_orders                    │
+             └───────────────────────────────┘
+```
 
 ## Mermaid
 
@@ -55,3 +95,7 @@ flowchart TD
   decision; D waits for all incoming prerequisites.
 - Naming a node only "task" or "done"; each title must stand alone, with a
   body only for distinct detail per `references/node-structure.md`.
+- Replacing names with codes that need a separate legend, or putting several
+  models in one legend cell.
+- Leaving a node with no line, or ending a join on a bar between boxes, so the
+  reader cannot tell which box it flows into.
