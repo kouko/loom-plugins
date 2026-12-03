@@ -32,9 +32,10 @@ in `SKILL.md`).
   Abbreviate only a name too long for the width, then add a key below the
   diagram with one name per cell.
 - A `┬` on a box's bottom edge starts each outgoing line (fan-out); a `┴` on a
-  box's top edge, under a `▼`, ends each incoming line (fan-in). One junction
-  per edge, so every edge can be traced, and each join lands in its downstream
-  box, so its direction is unambiguous.
+  box's top edge, under a `▼`, ends each incoming line (fan-in). Each edge has
+  its own `┬` and its own `┴`; never share a junction between two edges, so
+  every edge can be traced. Each join lands in its downstream box, so its
+  direction is unambiguous.
 - Every node in the data has at least one edge drawn.
 - Past about 72 columns, split the diagram into layers stacked vertically
   rather than widening a row.
@@ -75,6 +76,37 @@ int          ┌──────┴──────────────�
 mart         ┌───────────────┴───────────────┐
              │ fct_orders                    │
              └───────────────────────────────┘
+```
+
+An edge that skips a layer runs as a straight vertical lane outside the boxes
+of the layers it passes: `┬` on the upstream bottom edge, `▼` then `┴` on the
+downstream top edge. When one box takes more incoming lines than fit in about
+72 columns, split the fan-in into sub-diagrams, each in its own code block and
+each ending at the same downstream box; repeating that box is allowed, and
+together the sub-diagrams draw every incoming line once:
+
+```
+staging  ┌──────────────┐  ┌──────────────┐
+         │ stg_stores   │  │ stg_regions  │
+         └─┬──────────┬─┘  └──────┬───────┘
+           │          ▼           ▼
+int        │       ┌──┴───────────┴──┐
+           │       │ int_store_area  │
+           │       └────────┬────────┘
+           ▼                ▼
+mart     ┌─┴────────────────┴──────────┐
+         │ dim_store                   │
+         └─────────────────────────────┘
+```
+
+```
+staging  ┌──────────────┐  ┌──────────────┐
+         │ stg_owners   │  │ stg_channels │
+         └──────┬───────┘  └──────┬───────┘
+                ▼                 ▼
+mart     ┌──────┴─────────────────┴────┐
+         │ dim_store                   │
+         └─────────────────────────────┘
 ```
 
 ## Mermaid

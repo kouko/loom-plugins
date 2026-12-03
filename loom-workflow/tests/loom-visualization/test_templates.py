@@ -145,7 +145,7 @@ def test_ascii_blocks_pass_ported_checks():
         generated = {out for s, _, out in generator_examples(text)}
         ascii_blocks = fences(sections(text)["ASCII"])
         if name in ("12-task-dependencies.md", "13-cross-role-workflow.md"):
-            expected_blocks = 2 if name == "12-task-dependencies.md" else 1
+            expected_blocks = 4 if name == "12-task-dependencies.md" else 1
             assert len([block for lang, block in ascii_blocks if lang == ""]) == expected_blocks, name
         for lang, block in ascii_blocks:
             if lang in ("json", "mermaid"):
@@ -273,6 +273,7 @@ def test_template_dag_every_node_connected():
             labels.append(label)
     for label in ("A: 定義介面契約", "B: 建立 API", "C: 撰寫用戶端", "D: 執行整合測試"):
         assert label in labels, labels
+    assert labels.count("dim_store") == 2, labels  # one wide fan-in, split in two
 
 
 def test_cross_role_workflow_routes_owned_steps_and_handoffs():
