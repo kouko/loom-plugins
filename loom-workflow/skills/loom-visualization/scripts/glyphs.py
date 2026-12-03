@@ -1,7 +1,7 @@
 # Ported from ascii-graph-toolkit v0.6.0 (monkey-skills e5b978e0), MIT.
 """Canonical box-drawing glyph taxonomy — SSOT for the check modules (de-facto 1-cell: box-drawing/block glyphs are special-cased narrow in ~all terminals)."""
 
-VERTICALS = frozenset("│┃║┆┇╎╏")           # light, heavy, double, dashed verticals
+VERTICALS = frozenset("│┃║┆┇┊┋╎╏")           # light, heavy, double, dashed verticals
 HORIZONTALS = frozenset("─━═┄┅┈┉╌╍")        # light, heavy, double, dashed horizontals
 CORNERS = frozenset("┌┐└┘╭╮╰╯┏┓┗┛╔╗╚╝")    # light, rounded, heavy, double corners
 TEES = frozenset("├┤┬┴┼┣┫┳┻╋╠╣╦╩╬")        # light, heavy, double tees/crosses

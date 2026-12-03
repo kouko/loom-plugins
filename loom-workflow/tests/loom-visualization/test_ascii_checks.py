@@ -114,6 +114,12 @@ def test_rounded_box_clean():
     assert seam_find_issues(ROUNDED_CLEAN.splitlines()) == []
 
 
+def test_dashed_vertical_drift_caught():
+    # The palette documents ┊ as checked; a one-column drift must be flagged.
+    issues = seam_find_issues(["┌─┬─┐", "  ┊", "   ┊"])
+    assert [(ln, col) for ln, col, _msg in issues] == [(3, 3)]
+
+
 # ---------------------------------------------------------------------------
 # From ascii-graph tests/test_checks_table.py
 # Contract tests for the table-block equal-width check.
@@ -472,9 +478,11 @@ def test_ascii_aligned_dag_no_drift():
 def test_gfm_and_ascii_only_table_not_seams():
     # The last row puts a '|' over the 'v' inside a word.
     gfm = "| 名稱 | 狀態 |\n|---|---|\n| 匯入器 | ok |\n| A | B |\n| Cxverb |"
+    # An all-empty row is a line made only of '|'.
+    gfm_empty_row = "| a | b |\n|:--|--:|\n|   |   |\n| x | y |"
     code = "x = a + b\ny = c + d"
     mermaid = 'flowchart LR\n    A -->|"handoff: 需求說明"| B\n    B -->|"handoff: 流程稿"| C'
     ascii_table = render_table(["名稱", "狀態"], [["匯入器", "ok"]], ascii_only=True)
     assert "+-" in ascii_table
-    for block in (gfm, code, mermaid, ascii_table):
+    for block in (gfm, gfm_empty_row, code, mermaid, ascii_table):
         assert analyze(block)[1] == [], block

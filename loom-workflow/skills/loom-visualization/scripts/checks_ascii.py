@@ -7,9 +7,12 @@ The box-drawing checks know only box-drawing glyphs, so a connector diagram
 drawn with + - | v ^ passed them vacuously. The input is split into regions
 at blank lines and code-fence lines, and each region is checked only when it
 carries a real connector: a `+` with a `|`, `v` or `^` directly above or
-below, a `|` directly over a `v` (or a `^` over a `|`), or a line made only of
-`|`, `v` and `^`. Prose pipes, `+-` tolerances, GFM tables (`|---|`) and
-Mermaid edge labels (`-->|label|`) beside a diagram are never read as seams.
+below, a `|` directly over a standalone `v` (or a `^` over a `|`), or a line
+made only of `|`, `v` and `^` other than two or more bare pipes (an empty
+table row). Prose pipes, `+-` tolerances, GFM tables (`|---|`, empty rows
+included) and Mermaid edge labels (`-->|label|`) never trigger the check;
+a region that holds a real connector is checked as a whole, so keep tables
+and prose apart from a diagram by a blank line.
 Inside such a region:
 
 - a `|` needs a `|`, `+`, `v` or `^` directly above or below, must not
@@ -62,7 +65,9 @@ def _has_connector(grid: list[dict[int, str]]) -> bool:
     for i, cells in enumerate(grid):
         below = grid[i + 1] if i + 1 < len(grid) else {}
         glyphs = {ch for ch in cells.values() if ch != " "}
-        if glyphs and glyphs <= LONE_GLYPHS:
+        # Two or more bare pipes alone are an empty table row, not a trunk.
+        table_row = glyphs == {"|"} and list(cells.values()).count("|") > 1
+        if glyphs and glyphs <= LONE_GLYPHS and not table_row:
             return True
         for col, ch in cells.items():
             pair = (ch, below.get(col))
