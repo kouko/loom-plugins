@@ -7,7 +7,7 @@ meaning: the verifier still checks seams and junctions across every style.
 
 | Style | Glyphs | Suggested use |
 | --- | --- | --- |
-| Light (default) | `┌┐└┘ ├┤┬┴┼ │ ─` | normal boxes, trunks, branches and merges (`┬` split, `┴` join, `┼` cross, `├` `┤` side branch) |
+| Light (default) | `┌┐└┘ ├┤┬┴┼ │ ─` | normal boxes, trunks, branches and merges (`┬` split: one per outgoing line on the upstream box's bottom edge; `┴` join: each incoming `▼` lands on one in the downstream box's top edge; `┼` cross, `├` `┤` side branch) |
 | Rounded | `╭╮╰╯` | soft nodes, such as start and end |
 | Heavy | `┏┓┗┛ ┣┫┳┻╋ ┃ ━` | highlight a critical box or path |
 | Double | `╔╗╚╝ ╠╣╦╩╬ ║ ═` | system or trust boundary, emphasis frame |
@@ -25,19 +25,17 @@ drift.
 A split and a join in light lines:
 
 ```
-┌───────┐
-│ Build │
-└───┬───┘
-  ┌─┴──────┐
-  ▼        ▼
-┌─────┐ ┌──────┐
-│ API │ │ Docs │
-└──┬──┘ └──┬───┘
-   └───┬───┘
-       ▼
-  ┌─────────┐
-  │ Release │
-  └─────────┘
+┌────────────────┐
+│ Build          │
+└──┬──────────┬──┘
+   ▼          ▼
+┌──┴──┐   ┌───┴──┐
+│ API │   │ Docs │
+└──┬──┘   └───┬──┘
+   ▼          ▼
+┌──┴──────────┴──┐
+│ Release        │
+└────────────────┘
 ```
 
 Mixing styles in one diagram is fine, for example a double-line outer
