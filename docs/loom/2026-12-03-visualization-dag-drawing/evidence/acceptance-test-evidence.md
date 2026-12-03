@@ -1,0 +1,310 @@
+# loom-visualization DAG drawing and plain-ASCII alignment check — acceptance test evidence
+
+Tried on 2026-12-03, in a clean copy of the project at 3105fd88c.
+
+Clean copy: `git worktree add --detach <scratch>/at-clean 3105fd88c` (a fresh
+tree nobody had worked in). Base for comparisons: `git worktree add --detach
+<scratch>/at-base 4f95caa25`. Every `align.py` run below is
+`python3 loom-workflow/skills/loom-visualization/scripts/align.py -` in the
+clean copy, with the diagram on stdin.
+
+Setup check (README "Install"): the README installs from the marketplace or a
+clone; nothing to build. In the clean copy `claude plugin validate
+./loom-workflow` and `claude plugin validate .` both print "Validation passed
+with warnings". The one warning (unquoted `${CLAUDE_PLUGIN_ROOT}` in the
+`validate-skill-folder-structure.sh` PostToolUse hook) is in
+`loom-workflow/hooks/hooks.json`, which this change does not touch. Every path
+SKILL.md names (`templates/*.md`, `references/*.md`, `scripts/*.py`) exists in
+the clean copy. The scripts run with plain `python3`, no install.
+
+## 1. Skill 的圖形分類會把 DAG／lineage（多上游分叉、匯流）導到一個用框線字元分層畫、以接點表示分叉和匯流的範例；依賴關係的範例不再教 `+-->` 純 ASCII 畫法。
+
+- How I tried it: read SKILL.md Step 1 as a model would; followed the row to
+  the template; grepped the template for plain-ASCII connectors at HEAD and at
+  base.
+- What came back:
+  - SKILL.md Step 1, row "Task dependencies": signals now read "parallel
+    prerequisites or a DAG / data lineage (dbt models) feeding a required
+    join" → `templates/12-task-dependencies.md`.
+  - The template's "When to use" names "any DAG or data lineage (such as dbt
+    models) where upstreams fan out and join". Its ASCII section says "Draw in
+    box-drawing glyphs, one layer per row", `┬` for fan-out, `┴` under `▼` for
+    fan-in, and gives two box-drawing examples (task plan; source → staging →
+    int → mart lineage with layer labels).
+  - `grep -n -- '+--\|--+\|-->' templates/12-task-dependencies.md` → only the
+    Mermaid `-->` edges. At base the same file taught
+    `+--> B: 建立 API ----+` / `+--> C: 撰寫用戶端 --+--> D: 執行整合測試`
+    (base lines 32, 34).
+- Evidence: SKILL.md Step 1 table; `templates/12-task-dependencies.md`
+  sections "When to use" and "ASCII"; grep output above.
+
+## 2. 用更新後的 Skill 重畫 2026-12-03 那份 dbt lineage（與對照表相同的 model 與上下游關係），結果是框線字元圖：每個 model 至少有一條連線，每條匯流的方向從圖上可以看出來，節點直接寫 model 名稱（太長時才縮寫，縮寫要有對照）；如果附對照表，一格只放一個 model；這張圖通過對齊檢查。
+
+- How I tried it: acting as a model with only the updated skill. Step 1 →
+  shape "Task dependencies" (the fixture is many upstreams fanning out and
+  joining into one table). Step 2 → read only
+  `templates/12-task-dependencies.md`. Step 4 → no generator, so drew by hand
+  after reading `references/box-drawing-palette.md`. Followed the template's
+  rules: one box per model, named directly; `┬` on the upstream's bottom edge,
+  `▼` then `┴` on the downstream's top edge, one junction per edge; every
+  node has an edge; past about 72 columns, split into layers stacked
+  vertically. To place glyphs at exact columns I used a scratch placement
+  helper (it only writes characters on a grid; it is not the skill's
+  generator and does not lay out the graph).
+- Layout decisions the template does not settle (recorded as a finding):
+  the template only shows joins between adjacent rows. The fixture has an
+  edge that skips rows (e.g. `int_xx_lnitem` → `int_xx_aamd__contract__plan`)
+  and 15 edges into one table, so I routed skipped-row edges as straight side
+  lanes (left side for edges between upstream models, right side for edges
+  into the new table), and split the whole lineage into four diagrams
+  stacked vertically (contract, sales, campus area, direct inputs), each
+  ending at the same new table. The new table therefore appears four times.
+- Abbreviations: none. Every box carries the full model name (longest 63
+  characters); widest line 72 columns. No key table was needed.
+- What came back:
+  - `align.py` on the whole redrawn diagram: `✓ no drift`, exit 0. Widest
+    line in its width report: 72.
+  - Edge check, independent of the drawing helper: a tracer read only the
+    rendered text, followed every `┬` down through `│` to its `▼`/`┴` and
+    named the box above and below. Its 35 edges, sorted, diff clean against
+    the fixture's 35-row edge table (`diff` empty → `TRACED-MATCH`). All 29
+    models appear in at least one traced edge.
+  - Every join lands with `▼` on a `┴` in the downstream box's top edge, so
+    each direction reads from the picture.
+- Evidence: the diagram below; fixture
+  `docs/loom/2026-12-03-visualization-dag-drawing/lineage-fixture.md`.
+
+```
+┌───────────────────────────────────────────────────────────┐
+│ int_xx_lnitem                                             │
+└┬──┬──┬────┬───────────────────────────────────────────────┘
+ │  │  │    ▼
+ │  │  │ ┌──┴──────────────────────────────────────────────────────────┐
+ │  │  │ │ int_xx_acd__contract__plan_length                           │
+ │  │  │ └──┬──────────────────────────────────────────────────────────┘
+ │  │  │    ▼
+ │  │  │ ┌──┴──────────────────────────────────────────────────────────┐
+ │  │  │ │ int_xx_acd__contract__plan_length_change                    │
+ │  │  │ └────────────────────────────────────────────────────────────┬┘
+ │  │  ▼                                                              │
+ │  │ ┌┴────────────────────────────────────────────────────────────┐ │
+ │  │ │ int_xx_aamd__contract__plan_length                          │ │
+ │  │ └───┬─────────────────────────────────────────────────────────┘ │
+ │  │     ▼                                                           │
+ │  │ ┌───┴─────────────────────────────────────────────────────────┐ │
+ │  │ │ int_xx_aamd__contract__plan_length_change                   │ │
+ │  │ └────────────────────────────────────────────────────────────┬┘ │
+ │  ▼                                                              │  │
+ │ ┌┴─────────────────────────────────────────────────────────┐    │  │
+ │ │ int_xx_acd__contract__product_ids                        │    │  │
+ │ └──────┬───────────────────────────────────────────────────┘    │  │
+ │        ▼                                                        │  │
+ │ ┌──────┴───────────────────────────────────────────────────┐    │  │
+ │ │ int_xx_acd__contract__subsidy_programme                  │    │  │
+ │ └──────┬───────────────────────────────────────────────────┘    │  │
+ │        ▼                                                        │  │
+ │ ┌──────┴──────────────────────────────────────────────────────┐ │  │
+ │ │ int_xx_acd__contract__subsidy_programme_change              │ │  │
+ │ └────────────────────────────────────────────────────────────┬┘ │  │
+ ▼                                                              │  │  │
+┌┴────────────────────────────────────────────────┐             │  │  │
+│ int_xx_aamd__contract__plan                     │             │  │  │
+└┬────────┬───────────────────────────────────────┘             │  │  │
+ │        ▼                                                     │  │  │
+ │ ┌──────┴───────────────────────────────────────┐             │  │  │
+ │ │ int_xx_abmd__contract__plan                  │             │  │  │
+ │ └──────┬───────────────────────────────────────┘             │  │  │
+ │        ▼                                                     │  │  │
+ │ ┌──────┴───────────────────────────────────────────────────┐ │  │  │
+ │ │ int_xx_acd__contract__plan                               │ │  │  │
+ │ └──────┬──────────────────────────────────────────────────┬┘ │  │  │
+ │        ▼                                                  │  │  │  │
+ │ ┌──────┴────────────────────────────────────────────────┐ │  │  │  │
+ │ │ int_xx_acd__contract__plan_change                     │ │  │  │  │
+ │ └──────────────────────────────────────────────────────┬┘ │  │  │  │
+ ▼                                                        │  │  │  │  │
+┌┴──────────────────────────────────────────────────────┐ │  │  │  │  │
+│ int_xx_aamd__contract__plan_change                    │ │  │  │  │  │
+└─────────┬────────────────────────────────────────────┬┘ │  │  │  │  │
+          ▼                                            │  │  │  │  │  │
+┌─────────┴──────────────────────────────────────────┐ │  │  │  │  │  │
+│ int_xx_aad__contract__first_contract_start_date    │ │  │  │  │  │  │
+└─────────┬──────────────────────────────────────────┘ │  │  │  │  │  │
+          ▼                                            │  │  │  │  │  │
+┌─────────┴──────────────────────────────────────────┐ │  │  │  │  │  │
+│ int_xx_ad__contract__first_contract_start_date     │ │  │  │  │  │  │
+└─────────┬──────────────────────────────────────────┘ │  │  │  │  │  │
+          ▼                                            ▼  ▼  ▼  ▼  ▼  ▼
+┌─────────┴────────────────────────────────────────────┴──┴──┴──┴──┴──┴┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌───────────────────────────────────────┐
+│ int_sd__daily_sales_data              │
+└─────────┬─────────────────────────────┘
+          ▼
+┌─────────┴───────────────────────────────────────────────────┐
+│ int_sd__monthly_sales_data__by_platform_service_payment     │
+└─────────┬───────────────────────────────────────────────────┘
+          ▼
+┌─────────┴────────────────────────────────────────────┐
+│ int_sd__smd__sales_data_monthly__by_service_type     │
+└┬─────────────────────────────────────────────────────┘
+ │
+ │ ┌─────────────────────────────────────────┐
+ │ │ int_xx_ad__product_acme1_store_id       │
+ │ └──────┬──────────────────────────────────┘
+ ▼        ▼
+┌┴────────┴────────────────────────────────────────────────────────┐
+│ int_xx_acd__operation_data__sales_data_monthly__by_service_type  │
+└─────────┬────────────────────────────────────────────────────────┘
+          ▼
+┌─────────┴────────────────────────────────────────────────────────────┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ int_xx_ad__store_address                                             │
+└┬────────────────────────────────────────────────────────────────────┬┘
+ │                                                                    │
+ │ ┌────────────────────────────────────────────────────────────────┐ │
+ │ │ int_xx_aud__near_campuses__by_campus                           │ │
+ │ └──────┬─────────────────────────────────────────────────────────┘ │
+ ▼        ▼                                                           │
+┌┴────────┴─────────────────────────────────────────────────────────┐ │
+│ int_xx_ad__near_campuses                                          │ │
+└─────────┬─────────────────────────────────────────────────────────┘ │
+          ▼                                                           ▼
+┌─────────┴───────────────────────────────────────────────────────────┴┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ int_xx_ad__region                                                    │
+└─────────────────────────────────────────────────────────────────────┬┘
+                                                                      │
+┌───────────────────────────────────────────────────────────────────┐ │
+│ int_xx_ad__store_classification                                   │ │
+└──────────────────────────────────────────────────────────────────┬┘ │
+                                                                   │  │
+┌────────────────────────────────────────────────────────────────┐ │  │
+│ int_xx_ad__sales_channel                                       │ │  │
+└───────────────────────────────────────────────────────────────┬┘ │  │
+                                                                │  │  │
+┌─────────────────────────────────────────────────────────────┐ │  │  │
+│ int_xx_ad__assignment_status                                │ │  │  │
+└────────────────────────────────────────────────────────────┬┘ │  │  │
+                                                             │  │  │  │
+┌──────────────────────────────────────────────────────────┐ │  │  │  │
+│ int_xx_ad__store_open_status_before_received             │ │  │  │  │
+└─────────┬────────────────────────────────────────────────┘ │  │  │  │
+          ▼                                                  ▼  ▼  ▼  ▼
+┌─────────┴──────────────────────────────────────────────────┴──┴──┴──┴┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+## 3. 對齊檢查對一張用 `+ - |` 畫、有斷線或接點錯位的圖回報錯誤（附行號與欄位），對同一張畫對的圖回報沒有問題。
+
+- How I tried it: drew my own plain-ASCII diagrams (not from the repo tests),
+  a correct version and broken variants, and ran `align.py` on each; also put
+  one inside a markdown answer with prose (`+-5`, `a|b`) and a GFM table.
+- Correct join diagram (`good1`):
+
+  ```
+  orders_raw ----+--> stg_orders ----+
+                 |                   |
+                 +--> stg_refunds    +--> fct_revenue
+                           |              ^
+                           +--------------+
+  ```
+
+  → `✓ no drift`, exit 0.
+- Same diagram, the `|` under the first `+` moved one column right
+  (`bad1`) → exit 1:
+  `line 2: col 16: seam kink: '|' has no | + v ^ directly above or below at display-col 16`
+  and `line 3: col 15: seam kink: '+' joins only one direction at display-col 15`.
+- Same diagram, a gap in the bottom horizontal run
+  (`+-----   ------+`, `bad2`) → exit 1:
+  `line 5: col 30: seam kink: '-' run breaks off at display-col 30 and resumes`.
+- Correct three-box plain-ASCII chain (`good2`, `+---+` boxes, `|` then `v`
+  into a `+` on the next box's top edge) → `✓ no drift`, exit 0.
+- Same chain with the `v` shifted one column and the second link's `v`
+  missing (`bad3`) → exit 1:
+  `line 4: col 7: seam kink: '|' ends in blank space`,
+  `line 5: col 8: seam kink: 'v' has no | or + directly above`,
+  `line 9: col 7: seam kink: '|' ends in blank space`.
+- A stray `|` under a box (`bad5`) → `line 9: col 3: seam kink: '|' has no | + v ^ directly above or below`.
+- Mixed markdown (prose with `+-5` and `a|b`, a GFM table, then the diagram in
+  a fence): with `good1` → exit 0; with `bad1` → exit 1 with the same two
+  findings at lines 9 and 10 of the input.
+- Observation, not a defect: a `v` landing on a plain `-` box border with no
+  `+` under it (`bad4`) passes; the box-drawing equivalent (`▼` onto `─`)
+  passes too, so the two styles are judged the same.
+
+## 4. 對齊檢查對現有所有框線字元範例與測試的判定不變。
+
+- How I tried it:
+  - Differential run: every fenced block containing box-drawing glyphs in
+    every `.md` under the skill, at base and at HEAD (37 blocks), checked by
+    base `align.py` and by HEAD `align.py`; compared exit code and every
+    `line N: col C:` finding (scratch script `diff_examples.py`).
+  - The pre-change alignment tests (base versions of
+    `test_ascii_checks.py`, `test_ascii_cli.py`, plus the unchanged
+    `test_adversarial_probes.py`, `test_ascii_generators.py`,
+    `test_ascii_width.py`) run against HEAD's scripts in a scratch copy:
+    `python3 -m pytest -q <those files>`.
+  - HEAD's own skill tests: `python3 -m pytest -q
+    loom-workflow/tests/loom-visualization loom-workflow/tests/scripts/test_release_metadata.py`.
+- What came back:
+  - `37 box-drawing example blocks compared; 0 differ; HEAD exit codes {0: 33, 1: 4}`
+    The four exit-1 blocks fail identically at base and HEAD: they are
+    `templates/02-linear-steps.md` block 3 (a Python snippet that happens to
+    contain box glyphs, not a diagram) and `templates/06-actor-sequence.md`
+    block 1 (`seq` output, which SKILL.md exempts from `align.py`), each seen
+    once in the base tree and once in the HEAD tree.
+  - Base-era tests on HEAD scripts: `1 failed, 184 passed, 5 skipped`. The one
+    failure is `test_ported_scripts_import_only_stdlib_and_siblings`:
+    `align.py imports non-stdlib module 'checks_ascii'` — the base test's
+    allow-list of sibling modules does not know the new file; HEAD's copy of
+    that test adds `checks_ascii`. It is an inventory check, not a diagram
+    verdict.
+  - HEAD skill tests: `278 passed, 5 skipped`.
+- Evidence: outputs above.
+
+## 5. Skill 內有完整的框線字元表（細線、圓角、粗線、雙線、虛線、接點、箭頭，以及各自的建議用途），內容涵蓋 monkey-skills ascii-graph 0.6.1 的同一張表；手畫圖時，Skill 會引導模型先讀這張表。
+
+- How I tried it: compared `references/box-drawing-palette.md` with the
+  installed ascii-graph-toolkit 0.6.1
+  (`~/.claude/plugins/cache/monkey-skills/ascii-graph-toolkit/0.6.1/skills/ascii-graph/SKILL.md`,
+  "Box-drawing palette" section, lines 255–276); checked SKILL.md Step 4.
+- What came back: both tables have the same six rows with the same glyph
+  sets: Light `┌┐└┘ ├┤┬┴┼ │ ─`, Rounded `╭╮╰╯`, Heavy `┏┓┗┛ ┣┫┳┻╋ ┃ ━`,
+  Double `╔╗╚╝ ╠╣╦╩╬ ║ ═`, Dashed `┄┅┆┇` / `┈┉┊┋`, Arrows `▼ ▲ ► ◄`, each
+  with a suggested use (loom's light row adds how `┬`/`┴` are placed). The
+  junction paragraph and the mixing-styles paragraph are carried over, and
+  a split-and-join worked example is added. SKILL.md Step 4: "Before drawing
+  by hand, read `references/box-drawing-palette.md` for the line styles,
+  junctions and arrows to use." `NOTICE.md` credits the MIT source.
+- Evidence: the two tables above; SKILL.md Step 4.
+
+## 6. 完整套件測試通過；loom-workflow 版號、CHANGELOG 與 README 版號同步更新。
+
+- How I tried it: in the clean copy,
+  `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`;
+  then read every version string.
+- What came back:
+  - Suite exit 0 in 3:08. Largest pytest block `3050 passed`; every other
+    block reports passed only (e.g. `263 passed, 5 skipped`, `213 passed`,
+    `164 passed`); no `failed` or `error` line in the 528-line output; Mermaid
+    block validation `13/13 mermaid blocks parsed`.
+  - `5.27.0` in `loom-workflow/.claude-plugin/plugin.json`,
+    `.codex-plugin/plugin.json`, `plugin.json`, `package.json`;
+    `loom-workflow/README.md`, `README.ja.md`, `README.zh-TW.md` line 11; root
+    `README.md` line 18 (plugin table) and line 136 (section). Base was
+    5.26.3.
+  - `loom-workflow/CHANGELOG.md` top entry:
+    `## [5.27.0] — 2026-12-03 — loom-visualization draws DAG / lineage with box-drawing layers; align.py checks plain-ASCII connectors`.
+  - The suite also runs before the change is accepted and blocks it on
+    failure.
+- Evidence: outputs above.
