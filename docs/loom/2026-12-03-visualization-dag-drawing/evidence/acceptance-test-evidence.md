@@ -308,3 +308,211 @@ the clean copy. The scripts run with plain `python3`, no install.
   - The suite also runs before the change is accepted and blocks it on
     failure.
 - Evidence: outputs above.
+
+## Re-run on 2026-12-03, at ab8b74af0
+
+Fix range 6ba438589..ab8b74af0: 7a0fec1d4 (`glyphs.py` VERTICALS gains
+`┊┋`; `checks_ascii.py` no longer triggers on an empty GFM table row) and
+ab8b74af0 (template 12: own `┬`/`┴` per edge, skipped-layer lane rule, wide
+fan-in split into sub-diagrams in separate code blocks ending at the same
+downstream box, two new examples). Clean copy: `git worktree add --detach
+<scratch>/rt-clean ab8b74af0`; base comparison tree at 4f95caa25.
+
+Setup check: `claude plugin validate ./loom-workflow` → "Validation passed
+with warnings": the same unquoted `${CLAUDE_PLUGIN_ROOT}` hook warning as
+before, plus a "No icon (ICON_MISSING)" plugin-directory warning. Neither file
+is in the fix range. Every path SKILL.md names exists.
+
+- 1: re-tested — SKILL.md Step 1 "Task dependencies" row unchanged (DAG /
+  data lineage → `templates/12-task-dependencies.md`); `grep -n -- '+--\|--+'
+  templates/12-task-dependencies.md` → no match. Both new examples are
+  box-drawing only, with `┬` fan-out and `▼`/`┴` fan-in.
+- 2: re-tested — redrew the fixture following only the updated template:
+  one box per model, full names; own `┬` and `┴` per edge; skipped-layer
+  edges as straight vertical lanes outside the boxes of the layers they pass;
+  the 15-line fan-in into `int_xx_ad__new_customer_profile` split into four
+  sub-diagrams (contract, sales, campus area, direct inputs), each in its own
+  code block, each ending at that same box, together drawing every incoming
+  line once. Not done: the template's left-side layer labels (source /
+  staging / int / mart) — all 29 models are in one layer (`int_`), so there
+  was nothing to tell apart; raised as an open question in the report.
+  - `align.py` on the whole answer (four fenced blocks): `✓ no drift`, exit 0.
+    Each block alone: exit 0 (×4). The four sub-diagrams in one block
+    (to probe the known repeated-box false flag): `✓ no drift`, exit 0.
+  - Tracer reading only the rendered text: 35 edges, sorted, `diff` against
+    the fixture's 35-row edge table empty (`TRACED-MATCH`); 29 distinct
+    models in the traced edges. Widest line 72 columns. No abbreviations,
+    no key table.
+  - The diagram, as it would be sent:
+
+```
+┌───────────────────────────────────────────────────────────┐
+│ int_xx_lnitem                                             │
+└┬──┬──┬────┬───────────────────────────────────────────────┘
+ │  │  │    ▼
+ │  │  │ ┌──┴──────────────────────────────────────────────────────────┐
+ │  │  │ │ int_xx_acd__contract__plan_length                           │
+ │  │  │ └──┬──────────────────────────────────────────────────────────┘
+ │  │  │    ▼
+ │  │  │ ┌──┴──────────────────────────────────────────────────────────┐
+ │  │  │ │ int_xx_acd__contract__plan_length_change                    │
+ │  │  │ └────────────────────────────────────────────────────────────┬┘
+ │  │  ▼                                                              │
+ │  │ ┌┴────────────────────────────────────────────────────────────┐ │
+ │  │ │ int_xx_aamd__contract__plan_length                          │ │
+ │  │ └───┬─────────────────────────────────────────────────────────┘ │
+ │  │     ▼                                                           │
+ │  │ ┌───┴─────────────────────────────────────────────────────────┐ │
+ │  │ │ int_xx_aamd__contract__plan_length_change                   │ │
+ │  │ └────────────────────────────────────────────────────────────┬┘ │
+ │  ▼                                                              │  │
+ │ ┌┴─────────────────────────────────────────────────────────┐    │  │
+ │ │ int_xx_acd__contract__product_ids                        │    │  │
+ │ └──────┬───────────────────────────────────────────────────┘    │  │
+ │        ▼                                                        │  │
+ │ ┌──────┴───────────────────────────────────────────────────┐    │  │
+ │ │ int_xx_acd__contract__subsidy_programme                  │    │  │
+ │ └──────┬───────────────────────────────────────────────────┘    │  │
+ │        ▼                                                        │  │
+ │ ┌──────┴──────────────────────────────────────────────────────┐ │  │
+ │ │ int_xx_acd__contract__subsidy_programme_change              │ │  │
+ │ └────────────────────────────────────────────────────────────┬┘ │  │
+ ▼                                                              │  │  │
+┌┴────────────────────────────────────────────────┐             │  │  │
+│ int_xx_aamd__contract__plan                     │             │  │  │
+└┬────────┬───────────────────────────────────────┘             │  │  │
+ │        ▼                                                     │  │  │
+ │ ┌──────┴───────────────────────────────────────┐             │  │  │
+ │ │ int_xx_abmd__contract__plan                  │             │  │  │
+ │ └──────┬───────────────────────────────────────┘             │  │  │
+ │        ▼                                                     │  │  │
+ │ ┌──────┴───────────────────────────────────────────────────┐ │  │  │
+ │ │ int_xx_acd__contract__plan                               │ │  │  │
+ │ └──────┬──────────────────────────────────────────────────┬┘ │  │  │
+ │        ▼                                                  │  │  │  │
+ │ ┌──────┴────────────────────────────────────────────────┐ │  │  │  │
+ │ │ int_xx_acd__contract__plan_change                     │ │  │  │  │
+ │ └──────────────────────────────────────────────────────┬┘ │  │  │  │
+ ▼                                                        │  │  │  │  │
+┌┴──────────────────────────────────────────────────────┐ │  │  │  │  │
+│ int_xx_aamd__contract__plan_change                    │ │  │  │  │  │
+└─────────┬────────────────────────────────────────────┬┘ │  │  │  │  │
+          ▼                                            │  │  │  │  │  │
+┌─────────┴──────────────────────────────────────────┐ │  │  │  │  │  │
+│ int_xx_aad__contract__first_contract_start_date    │ │  │  │  │  │  │
+└─────────┬──────────────────────────────────────────┘ │  │  │  │  │  │
+          ▼                                            │  │  │  │  │  │
+┌─────────┴──────────────────────────────────────────┐ │  │  │  │  │  │
+│ int_xx_ad__contract__first_contract_start_date     │ │  │  │  │  │  │
+└─────────┬──────────────────────────────────────────┘ │  │  │  │  │  │
+          ▼                                            ▼  ▼  ▼  ▼  ▼  ▼
+┌─────────┴────────────────────────────────────────────┴──┴──┴──┴──┴──┴┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+```
+┌───────────────────────────────────────┐
+│ int_sd__daily_sales_data              │
+└─────────┬─────────────────────────────┘
+          ▼
+┌─────────┴───────────────────────────────────────────────────┐
+│ int_sd__monthly_sales_data__by_platform_service_payment     │
+└─────────┬───────────────────────────────────────────────────┘
+          ▼
+┌─────────┴────────────────────────────────────────────┐
+│ int_sd__smd__sales_data_monthly__by_service_type     │
+└┬─────────────────────────────────────────────────────┘
+ │
+ │ ┌─────────────────────────────────────────┐
+ │ │ int_xx_ad__product_acme1_store_id       │
+ │ └──────┬──────────────────────────────────┘
+ ▼        ▼
+┌┴────────┴────────────────────────────────────────────────────────┐
+│ int_xx_acd__operation_data__sales_data_monthly__by_service_type  │
+└─────────┬────────────────────────────────────────────────────────┘
+          ▼
+┌─────────┴────────────────────────────────────────────────────────────┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ int_xx_ad__store_address                                             │
+└┬────────────────────────────────────────────────────────────────────┬┘
+ │                                                                    │
+ │ ┌────────────────────────────────────────────────────────────────┐ │
+ │ │ int_xx_aud__near_campuses__by_campus                           │ │
+ │ └──────┬─────────────────────────────────────────────────────────┘ │
+ ▼        ▼                                                           │
+┌┴────────┴─────────────────────────────────────────────────────────┐ │
+│ int_xx_ad__near_campuses                                          │ │
+└─────────┬─────────────────────────────────────────────────────────┘ │
+          ▼                                                           ▼
+┌─────────┴───────────────────────────────────────────────────────────┴┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ int_xx_ad__region                                                    │
+└─────────────────────────────────────────────────────────────────────┬┘
+                                                                      │
+┌───────────────────────────────────────────────────────────────────┐ │
+│ int_xx_ad__store_classification                                   │ │
+└──────────────────────────────────────────────────────────────────┬┘ │
+                                                                   │  │
+┌────────────────────────────────────────────────────────────────┐ │  │
+│ int_xx_ad__sales_channel                                       │ │  │
+└───────────────────────────────────────────────────────────────┬┘ │  │
+                                                                │  │  │
+┌─────────────────────────────────────────────────────────────┐ │  │  │
+│ int_xx_ad__assignment_status                                │ │  │  │
+└────────────────────────────────────────────────────────────┬┘ │  │  │
+                                                             │  │  │  │
+┌──────────────────────────────────────────────────────────┐ │  │  │  │
+│ int_xx_ad__store_open_status_before_received             │ │  │  │  │
+└─────────┬────────────────────────────────────────────────┘ │  │  │  │
+          ▼                                                  ▼  ▼  ▼  ▼
+┌─────────┴──────────────────────────────────────────────────┴──┴──┴──┴┐
+│ int_xx_ad__new_customer_profile                                      │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+- 3: re-tested — all my own plain-ASCII cases from the first run re-run at
+  ab8b74af0 with the same results: `good1`, `good2`, `bad4`, `mixed_good`
+  exit 0; `bad1`, `bad2`, `bad3`, `bad5`, `mixed_bad` exit 1 with the same
+  `line N: col C:` findings (e.g. `line 2: col 16: seam kink: '|' has no | +
+  v ^ directly above or below at display-col 16`). New cases for the fix:
+  - A GFM table with an empty row (`|  |  |`) alone → exit 0. The same table,
+    a blank line, then `good1` → exit 0; then `bad1` → exit 1 with
+    `line 8: col 16: …` and `line 9: col 15: '+' joins only one direction`.
+  - Box-drawing chain with a dashed `┊` trunk under a `┬`, `▼` and `┴` in the
+    same column → exit 0; the `┊` moved one column right → exit 1:
+    `line 4: col 7: '┊' at display-col 7 connects to nothing vertically` and
+    `line 5: col 6: seam kink: connector drifts from col 7 to col 6 with no junction glyph`.
+- 4: re-tested — differential run of base `align.py` vs ab8b74af0
+  `align.py` over every box-drawing fenced block in every `.md` of the skill
+  at base and at HEAD: `39 box-drawing example blocks compared; 0 differ;
+  HEAD exit codes {0: 35, 1: 4}` (the same four non-diagram / `seq` blocks as
+  before; the two new template examples pass). Base-era alignment tests
+  against ab8b74af0 scripts: `1 failed, 184 passed, 5 skipped`, the one
+  failure again `test_ported_scripts_import_only_stdlib_and_siblings`
+  (`align.py imports non-stdlib module 'checks_ascii'`), an inventory check.
+  HEAD's skill tests plus release metadata: `python3 -m pytest -q
+  loom-workflow/tests/loom-visualization loom-workflow/tests/scripts/test_release_metadata.py`
+  → `279 passed, 5 skipped`.
+- 5: carried over — `git diff --stat 6ba438589 ab8b74af0 --
+  SKILL.md references/ NOTICE.md` is empty: the palette table and the Step 4
+  pointer are untouched. The `glyphs.py` change only adds `┊┋`, which the
+  palette already lists, to the checker's verticals.
+- 6: re-tested — no version, CHANGELOG or README file is in the fix range;
+  `loom-workflow/.claude-plugin/plugin.json` still `5.27.0`. The criterion's
+  own test `loom-workflow/tests/scripts/test_release_metadata.py` passed
+  (inside the 279 above). I did not run the full package suite this time;
+  the suite check is the full package run
+  `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`,
+  which finalize-review executes and which refuses the attestation on
+  failure.
