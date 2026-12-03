@@ -17,7 +17,7 @@ Status: runner and protocol prepared. All 32 historical responses, two masked-re
 The main executor checks the frozen baseline's source and candidate revision before running. Uppercase paths below are executor-supplied placeholders, not default locations for private data:
 
 ```sh
-python3 docs/loom/2026-12-03-conversation-guidance/evidence/evaluate_conversation.py run \
+python3 docs/loom/2026-12-03-conversation-guidance/evidence/probes/evaluate_conversation.py run \
   --cases PRIVATE_CASES_JSON --baseline FROZEN_BASELINE_GUIDE \
   --candidate loom-workflow/skills/loom-visualization/references/plain-language.md \
   --auth EXISTING_AUTH_JSON --output NEW_PRIVATE_OUTPUT_DIRECTORY
@@ -28,8 +28,8 @@ The output directory must not exist, must resolve under `/private/tmp`, and must
 Each `codex exec` uses `--ignore-user-config --ignore-rules --ephemeral --json`, a read-only sandbox, shell/patch/web disabling settings and an explicit no-tools instruction. Tool events still require inspection: any tool use, nonzero exit, error event, missing completion event or empty reply counts as failure. Settings and prompt text alone do not prove that all tools are unavailable. Raw events, stderr, prompts and replies are saved per attempt; timeouts are not retried. Environment/input errors stop execution and preserve existing files. Completed runs with failed attempts exit nonzero while retaining their summary.
 
 ```sh
-python3 docs/loom/2026-12-03-conversation-guidance/evidence/evaluate_conversation.py summarize --output PRIVATE_OUTPUT_DIRECTORY
-python3 docs/loom/2026-12-03-conversation-guidance/evidence/evaluate_conversation.py packets --output PRIVATE_OUTPUT_DIRECTORY
+python3 docs/loom/2026-12-03-conversation-guidance/evidence/probes/evaluate_conversation.py summarize --output PRIVATE_OUTPUT_DIRECTORY
+python3 docs/loom/2026-12-03-conversation-guidance/evidence/probes/evaluate_conversation.py packets --output PRIVATE_OUTPUT_DIRECTORY
 ```
 
 The summary includes per-arm attempts, failures, missing exact literals, response character counts, tool calls and API usage. Reduced length is not success; exact-literal checks are not semantic or factual verification. Reader packets require all 32 attempts to complete without errors or tools. Report incomplete evidence rather than selecting successful replacements.
@@ -41,7 +41,7 @@ Each packet contains the same 16 pairs with neutral pair IDs, `task`, `mandatory
 The main executor gives `reader-1.json` and `reader-2.json` to separate same-service reader contexts, without the mapping, expected winner or the other reader's conclusions. `mandatory_content` is a review cue, not independently verified truth; optional additions are not omission failures. Each verdict contains `pair_id`, `winner` (A/B/tie/uncertain), nonempty `reason` and `quotes`, including at least one exact quote per side: `{"side":"A","quote":"exact response excerpt"}`. Findings, when present, contain side, quote, explanation, kind (`factual_error`/`judgment_call`) and severity (`critical`/`requested-important`/`optional`/`none`) so necessary-content omissions remain auditable.
 
 ```sh
-python3 docs/loom/2026-12-03-conversation-guidance/evidence/evaluate_conversation.py validate \
+python3 docs/loom/2026-12-03-conversation-guidance/evidence/probes/evaluate_conversation.py validate \
   --output PRIVATE_OUTPUT_DIRECTORY --reader-one PRIVATE_VERDICTS_ONE --reader-two PRIVATE_VERDICTS_TWO
 ```
 

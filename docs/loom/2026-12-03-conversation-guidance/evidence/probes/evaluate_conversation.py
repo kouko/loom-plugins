@@ -42,7 +42,7 @@ def write_json(path, value):
 
 def private_root(path):
     root = Path(path).resolve()
-    repo = Path(__file__).resolve().parents[4]
+    repo = Path(__file__).resolve().parents[5]
     if not root.is_relative_to(Path("/private/tmp")) or root.is_relative_to(repo):
         raise ValueError("output must resolve under /private/tmp, outside the repository")
     return root
