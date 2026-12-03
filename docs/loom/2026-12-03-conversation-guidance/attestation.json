@@ -23,11 +23,11 @@
       "verdict": "PASS_WITH_NOTES",
       "lens": "code",
       "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
-      "review_target_sha": "0a3c84d4ab542e75793e568a8ad0d4cacd9d85bf",
+      "review_target_sha": "56e56ce7308866d0fa3d299543966725482eeef4",
       "dimension_scores": {
         "security": "PASS",
         "architecture": "PASS",
-        "correctness": "PASS_WITH_NOTES — Runtime policy and public aggregate evidence reconcile, but post-trust real-provider behavior and the timed-out decision case remain unverified; the acceptance report explicitly preserves both gaps. Private historical answers were outside this review's authorized scope.",
+        "correctness": "PASS_WITH_NOTES — The independent tester's public supplementary evidence now supports bounded post-trust real-provider entry and decision behavior, including a successful full-guide read. The former two gaps are closed for those public cases. Private historical answers remain outside authorized review scope, and the original incomplete comparison and retained content-selection warnings remain limitations.",
         "naming": "PASS",
         "tests": "PASS",
         "refactoring": "PASS",
@@ -40,9 +40,9 @@
       },
       "findings": [],
       "notes": [
-        "Independently consulted installed engineering-quality baseline, tests, code-design and dependent docs standards. Ran all three changed pytest modules together: 99 passed, no skips. Exercised the local evaluator through its public CLI using only newly created synthetic public data and a fake executable: 32 fake attempts, packet generation and two complete 16-tie validations passed; no provider call.",
-        "The common prose path avoids visual tools, preserves existing visual routing and stable identities, and scopes shortened responses to relevant content. The source and report distinguish 40 bounded real attempts, four timeouts, incomplete original comparison, exploratory complete-pair analysis and localhost receipt from post-trust real-provider effects. Aggregate reader warnings remain disclosed; unavailable private quotations do not independently establish an actionable source defect. No overall-quality-win claim was found in the inspected validation/report.",
-        "This is one fresh inherited native reviewer identity; model and effort are unobservable, not asserted. No full package suite, adversarial program, private packet/history, other-agent verdict, live model call, plugin installation, trust mutation, repository edit or GitHub publication was performed. Oracle inherited/null; complex/unobservable-main-profile; count 0."
+        "Same Round1 reviewer identity and unchanged functional content, reported digest 8d03b8e628cd8d724aa882c3895e9719970d7406. Independently checked 9918d0ad..6ca59234: only acceptance report, acceptance evidence and validation changed. Then independently read the complete 6ca59234..56e56ce7 diff: only validation opening/status and original-versus-supplement authorization wording changed, now consistent with the supplementary evidence. Previously confirmed an empty runtime/plugin/README diff from the original reviewed target 0a3c84d4. Prior standards consultation and 99 passing changed-module tests plus synthetic evaluator CLI verification carry over; no repeat tests were warranted by evidence-only edits.",
+        "Read revised report and supplementary public evidence. Two additional user-authorized public OpenAI attempts succeeded after normal trust, host-recorded model/effort remain distinguished from backend inference, conditions 1/4 are re-tested, and 2/3/5 are explicit carryovers. Original 40 attempts, four timeouts, exploratory 13-pair limits and both retained warnings remain disclosed. Revised all-works acceptance status does not claim an overall quality advantage or repair the incomplete original comparison. Supplementary observations are attributed to the independent acceptance tester; this reviewer did not inspect native session logs or independently repeat model calls.",
+        "This evidence refresh is not a new functional review round. Inherited native model/effort remain unobservable. No private packets, raw/session logs, other-agent verdicts, live calls, full package suite, adversarial program, plugin/trust change, repository edit, commit or GitHub publication. Resolver: complex; unobservable-main-profile; effective_profile inherited; overrides null; count 0."
       ],
       "reviewer": "/root/conversation_code_review",
       "vendor": "codex",
@@ -52,11 +52,11 @@
       "verdict": "PASS",
       "lens": "skill",
       "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
-      "review_target_sha": "0a3c84d4ab542e75793e568a8ad0d4cacd9d85bf",
+      "review_target_sha": "56e56ce7308866d0fa3d299543966725482eeef4",
       "dimension_scores": {
-        "omission": "PASS — Common prose entry, trivial-answer exception, completeness protections, conditional visual steps and artifact boundaries are present. The acceptance gaps are explicitly retained rather than represented as completed evidence.",
+        "omission": "PASS — Common prose entry, trivial-answer exception, completeness protections, conditional visual steps and artifact boundaries are present. The supplementary public independent evidence records bounded post-trust entry, full-guide reading in case 6 and decision behavior; historical limitations remain disclosed.",
         "ambiguity": "PASS — Necessary context takes precedence over compression; real decisions retain alternatives while routine factual/status answers need no artificial menu. Explicit prose-only requests prevail.",
-        "inconsistency": "PASS — Runtime routing, full/coexistence cards, generated rule, manifests and public guides agree; one non-blocking example still includes an unnecessary closer. Intentional relaxation of forced menus and visuals matches the approved spec.",
+        "inconsistency": "PASS — The publication status inconsistency is fixed: the opening now distinguishes original attempts and limitations from the successful supplement and bounded acceptance. Runtime routing, full/coexistence cards, generated rule, manifests and public guides agree; one non-blocking example still includes an unnecessary closer. Intentional relaxation of forced menus and visuals matches the approved spec.",
         "incorrect-fact": "PASS — Stable identity and bundled paths match the actual hook/registration consumers; release metadata is synchronized. Aggregate reports distinguish historical attempts, incomplete pairs, pre-trust replies, catalog loading and post-trust localhost receipt without claiming real-provider improvement.",
         "missing-population": "PASS — The published original and exploratory populations, timeouts, completed-pair selection, reader counts and scope limits are separately named; percentage changes recompute from the published counts.",
         "user-judgment-leak": "PASS — The guidance preserves real choices, consequences and confirmation requirements without turning diagnostic or routine next steps into artificial user decisions. No new account, paid service or data-transfer obligation is introduced by the runtime change.",
@@ -74,7 +74,7 @@
       "notes": [
         "Independently consulted installed reviewer/lenses and the full engineering-quality docs and code-design standards. Read intent before implementation, inspected whole changed runtime prose and its hook/catalog/generated-rule consumers, and compared changed polarity against the base.",
         "Ran the three changed focused pytest modules with existing system Python: 99 passed in 0.59s. Initial uv attempts could not write the default cache or resolve the empty offline alternate cache; no packages were installed. No full suite, live provider calls, trust changes or private evidence reads were performed.",
-        "This is a source-contract review, not a complete behavioral acceptance pass. Post-trust real-provider output, full-reference reading and the timed-out decision case remain unverified. The two aggregate requested-important judgment-call warnings remain disclosed; private answers were not independently reread, and no overall quality win is inferred. Native model/effort are inherited and unobservable."
+        "Publication-only supplement reviewed diff 9918d0ad..6ca59234 and current public report/evidence, then verified the reported status inconsistency fixed in diff 6ca59234..56e56ce7. No functional change or new review round; no tests rerun. Supplementary independent evidence attributes two successful normally trusted OpenAI attempts and a completed full-reference read in case 6. This reviewer read no native logs or raw answers and performed no new calls. Original incomplete comparison, negative warnings and absence of an overall quality-win conclusion remain. Native model/effort are inherited and unobservable."
       ],
       "reviewer": "/root/conversation_skill_review",
       "vendor": "codex",
@@ -85,11 +85,11 @@
   "selection": null,
   "intent_confirmed_sha": "8bcd070106f6a5c2b761434e4168d89cd3d241ed",
   "tested_commit": "e92969707",
-  "reviewed_commit": "0a3c84d4ab542e75793e568a8ad0d4cacd9d85bf",
+  "reviewed_commit": "56e56ce7308866d0fa3d299543966725482eeef4",
   "acceptance_status": [
     {
       "acceptance": 1,
-      "status": "partly"
+      "status": "works"
     },
     {
       "acceptance": 2,
@@ -101,7 +101,7 @@
     },
     {
       "acceptance": 4,
-      "status": "partly"
+      "status": "works"
     },
     {
       "acceptance": 5,
