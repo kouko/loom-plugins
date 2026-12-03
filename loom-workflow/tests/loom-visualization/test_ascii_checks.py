@@ -459,6 +459,8 @@ def test_ascii_broken_pipe_flagged_with_line_col():
     # The trunk hangs past a joint drawn further left: its lower end is blank.
     issues = ascii_find_issues(["X ---+", "     |", "Y-+-> Z"])
     assert [(ln, col) for ln, col, _msg in issues] == [(2, 5)]
+    # Two parallel trunks, the right one drifted: not an empty table row.
+    assert ascii_find_issues(["A    B", "|     |", "|    |", "C    D"]) != []
 
 
 def test_ascii_aligned_dag_no_drift():

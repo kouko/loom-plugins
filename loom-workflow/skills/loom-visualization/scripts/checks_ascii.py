@@ -5,14 +5,17 @@ drift, the model fixes. It does NOT lay out and does NOT edit the diagram.
 
 The box-drawing checks know only box-drawing glyphs, so a connector diagram
 drawn with + - | v ^ passed them vacuously. The input is split into regions
-at blank lines and code-fence lines, and each region is checked only when it
-carries a real connector: a `+` with a `|`, `v` or `^` directly above or
-below, a `|` directly over a standalone `v` (or a `^` over a `|`), or a line
-made only of `|`, `v` and `^` other than two or more bare pipes (an empty
-table row). Prose pipes, `+-` tolerances, GFM tables (`|---|`, empty rows
-included) and Mermaid edge labels (`-->|label|`) never trigger the check;
-a region that holds a real connector is checked as a whole, so keep tables
-and prose apart from a diagram by a blank line.
+at blank lines and code-fence lines. A region holding a GFM delimiter row
+(cells of `:?-+:?` between pipes, such as `|---|:--:|` or `---|---`) is a
+markdown table and is skipped whole; this is the one place tables are
+recognised. Any other region is checked only when it carries a real
+connector: a `+` with a `|`, `v` or `^` directly above or below, a `|`
+directly over a `v` (or a `^` over a `|`), or a line made only of `|`, `v`
+and `^`. Prose pipes, `+-` tolerances and Mermaid edge labels
+(`-->|label|`) never trigger the check; a region that holds a real
+connector is checked as a whole, so keep prose and tables apart from a
+diagram by a blank line. An ASCII grid table with `+---+` borders has no
+delimiter row and is checked as a diagram, which a correct grid passes.
 Inside such a region:
 
 - a `|` needs a `|`, `+`, `v` or `^` directly above or below, must not
@@ -29,6 +32,7 @@ Display columns come from the shared width primitive (CJK Wide = 2 cells).
 """
 
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -40,6 +44,15 @@ STEMS = frozenset("|+")
 BLANK = frozenset((None, " "))
 HORIZONTAL = frozenset("-<>")
 LONE_GLYPHS = frozenset("|v^")
+# GFM table delimiter row: `:?-+:?` cells with at least one pipe, as in
+# `|---|`, `---|---` or `| :-- | --: |`.
+_CELL = r"\s*:?-+:?\s*"
+DELIMITER_ROW = re.compile(rf"\|?{_CELL}(\|{_CELL})*\|?")
+
+
+def _is_delimiter_row(line: str) -> bool:
+    text = line.strip()
+    return "|" in text and DELIMITER_ROW.fullmatch(text) is not None
 
 
 def _cells(line: str) -> dict[int, str]:
@@ -65,17 +78,13 @@ def _has_connector(grid: list[dict[int, str]]) -> bool:
     for i, cells in enumerate(grid):
         below = grid[i + 1] if i + 1 < len(grid) else {}
         glyphs = {ch for ch in cells.values() if ch != " "}
-        # Two or more bare pipes alone are an empty table row, not a trunk.
-        table_row = glyphs == {"|"} and list(cells.values()).count("|") > 1
-        if glyphs and glyphs <= LONE_GLYPHS and not table_row:
+        if glyphs and glyphs <= LONE_GLYPHS:
             return True
         for col, ch in cells.items():
             pair = (ch, below.get(col))
             if "+" in pair and set(pair) <= VERTICAL and set(pair) != {"+"}:
                 return True
-            if pair == ("|", "v") and _standalone(below, col):
-                return True
-            if pair == ("^", "|") and _standalone(cells, col):
+            if pair in (("|", "v"), ("^", "|")):
                 return True
     return False
 
@@ -102,6 +111,8 @@ def find_issues(lines: list[str]) -> list[tuple[int, int, str]]:
     """Return [(line_no_1based, display_col_0based, message), ...]."""
     issues: list[tuple[int, int, str]] = []
     for offset, region in _regions(lines):
+        if any(_is_delimiter_row(line) for line in region):
+            continue
         grid = [_cells(line) for line in region]
         if _has_connector(grid):
             issues.extend(
