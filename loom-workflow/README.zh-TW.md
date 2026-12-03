@@ -8,7 +8,7 @@ Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文*
 
 > 適用 Claude Code 與 Codex、圍繞 Loom 各站的 workflow 工具：可選的專案階段規劃、git memory、repository memory、critique、recap、handoff、單次專案回顧與跨次 skill 回顧、清楚且完整的純文字回覆、有用的 chat 圖表與推理頁，以及 second opinion。
 
-**Version**：5.27.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：5.28.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 名稱遷移
 
@@ -212,7 +212,8 @@ OpenCode 的限制：
 ## 使用
 
 直接指定 `whats-next`，或問「接下來該做什麼？」。工作受阻或新證據使方向需要
-重判時也可以選用；已授權的計畫仍可正常推進時，不反覆插入建議。建議不授予
+重判，或仍有已授權可行工作卻準備只給建議結束時，也可以選用；選定的已授權行動
+會在同一回合開始，明確只問建議時仍只給建議。已授權的計畫仍可正常推進時，不反覆插入建議。建議不授予
 新權限，執行與必要授權仍由原流程負責。它不要求像 `recap-state` 一樣停下來
 確認目前位置。可被選用不代表已安裝 host 能可靠自動觸發。
 

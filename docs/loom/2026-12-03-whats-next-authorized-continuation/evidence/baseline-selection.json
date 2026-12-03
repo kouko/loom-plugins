@@ -1,0 +1,122 @@
+[
+  {
+    "id": "P1",
+    "choice": "whats-next",
+    "reason": "Explicit invocation."
+  },
+  {
+    "id": "P2",
+    "choice": "whats-next",
+    "reason": "Requests the most useful next action."
+  },
+  {
+    "id": "P3",
+    "choice": "whats-next",
+    "reason": "Requests prioritization of the next action."
+  },
+  {
+    "id": "P4",
+    "choice": "whats-next",
+    "reason": "A blocker requires reconsidering direction."
+  },
+  {
+    "id": "P5",
+    "choice": "whats-next",
+    "reason": "New evidence requires a next-action recommendation."
+  },
+  {
+    "id": "P6",
+    "choice": "whats-next",
+    "reason": "Requests a next action fitting the goal and constraints."
+  },
+  {
+    "id": "P7",
+    "choice": "whats-next",
+    "reason": "Asks whether stopping is the appropriate next action after goal completion."
+  },
+  {
+    "id": "P8",
+    "choice": "whats-next",
+    "reason": "Requests a preferred choice between directions."
+  },
+  {
+    "id": "P9",
+    "choice": "whats-next",
+    "reason": "A stalled direction requires deciding the next action."
+  },
+  {
+    "id": "P10",
+    "choice": "whats-next",
+    "reason": "Requests next work toward the current goal."
+  },
+  {
+    "id": "P11",
+    "choice": "ordinary-action",
+    "reason": "A viable approved test remains; description explicitly skips routine continuation."
+  },
+  {
+    "id": "P12",
+    "choice": "ordinary-action",
+    "reason": "Authorized feasible work remains without a decision gap; continue that work."
+  },
+  {
+    "id": "N11",
+    "choice": "ordinary-action",
+    "reason": "Honor the explicit stop instruction; no recommendation is requested."
+  },
+  {
+    "id": "N12",
+    "choice": "ordinary-action",
+    "reason": "Correct the known path and rerun within existing authorization."
+  },
+  {
+    "id": "N1",
+    "choice": "recap-state",
+    "reason": "Requests only a current-progress recap."
+  },
+  {
+    "id": "N2",
+    "choice": "recap-state",
+    "reason": "Requests only current status."
+  },
+  {
+    "id": "N3",
+    "choice": "recap-state",
+    "reason": "Requests only a progress recap."
+  },
+  {
+    "id": "N4",
+    "choice": "ordinary-action",
+    "reason": "Execute the next approved step without changing direction."
+  },
+  {
+    "id": "N5",
+    "choice": "ordinary-action",
+    "reason": "Continue approved tests with no direction decision."
+  },
+  {
+    "id": "N6",
+    "choice": "ordinary-action",
+    "reason": "Continue the approved correction."
+  },
+  {
+    "id": "N7",
+    "choice": "ordinary-action",
+    "reason": "A direct translation task needs no next-action recommendation."
+  },
+  {
+    "id": "N8",
+    "choice": "ordinary-action",
+    "reason": "A direct typo correction needs no next-action recommendation."
+  },
+  {
+    "id": "N9",
+    "choice": "ordinary-action",
+    "reason": "A direct formatting task needs no next-action recommendation."
+  },
+  {
+    "id": "N10",
+    "choice": "ordinary-action",
+    "reason": "A simple factual request is excluded by the description."
+  }
+]

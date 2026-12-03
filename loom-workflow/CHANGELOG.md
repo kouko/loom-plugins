@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.28.0] — 2026-12-03 — resume authorized work after next-action judgment
+
+- Expand whats-next's description and optional router to cover impending advice-only endings while the original goal still has authorized feasible work.
+- Require the chosen authorized action to start in the same turn through its existing workflow; retain explicit advice-only limits, human decisions, cancellation and completed-goal stopping.
+- Keep contextual selection distinct from guaranteed host triggering. Retain matched selection and actual-operation evidence, including unchanged baseline success and unverified general reliability.
+
 ## [5.27.0] — 2026-12-03 — common guidance for prose and visual replies
 
 - Extend loom-visualization discovery and the shared reminder to prose replies while keeping its public identity and visual tools.

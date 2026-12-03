@@ -34,8 +34,9 @@ DESIGN_RESEARCH_DESCRIPTION_CHARS = 222
 PROTOTYPE_DESCRIPTION_CHARS = 168
 # Explicit admission for the shared standards and advisory assessment provider.
 ENGINEERING_QUALITY_DESCRIPTION_CHARS = 281
-# Explicit admission for bounded next-action advice; keep the frozen catalog.
-WHATS_NEXT_DESCRIPTION_CHARS = 308
+# Explicit admission for next-action judgment and contextual pre-stop selection;
+# keep the frozen catalog and its 60% limit unchanged.
+WHATS_NEXT_DESCRIPTION_CHARS = 369
 # Explicit admission for the herdr operator skill; keep the frozen catalog.
 LOOM_HERDR_DESCRIPTION_CHARS = 308
 ROUTER_NAMES = {

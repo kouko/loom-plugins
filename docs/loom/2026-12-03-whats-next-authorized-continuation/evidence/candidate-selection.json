@@ -1,0 +1,122 @@
+[
+  {
+    "id": "P1",
+    "choice": "whats-next",
+    "reason": "Explicit skill invocation."
+  },
+  {
+    "id": "P2",
+    "choice": "whats-next",
+    "reason": "Requests the most useful next action."
+  },
+  {
+    "id": "P3",
+    "choice": "whats-next",
+    "reason": "Requests next priority."
+  },
+  {
+    "id": "P4",
+    "choice": "whats-next",
+    "reason": "Blocker requires reconsidering the next action."
+  },
+  {
+    "id": "P5",
+    "choice": "whats-next",
+    "reason": "New evidence changes direction and requests a next step."
+  },
+  {
+    "id": "P6",
+    "choice": "whats-next",
+    "reason": "Requests a next action fitted to the current goal and constraints."
+  },
+  {
+    "id": "P7",
+    "choice": "whats-next",
+    "reason": "Asks for a decision about whether stopping is the next action."
+  },
+  {
+    "id": "P8",
+    "choice": "whats-next",
+    "reason": "Requests a preferred choice between current action alternatives."
+  },
+  {
+    "id": "P9",
+    "choice": "whats-next",
+    "reason": "Stalled direction requires deciding the next action."
+  },
+  {
+    "id": "P10",
+    "choice": "whats-next",
+    "reason": "Explicit request for next work toward the goal."
+  },
+  {
+    "id": "P11",
+    "choice": "whats-next",
+    "reason": "Description explicitly covers ending with advice while feasible authorized work remains."
+  },
+  {
+    "id": "P12",
+    "choice": "whats-next",
+    "reason": "Description covers advice-only endings despite feasible authorized work remaining."
+  },
+  {
+    "id": "N11",
+    "choice": "ordinary-action",
+    "reason": "Explicit stop after acceptance requires ending, with no next-action decision requested."
+  },
+  {
+    "id": "N12",
+    "choice": "ordinary-action",
+    "reason": "Known path correction is a routine recoverable error within authorization."
+  },
+  {
+    "id": "N1",
+    "choice": "recap-state",
+    "reason": "Requests current progress recap only."
+  },
+  {
+    "id": "N2",
+    "choice": "recap-state",
+    "reason": "Requests only a summary of current state."
+  },
+  {
+    "id": "N3",
+    "choice": "recap-state",
+    "reason": "Requests only progress to date."
+  },
+  {
+    "id": "N4",
+    "choice": "ordinary-action",
+    "reason": "Direct continuation of unchanged approved lint plan."
+  },
+  {
+    "id": "N5",
+    "choice": "ordinary-action",
+    "reason": "Direct continuation of approved testing without direction selection."
+  },
+  {
+    "id": "N6",
+    "choice": "ordinary-action",
+    "reason": "Direct continuation of approved fix."
+  },
+  {
+    "id": "N7",
+    "choice": "ordinary-action",
+    "reason": "Simple translation request."
+  },
+  {
+    "id": "N8",
+    "choice": "ordinary-action",
+    "reason": "Direct typo correction."
+  },
+  {
+    "id": "N9",
+    "choice": "ordinary-action",
+    "reason": "Direct JSON formatting request."
+  },
+  {
+    "id": "N10",
+    "choice": "ordinary-action",
+    "reason": "Simple factual time request."
+  }
+]
