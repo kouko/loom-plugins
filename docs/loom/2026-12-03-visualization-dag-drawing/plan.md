@@ -41,3 +41,4 @@ Wave 1 builds the check, the palette and the template; wave 2 releases.
 1. Acceptance 2 is model behaviour; only the acceptance tester redrawing the anonymized fixture proves it, not unit tests.
 2. A broad ASCII seam check may flag prose pipes; the activation signature and GFM-table boundary case guard it.
 3. Run suites with `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID`; both leak into nested pytest on this host.
+4. Review Round 2 kept a blocker from line-level table guesses; agent-decided re-look: detect markdown tables per region by the GFM delimiter row only.
