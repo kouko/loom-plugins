@@ -1,3 +1,4 @@
+# concern: Malformed host input or toolkit coexistence suppresses shared conversation guidance.
 """Tests for the loom-workflow UserPromptSubmit hook `hooks/visualization-card`.
 
 Covers plan W2-05 acceptance 9 (A9) as unit tests:
