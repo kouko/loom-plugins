@@ -6,7 +6,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 
 Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW.md)
 
-> Claude Code と Codex 向けの、Loom の station を取り巻く workflow ツール群：任意の段階的なプロジェクト計画、git memory、repository memory、critique、recap、handoff、1 回のプロジェクト振り返りと複数 session の skill 振り返り、chat の図表と推論ページ、second opinion。
+> Claude Code と Codex 向けの、Loom の station を取り巻く workflow ツール群：任意の段階的なプロジェクト計画、git memory、repository memory、critique、recap、handoff、1 回のプロジェクト振り返りと複数 session の skill 振り返り、必要な内容を保つ明快な文章、役に立つ chat の図表と推論ページ、second opinion。
 
 **Version**：5.27.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
