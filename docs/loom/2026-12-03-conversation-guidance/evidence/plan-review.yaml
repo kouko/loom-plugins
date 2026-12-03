@@ -1,0 +1,10 @@
+verdict: PASS
+lens: plan
+reviewed_sha: docs/loom/2026-12-03-conversation-guidance/plan.md
+dimension_scores:
+  deletion-first: PASS
+findings: []
+notes:
+  - "no simpler shape"
+  - "The three tasks separate shared policy, required discovery/release synchronization, and behavioral evidence. Keeping the existing skill identity, hook, reference owner, and tests avoids parallel policy machinery; removing the actual registered-entry check would lose Acceptance 1 evidence."
+  - "Read the installed reviewer and lens contracts, engineering-quality public entry, code-design and docs standards, confirmed intent, spec, complete draft plan, existing skill/plain-language reference, and kickoff defaults. Private historical research was not inspected."

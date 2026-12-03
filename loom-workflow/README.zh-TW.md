@@ -6,9 +6,9 @@
 
 Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文**
 
-> 適用 Claude Code 與 Codex、圍繞 Loom 各站的 workflow 工具：可選的專案階段規劃、git memory、repository memory、critique、recap、handoff、單次專案回顧與跨次 skill 回顧、chat 圖表與推理頁，以及 second opinion。
+> 適用 Claude Code 與 Codex、圍繞 Loom 各站的 workflow 工具：可選的專案階段規劃、git memory、repository memory、critique、recap、handoff、單次專案回顧與跨次 skill 回顧、清楚且完整的純文字回覆、有用的 chat 圖表與推理頁，以及 second opinion。
 
-**Version**：5.26.3 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：5.27.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 名稱遷移
 
@@ -53,7 +53,7 @@ plugin 用到並不算數。這條規則只 gate
 | 結束 session，或在新 session 接續 | `handoff` | 保存狀態，或驗證保存的狀態後接續。 |
 | 想從 session 找出改善點 | `project-retro`、`skill-retro` | 回顧一次 session 的專案問題，或從所選快照找反覆出現的 skill 問題；只提案，不修改。 |
 | 想請另一個執行者審查 | `independent-advisor` | 取得第二意見；費用與外送資料需經授權。 |
-| 需要用圖表說明關係 | `loom-visualization`、`loom-interactive-diagram` | 在對話顯示表格或圖，或建立可編輯圖表。 |
+| 需要清楚的文字或有用的圖表說明 | `loom-visualization`、`loom-interactive-diagram` | 寫出精簡且完整的對話回覆、顯示有用的表格或圖，或建立可編輯圖表。 |
 | 明確要求建立目標 | `goal-create` | 起草 session 目標，只在指名時執行。 |
 | 不確定該用哪個工具 | `using-loom-workflow` | 分派請求；各工具也能直接呼叫。 |
 
@@ -82,7 +82,7 @@ plugin 用到並不算數。這條規則只 gate
 | [`skill-retro`](skills/skill-retro/README.zh-TW.md) | 將所選過去或目前 Claude Code 與 Codex session 快照，對照可讀取的目標 skill 原始檔或相關 plugin 整合，提出有來源的方案。排除擷取後新增事件，來源路徑不須在本機安裝。兩次不同 session 才升為提案，單次仍待累積證據；不直接套用修改。 |
 | [`project-retro`](skills/project-retro/README.md) | 依要求唯讀回顧目前或指定的一次開發 session，以可追溯的原始紀錄提出專案改善建議；skill 問題另列為候選，不修改檔案。 |
 | [`independent-advisor`](skills/independent-advisor/README.zh-TW.md) | 明確要求外部 agent 審查 code、plan 或決策時，交由 `loom-code:external-review` 執行並保留原審查標準；也能向不同 model tier、effort 或廠商取得開放式 second opinion。花錢或把資料送出本機需經同意。 |
-| [`loom-visualization`](skills/loom-visualization/README.md) | 在 coding harness 的 chat 裡，把比較、流程、決策、狀態與推理鏈呈現成讀者 client 真的顯示得出來的表格、ASCII 圖或 Mermaid block；推理頁 mode 把已經存在的推理渲染成自包含頁面。plain-language reference 收錄寫法指引、選項判斷規則、八種對話情境表格與表格規則，另有軟體、設計、商業三份表格集。不用於 Obsidian 筆記。 |
+| [`loom-visualization`](skills/loom-visualization/README.md) | 在 coding chat 寫出清楚、精簡且完整的純文字回覆，保留必要前文與驗證範圍；比較、流程、決策、狀態與推理鏈需要時使用表格、ASCII 圖或 Mermaid，推理頁 mode 把既有推理呈現成自包含頁面。共用 plain-language reference、對話情境表格與軟體、設計、商業三份表格集繼續可用。不套用於 Obsidian 筆記或持久化產物的寫作慣例。 |
 | [`loom-interactive-diagram`](skills/loom-interactive-diagram/README.md) | 在 Loom 變更或獨立討論中建立、驗證可編輯的 draw.io 圖表；每次編輯既有外部圖表前，先確認是否複製進專案。 |
 | [`loom-herdr`](skills/loom-herdr/README.md) | 操作 herdr 的 pane、agent 與對話：先載入已安裝 herdr 自己的指示，再加上跨開啟中 pane 的對話搜尋、由一方主導的 agent 間對話，以及 Codex sandbox 協助。只在指名 herdr 時選用。 |
 | [`goal-create`](skills/goal-create/README.zh-TW.md) | 只在指名呼叫時執行。SESSION 根據對話證據或已確認的 intent/spec 起草四欄 goal prompt，在 host 接受時啟用，否則誠實提供復原操作；不操作 Loom 流程。 |
@@ -203,7 +203,7 @@ OpenCode 的限制：
 
 在 Claude Code、Codex 與 OpenCode 上，`loom-workflow` 透過 UserPromptSubmit hook，在你每次送出訊息時
 把 loom-visualization 的 visualization card（用使用者的語言回覆、結論先講、白話說明、
-照字面講不用比喻、用表格或圖）送給 agent，每輪最多增加 181 個英文字。以下情況收不到：
+保留必要前文與驗證範圍、使用有用的表格或圖）送給 agent，每輪最多增加 181 個英文字。以下情況收不到：
 
 - Codex IDE 擴充功能與 Codex app
 - Antigravity 桌面 app 與 IDE（plugin 的 hook 與 rule 只在 `agy` CLI 執行）

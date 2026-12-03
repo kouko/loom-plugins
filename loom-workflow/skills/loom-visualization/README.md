@@ -2,15 +2,15 @@
 
 [Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.md) / loom-visualization
 
-Present comparisons and relationships in a form the reader’s coding client can actually display.
+Write clear, concise and complete coding-chat replies, using prose or useful visuals.
 
 ## When to use
 
-Use this when a comparison, decision, flow, state change or relationship is clearer as a table or diagram. A single fact or a short explanation needs no visual.
+Use this for prose explanations and reports, and when a comparison, decision, flow, state change or relationship is clearer as a table or diagram. A trivial one-line answer can use the per-turn reminder directly; prose needs no diagram setup.
 
 ## What you get
 
-A chat table or diagram chosen for the information and client. Plain-language guidance covers decisions and reports; a separate page mode can turn already documented reasoning into a standalone HTML page.
+Common plain-language guidance preserves necessary context, exact payloads, role distinctions and verification limits before shortening. Real decisions retain meaningful alternatives; routine replies need no artificial menu. Requested recaps and required progress/confirmation remain. Useful visuals still follow the information and client; a separate page mode can turn already documented reasoning into a standalone HTML page.
 
 ## How to use
 
@@ -24,7 +24,7 @@ Use loom-workflow:loom-visualization to explain the review handoffs in this codi
 
 ## Boundaries
 
-- Coding chat defaults to Markdown tables. Mermaid is used only where the client is known to render it; a shell-based client check does not authorize Mermaid in chat.
+- Explicit prose-only requests stay prose. Visual chat replies default to Markdown tables. Mermaid is used only where the client is known to render it; a shell-based client check does not authorize Mermaid in chat.
 - Drawn text diagrams use width-aware generation and alignment checks, especially for CJK labels.
 - Page mode presents reasoning already in the source; it is not a way to invent missing evidence or publish without authorization.
 - Obsidian notes use their own visualization workflow. Editable diagram files belong to loom-interactive-diagram.

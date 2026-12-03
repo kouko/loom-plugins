@@ -6,9 +6,9 @@ Skill guides open in English unless a matching translation is available.
 
 Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 
-> Workflow tools around the Loom stations for Claude Code and Codex: optional staged project roadmaps, git memory, repository memory, critique, recap, handoff, single-session retro, recurring skill retrospective, chat visualizations and reasoning pages, and second opinions.
+> Workflow tools around the Loom stations for Claude Code and Codex: optional staged project roadmaps, git memory, repository memory, critique, recap, handoff, single-session retro, recurring skill retrospective, clear and complete prose replies, useful chat visualizations and reasoning pages, and second opinions.
 
-**Version**: 5.26.3 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
+**Version**: 5.27.0 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
 
 ## Name migration
 
@@ -57,7 +57,7 @@ These tools are selected by need; the rows are not steps to execute in order.
 | You end a session or resume in another | `handoff` | Save state to a file or verify it before resuming. |
 | You want to learn from sessions | `project-retro`, `skill-retro` | Review one session for project improvements, or selected snapshots for recurring skill issues. Propose changes without applying them. |
 | You want another executor's review | `independent-advisor` | Get a second opinion with authorization for cost and material sent off the machine. |
-| A relationship needs a visual explanation | `loom-visualization`, `loom-interactive-diagram` | Show a chat table or diagram, or create an editable diagram. |
+| A reply needs clear prose or a useful visual explanation | `loom-visualization`, `loom-interactive-diagram` | Write a concise, complete chat reply; show a useful table or diagram, or create an editable diagram. |
 | You explicitly ask for a goal | `goal-create` | Draft a session goal; runs only when named. |
 | You are unsure which tool to use | `using-loom-workflow` | Route your request; each tool can also be invoked directly. |
 
@@ -88,7 +88,7 @@ Sixteen skills: fifteen tools and one optional router.
 | [`skill-retro`](skills/skill-retro/README.md) | Review selected past or current Claude Code and Codex session snapshots against readable target skill sources or related plugin integration; return source-linked proposals without applying changes. Current snapshots exclude events after capture; source paths need no local installation. Two distinct sessions promote a proposal; one remains pending. |
 | [`project-retro`](skills/project-retro/README.md) | On request, review the current or one specified coding session for source-backed project development improvements. Report possible skill issues separately as candidates; do not edit files. |
 | [`independent-advisor`](skills/independent-advisor/README.md) | Route an explicitly requested outside code, plan or decision review through `loom-code:external-review`, preserving the owning review's criteria; also get an open-ended second opinion from another model tier, effort or vendor. Spending money or sending material off the machine needs approval. |
-| [`loom-visualization`](skills/loom-visualization/README.md) | Show comparisons, flows, decisions, states, or reasoning chains in coding-harness chat as a table, ASCII diagram, or Mermaid block that actually displays in the reader's client; a reasoning page mode renders documented reasoning as a standalone page. Its plain-language reference holds a writing guide, a decision-option rule, eight conversation-situation tables and table rules; three table collections cover software, design and business. Not for Obsidian notes. |
+| [`loom-visualization`](skills/loom-visualization/README.md) | Write clear, concise and complete prose replies in coding chat, preserving necessary context and verification limits. Use tables, ASCII diagrams or Mermaid when useful for comparisons, flows, decisions, states or reasoning chains; a reasoning page mode renders documented reasoning as a standalone page. Its shared plain-language reference and conversation tables remain available alongside software, design and business table collections. Not for Obsidian notes or artifact-writing conventions. |
 | [`loom-interactive-diagram`](skills/loom-interactive-diagram/README.md) | Create and validate editable draw.io diagrams during Loom changes or standalone discussions. Ask before editing an existing external diagram whether to copy it into the project; report the selected file path. |
 | [`loom-herdr`](skills/loom-herdr/README.md) | Operate herdr panes, agents and conversations: loads the installed herdr's own instructions, then adds conversation search across open panes, led agent-to-agent conversations and Codex sandbox help. Selected only when you name herdr. |
 | [`goal-create`](skills/goal-create/README.md) | Invoked by name only. SESSION drafts a four-field goal prompt from conversation evidence or confirmed intent/spec and activates it when accepted by the host, with an honest recovery action otherwise. It does not operate the Loom workflow. |
@@ -215,7 +215,7 @@ Limits on OpenCode:
 
 On Claude Code, Codex and OpenCode, `loom-workflow` sends the visualization card for
 loom-visualization (reply in the user's language, conclusion first, plain words,
-literal wording, tables and diagrams) to the agent on every message you send,
+necessary context and verification limits, useful tables and diagrams) to the agent on every message you send,
 through a UserPromptSubmit hook; it adds up to 181 words per turn. It does not
 reach:
 

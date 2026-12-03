@@ -103,15 +103,13 @@ Replace an abstract noun with "you do X, you see Y".
 ### 5. Ask decision questions with real alternatives
 
 A yes-or-no confirmation (publish, delete, confirm a restatement) is asked
-directly, with no invented alternatives. When asking or answering how to do
-something (you ask the user to decide how, or the user asks you how), the
-reply lists at least two workable alternatives and marks the one you
-recommend. Before sending, check three commonly missed alternatives: do
-nothing or later, a smaller or simpler version, and combining two of the
-listed options. For each of the three, the reply either lists it or says in
-one short clause why it is ruled out, however many other options are listed;
-when only two alternatives remain, those clauses say why there is no third.
-Give each option one sentence on what choosing it changes for the user.
+directly, with no invented alternatives. For a real decision between workable
+paths, explain the alternatives and their consequences, marking your
+recommendation. Consider doing nothing or later, a smaller version, and
+combining options when consequential; omit filler alternatives and rejection
+clauses. Routine factual answers, status reports and diagnostic next steps
+need no artificial menu. Preserve meaningful options and safe operating order
+when they affect the user's choice.
 
 Why: in Paul Nutt's study of 400 business decisions, about half failed, and
 failure was more likely when the first idea was adopted
@@ -147,9 +145,9 @@ failing case.
 
 ### 6. Show shaped content as tables or diagrams
 
-Option comparisons, flows of three or more steps, branches and state
-changes go into a table or diagram, following loom-visualization's
-`SKILL.md`.
+Use a table or diagram for option comparisons, flows of three or more steps,
+branches and state changes when it helps, following loom-visualization's
+`SKILL.md`. Honor an explicit prose-only request.
 
 | Hard to read | Plain |
 |---|---|
@@ -157,7 +155,19 @@ changes go into a table or diagram, following loom-visualization's
 
 ### 7. Give only what the user needs
 
-Leave out process detail unless the user asks for it.
+Leave out empty openings, duplicate conclusions, unrequested closers and
+unneeded process detail. Keep requested recaps, clarification and the host's
+required progress and confirmation steps.
+
+Preserve necessary exact commands, errors, identifiers and units, negation,
+conditions, applicable prior constraints and distinctions between roles.
+Distinguish what was verified now, historical statements and unverified
+inferences; uncertainty is useful information, not removable hedging. Explain
+meaningful changes in advice. Keep only the context relevant to this request.
+
+Use complete explanations when the user is confused, wording is ambiguous,
+operating order matters, a real decision is needed or evidence has limits.
+Concision has no universal word cap and does not require sentence fragments.
 
 Being concise means leaving out content that the user does not need. It
 never means dropping the words that connect a sentence: keep "that",

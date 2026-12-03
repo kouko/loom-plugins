@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.27.0] — 2026-12-03 — common guidance for prose and visual replies
+
+- Extend loom-visualization discovery and the shared reminder to prose replies while keeping its public identity and visual tools.
+- Preserve necessary context, exact payloads, role distinctions and verification limits before shortening; remove empty ceremony and repeated conclusions.
+- Reserve alternatives for real decisions, retain requested recap and required progress/confirmation, and honor explicit prose-only requests.
+
 ## [5.26.3] — 2026-11-23 — restore literal em-dash in manifest description
 
 - The plugin description stores the em-dash as `—` again instead of the `\u2014` escape the 5.26.2 bump wrote.
