@@ -194,7 +194,25 @@ cost savings or reliable behavior across all conversations. Missing pairs,
 repeated contexts, same-service judges and post-failure exploratory selection
 limit generalization. The original full comparison remains incomplete.
 
-The independent acceptance report is partial for entry behavior and complete
-decision explanation. The original 40-attempt authorization is exhausted;
-additional real-provider attempts require separate user authorization. No
-extra generation is implied by this report or by the zero-LLM observation.
+The original 40-attempt authorization was exhausted with entry behavior and
+complete decision explanation still partial. On 2026-12-03 the user explicitly
+authorized two additional public cases (normal explanation and actual decision),
+one attempt each, through OpenAI gpt-6.1-sol with requested low effort, unknown
+cost, no retry and no additional private history. Total authorized attempts are
+42; the original 40 observations remain unchanged.
+
+Both supplementary attempts completed after normal native hook trust: case 1
+in 12.82 seconds and case 6 in 22.39 seconds, each exit 0. Native session context
+contained the registered common card in both; case 6 also executed a successful
+read of the installed full plain-language reference. Host turn context recorded
+the requested model and low effort, without independently establishing backend
+execution. No rules were manually inserted into either ordinary public prompt.
+The decision reply retained alternatives, month-end uncertainty, an explicit
+eight-hour workday assumption and correctly computed payback comparisons.
+
+Independent acceptance now records all five conditions as works. Conditions 1
+and 4 were re-tested; conditions 2, 3 and 5 retain their unchanged-surface
+carryover evidence with no contrary observation from the new replies. These
+two successful cases establish bounded normal-entry behavior, not a universal
+quality advantage, and do not repair the original incomplete comparison. No
+further generation or merge is authorized by this supplementary result.
