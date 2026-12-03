@@ -1,8 +1,8 @@
 # Common conversation guidance — acceptance test evidence
 
-Tried on 2026-12-03, in a clean copy of the project at aa200bbc2.
+Tried on 2026-12-03, in a clean copy of the project at e92969707.
 
-Fresh no-hardlinks clone exact tested commit: aa200bbc2fa4b3df6ea4ce6c9730c184f6c93ce5. Raw public-control artifacts: `/private/tmp/loom-conversation-guidance-20261203/acceptance-entry`.
+Current clean setup commit: e92969707f3fcc110ecb6e0f5c98238f22b657e8. Original behavior and localhost capture commit: aa200bbc2fa4b3df6ea4ce6c9730c184f6c93ce5. Original raw public-control artifacts: `/private/tmp/loom-conversation-guidance-20261203/acceptance-entry`. The sections below retain those original measurements; the dated re-run section distinguishes the new clean setup and checked carry-over.
 
 ## Setup and invocation record
 
@@ -66,3 +66,15 @@ Fresh no-hardlinks clone exact tested commit: aa200bbc2fa4b3df6ea4ce6c9730c184f6
 - Canonical `report_tested_commit` returned `aa200bbc2`; each of the five report Acceptance cells was checked verbatim against the intent. Existing `acceptance_coverage` parsed statuses as partly / works / works / partly / works.
 - Focused existing check: `uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest -q loom-code/tests/test_evidence_drift_guards.py -k 'coverage or commit_identity'` — 18 passed, 9 deselected in 1.96s. No full suite or new real model call.
 - `git diff --check` clean. Commit message deterministic privacy scan returned an empty finding list; no ambiguous private-party identifiers require a semantic judge. Only the report and this evidence file are included in the acceptance commit.
+
+## Re-run on 2026-12-03, at e92969707
+
+- Fresh no-hardlinks clone checked out exact e92969707f3fcc110ecb6e0f5c98238f22b657e8 detached; clean status. New isolated HOME/CODEX_HOME and empty adopter under `/private/tmp/loom-conversation-guidance-20261203/acceptance-reentry`; no auth link or credentials needed for these local checks.
+- Read the changed files and checked full `git diff --name-only aa200bbc2 e92969707`. Changes comprise report/evidence/publication records, bounded observability research and two provenance-comment lines in the local evaluation helper. Runtime skill/card/reference/hook/manifests and the Acceptance intent are unchanged. No helper execution logic changed.
+- Normal `codex plugin marketplace add <fresh-clean-candidate> --json` and `codex plugin add loom-workflow@loom --json` succeeded, installing candidate 5.27.0. Native `codex debug prompt-input` in the empty adopter returned seven context records with the registered skill catalog present. Card heading was absent; this diagnostic's UserPromptSubmit scope remains unknown. New trust was not bypassed or copied. This setup check does not replace the older post-trust transport capture.
+- 1: carried over — entry manifest, skill discovery, hook, card and policy are byte-identical; fresh normal installation and catalog load succeeded. The older localhost observation proves only instrumented post-trust receipt, and the missing post-trust real-provider behavior remains missing.
+- 2: carried over — exact-payload, role, condition, prior-constraint and verification-boundary rules are unchanged; original cases 3–5 remain the actual evidence, not new measurements.
+- 3: carried over — concision, recap, progress and confirmation rules are unchanged; original cases 1/2/4/7 remain the evidence and the original sampling limit remains.
+- 4: carried over — decision/ambiguity/order/limit guidance is unchanged; preserve case-5 success and case-6 timeout without retry, replacement or inference of a cause.
+- 5: carried over — visual procedures, format validation, boundary rules and prose selection are unchanged, as are the two focused test modules; preserve original case-8/prose observations and 84-test result without claiming a new model measurement.
+- No new real generation, fake-provider capture or full package suite was run in this re-entry. Original real attempts remain eight with seven replies/one timeout; historical 32-attempt limits and two retained important warnings remain unchanged. Full suite belongs to finalize-review and is not substituted by this setup check.
