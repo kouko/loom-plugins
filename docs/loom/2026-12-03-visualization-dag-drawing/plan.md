@@ -22,7 +22,7 @@ Wave 1 builds the check, the palette and the template; wave 2 releases.
 - Test: A1 positive: dag_signal_routes_to_template_12; negative: template_12_ascii_has_no_plus_arrow. A2 positive: template_dag_every_node_connected; boundary: lineage_fixture_redrawn_by_acceptance_tester.
 - Risk: rewrites pinned template; `test_templates.py` join-column pin narrows to box-drawing seams, label and parallel-join pins preserved. Fixture anonymized, same edges and name lengths (agent-decided, public repo).
 
-**W2-01 Release loom-workflow 5.27.0**  after: W1-01, W1-02, W1-03  acceptance: 6
+**W2-01 Release loom-workflow 5.29.0**  after: W1-01, W1-02, W1-03  acceptance: 6
 - Files: loom-workflow/.claude-plugin/plugin.json, loom-workflow/CHANGELOG.md, loom-workflow/README.md, loom-workflow/README.ja.md, loom-workflow/README.zh-TW.md, README.md, loom-workflow/tests/scripts/test_release_metadata.py
 - Test: A6 positive: release_metadata_synchronized; negative: package_suite_full_run.
 - Risk: minor bump (new reference, check behaviour); derived manifests via `scripts/sync_codex_manifests.py --all`, never hand-edited. Bump before finalize-review.
@@ -42,3 +42,4 @@ Wave 1 builds the check, the palette and the template; wave 2 releases.
 2. A broad ASCII seam check may flag prose pipes; the activation signature and GFM-table boundary case guard it.
 3. Run suites with `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID`; both leak into nested pytest on this host.
 4. Review Round 2 kept a blocker from line-level table guesses; agent-decided re-look: detect markdown tables per region by the GFM delimiter row only.
+5. user-decided — trunk took 5.27.0 (#196) and 5.28.0 (#198) during ship, so the release became 5.29.0 after sync-trunk; the user asked for one more review of the merged content (「合併後重新做一次審查」, 2026-12-04), a fourth functional digest beyond the three-digest episode limit.
