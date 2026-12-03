@@ -20,9 +20,9 @@ charter: 1.1
 ### Wave 2 — Bounded behavior evidence
 
 **W2-01 Registered-entry and paired-response evidence** after: W1-02 acceptance: 1,2,3,4,5
-- Files: entry docs/loom/2026-12-03-conversation-guidance/evidence/evaluate_conversation.py, docs/loom/2026-12-03-conversation-guidance/evidence/validation.md
+- Files: entry loom-workflow/tests/local/evaluate_conversation.py, docs/loom/2026-12-03-conversation-guidance/evidence/validation.md
 - Test: A1 positive: prose-entry; boundary: trivial-prose. A2 positive: protected-context; boundary: uncertainty. A3 positive: concise-reply; boundary: requested-recap. A4 positive: real-decision; boundary: routine-status. A5 positive: visual-request; boundary: prose-only.
-- Risk: agent-decided — REQ-1/5 require actual isolated Codex plugin registration/loading, not pasted-guide proof. REQ-2/4 private historical packets remain local. Public evidence contains protocol and aggregate/category results only; preserve host denials and incomplete evidence.
+- Risk: agent-decided — REQ-1/5 require registered entry. The CLI-dependent evaluation runner belongs in tests/local, not the adversarial probe store. REQ-2/4 private packets remain local; publish aggregate/category evidence only and preserve incomplete results.
 
 ## Simplicity check
 - none found
