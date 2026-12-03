@@ -516,3 +516,65 @@ is in the fix range. Every path SKILL.md names exists.
   `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`,
   which finalize-review executes and which refuses the attestation on
   failure.
+
+## Re-run on 2026-12-03, at 9121f78d4
+
+Fix range ab8b74af0..9121f78d4: a1b48f8b5 changes only
+`loom-workflow/skills/loom-visualization/scripts/checks_ascii.py` (tables
+recognised per region by a GFM delimiter row and skipped whole; the
+line-level empty-row exemption removed) and its test; 9121f78d4 is a plan
+note. SKILL.md, templates, references and version files are untouched. Clean
+copy: `git worktree add --detach <scratch>/r3-clean 9121f78d4`; base tree at
+4f95caa25. Setup check: `claude plugin validate ./loom-workflow` →
+"Validation passed with warnings" (same two warnings as the previous run).
+
+- 1: carried over — template 12 and SKILL.md are not in the fix range.
+- 2: re-tested — the template is unchanged, so following it yields the same
+  four sub-diagrams recorded in the previous re-run section. `align.py` at
+  9121f78d4 on the four-fenced-block answer → exit 0; on all four in one
+  block → exit 0. Edge trace unchanged: 35 edges, `diff` against the
+  fixture empty, 29 models.
+- 3: re-tested — every earlier own case, same result: `good1`, `good2`,
+  `bad4`, `mixed_good`, `tbl_empty`, `tbl_empty_good`, `dash_good` exit 0;
+  `bad1`, `bad2`, `bad3`, `bad5`, `mixed_bad`, `tbl_empty_bad`, `dash_bad`
+  exit 1 with the same `line N: col C:` findings. New cases:
+  - `|`-only parallel trunks, correct (`pipes_good`):
+
+    ```
+    raw_a   raw_b
+      |       |
+      |       |
+      |       |
+      v       v
+     stg     stg2
+    ```
+
+    → exit 0. Same with the left trunk's third row drifted one column right
+    (`   |      |`, `pipes_bad`) → exit 1:
+    `line 3: col 2: seam kink: '|' ends in blank space at display-col 2`,
+    `line 4: col 3: seam kink: '|' has no | + v ^ directly above or below at display-col 3`, …
+  - GFM table with an empty row (`| a | b |` / `|---|---|` / `|   |   |` /
+    `| 1 | 2 |`) alone → exit 0; then a blank line and `pipes_good` → exit 0;
+    then a blank line and `pipes_bad` → exit 1 at lines 8 and 9.
+  - ASCII grid table with `+-------+` borders and no delimiter row → exit 0.
+  - Gap found: the same GFM table immediately followed by `bad1` with no
+    blank line between (`glued_bad`) → `✓ no drift`, exit 0; wrapping that
+    in one code fence gives the same exit 0. The whole region is skipped as
+    a table. The `checks_ascii.py` docstring says to "keep prose and tables
+    apart from a diagram by a blank line", but SKILL.md Step 4 does not say
+    so (it does not list this check at all). Severity nit: a diagram sent in
+    its own fenced block is a separate region and is checked.
+  - Rows of empty cells without a delimiter row, inside prose (`nodelim`) →
+    exit 1 (`'|' ends in blank space`). Not GFM, so not a table; noted only.
+- 4: re-tested — `39 box-drawing example blocks compared; 0 differ; HEAD
+  exit codes {0: 35, 1: 4}` (base vs 9121f78d4 `align.py`, same four
+  non-diagram / `seq` blocks). Base-era alignment tests against 9121f78d4
+  scripts: `1 failed, 184 passed, 5 skipped`, the failure again
+  `test_ported_scripts_import_only_stdlib_and_siblings` (inventory).
+  HEAD's `loom-workflow/tests/loom-visualization` plus
+  `test_release_metadata.py` → `279 passed, 5 skipped`.
+- 5: carried over — palette, SKILL.md and NOTICE.md are not in the fix range.
+- 6: re-tested — version files not in the fix range; still 5.27.0;
+  `test_release_metadata.py` passed (in the 279 above). The full package
+  suite is not run here; finalize-review executes it and refuses the
+  attestation on failure.
