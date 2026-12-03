@@ -4,7 +4,7 @@ kind: engineering
 needs-design: no — 修正既有 Skill 的範例與檢查腳本，不新增使用者介面或多狀態流程
 evidence: [loom-workflow/skills/loom-visualization/templates/12-task-dependencies.md, loom-workflow/skills/loom-visualization/scripts/glyphs.py]
 status: confirmed 2026-12-03
-intent_confirmed_sha: 3c23c0ad797add0999f6520d7f2ca83b3f474a8d
+intent_confirmed_sha: 3ec0a728237b95e5799bc74dcd71d150369925b4
 publication: automatic — authorized 2026-12-03 by kouko
 
 ## Problem
@@ -28,7 +28,8 @@ loom-visualization 遇到 DAG／lineage 這類分叉加匯流的依賴圖時，�
 2. 用更新後的 Skill 重畫 2026-12-03 那份 dbt lineage（與對照表相同的 model 與上下游關係），結果是框線字元圖：每個 model 至少有一條連線，每條匯流的方向從圖上可以看出來，節點直接寫 model 名稱（太長時才縮寫，縮寫要有對照）；如果附對照表，一格只放一個 model；這張圖通過對齊檢查。
 3. 對齊檢查對一張用 `+ - |` 畫、有斷線或接點錯位的圖回報錯誤（附行號與欄位），對同一張畫對的圖回報沒有問題。
 4. 對齊檢查對現有所有框線字元範例與測試的判定不變。
-5. 完整套件測試通過；loom-workflow 版號、CHANGELOG 與 README 版號同步更新。
+5. Skill 內有完整的框線字元表（細線、圓角、粗線、雙線、虛線、接點、箭頭，以及各自的建議用途），內容涵蓋 monkey-skills ascii-graph 0.6.1 的同一張表；手畫圖時，Skill 會引導模型先讀這張表。
+6. 完整套件測試通過；loom-workflow 版號、CHANGELOG 與 README 版號同步更新。
 
 ## Constraints
 
