@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-03-whats-next-authorized-continuation",
-  "content_digest": "847ad0edecb33b310fbf8a3d7be6e81c6ab99ddc",
+  "content_digest": "bd62f400b94db0b70f03420192188ff0449d079d",
   "executions": [
     {
       "kind": "package-tests",
@@ -22,22 +22,22 @@
     {
       "verdict": "PASS",
       "lens": "skill",
-      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
-      "review_target_sha": "4b832e948cde1a3c20731a0c8a3461539bc13791",
+      "reviewed_sha": "e77d52cda71b238e2ab621f495410a28d02cf228",
+      "review_target_sha": "b8f5b830e2a9ec51eb0a52f2fcb61cb6804a62b5",
       "dimension_scores": {
-        "omission": "PASS — Runtime instructions cover selection, same-turn authorized operation, recovery, advice-only limits, cancellation and existing human checkpoints; sibling owners resolve.",
-        "ambiguity": "PASS — Contextual selection is explicitly distinguished from guaranteed host triggering; existing authorization determines whether execution follows advice.",
-        "inconsistency": "PASS — Description, body, optional router and translated usage guidance agree; rewritten polarity preserves permission boundaries and truthful execution reporting.",
-        "incorrect-fact": "PASS — Independently recounted 22/24 versus 24/24 description choices, checked eight local fixture states, confirmed target HEAD and ran 26 focused tests successfully.",
-        "missing-population": "PASS — Selection has 12 positive and 12 negative cases; native evidence names eight matched observations and one run per arm/case, with baseline ceiling and causal limitations explicit.",
-        "user-judgment-leak": "PASS — No redundant technical decision is assigned to the user; advice cannot create permission, and required human decisions and latest advice-only restrictions remain intact.",
-        "deletion-first": "PASS — Existing continuation paragraph and router entry are extended for the observed advice-only early-stop failure; no scheduler, hook, state machine or duplicate owner gate is introduced."
+        "omission": "PASS — Merge retains the previously reviewed continuation skill and fixtures unchanged, both router functions, and the original owner and consent boundaries.",
+        "ambiguity": "PASS — Combined conversation guidance addresses expression and preserves required confirmations; it introduces no competing execution authority.",
+        "inconsistency": "PASS — Main's conversation guidance survives unchanged against the new base; release 5.28.0 consistently distinguishes this delivery from main's 5.27.0.",
+        "incorrect-fact": "PASS — Independently ran 110 related focused tests, confirmed target HEAD and reviewed refreshed clean-clone acceptance attribution to 0998dde with original native observations explicitly retained at 8a0b093.",
+        "missing-population": "PASS — Existing sample counts and baseline-ceiling limitations remain unchanged; refreshed evidence separates 110 mechanical checks from reused native model trials.",
+        "user-judgment-leak": "PASS — Conflict resolution preserves necessary human checkpoints, advice-only requests and cancellation without asking previously settled technical questions.",
+        "deletion-first": "PASS — Resolution combines two existing router capabilities and advances release metadata; no additional runtime mechanism, gate or owner is created."
       },
       "findings": [],
       "notes": [
-        "Consulted the active loom-code 3.97.0 reviewer contract, lens definitions, engineering-quality provider entry, and complete docs/code-design standards independently.",
-        "Focused independent command: uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest tests/test_loom_skill_description_catalog.py loom-workflow/tests/scripts/test_release_metadata.py loom-workflow/tests/whats-next/test_contract.py -q; 26 passed in 0.02s. Full package suite and adversarial programs were not rerun by this reviewer.",
-        "The description comparison exposed expected labels and the native baseline also performed the work; this verdict accepts the bounded guidance and preserved evidence, not comparative behavioral improvement or installed-host triggering reliability."
+        "Same bounded Review episode, round 2: previous findings were empty; inspected integration delta 6ef7e601..b8f5b830 and main-base comparison e77d52cda..b8f5b830 for merge-induced regressions, without reopening unrelated main changes.",
+        "Independent command: uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest tests/test_loom_skill_description_catalog.py loom-workflow/tests/scripts/test_release_metadata.py loom-workflow/tests/whats-next/test_contract.py loom-workflow/tests/loom-visualization/test_references.py loom-workflow/tests/scripts/test_visualization_card_hook.py -q; 110 passed in 0.40s. Full suite and adversarial programs were not rerun.",
+        "Reused native evidence remains bounded by original conditions; merged conversation phrasing effects, comparative improvement and installed-host triggering reliability are not established by reuse, as refreshed acceptance evidence states."
       ],
       "reviewer": "/root/whats_next_delivery/closing_skill1",
       "vendor": "codex",
@@ -46,8 +46,8 @@
     {
       "verdict": "PASS",
       "lens": "skill",
-      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
-      "review_target_sha": "4b832e948cde1a3c20731a0c8a3461539bc13791",
+      "reviewed_sha": "e77d52cda71b238e2ab621f495410a28d02cf228",
+      "review_target_sha": "b8f5b830e2a9ec51eb0a52f2fcb61cb6804a62b5",
       "dimension_scores": {
         "omission": "PASS",
         "ambiguity": "PASS",
@@ -59,9 +59,9 @@
       },
       "findings": [],
       "notes": [
-        "Independently consulted installed loom-code 3.97.0 reviewer contract, complete lenses, and engineering-quality provider with full docs and code-design standards. Read ground truth first, full changed runtime skill/router, cumulative changes, release documentation and committed evaluation evidence; no authorization expansion, termination regression or missing human checkpoint found.",
-        "Focused verification independently executed the changed release-metadata and description-catalog test files plus whats-next contract tests: 26 passed in 0.02s. Complete suite and adversarial programs were not rerun, per reviewer contract.",
-        "Selection labels were exposed and both native operation arms succeeded. Evidence explicitly limits the description result, establishes only bounded project-skill selection/operation feasibility, and does not claim comparative behavioral improvement or installed-host/global automatic triggering reliability."
+        "Same reviewer, bounded Round 2. Previous findings list was empty. Examined 6ef7e601..b8f5b830 integration delta and current-main comparison: conversation guidance is preserved from main, whats-next runtime body/corpora are unchanged, and router retains both functions without expanding authorization or altering stopping.",
+        "Independently ran the five focused contract/catalog/release/reference/reminder test files: 110 passed in 0.42s. Release 5.28.0 retains both changelog entries; catalog's frozen 60 percent calculation remains unchanged. Complete package suite and adversarial programs were not rerun, as required.",
+        "Refreshed acceptance explicitly attributes old native observations to 8a0b093, identifies source-based carryover after merge, and disclaims new native trials and model-generation guarantees. This supports continued source applicability without claiming measured comparative improvement or general host triggering reliability."
       ],
       "reviewer": "/root/whats_next_delivery/closing_skill2",
       "vendor": "codex",
@@ -71,8 +71,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "c8d6b2bb21383a19db3751105ff28cc7b5a69e75",
-  "tested_commit": "a407e7b",
-  "reviewed_commit": "4b832e948cde1a3c20731a0c8a3461539bc13791",
+  "tested_commit": "0998dde",
+  "reviewed_commit": "b8f5b830e2a9ec51eb0a52f2fcb61cb6804a62b5",
   "acceptance_status": [
     {
       "acceptance": 1,
