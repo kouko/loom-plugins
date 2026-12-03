@@ -4,11 +4,13 @@ Verification-class scaffolding: the model draws, this measures and reports
 drift, the model fixes. It does NOT lay out and does NOT edit the diagram.
 
 The box-drawing checks know only box-drawing glyphs, so a connector diagram
-drawn with + - | v ^ passed them vacuously. This check runs only on a block
-that carries an ASCII connector signature — a `-+` or `+-` joint, or a line
-that is just `|`, `v` or `^` — so prose pipes, GFM tables (`|---|`) and
-Mermaid edge labels (`-->|label|`) are never read as seams. Inside such a
-block:
+drawn with + - | v ^ passed them vacuously. The input is split into regions
+at blank lines and code-fence lines, and each region is checked only when it
+carries a real connector: a `+` with a `|`, `v` or `^` directly above or
+below, a `|` directly over a `v` (or a `^` over a `|`), or a line made only of
+`|`, `v` and `^`. Prose pipes, `+-` tolerances, GFM tables (`|---|`) and
+Mermaid edge labels (`-->|label|`) beside a diagram are never read as seams.
+Inside such a region:
 
 - a `|` needs a `|`, `+`, `v` or `^` directly above or below, must not
   land on a `-`, `<` or `>` (a trunk off beside its `+` joint) and must not end
@@ -16,7 +18,9 @@ block:
 - a `+` touching any connector must join at least two directions
   (`-` left / right, `|` `+` `v` `^` above / below);
 - a standalone `v` needs a `|` or `+` directly above, a standalone `^`
-  one directly below.
+  one directly below;
+- a `-` run must not stop at blank space and resume with `-` on the same
+  line (a gap in a horizontal connector).
 
 Display columns come from the shared width primitive (CJK Wide = 2 cells).
 """
@@ -32,7 +36,7 @@ VERTICAL = frozenset("|+v^")
 STEMS = frozenset("|+")
 BLANK = frozenset((None, " "))
 HORIZONTAL = frozenset("-<>")
-LONE_GLYPH_LINES = frozenset(("|", "v", "^"))
+LONE_GLYPHS = frozenset("|v^")
 
 
 def _cells(line: str) -> dict[int, str]:
@@ -44,11 +48,44 @@ def _cells(line: str) -> dict[int, str]:
     return out
 
 
-def _has_signature(lines: list[str]) -> bool:
-    return any(
-        "-+" in line or "+-" in line or line.strip() in LONE_GLYPH_LINES
-        for line in lines
-    )
+def _regions(lines: list[str]):
+    """Yield (offset, lines) for each run split at blank and fence lines."""
+    start = 0
+    for i, line in enumerate([*lines, ""]):
+        if not line.strip() or line.lstrip().startswith("```"):
+            if i > start:
+                yield start, lines[start:i]
+            start = i + 1
+
+
+def _has_connector(grid: list[dict[int, str]]) -> bool:
+    for i, cells in enumerate(grid):
+        below = grid[i + 1] if i + 1 < len(grid) else {}
+        glyphs = {ch for ch in cells.values() if ch != " "}
+        if glyphs and glyphs <= LONE_GLYPHS:
+            return True
+        for col, ch in cells.items():
+            pair = (ch, below.get(col))
+            if "+" in pair and set(pair) <= VERTICAL and set(pair) != {"+"}:
+                return True
+            if pair == ("|", "v") and _standalone(below, col):
+                return True
+            if pair == ("^", "|") and _standalone(cells, col):
+                return True
+    return False
+
+
+def _gaps(cells: dict[int, str]) -> list[int]:
+    """Columns of '-' runs that stop at blank space and resume with '-'."""
+    row = sorted(cells.items())
+    out = []
+    for k, (col, ch) in enumerate(row[:-1]):
+        if ch != "-" or row[k + 1][1] != " ":
+            continue
+        rest = [c for _col, c in row[k + 1:] if c != " "]
+        if rest and rest[0] == "-":
+            out.append(col)
+    return out
 
 
 def _standalone(cells: dict[int, str], col: int) -> bool:
@@ -58,13 +95,25 @@ def _standalone(cells: dict[int, str], col: int) -> bool:
 
 def find_issues(lines: list[str]) -> list[tuple[int, int, str]]:
     """Return [(line_no_1based, display_col_0based, message), ...]."""
-    if not _has_signature(lines):
-        return []
-    grid = [_cells(line) for line in lines]
+    issues: list[tuple[int, int, str]] = []
+    for offset, region in _regions(lines):
+        grid = [_cells(line) for line in region]
+        if _has_connector(grid):
+            issues.extend(
+                (offset + ln, col, msg) for ln, col, msg in _region_issues(grid)
+            )
+    return issues
+
+
+def _region_issues(grid: list[dict[int, str]]) -> list[tuple[int, int, str]]:
     issues: list[tuple[int, int, str]] = []
     for i, cells in enumerate(grid):
         above = grid[i - 1] if i > 0 else {}
         below = grid[i + 1] if i + 1 < len(grid) else {}
+        for col in _gaps(cells):
+            issues.append(
+                (i + 1, col, f"seam kink: '-' run breaks off at display-col {col} and resumes")
+            )
         for col, ch in cells.items():
             up, down = above.get(col), below.get(col)
             if ch == "|" and up not in VERTICAL and down not in VERTICAL:

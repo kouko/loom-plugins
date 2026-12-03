@@ -470,9 +470,11 @@ def test_ascii_aligned_dag_no_drift():
 
 
 def test_gfm_and_ascii_only_table_not_seams():
-    gfm = "| 名稱 | 狀態 |\n|---|---|\n| 匯入器 | ok |"
+    # The last row puts a '|' over the 'v' inside a word.
+    gfm = "| 名稱 | 狀態 |\n|---|---|\n| 匯入器 | ok |\n| A | B |\n| Cxverb |"
+    code = "x = a + b\ny = c + d"
     mermaid = 'flowchart LR\n    A -->|"handoff: 需求說明"| B\n    B -->|"handoff: 流程稿"| C'
     ascii_table = render_table(["名稱", "狀態"], [["匯入器", "ok"]], ascii_only=True)
     assert "+-" in ascii_table
-    for block in (gfm, mermaid, ascii_table):
+    for block in (gfm, code, mermaid, ascii_table):
         assert analyze(block)[1] == [], block
