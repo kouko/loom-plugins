@@ -4,12 +4,6 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
-## [5.27.0] — 2026-12-03 — loom-visualization draws DAG / lineage with box-drawing layers; align.py checks plain-ASCII connectors
-
-- loom-visualization now routes DAG and dbt lineage to a box-drawing layered template: `┬` for fan-out, `┴` for fan-in, node names instead of codes, one model per legend cell.
-- `align.py` now checks plain-ASCII `+ - | v ^` connectors (new `scripts/checks_ascii.py`) instead of passing them vacuously.
-- New `references/box-drawing-palette.md` holds the full line-style palette, adapted from ascii-graph-toolkit 0.6.1 (MIT); SKILL.md Step 4 points to it.
-
 ## [5.26.3] — 2026-11-23 — restore literal em-dash in manifest description
 
 - The plugin description stores the em-dash as `—` again instead of the `\u2014` escape the 5.26.2 bump wrote.
