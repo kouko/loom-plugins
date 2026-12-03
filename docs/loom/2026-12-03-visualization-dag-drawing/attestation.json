@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-03-visualization-dag-drawing",
-  "content_digest": "424ffeb313cf5778b934e0fbc34ffccab3499d0d",
+  "content_digest": "f18a0d64d877a111af8d2422c9a5c5f0277c8593",
   "executions": [
     {
       "kind": "package-tests",
@@ -20,7 +20,7 @@
   ],
   "verdicts": [
     {
-      "reviewer": "loom-code:reviewer#code-a2f81966",
+      "reviewer": "loom-code:reviewer#code-ab2f50bc",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "code",
@@ -30,29 +30,36 @@
           "severity": "important",
           "dimension": "correctness",
           "anchor": "loom-workflow/skills/loom-visualization/scripts/checks_ascii.py:87",
-          "text": "issue (non-blocking): `if pair in ((\"|\", \"v\"), (\"^\", \"|\"))` dropped the `_standalone` guard, so a prose pipe that sits directly above a word containing `v` now starts the check. `run a | b` / `      via ssh` reports \"'|' ends in blank space\" at line 1 col 6, and `x | y` / `  v1 ok` does the same at col 2. Both reported no drift at ab8b74af0, and the docstring (lines 15-16) still says prose pipes 'never trigger the check'.",
-          "fix": "Restore the guard for this pair only and add `run a | b\\n      via ssh` to test_gfm_and_ascii_only_table_not_seams."
+          "text": "issue: a prose `|` directly above a `v` inside a word is still treated as a connector signature, so the whole region is checked as a diagram. At HEAD, `printf 'a | b\\n  via\\n' | python3 align.py -` reports `line 1: col 2: seam kink: '|' ends in blank space` and exits 1.",
+          "fix": "In _has_connector, count ('|','v') only when _standalone(below, col) holds, and ('^','|') only when _standalone(cells, col) holds; add analyze('a | b\\n  via')[1] == [] to test_gfm_and_ascii_only_table_not_seams."
+        },
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-workflow/skills/loom-visualization/SKILL.md:160",
+          "text": "nitpick (non-blocking): Step 4 lists the checks align.py runs but leaves out the new plain-ASCII connector check.",
+          "fix": "Add plain-ASCII connectors (scripts/checks_ascii.py) to the list of checks."
         }
       ],
       "dimension_scores": {
         "security": "PASS",
         "architecture": "PASS",
-        "correctness": "PASS_WITH_NOTES",
+        "correctness": "NEEDS_REVISION",
         "naming": "PASS",
         "tests": "PASS",
         "refactoring": "PASS",
-        "cross-task-coherence": "PASS_WITH_NOTES",
+        "cross-task-coherence": "PASS",
         "external-surface-grounding": "N/A",
         "principles-conformance": "PASS",
         "architecture-conformance": "N/A",
         "deliberate-simplification": "PASS",
         "deletion-first": "PASS"
       },
-      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
-      "review_target_sha": "091bae92d0845fce35906bf4ccc24f1fa882f594"
+      "reviewed_sha": "1293aa5160a4390901dc79a09a885dd87f9ca9d5",
+      "review_target_sha": "9b6798a253964fdba97cfcd4eaa744a4dbce89fe"
     },
     {
-      "reviewer": "loom-code:reviewer#skill-a4374f5c",
+      "reviewer": "loom-code:reviewer#skill-a08ed508",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "skill",
@@ -60,30 +67,37 @@
       "findings": [
         {
           "severity": "important",
-          "dimension": "incorrect-fact",
+          "dimension": "inconsistency",
           "anchor": "loom-workflow/skills/loom-visualization/scripts/checks_ascii.py:87",
-          "text": "issue (non-blocking): a1b48f8b5 replaced the `_standalone` guards with `if pair in ((\"|\", \"v\"), (\"^\", \"|\"))`, so a prose pipe above a word containing `v` now starts the check. `foo | bar` over `the verb` exits 1, but exited 0 at ab8b74af0. The docstring (lines 14-15) still says 'Prose pipes ... never trigger the check', which is now false.",
-          "fix": "Restore the standalone condition for the |-over-v and ^-over-| trigger pairs, or narrow the docstring's 'never'. Add a test_ascii_checks.py case asserting analyze('foo | bar\\nthe verb') returns no issues."
+          "text": "issue (blocking-if-repeated): `_has_connector` treats any `|` directly above a `v` as a connector, even when the `v` is inside a word, contradicting the module docstring (lines 14-15).",
+          "fix": "Apply the existing `_standalone` guard in `_has_connector` and add a test asserting 'Pick a | b here\\n       v1 is next' returns no issues."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-workflow/skills/loom-visualization/SKILL.md:160",
+          "text": "nitpick (non-blocking): Step 4's list of align.py checks omits scripts/checks_ascii.py.",
+          "fix": "Add plain-ASCII connectors (scripts/checks_ascii.py) to the list."
         }
       ],
       "dimension_scores": {
-        "omission": "PASS",
+        "omission": "PASS_WITH_NOTES",
         "ambiguity": "PASS",
-        "inconsistency": "PASS",
+        "inconsistency": "PASS_WITH_NOTES",
         "incorrect-fact": "PASS_WITH_NOTES",
         "missing-population": "PASS",
         "user-judgment-leak": "PASS",
         "deletion-first": "PASS"
       },
-      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
-      "review_target_sha": "091bae92d0845fce35906bf4ccc24f1fa882f594"
+      "reviewed_sha": "1293aa5160a4390901dc79a09a885dd87f9ca9d5",
+      "review_target_sha": "9b6798a253964fdba97cfcd4eaa744a4dbce89fe"
     }
   ],
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "3ec0a728237b95e5799bc74dcd71d150369925b4",
-  "tested_commit": "9121f78d4",
-  "reviewed_commit": "af8d69b040661056f9d3b4fd687bea8f95724e07",
+  "tested_commit": "9b6798a253964fdba97cfcd4eaa744a4dbce89fe",
+  "reviewed_commit": "9c5e01e283749bd235e0e98e743f4c785e0b25ec",
   "acceptance_status": [
     {
       "acceptance": 1,
