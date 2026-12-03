@@ -1,0 +1,102 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-03-whats-next-authorized-continuation",
+  "content_digest": "bd62f400b94db0b70f03420192188ff0449d079d",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-workflow/tests/scripts/test_release_metadata.py",
+      "artifact": "loom-workflow/tests/scripts/test_release_metadata.py",
+      "result": "pass",
+      "command_digest": "be68c66fa467630ed7515e21182125d6ede0739d08f73ca8e71e7496670318e8"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "e77d52cda71b238e2ab621f495410a28d02cf228",
+      "review_target_sha": "b8f5b830e2a9ec51eb0a52f2fcb61cb6804a62b5",
+      "dimension_scores": {
+        "omission": "PASS — Merge retains the previously reviewed continuation skill and fixtures unchanged, both router functions, and the original owner and consent boundaries.",
+        "ambiguity": "PASS — Combined conversation guidance addresses expression and preserves required confirmations; it introduces no competing execution authority.",
+        "inconsistency": "PASS — Main's conversation guidance survives unchanged against the new base; release 5.28.0 consistently distinguishes this delivery from main's 5.27.0.",
+        "incorrect-fact": "PASS — Independently ran 110 related focused tests, confirmed target HEAD and reviewed refreshed clean-clone acceptance attribution to 0998dde with original native observations explicitly retained at 8a0b093.",
+        "missing-population": "PASS — Existing sample counts and baseline-ceiling limitations remain unchanged; refreshed evidence separates 110 mechanical checks from reused native model trials.",
+        "user-judgment-leak": "PASS — Conflict resolution preserves necessary human checkpoints, advice-only requests and cancellation without asking previously settled technical questions.",
+        "deletion-first": "PASS — Resolution combines two existing router capabilities and advances release metadata; no additional runtime mechanism, gate or owner is created."
+      },
+      "findings": [],
+      "notes": [
+        "Same bounded Review episode, round 2: previous findings were empty; inspected integration delta 6ef7e601..b8f5b830 and main-base comparison e77d52cda..b8f5b830 for merge-induced regressions, without reopening unrelated main changes.",
+        "Independent command: uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest tests/test_loom_skill_description_catalog.py loom-workflow/tests/scripts/test_release_metadata.py loom-workflow/tests/whats-next/test_contract.py loom-workflow/tests/loom-visualization/test_references.py loom-workflow/tests/scripts/test_visualization_card_hook.py -q; 110 passed in 0.40s. Full suite and adversarial programs were not rerun.",
+        "Reused native evidence remains bounded by original conditions; merged conversation phrasing effects, comparative improvement and installed-host triggering reliability are not established by reuse, as refreshed acceptance evidence states."
+      ],
+      "reviewer": "/root/whats_next_delivery/closing_skill1",
+      "vendor": "codex",
+      "model": "gpt-6.1-sol"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "e77d52cda71b238e2ab621f495410a28d02cf228",
+      "review_target_sha": "b8f5b830e2a9ec51eb0a52f2fcb61cb6804a62b5",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Same reviewer, bounded Round 2. Previous findings list was empty. Examined 6ef7e601..b8f5b830 integration delta and current-main comparison: conversation guidance is preserved from main, whats-next runtime body/corpora are unchanged, and router retains both functions without expanding authorization or altering stopping.",
+        "Independently ran the five focused contract/catalog/release/reference/reminder test files: 110 passed in 0.42s. Release 5.28.0 retains both changelog entries; catalog's frozen 60 percent calculation remains unchanged. Complete package suite and adversarial programs were not rerun, as required.",
+        "Refreshed acceptance explicitly attributes old native observations to 8a0b093, identifies source-based carryover after merge, and disclaims new native trials and model-generation guarantees. This supports continued source applicability without claiming measured comparative improvement or general host triggering reliability."
+      ],
+      "reviewer": "/root/whats_next_delivery/closing_skill2",
+      "vendor": "codex",
+      "model": "gpt-6.1-sol"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "c8d6b2bb21383a19db3751105ff28cc7b5a69e75",
+  "tested_commit": "0998dde",
+  "reviewed_commit": "b8f5b830e2a9ec51eb0a52f2fcb61cb6804a62b5",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

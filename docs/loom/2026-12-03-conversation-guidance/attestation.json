@@ -1,0 +1,111 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-03-conversation-guidance",
+  "content_digest": "8d03b8e628cd8d724aa882c3895e9719970d7406",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/scripts/test_visualization_card_hook.py",
+      "artifact": "loom-workflow/tests/scripts/test_visualization_card_hook.py",
+      "result": "pass",
+      "command_digest": "d6c486e94c27b9af147dc1187fd83505bed0fbd33e388de7c507c2a0076d9b5d"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "code",
+      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
+      "review_target_sha": "56e56ce7308866d0fa3d299543966725482eeef4",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — The independent tester's public supplementary evidence now supports bounded post-trust real-provider entry and decision behavior, including a successful full-guide read. The former two gaps are closed for those public cases. Private historical answers remain outside authorized review scope, and the original incomplete comparison and retained content-selection warnings remain limitations.",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists in the repository.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Same Round1 reviewer identity and unchanged functional content, reported digest 8d03b8e628cd8d724aa882c3895e9719970d7406. Independently checked 9918d0ad..6ca59234: only acceptance report, acceptance evidence and validation changed. Then independently read the complete 6ca59234..56e56ce7 diff: only validation opening/status and original-versus-supplement authorization wording changed, now consistent with the supplementary evidence. Previously confirmed an empty runtime/plugin/README diff from the original reviewed target 0a3c84d4. Prior standards consultation and 99 passing changed-module tests plus synthetic evaluator CLI verification carry over; no repeat tests were warranted by evidence-only edits.",
+        "Read revised report and supplementary public evidence. Two additional user-authorized public OpenAI attempts succeeded after normal trust, host-recorded model/effort remain distinguished from backend inference, conditions 1/4 are re-tested, and 2/3/5 are explicit carryovers. Original 40 attempts, four timeouts, exploratory 13-pair limits and both retained warnings remain disclosed. Revised all-works acceptance status does not claim an overall quality advantage or repair the incomplete original comparison. Supplementary observations are attributed to the independent acceptance tester; this reviewer did not inspect native session logs or independently repeat model calls.",
+        "This evidence refresh is not a new functional review round. Inherited native model/effort remain unobservable. No private packets, raw/session logs, other-agent verdicts, live calls, full package suite, adversarial program, plugin/trust change, repository edit, commit or GitHub publication. Resolver: complex; unobservable-main-profile; effective_profile inherited; overrides null; count 0."
+      ],
+      "reviewer": "/root/conversation_code_review",
+      "vendor": "codex",
+      "model": "inherited (unobservable)"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "4f95caa25165e0c0a7aa6cdef1d23b871f6ba1f4",
+      "review_target_sha": "56e56ce7308866d0fa3d299543966725482eeef4",
+      "dimension_scores": {
+        "omission": "PASS — Common prose entry, trivial-answer exception, completeness protections, conditional visual steps and artifact boundaries are present. The supplementary public independent evidence records bounded post-trust entry, full-guide reading in case 6 and decision behavior; historical limitations remain disclosed.",
+        "ambiguity": "PASS — Necessary context takes precedence over compression; real decisions retain alternatives while routine factual/status answers need no artificial menu. Explicit prose-only requests prevail.",
+        "inconsistency": "PASS — The publication status inconsistency is fixed: the opening now distinguishes original attempts and limitations from the successful supplement and bounded acceptance. Runtime routing, full/coexistence cards, generated rule, manifests and public guides agree; one non-blocking example still includes an unnecessary closer. Intentional relaxation of forced menus and visuals matches the approved spec.",
+        "incorrect-fact": "PASS — Stable identity and bundled paths match the actual hook/registration consumers; release metadata is synchronized. Aggregate reports distinguish historical attempts, incomplete pairs, pre-trust replies, catalog loading and post-trust localhost receipt without claiming real-provider improvement.",
+        "missing-population": "PASS — The published original and exploratory populations, timeouts, completed-pair selection, reader counts and scope limits are separately named; percentage changes recompute from the published counts.",
+        "user-judgment-leak": "PASS — The guidance preserves real choices, consequences and confirmation requirements without turning diagnostic or routine next steps into artificial user decisions. No new account, paid service or data-transfer obligation is introduced by the runtime change.",
+        "deletion-first": "PASS — The implementation extends the existing shared reference and reminder while retaining public identity and visual tools; no parallel prose skill, state tracker, new hook or mode is added. Added protections correspond to observed omission and attribution failures."
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-workflow/skills/loom-visualization/references/plain-language.md:179",
+          "text": "nitpick (non-blocking): The retained plain-language example ends with 'Ask if you want the steps I took', although the new rule immediately above says to omit unrequested closers. The example can be made consistent without changing the policy.",
+          "fix": "Change the example's Plain cell to 'The tests pass.'"
+        }
+      ],
+      "notes": [
+        "Independently consulted installed reviewer/lenses and the full engineering-quality docs and code-design standards. Read intent before implementation, inspected whole changed runtime prose and its hook/catalog/generated-rule consumers, and compared changed polarity against the base.",
+        "Ran the three changed focused pytest modules with existing system Python: 99 passed in 0.59s. Initial uv attempts could not write the default cache or resolve the empty offline alternate cache; no packages were installed. No full suite, live provider calls, trust changes or private evidence reads were performed.",
+        "Publication-only supplement reviewed diff 9918d0ad..6ca59234 and current public report/evidence, then verified the reported status inconsistency fixed in diff 6ca59234..56e56ce7. No functional change or new review round; no tests rerun. Supplementary independent evidence attributes two successful normally trusted OpenAI attempts and a completed full-reference read in case 6. This reviewer read no native logs or raw answers and performed no new calls. Original incomplete comparison, negative warnings and absence of an overall quality-win conclusion remain. Native model/effort are inherited and unobservable."
+      ],
+      "reviewer": "/root/conversation_skill_review",
+      "vendor": "codex",
+      "model": "inherited (unobservable)"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "8bcd070106f6a5c2b761434e4168d89cd3d241ed",
+  "tested_commit": "e92969707",
+  "reviewed_commit": "56e56ce7308866d0fa3d299543966725482eeef4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

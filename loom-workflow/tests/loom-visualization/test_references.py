@@ -584,6 +584,9 @@ def test_routing_names_document_types_per_collection():
 
 def test_conversation_reply_routes_to_general_only():
     text = SKILL.read_text(encoding="utf-8")
+    rows = re.findall(r"^\| (.+?) \| `(references/[\w.-]+)` \|$", text, flags=re.MULTILINE)
+    assert any("prose" in need.lower() and path == "references/plain-language.md"
+               for need, path in rows)
     broken = text.replace("| `references/tables-software.md` |",
                           "progress report | `references/tables-software.md` |")
     assert "tables-software row names conversation situation: progress" in routing_errors(broken)
