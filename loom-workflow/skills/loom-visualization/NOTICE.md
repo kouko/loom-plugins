@@ -9,7 +9,9 @@ The ASCII engine in `scripts/` (`width.py`, `glyphs.py`, `align.py`,
 `gen_*.py` generators, with their tests) is ported from ascii-graph-toolkit
 v0.6.0, monkey-skills commit e5b978e0. Each ported file records that source in
 its header. `width.py` was reimplemented on Python's `unicodedata` in place of
-the `wcwidth` package.
+the `wcwidth` package. The palette table and junction guidance in
+`references/box-drawing-palette.md` are adapted from the box-drawing palette
+section of ascii-graph-toolkit v0.6.1's `ascii-graph` SKILL.md.
 
 MIT License. Copyright (c) 2026 kouko.
 

@@ -139,7 +139,9 @@ single-line.
 
 Where there is no generator (branching decision, reasoning chain, state
 lifecycle, timeline, task dependencies, cross-role workflow), adapt the
-template's ASCII by hand. The data model has
+template's ASCII by hand. Before drawing by hand, read
+`references/box-drawing-palette.md` for the line styles, junctions and arrows
+to use. The data model has
 no ASCII form; use its table substitute.
 
 For how a node's text is structured and verified, see
