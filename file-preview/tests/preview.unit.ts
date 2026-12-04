@@ -1,0 +1,60 @@
+import { test, describe, assert } from 'node:test'
+import { strict as assertStrict } from 'node:assert/strict'
+import { loadPreview } from '../hooks/preview.ts'
+
+type ReadResult = { text?: string; base64?: string }
+type ReadFn = (path: string) => Promise<ReadResult>
+
+function memRead(files: Record<string, ReadResult>): ReadFn {
+  return async (path) => {
+    const result = files[path]
+    if (result === undefined) throw new Error(`ENOENT: no such file '${path}'`)
+    return result
+  }
+}
+
+describe('loadPreview', () => {
+  test('markdown-classified-markdown (.md file -> kind markdown, text as-is)', async () => {
+    const read = memRead({ 'a.md': { text: '# Title\n\nbody text' } })
+    const preview = await loadPreview(read, 'a.md')
+    assertStrict.equal((preview as { kind: string }).kind, 'markdown')
+    assertStrict.equal((preview as { text: string }).text, '# Title\n\nbody text')
+  })
+
+  test('code-classified-code (.ts file -> kind code, startLine 1)', async () => {
+    const read = memRead({ 'a.ts': { text: 'const x = 1\n' } })
+    const preview = await loadPreview(read, 'a.ts')
+    assertStrict.equal((preview as { kind: string }).kind, 'code')
+    assertStrict.equal((preview as { startLine: number }).startLine, 1)
+    assertStrict.equal((preview as { text: string }).text, 'const x = 1\n')
+  })
+
+  test('nul-bytes-classified-binary (NUL in first 8000 chars -> kind binary)', async () => {
+    const read = memRead({ 'image.png': { text: 'abc\0def' } })
+    const preview = await loadPreview(read, 'image.png')
+    assertStrict.equal((preview as { kind: string }).kind, 'binary')
+  })
+
+  test('line-length-cap hard-cuts lines longer than 2000 chars', async () => {
+    const long = 'y'.repeat(3000) + '\n'
+    const read = memRead({ 'a.ts': { text: long } })
+    const preview = await loadPreview(read, 'a.ts')
+    assertStrict.equal((preview as { kind: string }).kind, 'code')
+    const resultLines = (preview as { text: string }).text.split('\n')
+    assertStrict.ok(resultLines.every(l => l.length <= 2000), 'each line <= 2000')
+    assertStrict.ok(resultLines[0].endsWith('y'))
+  })
+
+  test('over-cap-truncated-around-line (200k file, line 5000 -> truncated window containing that line)', async () => {
+    const lines: string[] = []
+    for (let i = 1; i <= 6000; i++) {
+      lines.push(i === 5000 ? 'MARKER line 5000' : 'x'.repeat(30))
+    }
+    const read = memRead({ 'big.ts': { text: lines.join('\n') } })
+    const preview = await loadPreview(read, 'big.ts', 5000)
+    assertStrict.equal((preview as { kind: string }).kind, 'code')
+    assertStrict.ok((preview as { truncated: boolean }).truncated === true)
+    assertStrict.ok((preview as { startLine: number }).startLine! <= 5000)
+    assertStrict.ok((preview as { text: string }).text.includes('MARKER line 5000'))
+  })
+})
