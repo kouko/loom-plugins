@@ -654,3 +654,59 @@ def test_skill_md_points_to_node_structure_reference():
     """W2-01 negative: SKILL.md Step 4 points at references/node-structure.md."""
     text = SKILL.read_text(encoding="utf-8")
     assert "references/node-structure.md" in text
+
+
+# --- W1-02: box-drawing palette reference (Acceptance #5) ---
+
+PALETTE = REFS / "box-drawing-palette.md"
+# ascii-graph 0.6.1 palette table: style -> (glyphs, a word of its suggested use).
+PALETTE_ROWS = {
+    "Light": ("┌┐└┘├┤┬┴┼│─", "split"),
+    "Rounded": ("╭╮╰╯", "start"),
+    "Heavy": ("┏┓┗┛┣┫┳┻╋┃━", "critical"),
+    "Double": ("╔╗╚╝╠╣╦╩╬║═", "boundary"),
+    "Dashed": ("┄┅┆┇┈┉┊┋", "async"),
+    "Arrows": ("▼▲►◄", "direction"),
+}
+PALETTE_POINTER = re.compile(r"\b(?:read|load|open)\b[^.]*`references/box-drawing-palette\.md`",
+                             re.IGNORECASE)
+
+
+def palette_errors(text):
+    """Return palette rows missing a glyph or its use; empty = valid."""
+    rows = [line for line in text.splitlines() if line.startswith("|")]
+    errors = []
+    for style, (glyphs, use) in PALETTE_ROWS.items():
+        row = next((r for r in rows if r.split("|")[1].strip().startswith(style)), "")
+        missing = [g for g in glyphs if g not in row]
+        if not row or missing or use not in row.lower():
+            errors.append(f"{style}: missing {missing or use}")
+    return errors
+
+
+def palette_pointer_errors(skill_text):
+    """Errors when Step 4 lacks an affirmative pointer to the palette reference."""
+    step4 = sections(skill_text).get("Step 4 — Generate and verify the ASCII", "")
+    hits = [s for s in re.split(r"(?<=[.!?])\s+", " ".join(step4.split()))
+            if "references/box-drawing-palette.md" in s]
+    if not hits or any(not PALETTE_POINTER.search(s) or NEGATION.search(s) for s in hits):
+        return ["Step 4 has no affirmative palette pointer"]
+    return []
+
+
+def test_palette_covers_ascii_graph_styles_and_uses():
+    """A5 positive palette_covers_ascii_graph_styles_and_uses."""
+    text = PALETTE.read_text(encoding="utf-8")
+    assert palette_errors(text) == []
+    assert "scripts/align.py" in text and "scripts/glyphs.py" in text
+    assert palette_errors(text.replace("╋", "")) == ["Heavy: missing ['╋']"]
+
+
+def test_skill_step4_without_palette_pointer_fails():
+    """A5 negative skill_step4_without_palette_pointer_fails, with prose-pin self-tests."""
+    text = SKILL.read_text(encoding="utf-8")
+    assert palette_pointer_errors(text) == []
+    head = "## Step 4 — Generate and verify the ASCII\n\n"
+    assert palette_pointer_errors(head + "Read `references/box-drawing-palette.md` first.") == []
+    assert palette_pointer_errors(head + "Do not read `references/box-drawing-palette.md`.") != []
+    assert palette_pointer_errors(text.replace("references/box-drawing-palette.md", "x")) != []

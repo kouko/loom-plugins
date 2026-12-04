@@ -163,6 +163,21 @@ def test_subprocess_stdin_unboxed_handoff_alignment():
         assert ("seam kink" in proc.stdout) == bool(expected_rc)
 
 
+def test_subprocess_stdin_ascii_broken_pipe_flagged_with_line_col():
+    # A plain-ASCII join whose | lost its column passed as "no drift" while
+    # the same break drawn with ┐ │ was flagged.
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    proc = subprocess.run(
+        [sys.executable, str(_SCRIPT), "-"],
+        input="A --+\n      |\n   |\n B -+\n",
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "line 2: col 6:" in proc.stdout and "line 3: col 3:" in proc.stdout
+
+
 # ---------------------------------------------------------------------------
 # From ascii-graph tests/test_generate_cli.py
 # Contract tests for the generate.py dispatch CLI.
@@ -408,7 +423,7 @@ _HERE = pathlib.Path(__file__).resolve().parents[2] / "skills" / "loom-visualiza
 
 PORTED_MODULES = (
     "width", "glyphs", "align", "generate",
-    "checks_seam", "checks_table", "checks_kink", "checks_nodes",
+    "checks_seam", "checks_table", "checks_kink", "checks_nodes", "checks_ascii",
     "gen_table", "gen_flow", "gen_tree", "gen_bar", "gen_arch", "gen_seq",
 )
 

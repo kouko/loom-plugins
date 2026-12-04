@@ -76,7 +76,7 @@ draw the one the reader must act on, and state the other in a sentence.
 | Reasoning chain | causes or inferences leading to a conclusion | `templates/04-reasoning-chain.md` | none |
 | State lifecycle | named states changed by named events | `templates/05-state-lifecycle.md` | none |
 | Actor sequence | actors exchanging messages in time order | `templates/06-actor-sequence.md` | `seq` |
-| Task dependencies | parallel prerequisites feeding a required join | `templates/12-task-dependencies.md` | none |
+| Task dependencies | parallel prerequisites or a DAG / data lineage (dbt models) feeding a required join | `templates/12-task-dependencies.md` | none |
 | Cross-role workflow | steps with different work ownership and handoffs | `templates/13-cross-role-workflow.md` | none |
 | Hierarchy | parent-child, no cross-links | `templates/07-hierarchy.md` | `tree` |
 | System architecture | components in layers with dependencies | `templates/08-system-architecture.md` | `arch` |
@@ -141,7 +141,9 @@ single-line.
 
 Where there is no generator (branching decision, reasoning chain, state
 lifecycle, timeline, task dependencies, cross-role workflow), adapt the
-template's ASCII by hand. The data model has
+template's ASCII by hand. Before drawing by hand, read
+`references/box-drawing-palette.md` for the line styles, junctions and arrows
+to use. The data model has
 no ASCII form; use its table substitute.
 
 For how a node's text is structured and verified, see

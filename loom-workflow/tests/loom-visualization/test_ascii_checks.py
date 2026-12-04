@@ -9,6 +9,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "skills" / 
 from checks_seam import find_issues as seam_find_issues
 from checks_table import find_issues as table_find_issues
 from checks_kink import find_issues as kink_find_issues
+from checks_ascii import find_issues as ascii_find_issues
+from align import analyze
+from gen_table import render_table
 
 
 # ---------------------------------------------------------------------------
@@ -109,6 +112,12 @@ def test_double_line_box_corrupted_caught():
 
 def test_rounded_box_clean():
     assert seam_find_issues(ROUNDED_CLEAN.splitlines()) == []
+
+
+def test_dashed_vertical_drift_caught():
+    # The palette documents ┊ as checked; a one-column drift must be flagged.
+    issues = seam_find_issues(["┌─┬─┐", "  ┊", "   ┊"])
+    assert [(ln, col) for ln, col, _msg in issues] == [(3, 3)]
 
 
 # ---------------------------------------------------------------------------
@@ -432,3 +441,50 @@ def test_nodes_issue_tuple_shape():
         assert isinstance(ln, int) and ln >= 1
         assert isinstance(col, int) and col >= 0
         assert isinstance(msg, str) and msg
+
+
+# ---------------------------------------------------------------------------
+# Plain-ASCII connector checks (+ - | v ^)
+# ---------------------------------------------------------------------------
+
+
+def test_ascii_broken_pipe_flagged_with_line_col():
+    # Every dangling piece of a join whose | lost its column, by line and col.
+    issues = ascii_find_issues(["A --+", "      |", "   |", " B -+"])
+    assert [(ln, col) for ln, col, _msg in issues] == [(1, 4), (2, 6), (3, 3), (4, 4)]
+    # The trunk lands on a dash beside the lower joint, not on the joint.
+    for lower in ("Y ----+--> Z", "Y-+--> Z"):
+        issues = ascii_find_issues(["X ---+", "     |", lower])
+        assert [(ln, col) for ln, col, _msg in issues] == [(2, 5)], lower
+    # The trunk hangs past a joint drawn further left: its lower end is blank.
+    issues = ascii_find_issues(["X ---+", "     |", "Y-+-> Z"])
+    assert [(ln, col) for ln, col, _msg in issues] == [(2, 5)]
+    # Two parallel trunks, the right one drifted: not an empty table row.
+    assert ascii_find_issues(["A    B", "|     |", "|    |", "C    D"]) != []
+
+
+def test_ascii_aligned_dag_no_drift():
+    # A two-layer lineage with a CJK label (2 cells per ideograph), a join
+    # and a v arrow, every connector in its column.
+    dag = [
+        "來源: orders --+",
+        "               |",
+        "來源: users ---+--> stg_join",
+        "                    |",
+        "                    v",
+        "               mart_收入",
+    ]
+    assert ascii_find_issues(dag) == []
+
+
+def test_gfm_and_ascii_only_table_not_seams():
+    # The last row puts a '|' over the 'v' inside a word.
+    gfm = "| 名稱 | 狀態 |\n|---|---|\n| 匯入器 | ok |\n| A | B |\n| Cxverb |"
+    # An all-empty row is a line made only of '|'.
+    gfm_empty_row = "| a | b |\n|:--|--:|\n|   |   |\n| x | y |"
+    code = "x = a + b\ny = c + d"
+    mermaid = 'flowchart LR\n    A -->|"handoff: 需求說明"| B\n    B -->|"handoff: 流程稿"| C'
+    ascii_table = render_table(["名稱", "狀態"], [["匯入器", "ok"]], ascii_only=True)
+    assert "+-" in ascii_table
+    for block in (gfm, gfm_empty_row, code, mermaid, ascii_table):
+        assert analyze(block)[1] == [], block
