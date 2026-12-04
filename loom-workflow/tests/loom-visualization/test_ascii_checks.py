@@ -495,6 +495,15 @@ def test_prose_pipe_over_v_word_no_issue():
     assert analyze("x   | y\n  中v")[1] == []
 
 
+def test_ascii_v_on_box_drawing_run_keeps_its_stem():
+    # glyphs.py's docstring: box-drawing glyphs are not word content, so a `v`
+    # sitting on a ─ run keeps its stem and the `|` above it stays connected.
+    region = "┌───────┐\n│  src  │\n└───┬───┘\n    |\n   ─v─"
+    assert analyze(region)[1] == []
+    # The region is really checked: a `v` one column off the stem is drift.
+    assert analyze("┌───────┐\n│  src  │\n└───┬───┘\n    |\n  ─v──")[1] != []
+
+
 def test_ascii_aligned_dag_no_drift():
     # A two-layer lineage with a CJK label (2 cells per ideograph), a join
     # and a v arrow, every connector in its column.

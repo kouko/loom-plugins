@@ -16,9 +16,10 @@ STRUCTURAL = VERTICALS | JUNCTIONS | HORIZONTALS | ARROWS
 def is_word_char(ch: str) -> bool:
     """True when ch counts as word content beside a plain-ASCII v or ^ glyph.
 
-    Shared word-context predicate: alphanumerics, '_' and any non-ASCII
-    character (CJK, fullwidth) are word content; spaces, box-drawing glyphs
-    and other punctuation are not, so a real arrow keeps its stem (─v─, │v│,
-    └─┬ stay arrows).
+    Shared word-context predicate, exactly `ch.isalnum() or ch == "_"`:
+    alphanumerics and '_' are word content — CJK and full-width word
+    characters are alphanumerics, so they count too. Everything else is
+    not: spaces, other punctuation, box-drawing glyphs and arrows, so a
+    real arrow keeps its stem (─v─, │v│, └─┬ stay arrows).
     """
-    return ch.isalnum() or ch == "_" or not ch.isascii()
+    return ch.isalnum() or ch == "_"
