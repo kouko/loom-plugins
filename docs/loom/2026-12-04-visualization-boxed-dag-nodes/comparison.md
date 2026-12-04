@@ -17,7 +17,7 @@ judgment (see [Winner](#winner)).
 | Payload | `fixture-dag.json` | the fixture's Models table (id = Code, title = Model, body = [Purpose]) and its 35 Edges rows, unchanged |
 | Generated diagram | `generated.md` | `python3 gen_dag_spike.py < fixture-dag.json` from `evidence/`, default width 180, exit 0; output unedited, one code block |
 | Hand-drawn diagram | `hand-drawn.md` | one fresh agent drawing from `loom-workflow/skills/loom-visualization/templates/12-task-dependencies.md`; reply unedited |
-| Edge tracer | `probes/trace_edges.py` | stdlib only; run as `python3 probes/trace_edges.py <diagram>.md fixture-dag.json` from `evidence/` |
+| Edge tracer | `evidence/probes/trace_edges.py` at commit `96307f5b5` (removed afterwards: a measurement tool that guards no later regression) | stdlib only; restore with `git show 96307f5b5:docs/loom/2026-12-04-visualization-boxed-dag-nodes/evidence/probes/trace_edges.py`, run as `python3 probes/trace_edges.py <diagram>.md fixture-dag.json` from `evidence/` |
 
 - **Edges**: `trace_edges.py` finds every box, follows the line from each `┬`
   on a box's bottom edge to the `┴` it reaches, and compares the recovered
