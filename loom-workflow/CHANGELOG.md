@@ -4,6 +4,13 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.30.0] — 2026-12-04 — loom-visualization boxed DAG nodes, 180-column DAG ceiling, prose-pipe fix
+
+- Template 12 gains a boxed node style: name, a `├──┤` separator and at most three description lines, with the description copied as given. A written condition chooses boxed versus names plus a table, and the user's explicit request wins.
+- The DAG and lineage width ceiling is 180 columns by default, replaced by a width the user names; a diagram splits only past the ceiling, and any box may repeat across sub-diagrams.
+- `checks_ascii.py` no longer reads a `v` or `^` inside a word as a connector, so prose containing a pipe or a letter is not flagged.
+- SKILL.md Step 4 lists the plain-ASCII check and says to separate a table from a diagram with a blank line.
+
 ## [5.29.0] — 2026-12-04 — loom-visualization draws DAG / lineage with box-drawing layers; align.py checks plain-ASCII connectors
 
 - loom-visualization now routes DAG and dbt lineage to a box-drawing layered template: `┬` for fan-out, `┴` for fan-in, node names instead of codes, one model per legend cell.
