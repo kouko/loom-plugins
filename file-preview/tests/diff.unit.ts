@@ -1,0 +1,112 @@
+import { test, describe } from 'node:test'
+import { strictEqual, ok } from 'node:assert/strict'
+import { loadDiff, type DiffResult, type RunFn } from '../hooks/diff.ts'
+
+describe('loadDiff', () => {
+  // A5 positive: hunk with context, -2 lines, +3 lines → rows include 'replace' pairs and 'add'-only row
+  test('hunks-aligned-left-right: parses diff with context, removals, additions', async () => {
+    const fakeRun: RunFn = async () => ({
+      exitCode: 0,
+      stdout: `diff --git a/test.ts b/test.ts
+index abc123..def456 100644
+--- a/test.ts
++++ b/test.ts
+@@ -10,7 +10,8 @@
+ const a = 1
+-const b = 2
+-const c = 3
++const b = 20
++const c = 30
++const d = 40
+ const e = 5
+`,
+      stderr: '',
+    })
+
+    const result = await loadDiff(fakeRun, 'test.ts', 'uncommitted')
+
+    ok(result.kind === 'ok-rows')
+    // 5 context lines + 2 removed + 3 added = 10 rows
+    // Context lines: a=1, e=5 (2)
+    // -b, -c paired with +b, +c = 2 'replace' rows
+    // +d = 1 'add' row
+    // Total: 2 + 2 + 1 = 5 rows
+    strictEqual(result.rows.length, 5)
+
+    // First row: context
+    strictEqual(result.rows[0].kind, 'same')
+    strictEqual(result.rows[0].leftLine, 10)
+    strictEqual(result.rows[0].rightLine, 10)
+    strictEqual(result.rows[0].leftText, 'const a = 1')
+    strictEqual(result.rows[0].rightText, 'const a = 1')
+
+    // Second row: replace (b=2 -> b=20)
+    strictEqual(result.rows[1].kind, 'replace')
+    strictEqual(result.rows[1].leftLine, 11)
+    strictEqual(result.rows[1].rightLine, 11)
+    strictEqual(result.rows[1].leftText, 'const b = 2')
+    strictEqual(result.rows[1].rightText, 'const b = 20')
+
+    // Third row: replace (c=3 -> c=30)
+    strictEqual(result.rows[2].kind, 'replace')
+    strictEqual(result.rows[2].leftLine, 12)
+    strictEqual(result.rows[2].rightLine, 12)
+    strictEqual(result.rows[2].leftText, 'const c = 3')
+    strictEqual(result.rows[2].rightText, 'const c = 30')
+
+    // Fourth row: add-only (d=40)
+    strictEqual(result.rows[3].kind, 'add')
+    strictEqual(result.rows[3].leftLine, undefined)
+    strictEqual(result.rows[3].rightLine, 13)
+    strictEqual(result.rows[3].rightText, 'const d = 40')
+
+    // Fifth row: context
+    strictEqual(result.rows[4].kind, 'same')
+    strictEqual(result.rows[4].leftLine, 13)
+    strictEqual(result.rows[4].rightLine, 14)
+    strictEqual(result.rows[4].leftText, 'const e = 5')
+    strictEqual(result.rows[4].rightText, 'const e = 5')
+  })
+
+  // Negative: empty diff stdout → no-changes
+  test('empty-diff-no-changes: empty stdout returns no-changes', async () => {
+    const fakeRun: RunFn = async () => ({
+      exitCode: 0,
+      stdout: '',
+      stderr: '',
+    })
+
+    const result = await loadDiff(fakeRun, 'test.ts', 'uncommitted')
+
+    ok(result.kind === 'no-changes')
+  })
+
+  // Boundary: merge-base exits non-zero → unavailable
+  test('no-main-branch-unavailable: merge-base fails returns unavailable', async () => {
+    const fakeRun: RunFn = async (argv) => {
+      if (argv[0] === 'merge-base') {
+        return { exitCode: 128, stdout: '', stderr: 'fatal: Not a valid object name: main' }
+      }
+      return { exitCode: 0, stdout: '', stderr: '' }
+    }
+
+    const result = await loadDiff(fakeRun, 'test.ts', 'branch')
+
+    ok(result.kind === 'unavailable')
+    ok(result.reason.includes('找不到 main branch'))
+  })
+
+  // Boundary: stderr "not a git repository" → unavailable
+  test('not-a-repo-unavailable: git diff stderr not a git repository returns unavailable', async () => {
+    const fakeRun: RunFn = async () => ({
+      exitCode: 128,
+      stdout: '',
+      stderr: 'fatal: not a git repository (or any of the parent directories): .git',
+    })
+
+    const result = await loadDiff(fakeRun, 'test.ts', 'uncommitted')
+
+    ok(result.kind === 'unavailable')
+    ok(result.reason.includes('不是 git repository'))
+  })
+})
