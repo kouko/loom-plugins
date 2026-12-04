@@ -1,6 +1,11 @@
 # Critique mode extraction — acceptance test evidence
 
-Tried on 2026-12-04, in a clean copy of the project at 029b774.
+Tried on 2026-12-05, in a clean copy of the project at 470b779.
+
+The 2026-12-04 observations below were made at 029b774. Their claim that the
+initial negative checks and generic removal checks established real rejection
+coverage was overstated. The dated re-run section supersedes those coverage
+claims; the original results remain as tested history.
 
 ## Setup and scope
 
@@ -48,3 +53,16 @@ Tried on 2026-12-04, in a clean copy of the project at 029b774.
 
 - Runtime skill evaluates supplied proposals and writes no user data. Existing skill instructions were relocated; prior research evidence was not overwritten. Acceptance artifacts are newly added files.
 - Agent-decided changes: route selected procedures through two relative files; correct mindset listing to four matching files; minor release metadata synchronization; bounded three-case behavioral sample. No important-or-worse dismissed finding or user-instructed skip was supplied.
+
+## Re-run on 2026-12-05, at 470b779
+
+- Canonical tested HEAD: 470b779b5ce0aa31b639995fc6dd4f74de293165.
+- New clean setup: `git clone --no-hardlinks /private/tmp/loom-critique-mode-extraction /private/tmp/critique-acceptance-r2`; `git rev-parse HEAD` returned the canonical SHA.
+- Inspected review findings in `/private/tmp/critique-review-code.yaml`, the complete test correction diff `c5ccc420ebda3d4c9d35dd9e719f9b8f3d17099a..470b779b5ce0aa31b639995fc6dd4f74de293165`, and updated implementation evidence. Changes are confined to two test modules and implementation evidence. Also inspected the full path list since the initial tested HEAD 029b774: only those files and acceptance documents changed.
+- Ran the same three focused test modules as the initial run in the new clean clone: **25 passed in 0.33s**. No full suite was run by this tester.
+- 1: carried over — exact `git diff --exit-code 029b7741e5c018968853c3099b70ed41c0dcfb25 HEAD -- loom-workflow/skills/critique docs/loom/2026-12-04-critique-mode-extraction/evidence/behavioral docs/loom/2026-12-04-critique-mode-extraction/evidence/baseline-skill.md` returned 0; every counted source and recorded read is unchanged. Additional recount in the new isolated copy confirms entry 448 and package 11207.
+- 2: carried over — the same empty runtime/behavioral diff proves mode selection, shared rules, procedures, mindset resources and recorded outputs unchanged. No repeat of the six model executions was needed.
+- 3: re-tested — complete baseline validator passed for the delivered package and clean copied package, comparing shared entry and both full procedures; the focused test then removes a confirmed actual proposal obligation from a copy, invokes that same validator and requires rejection. Existing routing/boundary checks passed. All six previously compared outputs and their limitations remain unchanged and are carried evidence within this retested row, not new executions.
+- 4: re-tested — copied the complete skill from the new clean clone to `/private/tmp/critique-acceptance-r2-standalone`; byte-compared every copied file to tested HEAD; invoked `validate_package` and `validate_baseline` on the copy: both passed. Focused checks delete a routed procedure and invoke the real package validator, requiring rejection. The shipped-mode dependency checks now exercise actual proposal and complexity retirement separately: retained route after deletion fails, stale shared policy after route removal fails, and explicitly retiring description/selection/combined-sequence policy passes without changing the surviving procedure. Change/add/locate checks use real mode files, links and leaked paragraphs. Actual shared tests are outside the skill. The prior standalone manual task result remains valid because every operational byte is unchanged; this re-run adds no fresh blinded model comparison.
+- Correction: procedure independence is bounded. Public-mode addition/removal also requires shared frontmatter/selection/sequencing and shared test maintenance. Neither original nor corrected tests establish generic one-file-plus-one-route removal of a public mode. Optional per-mode tests do not exist in this package. The previous fabricated helper/optional-path fixtures did not prove that guarantee.
+- No dismissed important findings, instructed skips, runtime repairs, commits or host installation changes. The automated package suite remains reserved for finalize-review and blocks acceptance on failure.
