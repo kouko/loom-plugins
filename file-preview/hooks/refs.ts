@@ -1,5 +1,3 @@
-import { resolve, isAbsolute } from 'node:path'
-
 export interface FileRef {
   path: string
   line?: number
@@ -28,6 +26,16 @@ const KNOWN_EXTENSIONS = new Set([
 
 const LIMIT = 20
 
+function posixJoin(base: string, rel: string): string {
+  return base.replace(/\\/g, '/') + '/' + rel.replace(/^\.\//, '')
+}
+
+function isAbsolutePath(p: string): boolean {
+  return p.startsWith('/') || /^[A-Za-z]:/.test(p)
+}
+
+
+
 function isKnownExtension(path: string): boolean {
   const ext = path.split('.').pop()?.toLowerCase()
   return ext ? KNOWN_EXTENSIONS.has(ext) : false
@@ -54,7 +62,7 @@ async function resolveAndCheck(
   cwd: string,
   stat: (path: string) => Promise<boolean>
 ): Promise<FileRef | null> {
-  const absolutePath = isAbsolute(candidate) ? candidate : resolve(cwd, candidate)
+  const absolutePath = isAbsolutePath(candidate) ? candidate : posixJoin(cwd, candidate)
   const normalized = normalizePath(absolutePath)
   const exists = await stat(normalized)
   if (!exists) return null

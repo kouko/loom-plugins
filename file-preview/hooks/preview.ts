@@ -1,5 +1,3 @@
-import { Buffer } from 'node:buffer'
-
 export type ReadResult = { text?: string; base64?: string }
 export type ReadFn = (path: string) => Promise<ReadResult>
 
@@ -61,9 +59,7 @@ export async function loadPreview(read: ReadFn, path: string, line?: number): Pr
     return { kind: 'missing' }
   }
 
-  const raw =
-    result.text ??
-    (result.base64 !== undefined ? Buffer.from(result.base64, 'base64').toString('latin1') : '')
+  const raw = result.text ?? ''
 
   if (hasNul(raw)) return { kind: 'binary' }
 
