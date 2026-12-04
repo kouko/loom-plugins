@@ -342,6 +342,57 @@ def test_template_12_has_no_72_rule():
             assert not re.search(r"\b180\b", _read(name)), name
 
 
+def test_skill_routes_to_winning_approach():
+    """A6 positive: the hand-drawn template keeps its boxed style; no `dag` generator shape exists."""
+    ascii_form = sections(_read("12-task-dependencies.md"))["ASCII"]
+    assert any(lang == "" and "├" in block for lang, block in fences(ascii_form))
+    assert _pins_hold(ascii_form, STYLE_PINS[:1]) == []
+    try:
+        render("dag", {})
+    except ValueError as exc:
+        assert "unknown shape" in str(exc)
+    else:
+        raise AssertionError("generate.py accepted a `dag` shape")
+
+
+def test_losing_approach_removed():
+    """A6 negative: the generator spike is deleted and nothing under loom-workflow/ names it."""
+    repo = SKILL_DIR.parents[2]
+    marker = "gen_" + "dag"  # split so this file does not name itself
+    assert not (repo / f"docs/loom/2026-12-04-visualization-boxed-dag-nodes/evidence/{marker}_spike.py").exists()
+    named = [p for p in (repo / "loom-workflow").rglob("*")
+             if p.is_file() and p.suffix != ".pyc" and marker in p.read_text(encoding="utf-8", errors="ignore")]
+    assert named == []
+
+
+def test_template_12_style_checked_after_split():
+    """A3 (a): the row-width condition is checked on every sub-diagram after a fan-in split."""
+    pin = (("applies", ("when every sub-diagram's rows fit", "after any fan-in split")),)
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pin) == []
+
+
+def test_template_12_any_box_repeats_across_sub_diagrams():
+    """A2 (b): any box may repeat across sub-diagrams, once per block, with a same-model line."""
+    pins = (("may", ("repeat across sub-diagrams", "Any box", "inside one code block each box appears once")),
+            ("add", ("one line telling the reader", "is the same model")))
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pins) == []
+
+
+def test_template_12_layer_labels_only_for_several_layers():
+    """A2 (c): rows carry layer labels only when the diagram spans more than one layer."""
+    pins = (("label", ("each layer at the left", "spans more than one layer")),
+            ("name", ("that layer once in the prose", "every model sits in one layer")))
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pins) == []
+
+
+def test_template_12_boxed_body_is_supplied_description():
+    """A2 (d): a boxed body is the supplied description as given, overriding node-structure."""
+    pins = (("is", ("the supplied description", "copied as given", "at most three lines")),
+            ("overrides", ("the `references/node-structure.md` rule", "A user's request for descriptions")),
+            ("reword", ("a description only when `align.py` fails", "out of the column that sets")))
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pins) == []
+
+
 def test_cross_role_workflow_routes_owned_steps_and_handoffs():
     skill = SKILL_MD.read_text(encoding="utf-8")
     text = _read("13-cross-role-workflow.md")

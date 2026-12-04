@@ -139,3 +139,6 @@ fix for (d) covers it.
 
 W2-02 acts on this result: per the plan, a template win deletes the spike
 only.
+
+`evidence/gen_dag_spike.py` was removed in the W2-02 commit per the
+keep-the-winner decision; its source stays in git history at `9a2a5317a`.

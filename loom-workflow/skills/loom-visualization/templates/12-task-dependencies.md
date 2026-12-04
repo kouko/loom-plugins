@@ -31,7 +31,9 @@ in `SKILL.md`).
 Two styles draw the nodes. Use the boxed style when every description fits in
 three lines at the box's width and each layer row fits within the width
 ceiling: each node is one box holding its name, a `├──┤` separator and one to
-three description lines (example at the end of this section). Otherwise, draw
+three description lines (example at the end of this section). Check the row
+condition after any fan-in split (below): the boxed style applies when every
+sub-diagram's rows fit within the ceiling. Otherwise, draw
 names only and put the descriptions in a table, one model per cell, beside the
 diagram. When the user explicitly asks for either style, follow that request.
 
@@ -68,8 +70,9 @@ diagram within the ceiling stays in one code block.
 Both B and C become available after A. The two incoming lines to D mean D
 waits for both tasks, not whichever finishes first.
 
-For a data lineage, label each layer at the left, source → staging → int →
-mart:
+When every model sits in one layer, name that layer once in the prose instead
+of labelling rows. For a data lineage that spans more than one layer, label
+each layer at the left, source → staging → int → mart:
 
 ```
 source       ┌─────────────┐   ┌─────────────┐
@@ -93,8 +96,11 @@ An edge that skips a layer runs as a straight vertical lane outside the boxes
 of the layers it passes: `┬` on the upstream bottom edge, `▼` then `┴` on the
 downstream top edge. When one box takes more incoming lines than fit within
 the width ceiling, split the fan-in into sub-diagrams, each in its own code
-block and each ending at the same downstream box; repeating that box is allowed, and
-together the sub-diagrams draw every incoming line once:
+block and each ending at the same downstream box; together the sub-diagrams
+draw every incoming line once. Any box, upstream or downstream, may repeat
+across sub-diagrams, while inside one code block each box appears once. Below
+the sub-diagrams, add one line telling the reader that each repeated box is
+the same model:
 
 ```
 staging  ┌──────────────┐  ┌──────────────┐
@@ -120,9 +126,16 @@ mart     ┌──────┴───────────────�
          └─────────────────────────────┘
 ```
 
+Both blocks end at the same `dim_store` model.
+
 In the boxed style the name stays on the box's first line, the `├──┤`
-separator follows, and the description wraps to at most three lines; every
-edge rule above still holds, so `fct_orders` takes one `┴` per incoming line:
+separator follows, and the body is the supplied description, copied as given
+and wrapped to at most three lines. A user's request for descriptions
+overrides the `references/node-structure.md` rule to add a body only when it
+adds detail. Keep an ambiguous-width symbol such as `×` out of the column that
+sets the box's width, as `SKILL.md` says; reword a description only when
+`align.py` fails on it. Every edge rule above still holds, so `fct_orders`
+takes one `┴` per incoming line:
 
 ```
 source   ┌────────────────────────┐   ┌────────────────────────┐
@@ -164,7 +177,8 @@ flowchart TD
 - Omitting one incoming prerequisite to D or treating the join as an either-or
   decision; D waits for all incoming prerequisites.
 - Naming a node only "task" or "done"; each title must stand alone, with a
-  body only for distinct detail per `references/node-structure.md`.
+  body only for distinct detail per `references/node-structure.md` (in the
+  boxed style, the supplied description).
 - Replacing names with codes that need a separate legend, or putting several
   models in one legend cell.
 - Leaving a node with no line, or ending a join on a bar between boxes, so the
