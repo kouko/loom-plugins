@@ -23,12 +23,11 @@ No environment packages were installed. An existing environment supplied pytest.
 
 GREEN:
 `PYTHONDONTWRITEBYTECODE=1 /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q -p no:cacheprovider loom-workflow/tests/scripts/test_critique_compaction.py loom-workflow/tests/critique/`
-— **9 passed**. This covers baseline section equivalence, single-mode routing,
-copied-package sibling links, dangling routes, relocation accounting and the
-four module criteria with positive and negative fixtures, including optional
-capability-owned tests. A synthetic mode name was changed from sample to
-trialmode because existing skill prose already used sample; production was
-unaffected. The locate check rejects one leaked paragraph, not just a whole file.
+— **9 passed initially**. Closing review subsequently found that the rule-loss
+and dangling-route negatives only asserted local mutations, and the module
+criteria used a fabricated third mode and fictional in-skill tests. That result
+established positive baseline/routing/link checks and relocation accounting;
+it did not establish the claimed negative or generic module independence.
 
 Refactor: retained existing compaction test module, removed inline-heading
 assumption and used route resolution; strengthened locate from heading-level
@@ -69,3 +68,44 @@ Representative deterministic load accounting (not a live model read trace):
 The smaller entry is relocation with conditional loading, **not whole-package
 reduction**, token savings, cost savings or proven output-quality improvement.
 Independent read traces must report actual selected mindset files and openings.
+
+## Round 1 correction: validate mutated packages
+
+Defect class: tests asserted fabricated/local mutations instead of rerunning
+the actual package validators. Searched all three changed Python test modules,
+intent Acceptance 1–4, and the new implementation/acceptance evidence. Instances
+were in compaction negatives, fabricated module-delta helpers and associated
+coverage claims; release tests only changed a version pin. Tester-owned
+acceptance evidence/report and adversary-owned concern/probe were left untouched
+for independent revalidation.
+
+The compaction validator now runs on the current source and a standalone copy.
+After a confirmed single obligation deletion it reruns the baseline validator
+and requires rejection. After a confirmed routed-file deletion it reruns the
+package validator and requires rejection. Unmutated originals/copies pass first.
+
+The module checks now operate on copies of the shipped proposal/complexity
+files and their real links. They run the same dependency/placement validator on
+the real package before each experiment. Change/add checks retain the actual
+sibling bytes; negatives leak a real rule or leave a routed file absent.
+Removal checks cover each shipped mode, reject a deleted file with retained
+route, reject a removed route with stale shared mode policy, and accept a fully
+cleaned retirement copy without changing the surviving procedure. Locate
+rejects an actual rule copied into the shared entry. Every mutation is confirmed
+by an exact matched anchor, missing file or changed copied bytes before checking.
+
+This is bounded procedure independence, not generic public-mode independence:
+adding/removing a public mode also changes shared frontmatter/selection/combined
+sequencing. A generic English use of “proposal” in complexity prose is not an
+operative mode identifier or file dependency. Real tests live under
+`loom-workflow/tests/critique/` and `loom-workflow/tests/scripts/`; they are shared,
+not capability-owned tests to delete with a mode. Fictional optional test paths
+and the trialmode helper fixtures were removed.
+
+During the correction the expanded tests exposed missing-file validation order
+and overbroad generic-word matching (3 failed, 7 passed); file-presence validation
+now precedes sibling reads and policy matching recognizes mode identifiers.
+Focused command, using the existing environment:
+`PYTHONDONTWRITEBYTECODE=1 /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q -p no:cacheprovider loom-workflow/tests/scripts/test_critique_compaction.py loom-workflow/tests/critique/ loom-workflow/tests/scripts/test_release_metadata.py`
+— **25 passed**. Runtime source, frontmatter, frozen candidate and release
+metadata are unchanged by this correction. Full package suite remains delegated.
