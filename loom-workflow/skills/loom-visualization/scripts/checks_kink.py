@@ -20,6 +20,8 @@ Heuristics stay conservative: shifts justified by a junction glyph
    or the ┴ directly below it, with no connector or junction at its own
    column there, has left the tee's column (┬ │ ▼ ┴ must stay in one
    column). A corner bend (└──┐) is not a tee and stays unflagged.
+   Known ceiling: only a drift of exactly one column is checked, so a
+   connector two or more columns off its tee is not flagged.
 """
 
 import pathlib

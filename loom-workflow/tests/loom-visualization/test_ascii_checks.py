@@ -482,6 +482,11 @@ def test_prose_pipe_over_v_word_no_issue():
     assert analyze("see ^x\n    | y")[1] == []
     # A v beside a ^ is an arrowhead, not a word: the ^ still caps its lane.
     assert analyze("A\n|B\nv^\nC|\n D")[1] == []
+    # A word letter v or ^ ends a stem like any label, below or above it.
+    box = "+-------+\n| build |\n+---+---+\n"
+    assert analyze(box + "    |\n    via ssh")[1] == []
+    assert analyze("    via ssh\n    |\n+---+---+\n| build |\n+-------+")[1] == []
+    assert analyze(box + "    |\n   2^8 hosts")[1] == []
 
 
 def test_ascii_aligned_dag_no_drift():

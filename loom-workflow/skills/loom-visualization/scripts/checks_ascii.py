@@ -116,10 +116,14 @@ def _standalone(cells: dict[int, str], col: int) -> bool:
 
 
 def _glyph(cells: dict[int, str], col: int) -> str | None:
-    """The cell at col, with a v or ^ inside a word read as blank, not an arrowhead."""
+    """The cell at col, with a v or ^ inside a word read as a letter, not an arrowhead.
+
+    The letter marker "a" is neither a connector nor blank, so a word ends a
+    `|` like any label.
+    """
     ch = cells.get(col)
     if ch in ("v", "^") and not _standalone(cells, col):
-        return " "
+        return "a"
     return ch
 
 
