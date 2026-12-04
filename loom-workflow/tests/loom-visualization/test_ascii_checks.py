@@ -487,6 +487,12 @@ def test_prose_pipe_over_v_word_no_issue():
     assert analyze(box + "    |\n    via ssh")[1] == []
     assert analyze("    via ssh\n    |\n+---+---+\n| build |\n+-------+")[1] == []
     assert analyze(box + "    |\n   2^8 hosts")[1] == []
+    # The word test covers the whole v/^ run: '_' and CJK are word content,
+    # and a run bounded by word content is letters even when its neighbours
+    # are v or ^ — so the prose pipe above stays prose.
+    assert analyze("x | y\n  v_value")[1] == []
+    assert analyze("x | y\n  vvverbose")[1] == []
+    assert analyze("x   | y\n  中v")[1] == []
 
 
 def test_ascii_aligned_dag_no_drift():

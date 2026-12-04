@@ -37,6 +37,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+from glyphs import is_word_char  # noqa: E402
 from width import char_width  # noqa: E402
 
 VERTICAL = frozenset("|+v^")
@@ -107,12 +108,22 @@ def _gaps(cells: dict[int, str]) -> list[int]:
 def _standalone(cells: dict[int, str], col: int) -> bool:
     """True when the glyph at col is not part of a word (e.g. 'via', 'v1').
 
-    A neighbouring v or ^ is another arrowhead (adjacent lanes), not a letter.
+    A neighbouring v or ^ is another arrowhead (adjacent lanes), not a letter,
+    so the scan steps over a run of them and the glyph that ends the run
+    decides, with the shared word-content predicate: word content at either
+    end ('vvverbose', 'v_value', '中v') makes the whole run letters, blank
+    space or the line end ('vv', 'v^') keeps it arrows. Neighbours are the
+    raw-string chars beside col, so a wide char is seen across its span.
     """
-    return not any(
-        ch.isalnum() and ch not in "v^"
-        for ch in (cells.get(col + d, " ") for d in (-1, 1))
-    )
+    starts = sorted(cells)
+    i = starts.index(col)
+    for step in (-1, 1):
+        j = i + step
+        while 0 <= j < len(starts) and cells[starts[j]] in ("v", "^"):
+            j += step
+        if 0 <= j < len(starts) and is_word_char(cells[starts[j]]):
+            return False
+    return True
 
 
 def _glyph(cells: dict[int, str], col: int) -> str | None:

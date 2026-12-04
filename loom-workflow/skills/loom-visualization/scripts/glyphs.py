@@ -11,3 +11,14 @@ JUNCTIONS = CORNERS | TEES                  # glyphs that legitimately end/branc
 VERTICAL_CONNECTORS = VERTICALS | frozenset("▼▲↑↓")  # participate in a vertical seam run
 BOX_BORDER = HORIZONTALS | CORNERS | TEES    # horizontal extent an arrowhead must land within
 STRUCTURAL = VERTICALS | JUNCTIONS | HORIZONTALS | ARROWS
+
+
+def is_word_char(ch: str) -> bool:
+    """True when ch counts as word content beside a plain-ASCII v or ^ glyph.
+
+    Shared word-context predicate: alphanumerics, '_' and any non-ASCII
+    character (CJK, fullwidth) are word content; spaces, box-drawing glyphs
+    and other punctuation are not, so a real arrow keeps its stem (─v─, │v│,
+    └─┬ stay arrows).
+    """
+    return ch.isalnum() or ch == "_" or not ch.isascii()
