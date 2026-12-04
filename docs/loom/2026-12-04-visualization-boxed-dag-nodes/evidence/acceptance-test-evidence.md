@@ -1,11 +1,17 @@
 # loom-visualization boxed DAG nodes, wide diagrams, prose-pipe fix — acceptance test evidence
 
-Tried on 2026-12-04, in a clean copy of the project at bb2084d (full SHA
-bb2084d55115b9098de253ac93c9f17a92549e9e), made with
-`git worktree add --detach <scratch>/at-clean bb2084d55`. The branch base
-649849689 (`<scratch>/at-base`) and the previously tested commit 4ba9d74f3
-(`<scratch>/at-prev`) were checked out the same way for before/after
-comparisons. Nothing in any copy was edited.
+Tried on 2026-12-05 (the re-run started 2026-12-04 23:51 and finished after
+midnight), in a clean copy of the project at
+0dd3fe8715d002e58e6a58ca415e1b4f4f76bf0e, made with
+`git worktree add --detach <scratch>/at-clean 0dd3fe871`. A second clean copy
+at the previous test commit (`<scratch>/at-prev`, bb2084d55115b9098de253ac93c9f17a92549e9e)
+was made the same way and serves as the before/after comparison for the changed
+check; the branch base 649849689 (`<scratch>/at-base`) and 4ba9d74f3
+(`<scratch>/at-prev` in the earlier run) were checked out the same way then.
+Sections 1–8 below were captured at bb2084d55 and are kept as the record for
+the rows this re-run carries over. The section "Re-run on 2026-12-04, at
+0dd3fe871" at the end carries every measurement taken at 0dd3fe871 and is what
+the re-tested rows cite. Nothing in any copy was edited.
 
 ## Setup (README "Install")
 
@@ -228,3 +234,234 @@ parse). Every row was re-tested in full; none carried over.
 - Earlier drawings: all four earlier drafter replies, re-checked with the HEAD
   `align.py` before being replaced, still exit 0 on every block; the three
   fixture replies still trace 35/0/0 and 29/29.
+
+## Re-run on 2026-12-05, at 0dd3fe8715d002e58e6a58ca415e1b4f4f76bf0e
+
+Earlier run: bb2084d55, all 8 rows `works`. Why this re-run exists: an external
+audit (Finding 1) found that prose pipes over `v_value`, `vvverbose` and `中v`
+were still flagged at bb2084d55; the user decided to fix before merge. Finding 2
+(a style-choice discretion on box width) was recorded as a follow-up by user
+decision and is not re-tested as a defect.
+
+Fix range bb2084d55..0dd3fe871 touches four product files:
+
+- `loom-workflow/skills/loom-visualization/scripts/checks_ascii.py` —
+  `_standalone` now steps over a run of `v`/`^` neighbours and asks the shared
+  predicate about the glyph that ends the run; neighbours are read char-adjacent
+  over the raw string instead of by display column.
+- `loom-workflow/skills/loom-visualization/scripts/glyphs.py` — new
+  `is_word_char`: `ch.isalnum() or ch == "_" or not ch.isascii()`.
+- `loom-workflow/tests/loom-visualization/test_ascii_checks.py` — three new
+  asserts in `test_prose_pipe_over_v_word_no_issue`.
+- `loom-workflow/CHANGELOG.md` — one clause added to the 5.30.0 prose-pipe bullet.
+
+Plus `docs/loom/memory/word-context-for-v-glyphs-lives-in-one-shared-predicate.md`,
+`docs/loom/memory/index.md` and the change store. No SKILL.md, template,
+reference, width, kink, node or table check file changed:
+`git diff --stat bb2084d55..0dd3fe871 -- loom-workflow/skills loom-workflow/tests
+loom-workflow/CHANGELOG.md` lists only the four files above.
+
+Differential method for every row below: a probe script kept outside the repo ran
+each copy's `align.py` over the same input and compared the exit code plus every
+`line …` message. Copies: `<scratch>/at-clean` (0dd3fe871) and `<scratch>/at-prev`
+(bb2084d55). Both were created with `git worktree add --detach` and neither was
+edited; the tracer scratch (`<scratch>/trace`, mirroring the tracer's relative
+depth with `loom-workflow` symlinked to the clean copy) was likewise outside the
+repo. The two comparison worktrees were removed after the run; the tracer scratch
+and the probe scripts are outside the repo and not committed.
+
+### Setup (repeated on every run)
+
+- Commands: `claude plugin validate loom-workflow`, `claude plugin validate .`,
+  `json.load` on the four loom-workflow manifests.
+- What came back: `✔ Validation passed with warnings` for both; the single warning
+  is the unquoted `${CLAUDE_PLUGIN_ROOT}` in a PostToolUse hook command, in a hook
+  this change does not touch. All four manifests parse and read `5.30.0`.
+- The README's install path (`claude plugin marketplace add …` / `claude plugin
+  install loom-workflow@loom`) was not run against the user's real Claude Code
+  profile, as in the earlier run.
+
+### 1: re-tested
+
+- How I tried it: 23 inputs through both copies' `align.py -`. P1–P11 are prose
+  that must report nothing (P5–P7 are the audit's three counter-examples, the
+  literals the fix pins); N1–N8 are broken diagrams that must still be reported
+  (N1–N4 are the pinned literals of `test_ascii_broken_pipe_flagged_with_line_col`,
+  N5–N8 are equivalents of the earlier run's inputs 5–8 and 12); M1–M4 mix
+  box-drawing glyphs with ASCII connectors.
+
+  | # | Input | prev | clean | Note |
+  |---|---|---|---|---|
+  | P1 | `run a \| b` / `      via ssh` | 0 | 0 | ✓ no drift |
+  | P2 | `Pick a \| b here` / `       v1 is next` | 0 | 0 | ✓ no drift |
+  | P3 | `see ^x` / `    \| y` | 0 | 0 | ✓ no drift |
+  | P4 | `Use cmd \| grep foo` / `        verbose output follows` | 0 | 0 | ✓ no drift |
+  | P5 | `x \| y` / `  v_value` | **1** | **0** | prev: `line 1: col 2 … '\|' ends in blank space` |
+  | P6 | `x \| y` / `  vvverbose` | **1** | **0** | prev: `line 1: col 2 …`, `line 2: col 3 … 'v' has no \| or + directly above` |
+  | P7 | `x   \| y` / `  中v` | **1** | **0** | prev: `line 1: col 4 … '\|' ends in blank space` |
+  | P8 | box, stem `\|`, `    via ssh` | 0 | 0 | ✓ no drift |
+  | P9 | `    via ssh`, stem `\|`, box top | 0 | 0 | ✓ no drift |
+  | P10 | box, stem `\|`, `   2^8 hosts` | 0 | 0 | ✓ no drift |
+  | P11 | `A` / `\|B` / `v^` / `C\|` / ` D` | 0 | 0 | ✓ no drift (adjacent arrowheads) |
+  | N1 | `A --+` / `      \|` / `   \|` / ` B -+` | 1 | 1 | identical: (1,4), (2,6), (3,3), (4,4) |
+  | N2 | `X ---+` / `     \|` / `Y ----+--> Z` | 1 | 1 | identical: `line 2: col 5 … lands on a horizontal` |
+  | N3 | `X ---+` / `     \|` / `Y-+-> Z` | 1 | 1 | identical: `line 2: col 5 … ends in blank space` |
+  | N4 | `A    B` / `\|     \|` / `\|    \|` / `C    D` | 1 | 1 | identical: `line 2: col 6`, `line 3: col 5` |
+  | N5 | bare `A` / `\|` / ` v` | 1 | 1 | identical: `line 2: col 0`, `line 3: col 1` |
+  | N6 | `+--+--+` box, blank row between `\|` and `v` | 1 | 1 | identical: 5 issues incl. `line 4: col 3 … ends in blank space` |
+  | N7 | box, stem `\|`, blank row, `    deploy` | 1 | 1 | identical: `line 4: col 4 … ends in blank space` |
+  | N8 | box, stem `\|`, `  v` one column off | 1 | 1 | identical: `line 4: col 4`, `line 5: col 2` |
+  | M1 | box-drawing DAG, ASCII stem and `v`, everything aligned | 1 | 1 | identical (my stubs are deliberately short) |
+  | M2 | box-drawing box, ASCII `\|`, `─v─` seam line | 1 | 1 | identical messages |
+  | M3 | box-drawing box, ASCII `\|`, `│v│` seam line | 1 | 1 | identical messages |
+  | M4 | CJK labels, ASCII join and `v` | 1 | 1 | identical messages |
+
+  The three counter-examples are the fix: each was flagged at bb2084d55 and
+  reports nothing at 0dd3fe871. Every broken diagram reports byte-identical
+  messages and the same exit code in both copies.
+- Whole-repo sweep: a probe script outside the repo extracted every fenced
+  code block of 34 markdown files that carry diagrams (all 13 templates,
+  SKILL.md, the 9 references, `comparison.md`, the 5 evidence drawings and the
+  lineage fixture) and ran both copies' `align.py` over each block.
+  `blocks checked: 69, verdict differences: 0` — no committed diagram changes
+  verdict, and no committed block contains an ASCII `v`/`^` adjacent to a
+  non-ASCII character.
+- Criterion tests: `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run
+  --isolated --with-requirements requirements-package-tests.lock python -m pytest
+  -q -p no:cacheprovider loom-workflow/tests/loom-visualization/test_ascii_checks.py
+  loom-workflow/tests/loom-visualization/test_templates.py
+  loom-workflow/tests/loom-visualization/test_references.py
+  loom-workflow/tests/loom-visualization/test_adversarial_boxed_dag.py
+  loom-workflow/tests/scripts/test_release_metadata.py` → `115 passed in 0.28s`.
+- Whole skill test folder (the criterion's own tests, not the package suite):
+  same command with `loom-workflow/tests/loom-visualization/` →
+  `281 passed, 5 skipped in 1.81s`.
+
+### 2: re-tested
+
+- How I tried it: `git diff --stat bb2084d55..0dd3fe871` confirms no template or
+  SKILL.md text changed, so the boxed style's written form and the earlier
+  drafter's drawing stand as captured; every fenced block of
+  `templates/12-task-dependencies.md` and of `evidence/acceptance-draft-boxed.md`
+  was re-measured with the fixed check.
+- What came back: template 12 blocks all exit 0; drafter A's reply
+  `block 1: rc=0 widest=108` / `block 2: rc=0 widest=145` / `block 3: rc=0
+  widest=100` / `block 4: rc=0 widest=78` / `block 5: rc=0 widest=172`, 0 issues
+  each. The tracer still reports name / separator / description boxes with
+  `body_lines` 1–2.
+
+### 3: carried over
+
+- Reason checked against the fix: the row is about which style the skill's written
+  condition chooses and whether an explicit user request wins. The fix changed no
+  SKILL.md, template or reference text, and the three drafter replies are the
+  committed files this run re-measured (all blocks exit 0), so nothing the row
+  rests on moved.
+
+### 4: carried over
+
+- Reason checked against the fix: the row is about the 180-column ceiling, a
+  user-named replacement and not splitting inside the ceiling. `width.py`, the
+  width-ceiling wording and the generator are untouched by the fix; the two
+  drawings behind the row were re-measured with the fixed check and keep their
+  recorded widths (`acceptance-draft-small-wide.md` block 1 widest 158,
+  `acceptance-draft-width120.md` blocks 104/96/102/94/102/107, all exit 0).
+
+### 5: re-tested
+
+- How I tried it: restored `trace_edges.py` from commit 96307f5b5 into a scratch
+  copy outside the repo (its relative depth mirrored, `loom-workflow` symlinked to
+  the clean copy), then ran
+  `python3 probes/trace_edges.py <draft>.md fixture-dag.json` on
+  `evidence/acceptance-draft-boxed.md` and `evidence/acceptance-draft-width120.md`,
+  the per-block `align.py -` loop, a `body_lines` read per box, and a verbatim
+  check of every payload Purpose string against the drawing.
+- What came back (drafter A, boxed): `block 1: widest 108` … `block 5: widest 172`,
+  `edges: 35 correct, 0 missing, 0 extra (payload has 35)`,
+  `names drawn in full: 29 of 29`, every box `body_lines` 1 or 2, `align.py`
+  exit 0 on all 5 blocks. Purposes: `29 checked, 28 on one line verbatim, 1 present
+  but wrapped ("population: any module under contract this month"), 0 missing`.
+  Drafter C (width 120): same 35/0/0 and 29/29, widest 104/96/102/94/102/107,
+  align 0 ×6, same single wrap.
+- Identical to the earlier run's numbers, so the changed check neither hid nor
+  invented an edge.
+
+### 6: re-tested
+
+- How I tried it: re-ran the tracer and both copies' `align.py` on
+  `evidence/generated.md` and `evidence/hand-drawn.md`, then re-read
+  `comparison.md` and checked the repo for the spike generator.
+- What came back: generated — `block 1: widest 178, 198 lines, 29 boxes, 240
+  turns`, 35/0/0, 29/29, align exit 0. Hand-drawn — 5 blocks widest
+  101/145/99/83/172, 35/0/0, 29/29, align 0 ×5. Both match the comparison table
+  (`Edges correct / missing / extra (of 35)`: 35/0/0 both; `Widest line (display
+  columns, ceiling 180)`: 178 vs 172). `git ls-files | grep -iE 'gen_dag|trace_edges'`
+  → nothing; template 12 still teaches hand drawing, matching the recorded winner.
+- Evidence: `docs/loom/2026-12-04-visualization-boxed-dag-nodes/comparison.md`
+  ("Winner: the hand-drawn template").
+
+### 7: carried over
+
+- Reason checked against the fix: the row is about what SKILL.md Step 4 lists.
+  SKILL.md is byte-identical between bb2084d55 and 0dd3fe871, so the listed
+  items — including the plain-ASCII connector check and the blank-line rule —
+  are unchanged; `test_references.py` passed in the criterion run.
+
+### 8: re-tested
+
+- How I tried it: grepped the version string in the four loom-workflow manifests,
+  the three loom-workflow READMEs and both root-README spots; read the 5.30.0
+  CHANGELOG section; ran `loom-workflow/tests/scripts/test_release_metadata.py`.
+- What came back: `5.30.0` in `.claude-plugin/plugin.json`,
+  `.codex-plugin/plugin.json`, `plugin.json`, `package.json`; `README.md:11`,
+  `README.ja.md:11`, `README.zh-TW.md:11`; root `README.md:18` (table row) and
+  `README.md:136` (section). `loom-workflow/CHANGELOG.md:7` carries
+  `## [5.30.0] — 2026-12-04 — loom-visualization boxed DAG nodes, 180-column DAG
+  ceiling, prose-pipe fix`, and the prose-pipe bullet now reads "… no longer reads
+  a `v` or `^` inside a word as a connector — word context now includes `_` and
+  full-width characters, and adjacent arrows are not read as a word — …". The
+  metadata test passed inside the 115-test criterion run.
+- Full suite: not run here by design. It is run by finalize-review, which refuses
+  the attestation on failure. Command:
+  `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements
+  requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`
+
+### New observation from this run (finding, severity nit)
+
+The new predicate counts every non-ASCII character as word content, so a box-drawing
+glyph beside an ASCII `v`/`^` makes that glyph read as a letter — the opposite of
+what `glyphs.py`'s own docstring states ("spaces, box-drawing glyphs and other
+punctuation are not, so a real arrow keeps its stem (`─v─`, `│v│`, `└─┬` stay
+arrows)"). Probe output, same input through both copies:
+
+```
+--- clean (0dd3fe871)                     --- prev (bb2084d55)
+mixed: rc=1, 3 issue(s)                   mixed: rc=1, 2 issue(s)
+  line 4: col 4: '|' has no | + v ^         (absent)
+         directly above or below
+  line 6: col 6: '+' joins only one …       line 6: col 6: '+' joins only one …
+  line 7: col 5: '|' lands on a horizontal  line 7: col 5: '|' lands on a horizontal
+```
+
+Input (the ASCII `|` stem is correct in both copies; only the seam line's glyphs
+are flanked):
+
+```
+┌───────┐
+│  src  │
+└───┬───┘
+    |
+   ─v─
+A ----+
+     |
+  B -+--> C
+```
+
+`is_word_char` returns True for `─`, `│`, `└`, `┬` and `▼`, False for space, `-`
+and `.`. Scope of the harm: no committed diagram contains an ASCII `v`/`^` next to
+a non-ASCII character (sweep above), all 281 skill tests pass, and the pattern
+needs a region that mixes box-drawing glyphs with ASCII connectors — so no
+Acceptance line is affected. It also means the memory entry's closing claim
+("`─v─`, `│v│`, adjacent `vv` fan-out stay clean") does not hold for the first two
+shapes as written. Either exclude box-drawing and arrow glyphs from `is_word_char`
+or correct the two docstrings.
