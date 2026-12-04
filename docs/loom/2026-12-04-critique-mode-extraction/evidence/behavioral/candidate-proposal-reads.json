@@ -1,0 +1,12 @@
+[
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/SKILL.md",
+    "read": "whole file",
+    "observed_word_count": 448
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/proposal.md",
+    "read": "whole file",
+    "observed_word_count": 686
+  }
+]
