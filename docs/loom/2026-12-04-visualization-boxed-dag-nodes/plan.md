@@ -53,4 +53,4 @@ Wave 1 fixes the check and builds both candidate approaches; wave 2 compares the
 1. Acceptance 5 and 6 are drawing behaviour; only fresh agents drawing the fixture prove them, not unit tests.
 2. Run suites with `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID`; both leak into nested pytest on this host.
 3. Never commit the original lineage's model names; the anonymized fixture from 2026-12-03 is the only data.
-4. Same-box repeats inside one code block trip `checks_nodes.py`; boxed sub-diagrams keep one block each.
+4. A box repeated inside one code block is a template rule, not a check: `align.py` passes it (verified in W2-02), so reviewers must read for it.

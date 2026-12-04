@@ -107,7 +107,7 @@ Hand-drawn template:
 | # | Ambiguity | Where | Recommended template fix |
 |---|---|---|---|
 | a | "each layer row fits within the width ceiling" — measured before or after splitting into sub-diagrams? | template 12, boxed-style condition | Say the condition is checked after any fan-in split: the boxed style applies when every sub-diagram's rows fit the ceiling. |
-| b | The upstream `int_xx_lnitem` was repeated across sub-diagrams, but the template only allows repeating the downstream box | template 12, fan-in split paragraph | Allow any box to repeat across sub-diagrams (never twice inside one block, which `checks_nodes.py` rejects), and require one line naming each repeated box as the same model. |
+| b | The upstream `int_xx_lnitem` was repeated across sub-diagrams, but the template only allows repeating the downstream box | template 12, fan-in split paragraph | Allow any box to repeat across sub-diagrams (never twice inside one block; a template rule, since `align.py` does not reject it, verified in W2-02), and require one line naming each repeated box as the same model. |
 | c | Layer labels when every model is in one layer (all 29 are `int_`) | template 12, "label each layer at the left" | Say: label layers only when the diagram holds more than one layer; when all models share one layer, state the layer once in the prose and draw no row labels. |
 | d | node-structure's "add a body only when it adds detail" vs the user's request for a description in every box | `references/node-structure.md` content rule vs template 12 boxed style | Say in template 12 that in the boxed style each body is the supplied description (copied verbatim, at most three lines), and that a user's request for descriptions overrides the node-structure content rule. |
 
