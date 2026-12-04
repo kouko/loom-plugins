@@ -270,6 +270,8 @@ def test_scaffold_does_not_clobber_existing_codex(tmp_path):
 # .codex-plugin manifest — including loom-pipeline, whose skills are N/A at
 # Codex RUNTIME (no Workflow primitive) but whose manifest still exists and
 # must not drift. Manifest-sync eligibility ≠ runtime availability.
+# The one exception is a plugin declared in CLAUDE_ONLY: a Claude Code mod that
+# ships no other host's manifest (checked below).
 def _repo_plugin_dirs() -> set:
     """Every top-level dir that ships a Claude plugin manifest."""
     root = Path(__file__).resolve().parent.parent
@@ -277,10 +279,24 @@ def _repo_plugin_dirs() -> set:
             for p in root.glob("*/.claude-plugin/plugin.json")}
 
 
+def test_claude_only_plugins_are_excluded_and_ship_no_other_host_manifest():
+    import sync_codex_manifests as m
+
+    assert {"loom-code", "loom-design", "loom-workflow"} <= set(m.CODEX_ELIGIBLE)
+    assert "file-preview" in m.CLAUDE_ONLY
+    assert not set(m.CLAUDE_ONLY) & set(m.CODEX_ELIGIBLE)
+    root = Path(__file__).resolve().parent.parent
+    for name in m.CLAUDE_ONLY:
+        plugin = root / name
+        assert (plugin / ".claude-plugin" / "plugin.json").is_file(), name
+        for other in (".codex-plugin/plugin.json", "plugin.json", "package.json"):
+            assert not (plugin / other).exists(), f"{name}/{other}"
+
+
 def test_eligible_list_covers_every_repo_plugin():
     import sync_codex_manifests as m
 
-    expected = _repo_plugin_dirs()
+    expected = _repo_plugin_dirs() - set(m.CLAUDE_ONLY)
     assert expected, "filesystem scan found no plugins — glob broken?"
 
     eligible = set(m.CODEX_ELIGIBLE)
@@ -393,7 +409,7 @@ def test_all_eligible_codex_manifests_in_sync():
 
     # Sanity: the tuple mirrors the on-disk plugin census
     # (see test_eligible_list_covers_every_repo_plugin).
-    assert set(m.CODEX_ELIGIBLE) == _repo_plugin_dirs()
+    assert set(m.CODEX_ELIGIBLE) == _repo_plugin_dirs() - set(m.CLAUDE_ONLY)
 
     # Fold MISSING (no .codex-plugin manifest yet) into the offender list so a
     # future eligible plugin added before it is scaffolded fails CLEANLY (named),

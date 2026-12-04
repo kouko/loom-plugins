@@ -299,15 +299,20 @@ def test_shell_group_discovers_test_scripts_under_every_root(tmp_path: Path) -> 
 
 
 def test_test_roots_are_the_folders_the_pytest_groups_run() -> None:
-    assert TEST_ROOTS == ("tests", "loom-code/tests", "loom-design/tests", "loom-workflow/tests")
+    assert TEST_ROOTS == (
+        "tests", "loom-code/tests", "loom-design/tests", "loom-workflow/tests", "file-preview/tests",
+    )
+    commands = loom_family_commands(REPO, verbosity="-q")
     targets = {
         token
-        for command in loom_family_commands(REPO, verbosity="-q")
+        for command in commands
         if command[:3] == [sys.executable, "-m", "pytest"]
         for token in command[3:]
         if not token.startswith("-") and token != "auto"
     }
-    assert set(TEST_ROOTS) <= targets
+    # file-preview/tests holds shell tests only, so it runs in the shell group.
+    assert set(TEST_ROOTS) - {"file-preview/tests"} <= targets
+    assert ["bash", (REPO / "file-preview/tests/test-file-preview-unit.sh").as_posix()] in commands
     assert all(any(t == r or t.startswith(r + "/") for r in TEST_ROOTS) for t in targets)
 
 

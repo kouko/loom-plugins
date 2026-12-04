@@ -9,13 +9,15 @@ You are asked only three times: to confirm what the change is, to confirm
 visible product behaviour when there is any, and to accept the result, through the acceptance test report when one is required.
 
 Loom ships as three independently installable plugins for Claude Code,
-Codex, Antigravity CLI and OpenCode:
+Codex, Antigravity CLI and OpenCode; the same marketplace also publishes one
+Claude Code-only mod, `file-preview`:
 
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.29.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
 | [`loom-code`](loom-code/README.md) | 3.97.0 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.29.0 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
+| [`file-preview`](file-preview/README.md) | 0.1.0 | — | Not part of the flow: a Claude Code-only mod that previews files a reply mentions in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
 links open its README; skill links below open the detailed usage guide.
@@ -159,6 +161,16 @@ attach to the flow.
 | [`using-loom-workflow`](loom-workflow/skills/using-loom-workflow/README.md) | Optional router to the right workflow tool. |
 
 Old names: `retro` → `project-retro`; `distill-sessions` → `skill-retro`. The old names are no longer callable after updating `loom-workflow` to 5.9.0. Both reviews propose changes for a separate implementation workflow.
+
+## file-preview
+
+Version 0.1.0. A standalone Claude Code mod, independent of the Loom flow and
+of the other plugins: files a reply mentions become links under it, and
+pressing one previews the file beside the conversation — Markdown rendered,
+code with a side-by-side git diff against uncommitted changes or the branch
+versus `main`. It needs Claude Code 2.1.336 or later in the fullscreen terminal
+or the desktop app, and has no Codex, OpenCode or Antigravity CLI version.
+Install it with `claude plugin install file-preview@loom`.
 
 ## Install
 

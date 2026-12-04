@@ -78,6 +78,10 @@ AGY_FIELDS = ("name", "version", "description")
 # set gets both the Codex and the agy root manifest.
 CODEX_ELIGIBLE = ("loom-code", "loom-design", "loom-workflow")
 
+# Claude Code mods published from the same marketplace that ship only the Claude
+# manifest: no Codex, agy or OpenCode copy, so this engine never derives one.
+CLAUDE_ONLY = ("file-preview",)
+
 # agy keeps a plugin's ``rules/AGENTS.md`` active in every session; Claude Code
 # and Codex ignore it. It is generated from one source file per plugin — an
 # explicit map, not a scan: only loom-workflow ships a trigger card.
