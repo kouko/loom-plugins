@@ -31,7 +31,10 @@ in `SKILL.md`).
 Two styles draw the nodes. Use the boxed style when every description fits in
 three lines at the box's width and each layer row fits within the width
 ceiling: each node is one box holding its name, a `├──┤` separator and one to
-three description lines (example at the end of this section). Check the row
+three description lines (example at the end of this section). A box may be as
+wide as its layer row allows within the width ceiling; the 40-cell budget in
+`references/node-structure.md` is for generator payloads, not this template.
+Check the row
 condition after any fan-in split (below): the boxed style applies when every
 sub-diagram's rows fit within the ceiling. Otherwise, draw
 names only and put the descriptions in a table, one model per cell, beside the
@@ -42,8 +45,8 @@ the conversation or in the project's instructions replaces the default. A
 diagram within the ceiling stays in one code block.
 
 - Each node is a box named directly: the task title or the model name.
-  Abbreviate only a name too long for the width, then add a key below the
-  diagram with one name per cell.
+  Abbreviate only a name too long for the width ceiling, then add a key below
+  the diagram with one name per cell.
 - A `┬` on a box's bottom edge starts each outgoing line (fan-out); a `┴` on a
   box's top edge, under a `▼`, ends each incoming line (fan-in). Each edge has
   its own `┬` and its own `┴`; never share a junction between two edges, so
@@ -130,10 +133,10 @@ Both blocks end at the same `dim_store` model.
 
 In the boxed style the name stays on the box's first line, the `├──┤`
 separator follows, and the body is the supplied description, copied as given
-and wrapped to at most three lines. A user's request for descriptions
-overrides the `references/node-structure.md` rule to add a body only when it
-adds detail. Keep an ambiguous-width symbol such as `×` out of the column that
-sets the box's width, as `SKILL.md` says; reword a description only when
+and wrapped to at most three lines. In the boxed style the supplied
+description overrides the `references/node-structure.md` rule to add a body
+only when it adds detail. Keep an ambiguous-width symbol such as `×` out of
+the column that sets the box's width, as `SKILL.md` says; reword a description only when
 `align.py` fails on it. Every edge rule above still holds, so `fct_orders`
 takes one `┴` per incoming line:
 

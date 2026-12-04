@@ -388,7 +388,7 @@ def test_template_12_layer_labels_only_for_several_layers():
 def test_template_12_boxed_body_is_supplied_description():
     """A2 (d): a boxed body is the supplied description as given, overriding node-structure."""
     pins = (("is", ("the supplied description", "copied as given", "at most three lines")),
-            ("overrides", ("the `references/node-structure.md` rule", "A user's request for descriptions")),
+            ("overrides", ("the `references/node-structure.md` rule", "In the boxed style the supplied description")),
             ("reword", ("a description only when `align.py` fails", "out of the column that sets")))
     assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pins) == []
 
