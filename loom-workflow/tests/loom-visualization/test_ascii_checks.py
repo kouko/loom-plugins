@@ -434,6 +434,18 @@ def test_double_separator_is_flagged():
     assert any("separator" in m.lower() for m in messages)
 
 
+def test_side_by_side_boxes_each_checked_in_its_own_columns():
+    """Only the right box (cols 7..12) has a separator over its bottom border."""
+    boxes = [
+        "┌────┐ ┌────┐",
+        "│ A  │ │ B  │",
+        "├────┤ ├────┤",
+        "│ a  │ └────┘",
+        "└────┘",
+    ]
+    assert [(ln, col) for ln, col, _msg in nodes_find_issues(boxes)] == [(3, 7)]
+
+
 def test_nodes_issue_tuple_shape():
     issues = nodes_find_issues(SEPARATOR_FIRST_LINE.splitlines())
     if issues:
@@ -468,6 +480,8 @@ def test_prose_pipe_over_v_word_no_issue():
     assert analyze("run a | b\n      via ssh")[1] == []
     assert analyze("Pick a | b here\n       v1 is next")[1] == []
     assert analyze("see ^x\n    | y")[1] == []
+    # A v beside a ^ is an arrowhead, not a word: the ^ still caps its lane.
+    assert analyze("A\n|B\nv^\nC|\n D")[1] == []
 
 
 def test_ascii_aligned_dag_no_drift():

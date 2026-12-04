@@ -105,8 +105,14 @@ def _gaps(cells: dict[int, str]) -> list[int]:
 
 
 def _standalone(cells: dict[int, str], col: int) -> bool:
-    """True when the glyph at col is not part of a word (e.g. 'via', 'v1')."""
-    return not any(cells.get(col + d, " ").isalnum() for d in (-1, 1))
+    """True when the glyph at col is not part of a word (e.g. 'via', 'v1').
+
+    A neighbouring v or ^ is another arrowhead (adjacent lanes), not a letter.
+    """
+    return not any(
+        ch.isalnum() and ch not in "v^"
+        for ch in (cells.get(col + d, " ") for d in (-1, 1))
+    )
 
 
 def _glyph(cells: dict[int, str], col: int) -> str | None:
