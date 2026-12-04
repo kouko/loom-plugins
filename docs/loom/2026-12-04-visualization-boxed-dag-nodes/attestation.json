@@ -1,0 +1,85 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-04-visualization-boxed-dag-nodes",
+  "content_digest": "d8409be2d03c977255b54b3f1502657db0031c49",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/loom-visualization/test_adversarial_boxed_dag.py",
+      "artifact": "loom-workflow/tests/loom-visualization/test_adversarial_boxed_dag.py",
+      "result": "pass",
+      "command_digest": "317db8ad7405b75828e0544747531f47fdf3000c1856867c6afa242d628da234"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code-aff5b820",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-5",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-skill-a2352764",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-5",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-workflow/skills/loom-visualization/templates/12-task-dependencies.md:43",
+          "text": "question (non-blocking): whether a width in the user's own global instructions replaces 180 is unstated; routed to the user at acceptance."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "0b5b9dd22e306ed1adf38a93bf7d5abae43f52fc",
+  "tested_commit": "bb2084d",
+  "reviewed_commit": "e104a1b7c1350d8869866075e4f9e31543eb9fe9",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}
