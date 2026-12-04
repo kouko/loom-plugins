@@ -1,7 +1,10 @@
 """Recover the edges a boxed DAG drawing shows, and compare them to a payload.
 
+concern: a boxed DAG drawing that looks complete but drops, misroutes or
+invents an edge of the payload it was drawn from.
+
 Usage:
-    python3 trace_edges.py DIAGRAM.md PAYLOAD.json
+    python3 probes/trace_edges.py DIAGRAM.md PAYLOAD.json   (from evidence/)
 
 Reads every fenced code block of DIAGRAM.md. A box is a `┌─…─┐` top edge
 whose two corners continue down as `│` to a `└…┘` bottom edge; its name is
@@ -24,7 +27,7 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve()
-sys.path.insert(0, str(HERE.parents[4] / "loom-workflow" / "skills" / "loom-visualization" / "scripts"))
+sys.path.insert(0, str(HERE.parents[5] / "loom-workflow" / "skills" / "loom-visualization" / "scripts"))
 sys.dont_write_bytecode = True
 
 from width import char_width, display_width  # noqa: E402
