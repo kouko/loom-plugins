@@ -1,0 +1,99 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-04-critique-mode-extraction",
+  "content_digest": "2a4e12567281371a22834dc3923205619620c7c6",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "/Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest loom-workflow/tests/scripts/test_critique_compaction.py",
+      "artifact": "loom-workflow/tests/scripts/test_critique_compaction.py",
+      "result": "pass",
+      "command_digest": "718b62fbf975b5254607156fa50521b97ddd14246f87c8ba9e324d0598bdba7a"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "6498496895dade0c78ae0ea295ed2cd17ce6f05e",
+      "review_target_sha": "53898929c1679e71fc6c8c3424ffed3e4e31fc41",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2: this reviewer had no previous findings. Reviewed the complete fix delta and affected evidence claims; confirmed runtime resources and original behavioral records are unchanged, carrying forward the original source review.",
+        "Ran all three focused modules: 25 passed. Damaged copies now invoke the same baseline/package validators and require rejection; shipped-mode retirement checks expose shared policy dependencies. Corrected evidence explicitly withdraws generic one-file-plus-one-route mode independence and fictional optional-test guarantees.",
+        "Acceptance revalidation distinguishes carried evidence from new checks. Recorded-read accounting remains source-checked evidence rather than independent proof of execution; samples establish neither universal equivalence nor total-token savings. Marketplace installation and host triggering remain unverified. This reviewer ran no full suite or adversarial program."
+      ],
+      "reviewer": "/root/review_skill",
+      "vendor": "codex",
+      "model": "inherited/unverified"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "6498496895dade0c78ae0ea295ed2cd17ce6f05e",
+      "review_target_sha": "53898929c1679e71fc6c8c3424ffed3e4e31fc41",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md exists",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Fixed original finding at test_mode_modules.py:87: actual shipped proposal and complexity retirement now rejects retained routes and stale shared policy, then accepts explicit policy cleanup with unchanged survivor bytes. Real external shared tests replace fictional optional test paths. Corrected evidence expressly disclaims generic public-mode independence; bounded procedure independence resolves the original fabricated guarantee without changing runtime behavior.",
+        "Fixed original finding at test_critique_compaction.py:45: baseline and package validators pass on pristine source/copies, then reject confirmed obligation deletion and routed-file deletion on those copies. The same validators are rerun on the damaged packages; local mutation assertions are no longer counted alone as negative evidence.",
+        "Reviewed the complete fix delta and affected test/evidence surfaces, including corrected independent acceptance claims. Independently reran all three changed Python test files with the specified conda Python: 25 passed, none skipped. No complete suite or separate adversarial program rerun; no new findings in the fix delta."
+      ],
+      "reviewer": "/root/review_code",
+      "vendor": "codex",
+      "model": "inherited/unverified"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "c2e638192d2e82213a5745f2e3c70fff9697150a",
+  "tested_commit": "470b779",
+  "reviewed_commit": "53898929c1679e71fc6c8c3424ffed3e4e31fc41",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
