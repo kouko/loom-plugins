@@ -1,3 +1,4 @@
+# concern: Extraction must not omit mode rules or break standalone procedure routes.
 """Public-entry routing and full baseline preservation for critique."""
 from pathlib import Path
 import re
