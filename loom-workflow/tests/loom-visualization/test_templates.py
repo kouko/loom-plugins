@@ -145,7 +145,7 @@ def test_ascii_blocks_pass_ported_checks():
         generated = {out for s, _, out in generator_examples(text)}
         ascii_blocks = fences(sections(text)["ASCII"])
         if name in ("12-task-dependencies.md", "13-cross-role-workflow.md"):
-            expected_blocks = 4 if name == "12-task-dependencies.md" else 1
+            expected_blocks = 5 if name == "12-task-dependencies.md" else 1
             assert len([block for lang, block in ascii_blocks if lang == ""]) == expected_blocks, name
         for lang, block in ascii_blocks:
             if lang in ("json", "mermaid"):
@@ -274,6 +274,72 @@ def test_template_dag_every_node_connected():
     for label in ("A: 定義介面契約", "B: 建立 API", "C: 撰寫用戶端", "D: 執行整合測試"):
         assert label in labels, labels
     assert labels.count("dim_store") == 2, labels  # one wide fan-in, split in two
+
+
+def _boxes(block):
+    """Return (name, description line count, top-edge `┴` count) per box."""
+    grid = _grid(block)
+    boxes = []
+    for (row, left), ch in sorted(grid.items()):
+        if ch != "┌":
+            continue
+        right = min(c for (r, c), g in grid.items() if r == row and c > left and g == "┐")
+        bottom = min(r for (r, c), g in grid.items() if c == left and r > row and g == "└")
+        separators = [r for r in range(row + 1, bottom) if grid.get((r, left)) == "├"]
+        name = "".join(grid.get((row + 1, c), "") for c in range(left + 1, right)).strip()
+        described = bottom - separators[0] - 1 if separators else 0
+        fan_in = [grid.get((row, c)) for c in range(left, right + 1)].count("┴")
+        boxes.append((name, described, fan_in))
+    return boxes
+
+
+def test_template_12_boxed_block_passes_align():
+    """A2 positive: a boxed example gives every box name, `├──┤` and 1-3 description lines."""
+    ascii_form = sections(_read("12-task-dependencies.md"))["ASCII"]
+    boxed = [b for lang, b in fences(ascii_form) if lang == "" and "├" in b]
+    assert boxed, "no boxed-style example block"
+    for block in boxed:
+        assert analyze(block)[1] == [], analyze(block)[1]
+        boxes = _boxes(block)
+        assert all(1 <= described <= 3 for _, described, _ in boxes), boxes
+        assert any(fan_in >= 2 for _, _, fan_in in boxes), "no fan-in box"
+        assert CJK.search(block) and "▼" in block and "┬" in block
+
+
+STYLE_PINS = (("Use", ("the boxed style when every description fits in three lines", "the width ceiling")),
+              ("put", ("descriptions in a table", "one model per cell")),
+              ("follow", ("that request", "explicitly asks for either style")))
+WIDTH_PINS = (("is", ("180 display columns", "The width ceiling")),
+              ("replaces", ("the default", "A width the user names")),
+              ("stays", ("in one code block", "A diagram within the ceiling")))
+
+
+def _pins_hold(text, pins):
+    sentences = gate_sentences(text)
+    return [literals for verb, literals in pins
+            if not any(pinned_sentence_ok(s, verb, literals) for s in sentences)]
+
+
+def test_template_12_states_style_condition():
+    """A3 positive: template 12 states when the boxed style and the table style apply."""
+    assert _pins_hold("Use the boxed style when every description fits in three lines and each row "
+                      "fits the width ceiling.", STYLE_PINS[:1]) == []
+    assert _pins_hold("Never use the boxed style when every description fits in three lines and each "
+                      "row fits the width ceiling.", STYLE_PINS[:1]) != []
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], STYLE_PINS) == []
+
+
+def test_template_12_width_180():
+    """A4 positive: the DAG ceiling is 180 columns, user-replaceable, unsplit within it."""
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], WIDTH_PINS) == []
+
+
+def test_template_12_has_no_72_rule():
+    """A4 negative: template 12 keeps no 72-column rule; 180 stays out of other templates."""
+    assert not re.search(r"\b72\b", _read("12-task-dependencies.md"))
+    for name in EXPECTED:
+        if name != "12-task-dependencies.md":
+            assert not re.search(r"\b180\b", _read(name)), name
 
 
 def test_cross_role_workflow_routes_owned_steps_and_handoffs():

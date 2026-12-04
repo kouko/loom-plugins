@@ -28,6 +28,17 @@ generator covers a join. Draw in box-drawing glyphs, one layer per row, and
 verify with `python3 <skill-dir>/scripts/align.py -` (`<skill-dir>` is defined
 in `SKILL.md`).
 
+Two styles draw the nodes. Use the boxed style when every description fits in
+three lines at the box's width and each layer row fits within the width
+ceiling: each node is one box holding its name, a `├──┤` separator and one to
+three description lines (example at the end of this section). Otherwise, draw
+names only and put the descriptions in a table, one model per cell, beside the
+diagram. When the user explicitly asks for either style, follow that request.
+
+The width ceiling is 180 display columns by default. A width the user names in
+the conversation or in the project's instructions replaces the default. A
+diagram within the ceiling stays in one code block.
+
 - Each node is a box named directly: the task title or the model name.
   Abbreviate only a name too long for the width, then add a key below the
   diagram with one name per cell.
@@ -37,7 +48,7 @@ in `SKILL.md`).
   every edge can be traced. Each join lands in its downstream box, so its
   direction is unambiguous.
 - Every node in the data has at least one edge drawn.
-- Past about 72 columns, split the diagram into layers stacked vertically
+- Past the width ceiling, split the diagram into layers stacked vertically
   rather than widening a row.
 
 ```
@@ -80,9 +91,9 @@ mart         ┌───────────────┴─────�
 
 An edge that skips a layer runs as a straight vertical lane outside the boxes
 of the layers it passes: `┬` on the upstream bottom edge, `▼` then `┴` on the
-downstream top edge. When one box takes more incoming lines than fit in about
-72 columns, split the fan-in into sub-diagrams, each in its own code block and
-each ending at the same downstream box; repeating that box is allowed, and
+downstream top edge. When one box takes more incoming lines than fit within
+the width ceiling, split the fan-in into sub-diagrams, each in its own code
+block and each ending at the same downstream box; repeating that box is allowed, and
 together the sub-diagrams draw every incoming line once:
 
 ```
@@ -107,6 +118,33 @@ staging  ┌──────────────┐  ┌──────
 mart     ┌──────┴─────────────────┴────┐
          │ dim_store                   │
          └─────────────────────────────┘
+```
+
+In the boxed style the name stays on the box's first line, the `├──┤`
+separator follows, and the description wraps to at most three lines; every
+edge rule above still holds, so `fct_orders` takes one `┴` per incoming line:
+
+```
+source   ┌────────────────────────┐   ┌────────────────────────┐
+         │ raw_orders             │   │ raw_users              │
+         ├────────────────────────┤   ├────────────────────────┤
+         │ 每日匯出的原始訂單     │   │ 會員系統的原始帳號資料 │
+         └───────────┬────────────┘   └───────────┬────────────┘
+                     ▼                            ▼
+staging  ┌───────────┴────────────┐   ┌───────────┴────────────┐
+         │ stg_orders             │   │ stg_users              │
+         ├────────────────────────┤   ├────────────────────────┤
+         │ 統一欄位名稱與型別     │   │ 排除測試帳號           │
+         │ 金額換算成新台幣       │   │ 每位會員保留一列       │
+         └───────────┬────────────┘   └───────────┬────────────┘
+                     ▼                            ▼
+mart     ┌───────────┴────────────────────────────┴────────────┐
+         │ fct_orders                                          │
+         ├─────────────────────────────────────────────────────┤
+         │ 每筆訂單一列，附上會員屬性                          │
+         │ 訂單日期取台北時間                                  │
+         │ 下游報表的唯一訂單來源                              │
+         └─────────────────────────────────────────────────────┘
 ```
 
 ## Mermaid
