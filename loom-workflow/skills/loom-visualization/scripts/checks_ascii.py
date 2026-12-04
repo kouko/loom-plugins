@@ -84,7 +84,9 @@ def _has_connector(grid: list[dict[int, str]]) -> bool:
             pair = (ch, below.get(col))
             if "+" in pair and set(pair) <= VERTICAL and set(pair) != {"+"}:
                 return True
-            if pair in (("|", "v"), ("^", "|")):
+            if pair == ("|", "v") and _standalone(below, col):
+                return True
+            if pair == ("^", "|") and _standalone(cells, col):
                 return True
     return False
 
@@ -105,6 +107,14 @@ def _gaps(cells: dict[int, str]) -> list[int]:
 def _standalone(cells: dict[int, str], col: int) -> bool:
     """True when the glyph at col is not part of a word (e.g. 'via', 'v1')."""
     return not any(cells.get(col + d, " ").isalnum() for d in (-1, 1))
+
+
+def _glyph(cells: dict[int, str], col: int) -> str | None:
+    """The cell at col, with a v or ^ inside a word read as blank, not an arrowhead."""
+    ch = cells.get(col)
+    if ch in ("v", "^") and not _standalone(cells, col):
+        return " "
+    return ch
 
 
 def find_issues(lines: list[str]) -> list[tuple[int, int, str]]:
@@ -131,7 +141,7 @@ def _region_issues(grid: list[dict[int, str]]) -> list[tuple[int, int, str]]:
                 (i + 1, col, f"seam kink: '-' run breaks off at display-col {col} and resumes")
             )
         for col, ch in cells.items():
-            up, down = above.get(col), below.get(col)
+            up, down = _glyph(above, col), _glyph(below, col)
             if ch == "|" and up not in VERTICAL and down not in VERTICAL:
                 msg = "'|' has no | + v ^ directly above or below"
             elif ch == "|" and {up, down} & HORIZONTAL:

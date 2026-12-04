@@ -463,6 +463,13 @@ def test_ascii_broken_pipe_flagged_with_line_col():
     assert ascii_find_issues(["A    B", "|     |", "|    |", "C    D"]) != []
 
 
+def test_prose_pipe_over_v_word_no_issue():
+    # A letter inside a word is not an arrowhead: `|` over "via", `^` over `|`.
+    assert analyze("run a | b\n      via ssh")[1] == []
+    assert analyze("Pick a | b here\n       v1 is next")[1] == []
+    assert analyze("see ^x\n    | y")[1] == []
+
+
 def test_ascii_aligned_dag_no_drift():
     # A two-layer lineage with a CJK label (2 cells per ideograph), a join
     # and a v arrow, every connector in its column.
