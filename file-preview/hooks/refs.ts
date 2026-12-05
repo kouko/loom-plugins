@@ -2,6 +2,8 @@ export interface FileRef {
   path: string
   line?: number
   end?: number
+  /** The reference's text exactly as written in the reply. */
+  source?: string
 }
 
 const MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g
@@ -92,7 +94,15 @@ async function resolveLineRefPath(
   const ref = await resolveAndCheck(candidate, cwd, stat)
   const ascii = candidate.replace(/^[^\x00-\x7f]+/, '')
   if (ref || !ascii || ascii === candidate) return ref
-  return resolveAndCheck(ascii, cwd, stat)
+  const asciiRef = await resolveAndCheck(ascii, cwd, stat)
+  // The CJK prefix is prose, not part of the reference as written.
+  if (asciiRef) asciiRef.source = ascii
+  return asciiRef
+}
+
+// A line ref's text as written: the whole match, less any CJK prose prefix.
+function sourceOf(fullMatch: string, path: string, ref: FileRef): string {
+  return ref.source ? fullMatch.slice(path.length - ref.source.length) : fullMatch
 }
 
 export async function findFileRefs(
@@ -131,6 +141,7 @@ export async function findFileRefs(
 
     const ref = await resolveAndCheck(path, cwd, stat)
     if (ref) {
+      ref.source = match[0]
       if (line !== undefined) {
         ref.line = line
         ref.end = end ?? line
@@ -149,7 +160,7 @@ export async function findFileRefs(
     const end = match[3] ? Number(match[3]) : line
 
     const ref = await resolveLineRefPath(path, cwd, stat)
-    if (ref && push({ ...ref, line, end })) return refs
+    if (ref && push({ ...ref, line, end, source: sourceOf(fullMatch, path, ref) })) return refs
   }
 
   // 3. Path with line (hash syntax): path#Lline, path#Lline-Lend
@@ -162,7 +173,7 @@ export async function findFileRefs(
     const end = match[3] ? Number(match[3]) : line
 
     const ref = await resolveLineRefPath(path, cwd, stat)
-    if (ref && push({ ...ref, line, end })) return refs
+    if (ref && push({ ...ref, line, end, source: sourceOf(fullMatch, path, ref) })) return refs
   }
 
   // 4. Backtick-quoted paths: `path`
@@ -171,7 +182,7 @@ export async function findFileRefs(
     if (!isLikelyFilePath(content)) continue
 
     const ref = await resolveAndCheck(content, cwd, stat)
-    if (ref && push(ref)) return refs
+    if (ref && push({ ...ref, source: match[0] })) return refs
   }
 
   // 5. Bare paths in prose - tokens containing / or known extension
@@ -186,8 +197,43 @@ export async function findFileRefs(
     if (!isLikelyFilePath(cleaned)) continue
 
     const ref = await resolveAndCheck(cleaned, cwd, stat)
-    if (ref && push(ref)) return refs
+    if (ref && push({ ...ref, source: cleaned })) return refs
   }
 
   return refs
+}
+
+// Each path segment escaped whole, so a `#` or `?` in a name stays in the path.
+function fileHref(ref: FileRef): string {
+  return `file://${ref.path.split('/').map(encodeURIComponent).join('/')}#L${ref.line ?? 1}`
+}
+
+const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const FENCE_SPLIT_REGEX = /(^```[^\n]*\n[\s\S]*?^```[^\n]*$)/m
+
+// Turns each found reference into a Markdown link labelled with its text as
+// written; an existing link keeps its label and gets the file href. Fenced
+// code blocks are left as they are.
+export function linkifyText(text: string, refs: FileRef[]): string {
+  const hrefBySource = new Map<string, string>()
+  for (const ref of refs) {
+    if (ref.source && !hrefBySource.has(ref.source)) hrefBySource.set(ref.source, fileHref(ref))
+  }
+  if (!hrefBySource.size) return text
+
+  const sources = [...hrefBySource.keys()].sort((a, b) => b.length - a.length).map(escapeRegex)
+  // A whole Markdown link is consumed first, so a path inside one is never linked twice.
+  const pattern = new RegExp(
+    `\\[[^\\]]+\\]\\([^)]+\\)|(?<![\\p{L}\\p{N}_.@~+/\\\\-])(?:${sources.join('|')})(?![\\p{L}\\p{N}_/\\\\-]|\\.[\\p{L}\\p{N}])`,
+    'gu'
+  )
+  const linkify = (segment: string): string =>
+    segment.replace(pattern, m => {
+      const href = hrefBySource.get(m)
+      if (!href) return m
+      const link = /^\[([^\]]+)\]\([^)]+\)$/.exec(m)
+      return `[${link ? link[1] : m}](${href})`
+    })
+
+  return text.split(FENCE_SPLIT_REGEX).map((part, i) => (i % 2 ? part : linkify(part))).join('')
 }
