@@ -1,0 +1,95 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-05-shell-probe-suite-paths",
+  "content_digest": "3b66eb7d0724c31f5e56aec143cba17d8186c40a",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_probe_shell_suite_collection.py",
+      "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
+      "result": "pass",
+      "command_digest": "e5f3ce40f67d526f5b24de591f6165b455c8f67bdaecb043578190dc192d8627"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "75fcdafb54928091a6205911872a42373c573c8a",
+      "review_target_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md exists.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently consulted installed engineering-quality baseline, tests, code-design and docs standards; read intent, plan, changed entry, callers, inventory producer and release delta. No omitted acceptance behavior or unrequested behavior found.",
+        "Independently ran python3 -m pytest -q loom-code/tests/test_probe_shell_suite_collection.py loom-code/tests/test_write_plan_station_text.py loom-code/tests/test_probe_artifact_path_escape.py loom-code/tests/test_probe_pytest_summary.py: 63 passed in 56.00s, none skipped. Diff whitespace check passed; recorded RED identifies the original absolute-inventory rejection.",
+        "Shell comparison preserves the authoritative inventory, existence requirement and lexical containment without resolving aliases or parsing shell contents. Full package and adversarial runs were handed evidence, not rerun; actual-repository smoke was reported by the orchestrator as (True, '')."
+      ],
+      "probe_confirmations": [
+        {
+          "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
+          "reviewed_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+          "quote": "loom-code/tests/test_probe_shell_suite_collection.py .......             [100%]"
+        }
+      ],
+      "reviewer": "/root/code_review",
+      "vendor": "openai",
+      "model": "host-inherited"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "docs",
+      "reviewed_sha": "75fcdafb54928091a6205911872a42373c573c8a",
+      "review_target_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "A1-A3 are mechanically decidable: the tests call real suite_collection and finalize-review, include unlisted and containment controls, and reuse existing path-restriction coverage. Omitting an independent acceptance report is consistent with closing-review section 3; this does not claim independent acceptance testing occurred.",
+        "Independent focused verification: python3 -m pytest -q loom-code/tests/test_probe_shell_suite_collection.py loom-code/tests/test_write_plan_station_text.py returned 50 passed in 9.91s. The complete package suite was not rerun by this reviewer.",
+        "Release versions agree at 3.97.1. Documentation consistently limits the fix to lexical identity of listed shell artifacts; symlink aliases and indirect Node dependencies remain outside its promise. Historical PR 201 context agrees with merged commit e103ab2e5. Blocked transcription checks are explicitly excluded from executed evidence."
+      ],
+      "probe_confirmations": [
+        {
+          "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
+          "reviewed_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+          "quote": "loom-code/tests/test_probe_shell_suite_collection.py .......             [100%]"
+        }
+      ],
+      "reviewer": "/root/docs_review",
+      "vendor": "openai",
+      "model": "host-inherited"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "2d5f3afe1f0bbaba7dfe9bce8a1cde86f128177b",
+  "tested_commit": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+  "reviewed_commit": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+  "acceptance_status": []
+}
