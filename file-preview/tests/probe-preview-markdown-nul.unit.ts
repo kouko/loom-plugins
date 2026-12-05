@@ -3,7 +3,7 @@
 // with an embedded NUL never renders formatted — it would show as an unpreviewable file instead.
 import { test } from 'node:test'
 import { strictEqual } from 'node:assert/strict'
-import { loadPreview } from '../../../../../file-preview/hooks/preview.ts'
+import { loadPreview } from '../hooks/preview.ts'
 
 const read = async () => ({ text: '# Title\n\nbody \0 embedded null\n\n- list item\n' })
 

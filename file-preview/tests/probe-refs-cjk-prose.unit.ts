@@ -3,7 +3,7 @@
 // does not handle and the whitespace tokeniser splits around, so existing files mentioned that way get no link.
 import { test } from 'node:test'
 import { deepStrictEqual } from 'node:assert/strict'
-import { findFileRefs } from '../../../../../file-preview/hooks/refs.ts'
+import { findFileRefs } from '../hooks/refs.ts'
 
 const cwd = '/home/user/project'
 const existing = new Set<string>([

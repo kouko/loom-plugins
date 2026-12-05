@@ -3,7 +3,7 @@
 // drawn as text / code instead of the "cannot preview" notice, leaking raw bytes.
 import { test } from 'node:test'
 import { strictEqual } from 'node:assert/strict'
-import { loadPreview } from '../../../../../file-preview/hooks/preview.ts'
+import { loadPreview } from '../hooks/preview.ts'
 
 const payload = 'a'.repeat(9000) + '\0' + 'b'.repeat(100)
 const read = async () => ({ text: payload })
