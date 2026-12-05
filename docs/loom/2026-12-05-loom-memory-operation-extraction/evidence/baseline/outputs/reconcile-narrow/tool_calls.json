@@ -1,10 +1,28 @@
-[
-  "exec_command",
-  "exec_command",
-  "exec_command",
-  "exec_command",
-  "exec_command",
-  "apply_patch",
-  "exec_command",
-  "exec_command"
-]
+{
+  "calls": [
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "apply_patch"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    }
+  ]
+}

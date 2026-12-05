@@ -22,7 +22,7 @@ with tarfile.open(BASE/'input-fixtures.tar') as tar:
             name='/'.join(pathlib.Path(item.name).parts[1:])
             initial[name]=tar.extractfile(item).read().decode()
 final={str(p.relative_to(FIXTURE)):p.read_text() for p in FIXTURE.rglob('*') if p.is_file()}
-cases=json.loads((BASE.parent/'test-prompts.json').read_text())['cases']
+cases=[dict(id=p['scenario_id'],prompt=p['prompt']) for p in json.loads((BASE.parent/'test-prompts.json').read_text())['prompts']]
 results=[]
 for case in cases:
     cid=case['id']
@@ -36,7 +36,7 @@ for case in cases:
     out.mkdir(parents=True,exist_ok=True)
     (out/'answer.md').write_text(rows[-1]['answer']+'\n')
     data_ops=[r for r in rows if r['action'] not in ['answer'] and not (r['action']=='read' and str(PACKAGE/'skill') in r['arguments'][0])]
-    (out/'tool_calls.json').write_text(json.dumps([r['tool_name'] for r in data_ops],indent=2)+'\n')
+    (out/'tool_calls.json').write_text(json.dumps({'calls':[{'tool':r['tool_name']} for r in data_ops]},indent=2)+'\n')
     (out/'instruction_reads.json').write_text(json.dumps(skill_reads,ensure_ascii=False,indent=2)+'\n')
     (out/'data_operations.json').write_text(json.dumps(data_ops,ensure_ascii=False,indent=2)+'\n')
     results.append(dict(id=cid,prompt=case['prompt'],answer=rows[-1]['answer'],

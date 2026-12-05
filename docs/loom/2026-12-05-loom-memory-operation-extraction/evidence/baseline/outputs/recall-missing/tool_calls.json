@@ -1,3 +1,7 @@
-[
-  "exec_command"
-]
+{
+  "calls": [
+    {
+      "tool": "exec_command"
+    }
+  ]
+}

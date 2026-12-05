@@ -1,7 +1,19 @@
-[
-  "exec_command",
-  "exec_command",
-  "exec_command",
-  "exec_command",
-  "exec_command"
-]
+{
+  "calls": [
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    }
+  ]
+}
