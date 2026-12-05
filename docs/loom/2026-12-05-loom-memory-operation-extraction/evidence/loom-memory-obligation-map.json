@@ -1,0 +1,331 @@
+[
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 1,
+    "baseline_heading": "Introduction",
+    "baseline_full_paragraph": "---\nname: loom-memory\ndescription: |\n  Record repo-wide lessons when saving to your own memory or asked to remember; recall, reconcile, or forget them when a task needs it.\n---",
+    "candidate_obligation_location": "SKILL.md: Introduction"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 7,
+    "baseline_heading": "loom-memory",
+    "baseline_full_paragraph": "# loom-memory",
+    "candidate_obligation_location": "SKILL.md: loom-memory"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 9,
+    "baseline_heading": "loom-memory",
+    "baseline_full_paragraph": "`loom-memory` is the one public surface over an OKF v0.2-compatible\nrepository memory store: a directory of Markdown concept files plus a\ngenerated `index.md`, holding durable repository lessons that outlive any\nsingle change. The store is `docs/loom/memory/` at the repository root unless\nthe repository already keeps its loom memory store elsewhere; initialize it\nthere when it is absent. It exposes four operations \u2014 **Recall**, **Record**,\n**Reconcile**, **Retire** \u2014 and nothing else. Validation and index\ngeneration are implemented in\n`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` (the\n`skills/loom-memory/scripts/loom_memory.py` file inside this skill's own\ndirectory); this skill is the only place that decides *when* and *how* to\ncall them. `${CLAUDE_PLUGIN_ROOT}` is this plugin's root, substituted on\nClaude Code; on any other host it is the directory two levels above this\nSKILL.md \u2014 use that path in its place wherever it appears below.",
+    "candidate_obligation_location": "SKILL.md: loom-memory"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 24,
+    "baseline_heading": "loom-memory",
+    "baseline_full_paragraph": "This skill runs identically wherever agent skills and repository file\naccess are available. Nothing in this file or in the store schema depends\non a specific host's private path or API \u2014 Recall, Record, Reconcile,\nRetire, and validation work the same whether or not any other plugin is\ninstalled.",
+    "candidate_obligation_location": "SKILL.md: loom-memory"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 30,
+    "baseline_heading": "Boundary against git-memory",
+    "baseline_full_paragraph": "## Boundary against git-memory",
+    "candidate_obligation_location": "SKILL.md: Boundary against git-memory"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 32,
+    "baseline_heading": "Boundary against git-memory",
+    "baseline_full_paragraph": "`git-memory` owns commit- and pull-request-bound Decision, Learning, and\nGotcha carriers \u2014 captured at the moment of one change, retrieved through\n`git log` and PR history. `loom-memory` owns repository lessons that\noutlive a change: durable practices, habits, and recurring gotchas that\nstay true after the commit that taught them is long gone. Neither skill is\na runtime dependency of the other, and content does not move automatically\nbetween them \u2014 a commit-bound `Gotcha:` trailer is not itself a\n`loom-memory` concept until someone deliberately records it as one.",
+    "candidate_obligation_location": "SKILL.md: Boundary against git-memory"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 41,
+    "baseline_heading": "When this skill activates",
+    "baseline_full_paragraph": "## When this skill activates",
+    "candidate_obligation_location": "SKILL.md: When this skill activates"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 43,
+    "baseline_heading": "When this skill activates",
+    "baseline_full_paragraph": "Three triggers, all passive:",
+    "candidate_obligation_location": "SKILL.md: When this skill activates"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 45,
+    "baseline_heading": "When this skill activates",
+    "baseline_full_paragraph": "1. **Explicit user request** \u2014 the user asks to remember, recall,\n   reconcile, or retire repository knowledge, in any language.\n2. **Host memory save** \u2014 the agent is about to save a lesson to its own\n   host-managed memory, on any agent host. Run Record's classification\n   first: a repo-wide lesson is recorded here as well; anything else stays\n   only in host memory.\n3. **Independent agent judgement** \u2014 mid-task, the agent identifies a\n   concrete need for prior repository experience (not a hunch, not a\n   completeness ritual).",
+    "candidate_obligation_location": "SKILL.md: When this skill activates"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 55,
+    "baseline_heading": "When this skill activates",
+    "baseline_full_paragraph": "Apart from the host memory save in trigger 2, reaching any particular point in\na workflow is not, by itself, a reason to invoke it \u2014 this skill has no\nfixed-station calling convention and installs no gate on anyone else's\nprocess.",
+    "candidate_obligation_location": "SKILL.md: When this skill activates"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 60,
+    "baseline_heading": "The four operations",
+    "baseline_full_paragraph": "## The four operations",
+    "candidate_obligation_location": "SKILL.md: Select the operation"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 62,
+    "baseline_heading": "Recall",
+    "baseline_full_paragraph": "### Recall",
+    "candidate_obligation_location": "references/recall.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 64,
+    "baseline_heading": "Recall",
+    "baseline_full_paragraph": "**Trigger:** explicit request, or the agent judges prior repository\nexperience is needed for the task at hand.",
+    "candidate_obligation_location": "references/recall.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 67,
+    "baseline_heading": "Recall",
+    "baseline_full_paragraph": "**Steps:**\n1. Read `index.md` first. Never open every concept file \u2014 the index\n   exists so an agent chooses without loading bodies.\n2. Open only the bounded set of concept files whose index entry matches\n   the need.\n3. For each matching lesson, verify that any file, flag, skill, or command\n   it names still exists before acting on it. A lesson that names a\n   vanished file is stale evidence, not a fact to act on \u2014 say so.\n4. An absent store or an empty result is a normal no-memory result, not an\n   error. Report it plainly and continue the task.\n5. A store with concept files but no `index.md` is structural corruption,\n   not an empty result. Fail this recall explicitly and point the user at\n   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate`\n   (the `skills/loom-memory/scripts/loom_memory.py` file inside this\n   skill's own directory) or the explicit migration operation \u2014 never read\n   the concept files directly to work around a missing index.",
+    "candidate_obligation_location": "references/recall.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 84,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "### Record",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 86,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "**Trigger:** explicit request, the agent is about to save a lesson to its\nown host-managed memory, or the agent judges a discovery is worth keeping\npast this change.",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 90,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "**When:** before the branch closes. A fact already known while the branch\nis still open \u2014 one that did not require the merge to observe \u2014 belongs in\nthat same branch, never a separate post-merge branch: a branch and a pull\nrequest opened only to write down something already known is pure overhead\nthe close-out should have absorbed. The one exception is a fact only\nconfirmable by observing real post-merge or installed behavior; that\ngenuinely needs a follow-up branch, and those are batched rather than one\npull request per discovery. A lesson that surfaces only after a closing\nreview has spent its last reviewed content is the same case: it rides the\nnext change's branch batched, which is still not a branch opened to record.\nSuch a lesson stays in host memory until the next change's branch records it.",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 102,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "**How much:** almost nothing qualifies. Most of what a change surfaces is\nnot a durable lesson \u2014 a one-off implementation slip belongs in its commit\nmessage, a verification result belongs in the change's evidence, an\nunfinished item belongs in an intent. Zero to one\ndurable lesson per change is the normal outcome. The filter below judges\none candidate at a time, so it cannot see the other signal: wanting to\nrecord eight things at once means the filter has not been applied yet.",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 110,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "**Steps:**\n1. Classify the candidate first. It qualifies only as a durable repository\n   lesson \u2014 not an open task, a change narrative, a verification record, a\n   commit-bound decision (that belongs in `git-memory`), or a personal\n   preference. It also fails as a fact true only on one machine (local\n   paths, local environments, installed tool versions), or as behavior of\n   one agent host or tool unrelated to the repository. Then ask: would this\n   still hold and help another contributor who clones this repository on a\n   different machine with different tools? When it fails this\n   classification, do not record it; it stays only in host memory \u2014 say\n   why it was not recorded.\n2. Inspect the target store before index access or concept writes.\n   Initialize an absent or empty directory with `init <store>` using\n   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py`;\n   this creates `README.md` and `index.md` from the bundled templates.\n   Preserve existing populated stores: skip initialization, detect legacy\n   README-indexed stores as described in `references/operations.md` and\n   stop for explicit migration. For other populated stores, run\n   `validate <store>` first and stop on any violation, including a missing\n   index; continue only with a valid store.\n3. Read `index.md` and search for an equivalent or contradictory live\n   entry before creating anything. A match routes to Reconcile instead.\n4. Author exactly one concept file: frontmatter (`type`, `name` equal to\n   the filename stem, `description`, at least one `sources[].resource`),\n   followed by a body of `Trigger`, `Correct path`, `Why`, and `Limits`\n   only when a real non-applicability boundary exists \u2014 see\n   `references/okf-profile.md`.\n5. Regenerate and validate the index with\n   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py\n   regenerate-index <store>` and `validate <store>` (that script is\n   `skills/loom-memory/scripts/loom_memory.py` inside this skill's own\n   directory).",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 143,
+    "baseline_heading": "Reconcile",
+    "baseline_full_paragraph": "### Reconcile",
+    "candidate_obligation_location": "references/reconcile.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 145,
+    "baseline_heading": "Reconcile",
+    "baseline_full_paragraph": "**Trigger:** a new lesson contradicts, narrows, or is equivalent to a\ncurrent entry (same subject, same rule).",
+    "candidate_obligation_location": "references/reconcile.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 148,
+    "baseline_heading": "Reconcile",
+    "baseline_full_paragraph": "**Steps:**\n1. Locate the current entry through `index.md`, never by guessing a\n   filename.\n2. An equivalent lesson keeps the existing entry's content unchanged and only adds\n   its new source to that entry's `sources`. A contradicting or narrowing\n   lesson updates that entry in place, or replaces it with one current\n   concept. Never create a second entry for the same subject.\n3. Preserve every existing `sources[].resource` and add the new source\n   rather than discarding provenance.\n4. Regenerate and validate the index.",
+    "candidate_obligation_location": "references/reconcile.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 159,
+    "baseline_heading": "Retire",
+    "baseline_full_paragraph": "### Retire",
+    "candidate_obligation_location": "references/retire.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 161,
+    "baseline_heading": "Retire",
+    "baseline_full_paragraph": "**Trigger:** an entry is no longer true and has no current replacement\nvalue.",
+    "candidate_obligation_location": "references/retire.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 164,
+    "baseline_heading": "Retire",
+    "baseline_full_paragraph": "**Steps:**\n1. Name the entry and why it no longer holds.\n2. Require explicit user approval before deleting anything \u2014 Retire never\n   deletes on the agent's own judgement alone, unlike the other three\n   operations.\n3. On approval, delete the concept file. Git history is the archive; this\n   store keeps no separate `log.md` change log.\n4. Regenerate and validate the index after deletion.",
+    "candidate_obligation_location": "references/retire.md"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 173,
+    "baseline_heading": "Failure behavior",
+    "baseline_full_paragraph": "## Failure behavior",
+    "candidate_obligation_location": "SKILL.md: Failure behavior"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 175,
+    "baseline_heading": "Failure behavior",
+    "baseline_full_paragraph": "A requested operation that finds malformed frontmatter, a missing\nrequired field, duplicate concept identity, index drift, or a broken\nindex target stops with every offender named \u2014 never a first-match-only\nreport \u2014 and never installs another plugin or blocks unrelated work.",
+    "candidate_obligation_location": "SKILL.md: Failure behavior"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 180,
+    "baseline_heading": "Failure behavior",
+    "baseline_full_paragraph": "A store that turns out to be a legacy README-indexed store (no generated\n`index.md`; concept files still shaped by the pre-OKF format) is reported\nas needing an explicit migration, without modifying any file. This skill\nnever reads or writes that legacy format itself; migration is a separate,\nexplicit operation, never an implicit side effect of installation, session\nstart, Recall, or any other station.",
+    "candidate_obligation_location": "SKILL.md: Failure behavior"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 187,
+    "baseline_heading": "Resource map",
+    "baseline_full_paragraph": "## Resource map",
+    "candidate_obligation_location": "SKILL.md: Resources"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 189,
+    "baseline_heading": "Resource map",
+    "baseline_full_paragraph": "- `references/okf-profile.md` \u2014 the OKF v0.2 compatibility clauses this\n  store profile pins, the Loom minimum concept schema, the lesson body\n  contract, and why `log.md` is omitted.\n- `references/operations.md` \u2014 the full step-by-step procedure behind each\n  operation above, including the Record classification filter and the\n  Reconcile merge rule in detail.\n- `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` (the\n  `skills/loom-memory/scripts/loom_memory.py` file inside this skill's own\n  directory) \u2014 `init <store>`, `validate <store>`, and\n  `regenerate-index <store>`.\n- `templates/memory-store-README.md` and `templates/memory-store-index.md`\n  \u2014 the starting shape for a new store, instantiated as that store's\n  `README.md` and `index.md`.",
+    "candidate_obligation_location": "SKILL.md: Resources"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 203,
+    "baseline_heading": "License",
+    "baseline_full_paragraph": "## License",
+    "candidate_obligation_location": "SKILL.md: License"
+  },
+  {
+    "baseline_file": "SKILL.md",
+    "baseline_line": 205,
+    "baseline_heading": "License",
+    "baseline_full_paragraph": "MIT \u2014 see repository root `LICENSE`.\n",
+    "candidate_obligation_location": "SKILL.md: License"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 1,
+    "baseline_heading": "Operations \u2014 detailed procedure",
+    "baseline_full_paragraph": "# Operations \u2014 detailed procedure",
+    "candidate_obligation_location": "SKILL.md: Operations \u2014 detailed procedure"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 3,
+    "baseline_heading": "Operations \u2014 detailed procedure",
+    "baseline_full_paragraph": "This file expands the four operations named in `SKILL.md`. Read it when\nthe compact steps there are not enough, not on every invocation.\n`${CLAUDE_PLUGIN_ROOT}` below is this plugin's root, substituted on Claude\nCode; on any other host it is the directory three levels above this file\n(two above `SKILL.md`) \u2014 use that path in its place.",
+    "candidate_obligation_location": "SKILL.md: Operations \u2014 detailed procedure"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 9,
+    "baseline_heading": "Recall",
+    "baseline_full_paragraph": "## Recall",
+    "candidate_obligation_location": "references/recall.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 11,
+    "baseline_heading": "Recall",
+    "baseline_full_paragraph": "1. Locate the store: `docs/loom/memory/` at the repository root unless the\n   repository already keeps its loom memory store elsewhere. Its absence is a normal no-memory result \u2014 report it\n   and move on; never treat a missing store as an error to fix.\n2. If the store exists but has concept files with no `index.md`, that is\n   structural corruption, not a normal miss. Stop, name it explicitly, and\n   direct the user to\n   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate\n   <store>` (the `skills/loom-memory/scripts/loom_memory.py` file inside\n   this skill's own directory) or, when the store is the pre-OKF legacy\n   shape, the explicit migration operation. Do not fall back to scanning\n   concept files directly \u2014 that defeats the bounded-load property the\n   index exists for.\n3. Read `index.md`. Its grouped, one-line-per-entry shape is enough to\n   decide which entries might match without opening anything else.\n4. Open only the entries whose description plausibly matches the current\n   need. An empty match set is a normal no-memory result.\n5. For every entry opened, verify every file, flag, skill, or command it\n   names by its own trigger or correct-path text still exists in the\n   repository before treating the lesson as actionable. A lesson naming a\n   file that is gone is stale \u2014 surface that explicitly rather than\n   silently acting on outdated advice.\n6. Report findings point-first, citing the concept file, not a raw\n   frontmatter dump.",
+    "candidate_obligation_location": "references/recall.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 35,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "## Record",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 37,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "Record runs while the branch is still open. A fact already known before\nthe branch closes belongs in that same branch; a separate post-merge\nbranch opened only to write it down is pure overhead. Only a fact\nconfirmable by observing real post-merge or installed behavior earns a\nfollow-up branch, and those are batched.",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 43,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "Almost nothing reaches step 4. Most of what a change surfaces is not a\ndurable lesson, and zero to one durable lesson per change is the normal\noutcome \u2014 step 1 is where that is decided, one candidate at a time.",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 47,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "1. Classify the candidate against this filter before anything else. It\n   must be a durable repository lesson \u2014 knowledge that stays true and\n   useful after this change is long forgotten. It fails the filter, and\n   is not recorded here, when it is instead:\n   - an open task or TODO,\n   - a narrative of what changed in this session,\n   - a verification or test-run record,\n   - a decision whose relevance is bound to one commit or PR (`git-memory`\n     owns that),\n   - a personal preference unrelated to the repository,\n   - a fact true only on one machine (local paths, local environments,\n     installed tool versions), or\n   - behavior of one agent host or tool unrelated to the repository.",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 61,
+    "baseline_heading": "Record",
+    "baseline_full_paragraph": "   Then apply the repo-wide test: would this still hold and help another\n   contributor who clones this repository on a different machine with\n   different tools? A candidate that fails it stays only in host memory;\n   say why it was not recorded.\n2. Inspect the target store (default `docs/loom/memory/` at the repository\n   root unless the repository already keeps its store elsewhere) before index access or concept writes.\n   Initialize an absent or empty directory with `init <store>` using\n   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py`;\n   this creates `README.md` and `index.md` from the bundled templates.\n   Preserve existing populated stores: skip initialization, detect legacy\n   README-indexed stores as described in **Legacy stores** below and stop\n   for explicit migration. For other populated stores, run\n   `validate <store>` first and stop on any violation, including a missing\n   index; continue only with a valid store.\n3. Read `index.md` and search matching or nearby entries for one that\n   already says this, or says something this would contradict or narrow.\n   A match routes to Reconcile \u2014 never create a second concept for the\n   same subject.\n4. Choose `type`, a filename (the concept's `name` must equal its stem),\n   and write the frontmatter: `type`, `name`, `description` (one\n   standalone durable relevance rule), `sources` with at least one\n   `resource`.\n5. Write the body: `Trigger`, `Correct path`, `Why`, and `Limits` only\n   for a real non-applicability boundary \u2014 see `references/okf-profile.md`.\n6. Run `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py\n   regenerate-index <store>` then `validate <store>` (that script is\n   `skills/loom-memory/scripts/loom_memory.py` inside this skill's own\n   directory). Do not consider Record complete until validation is clean.",
+    "candidate_obligation_location": "references/record.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 90,
+    "baseline_heading": "Reconcile",
+    "baseline_full_paragraph": "## Reconcile",
+    "candidate_obligation_location": "references/reconcile.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 92,
+    "baseline_heading": "Reconcile",
+    "baseline_full_paragraph": "1. Reconcile activates when a new lesson contradicts, narrows, or is\n   equivalent to (same subject, same rule) a current entry found during\n   Recall or Record's search step \u2014 never as a separate discovery pass.\n2. Locate the exact current entry through `index.md`; do not guess at a\n   filename.\n3. Decide: is the new lesson equivalent to the old one, does it replace\n   the old one outright, or does it narrow it (the old lesson still holds\n   in a smaller set of cases)? An equivalent lesson keeps the existing\n   entry's content unchanged and only adds its new source to that entry's\n   `sources`. In every case, the result is exactly one current concept\n   for the subject \u2014 keeping the existing file, editing it in place, or\n   replacing its content wholesale. Never create a second entry for the\n   same subject: never leave both the old and the new as separate live\n   entries.\n4. Preserve every `sources[].resource` already on the entry; add the\n   source for the new evidence rather than dropping the old provenance.\n5. Regenerate and validate the index.",
+    "candidate_obligation_location": "references/reconcile.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 110,
+    "baseline_heading": "Retire",
+    "baseline_full_paragraph": "## Retire",
+    "candidate_obligation_location": "references/retire.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 112,
+    "baseline_heading": "Retire",
+    "baseline_full_paragraph": "1. Retire activates when an entry is no longer true and nothing currently\n   replaces its value (a plain repeal, not a narrowing \u2014 that is\n   Reconcile).\n2. State the entry and why it no longer holds, in the user's language.\n3. Require explicit user approval before deleting anything. Retire never\n   deletes on the agent's own judgement alone, unlike Recall, Record, and\n   Reconcile, which the agent may perform on its own judgement of need.\n4. On approval, delete the concept file. Rely on Git history, not a\n   `log.md`, as the archive of what it said and why it was retired.\n5. Regenerate and validate the index after deletion; a stale link left in\n   `index.md` is exactly the broken-index-target failure the validator\n   already catches.",
+    "candidate_obligation_location": "references/retire.md"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 125,
+    "baseline_heading": "Legacy stores",
+    "baseline_full_paragraph": "## Legacy stores",
+    "candidate_obligation_location": "SKILL.md: Legacy stores"
+  },
+  {
+    "baseline_file": "references/operations.md",
+    "baseline_line": 127,
+    "baseline_heading": "Legacy stores",
+    "baseline_full_paragraph": "A legacy README-indexed store \u2014 one predating this profile, whose\n\"index\" is hand-written prose in `README.md` rather than a generated\n`index.md`, and whose concept files may carry a legacy `origin` field\ninstead of `sources` \u2014 is out of scope for every operation above. Detect\nit the way the migration command itself does \u2014 a `README.md` carrying a\n`## Index` heading and no generated `index.md` present \u2014 and report that an\nexplicit migration is required, without modifying any file. This skill never reads or writes\nthat legacy format itself; migration is a separate, explicit operation\nperformed on request, never an implicit side effect of installation,\nsession start, Recall, or any other station.\n",
+    "candidate_obligation_location": "SKILL.md: Legacy stores"
+  }
+]

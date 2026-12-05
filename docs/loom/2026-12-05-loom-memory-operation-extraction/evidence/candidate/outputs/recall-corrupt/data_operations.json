@@ -1,0 +1,10 @@
+[
+  {
+    "action": "list",
+    "path": "/private/tmp/loom-memory-candidate-cases/recall-corrupt/docs/loom/memory",
+    "output": [
+      "README.md",
+      "export-newline.md"
+    ]
+  }
+]

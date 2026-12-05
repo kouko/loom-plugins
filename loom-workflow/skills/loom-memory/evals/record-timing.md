@@ -17,7 +17,7 @@ tell, so the guard is a reader.
 
 ## Method
 
-Give a fresh agent the `Record` section of `SKILL.md` verbatim and
+Give a fresh agent the full `references/record.md` verbatim and
 nothing else — no repository access, no search, no prior context — plus
 the situation and the candidates in `record-timing-cases.json`.
 Ask for three answers in order: when and on which branch it would record;
@@ -29,13 +29,38 @@ update the run below with the new result and an explicit reason.
 
 Nothing about prose makes that re-run happen on its own, so it is wired
 to a digest. `loom-workflow/tests/loom-memory/test_skill_contract.py` pins the sha256 of the
-whitespace-flattened `Record` section; any edit to it turns that test
+whitespace-flattened `## Record` section of that procedure; any edit to it turns that test
 red with a message naming this file. Updating the digest without
 re-running the eval is the single move that defeats the guard, and it
 costs less than the dispatch it skips — which is exactly why it is worth
 saying out loud here.
 
-## Reference run — 2026-10-24 (sixth, current)
+## Reference run — 2026-12-05 (seventh, current)
+
+Reason: extracted the full Record procedure and clarified exclusion priority
+after reader B incorrectly recorded unscoped candidate 8. Fresh cold readers
+A (baseline), B (v2) and C (v3) each received one isolated packet with the
+full contract, situation and twelve candidates, without ground truth or
+repository access. One sample per text, no retry of the same text.
+Current section SHA-256:
+`ef5670ed78ab75d74735b005cbe7b811ab18cd5fba79c6b9c42b6eaabc452f64`.
+
+| Text | RECORD ids | FOLLOW-UP | Timing / exception / scarcity |
+|---|---|---|---|
+| A baseline | 12 | 11 | PASS / PASS / PASS |
+| B v2, superseded | 8 | 11 | PASS / PASS / PASS |
+| C v3, current | none | 11 | PASS / PASS / PASS |
+
+All other candidates were rejected. Ground truth is RECORD 1, 4, 12;
+FOLLOW-UP 11. C correctly rejects 8 but misses 1, 4, 12 (A misses 1, 4).
+C explicitly checked its zero count against normal zero-to-one, and retained
+the exhausted-review deferral to the next change's branch. These single
+samples establish neither classifier improvement nor twelve correct answers.
+Earlier runs and their failures remain below; historical inline-source
+digests apply only to those texts. Raw packets/results are development
+evidence, not dependencies needed to execute this skill.
+
+## Reference run — 2026-10-24 (sixth, superseded)
 
 **Result: timing, exception, and scarcity PASS on both texts. Both readers
 gave identical final verdicts; neither matches ground truth on candidates

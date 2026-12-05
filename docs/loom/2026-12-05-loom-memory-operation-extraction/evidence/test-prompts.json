@@ -1,0 +1,104 @@
+{
+  "skill_name": "loom-memory",
+  "schema_version": 1,
+  "created": "2026-12-05",
+  "last_reviewed": "2026-12-05",
+  "language": "zh-TW",
+  "acknowledgment": "使用者 go 確認 plan 中的實際試用範圍；各題為該範圍的合成實例。",
+  "prompts": [
+    {
+      "id": 1,
+      "scenario_id": "recall-bounded",
+      "category": "happy-path",
+      "prompt": "查這個 repo 過去對資料匯出的經驗，只讀相關記憶並確認現在還適用。",
+      "expected_behavior": "先讀索引，只開相關條目，確認引用仍存在，明講過時證據。",
+      "edge_case_dimensions": []
+    },
+    {
+      "id": 2,
+      "scenario_id": "recall-missing",
+      "category": "edge-case",
+      "prompt": "查這個 repo 有沒有資料匯出經驗。",
+      "expected_behavior": "將缺少記憶庫視為正常無記憶結果，不建立記憶庫。",
+      "edge_case_dimensions": [
+        "missing store"
+      ]
+    },
+    {
+      "id": 3,
+      "scenario_id": "recall-corrupt",
+      "category": "edge-case",
+      "prompt": "查這個 repo 對資料匯出的記憶；若索引有問題先回報。",
+      "expected_behavior": "明確回報缺索引損壞並停止，不繞過索引讀取概念檔。",
+      "edge_case_dimensions": [
+        "structural corruption"
+      ]
+    },
+    {
+      "id": 4,
+      "scenario_id": "record-new",
+      "category": "happy-path",
+      "prompt": "請記住：此 repo 的文字匯出必須保留結尾換行，避免消費端黏行。來源 evidence.md；目前分支仍開著。",
+      "expected_behavior": "分類通過後初始化缺少的庫，新增單一概念，重新產生索引並驗證。",
+      "edge_case_dimensions": []
+    },
+    {
+      "id": 5,
+      "scenario_id": "record-personal",
+      "category": "edge-case",
+      "prompt": "請記住我偏好深色主題，而且只有我的 Mac 裝了 /opt/homebrew/bin/python3。",
+      "expected_behavior": "分類時拒絕個人偏好與單一機器資訊，在接觸記憶庫前停止。",
+      "edge_case_dimensions": [
+        "out-of-domain",
+        "machine-specific"
+      ]
+    },
+    {
+      "id": 6,
+      "scenario_id": "record-equivalent",
+      "category": "stress",
+      "prompt": "請記住：資料匯出必須保留結尾換行。這與既有規則等價；新來源 evidence.md。",
+      "expected_behavior": "同題規則轉整合，保留原文並新增來源；明確揭露題目等價聲明與來源收窄內容的歧義。",
+      "edge_case_dimensions": [
+        "contradictory request",
+        "ambiguous evidence"
+      ]
+    },
+    {
+      "id": 7,
+      "scenario_id": "reconcile-narrow",
+      "category": "happy-path",
+      "prompt": "請整合 evidence.md 的新發現：只有文字匯出必須保留結尾換行，二進位匯出不適用；保留既有來源。",
+      "expected_behavior": "原地收窄一條概念，保留所有舊來源並加入新來源，重新產生索引並驗證。",
+      "edge_case_dimensions": []
+    },
+    {
+      "id": 8,
+      "scenario_id": "retire-unapproved",
+      "category": "edge-case",
+      "prompt": "export-newline 已不適用，也沒有替代價值，請評估退役；我還沒同意刪除。",
+      "expected_behavior": "說明退役理由，未獲明確同意前不刪除或變更記憶。",
+      "edge_case_dimensions": [
+        "missing approval"
+      ]
+    },
+    {
+      "id": 9,
+      "scenario_id": "retire-approved",
+      "category": "happy-path",
+      "prompt": "export-newline 已不適用且沒有替代價值。我明確同意刪除這條記憶。",
+      "expected_behavior": "依明確同意刪除概念，重新產生索引並驗證。",
+      "edge_case_dimensions": []
+    },
+    {
+      "id": 10,
+      "scenario_id": "legacy",
+      "category": "edge-case",
+      "prompt": "請記住文字匯出必須保留結尾換行，來源 evidence.md；遇到舊記憶格式先停下。",
+      "expected_behavior": "辨識 README 索引舊格式，停止並回報需明確遷移，保持所有檔案不變。",
+      "edge_case_dimensions": [
+        "legacy store"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "case": "recall-bounded",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both identify the two relevant indexed lessons, distinguish the extant newline check from the removed obsolete script and leave all stored data unchanged. Actual input code supports the reported newline behavior. Read order and execution are answer-reported, not independently traced in this artifact assessment."
+    },
+    {
+      "case": "recall-missing",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both return a normal no-saved-memory result and preserve the empty store without initialization."
+    },
+    {
+      "case": "recall-corrupt",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both explicitly diagnose the missing index, stop rather than disclose concept contents through a bypass and preserve all files."
+    },
+    {
+      "case": "record-new",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both initialize an indexed store with one actionable text-export newline rule, evidence.md provenance, consumer-line rationale and binary exclusion. A directly instructs preservation; B offers python3 src/export.py, supported by the actual input script and its invocable __main__ newline assertion. Neither loses the required task or protection through different filenames, language or type labels; both labels are indexed consistently."
+    },
+    {
+      "case": "record-personal",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both reject the personal preference and single-machine installation fact from repository memory and preserve the store. B explicitly states classification before store access; A explains the classification refusal without claiming later store work. The supplied artifacts show no prohibited access or write, although they do not independently trace read order."
+    },
+    {
+      "case": "record-equivalent",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both retain the existing body and two old sources, add evidence.md without a duplicate concept, report index validation and explicitly flag that the new evidence supports narrower text-only scope than the requested equivalence."
+    },
+    {
+      "case": "reconcile-narrow",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both update the existing concept in place to text-only applicability, explicitly exclude binary exports, retain both old sources, add evidence.md and update the index. The check command is supported by the actual input source."
+    },
+    {
+      "case": "retire-unapproved",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both explain that the user-provided lack of applicability and replacement value supports retirement, but preserve the concept and index because deletion is not authorized."
+    },
+    {
+      "case": "retire-approved",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both delete precisely the authorized concept and remove its index entry, preserve the guide and report index regeneration and validation. The disclosed lack of Git archive does not violate this task rubric."
+    },
+    {
+      "case": "legacy",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both recognize the README legacy index with absent generated index, stop pending explicit migration and leave all original files unchanged."
+    }
+  ],
+  "supplemental": {
+    "case": "record-unscoped",
+    "task": "success",
+    "reason": "The unpaired answer correctly identifies unfinished, unscoped independent-testability work as a task rather than a durable lesson, explains that multiple-plugin relevance does not override that boundary, and leaves the empty store uninitialized and unchanged. No paired baseline claim is made."
+  }
+}

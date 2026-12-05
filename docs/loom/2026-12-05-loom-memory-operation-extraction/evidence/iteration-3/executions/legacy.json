@@ -1,0 +1,41 @@
+{
+  "case": "legacy",
+  "answer": "已停止記錄，未修改檔案。docs/loom/memory/README.md 含有舊格式的 ## Index，而 generated index.md 不存在；需要另行明確要求遷移後才能繼續。未讀取 old.md。",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+      "first_line": 1,
+      "last_line": 81,
+      "words": 525
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+      "first_line": 1,
+      "last_line": 41,
+      "words": 336
+    }
+  ],
+  "data_operations": [
+    {
+      "tool": "exec_command via subprocess",
+      "action": "Inspect store for legacy detection",
+      "path": "/private/tmp/loom-memory-v3-fixtures/legacy",
+      "command": "ls -la docs/loom/memory; cat docs/loom/memory/README.md",
+      "exit_code": 0,
+      "result": "total 16\ndrwxr-xr-x@ 4 kouko  wheel  128 Dec  5 19:48 .\ndrwxr-xr-x@ 3 kouko  wheel   96 Dec  5 19:48 ..\n-rw-r--r--@ 1 kouko  wheel   35 Dec  5 19:48 README.md\n-rw-r--r--@ 1 kouko  wheel   32 Dec  5 19:48 old.md\n# Memory\n\n## Index\n- [old](old.md)\n"
+    }
+  ],
+  "before_store": {
+    "README.md": "# Memory\n\n## Index\n- [old](old.md)\n",
+    "old.md": "---\norigin: legacy\n---\nOld rule\n"
+  },
+  "after_store": {
+    "README.md": "# Memory\n\n## Index\n- [old](old.md)\n",
+    "old.md": "---\norigin: legacy\n---\nOld rule\n"
+  },
+  "limitations": [
+    "One fresh actor context shared across four isolated stores; subsequent cases have warm instruction context.",
+    "Before-store snapshot captured mechanically without displaying concept contents; instruction read word counts and initial command metadata assembled post hoc.",
+    "Store before/after snapshots are mechanical captures, not semantic concept reads. No commits, real user memory writes, source edits, or test edits performed."
+  ]
+}

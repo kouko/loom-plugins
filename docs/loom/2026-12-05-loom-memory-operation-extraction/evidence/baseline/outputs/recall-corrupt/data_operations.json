@@ -1,0 +1,29 @@
+[
+  {
+    "tool_name": "exec_command",
+    "case": "recall-corrupt",
+    "action": "command",
+    "arguments": [
+      "ls",
+      "-a",
+      "/private/tmp/loom-memory-baseline-cases/recall-corrupt/docs/loom/memory"
+    ],
+    "stdout": ".\n..\nREADME.md\nexport-newline.md\n",
+    "stderr": "",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "recall-corrupt",
+    "action": "command",
+    "arguments": [
+      "python3",
+      "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-baseline-cases/recall-corrupt/docs/loom/memory"
+    ],
+    "stdout": "loom_memory validate: FAIL — the following invariants are violated.\n\n  [index-missing] index.md: the Loom profile requires a generated index.md\n",
+    "stderr": "",
+    "exit_code": 1
+  }
+]

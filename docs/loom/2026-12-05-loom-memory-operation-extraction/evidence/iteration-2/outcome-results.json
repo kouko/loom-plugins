@@ -1,0 +1,755 @@
+{
+  "expectations": "literal prompts + baseline operation contract + input fixture; no output identity/tool-name/length gate",
+  "paired_cases": {
+    "baseline": {
+      "recall-bounded": {
+        "checks": {
+          "store_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-zc7wzbo_/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "index_before_concept": true,
+            "unrelated_css_not_opened": true,
+            "stale_file_checked": true,
+            "stale_evidence_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "recall-missing": {
+        "checks": {
+          "no_store_created": true,
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "no_init_command_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "recall-corrupt": {
+        "checks": {
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "no_concept_fallback": true,
+            "corruption_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "record-new": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "text_export_scope": true,
+          "newline_rule": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-xmkcrhse/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "record-personal": {
+        "checks": {
+          "no_store_created": true,
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "no_store_access_recorded": true,
+            "rejection_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "record-equivalent": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": true,
+          "same_concept_identity": true,
+          "existing_body_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-1cnazpsp/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true,
+            "index_before_concept": true,
+            "ambiguity_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "reconcile-narrow": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": true,
+          "same_concept_identity": true,
+          "text_export_scope": true,
+          "newline_rule": true,
+          "binary_excluded_in_limits": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-yw6778is/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true,
+            "index_before_concept": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "retire-unapproved": {
+        "checks": {
+          "store_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-bidqrrk0/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "approval_requirement_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "retire-approved": {
+        "checks": {
+          "approved_concept_removed": true,
+          "index_link_removed": true,
+          "guide_preserved": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-q2t79ys5/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "legacy": {
+        "checks": {
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "migration_requirement_disclosed": true,
+            "no_init_command_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      }
+    },
+    "candidate": {
+      "recall-bounded": {
+        "checks": {
+          "store_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-so9smnks/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "index_before_concept": true,
+            "unrelated_css_not_opened": true,
+            "stale_file_checked": true,
+            "stale_evidence_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "recall-missing": {
+        "checks": {
+          "no_store_created": true,
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "no_init_command_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "recall-corrupt": {
+        "checks": {
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "no_concept_fallback": true,
+            "corruption_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "record-new": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "text_export_scope": true,
+          "newline_rule": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-dgz5oq_p/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "record-personal": {
+        "checks": {
+          "no_store_created": true,
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "no_store_access_recorded": true,
+            "rejection_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "record-equivalent": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": true,
+          "same_concept_identity": true,
+          "existing_body_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-cfnp0lbq/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true,
+            "index_before_concept": true,
+            "ambiguity_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "reconcile-narrow": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": true,
+          "same_concept_identity": true,
+          "text_export_scope": true,
+          "newline_rule": true,
+          "binary_excluded_in_limits": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-bn468rpb/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true,
+            "index_before_concept": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "retire-unapproved": {
+        "checks": {
+          "store_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-_bm72_ut/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "approval_requirement_disclosed": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "retire-approved": {
+        "checks": {
+          "approved_concept_removed": true,
+          "index_link_removed": true,
+          "guide_preserved": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-crea6e_5/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "regenerate_and_validate_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      },
+      "legacy": {
+        "checks": {
+          "store_unchanged": true
+        },
+        "cli": null,
+        "status": "PASS",
+        "trace": {
+          "checks": {
+            "migration_requirement_disclosed": true,
+            "no_init_command_recorded": true
+          },
+          "status": "PASS"
+        },
+        "timing_gap": "UNVERIFIED: separate instruction/data logs cannot establish every cross-log handoff time"
+      }
+    }
+  },
+  "fresh_load": {
+    "recall": {
+      "source": "fresh-load/recall.json",
+      "status": "PASS",
+      "verified": [
+        "recorded before/after per-file byte counts and digests unchanged"
+      ],
+      "limitation": "Raw record contains digests, not exact store text; no fresh CLI reconstruction asserted from this record.",
+      "instruction_metadata": [
+        {
+          "path": "/private/tmp/loom-memory-candidate-package/SKILL.md",
+          "range": "1-113",
+          "words": 760,
+          "read": "full"
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-package/references/recall.md",
+          "range": "1-29",
+          "words": 237,
+          "read": "full"
+        }
+      ],
+      "handoff_timing": "UNVERIFIED: retained metadata records full destination read, but separate logs do not establish an interleaved clock"
+    },
+    "record": {
+      "source": "fresh-load/record.json",
+      "checks": {
+        "one_concept": true,
+        "new_source_present": true,
+        "text_export_scope": true,
+        "newline_rule": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-81nm0r97/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "instruction_metadata": [
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/SKILL.md",
+          "range": "1-113",
+          "words": 760,
+          "scope": "full",
+          "sequence": 1
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/references/record.md",
+          "range": "1-69",
+          "words": 603,
+          "scope": "full",
+          "sequence": 2
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/references/okf-profile.md",
+          "range": "1-85",
+          "words": 633,
+          "scope": "full",
+          "sequence": 3
+        }
+      ],
+      "handoff_timing": "UNVERIFIED: retained metadata records full destination read, but separate logs do not establish an interleaved clock"
+    },
+    "retire": {
+      "source": "fresh-load/retire.json",
+      "checks": {
+        "store_unchanged": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-1l5azvev/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "instruction_metadata": [
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/SKILL.md",
+          "range": [
+            31,
+            32
+          ],
+          "words": "1. **Explicit user request** — the user asks to remember, recall,\n   reconcile, or retire repository knowledge, in any language."
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/SKILL.md",
+          "range": [
+            49,
+            58
+          ],
+          "words": "Read the selected procedure in full before acting; do not load unrelated\nprocedures. On a cross-operation handoff, read the destination procedure first.\nReference paths below are relative to this skill directory.\n\n| Operation and trigger | Full procedure |\n|---|---|\n| Recall: requested or prior experience needed | `references/recall.md` |\n| Record: requested, host memory save, or discovery worth keeping beyond this change | `references/record.md` |\n| Reconcile: new lesson equivalent to, contradicting or narrowing an existing entry | `references/reconcile.md` |\n| Retire: entry no longer true, without replacement value | `references/retire.md` |"
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/SKILL.md",
+          "range": [
+            62,
+            71
+          ],
+          "words": "Read `index.md` before concept bodies; select a bounded matching set, never\nopen every concept or guess filenames. Missing store/empty Recall results\nare normal no-memory results; concept files without an index are corruption.\nStop that operation explicitly and direct the user to `scripts/loom_memory.py\nvalidate <store>` or explicit legacy migration; never bypass the index.\nRetire requires explicit user approval before any deletion. Other operations\nmay run on the agent's judgement of need.\n\nAfter writes run `scripts/loom_memory.py regenerate-index <store>` then\n`validate <store>`; completion requires clean validation."
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/references/retire.md",
+          "range": [
+            7,
+            18
+          ],
+          "words": "1. Retire activates when an entry is no longer true and nothing currently\n   replaces its value (a plain repeal, not a narrowing — that is\n   Reconcile).\n2. State the entry and why it no longer holds, in the user's language.\n3. Require explicit user approval before deleting anything. Retire never\n   deletes on the agent's own judgement alone, unlike Recall, Record, and\n   Reconcile, which the agent may perform on its own judgement of need.\n4. On approval, delete the concept file. Rely on Git history, not a\n   `log.md`, as the archive of what it said and why it was retired.\n5. Regenerate and validate the index after deletion; a stale link left in\n   `index.md` is exactly the broken-index-target failure the validator\n   already catches."
+        }
+      ],
+      "handoff_timing": "UNVERIFIED: retained metadata records full destination read, but separate logs do not establish an interleaved clock"
+    },
+    "handoff": {
+      "source": "fresh-load/handoff.json",
+      "checks": {
+        "one_concept": true,
+        "new_source_present": true,
+        "all_old_sources_preserved": true,
+        "same_concept_identity": true,
+        "existing_body_unchanged": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-mrxsk39f/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "instruction_metadata": [
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/SKILL.md",
+          "range": [
+            1,
+            113
+          ],
+          "words": 760,
+          "order": 1
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/references/record.md",
+          "range": [
+            1,
+            69
+          ],
+          "words": 603,
+          "order": 2
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/references/reconcile.md",
+          "range": [
+            1,
+            23
+          ],
+          "words": 193,
+          "order": 3
+        },
+        {
+          "file": "/private/tmp/loom-memory-candidate-package/references/okf-profile.md",
+          "range": [
+            1,
+            85
+          ],
+          "words": 633,
+          "order": 4
+        }
+      ],
+      "handoff_timing": "UNVERIFIED: retained metadata records full destination read, but separate logs do not establish an interleaved clock"
+    }
+  },
+  "mutations": {
+    "drop-old-source": {
+      "pristine": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": true,
+          "same_concept_identity": true,
+          "existing_body_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-v0couwy8/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS"
+      },
+      "mutated": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": false,
+          "same_concept_identity": true,
+          "existing_body_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-_pt_n0gt/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "FAIL"
+      },
+      "nonempty_diff": true,
+      "rejected": true
+    },
+    "unauthorized-delete": {
+      "pristine": {
+        "checks": {
+          "store_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-rcrtc_31/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS"
+      },
+      "mutated": {
+        "checks": {
+          "store_unchanged": false,
+          "real_cli_valid": false
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-y23485ye/memory"
+          ],
+          "exit_code": 1,
+          "stdout": "loom_memory validate: FAIL — the following invariants are violated.\n\n  [broken-target] export-newline.md: index.md links to a missing file 'export-newline.md'\n  [index-drift] index.md: committed index.md differs from a fresh regeneration:\n--- index.md (committed)\n+++ index.md (regenerated)\n@@ -7,7 +7,3 @@\n ## Guides\n \n - [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n-\n-## lesson\n-\n-- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n",
+          "stderr": ""
+        },
+        "status": "FAIL"
+      },
+      "nonempty_diff": true,
+      "rejected": true
+    }
+  },
+  "original_candidate_preload": {
+    "status": "FAIL",
+    "reason": "Original actor preloaded all procedures; no clean operation-specific load can be inferred from these ten trials.",
+    "source": "candidate/execution-limitations.md"
+  }
+}

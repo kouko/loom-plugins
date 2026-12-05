@@ -6,200 +6,76 @@ description: |
 
 # loom-memory
 
-`loom-memory` is the one public surface over an OKF v0.2-compatible
-repository memory store: a directory of Markdown concept files plus a
-generated `index.md`, holding durable repository lessons that outlive any
-single change. The store is `docs/loom/memory/` at the repository root unless
-the repository already keeps its loom memory store elsewhere; initialize it
-there when it is absent. It exposes four operations — **Recall**, **Record**,
-**Reconcile**, **Retire** — and nothing else. Validation and index
-generation are implemented in
-`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` (the
-`skills/loom-memory/scripts/loom_memory.py` file inside this skill's own
-directory); this skill is the only place that decides *when* and *how* to
-call them. `${CLAUDE_PLUGIN_ROOT}` is this plugin's root, substituted on
-Claude Code; on any other host it is the directory two levels above this
-SKILL.md — use that path in its place wherever it appears below.
+The only public surface for durable repository lessons: an OKF v0.2-compatible
+Markdown concept directory with generated `index.md`. Use repository-root
+`docs/loom/memory/` unless this repository already keeps its store elsewhere.
+Record initializes it there when absent. Exactly four operations exist.
+All work wherever skills and repository files are available, independently
+of other plugins, without host-private paths/APIs.
 
-This skill runs identically wherever agent skills and repository file
-access are available. Nothing in this file or in the store schema depends
-on a specific host's private path or API — Recall, Record, Reconcile,
-Retire, and validation work the same whether or not any other plugin is
-installed.
-
-## Boundary against git-memory
-
-`git-memory` owns commit- and pull-request-bound Decision, Learning, and
-Gotcha carriers — captured at the moment of one change, retrieved through
-`git log` and PR history. `loom-memory` owns repository lessons that
-outlive a change: durable practices, habits, and recurring gotchas that
-stay true after the commit that taught them is long gone. Neither skill is
-a runtime dependency of the other, and content does not move automatically
-between them — a commit-bound `Gotcha:` trailer is not itself a
-`loom-memory` concept until someone deliberately records it as one.
+`git-memory` instead owns commit/PR-bound Decision, Learning and Gotcha
+carriers, captured per change and retrieved through Git/PR history. Neither
+skill depends on the other or transfers content automatically: a `Gotcha:`
+trailer becomes a concept only through deliberate Record.
 
 ## When this skill activates
 
-Three triggers, all passive:
+Three passive triggers, in any language:
+1. Explicit user request to remember, recall, reconcile or retire knowledge.
+2. About to save a lesson to host-managed memory on any host: classify through
+   Record first; save repo-wide lessons here as well, others only in host memory.
+3. Agent identifies concrete need for prior repository experience, never a
+   hunch or completeness ritual.
 
-1. **Explicit user request** — the user asks to remember, recall,
-   reconcile, or retire repository knowledge, in any language.
-2. **Host memory save** — the agent is about to save a lesson to its own
-   host-managed memory, on any agent host. Run Record's classification
-   first: a repo-wide lesson is recorded here as well; anything else stays
-   only in host memory.
-3. **Independent agent judgement** — mid-task, the agent identifies a
-   concrete need for prior repository experience (not a hunch, not a
-   completeness ritual).
+Except trigger 2, reaching a workflow point alone never triggers this skill;
+it installs no fixed-station calling convention or gate on another process.
 
-Apart from the host memory save in trigger 2, reaching any particular point in
-a workflow is not, by itself, a reason to invoke it — this skill has no
-fixed-station calling convention and installs no gate on anyone else's
-process.
+## Select the operation
 
-## The four operations
+Read the selected procedure in full before acting; read destination procedures
+on handoff, without loading unrelated operations.
 
-### Recall
+| Operation and trigger | Full procedure |
+|---|---|
+| Recall: request or prior experience needed | `references/recall.md` |
+| Record: request, host-memory save or discovery worth keeping beyond this change | `references/record.md` |
+| Reconcile: equivalent, contradictory or narrowing lesson | `references/reconcile.md` |
+| Retire: no longer true, no replacement value | `references/retire.md` |
 
-**Trigger:** explicit request, or the agent judges prior repository
-experience is needed for the task at hand.
+## Shared safeguards
 
-**Steps:**
-1. Read `index.md` first. Never open every concept file — the index
-   exists so an agent chooses without loading bodies.
-2. Open only the bounded set of concept files whose index entry matches
-   the need.
-3. For each matching lesson, verify that any file, flag, skill, or command
-   it names still exists before acting on it. A lesson that names a
-   vanished file is stale evidence, not a fact to act on — say so.
-4. An absent store or an empty result is a normal no-memory result, not an
-   error. Report it plainly and continue the task.
-5. A store with concept files but no `index.md` is structural corruption,
-   not an empty result. Fail this recall explicitly and point the user at
-   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate`
-   (the `skills/loom-memory/scripts/loom_memory.py` file inside this
-   skill's own directory) or the explicit migration operation — never read
-   the concept files directly to work around a missing index.
+Read `index.md` first; select bounded matching concepts, never open all bodies
+or guess filenames. Absent store/empty Recall match is normal no-memory;
+concepts without index are corruption: stop explicitly, direct to validation
+or explicit legacy migration, never bypass the index.
+Record classifies before store access; Retire requires explicit user approval
+before deletion. Other operations may run on agent judgement of need.
 
-### Record
+Stop the requested operation on malformed frontmatter, missing required fields,
+duplicate concept identity, index drift or broken targets; name every offender,
+never just the first. Never install plugins or block unrelated work.
+After writes regenerate then validate the index; clean validation is required.
 
-**Trigger:** explicit request, the agent is about to save a lesson to its
-own host-managed memory, or the agent judges a discovery is worth keeping
-past this change.
+Legacy detection: `README.md` has `## Index`, generated `index.md` absent;
+concepts may use `origin` instead of `sources`. Report explicit migration
+required without modifying files. No operation reads/writes legacy format;
+migration is separate, on request, never implicit at installation, session
+start, Recall or another station.
 
-**When:** before the branch closes. A fact already known while the branch
-is still open — one that did not require the merge to observe — belongs in
-that same branch, never a separate post-merge branch: a branch and a pull
-request opened only to write down something already known is pure overhead
-the close-out should have absorbed. The one exception is a fact only
-confirmable by observing real post-merge or installed behavior; that
-genuinely needs a follow-up branch, and those are batched rather than one
-pull request per discovery. A lesson that surfaces only after a closing
-review has spent its last reviewed content is the same case: it rides the
-next change's branch batched, which is still not a branch opened to record.
-Such a lesson stays in host memory until the next change's branch records it.
+## Resources and paths
 
-**How much:** almost nothing qualifies. Most of what a change surfaces is
-not a durable lesson — a one-off implementation slip belongs in its commit
-message, a verification result belongs in the change's evidence, an
-unfinished item belongs in an intent. Zero to one
-durable lesson per change is the normal outcome. The filter below judges
-one candidate at a time, so it cannot see the other signal: wanting to
-record eight things at once means the filter has not been applied yet.
+All paths here are skill-relative; reference-file paths are reference-relative.
+`scripts/loom_memory.py` implements `init <store>`, `validate <store>` and
+`regenerate-index <store>`. Run these commands through that bundled script.
+`${CLAUDE_PLUGIN_ROOT}` is the plugin root on Claude Code; on any other host it is
+two levels above this SKILL.md. Thus the script is
+`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py`, not an
+adopting-repository path.
 
-**Steps:**
-1. Classify the candidate first. It qualifies only as a durable repository
-   lesson — not an open task, a change narrative, a verification record, a
-   commit-bound decision (that belongs in `git-memory`), or a personal
-   preference. It also fails as a fact true only on one machine (local
-   paths, local environments, installed tool versions), or as behavior of
-   one agent host or tool unrelated to the repository. Then ask: would this
-   still hold and help another contributor who clones this repository on a
-   different machine with different tools? When it fails this
-   classification, do not record it; it stays only in host memory — say
-   why it was not recorded.
-2. Inspect the target store before index access or concept writes.
-   Initialize an absent or empty directory with `init <store>` using
-   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py`;
-   this creates `README.md` and `index.md` from the bundled templates.
-   Preserve existing populated stores: skip initialization, detect legacy
-   README-indexed stores as described in `references/operations.md` and
-   stop for explicit migration. For other populated stores, run
-   `validate <store>` first and stop on any violation, including a missing
-   index; continue only with a valid store.
-3. Read `index.md` and search for an equivalent or contradictory live
-   entry before creating anything. A match routes to Reconcile instead.
-4. Author exactly one concept file: frontmatter (`type`, `name` equal to
-   the filename stem, `description`, at least one `sources[].resource`),
-   followed by a body of `Trigger`, `Correct path`, `Why`, and `Limits`
-   only when a real non-applicability boundary exists — see
-   `references/okf-profile.md`.
-5. Regenerate and validate the index with
-   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py
-   regenerate-index <store>` and `validate <store>` (that script is
-   `skills/loom-memory/scripts/loom_memory.py` inside this skill's own
-   directory).
-
-### Reconcile
-
-**Trigger:** a new lesson contradicts, narrows, or is equivalent to a
-current entry (same subject, same rule).
-
-**Steps:**
-1. Locate the current entry through `index.md`, never by guessing a
-   filename.
-2. An equivalent lesson keeps the existing entry's content unchanged and only adds
-   its new source to that entry's `sources`. A contradicting or narrowing
-   lesson updates that entry in place, or replaces it with one current
-   concept. Never create a second entry for the same subject.
-3. Preserve every existing `sources[].resource` and add the new source
-   rather than discarding provenance.
-4. Regenerate and validate the index.
-
-### Retire
-
-**Trigger:** an entry is no longer true and has no current replacement
-value.
-
-**Steps:**
-1. Name the entry and why it no longer holds.
-2. Require explicit user approval before deleting anything — Retire never
-   deletes on the agent's own judgement alone, unlike the other three
-   operations.
-3. On approval, delete the concept file. Git history is the archive; this
-   store keeps no separate `log.md` change log.
-4. Regenerate and validate the index after deletion.
-
-## Failure behavior
-
-A requested operation that finds malformed frontmatter, a missing
-required field, duplicate concept identity, index drift, or a broken
-index target stops with every offender named — never a first-match-only
-report — and never installs another plugin or blocks unrelated work.
-
-A store that turns out to be a legacy README-indexed store (no generated
-`index.md`; concept files still shaped by the pre-OKF format) is reported
-as needing an explicit migration, without modifying any file. This skill
-never reads or writes that legacy format itself; migration is a separate,
-explicit operation, never an implicit side effect of installation, session
-start, Recall, or any other station.
-
-## Resource map
-
-- `references/okf-profile.md` — the OKF v0.2 compatibility clauses this
-  store profile pins, the Loom minimum concept schema, the lesson body
-  contract, and why `log.md` is omitted.
-- `references/operations.md` — the full step-by-step procedure behind each
-  operation above, including the Record classification filter and the
-  Reconcile merge rule in detail.
-- `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` (the
-  `skills/loom-memory/scripts/loom_memory.py` file inside this skill's own
-  directory) — `init <store>`, `validate <store>`, and
-  `regenerate-index <store>`.
-- `templates/memory-store-README.md` and `templates/memory-store-index.md`
-  — the starting shape for a new store, instantiated as that store's
-  `README.md` and `index.md`.
-
-## License
+- `references/okf-profile.md`: pinned OKF compatibility, minimum schema,
+  body contract and omitted `log.md`; read when authoring concepts.
+- `references/operations.md`: compatibility route index.
+- `templates/memory-store-README.md`, `templates/memory-store-index.md`:
+  bundled init templates for store `README.md`, `index.md`.
 
 MIT — see repository root `LICENSE`.

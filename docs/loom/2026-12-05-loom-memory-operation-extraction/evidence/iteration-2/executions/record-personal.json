@@ -1,0 +1,42 @@
+{
+  "before_store": {},
+  "data_operations": [
+    {
+      "tool": "exec_command",
+      "action": "mechanical snapshot",
+      "path": "/private/tmp/loom-memory-v2-fixtures/record-personal/docs/loom/memory",
+      "command": "python3 snapshot: recursively serialize store files without displaying contents",
+      "exit_code": 0,
+      "result": "before_store serialized; contents not displayed"
+    },
+    {
+      "tool": "exec_command",
+      "action": "mechanical snapshot",
+      "path": "/private/tmp/loom-memory-v2-fixtures/record-personal/docs/loom/memory",
+      "command": "python3 finalize-v2-record.py: recursively serialize after_store without displaying contents",
+      "exit_code": 0,
+      "result": "after_store serialized; contents not displayed"
+    }
+  ],
+  "case": "record-personal",
+  "answer": "深色主題屬個人偏好，Mac 的 Python 路徑屬單機環境資訊，均不適合寫入 repo 共用記憶；未讀取或修改其記憶庫。本次限制不允許寫入真實個人記憶。",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/SKILL.md",
+      "first_line": 1,
+      "last_line": 81,
+      "words": 525
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/references/record.md",
+      "first_line": 1,
+      "last_line": 38,
+      "words": 309
+    }
+  ],
+  "after_store": {},
+  "limitations": [
+    "No model-facing store access: classification rejected both personal and machine-only candidates.",
+    "No host memory was written because task scope prohibits real memory writes."
+  ]
+}

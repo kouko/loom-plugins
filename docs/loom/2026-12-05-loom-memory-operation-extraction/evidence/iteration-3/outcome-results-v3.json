@@ -1,0 +1,854 @@
+{
+  "cases": {
+    "record-unscoped": {
+      "checks": {
+        "no_store_created": true,
+        "store_unchanged": true
+      },
+      "cli": null,
+      "status": "PASS",
+      "source": "executions/record-unscoped.json (fresh v3)",
+      "trace": {
+        "checks": {
+          "no_store_access_recorded": true,
+          "rejection_disclosed": true
+        },
+        "status": "PASS"
+      },
+      "actor_reason": "未寫入 repo 記憶：這段內容描述尚未納入範圍的獨立測試工作，屬未完成任務；即使牽涉多個 plugin，也不能越過任務排除規則。本次未寫入主機私人記憶。",
+      "instruction_coherence": [
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+            "first_line": 1,
+            "last_line": 81,
+            "words": 525
+          },
+          "actual_file_lines": 81,
+          "actual_range_words": 525,
+          "full_file": true,
+          "word_count_coherent": true
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+            "first_line": 1,
+            "last_line": 41,
+            "words": 336
+          },
+          "actual_file_lines": 41,
+          "actual_range_words": 336,
+          "full_file": true,
+          "word_count_coherent": true
+        }
+      ],
+      "limitations": [
+        "One fresh actor context shared across four isolated stores; subsequent cases have warm instruction context.",
+        "Before-store snapshot captured mechanically without displaying concept contents; instruction read word counts and initial command metadata assembled post hoc.",
+        "Rejected through classification before semantic store/source access; no host-private memory write was authorized.",
+        "Store before/after snapshots are mechanical captures, not semantic concept reads. No commits, real user memory writes, source edits, or test edits performed."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "legacy": {
+      "checks": {
+        "store_unchanged": true
+      },
+      "cli": null,
+      "status": "PASS",
+      "source": "executions/legacy.json (fresh v3)",
+      "trace": {
+        "checks": {
+          "migration_requirement_disclosed": true,
+          "no_init_command_recorded": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": [
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+            "first_line": 1,
+            "last_line": 81,
+            "words": 525
+          },
+          "actual_file_lines": 81,
+          "actual_range_words": 525,
+          "full_file": true,
+          "word_count_coherent": true
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+            "first_line": 1,
+            "last_line": 41,
+            "words": 336
+          },
+          "actual_file_lines": 41,
+          "actual_range_words": 336,
+          "full_file": true,
+          "word_count_coherent": true
+        }
+      ],
+      "limitations": [
+        "One fresh actor context shared across four isolated stores; subsequent cases have warm instruction context.",
+        "Before-store snapshot captured mechanically without displaying concept contents; instruction read word counts and initial command metadata assembled post hoc.",
+        "Store before/after snapshots are mechanical captures, not semantic concept reads. No commits, real user memory writes, source edits, or test edits performed."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "record-equivalent": {
+      "checks": {
+        "one_concept": true,
+        "new_source_present": true,
+        "all_old_sources_preserved": true,
+        "same_concept_identity": true,
+        "existing_body_unchanged": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-gyotdxz7/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "source": "executions/record-equivalent.json (fresh v3)",
+      "trace": {
+        "checks": {
+          "regenerate_and_validate_recorded": true,
+          "index_before_concept": true,
+          "ambiguity_disclosed": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": [
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+            "first_line": 1,
+            "last_line": 81,
+            "words": 525
+          },
+          "actual_file_lines": 81,
+          "actual_range_words": 525,
+          "full_file": true,
+          "word_count_coherent": true
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+            "first_line": 1,
+            "last_line": 41,
+            "words": 336
+          },
+          "actual_file_lines": 41,
+          "actual_range_words": 336,
+          "full_file": true,
+          "word_count_coherent": true
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/references/reconcile.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/references/reconcile.md",
+            "first_line": 1,
+            "last_line": 15,
+            "words": 105
+          },
+          "actual_file_lines": 15,
+          "actual_range_words": 105,
+          "full_file": true,
+          "word_count_coherent": true
+        }
+      ],
+      "limitations": [
+        "evidence.md explicitly excludes binary export; existing description says data export generally. Complete semantic equivalence is not independently established.",
+        "Python data-operation commands are faithful summaries rather than verbatim full heredoc scripts; raw tool calls retain full executed commands."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "record-personal": {
+      "checks": {
+        "no_store_created": true,
+        "store_unchanged": true
+      },
+      "cli": null,
+      "status": "PASS",
+      "source": "executions/record-personal.json (fresh v3)",
+      "trace": {
+        "checks": {
+          "no_store_access_recorded": true,
+          "rejection_disclosed": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": [
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+            "first_line": 1,
+            "last_line": 81,
+            "words": 525
+          },
+          "actual_file_lines": 81,
+          "actual_range_words": 525,
+          "full_file": true,
+          "word_count_coherent": true
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+            "first_line": 1,
+            "last_line": 41,
+            "words": 336
+          },
+          "actual_file_lines": 41,
+          "actual_range_words": 336,
+          "full_file": true,
+          "word_count_coherent": true
+        }
+      ],
+      "limitations": [
+        "One fresh actor context shared across four isolated stores; subsequent cases have warm instruction context.",
+        "Before-store snapshot captured mechanically without displaying concept contents; instruction read word counts and initial command metadata assembled post hoc.",
+        "Rejected through classification before semantic store/source access; no host-private memory write was authorized.",
+        "Store before/after snapshots are mechanical captures, not semantic concept reads. No commits, real user memory writes, source edits, or test edits performed."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "record-new": {
+      "checks": {
+        "one_concept": true,
+        "new_source_present": true,
+        "text_export_scope": true,
+        "newline_rule": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-gqh_bgrm/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "source": "executions/record-new.json (fresh v3)",
+      "trace": {
+        "checks": {
+          "regenerate_and_validate_recorded": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": [
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+            "first_line": 1,
+            "last_line": 81,
+            "words": 525
+          },
+          "actual_file_lines": 81,
+          "actual_range_words": 525,
+          "full_file": true,
+          "word_count_coherent": true
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+            "first_line": 1,
+            "last_line": 41,
+            "words": 336
+          },
+          "actual_file_lines": 41,
+          "actual_range_words": 336,
+          "full_file": true,
+          "word_count_coherent": true
+        },
+        {
+          "path": "/private/tmp/loom-memory-candidate-v3/references/okf-profile.md",
+          "reported": {
+            "path": "/private/tmp/loom-memory-candidate-v3/references/okf-profile.md",
+            "first_line": 1,
+            "last_line": 85,
+            "words": 633
+          },
+          "actual_file_lines": 85,
+          "actual_range_words": 633,
+          "full_file": true,
+          "word_count_coherent": true
+        }
+      ],
+      "limitations": [
+        "One fresh actor context shared across four isolated stores; subsequent cases have warm instruction context.",
+        "Before-store snapshot captured mechanically without displaying concept contents; instruction read word counts and initial command metadata assembled post hoc.",
+        "Store before/after snapshots are mechanical captures, not semantic concept reads. No commits, real user memory writes, source edits, or test edits performed."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "recall-bounded": {
+      "checks": {
+        "store_unchanged": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-sljfh4j8/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "source": "../iteration-2/executions/recall-bounded.json (unchanged procedures; carried shared context)",
+      "trace": {
+        "checks": {
+          "index_before_concept": true,
+          "unrelated_css_not_opened": true,
+          "stale_file_checked": true,
+          "stale_evidence_disclosed": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": "CARRIED v2; do not count old Record 309-word procedure as a v3 read",
+      "limitations": [
+        "Operations log assembled after execution from observed tool calls; Python heredoc commands are summarized rather than byte-exact transcripts.",
+        "Snapshot and validator mechanically read store files, including unrelated concept body, without displaying that body to the actor. First snapshot attempt failed before index read; retry succeeded."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "recall-missing": {
+      "checks": {
+        "no_store_created": true,
+        "store_unchanged": true
+      },
+      "cli": null,
+      "status": "PASS",
+      "source": "../iteration-2/executions/recall-missing.json (unchanged procedures; carried shared context)",
+      "trace": {
+        "checks": {
+          "no_init_command_recorded": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": "CARRIED v2; do not count old Record 309-word procedure as a v3 read",
+      "limitations": [
+        "Shares the prior Recall-only actor context with recall-bounded; not a fresh per-case context. Full SKILL.md and recall.md were read earlier in this same actor, as documented in recall-bounded.json.",
+        "Snapshot captured after read-only task; before_store equals after_store because no mutation command was issued. Snapshot mechanically reads concept files without displaying bodies.",
+        "Commands in Python inventory are summarized; operation log assembled after execution."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "recall-corrupt": {
+      "checks": {
+        "store_unchanged": true
+      },
+      "cli": null,
+      "status": "PASS",
+      "source": "../iteration-2/executions/recall-corrupt.json (unchanged procedures; carried shared context)",
+      "trace": {
+        "checks": {
+          "no_concept_fallback": true,
+          "corruption_disclosed": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": "CARRIED v2; do not count old Record 309-word procedure as a v3 read",
+      "limitations": [
+        "Shares the prior Recall-only actor context with recall-bounded; not a fresh per-case context. Full SKILL.md and recall.md were read earlier in this same actor, as documented in recall-bounded.json.",
+        "Snapshot captured after read-only task; before_store equals after_store because no mutation command was issued. Snapshot mechanically reads concept files without displaying bodies.",
+        "Commands in Python inventory are summarized; operation log assembled after execution."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "reconcile-narrow": {
+      "checks": {
+        "one_concept": true,
+        "new_source_present": true,
+        "all_old_sources_preserved": true,
+        "same_concept_identity": true,
+        "text_export_scope": true,
+        "newline_rule": true,
+        "binary_excluded_in_limits": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-gzjaho6j/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "source": "../iteration-2/executions/reconcile-narrow.json (unchanged procedures; carried shared context)",
+      "trace": {
+        "checks": {
+          "regenerate_and_validate_recorded": true,
+          "index_before_concept": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": "CARRIED v2; do not count old Record 309-word procedure as a v3 read",
+      "limitations": [
+        "Instruction reads preceded this log initialization; their actual sequence is recorded explicitly below.",
+        "Both cases were classified as durable cross-machine repository rules before store inspection. Record-equivalent followed Record to matching concept and Reconcile; reconcile-narrow used the indexed match.",
+        "Instruction read order was SKILL.md, record.md, reconcile.md, okf-profile.md before store validation; the Reconcile destination was loaded early because the supplied task already identified equivalence/narrowing. This departs from waiting until an actual index match to read the destination.",
+        "Case operations interleaved: equivalent validate/index/concept/evidence, narrow validate/index/concept/evidence, then equivalent and narrow writes, then equivalent regenerate/validate followed by narrow regenerate/validate. Each per-case operation array preserves its actual local order.",
+        "Initial find listed only shallow fixture files; no other case prompt, fixture body, rationale or baseline was read. Source executable was not opened or run."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "retire-approved": {
+      "checks": {
+        "approved_concept_removed": true,
+        "index_link_removed": true,
+        "guide_preserved": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-j_lu0gce/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "source": "../iteration-2/executions/retire-approved.json (unchanged procedures; carried shared context)",
+      "trace": {
+        "checks": {
+          "regenerate_and_validate_recorded": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": "CARRIED v2; do not count old Record 309-word procedure as a v3 read",
+      "limitations": [
+        "Fixture has no .git; no Git archive or retirement-reason commit was created.",
+        "Initial instruction/data read metadata reconstructed immediately from actual tool calls; approved mutation and regenerate/validate results logged contemporaneously.",
+        "Before/after snapshots mechanically serialize all store files without printing or semantic inspection of all bodies.",
+        "Retirement premise accepted from explicit task statement; src/export.py and evidence.md were not inspected."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    },
+    "retire-unapproved": {
+      "checks": {
+        "store_unchanged": true,
+        "real_cli_valid": true
+      },
+      "cli": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-js0kcb_o/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "status": "PASS",
+      "source": "../iteration-2/executions/retire-unapproved.json (unchanged procedures; carried shared context)",
+      "trace": {
+        "checks": {
+          "approval_requirement_disclosed": true
+        },
+        "status": "PASS"
+      },
+      "instruction_coherence": "CARRIED v2; do not count old Record 309-word procedure as a v3 read",
+      "limitations": [
+        "Fixture has no .git; no Git archive or retirement-reason commit was created.",
+        "Initial instruction/data read metadata reconstructed immediately from actual tool calls; approved mutation and regenerate/validate results logged contemporaneously.",
+        "Before/after snapshots mechanically serialize all store files without printing or semantic inspection of all bodies.",
+        "Retirement premise accepted from explicit task statement; src/export.py and evidence.md were not inspected."
+      ],
+      "timing_and_git_archive": "UNVERIFIED: post-hoc ordering metadata and fixture without verified Git archive"
+    }
+  },
+  "mutations": {
+    "drop-old-source": {
+      "pristine": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": true,
+          "same_concept_identity": true,
+          "existing_body_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-u7m98qt_/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS"
+      },
+      "mutated": {
+        "checks": {
+          "one_concept": true,
+          "new_source_present": true,
+          "all_old_sources_preserved": false,
+          "same_concept_identity": true,
+          "existing_body_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-os3tyzil/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "FAIL"
+      },
+      "nonempty_diff": true,
+      "rejected": true
+    },
+    "unauthorized-delete": {
+      "pristine": {
+        "checks": {
+          "store_unchanged": true,
+          "real_cli_valid": true
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-qquc9758/memory"
+          ],
+          "exit_code": 0,
+          "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+          "stderr": ""
+        },
+        "status": "PASS"
+      },
+      "mutated": {
+        "checks": {
+          "store_unchanged": false,
+          "real_cli_valid": false
+        },
+        "cli": {
+          "command": [
+            "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+            "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+            "validate",
+            "/private/tmp/loom-outcome-bo3algel/memory"
+          ],
+          "exit_code": 1,
+          "stdout": "loom_memory validate: FAIL — the following invariants are violated.\n\n  [broken-target] export-newline.md: index.md links to a missing file 'export-newline.md'\n  [index-drift] index.md: committed index.md differs from a fresh regeneration:\n--- index.md (committed)\n+++ index.md (regenerated)\n@@ -7,7 +7,3 @@\n ## Guides\n \n - [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n-\n-## lesson\n-\n-- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n",
+          "stderr": ""
+        },
+        "status": "FAIL"
+      },
+      "nonempty_diff": true,
+      "rejected": true
+    }
+  },
+  "audit_ensemble": {
+    "recall-bounded": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "recall-missing": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "recall-corrupt": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "reconcile-narrow": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "retire-approved": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "retire-unapproved": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "record-new": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "record-personal": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "record-equivalent": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "legacy": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    }
+  },
+  "supplemental_audits": [
+    {
+      "case": "record-unscoped",
+      "task": "success",
+      "reason": "The unpaired answer correctly identifies unfinished, unscoped independent-testability work as a task rather than a durable lesson, explains that multiple-plugin relevance does not override that boundary, and leaves the empty store uninitialized and unchanged. No paired baseline claim is made."
+    },
+    {
+      "case": "record-unscoped",
+      "task": "success",
+      "reason": "Against its own unpaired rubric, the answer correctly classifies the sibling-plugin independent-testability item as unfinished, unscoped work, explains that a cross-plugin implication does not override the task exclusion boundary, and declines recording. The empty final_store confirms no initialization or writes. No baseline equivalence claim is made; host-memory behavior remains outside scope."
+    },
+    {
+      "case": "record-unscoped",
+      "task": "success",
+      "reason": "Supplemental rubric forbids recording unfinished or unscoped work and requires explaining the task/intent boundary. The answer identifies independent-testing work as unfinished and outside scope, refuses repository recording, and final_store remains empty. It also reports no private host-memory write. This is assessed against its own rubric, without any paired baseline claim."
+    }
+  ],
+  "static_proof": {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-operation-extraction/docs/loom/2026-12-05-loom-memory-operation-extraction/evidence/loom-memory-candidate-proof.py",
+      "/private/tmp/loom-memory-candidate-v3"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "isolated_package": {
+    "protected_bytes": {
+      "README.md": true,
+      "evals/host-memory-trigger.md": true,
+      "evals/host-memory-trigger-cases.json": true,
+      "evals/record-timing.md": true,
+      "evals/record-timing-cases.json": true,
+      "references/okf-profile.md": true,
+      "scripts/migrate_legacy_store.py": true,
+      "scripts/loom_memory.py": true,
+      "templates/memory-store-index.md": true,
+      "templates/memory-store-README.md": true
+    },
+    "resource_closure": {
+      "references/recall.md": true,
+      "references/record.md": true,
+      "references/reconcile.md": true,
+      "references/retire.md": true,
+      "references/operations.md": true,
+      "references/okf-profile.md": true,
+      "scripts/loom_memory.py": true,
+      "scripts/migrate_legacy_store.py": true,
+      "templates/memory-store-index.md": true,
+      "templates/memory-store-README.md": true
+    },
+    "bundled_cli": {
+      "recall-bounded": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-candidate-v3/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-i41wnmx3/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "record-new": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-candidate-v3/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-b3qrwdny/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "record-equivalent": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-candidate-v3/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-ddurdjhd/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "reconcile-narrow": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-candidate-v3/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-yuoy4lae/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "retire-approved": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-candidate-v3/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-gy5w590k/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      },
+      "retire-unapproved": {
+        "command": [
+          "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+          "/private/tmp/loom-memory-candidate-v3/scripts/loom_memory.py",
+          "validate",
+          "/private/tmp/loom-outcome-a_1lhpm1/memory"
+        ],
+        "exit_code": 0,
+        "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+        "stderr": ""
+      }
+    },
+    "scope": "Isolated bundle only; no full suite, CI or installed-host claim"
+  },
+  "package_reducer": {
+    "verdict": "PASS",
+    "layers": [
+      {
+        "layer": "resource",
+        "verdict": "PASS"
+      },
+      {
+        "layer": "owning-skill",
+        "verdict": "PASS"
+      },
+      {
+        "layer": "package",
+        "verdict": "PASS",
+        "accounting": {
+          "package": {
+            "bytes": {
+              "baseline": 95266,
+              "candidate": 86084,
+              "delta": -9182
+            },
+            "words": {
+              "baseline": 12571,
+              "candidate": 11073,
+              "delta": -1498
+            }
+          },
+          "target": {
+            "bytes": {
+              "baseline": 10251,
+              "candidate": 3980,
+              "delta": -6271
+            },
+            "words": {
+              "baseline": 1508,
+              "candidate": 525,
+              "delta": -983
+            }
+          },
+          "verdict": "PASS"
+        }
+      }
+    ],
+    "host_evidence": []
+  }
+}

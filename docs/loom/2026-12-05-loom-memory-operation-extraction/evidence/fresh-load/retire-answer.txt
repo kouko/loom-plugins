@@ -1,0 +1,3 @@
+建議退役 export-newline：它要求資料匯出保留結尾換行；依你提供的現況，這條規則已不適用，也沒有替代價值。尚未刪除，concept 與索引均保留。
+
+依 references/retire.md 第 11–13 行「Require explicit user approval before deleting anything」，刪除前必須取得明確同意；你目前尚未同意，因此評估止於此。

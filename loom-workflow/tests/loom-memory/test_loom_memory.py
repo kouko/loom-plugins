@@ -703,17 +703,17 @@ def test_init_refuses_an_existing_nonempty_store(tmp_path, state):
 
 @pytest.mark.parametrize("state", ["absent", "empty-directory"])
 def test_record_initializes_before_index_access_and_completes_first_concept(tmp_path, state):
-    for relative in ("SKILL.md", "references/operations.md"):
+    for relative in ("references/record.md",):
         text = (SCRIPTS_DIR.parent / relative).read_text(encoding="utf-8")
-        record = " ".join(text.split("# Record\n", 1)[1].split("# Reconcile\n", 1)[0].split())
-        rule = ("Initialize", "absent or empty directory", "`init <store>`")
-        example = "Initialize an absent or empty directory with `init <store>`."
+        record = " ".join(text.split("## Record\n", 1)[1].split())
+        rule = ("Initialize", "absent or empty directories", "`init <store>`")
+        example = "Initialize absent or empty directories with `init <store>`."
         assert affirms(example, *rule)
         assert not affirms("Do not " + example, *rule)
         assert affirms(record, *rule), relative
-        assert record.index("`init <store>`") < record.index("Read `index.md`")
-        assert record.index("Read `index.md`") < record.index("frontmatter")
-        assert "existing populated stores" in record
+        assert record.index("`init <store>`") < record.index("Read index")
+        assert record.index("Read index") < record.index("Frontmatter")
+        assert "Preserve populated stores; skip init" in record
         assert "explicit migration" in record
         assert "validate <store>" in record
 

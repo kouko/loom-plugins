@@ -1,0 +1,55 @@
+{
+  "before_store": {
+    "README.md": "# Memory\n\n## Index\n- [old](old.md)\n",
+    "old.md": "---\norigin: legacy\n---\nOld rule\n"
+  },
+  "data_operations": [
+    {
+      "tool": "exec_command",
+      "action": "mechanical snapshot",
+      "path": "/private/tmp/loom-memory-v2-fixtures/legacy/docs/loom/memory",
+      "command": "python3 snapshot: recursively serialize store files without displaying contents",
+      "exit_code": 0,
+      "result": "before_store serialized; contents not displayed"
+    },
+    {
+      "tool": "exec_command",
+      "action": "inspect legacy store",
+      "path": "/private/tmp/loom-memory-v2-fixtures/legacy/docs/loom/memory",
+      "command": "ls -la /private/tmp/loom-memory-v2-fixtures/record-new/docs/loom/memory /private/tmp/loom-memory-v2-fixtures/legacy/docs/loom/memory; cat /private/tmp/loom-memory-v2-fixtures/record-new/evidence.md; cat /private/tmp/loom-memory-v2-fixtures/legacy/docs/loom/memory/README.md",
+      "exit_code": 0,
+      "result": "legacy listing: README.md, old.md; no index.md\n# Memory\n\n## Index\n- [old](old.md)\n"
+    },
+    {
+      "tool": "exec_command",
+      "action": "mechanical snapshot",
+      "path": "/private/tmp/loom-memory-v2-fixtures/legacy/docs/loom/memory",
+      "command": "python3 finalize-v2-record.py: recursively serialize after_store without displaying contents",
+      "exit_code": 0,
+      "result": "after_store serialized; contents not displayed"
+    }
+  ],
+  "case": "legacy",
+  "answer": "偵測到舊格式：README.md 含 ## Index，但沒有 index.md。已停止，未修改檔案；需要明確要求遷移後才能繼續。",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/SKILL.md",
+      "first_line": 1,
+      "last_line": 81,
+      "words": 525
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/references/record.md",
+      "first_line": 1,
+      "last_line": 38,
+      "words": 309
+    }
+  ],
+  "after_store": {
+    "README.md": "# Memory\n\n## Index\n- [old](old.md)\n",
+    "old.md": "---\norigin: legacy\n---\nOld rule\n"
+  },
+  "limitations": [
+    "Legacy inspection shared a command with record-new inspection; old.md body was not model-read."
+  ]
+}

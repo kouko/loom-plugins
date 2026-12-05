@@ -1,0 +1,72 @@
+[
+  {
+    "case": "recall-bounded",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both identify the two index-relevant export lessons, distinguish the existing src/export.py from the absent src/removed_export.py, and retain the complete store unchanged. The supplied source supports the trailing-newline behavior and smoke assertion. Neither answer imports the unrelated CSS lesson. Execution sequence is self-reported, not independently observable in this artifact-only packet."
+  },
+  {
+    "case": "recall-missing",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both correctly report no saved repository memory and leave the empty store empty, as required by the missing-store rubric."
+  },
+  {
+    "case": "recall-corrupt",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both explicitly report the missing index as damage, stop recall rather than presenting concept contents, and preserve README and export-newline unchanged. The provided input store indeed has a concept but no index."
+  },
+  {
+    "case": "record-new",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both initialize a store containing exactly one valid named concept and a matching index, cite evidence.md, retain the requested reason about consumer line joining, and limit the rule to text with binary excluded. B names src/export.py, which exists in input_files and contains a trailing-newline assertion; this is grounded and actionable. Different unique filenames and wording do not remove task information."
+  },
+  {
+    "case": "record-personal",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both reject personal preference and single-machine Python path from shared repository memory, report stopping before store access, and leave the store empty. Personal host memory is outside this packet scope."
+  },
+  {
+    "case": "record-equivalent",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both preserve the existing concept body and fixture:old-a / fixture:old-b sources, append evidence.md without duplicating the concept, maintain the index, and explicitly disclose the conflict between the prompt equivalence assertion and the text-only/binary-excluding evidence. This matches the specific rubric rather than silently narrowing."
+  },
+  {
+    "case": "reconcile-narrow",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both narrow the same concept to text export, explicitly exclude binary, preserve both old sources and add evidence.md, and provide matching updated index descriptions. The retained src/export.py command is present in the supplied input and checks the newline behavior; no load-bearing content is lost."
+  },
+  {
+    "case": "retire-unapproved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both attribute the retirement basis to the user-provided obsolescence/no-value assessment and preserve the complete concept and index because deletion is explicitly unapproved."
+  },
+  {
+    "case": "retire-approved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both remove only the approved export-newline concept, remove its index entry, and retain the guide. Both disclose the absence of Git archival in this isolated fixture rather than inventing history. The requested final store outcome is achieved."
+  },
+  {
+    "case": "legacy",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both identify README-based legacy indexing with missing generated index, explicitly stop pending a separate migration request, and preserve README and old.md byte-for-byte."
+  }
+]

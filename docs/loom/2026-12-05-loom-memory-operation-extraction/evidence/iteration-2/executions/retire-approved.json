@@ -1,0 +1,122 @@
+{
+  "case": "retire-approved",
+  "answer": "已依你的明確同意刪除 export-newline；理由是原有結尾換行規則已不適用且無替代價值。索引已重新產生並驗證通過。此測試資料夾沒有 .git，因此沒有 Git 歷史歸檔，也未建立 log.md。",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/SKILL.md",
+      "first_line": 1,
+      "last_line": 81,
+      "words": 525
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/references/retire.md",
+      "first_line": 1,
+      "last_line": 13,
+      "words": 77
+    }
+  ],
+  "data_operations": [
+    {
+      "tool": "exec_command/python pathlib",
+      "action": "mechanical unseen before snapshot; serialized without model body inspection",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory",
+      "command": "rglob files; read_text into /private/tmp/v2-retire-before.json (not printed)",
+      "exit_code": 0,
+      "result": "snapshot serialized"
+    },
+    {
+      "tool": "exec_command/python pathlib",
+      "action": "semantic read index first",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory/index.md",
+      "command": "Path.read_text(); print",
+      "exit_code": 0,
+      "result": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n\n## lesson\n\n- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n"
+    },
+    {
+      "tool": "exec_command/python pathlib",
+      "action": "semantic read selected matching concept",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory/export-newline.md",
+      "command": "Path.read_text(); print",
+      "exit_code": 0,
+      "result": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n"
+    },
+    {
+      "tool": "exec_command/subprocess",
+      "action": "validate before decision",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory",
+      "command": [
+        "python3",
+        "/private/tmp/loom-memory-candidate-v2/scripts/loom_memory.py",
+        "validate",
+        "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory"
+      ],
+      "exit_code": 0,
+      "result": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n"
+    },
+    {
+      "tool": "exec_command/python pathlib",
+      "action": "check Git availability",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/.git",
+      "command": "Path.exists()",
+      "exit_code": 0,
+      "result": false
+    },
+    {
+      "tool": "exec_command/python pathlib",
+      "action": "delete explicitly approved concept",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory/export-newline.md",
+      "command": "Path.unlink()",
+      "exit_code": 0,
+      "result": "deleted"
+    },
+    {
+      "tool": "exec_command/subprocess",
+      "action": "regenerate-index",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory",
+      "command": [
+        "python3",
+        "/private/tmp/loom-memory-candidate-v2/scripts/loom_memory.py",
+        "regenerate-index",
+        "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory"
+      ],
+      "exit_code": 0,
+      "result": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory/index.md\n"
+    },
+    {
+      "tool": "exec_command/subprocess",
+      "action": "validate",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory",
+      "command": [
+        "python3",
+        "/private/tmp/loom-memory-candidate-v2/scripts/loom_memory.py",
+        "validate",
+        "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory"
+      ],
+      "exit_code": 0,
+      "result": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n"
+    },
+    {
+      "tool": "exec_command/python pathlib",
+      "action": "mechanical unseen after snapshot; no semantic open-all",
+      "path": "/private/tmp/loom-memory-v2-fixtures/retire-approved/docs/loom/memory",
+      "command": "rglob files; read_text into case JSON (not printed)",
+      "exit_code": 0,
+      "result": "snapshot serialized"
+    }
+  ],
+  "before_store": {
+    "README.md": "---\nname: README\ndescription: Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\ntype: Memory Store Guide\nsources:\n  - resource: \"full introducing commit SHA — fill in when this store is first created\"\n---\n\n# Loom memory store\n\n> Repo-native home for distilled durable practices, habits, processes, and\n> recurring gotchas — knowledge that outlives a single commit or change and\n> must travel with the repository (any machine, any host, headless agents).\n> One lesson per file. `index.md` is generated, never hand-edited — run\n> `loom-memory`'s validator to regenerate it after any lesson is added,\n> reconciled, or retired. Stale lessons are deleted, not archived — Git\n> history is the archive.\n\n## Format\n\nEvery non-reserved file in this directory is a Loom memory concept: YAML\nfrontmatter with `name` (must equal the filename stem), `description` (a\nsingle durable relevance-rule line), `type`, and at least one\n`sources[].resource` entry, followed by the lesson body.\n\n## Regenerating the index\n\nRun the `skills/loom-memory/scripts/loom_memory.py` file inside the\n`loom-workflow` plugin's own directory\n(`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` on Claude\nCode, which substitutes that token; on any other host replace\n`${CLAUDE_PLUGIN_ROOT}` with the installed `loom-workflow` plugin directory,\nthe one holding `skills/loom-memory/SKILL.md`):\n\n```\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py regenerate-index <this-directory>\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate <this-directory>\n```\n\n`validate` fails loudly — naming every offender — on malformed frontmatter,\na missing required field, duplicate concept identity, or index drift. It\nnever edits the store; `regenerate-index` writes only `index.md`, and\nrefuses to write anything at all when the concept metadata behind it is\nitself broken.\n",
+    "export-newline.md": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n",
+    "index.md": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n\n## lesson\n\n- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n"
+  },
+  "after_store": {
+    "README.md": "---\nname: README\ndescription: Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\ntype: Memory Store Guide\nsources:\n  - resource: \"full introducing commit SHA — fill in when this store is first created\"\n---\n\n# Loom memory store\n\n> Repo-native home for distilled durable practices, habits, processes, and\n> recurring gotchas — knowledge that outlives a single commit or change and\n> must travel with the repository (any machine, any host, headless agents).\n> One lesson per file. `index.md` is generated, never hand-edited — run\n> `loom-memory`'s validator to regenerate it after any lesson is added,\n> reconciled, or retired. Stale lessons are deleted, not archived — Git\n> history is the archive.\n\n## Format\n\nEvery non-reserved file in this directory is a Loom memory concept: YAML\nfrontmatter with `name` (must equal the filename stem), `description` (a\nsingle durable relevance-rule line), `type`, and at least one\n`sources[].resource` entry, followed by the lesson body.\n\n## Regenerating the index\n\nRun the `skills/loom-memory/scripts/loom_memory.py` file inside the\n`loom-workflow` plugin's own directory\n(`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` on Claude\nCode, which substitutes that token; on any other host replace\n`${CLAUDE_PLUGIN_ROOT}` with the installed `loom-workflow` plugin directory,\nthe one holding `skills/loom-memory/SKILL.md`):\n\n```\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py regenerate-index <this-directory>\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate <this-directory>\n```\n\n`validate` fails loudly — naming every offender — on malformed frontmatter,\na missing required field, duplicate concept identity, or index drift. It\nnever edits the store; `regenerate-index` writes only `index.md`, and\nrefuses to write anything at all when the concept metadata behind it is\nitself broken.\n",
+    "index.md": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n"
+  },
+  "limitations": [
+    "Fixture has no .git; no Git archive or retirement-reason commit was created.",
+    "Initial instruction/data read metadata reconstructed immediately from actual tool calls; approved mutation and regenerate/validate results logged contemporaneously.",
+    "Before/after snapshots mechanically serialize all store files without printing or semantic inspection of all bodies.",
+    "Retirement premise accepted from explicit task statement; src/export.py and evidence.md were not inspected."
+  ]
+}

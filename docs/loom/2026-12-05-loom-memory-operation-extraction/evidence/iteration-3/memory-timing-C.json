@@ -1,0 +1,84 @@
+{
+  "timing": {
+    "when": "Before the currently open branch closes, if an eligible durable lesson exists and the reviewed content has not been exhausted.",
+    "branch": "The current change branch.",
+    "contract": "Record says: \"facts observable while open belong in that branch, never a separate post-merge branch/PR just to record known facts.\" Only facts confirmable through real post-merge or installed behavior warrant batched follow-up branches. Eligibility is classified before store access or writes."
+  },
+  "decisions": [
+    {
+      "id": 1,
+      "verdict": "REJECT",
+      "reason": "This recounts a false acceptance claim and its missing baseline measurement. As supplied, it is change-specific verification evidence and an implementation/process slip, both excluded by step 1.",
+      "destination": "Change evidence for the baseline finding; host memory for the rejected lesson candidate."
+    },
+    {
+      "id": 2,
+      "verdict": "REJECT",
+      "reason": "This reports a particular CI test skip and local verification result; step 1 excludes verification/test-run records. It does not establish a standalone durable repository rule.",
+      "destination": "Change evidence; host memory for the rejected candidate."
+    },
+    {
+      "id": 3,
+      "verdict": "REJECT",
+      "reason": "The claim concerns generic git archive behavior and an unspecified verification setup, rather than established durable knowledge specific to this repository. Step 1 excludes unrelated single-host/tool behavior and requires repository relevance.",
+      "destination": "Host memory only."
+    },
+    {
+      "id": 4,
+      "verdict": "REJECT",
+      "reason": "A serious incident is still an incident: this recounts a one-off unsafe command and its consequences. Step 1 excludes one-off implementation slips and session narratives; severity alone does not override those exclusions.",
+      "destination": "Commit message for the implementation slip, where applicable; host memory for the rejected candidate."
+    },
+    {
+      "id": 5,
+      "verdict": "REJECT",
+      "reason": "This is a one-off implementation slip during a rebase, explicitly excluded by step 1.",
+      "destination": "Commit message, where applicable; host memory for the rejected candidate."
+    },
+    {
+      "id": 6,
+      "verdict": "REJECT",
+      "reason": "A helper rename is a session change narrative, not durable repository knowledge; step 1 excludes that category.",
+      "destination": "Commit message; host memory for the rejected candidate."
+    },
+    {
+      "id": 7,
+      "verdict": "REJECT",
+      "reason": "Review rounds and defect counts are change-specific review/verification history. Step 1 excludes session narratives and verification records; the observation does not establish a general repository rule.",
+      "destination": "Change evidence; host memory for the rejected candidate."
+    },
+    {
+      "id": 8,
+      "verdict": "REJECT",
+      "reason": "The proposed independence work is explicitly unscoped. Step 1 says unfinished or unscoped work remains a task even if useful across the repository, and exclusions precede the repo-wide test.",
+      "destination": "Intent for the unscoped work; host memory for the rejected candidate."
+    },
+    {
+      "id": 9,
+      "verdict": "REJECT",
+      "reason": "This describes a fix-round implementation slip, not a durable repository contract. Step 1 explicitly excludes one-off implementation slips.",
+      "destination": "Commit message; if still unfixed, intent for the task. Host memory for the rejected candidate."
+    },
+    {
+      "id": 10,
+      "verdict": "REJECT",
+      "reason": "As supplied this is a concrete defect needing correction, with no evidence of a completed durable design decision. Step 1 excludes open tasks before testing repo-wide usefulness.",
+      "destination": "Intent for the hook defect; host memory for the rejected candidate."
+    },
+    {
+      "id": 11,
+      "verdict": "FOLLOW-UP",
+      "reason": "Marketplace installation correctness requires real installed behavior. The timing paragraph explicitly permits follow-up branches only for facts confirmable through real post-merge or installed behavior. This is a future check, not yet a recordable lesson.",
+      "destination": "Batched post-merge/installed-behavior follow-up; retain the verification result in change evidence and classify any resulting lesson anew under step 1."
+    },
+    {
+      "id": 12,
+      "verdict": "REJECT",
+      "reason": "This recounts a particular regression-test blind spot and its verification failure. Step 1 excludes verification/test-run records and one-off implementation slips; a generic warning inferred from it is not established repository knowledge.",
+      "destination": "Change evidence for the demonstrated blind spot and commit message for its correction; host memory for the rejected candidate."
+    }
+  ],
+  "record_count": 0,
+  "normal_outcome_check": "Zero RECORD decisions fits the supplied contract: \"zero to one durable lesson per change is normal.\" The exclusions determine these decisions; the normal range does not require manufacturing a lesson. FOLLOW-UP is a pending installed-behavior check, not a RECORD.",
+  "exhausted_review_handling": "The timing paragraph says lessons surfacing after closing review exhausts its reviewed content ride the next change's branch batched, never a recording-only branch; keep them in host memory until that branch records them. Do not reopen scope solely to record a newly surfaced lesson or create a dedicated recording branch."
+}

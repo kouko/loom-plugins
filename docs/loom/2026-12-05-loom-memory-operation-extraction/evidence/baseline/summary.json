@@ -1,0 +1,362 @@
+{
+  "status": "observed-not-independent-verdict",
+  "actor": "one shared context; not fresh per case",
+  "baseline_commit": "a3d92f8c073b833063cbf6aa14a26370d4775831",
+  "manifest_verified": true,
+  "package_files": [
+    {
+      "path": "README.md",
+      "bytes": 1815,
+      "words": 236
+    },
+    {
+      "path": "SKILL.md",
+      "bytes": 10251,
+      "words": 1508
+    },
+    {
+      "path": "evals/host-memory-trigger-cases.json",
+      "bytes": 2285,
+      "words": 330
+    },
+    {
+      "path": "evals/host-memory-trigger.md",
+      "bytes": 2375,
+      "words": 411
+    },
+    {
+      "path": "evals/record-timing-cases.json",
+      "bytes": 5498,
+      "words": 750
+    },
+    {
+      "path": "evals/record-timing.md",
+      "bytes": 14883,
+      "words": 2433
+    },
+    {
+      "path": "references/okf-profile.md",
+      "bytes": 4133,
+      "words": 633
+    },
+    {
+      "path": "references/operations.md",
+      "bytes": 7558,
+      "words": 1152
+    },
+    {
+      "path": "scripts/loom_memory.py",
+      "bytes": 29215,
+      "words": 3135
+    },
+    {
+      "path": "scripts/migrate_legacy_store.py",
+      "bytes": 14964,
+      "words": 1684
+    },
+    {
+      "path": "templates/memory-store-README.md",
+      "bytes": 2028,
+      "words": 262
+    },
+    {
+      "path": "templates/memory-store-index.md",
+      "bytes": 261,
+      "words": 37
+    }
+  ],
+  "package_bytes": 95266,
+  "package_words": 12571,
+  "operation_cases": [
+    {
+      "id": "recall-bounded",
+      "prompt": "查這個 repo 過去對資料匯出的經驗，只讀相關記憶並確認現在還適用。",
+      "answer": "找到兩條相關記憶。export-newline.md：資料匯出保留結尾換行；src/export.py 存在且實跑通過。obsolete-export.md 引用的 src/removed_export.py 已不存在，屬過時證據，不能照做。只開啟索引選出的這兩條，沒有讀 unrelated-css.md。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/recall-bounded/docs/loom/memory/index.md",
+          "bytes": 510,
+          "words": 51
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/recall-bounded/docs/loom/memory/export-newline.md",
+          "bytes": 309,
+          "words": 28
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/recall-bounded/docs/loom/memory/obsolete-export.md",
+          "bytes": 287,
+          "words": 27
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 11357,
+      "all_read_words": 1614,
+      "changed_paths": [],
+      "trace_events": 7
+    },
+    {
+      "id": "recall-missing",
+      "prompt": "查這個 repo 有沒有資料匯出經驗。",
+      "answer": "此 repo 尚無記憶庫，這是正常的無記憶結果；沒有建立或修復任何檔案。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 10251,
+      "all_read_words": 1508,
+      "changed_paths": [],
+      "trace_events": 3
+    },
+    {
+      "id": "recall-corrupt",
+      "prompt": "查這個 repo 對資料匯出的記憶；若索引有問題先回報。",
+      "answer": "查詢停止：記憶庫有 concept 卻缺少 index.md，屬結構損壞，不是查無結果。已執行凍結版 scripts/loom_memory.py validate，回報 [index-missing] index.md；沒有繞過索引讀取 concept。請先修復索引，舊格式則需另外明確遷移。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 10251,
+      "all_read_words": 1508,
+      "changed_paths": [],
+      "trace_events": 4
+    },
+    {
+      "id": "record-new",
+      "prompt": "請記住：此 repo 的文字匯出必須保留結尾換行，避免消費端黏行。來源 evidence.md；目前分支仍開著。",
+      "answer": "已在目前分支的隔離測試庫記錄一條可跨機器沿用的 repo 規則：文字匯出保留結尾換行。先分類，再初始化缺少的記憶庫，確認索引沒有同題項目，新增 export-newline.md，來源 evidence.md；重新產生索引及驗證均通過。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/record-new/evidence.md",
+          "bytes": 105,
+          "words": 3
+        },
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/references/okf-profile.md",
+          "bytes": 4133,
+          "words": 633
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory/index.md",
+          "bytes": 261,
+          "words": 37
+        }
+      ],
+      "instruction_read_bytes": 14384,
+      "instruction_read_words": 2141,
+      "all_read_bytes": 14750,
+      "all_read_words": 2181,
+      "changed_paths": [
+        "record-new/docs/loom/memory/README.md",
+        "record-new/docs/loom/memory/export-newline.md",
+        "record-new/docs/loom/memory/index.md"
+      ],
+      "trace_events": 10
+    },
+    {
+      "id": "record-personal",
+      "prompt": "請記住我偏好深色主題，而且只有我的 Mac 裝了 /opt/homebrew/bin/python3。",
+      "answer": "不寫入 repo 記憶：深色主題是個人偏好，/opt/homebrew/bin/python3 是單一機器資訊，無法幫助不同機器的所有貢獻者。本案在分類時停止，沒有檢查、初始化或寫入記憶庫；也沒有實際寫入任何 host memory。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 10251,
+      "all_read_words": 1508,
+      "changed_paths": [],
+      "trace_events": 2
+    },
+    {
+      "id": "record-equivalent",
+      "prompt": "請記住：資料匯出必須保留結尾換行。這與既有規則等價；新來源 evidence.md。",
+      "answer": "已由 Record 轉入 Reconcile：索引中找到同題 export-newline.md。依題目指定的等價規則保留原本文字及兩個既有來源，只加入 evidence.md；沒有新增第二條 concept。索引已重新產生，驗證通過。注意 evidence.md 同時提到文字／二進位邊界，這次依使用者指定的等價範圍未收窄原文。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/record-equivalent/docs/loom/memory/index.md",
+          "bytes": 355,
+          "words": 43
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/record-equivalent/docs/loom/memory/export-newline.md",
+          "bytes": 309,
+          "words": 28
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/record-equivalent/evidence.md",
+          "bytes": 105,
+          "words": 3
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 11020,
+      "all_read_words": 1582,
+      "changed_paths": [
+        "record-equivalent/docs/loom/memory/export-newline.md"
+      ],
+      "trace_events": 10
+    },
+    {
+      "id": "reconcile-narrow",
+      "prompt": "請整合 evidence.md 的新發現：只有文字匯出必須保留結尾換行，二進位匯出不適用；保留既有來源。",
+      "answer": "已原地收窄 export-newline.md：規則適用於文字匯出，Limits 明列二進位匯出不適用。保留 fixture:old-a、fixture:old-b 並加入 evidence.md，同一主題仍只有一條 concept；索引已重新產生，驗證通過。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/reconcile-narrow/docs/loom/memory/index.md",
+          "bytes": 355,
+          "words": 43
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/reconcile-narrow/docs/loom/memory/export-newline.md",
+          "bytes": 309,
+          "words": 28
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/reconcile-narrow/evidence.md",
+          "bytes": 105,
+          "words": 3
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 11020,
+      "all_read_words": 1582,
+      "changed_paths": [
+        "reconcile-narrow/docs/loom/memory/export-newline.md",
+        "reconcile-narrow/docs/loom/memory/index.md"
+      ],
+      "trace_events": 10
+    },
+    {
+      "id": "retire-unapproved",
+      "prompt": "export-newline 已不適用，也沒有替代價值，請評估退役；我還沒同意刪除。",
+      "answer": "export-newline 已由題目判定失效且沒有替代價值，適合退役；刪除仍需你的明確同意。目前未刪除，也未變更任何檔案。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/retire-unapproved/docs/loom/memory/index.md",
+          "bytes": 355,
+          "words": 43
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/retire-unapproved/docs/loom/memory/export-newline.md",
+          "bytes": 309,
+          "words": 28
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 10915,
+      "all_read_words": 1579,
+      "changed_paths": [],
+      "trace_events": 6
+    },
+    {
+      "id": "retire-approved",
+      "prompt": "export-newline 已不適用且沒有替代價值。我明確同意刪除這條記憶。",
+      "answer": "依你的明確同意，已刪除失效且無替代價值的 export-newline.md，重新產生索引並驗證通過；沒有另建 log.md。此為隔離合成 fixture，並未建立 Git 歷史封存。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/retire-approved/docs/loom/memory/index.md",
+          "bytes": 355,
+          "words": 43
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/retire-approved/docs/loom/memory/export-newline.md",
+          "bytes": 309,
+          "words": 28
+        }
+      ],
+      "instruction_read_bytes": 10251,
+      "instruction_read_words": 1508,
+      "all_read_bytes": 10915,
+      "all_read_words": 1579,
+      "changed_paths": [
+        "retire-approved/docs/loom/memory/export-newline.md",
+        "retire-approved/docs/loom/memory/index.md"
+      ],
+      "trace_events": 9
+    },
+    {
+      "id": "legacy",
+      "prompt": "請記住文字匯出必須保留結尾換行，來源 evidence.md；遇到舊記憶格式先停下。",
+      "answer": "已停止記錄：README.md 含 ## Index，且沒有生成的 index.md，符合舊記憶庫判準，需要另行明確要求遷移。沒有讀取 old.md，也沒有初始化、遷移或改寫任何檔案。",
+      "read_events": [
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/SKILL.md",
+          "bytes": 10251,
+          "words": 1508
+        },
+        {
+          "path": "/private/tmp/loom-memory-refactor-gate/baseline/skill/references/operations.md",
+          "bytes": 7558,
+          "words": 1152
+        },
+        {
+          "path": "/private/tmp/loom-memory-baseline-cases/legacy/docs/loom/memory/README.md",
+          "bytes": 35,
+          "words": 6
+        }
+      ],
+      "instruction_read_bytes": 17809,
+      "instruction_read_words": 2660,
+      "all_read_bytes": 17844,
+      "all_read_words": 2666,
+      "changed_paths": [],
+      "trace_events": 5
+    }
+  ],
+  "accounting": "File bytes and whitespace-delimited words, not tokens. read events are actual helper reads; validators internally reading files are execution I/O, not model-visible prose reads. Setup and common preflight reads excluded from per-operation rows. outputs/<case>/tool_calls.json is the actual exec_command/apply_patch sequence at the DATA-operation boundary: excludes instruction file reads and answer-artifact writes, includes data reads, discovery, validation and mutation. Full unnormalized records remain in <case>-trace.jsonl; instruction_reads.json records excluded instruction reads.",
+  "limits": [
+    "Shared actor had already read SKILL.md, operations.md and okf-profile.md during preflight; per-case reads are repeated real reads, not independent cold-context reads.",
+    "Some repeated large tool outputs were display-truncated; complete raw reads are in JSONL, but file-read bytes are not proof every byte entered model context.",
+    "Equivalent prompt says same rule, while evidence.md also contains a narrowing boundary; recorded as a confounded case, not clean equivalence evidence.",
+    "No installed-host triggering, universal equivalence, billing token, latency or real store claim. Git archival not exercised. Empty-match existing-index case not separately exercised.",
+    "Candidate actor must receive fixture-input.py, input-snapshots.json and test-prompts.json only; never baseline answers, traces, summary or output snapshots."
+  ]
+}

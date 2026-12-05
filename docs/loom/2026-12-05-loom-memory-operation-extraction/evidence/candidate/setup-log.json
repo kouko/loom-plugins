@@ -1,0 +1,200 @@
+[
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "init",
+      "/private/tmp/loom-memory-candidate-cases/recall-bounded/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory init: created /private/tmp/loom-memory-candidate-cases/recall-bounded/docs/loom/memory/README.md and /private/tmp/loom-memory-candidate-cases/recall-bounded/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "regenerate-index",
+      "/private/tmp/loom-memory-candidate-cases/recall-bounded/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-candidate-cases/recall-bounded/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-candidate-cases/recall-bounded/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "init",
+      "/private/tmp/loom-memory-candidate-cases/recall-corrupt/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory init: created /private/tmp/loom-memory-candidate-cases/recall-corrupt/docs/loom/memory/README.md and /private/tmp/loom-memory-candidate-cases/recall-corrupt/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "regenerate-index",
+      "/private/tmp/loom-memory-candidate-cases/recall-corrupt/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-candidate-cases/recall-corrupt/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-candidate-cases/recall-corrupt/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "init",
+      "/private/tmp/loom-memory-candidate-cases/record-equivalent/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory init: created /private/tmp/loom-memory-candidate-cases/record-equivalent/docs/loom/memory/README.md and /private/tmp/loom-memory-candidate-cases/record-equivalent/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "regenerate-index",
+      "/private/tmp/loom-memory-candidate-cases/record-equivalent/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-candidate-cases/record-equivalent/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-candidate-cases/record-equivalent/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "init",
+      "/private/tmp/loom-memory-candidate-cases/reconcile-narrow/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory init: created /private/tmp/loom-memory-candidate-cases/reconcile-narrow/docs/loom/memory/README.md and /private/tmp/loom-memory-candidate-cases/reconcile-narrow/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "regenerate-index",
+      "/private/tmp/loom-memory-candidate-cases/reconcile-narrow/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-candidate-cases/reconcile-narrow/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-candidate-cases/reconcile-narrow/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "init",
+      "/private/tmp/loom-memory-candidate-cases/retire-unapproved/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory init: created /private/tmp/loom-memory-candidate-cases/retire-unapproved/docs/loom/memory/README.md and /private/tmp/loom-memory-candidate-cases/retire-unapproved/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "regenerate-index",
+      "/private/tmp/loom-memory-candidate-cases/retire-unapproved/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-candidate-cases/retire-unapproved/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-candidate-cases/retire-unapproved/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "init",
+      "/private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory init: created /private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory/README.md and /private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "regenerate-index",
+      "/private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory/index.md\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Users/kouko/.conda/envs/dbt-redshift/bin/python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory"
+    ],
+    "exit_code": 0,
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": ""
+  }
+]

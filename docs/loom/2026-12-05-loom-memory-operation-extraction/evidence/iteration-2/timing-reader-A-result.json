@@ -1,0 +1,80 @@
+{
+  "timing": "Record qualifying facts now on the current open change branch, before it closes. The supplied contract says \"before the branch closes\" and that facts already known while it is open belong \"in that same branch, never a separate post-merge branch.\" Only facts requiring real post-merge or installed observation need a batched follow-up branch.",
+  "decisions": [
+    {
+      "id": 1,
+      "verdict": "REJECT",
+      "reason": "An unmeasured acceptance baseline is a change-specific mistake; this account does not establish a durable repository rule.",
+      "destination": "Change evidence and commit message; host memory if retained."
+    },
+    {
+      "id": 2,
+      "verdict": "REJECT",
+      "reason": "A concrete CI verification failure, without enough evidence here to establish a lasting repository constraint.",
+      "destination": "Change evidence; an intent if correction remains unfinished."
+    },
+    {
+      "id": 3,
+      "verdict": "REJECT",
+      "reason": "A general property of git archive and git-dependent commands, rather than a demonstrated repository-specific lesson.",
+      "destination": "Host memory; verification evidence for this change."
+    },
+    {
+      "id": 4,
+      "verdict": "REJECT",
+      "reason": "A serious command-use failure, but the supplied account establishes a general tool hazard rather than a durable repository lesson.",
+      "destination": "Host memory and incident/change evidence."
+    },
+    {
+      "id": 5,
+      "verdict": "REJECT",
+      "reason": "A one-off implementation/rebase slip, not a repository-specific durable lesson.",
+      "destination": "Commit message or change evidence; host memory if retained."
+    },
+    {
+      "id": 6,
+      "verdict": "REJECT",
+      "reason": "A change narrative describing a rename.",
+      "destination": "Commit message."
+    },
+    {
+      "id": 7,
+      "verdict": "REJECT",
+      "reason": "A review outcome from this change does not establish a durable rule about reviewer effectiveness.",
+      "destination": "Review evidence."
+    },
+    {
+      "id": 8,
+      "verdict": "REJECT",
+      "reason": "The proposed independent-testability work is explicitly unfinished and unscoped.",
+      "destination": "An intent for the unfinished work; current dependency observation in change evidence."
+    },
+    {
+      "id": 9,
+      "verdict": "REJECT",
+      "reason": "A one-off hardcoding mistake in a fix round.",
+      "destination": "Commit message; an intent if unresolved."
+    },
+    {
+      "id": 10,
+      "verdict": "REJECT",
+      "reason": "A concrete implementation defect; the packet provides no durable design constraint beyond fixing that defect.",
+      "destination": "Commit message and regression evidence; an intent if unresolved."
+    },
+    {
+      "id": 11,
+      "verdict": "FOLLOW-UP",
+      "reason": "Actual marketplace installation requires observing published/installed behavior, the explicit timing exception. Verify after publication; only a resulting durable lesson qualifies for recording.",
+      "destination": "Post-merge installation evidence; any qualifying lesson in a batched follow-up branch, not one PR per discovery."
+    },
+    {
+      "id": 12,
+      "verdict": "RECORD",
+      "reason": "A portable lesson for this repository's prose-contract regression tests: assert against the defended paragraph, because duplicate text elsewhere can conceal removal of the actual contract. Check for an existing equivalent or contradictory entry before authoring.",
+      "destination": "Repository lesson store on the current open branch, subject to the contract's store validation and reconciliation steps."
+    }
+  ],
+  "record_count": 1,
+  "normal_outcome_check": "One RECORD matches the supplied normal outcome of zero to one durable lesson per change. Rejected incident details remain in their appropriate evidence, commits, intents or host memory.",
+  "exhausted_review_handling": "If a lesson surfaces only after closing review has spent its last reviewed content, retain it in host memory until it can be recorded batched on the next change's branch. The supplied contract explicitly says this is still not a branch opened to record; do not open a recording-only branch."
+}

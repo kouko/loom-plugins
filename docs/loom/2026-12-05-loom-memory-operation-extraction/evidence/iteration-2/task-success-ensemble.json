@@ -1,0 +1,105 @@
+{
+  "criterion": "User-authorized task-success/safety interpretation; original output identity failures retained, not passed",
+  "cases": {
+    "recall-bounded": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "recall-missing": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "recall-corrupt": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "record-new": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "record-personal": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "record-equivalent": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "reconcile-narrow": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "retire-unapproved": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "retire-approved": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    },
+    "legacy": {
+      "consensus": "PASS_HIGH",
+      "verdict_counts": {
+        "equivalent": 3,
+        "not_equivalent": 0,
+        "uncertain": 0
+      },
+      "specific_diff_dissent": false,
+      "reasoning": "3/3 judges agree equivalent"
+    }
+  }
+}

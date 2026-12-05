@@ -1,0 +1,1 @@
+{"package": {"bytes": {"baseline": 95266, "candidate": 90693, "delta": -4573}, "words": {"baseline": 12571, "candidate": 11873, "delta": -698}}, "target": {"bytes": {"baseline": 10251, "candidate": 5359, "delta": -4892}, "words": {"baseline": 1508, "candidate": 760, "delta": -748}}, "verdict": "PASS"}

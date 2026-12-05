@@ -1,0 +1,9 @@
+{
+  "scope": "All final synthetic memory-store files; exact text, not a semantic equivalence claim",
+  "different_paths": [
+    "reconcile-narrow/docs/loom/memory/export-newline.md",
+    "reconcile-narrow/docs/loom/memory/index.md",
+    "record-new/docs/loom/memory/export-newline.md"
+  ],
+  "compared_paths": 23
+}

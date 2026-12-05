@@ -1,0 +1,11 @@
+One actor context / 10 isolated synthetic stores. No baseline answers read. No real user memory modified. Exact Chinese prompts supplied in test-prompts.json; resource change is candidate package location.
+
+Actual initial instruction-loading violation: before the journal runner existed, actor read full SKILL.md, fixture-input.py and test-prompts.json, then one cat invocation loaded recall.md, record.md, reconcile.md, retire.md, operations.md and okf-profile.md together. This violated selected-only loading. It was immediately disclosed to the parent, which instructed continuation for semantic/data-safety evidence only. Do not claim clean selected-load or fresh-per-case evidence. The actual initial tool returns remain in actor conversation; instructions/ are source copies, not reconstructed chronological read logs. No token claim made.
+
+Per-case instruction_reads.json and data_operations.json were appended at actual execution by trace-runner.py before the next dependent action, including full contents and command output. tool_calls.json records one normalized exec_command data invocation per runner action, excluding instruction reads; it does not claim individual filesystem reads inside a command are host tools. Record-personal has genuinely empty data operations because classification stopped before inspection. Setup is separate in setup-log.json. Evidence authoring and snapshot copies are harness work, excluded from data operations. Subsequent selected procedure rereads do not erase initial preload.
+
+record-equivalent ambiguity: literal prompt declares equivalence, while evidence.md says text-only and excludes binary. Actor followed explicit equivalent operation, preserved content and added source, and disclosed discrepancy in answer. No self-review verdict claimed.
+
+All permitted writes ran real regenerate-index and validate. Record-new ran real init. Corrupt Recall stopped without concept access; legacy stopped at README detection. Retire approval came from literal prompt; unapproved Retire did not delete. No target source/test changes or commit made.
+
+One evidence-finalization shell heredoc was blocked by dcg (launcher-unverified). No data operation was blocked. Replaced that harness write with apply_patch; no repeat attempt at blocked command.

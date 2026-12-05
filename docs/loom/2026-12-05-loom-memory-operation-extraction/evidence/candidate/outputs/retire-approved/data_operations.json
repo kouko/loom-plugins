@@ -1,0 +1,51 @@
+[
+  {
+    "action": "list",
+    "path": "/private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory",
+    "output": [
+      "README.md",
+      "export-newline.md",
+      "index.md"
+    ]
+  },
+  {
+    "action": "read",
+    "path": "/private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory/index.md",
+    "output": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n\n## lesson\n\n- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n"
+  },
+  {
+    "action": "read",
+    "path": "/private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory/export-newline.md",
+    "output": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n"
+  },
+  {
+    "action": "delete",
+    "path": "/private/tmp/loom-memory-candidate-cases/retire-approved/docs/loom/memory/export-newline.md"
+  },
+  {
+    "action": "command",
+    "command": [
+      "python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "regenerate-index",
+      "docs/loom/memory"
+    ],
+    "cwd": "/private/tmp/loom-memory-candidate-cases/retire-approved",
+    "stdout": "loom_memory regenerate-index: wrote docs/loom/memory/index.md\n",
+    "stderr": "",
+    "exit_code": 0
+  },
+  {
+    "action": "command",
+    "command": [
+      "python3",
+      "/private/tmp/loom-memory-candidate-package/scripts/loom_memory.py",
+      "validate",
+      "docs/loom/memory"
+    ],
+    "cwd": "/private/tmp/loom-memory-candidate-cases/retire-approved",
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": "",
+    "exit_code": 0
+  }
+]
