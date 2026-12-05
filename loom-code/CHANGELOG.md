@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.97.1] — 2026-12-05 — Recognize absolute shell inventory paths
+
+- Suite membership recognizes the same repository-contained shell test whether the package runner lists its relative or absolute lexical path, including checkout paths with spaces. Existing file and repository restrictions remain; symlink aliases and unlisted scripts gain no membership, and shell contents are not parsed for indirect dependencies.
+
 ## [3.97.0] — 2026-12-01 — Reuse existing Swift verification
 
 - Reused Swift tests outside the change's store can complete review when collection is unsupported, with a current reviewer's source-to-test mapping and matching passing output. Supported collection failures and confirmed non-membership remain refused; store-contained probe confirmation stays compatible.
