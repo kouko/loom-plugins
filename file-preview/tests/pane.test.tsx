@@ -46,6 +46,9 @@ function fakeEngine(
   on('process.run', async (_, e) => {
     const [program, command, ...rest] = e.argv
     if (program !== 'git') return ran(127, '', `${program}: command not found`)
+    // A failing merge base models a repository with no `main`, as git answers.
+    if (command === 'rev-parse' && rest.includes('--is-inside-work-tree')) return ran(0, 'true\n')
+    if (command === 'rev-parse' && rest.includes('--verify')) return ran(mergeBaseExit ? 1 : 0, mergeBaseExit ? '' : 'main123\n')
     if (command === 'merge-base') return ran(mergeBaseExit, mergeBaseExit ? '' : 'mb123\n')
     if (command !== 'diff') return ran(0)
     if (watch.pane) watch.seen.push((await watch.pane.find({ type: 'Text', text: /讀取中/ }))?.text ?? '')
