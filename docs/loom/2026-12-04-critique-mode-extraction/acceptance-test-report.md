@@ -1,6 +1,6 @@
 # 縮短 critique 入口 — 實際試用結果
 
-Tried on 2026-12-05, in a clean copy of the project at 470b779. How I tried each line and what came back: `docs/loom/2026-12-04-critique-mode-extraction/evidence/acceptance-test-evidence.md`.
+Tried on 2026-12-05, in a clean copy of the project at 15b5990eaa18780985e94dc6d303b72126800925. How I tried each line and what came back: `docs/loom/2026-12-04-critique-mode-extraction/evidence/acceptance-test-evidence.md`.
 
 ## 逐條核對你的要求
 
@@ -8,8 +8,8 @@ Tried on 2026-12-05, in a clean copy of the project at 470b779. How I tried each
 |---|---|---|---|---|
 | 1 | critique 的 SKILL.md 字數低於變更前版本，交付證據列出相同計量方式下的前後入口字數、完整 skill 套件字數，以及代表路徑實際讀取的檔案與內容量。 | works | 入口由 2,297 降至 448 字，完整套件增加 64 字；六份實際讀取紀錄均已重新核算，未宣稱費用或整體品質改善。 | carried over — 完整內容、計量來源及六份紀錄均未改動 |
 | 2 | 單一模式的評估能讀取該模式的完整程序，無須讀取另一模式的完整程序；需要先篩選再逐項評估的多提案任務仍遵循既有模式順序。 | works | 兩種單獨評估各讀自己的完整程序；三項提案先篩選，再只深入評估保留項目。 | carried over — 選擇規則、程序及行為紀錄均未改動 |
-| 3 | 既有模式選擇、共同規則、各模式判斷規則、必要輸出與適用邊界均保留；拆分前後的代表案例未出現因遺漏規則而改變的評估行為，未能驗證的部分明確揭露。 | works | 完整規則比對及刪除規則後拒絕通過的檢查均成功；沿用未改動的三組行為證據與原有限制。 | re-tested |
-| 4 | 搬移後的內容與引用均可從 skill 的正式入口找到並正確讀取；獨立安裝時可完成既有任務，不依賴本 repo 的開發紀錄或其他 plugin 的內部路徑。 | works | 新的獨立複本通過完整內容與引用檢查，25 項相關測試通過；保留原先實際使用結果，未測試市集安裝或主程式觸發；接受前仍由完整自動測試阻擋失敗。 | re-tested |
+| 3 | 既有模式選擇、共同規則、各模式判斷規則、必要輸出與適用邊界均保留；拆分前後的代表案例未出現因遺漏規則而改變的評估行為，未能驗證的部分明確揭露。 | works | 完整規則比對及刪除規則後拒絕通過的檢查均成功；沿用未改動的三組行為證據與原有限制。 | carried over — 評估內容、相關檢查與三組行為證據均未改動 |
+| 4 | 搬移後的內容與引用均可從 skill 的正式入口找到並正確讀取；獨立安裝時可完成既有任務，不依賴本 repo 的開發紀錄或其他 plugin 的內部路徑。 | works | 新的獨立複本通過完整內容與引用檢查，25 項相關測試通過，發布版號一致；保留原先實際使用結果，未測試市集安裝或主程式觸發；接受前仍由完整自動測試阻擋失敗。 | re-tested |
 
 ## 對你既有的資料做了什麼
 
