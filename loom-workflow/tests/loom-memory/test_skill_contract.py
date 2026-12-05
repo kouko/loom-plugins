@@ -1,3 +1,4 @@
+# concern: operation extraction can lose bounded reads, exclusion priority, approval or cross-operation resource routes.
 """Mechanical contract tests over the shipped `loom-memory` skill text.
 
 These tests assert against the actual prose the skill ships (`SKILL.md` and
