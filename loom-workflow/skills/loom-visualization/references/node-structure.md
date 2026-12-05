@@ -31,6 +31,7 @@ A node that needs no such detail stays title-only; a boxed title-only node
 has no separator. If the title is too vague to stand alone, expand it into
 an informative phrase or remove the node; never add an empty separator or
 filler body to satisfy a format.
+In template 12's boxed style, a body is the supplied description; see `templates/12-task-dependencies.md`.
 
 ## Width budget
 Long prose in a box wraps at the default width budget (40 cells) or an

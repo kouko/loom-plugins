@@ -710,3 +710,33 @@ def test_skill_step4_without_palette_pointer_fails():
     assert palette_pointer_errors(head + "Read `references/box-drawing-palette.md` first.") == []
     assert palette_pointer_errors(head + "Do not read `references/box-drawing-palette.md`.") != []
     assert palette_pointer_errors(text.replace("references/box-drawing-palette.md", "x")) != []
+
+
+# --- 2026-12-04 boxed DAG: Step 4 check list (Acceptance #7) ---
+
+def step4_pin_errors(skill_text, verb, literal):
+    """Errors when no Step 4 sentence affirmatively (`verb` before `literal`, no negation) states it."""
+    step4 = sections(skill_text).get("Step 4 — Generate and verify the ASCII", "")
+    for sentence in re.split(r"(?<=[.!?])\s+", " ".join(step4.split())):
+        if literal in sentence and re.search(rf"\b{verb}\b", sentence[:sentence.index(literal)]) \
+                and not NEGATION.search(sentence):
+            return []
+    return [f"Step 4 does not state {literal!r}"]
+
+
+ASCII_CHECK_PIN = ("are", "the plain-ASCII connector check (`scripts/checks_ascii.py`)")
+BLANK_LINE_PIN = ("Separate", "a table from a diagram with a blank line")
+
+
+def test_step4_lists_ascii_check():
+    """A7 positive: Step 4's list of align.py checks names the plain-ASCII check."""
+    head = "## Step 4 — Generate and verify the ASCII\n\n"
+    listed = head + "The checks it runs are the seam and the plain-ASCII connector check (`scripts/checks_ascii.py`)."
+    assert step4_pin_errors(listed, *ASCII_CHECK_PIN) == []
+    assert step4_pin_errors(listed.replace("are", "are not"), *ASCII_CHECK_PIN) != []
+    assert step4_pin_errors(SKILL.read_text(encoding="utf-8"), *ASCII_CHECK_PIN) == []
+
+
+def test_step4_states_blank_line_rule():
+    """A7 boundary: Step 4 says a table and a diagram are separated by a blank line."""
+    assert step4_pin_errors(SKILL.read_text(encoding="utf-8"), *BLANK_LINE_PIN) == []
