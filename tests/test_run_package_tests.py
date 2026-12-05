@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -334,3 +335,63 @@ def test_shell_group_skips_scripts_inside_nested_repositories(tmp_path: Path) ->
     commands = loom_family_commands(repo, verbosity="-q", only="workflow-shell")
 
     assert commands == []
+
+
+def _invokes_claude(path: Path) -> bool:
+    """True when an executable line calls the `claude` CLI as a command."""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        # A bare `claude` token: preceded by whitespace or shell punctuation
+        # (so `.claude/hooks` and `claude-code` do not match), followed by
+        # whitespace or end of line.
+        if re.search(r"(^|[|&;([ ])\s*claude(?:\s|$)", stripped):
+            return True
+    return False
+
+
+def test_ci_run_shell_tests_do_not_invoke_the_claude_cli() -> None:
+    """A `test-*.sh` the shell group runs must not shell out to `claude`.
+
+    CI runners do not install the `claude` CLI: the file-preview engine test
+    failed on the runner with `exit 127` until it moved to `tests/local/`
+    (AGENTS.md routes CLI-dependent tests there; the group skips the folder).
+    This pins that class of mislocation.
+    """
+    commands = loom_family_commands(REPO, verbosity="-q", only="workflow-shell")
+    offenders = [
+        path.relative_to(REPO).as_posix()
+        for command in commands
+        if command[:1] == ["bash"]
+        for path in [Path(command[1])]
+        if _invokes_claude(path)
+    ]
+    assert offenders == []
+
+
+def test_claude_invoking_shell_test_outside_local_is_skipped(tmp_path: Path) -> None:
+    """The shell group runs every `test-*.sh` outside `tests/local/`; a `claude`-needing
+    script only survives CI when it lives in `tests/local/` (AGENTS.md)."""
+    repo = tmp_path / "repo"; repo.mkdir()
+    _seed_repo(repo)
+    outside = repo / "file-preview/tests/test-engine.sh"
+    outside.parent.mkdir(parents=True)
+    outside.write_text(
+        "#!/usr/bin/env bash\nset -euo pipefail\ntimeout 120s claude plugin test \"$(pwd)\"\n",
+        encoding="utf-8",
+    )
+    local = repo / "file-preview/tests/local/test-engine.sh"
+    local.parent.mkdir(parents=True)
+    local.write_text(
+        "#!/usr/bin/env bash\nset -euo pipefail\ntimeout 120s claude plugin test \"$(pwd)\"\n",
+        encoding="utf-8",
+    )
+
+    commands = loom_family_commands(repo, verbosity="-q", only="workflow-shell")
+    paths = {command[1] for command in commands if command[:1] == ["bash"]}
+
+    # Outside `tests/local/` the script is discovered and would run (and fail) on CI.
+    assert outside.as_posix() in paths
+    # Inside `tests/local/` the script is skipped, so a `claude`-needing test survives CI.
+    assert local.as_posix() not in paths
