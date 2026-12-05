@@ -17,3 +17,9 @@ The first system-Python pytest invocation could not run because pytest was unava
 ```
 
 The latter command/artifact is handed to finalization as the reused adversarial program. The adversary read the installed common, code and skill/gate recipes and the tests standard. It reported no applicable declared mutation/fuzz tool and created no unearned green probe. The complete repository suite remains a separate required Build/finalization execution.
+
+## Completed Build integration checks
+
+The first complete suite failed the existing change-store program-placement test: historical experiment helpers and fixture source snapshots had been committed as runnable files outside the allowed probe directory. Commit 5788817b retained all eighteen sources byte-for-byte as inactive JSON records and removed the runnable copies, without changing raw observations or weakening the rule. The original failure remains in `/private/tmp/loom-memory-build-suite.log`; the source archive and preservation procedure are committed with this change.
+
+At 7fd67fe0fda67695ab1213414ee6d46eba718183 the second complete execution of `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q` exited 0. Eighteen pytest groups reported 4,294 passed and 5 skipped; shell/Node checks completed successfully. The log is `/private/tmp/loom-memory-build-suite-r2.log`. The declared reused adversarial command then exited 0 again: 27 passed. Trunk synchronization after these checks reported up to date with e103ab2e5eba4c6f3f37e2bffef36521b721dd49, with no source change or additional commit.
