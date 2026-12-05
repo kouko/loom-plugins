@@ -109,4 +109,61 @@ index abc123..def456 100644
     ok(result.kind === 'unavailable')
     ok(result.reason.includes('不是 git repository'))
   })
+
+  // Real git 2.54 outside a repo: capitalised warning + usage text, exit 129
+  test('not-a-repo-capitalised-warning-unavailable: Not a git repository warning (exit 129) returns unavailable', async () => {
+    const fakeRun: RunFn = async () => ({
+      exitCode: 129,
+      stdout: '',
+      stderr: 'warning: Not a git repository. Use --no-index to compare two paths outside a working tree\nusage: git diff --no-index [<options>] <path> <path> [<pathspec>...]\n',
+    })
+
+    const result = await loadDiff(fakeRun, 'test.ts', 'uncommitted')
+
+    ok(result.kind === 'unavailable')
+    ok(result.reason.includes('不是 git repository'))
+  })
+
+  // Real git outside a repo with HEAD: no-index mode, exit 1, empty stdout
+  test('nonzero-exit-no-hunks-unavailable: unknown failure is unavailable with a reason, not no-changes', async () => {
+    const fakeRun: RunFn = async () => ({
+      exitCode: 1,
+      stdout: '',
+      stderr: "error: Could not access 'HEAD'\n",
+    })
+
+    const result = await loadDiff(fakeRun, 'test.ts', 'uncommitted')
+
+    ok(result.kind === 'unavailable')
+    ok(result.reason.length > 0)
+  })
+
+  // Staged-only change: visible only when compared against HEAD
+  test('staged-change-visible: uncommitted compares against HEAD so staged changes show', async () => {
+    const fakeRun: RunFn = async (argv) => {
+      if (argv.includes('HEAD')) {
+        return { exitCode: 0, stdout: '@@ -1 +1 @@\n-one\n+two\n', stderr: '' }
+      }
+      return { exitCode: 0, stdout: '', stderr: '' }
+    }
+
+    const result = await loadDiff(fakeRun, 'a.txt', 'uncommitted')
+
+    ok(result.kind === 'ok-rows')
+    strictEqual(result.rows[0]?.kind, 'replace')
+  })
+
+  // Repo with no commits: real git says "fatal: bad revision 'HEAD'", exit 128
+  test('no-commits-unavailable: bad revision HEAD returns unavailable with a reason', async () => {
+    const fakeRun: RunFn = async () => ({
+      exitCode: 128,
+      stdout: '',
+      stderr: "fatal: bad revision 'HEAD'\n",
+    })
+
+    const result = await loadDiff(fakeRun, 'a.txt', 'uncommitted')
+
+    ok(result.kind === 'unavailable')
+    ok(result.reason.length > 0)
+  })
 })

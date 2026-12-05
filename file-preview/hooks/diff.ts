@@ -36,12 +36,18 @@ export async function loadDiff(
   const diffArgs =
     base === 'branch'
       ? ['diff', '--no-color', '-U3', mergeBase!, '--', file]
-      : ['diff', '--no-color', '-U3', '--', file]
+      : ['diff', '--no-color', '-U3', 'HEAD', '--', file]
 
   const diffRun = await run(diffArgs)
 
-  if (diffRun.exitCode !== 0 && diffRun.stderr.includes('not a git repository')) {
-    return { kind: 'unavailable', reason: '不是 git repository' }
+  if (diffRun.exitCode !== 0 && !diffRun.stdout.trim()) {
+    if (/not a git repository/i.test(diffRun.stderr)) {
+      return { kind: 'unavailable', reason: '不是 git repository' }
+    }
+    if (/bad revision 'HEAD'|unknown revision/i.test(diffRun.stderr)) {
+      return { kind: 'unavailable', reason: '尚無 commit 可比對' }
+    }
+    return { kind: 'unavailable', reason: 'git diff 失敗' }
   }
 
   if (!diffRun.stdout.trim()) {
@@ -76,15 +82,15 @@ function parseHunks(stdout: string): Hunk[] {
   let i = 0
 
   while (i < lines.length) {
-    const header = lines[i]
+    const header = lines[i] ?? ''
     const match = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(header)
     if (match) {
-      const oldStart = parseInt(match[1], 10)
-      const newStart = parseInt(match[2], 10)
+      const oldStart = parseInt(match[1] ?? '0', 10)
+      const newStart = parseInt(match[2] ?? '0', 10)
       const hunkLines: string[] = []
       i++
-      while (i < lines.length && !lines[i].startsWith('@@ ')) {
-        const line = lines[i]
+      while (i < lines.length && !(lines[i] ?? '').startsWith('@@ ')) {
+        const line = lines[i] ?? ''
         if (line === '\\ No newline at end of file') {
           i++
           continue
@@ -112,7 +118,7 @@ function alignHunk(hunk: Hunk): DiffRow[] {
   let i = 0
 
   while (i < hunk.lines.length) {
-    const line = hunk.lines[i]
+    const line = hunk.lines[i] ?? ''
 
     if (line.startsWith(' ')) {
       // context line
@@ -129,14 +135,14 @@ function alignHunk(hunk: Hunk): DiffRow[] {
     } else if (line.startsWith('-')) {
       // collect consecutive removals
       const removes: string[] = []
-      while (i < hunk.lines.length && hunk.lines[i].startsWith('-')) {
-        removes.push(hunk.lines[i].slice(1))
+      while (i < hunk.lines.length && (hunk.lines[i] ?? '').startsWith('-')) {
+        removes.push((hunk.lines[i] ?? '').slice(1))
         i++
       }
       // collect consecutive additions
       const adds: string[] = []
-      while (i < hunk.lines.length && hunk.lines[i].startsWith('+')) {
-        adds.push(hunk.lines[i].slice(1))
+      while (i < hunk.lines.length && (hunk.lines[i] ?? '').startsWith('+')) {
+        adds.push((hunk.lines[i] ?? '').slice(1))
         i++
       }
       // pair removals with additions
@@ -145,9 +151,9 @@ function alignHunk(hunk: Hunk): DiffRow[] {
         rows.push({
           kind: 'replace',
           leftLine: oldLine,
-          leftText: removes[p],
+          leftText: removes[p] ?? '',
           rightLine: newLine,
-          rightText: adds[p],
+          rightText: adds[p] ?? '',
         })
         oldLine++
         newLine++
@@ -157,7 +163,7 @@ function alignHunk(hunk: Hunk): DiffRow[] {
         rows.push({
           kind: 'remove',
           leftLine: oldLine,
-          leftText: removes[r],
+          leftText: removes[r] ?? '',
         })
         oldLine++
       }
@@ -166,15 +172,15 @@ function alignHunk(hunk: Hunk): DiffRow[] {
         rows.push({
           kind: 'add',
           rightLine: newLine,
-          rightText: adds[a],
+          rightText: adds[a] ?? '',
         })
         newLine++
       }
     } else if (line.startsWith('+')) {
       // lone addition (no preceding removals)
       const adds: string[] = []
-      while (i < hunk.lines.length && hunk.lines[i].startsWith('+')) {
-        adds.push(hunk.lines[i].slice(1))
+      while (i < hunk.lines.length && (hunk.lines[i] ?? '').startsWith('+')) {
+        adds.push((hunk.lines[i] ?? '').slice(1))
         i++
       }
       for (const text of adds) {
