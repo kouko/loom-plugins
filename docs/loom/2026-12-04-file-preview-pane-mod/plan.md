@@ -53,3 +53,5 @@ Wave 1 builds the plugin shell and three pure modules; wave 2 wires them into th
 1. Engine API is Claude Code 2.1.336; `claude plugin validate` and `tsc -p file-preview` must pass; plugin.json states the minimum version.
 2. Classic-terminal clicks are not handled by design (user-decided A); acceptance testing must run in the fullscreen renderer.
 3. Pane-placement and click behaviour can only be exercised by the engine test kit or a live session, not by the package suite.
+4. Adversary fix 83a61a107 scans the whole file for NUL (spec Design decision says first 8000 chars; spec left unchanged to keep confirmed-behavior); agent-decided.
+5. Known limits after fix: bare `報告（final）.md` splits at brackets; `請看筆記.md` without separator gets no link; disclose at acceptance.
