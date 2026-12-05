@@ -4,6 +4,8 @@ export interface FileRef {
   end?: number
   /** The reference's text exactly as written in the reply. */
   source?: string
+  /** Every way this reference is written in the reply, first one first. */
+  sources?: string[]
 }
 
 const MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g
@@ -108,18 +110,24 @@ function sourceOf(fullMatch: string, path: string, ref: FileRef): string {
 export async function findFileRefs(
   text: string,
   cwd: string,
-  stat: (path: string) => Promise<boolean>
+  stat: (path: string) => Promise<boolean>,
+  limit: number = LIMIT
 ): Promise<FileRef[]> {
   const refs: FileRef[] = []
-  const seen = new Set<string>()
-  // Adds a ref unless the same path and range is in already; true once the cap is reached.
+  const seen = new Map<string, FileRef>()
+  // Adds a ref unless the same path and range is in already, whose written forms
+  // then gain this one; true once the cap is reached.
   const push = (ref: FileRef): boolean => {
     const key = `${ref.path}:${ref.line ?? ''}-${ref.end ?? ''}`
-    if (!seen.has(key)) {
-      seen.add(key)
-      refs.push(ref)
+    const known = seen.get(key)
+    if (!known) {
+      const added = { ...ref, sources: ref.source ? [ref.source] : [] }
+      seen.set(key, added)
+      refs.push(added)
+    } else if (ref.source && !known.sources?.includes(ref.source)) {
+      known.sources?.push(ref.source)
     }
-    return refs.length >= LIMIT
+    return refs.length >= limit
   }
 
   // 1. Markdown links: [label](target)
@@ -209,7 +217,7 @@ function fileHref(ref: FileRef): string {
 }
 
 const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const FENCE_SPLIT_REGEX = /(^```[^\n]*\n[\s\S]*?^```[^\n]*$)/m
+const FENCE_SPLIT_REGEX = /(^```[^\n]*\n[\s\S]*?^```[^\n]*$|^~~~[^\n]*\n[\s\S]*?^~~~[^\n]*$)/m
 
 // Turns each found reference into a Markdown link labelled with its text as
 // written; an existing link keeps its label and gets the file href. Fenced
@@ -217,7 +225,9 @@ const FENCE_SPLIT_REGEX = /(^```[^\n]*\n[\s\S]*?^```[^\n]*$)/m
 export function linkifyText(text: string, refs: FileRef[]): string {
   const hrefBySource = new Map<string, string>()
   for (const ref of refs) {
-    if (ref.source && !hrefBySource.has(ref.source)) hrefBySource.set(ref.source, fileHref(ref))
+    for (const source of ref.sources ?? (ref.source ? [ref.source] : [])) {
+      if (!hrefBySource.has(source)) hrefBySource.set(source, fileHref(ref))
+    }
   }
   if (!hrefBySource.size) return text
 

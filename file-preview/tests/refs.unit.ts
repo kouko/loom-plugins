@@ -274,6 +274,17 @@ describe('linkifyText', () => {
   test('code-fence-untouched', async () => {
     const text = 'README.md\n```\ncat README.md\n```'
     strictEqual(await linkify(text), `[README.md](${readme})\n\`\`\`\ncat README.md\n\`\`\``)
+    strictEqual(await linkify('~~~\ncat README.md\n~~~'), '~~~\ncat README.md\n~~~')
+  })
+
+  test('same-file-two-forms-both-linked', async () => {
+    strictEqual(await linkify('`README.md` and README.md'), `[\`README.md\`](${readme}) and [README.md](${readme})`)
+  })
+
+  test('occurrences-past-the-cap-linked', async () => {
+    const text = Array.from({ length: 25 }, (_, i) => `f${i}.ts`).join(' ')
+    const refs = await findFileRefs(text, cwd, async () => true, Infinity)
+    ok(!linkifyText(text, refs).split(' ').some(w => !w.startsWith('[')), 'every path linked')
   })
 
   test('existing-path-linked', async () => {
