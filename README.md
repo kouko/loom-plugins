@@ -16,7 +16,7 @@ Claude Code-only mod, `file-preview`:
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.29.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
 | [`loom-code`](loom-code/README.md) | 3.97.1 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
-| [`loom-workflow`](loom-workflow/README.md) | 5.31.1 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
+| [`loom-workflow`](loom-workflow/README.md) | 5.32.0 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.1.0 | — | Not part of the flow: a Claude Code-only mod that previews files a reply mentions in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -135,7 +135,7 @@ agents that the stations dispatch.
 
 ## loom-workflow
 
-Version 5.31.1. Workflow tools used around the stations; most work without
+Version 5.32.0. Workflow tools used around the stations; most work without
 `loom-code`. Explicitly requested outside
 code, plan or decision reviews need it. See
 [Where loom-workflow plugs in](#where-loom-workflow-plugs-in) for how they

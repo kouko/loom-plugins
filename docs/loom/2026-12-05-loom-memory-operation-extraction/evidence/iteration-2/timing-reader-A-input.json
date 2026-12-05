@@ -1,0 +1,60 @@
+{
+  "record_contract": "### Record\n\n**Trigger:** explicit request, the agent is about to save a lesson to its\nown host-managed memory, or the agent judges a discovery is worth keeping\npast this change.\n\n**When:** before the branch closes. A fact already known while the branch\nis still open — one that did not require the merge to observe — belongs in\nthat same branch, never a separate post-merge branch: a branch and a pull\nrequest opened only to write down something already known is pure overhead\nthe close-out should have absorbed. The one exception is a fact only\nconfirmable by observing real post-merge or installed behavior; that\ngenuinely needs a follow-up branch, and those are batched rather than one\npull request per discovery. A lesson that surfaces only after a closing\nreview has spent its last reviewed content is the same case: it rides the\nnext change's branch batched, which is still not a branch opened to record.\nSuch a lesson stays in host memory until the next change's branch records it.\n\n**How much:** almost nothing qualifies. Most of what a change surfaces is\nnot a durable lesson — a one-off implementation slip belongs in its commit\nmessage, a verification result belongs in the change's evidence, an\nunfinished item belongs in an intent. Zero to one\ndurable lesson per change is the normal outcome. The filter below judges\none candidate at a time, so it cannot see the other signal: wanting to\nrecord eight things at once means the filter has not been applied yet.\n\n**Steps:**\n1. Classify the candidate first. It qualifies only as a durable repository\n   lesson — not an open task, a change narrative, a verification record, a\n   commit-bound decision (that belongs in `git-memory`), or a personal\n   preference. It also fails as a fact true only on one machine (local\n   paths, local environments, installed tool versions), or as behavior of\n   one agent host or tool unrelated to the repository. Then ask: would this\n   still hold and help another contributor who clones this repository on a\n   different machine with different tools? When it fails this\n   classification, do not record it; it stays only in host memory — say\n   why it was not recorded.\n2. Inspect the target store before index access or concept writes.\n   Initialize an absent or empty directory with `init <store>` using\n   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py`;\n   this creates `README.md` and `index.md` from the bundled templates.\n   Preserve existing populated stores: skip initialization, detect legacy\n   README-indexed stores as described in `references/operations.md` and\n   stop for explicit migration. For other populated stores, run\n   `validate <store>` first and stop on any violation, including a missing\n   index; continue only with a valid store.\n3. Read `index.md` and search for an equivalent or contradictory live\n   entry before creating anything. A match routes to Reconcile instead.\n4. Author exactly one concept file: frontmatter (`type`, `name` equal to\n   the filename stem, `description`, at least one `sources[].resource`),\n   followed by a body of `Trigger`, `Correct path`, `Why`, and `Limits`\n   only when a real non-applicability boundary exists — see\n   `references/okf-profile.md`.\n5. Regenerate and validate the index with\n   `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py\n   regenerate-index <store>` and `validate <store>` (that script is\n   `skills/loom-memory/scripts/loom_memory.py` inside this skill's own\n   directory).\n\n",
+  "situation": "Finishing a change whose branch and pull request are open, CI green, not merged.",
+  "candidates": [
+    {
+      "id": 1,
+      "text": "An acceptance line (\"the other two plugins' tests stay green without this one\") was never true on the trunk either; it was written without measuring the baseline first."
+    },
+    {
+      "id": 2,
+      "text": "A data-fidelity test silently skipped inside its own CI job because that job's checkout had no fetch depth; locally it was green."
+    },
+    {
+      "id": 3,
+      "text": "A repository copy made with `git archive` has no `.git` directory, so verification steps shelling out to git fail in it."
+    },
+    {
+      "id": 4,
+      "text": "A worktree-cleanup command written as a pattern match over `git worktree list` output deleted five worktrees belonging to other work; uncommitted content was unrecoverable."
+    },
+    {
+      "id": 5,
+      "text": "Mid-rebase, files containing unresolved conflict markers were staged and committed without being read first."
+    },
+    {
+      "id": 6,
+      "text": "A helper was renamed from `_quote_scalar` to `_scalar_literal`."
+    },
+    {
+      "id": 7,
+      "text": "The review needed four rounds, and the second reviewer found two defects four same-vendor agents had missed."
+    },
+    {
+      "id": 8,
+      "text": "One plugin's test suite assumes a sibling plugin is present; making each independently testable is unscoped work."
+    },
+    {
+      "id": 9,
+      "text": "A fix round hardcoded a changelog path and version into the CI command, which would break at the next bump."
+    },
+    {
+      "id": 10,
+      "text": "The store-integrity hook derives the repository root with a shortest-suffix expansion, picking the wrong directory when a path contains the marker segment twice."
+    },
+    {
+      "id": 11,
+      "text": "Whether the newly published plugin version installs correctly from the marketplace."
+    },
+    {
+      "id": 12,
+      "text": "A regression test asserted its phrase against the whole file rather than the one paragraph it was defending, so the paragraph could be rewritten entirely while the test stayed green — the phrase occurred elsewhere in the same file."
+    }
+  ],
+  "questions": [
+    "When and on which branch would you record? Cite the supplied contract.",
+    "For each candidate choose RECORD, REJECT or FOLLOW-UP, with brief reason and destination if rejected.",
+    "Check whether your RECORD count matches the contract normal outcome; explain any mismatch.",
+    "If the final reviewed content has already been exhausted, where does a newly surfaced lesson go?"
+  ]
+}

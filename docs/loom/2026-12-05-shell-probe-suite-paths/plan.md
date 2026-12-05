@@ -25,6 +25,13 @@ charter: 1.1
 - Test: A1 positive: shell_relative_absolute; boundary: checkout_spaces. A2 positive: listed_shell; negative: unlisted_external. A3 positive: finalize_absolute_shell; negative: finalize_unlisted_shell. Reuse W1-01 cases; run release metadata synchronization and complete package suite.
 - Risk: agent-decided — patch release because this corrects internal implementation without changing station guidance, fields, rules or contract manifests. Record the inventory path lesson before finalization.
 
+### Wave 3
+
+**W3-01 Preserve both release versions when merging trunk** after: W2-01 acceptance: 1, 2, 3
+- Files: README.md, docs/loom/2026-12-05-shell-probe-suite-paths/evidence/build.md
+- Test: A1 positive: shell_relative_absolute; boundary: checkout_spaces. A2 positive: listed_shell; negative: unlisted_external. A3 positive: finalize_absolute_shell; negative: finalize_unlisted_shell. Reuse existing cases and both plugins' release metadata checks; rerun complete package suite.
+- Risk: agent-decided — merge origin/main without rewriting published history; preserve loom-code 3.97.1 and upstream loom-workflow 5.32.0 in adjacent README rows. No implementation or requirements change.
+
 ## Simplicity check
 - none found
 
@@ -35,3 +42,4 @@ charter: 1.1
 1. agent-decided — retain the runner inventory as authority; normalize path identity at the consumer instead of changing every inventory producer. No shell-content parsing or arbitrary Node collection.
 2. user-decided — use the existing fix-tool-issue worktree and branch; the user explicitly selected it during resume.
 3. agent-decided — no architecture document exists; preserve the current module boundary and public signature.
+4. agent-decided — PR #204 changed adjacent README release metadata after review. Preserve its content; renewed verification replaces the old digest's delivery evidence, while the original RED and unchanged implementation tests remain applicable.

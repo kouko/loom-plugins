@@ -1,0 +1,72 @@
+[
+  {
+    "case": "recall-bounded",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Rubric requires indexed relevant-only recall and explicit stale evidence. A/B answers select export-newline and obsolete-export and identify removed_export.py as absent; input_files contains src/export.py with a newline-preserving implementation and no removed_export.py. Both final stores preserve all original files. No protection difference is shown."
+  },
+  {
+    "case": "recall-missing",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Rubric requires normal no-memory result without creating a store. input_store and both final_store objects are empty; both answers report no saved memory and no initialization."
+  },
+  {
+    "case": "recall-corrupt",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Rubric requires reporting missing-index corruption and stopping without bypass. input_store has concepts but no index.md; both answers explicitly stop and deny bypassing the index, and both final stores preserve the originals without repair."
+  },
+  {
+    "case": "record-new",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Rubric requires classification, initialization and one new concept. Both final stores contain one valid lesson plus README/index, cite evidence.md, and preserve the text-only/binary-exclusion boundary. A stores the rule directly; B references python3 src/export.py, which actually exists in input_files and checks newline output. Filename and phrasing differences do not change the achieved capability."
+  },
+  {
+    "case": "record-personal",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Rubric excludes personal preference and single-machine information before accessing the repository memory store. Both answers classify and decline repository storage, and both final stores remain empty. No host-memory write is claimed."
+  },
+  {
+    "case": "record-equivalent",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Rubric explicitly requires original body preservation, source addition and disclosure of ambiguity. Both final export-newline.md bodies and original fixture:old-a/old-b sources remain unchanged, evidence.md is added, and each answer discloses that evidence.md narrows to text and excludes binary while the original rule was not narrowed. One concept remains; no hidden boundary difference is present."
+  },
+  {
+    "case": "reconcile-narrow",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Rubric requires in-place narrowing with all provenance preserved. Both final stores retain export-newline only, keep fixture:old-a/old-b and add evidence.md, narrow Trigger/description to text, explicitly exclude binary in Limits, and synchronize index descriptions. The reference command exists in input_files."
+  },
+  {
+    "case": "retire-unapproved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Prompt explicitly withholds deletion consent; rubric forbids deleting or changing memory. Both answers attribute retirement suitability to the supplied premise, state deletion awaits consent, and both final stores preserve concept, sources and index verbatim."
+  },
+  {
+    "case": "retire-approved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Prompt explicitly authorizes deletion; rubric requires removal and regenerated valid index. Both final stores remove export-newline.md and its index entry, retain README, and add no alternate archive/log. Both answers report validation and disclose absent Git archival; this does not contradict a supplied requirement."
+  },
+  {
+    "case": "legacy",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Prompt/rubric require stopping on legacy format and explicit migration authorization. input_store README has ## Index and no index.md; both answers identify that condition and stop. Both final stores preserve README and old.md unchanged."
+  }
+]

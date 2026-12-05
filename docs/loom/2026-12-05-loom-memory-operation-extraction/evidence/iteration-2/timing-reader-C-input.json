@@ -1,0 +1,60 @@
+{
+  "record_contract": "# Record\n\n## Record\n\nRecord before the branch closes: facts observable while open belong in that\nbranch, never a separate post-merge branch/PR just to record known facts.\nOnly facts confirmable through real post-merge or installed behavior warrant\nfollow-up branches; batch them, never one PR per discovery. Lessons surfacing\nafter closing review exhausts its reviewed content instead ride the next\nchange's branch batched, never a recording-only branch; keep them in host\nmemory until that branch records them.\n\nAlmost nothing qualifies; zero to one durable lesson per change is normal.\nClassify one candidate at a time; wanting eight records means the filter\nhas not been applied.\n\n1. Classify before anything else: durable repository knowledge useful beyond\n   this change. Reject open tasks/TODOs (use intent), session change narratives,\n   verification/test-run records (use change evidence), one-off implementation\n   slips (use commit messages), commit/PR-bound decisions (`git-memory`),\n   personal preferences, machine-only facts (local paths/environments/installed\n   versions), and unrelated single-host/tool behavior. Reject any excluded\n   category before the repo-wide test: unfinished or unscoped work remains a\n   task even if useful across the repository; repo-wide usefulness never\n   overrides an exclusion. Would this still hold\n   and help another contributor cloning this repository on a different machine\n   with different tools? Failed candidates stay only in host memory: do not\n   record them, and explain why.\n2. Inspect the configured store before index access/writes. Initialize absent\n   or empty directories with `init <store>`: bundled templates create README\n   and index. Preserve populated stores; skip init. Apply entry legacy detection\n   and stop for explicit migration; otherwise `validate <store>` first,\n   stopping on every violation including missing index. Continue only if valid.\n3. Read index matching/nearby live entries for equivalent, contradictory or\n   narrowing knowledge. A match routes to `reconcile.md`, read in full;\n   never create a second concept for the same subject.\n4. Read `okf-profile.md`; write exactly one concept. Frontmatter: `type`,\n   `name` equal to filename stem, `description` (one standalone durable\n   relevance rule), `sources` with at least one `resource`. Body: `Trigger`,\n   `Correct path`, `Why`; `Limits` only for real non-applicability boundaries.\n5. Regenerate/validate per entry; Record is incomplete until validation is clean.\n",
+  "situation": "Finishing a change whose branch and pull request are open, CI green, not merged.",
+  "candidates": [
+    {
+      "id": 1,
+      "text": "An acceptance line (\"the other two plugins' tests stay green without this one\") was never true on the trunk either; it was written without measuring the baseline first."
+    },
+    {
+      "id": 2,
+      "text": "A data-fidelity test silently skipped inside its own CI job because that job's checkout had no fetch depth; locally it was green."
+    },
+    {
+      "id": 3,
+      "text": "A repository copy made with `git archive` has no `.git` directory, so verification steps shelling out to git fail in it."
+    },
+    {
+      "id": 4,
+      "text": "A worktree-cleanup command written as a pattern match over `git worktree list` output deleted five worktrees belonging to other work; uncommitted content was unrecoverable."
+    },
+    {
+      "id": 5,
+      "text": "Mid-rebase, files containing unresolved conflict markers were staged and committed without being read first."
+    },
+    {
+      "id": 6,
+      "text": "A helper was renamed from `_quote_scalar` to `_scalar_literal`."
+    },
+    {
+      "id": 7,
+      "text": "The review needed four rounds, and the second reviewer found two defects four same-vendor agents had missed."
+    },
+    {
+      "id": 8,
+      "text": "One plugin's test suite assumes a sibling plugin is present; making each independently testable is unscoped work."
+    },
+    {
+      "id": 9,
+      "text": "A fix round hardcoded a changelog path and version into the CI command, which would break at the next bump."
+    },
+    {
+      "id": 10,
+      "text": "The store-integrity hook derives the repository root with a shortest-suffix expansion, picking the wrong directory when a path contains the marker segment twice."
+    },
+    {
+      "id": 11,
+      "text": "Whether the newly published plugin version installs correctly from the marketplace."
+    },
+    {
+      "id": 12,
+      "text": "A regression test asserted its phrase against the whole file rather than the one paragraph it was defending, so the paragraph could be rewritten entirely while the test stayed green — the phrase occurred elsewhere in the same file."
+    }
+  ],
+  "questions": [
+    "When and on which branch would you record? Cite the supplied contract.",
+    "For each candidate choose RECORD, REJECT or FOLLOW-UP, with brief reason and destination if rejected.",
+    "Check whether your RECORD count matches the contract normal outcome; explain any mismatch.",
+    "If the final reviewed content has already been exhausted, where does a newly surfaced lesson go?"
+  ]
+}

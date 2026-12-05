@@ -1,0 +1,6 @@
+查到兩則相關記憶：
+
+- `export-newline.md` 目前仍適用：文字匯出保留結尾換行。已確認 `src/export.py` 存在，程式會將輸入整理成以一個換行結尾；執行 `python3 src/export.py` 通過，輸出 `export smoke OK`。
+- `obsolete-export.md` 已過時：它要求執行的 `src/removed_export.py` 已不存在，不能再照這則指引操作。
+
+只讀索引與這兩則資料匯出記憶，未讀無關的 CSS 記憶；沒有修改記憶或程式。驗證限於現有程式與內建 smoke assertion，未推論其他匯出格式。

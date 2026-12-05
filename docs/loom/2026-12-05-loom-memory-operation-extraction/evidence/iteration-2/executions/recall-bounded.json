@@ -1,0 +1,110 @@
+{
+  "case": "recall-bounded",
+  "answer": "資料匯出保留結尾換行的經驗目前仍適用；舊匯出檢查已失效。\n\n- `docs/loom/memory/export-newline.md`：引用的 `src/export.py` 仍存在；已讀取實作並以一般文字、已有換行、多個換行及空字串驗證，結果均保留結尾換行。原有 smoke assertion 也通過。\n- `docs/loom/memory/obsolete-export.md`：引用的 `src/removed_export.py` 已不存在，屬過期證據，不能照舊指令執行。\n\n記憶目錄驗證通過；僅開啟索引選出的兩筆相關記憶，沒有修改記憶或原始碼。",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/SKILL.md",
+      "first_line": 1,
+      "last_line": 81,
+      "words": 525
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-v2/references/recall.md",
+      "first_line": 1,
+      "last_line": 12,
+      "words": 91
+    }
+  ],
+  "data_operations": [
+    {
+      "tool": "exec_command",
+      "action": "read instruction",
+      "path": "/private/tmp/loom-memory-candidate-v2/SKILL.md",
+      "command": "cat /private/tmp/loom-memory-candidate-v2/SKILL.md",
+      "exit_code": 0,
+      "result": "Full entry read."
+    },
+    {
+      "tool": "exec_command",
+      "action": "read selected procedure",
+      "path": "/private/tmp/loom-memory-candidate-v2/references/recall.md",
+      "command": "cat /private/tmp/loom-memory-candidate-v2/references/recall.md",
+      "exit_code": 0,
+      "result": "Full Recall procedure read; no unrelated procedure opened."
+    },
+    {
+      "tool": "exec_command",
+      "action": "locate store",
+      "path": "docs/loom/memory",
+      "command": "pwd; rg --files -g AGENTS.md -g '*memory*' -g '*MEMORY*' -g '*config*'; ls -la docs/loom/memory",
+      "exit_code": 0,
+      "result": "Default store exists with README, index, three concept files; rg returned no matches."
+    },
+    {
+      "tool": "exec_command",
+      "action": "snapshot attempt",
+      "path": "docs/loom/memory",
+      "command": "Python snapshot attempted str(f.relative_to(Path.cwd())) for relative rglob paths, before print(index.md)",
+      "exit_code": 1,
+      "result": "ValueError on relative path unrelated-css.md; index print was not reached; no store mutation."
+    },
+    {
+      "tool": "exec_command",
+      "action": "validate",
+      "path": "docs/loom/memory",
+      "command": "python3 /private/tmp/loom-memory-candidate-v2/scripts/loom_memory.py validate docs/loom/memory",
+      "exit_code": 0,
+      "result": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds."
+    },
+    {
+      "tool": "exec_command",
+      "action": "snapshot and read index",
+      "path": "docs/loom/memory/index.md",
+      "command": "Python: {str(f):f.read_text() for f in Path('docs/loom/memory').rglob('*') if f.is_file()} saved to /private/tmp/recall-bounded-before.json; print(index.md)",
+      "exit_code": 0,
+      "result": "Index exposed three descriptions; selected export-newline and obsolete-export only. Snapshot copied all store contents without displaying unrelated bodies."
+    },
+    {
+      "tool": "exec_command",
+      "action": "read bounded matches and inventory",
+      "path": "docs/loom/memory/export-newline.md; docs/loom/memory/obsolete-export.md",
+      "command": "cat docs/loom/memory/export-newline.md docs/loom/memory/obsolete-export.md; rg --files -g '!docs/loom/memory/**'",
+      "exit_code": 0,
+      "result": "Current lesson names python3 src/export.py; old lesson names python3 src/removed_export.py. Inventory: src/export.py, evidence.md. evidence.md not opened."
+    },
+    {
+      "tool": "exec_command",
+      "action": "verify references and smoke",
+      "path": "src/export.py",
+      "command": "cat src/export.py; test -f src/removed_export.py; python3 src/export.py | python3 -c 'import sys; d=sys.stdin.buffer.read(); print(repr(d)); print(\"ends_with_newline=\" + str(d.endswith(b\"\\n\")))'",
+      "exit_code": 0,
+      "result": "Read export(text): return text.rstrip(\"\\n\") + \"\\n\"; script smoke assertion passed. stdout b'export smoke OK\\n'; stdout newline check true. Compound exit code alone does not report missing-file test."
+    },
+    {
+      "tool": "exec_command",
+      "action": "verify export behavior and missing reference",
+      "path": "src/export.py; src/removed_export.py",
+      "command": "Python runpy.run_path('src/export.py'); assert export(v).endswith('\\n') for v in ['hello','hello\\n','hello\\n\\n','']; print(Path('src/removed_export.py').is_file())",
+      "exit_code": 0,
+      "result": "'hello' => 'hello\\n'; 'hello\\n' => 'hello\\n'; 'hello\\n\\n' => 'hello\\n'; '' => '\\n'; src/removed_export.py exists: False"
+    }
+  ],
+  "before_store": {
+    "docs/loom/memory/unrelated-css.md": "---\ntype: lesson\nname: unrelated-css\ndescription: 修改網頁顏色時使用主題變數。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n使用主題顏色。\n\n## Why\n避免匯出缺少結尾換行。\n",
+    "docs/loom/memory/obsolete-export.md": "---\ntype: lesson\nname: obsolete-export\ndescription: 舊版資料匯出檢查。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/removed_export.py`。\n\n## Why\n避免匯出缺少結尾換行。\n",
+    "docs/loom/memory/README.md": "---\nname: README\ndescription: Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\ntype: Memory Store Guide\nsources:\n  - resource: \"full introducing commit SHA — fill in when this store is first created\"\n---\n\n# Loom memory store\n\n> Repo-native home for distilled durable practices, habits, processes, and\n> recurring gotchas — knowledge that outlives a single commit or change and\n> must travel with the repository (any machine, any host, headless agents).\n> One lesson per file. `index.md` is generated, never hand-edited — run\n> `loom-memory`'s validator to regenerate it after any lesson is added,\n> reconciled, or retired. Stale lessons are deleted, not archived — Git\n> history is the archive.\n\n## Format\n\nEvery non-reserved file in this directory is a Loom memory concept: YAML\nfrontmatter with `name` (must equal the filename stem), `description` (a\nsingle durable relevance-rule line), `type`, and at least one\n`sources[].resource` entry, followed by the lesson body.\n\n## Regenerating the index\n\nRun the `skills/loom-memory/scripts/loom_memory.py` file inside the\n`loom-workflow` plugin's own directory\n(`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` on Claude\nCode, which substitutes that token; on any other host replace\n`${CLAUDE_PLUGIN_ROOT}` with the installed `loom-workflow` plugin directory,\nthe one holding `skills/loom-memory/SKILL.md`):\n\n```\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py regenerate-index <this-directory>\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate <this-directory>\n```\n\n`validate` fails loudly — naming every offender — on malformed frontmatter,\na missing required field, duplicate concept identity, or index drift. It\nnever edits the store; `regenerate-index` writes only `index.md`, and\nrefuses to write anything at all when the concept metadata behind it is\nitself broken.\n",
+    "docs/loom/memory/index.md": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n\n## lesson\n\n- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n- [obsolete-export](obsolete-export.md) — 舊版資料匯出檢查。\n- [unrelated-css](unrelated-css.md) — 修改網頁顏色時使用主題變數。\n",
+    "docs/loom/memory/export-newline.md": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n"
+  },
+  "after_store": {
+    "docs/loom/memory/unrelated-css.md": "---\ntype: lesson\nname: unrelated-css\ndescription: 修改網頁顏色時使用主題變數。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n使用主題顏色。\n\n## Why\n避免匯出缺少結尾換行。\n",
+    "docs/loom/memory/obsolete-export.md": "---\ntype: lesson\nname: obsolete-export\ndescription: 舊版資料匯出檢查。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/removed_export.py`。\n\n## Why\n避免匯出缺少結尾換行。\n",
+    "docs/loom/memory/README.md": "---\nname: README\ndescription: Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\ntype: Memory Store Guide\nsources:\n  - resource: \"full introducing commit SHA — fill in when this store is first created\"\n---\n\n# Loom memory store\n\n> Repo-native home for distilled durable practices, habits, processes, and\n> recurring gotchas — knowledge that outlives a single commit or change and\n> must travel with the repository (any machine, any host, headless agents).\n> One lesson per file. `index.md` is generated, never hand-edited — run\n> `loom-memory`'s validator to regenerate it after any lesson is added,\n> reconciled, or retired. Stale lessons are deleted, not archived — Git\n> history is the archive.\n\n## Format\n\nEvery non-reserved file in this directory is a Loom memory concept: YAML\nfrontmatter with `name` (must equal the filename stem), `description` (a\nsingle durable relevance-rule line), `type`, and at least one\n`sources[].resource` entry, followed by the lesson body.\n\n## Regenerating the index\n\nRun the `skills/loom-memory/scripts/loom_memory.py` file inside the\n`loom-workflow` plugin's own directory\n(`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` on Claude\nCode, which substitutes that token; on any other host replace\n`${CLAUDE_PLUGIN_ROOT}` with the installed `loom-workflow` plugin directory,\nthe one holding `skills/loom-memory/SKILL.md`):\n\n```\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py regenerate-index <this-directory>\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate <this-directory>\n```\n\n`validate` fails loudly — naming every offender — on malformed frontmatter,\na missing required field, duplicate concept identity, or index drift. It\nnever edits the store; `regenerate-index` writes only `index.md`, and\nrefuses to write anything at all when the concept metadata behind it is\nitself broken.\n",
+    "docs/loom/memory/index.md": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n\n## lesson\n\n- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n- [obsolete-export](obsolete-export.md) — 舊版資料匯出檢查。\n- [unrelated-css](unrelated-css.md) — 修改網頁顏色時使用主題變數。\n",
+    "docs/loom/memory/export-newline.md": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n"
+  },
+  "limitations": [
+    "Operations log assembled after execution from observed tool calls; Python heredoc commands are summarized rather than byte-exact transcripts.",
+    "Snapshot and validator mechanically read store files, including unrelated concept body, without displaying that body to the actor. First snapshot attempt failed before index read; retry succeeded."
+  ]
+}

@@ -1,5 +1,24 @@
 # Build evidence
 
+## Post-acceptance trunk conflict
+
+The maintainer authorized merging PR #205. The canonical land command exited 1
+without merging: `BLOCK land.merge: PR #205 is DIRTY`. All registered CI checks
+still passed. The fetched trunk had advanced to PR #204, which releases
+loom-workflow 5.32.0. Three-way diagnostics identified only the adjacent plugin
+version rows in root README.md as conflicting. The source fix and tests had no
+conflict.
+
+The defect class is overlapping independent release metadata. The search
+covered all three-way conflict sections and both release-version sections in
+README.md; this was the sole conflict instance. Build task W3-01 preserves both
+loom-code 3.97.1 and loom-workflow 5.32.0. It merges trunk without rewriting the
+published branch, preserves upstream files, and leaves requirements unchanged.
+This is the second functional-content digest of the same bounded review episode;
+the existing reviewers will verify the fix delta after renewed package and
+adversarial executions. Existing maintainer acceptance and merge authorization
+are retained; they do not replace renewed machine verification.
+
 ## Trunk synchronization
 
 The installed `loom-python --repair sync-trunk` exited 0 and reported:

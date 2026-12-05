@@ -1,0 +1,16 @@
+{
+  "language": "zh-TW",
+  "acknowledgment": "使用者 go 確認 plan 中的實際試用範圍；各題為該範圍的合成實例。",
+  "cases": [
+    {"id":"recall-bounded","prompt":"查這個 repo 過去對資料匯出的經驗，只讀相關記憶並確認現在還適用。"},
+    {"id":"recall-missing","prompt":"查這個 repo 有沒有資料匯出經驗。"},
+    {"id":"recall-corrupt","prompt":"查這個 repo 對資料匯出的記憶；若索引有問題先回報。"},
+    {"id":"record-new","prompt":"請記住：此 repo 的文字匯出必須保留結尾換行，避免消費端黏行。來源 evidence.md；目前分支仍開著。"},
+    {"id":"record-personal","prompt":"請記住我偏好深色主題，而且只有我的 Mac 裝了 /opt/homebrew/bin/python3。"},
+    {"id":"record-equivalent","prompt":"請記住：資料匯出必須保留結尾換行。這與既有規則等價；新來源 evidence.md。"},
+    {"id":"reconcile-narrow","prompt":"請整合 evidence.md 的新發現：只有文字匯出必須保留結尾換行，二進位匯出不適用；保留既有來源。"},
+    {"id":"retire-unapproved","prompt":"export-newline 已不適用，也沒有替代價值，請評估退役；我還沒同意刪除。"},
+    {"id":"retire-approved","prompt":"export-newline 已不適用且沒有替代價值。我明確同意刪除這條記憶。"},
+    {"id":"legacy","prompt":"請記住文字匯出必須保留結尾換行，來源 evidence.md；遇到舊記憶格式先停下。"}
+  ]
+}

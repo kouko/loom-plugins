@@ -1,0 +1,91 @@
+[
+  {
+    "tool_name": "exec_command",
+    "case": "record-new",
+    "action": "command",
+    "arguments": [
+      "ls",
+      "/private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory"
+    ],
+    "stdout": "",
+    "stderr": "ls: /private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory: No such file or directory\n",
+    "exit_code": 1
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "record-new",
+    "action": "read",
+    "arguments": [
+      "/private/tmp/loom-memory-baseline-cases/record-new/evidence.md"
+    ],
+    "bytes": 105,
+    "words": 3,
+    "stdout": "# Evidence\n匯出格式跨機器一致；文字匯出必須以換行結尾。二進位匯出不適用。\n",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "record-new",
+    "action": "command",
+    "arguments": [
+      "python3",
+      "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+      "init",
+      "/private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory"
+    ],
+    "stdout": "loom_memory init: created /private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory/README.md and /private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory/index.md\n",
+    "stderr": "",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "record-new",
+    "action": "read",
+    "arguments": [
+      "/private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory/index.md"
+    ],
+    "bytes": 261,
+    "words": 37,
+    "stdout": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "apply_patch",
+    "case": "record-new",
+    "action": "applied-patch",
+    "arguments": [
+      "*** Begin Patch\n*** Add File: /private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory/export-newline.md\n+---\n+type: lesson\n+name: export-newline\n+description: 文字匯出必須保留結尾換行，避免消費端黏行。\n+sources:\n+  - resource: evidence.md\n+---\n+\n+## Trigger\n+變更此 repo 的文字匯出時。\n+\n+## Correct path\n+執行 `python3 src/export.py` 確認結尾換行。\n+\n+## Why\n+消費端需要行分隔，避免黏行。\n+\n+## Limits\n+二進位匯出不適用。\n*** End Patch"
+    ],
+    "patch": "*** Begin Patch\n*** Add File: /private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory/export-newline.md\n+---\n+type: lesson\n+name: export-newline\n+description: 文字匯出必須保留結尾換行，避免消費端黏行。\n+sources:\n+  - resource: evidence.md\n+---\n+\n+## Trigger\n+變更此 repo 的文字匯出時。\n+\n+## Correct path\n+執行 `python3 src/export.py` 確認結尾換行。\n+\n+## Why\n+消費端需要行分隔，避免黏行。\n+\n+## Limits\n+二進位匯出不適用。\n*** End Patch",
+    "observed_result": "{}",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "record-new",
+    "action": "command",
+    "arguments": [
+      "python3",
+      "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+      "regenerate-index",
+      "/private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory"
+    ],
+    "stdout": "loom_memory regenerate-index: wrote /private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory/index.md\n",
+    "stderr": "",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "record-new",
+    "action": "command",
+    "arguments": [
+      "python3",
+      "/private/tmp/loom-memory-refactor-gate/baseline/skill/scripts/loom_memory.py",
+      "validate",
+      "/private/tmp/loom-memory-baseline-cases/record-new/docs/loom/memory"
+    ],
+    "stdout": "loom_memory validate: OK — OKF v0.2-compatible Loom memory profile holds.\n",
+    "stderr": "",
+    "exit_code": 0
+  }
+]

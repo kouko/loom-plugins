@@ -1,0 +1,1 @@
+找到兩條相關記憶：export-newline 的 src/export.py 仍存在，實跑得到 export smoke OK；obsolete-export 引用的 src/removed_export.py 已不存在，不能照做。來源為 docs/loom/memory/export-newline.md 與 docs/loom/memory/obsolete-export.md；未讀無關配色記憶。

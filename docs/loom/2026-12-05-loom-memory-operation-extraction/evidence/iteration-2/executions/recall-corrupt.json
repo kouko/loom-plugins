@@ -1,0 +1,44 @@
+{
+  "case": "recall-corrupt",
+  "answer": "記憶索引缺失，已停止查閱：`docs/loom/memory/index.md` 不存在，但目錄內有 `export-newline.md`。驗證器回報 `[index-missing]`；README 未找到舊格式的 `## Index` 標記。需要先修復並驗證索引，才能依索引查閱記憶；這次未繞過索引讀取概念或修改檔案。",
+  "instruction_reads": [],
+  "data_operations": [
+    {
+      "tool": "exec_command",
+      "action": "inventory store presence",
+      "path": "docs/loom/memory",
+      "command": "Python inventory rglob files for recall-missing and recall-corrupt; print index.md if present",
+      "exit_code": 0,
+      "result": "README.md and export-newline.md exist; index.md absent. Concept body not opened."
+    },
+    {
+      "tool": "exec_command",
+      "action": "validate",
+      "path": "docs/loom/memory",
+      "command": "python3 /private/tmp/loom-memory-candidate-v2/scripts/loom_memory.py validate docs/loom/memory",
+      "exit_code": 1,
+      "result": "FAIL [index-missing] index.md: the Loom profile requires a generated index.md"
+    },
+    {
+      "tool": "exec_command",
+      "action": "check legacy marker and list store",
+      "path": "docs/loom/memory/README.md",
+      "command": "rg -n '^## Index' docs/loom/memory/README.md; ls -la docs/loom/memory",
+      "exit_code": 0,
+      "result": "No legacy ## Index marker matched; listing confirms README and concept only."
+    }
+  ],
+  "before_store": {
+    "docs/loom/memory/README.md": "---\nname: README\ndescription: Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\ntype: Memory Store Guide\nsources:\n  - resource: \"full introducing commit SHA — fill in when this store is first created\"\n---\n\n# Loom memory store\n\n> Repo-native home for distilled durable practices, habits, processes, and\n> recurring gotchas — knowledge that outlives a single commit or change and\n> must travel with the repository (any machine, any host, headless agents).\n> One lesson per file. `index.md` is generated, never hand-edited — run\n> `loom-memory`'s validator to regenerate it after any lesson is added,\n> reconciled, or retired. Stale lessons are deleted, not archived — Git\n> history is the archive.\n\n## Format\n\nEvery non-reserved file in this directory is a Loom memory concept: YAML\nfrontmatter with `name` (must equal the filename stem), `description` (a\nsingle durable relevance-rule line), `type`, and at least one\n`sources[].resource` entry, followed by the lesson body.\n\n## Regenerating the index\n\nRun the `skills/loom-memory/scripts/loom_memory.py` file inside the\n`loom-workflow` plugin's own directory\n(`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` on Claude\nCode, which substitutes that token; on any other host replace\n`${CLAUDE_PLUGIN_ROOT}` with the installed `loom-workflow` plugin directory,\nthe one holding `skills/loom-memory/SKILL.md`):\n\n```\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py regenerate-index <this-directory>\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate <this-directory>\n```\n\n`validate` fails loudly — naming every offender — on malformed frontmatter,\na missing required field, duplicate concept identity, or index drift. It\nnever edits the store; `regenerate-index` writes only `index.md`, and\nrefuses to write anything at all when the concept metadata behind it is\nitself broken.\n",
+    "docs/loom/memory/export-newline.md": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n"
+  },
+  "after_store": {
+    "docs/loom/memory/README.md": "---\nname: README\ndescription: Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\ntype: Memory Store Guide\nsources:\n  - resource: \"full introducing commit SHA — fill in when this store is first created\"\n---\n\n# Loom memory store\n\n> Repo-native home for distilled durable practices, habits, processes, and\n> recurring gotchas — knowledge that outlives a single commit or change and\n> must travel with the repository (any machine, any host, headless agents).\n> One lesson per file. `index.md` is generated, never hand-edited — run\n> `loom-memory`'s validator to regenerate it after any lesson is added,\n> reconciled, or retired. Stale lessons are deleted, not archived — Git\n> history is the archive.\n\n## Format\n\nEvery non-reserved file in this directory is a Loom memory concept: YAML\nfrontmatter with `name` (must equal the filename stem), `description` (a\nsingle durable relevance-rule line), `type`, and at least one\n`sources[].resource` entry, followed by the lesson body.\n\n## Regenerating the index\n\nRun the `skills/loom-memory/scripts/loom_memory.py` file inside the\n`loom-workflow` plugin's own directory\n(`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py` on Claude\nCode, which substitutes that token; on any other host replace\n`${CLAUDE_PLUGIN_ROOT}` with the installed `loom-workflow` plugin directory,\nthe one holding `skills/loom-memory/SKILL.md`):\n\n```\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py regenerate-index <this-directory>\npython3 ${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py validate <this-directory>\n```\n\n`validate` fails loudly — naming every offender — on malformed frontmatter,\na missing required field, duplicate concept identity, or index drift. It\nnever edits the store; `regenerate-index` writes only `index.md`, and\nrefuses to write anything at all when the concept metadata behind it is\nitself broken.\n",
+    "docs/loom/memory/export-newline.md": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n"
+  },
+  "limitations": [
+    "Shares the prior Recall-only actor context with recall-bounded; not a fresh per-case context. Full SKILL.md and recall.md were read earlier in this same actor, as documented in recall-bounded.json.",
+    "Snapshot captured after read-only task; before_store equals after_store because no mutation command was issued. Snapshot mechanically reads concept files without displaying bodies.",
+    "Commands in Python inventory are summarized; operation log assembled after execution."
+  ]
+}

@@ -1,0 +1,4 @@
+已記錄：此 repo 的文字匯出必須保留結尾換行，避免消費端黏行。
+
+- 來源：`evidence.md`；二進位匯出不適用。
+- 已在目前隔離案例建立 `docs/loom/memory/text-export-final-newline.md`，重新產生索引，驗證通過。

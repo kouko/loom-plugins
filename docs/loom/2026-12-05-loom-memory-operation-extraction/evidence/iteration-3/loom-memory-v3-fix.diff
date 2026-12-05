@@ -1,0 +1,14 @@
+--- v2/references/record.md
++++ v3/references/record.md
+@@ -19,7 +19,10 @@
+    verification/test-run records (use change evidence), one-off implementation
+    slips (use commit messages), commit/PR-bound decisions (`git-memory`),
+    personal preferences, machine-only facts (local paths/environments/installed
+-   versions), and unrelated single-host/tool behavior. Would this still hold
++   versions), and unrelated single-host/tool behavior. Reject any excluded
++   category before the repo-wide test: unfinished or unscoped work remains a
++   task even if useful across the repository; repo-wide usefulness never
++   overrides an exclusion. Would this still hold
+    and help another contributor cloning this repository on a different machine
+    with different tools? Failed candidates stay only in host memory: do not
+    record them, and explain why.

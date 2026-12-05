@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.32.0] — 2026-12-05 — load complete memory procedures by operation
+
+- Route Recall, Record, Reconcile and Retire to complete individual procedures; retain shared safeguards and a compatibility route index.
+- Preserve classification, bounded reads, initialization, provenance and deletion approval. Record explicitly applies exclusions before repository-wide usefulness; the recorded cold read still misses three eligible candidates.
+
 ## [5.31.1] — 2026-12-05 — boxed-DAG follow-up fixes: memory-entry count and sources, 40-cell width budget scoped to generator payloads, width-discretion deferral recorded
 
 - Scope the 40-cell width budget in `loom-visualization/references/node-structure.md` to generator payloads: template 12's boxed style wraps each description at the box's width within the ceiling the template states, so the reference no longer contradicts it.
@@ -14,7 +19,6 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Move critique's complete proposal and complexity procedures into directly routed references; retain shared mode selection, discipline and proposal-first evaluation of three or more proposals.
 - Require reading the selected full procedure before evaluation and preserve the four bundled mindset resources. The entry shrinks from 2,297 to 448 whitespace-delimited words; the complete skill package grows from 11,143 to 11,207 words. This is conditional loading, not a whole-package reduction.
-||||||| 649849689
 ## [5.30.0] — 2026-12-04 — loom-visualization boxed DAG nodes, 180-column DAG ceiling, prose-pipe fix
 
 - Template 12 gains a boxed node style: name, a `├──┤` separator and at most three description lines, with the description copied as given. A written condition chooses boxed versus names plus a table, and the user's explicit request wins.
