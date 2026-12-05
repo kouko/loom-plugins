@@ -156,6 +156,50 @@ test('A6 missing-not-pressable', async ($, on) => {
   await reply.unmount()
 })
 
+const TOOL_ROW = 'file-preview-tool-row'
+
+async function mountToolRow($: Engine, surface: RenderSurface, tool: string, input: unknown, extra: Record<string, unknown> = {}) {
+  return $.ui.mount({
+    plugin: 'file-preview', surface, component: 'ToolUse',
+    props: { tool_use_id: 't1', tool, input, isRunning: false, isErrored: false, isInterrupted: false, ...extra },
+    viewport: { columns: 120, rows: 40, isFullscreen: true },
+  })
+}
+
+// A2: the path in a file tool's row is a link to the pane, drawn as the row is.
+test('A2 positive: press-path-in-write-row-opens-pane', async ($, on) => {
+  const { opened } = fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  for (const surface of SURFACES) {
+    const pane = await $.ui.mount({
+      plugin: 'file-preview', surface, component: 'Pane', requestId: 'file-preview', props: PANE_PROPS,
+    })
+    const row = await mountToolRow($, surface, 'Write', { file_path: '/proj/src/a.ts', content: A_TS })
+    const md = await row.find({ type: 'Markdown', key: TOOL_ROW })
+    expect(md?.text).toBe('**Write**([src/a.ts](file:///proj/src/a.ts#L1))')
+    await row.press({ key: TOOL_ROW, link: { href: 'file:///proj/src/a.ts#L1' } })
+    await row.unmount()
+    expect(opened.some(o => o.id === 'file-preview')).toBe(true)
+    expect(await pane.find({ type: 'Code', text: /const v1 = 1/ })).toBeDefined()
+    await pane.unmount()
+  }
+})
+
+// A2 negative: a tool that names no file is the engine's own row.
+test('A2 negative: bash-row-passthrough', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const row = await mountToolRow($, 'terminal', 'Bash', { command: 'cat src/a.ts', file_path: '/proj/src/a.ts' })
+  expect(await row.drawn()).toMatchObject({ type: 'engine' })
+  await row.unmount()
+})
+
+// A2 boundary: a running call is the engine's own row (its spinner stays).
+test('A2 boundary: running-row-passthrough', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const row = await mountToolRow($, 'terminal', 'Write', { file_path: '/proj/src/a.ts' }, { isRunning: true })
+  expect(await row.drawn()).toMatchObject({ type: 'engine' })
+  await row.unmount()
+})
+
 // A7: every open asks for more columns than any terminal's 45% dock, so the
 // host clamps to its widest; a second open asks the same.
 test('A7 open-requests-max-columns / reopen-same-request', async ($, on) => {

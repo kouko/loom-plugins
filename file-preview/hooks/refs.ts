@@ -212,7 +212,7 @@ export async function findFileRefs(
 }
 
 // Each path segment escaped whole, so a `#` or `?` in a name stays in the path.
-function fileHref(ref: FileRef): string {
+export function fileHref(ref: FileRef): string {
   return `file://${ref.path.split('/').map(encodeURIComponent).join('/')}#L${ref.line ?? 1}`
 }
 

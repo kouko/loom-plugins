@@ -1,6 +1,6 @@
 import type { Register, EngineInterface, RenderElement, RenderInput } from 'claude-code'
 import { atom, read, update } from 'claude-code'
-import { findFileRefs, linkifyText } from './refs'
+import { fileHref, findFileRefs, linkifyText } from './refs'
 import { loadPreview } from './preview'
 import type { Preview } from './preview'
 import { loadDiff } from './diff'
@@ -8,6 +8,8 @@ import type { DiffResult, RunFn } from './diff'
 
 const PANE = 'file-preview'
 const PANE_COLUMNS = 10000
+// Tools whose input names one file (`file_path`, or `notebook_path`).
+const FILE_TOOLS = new Set(['Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit'])
 
 // The element the pane scrolls to: the part of the preview that starts at the
 // cited line. The scroll is asked before the pane redraws, so its key names the
@@ -151,6 +153,36 @@ export const register: Register = on => {
         key="file-preview-reply"
         text={linked}
         pressableLinks={hrefs}
+        onLinkPress={link => openPreview($, link.href)}
+      />
+    )
+  })
+
+  // ToolUse hook: the path in a file tool's finished row opens the pane. Only
+  // the header is redrawn; a standalone row's result is its own `ToolResult`,
+  // so it stays. An expanded row draws its result inline, so it passes.
+  on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
+    const { tool, input, isRunning, isErrored, isInterrupted, isExpanded } = e.props
+    if (!FILE_TOOLS.has(tool) || isRunning || isErrored || isInterrupted || isExpanded) return next(e)
+    if (e.surface !== 'terminal' && e.surface !== 'desktop') return next(e)
+    const fields = (input ?? {}) as { file_path?: unknown; notebook_path?: unknown }
+    const path = typeof fields.file_path === 'string' ? fields.file_path : fields.notebook_path
+    if (typeof path !== 'string' || !path.startsWith('/')) return next(e)
+    try {
+      if ((await $.fs.stat(path)).kind !== 'file') return next(e)
+    } catch {
+      return next(e)
+    }
+    // The label as the engine writes it: relative to the cwd when inside it.
+    const cwd = await $.session.cwd()
+    const label = path.startsWith(`${cwd}/`) ? path.slice(cwd.length + 1) : path
+    const href = fileHref({ path })
+    const { Markdown } = $.ui.resolve(e)
+    return (
+      <Markdown
+        key="file-preview-tool-row"
+        text={`**${tool}**([${label}](${href}))`}
+        pressableLinks={[href]}
         onLinkPress={link => openPreview($, link.href)}
       />
     )
