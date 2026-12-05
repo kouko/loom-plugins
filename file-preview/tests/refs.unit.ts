@@ -287,6 +287,18 @@ describe('linkifyText', () => {
     ok(!linkifyText(text, refs).split(' ').some(w => !w.startsWith('[')), 'every path linked')
   })
 
+  test('detected-ref-linked-at-detection-boundaries', async () => {
+    const idx = 'file:///home/user/project/src/index.ts'
+    strictEqual(await linkify('請看src/index.ts:12'), `請看[src/index.ts:12](${idx}#L12)`)
+    strictEqual(await linkify('src/index.ts:12請看'), `[src/index.ts:12](${idx}#L12)請看`)
+    strictEqual(await linkify('x`README.md`'), `x[\`README.md\`](${readme})`)
+    strictEqual(await linkify('_README.md_'), `_[README.md](${readme})_`)
+  })
+
+  test('line-below-one-ignored', async () => {
+    deepStrictEqual(await findFileRefs('src/index.ts:0 src/index.ts#L0', cwd, stat), [])
+  })
+
   test('existing-path-linked', async () => {
     strictEqual(await linkify('open src/index.ts.'), 'open [src/index.ts](file:///home/user/project/src/index.ts#L1).')
   })
