@@ -1,5 +1,40 @@
 # Memory operation extraction — acceptance test evidence
 
+## Re-run on 2026-12-05, at 598f20cabc47182abfded4093b57dbea5be63cdb
+
+Fresh independent rebase acceptance tester. Earlier evidence below is preserved verbatim and attributed to the earlier tester, not newly executed by me. No important/fatal dismissals were supplied. Package-tests and finalize-review are not skipped; the full suite remains the station's responsibility.
+
+Clean setup executed:
+```sh
+git clone --no-hardlinks /private/tmp/loom-memory-operation-extraction /private/tmp/loom-memory-rebase-acceptance-598f20c
+git rev-parse HEAD
+git status --short
+git diff 7fd67fe0fda67695ab1213414ee6d46eba718183 HEAD --stat
+git diff 7fd67fe0fda67695ab1213414ee6d46eba718183 HEAD -- loom-workflow/skills/loom-memory loom-workflow/tests/loom-memory loom-workflow/tests/scripts/test_release_metadata.py docs/loom/intent/2026-12-05-loom-memory-operation-extraction.md
+```
+Clone succeeded; exact HEAD 598f20cabc47182abfded4093b57dbea5be63cdb; status empty. The final targeted diff is empty. Full diff has only prior review publication artifacts, plan intent pin 82a407c9d to ce855a931, and an unrelated repository lesson's source pointer adding its squash-merge commit/PR. No runtime skill, validator, schema, templates, tests, release metadata or acceptance requirement changed. The unrelated lesson is not a runtime dependency or synthetic fixture.
+
+Read setup instructions again in root README, plugin README installation section, and skill README. As in the previous acceptance, did not update the real plugin cache: copied only loom-memory into /private/tmp/loom-memory-rebase-setup-598f20c/plugin/skills/loom-memory with Python shutil.copytree. Loaded its entry and every selected resource (recall 91, record 336, reconcile 107, retire 77, profile 633 whitespace words). Ran the copied bundled script using a new empty synthetic adopter store:
+```sh
+python3 /private/tmp/loom-memory-rebase-setup-598f20c/plugin/skills/loom-memory/scripts/loom_memory.py init /private/tmp/loom-memory-rebase-setup-598f20c/adopter/docs/loom/memory
+python3 /private/tmp/loom-memory-rebase-setup-598f20c/plugin/skills/loom-memory/scripts/loom_memory.py validate /private/tmp/loom-memory-rebase-setup-598f20c/adopter/docs/loom/memory
+```
+Both exit 0: init created README.md/index.md; validate reports OKF v0.2-compatible profile holds. This setup/load check is fresh, including on this re-run. It does not establish marketplace installation or installed-host triggering.
+
+Per-row diff-checked carryovers:
+- 1: carried over — baseline object and every current bundled file are unchanged, so package/entry/read accounting and historical measured routes are unaffected.
+- 2: carried over — entry, four procedures, compatibility index, profile and handoff instructions are unchanged; no rebase change can alter the earlier four-operation synthetic execution or route selection.
+- 3: carried over — classification, safety, provenance, validation and retirement instructions/scripts plus earlier fixtures/evidence are unchanged. Prior limitations and negative cold-classification evidence remain applicable; this is not a fresh paired behavioral trial.
+- 4: carried over — standalone resources, validator, store format, release metadata and relevant tests are unchanged; unrelated repository lesson metadata is not a dependency. Full representative-task/archive evidence is retained from the prior run, not represented as freshly executed. Additionally the mandatory clean setup/load/init/validate above and focused tests below were freshly run.
+
+Fresh focused verification in the clean clone:
+```sh
+/Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q loom-workflow/tests/loom-memory loom-workflow/tests/scripts/test_release_metadata.py
+```
+Result: 143 passed in 10.82s, exit 0. Post-test tracked status remains empty. No full package suite executed by this tester. The station will run `python3 scripts/run_package_tests.py --loom-family` through finalize-review, which blocks acceptance on failure. Only report/evidence publication metadata in the source change directory is edited by this tester; no source fixes or commits.
+
+## Preserved first-run evidence
+
 Tried on 2026-12-05, in a clean copy of the project at 7fd67fe0fda67695ab1213414ee6d46eba718183.
 
 ## Environment, setup and provenance
