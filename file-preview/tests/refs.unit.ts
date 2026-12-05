@@ -129,6 +129,11 @@ The file package.json has config
       strictEqual(readmeRefs.length, 1, 'should deduplicate same path')
     })
 
+    test('same path as a markdown link target and in backticks yields one ref', async () => {
+      const refs = await findFileRefs('[a](README.md) and `README.md`', cwd, stat)
+      strictEqual(refs.length, 1)
+    })
+
     test('same path with different line ranges deduplicates by path+range', async () => {
       const text = 'See src/index.ts:10 and src/index.ts:10-20'
       const refs = await findFileRefs(text, cwd, stat)
@@ -182,6 +187,30 @@ The file package.json has config
       deepStrictEqual(refs.map(r => r.path), [
         '/home/user/project/README.md',
         '/home/user/project/筆記.md',
+      ])
+    })
+
+    test('ASCII brackets, quotes and emphasis around a path are not part of it', async () => {
+      const text = '(see src/index.ts) **README.md** "src/utils.ts" **src/index.ts:12** (src/utils.ts:3)'
+      const refs = await findFileRefs(text, cwd, stat)
+      deepStrictEqual(refs.map(r => `${r.path}:${r.line ?? ''}`).sort(), [
+        '/home/user/project/README.md:',
+        '/home/user/project/src/index.ts:',
+        '/home/user/project/src/index.ts:12',
+        '/home/user/project/src/utils.ts:',
+        '/home/user/project/src/utils.ts:3',
+      ])
+    })
+
+    test('line refs whose path has CJK characters', async () => {
+      existingFiles.add('/home/user/project/docs/筆記.md')
+      // An ASCII path written straight after CJK text, with no space, still links.
+      const refs = await findFileRefs('見 docs/筆記.md:12 與 筆記.md#L3，請看src/index.ts:12', cwd, stat)
+      existingFiles.delete('/home/user/project/docs/筆記.md')
+      deepStrictEqual(refs.map(r => `${r.path}:${r.line}`), [
+        '/home/user/project/docs/筆記.md:12',
+        '/home/user/project/src/index.ts:12',
+        '/home/user/project/筆記.md:3',
       ])
     })
 

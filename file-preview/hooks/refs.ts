@@ -5,8 +5,9 @@ export interface FileRef {
 }
 
 const MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g
-const PATH_LINE_COLON_REGEX = /(?<![\w.@~+/\\:\])-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\w.@~+/\\-]+)(?::(\d+)(?:-(\d+))?)(?![\w])/g
-const PATH_LINE_HASH_REGEX = /(?<![\w.@~+/\\:\])-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\w.@~+/\\-]+)#L(\d+)(?:-L?(\d+))?(?![\w])/g
+// A path's characters are letters and digits of any script, so a CJK file name is whole.
+const PATH_LINE_COLON_REGEX = /(?<![\p{L}\p{N}_.@~+/\\:\])\-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\p{L}\p{N}_.@~+/\\\-]+)(?::(\d+)(?:-(\d+))?)(?![\w])/gu
+const PATH_LINE_HASH_REGEX = /(?<![\p{L}\p{N}_.@~+/\\:\])\-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\p{L}\p{N}_.@~+/\\\-]+)#L(\d+)(?:-L?(\d+))?(?![\w])/gu
 const BACKTICK_PATH_REGEX = /`([^`]+)`/g
 // Full-width punctuation and brackets that end or enclose a path in CJK prose.
 const CJK_PUNCT = '。，、；：！？（）【】「」『』《》〈〉'
@@ -38,8 +39,6 @@ function isAbsolutePath(p: string): boolean {
   return p.startsWith('/') || /^[A-Za-z]:/.test(p)
 }
 
-
-
 function isKnownExtension(path: string): boolean {
   const ext = path.split('.').pop()?.toLowerCase()
   return ext ? KNOWN_EXTENSIONS.has(ext) : false
@@ -49,8 +48,18 @@ function normalizePath(path: string): string {
   return path.replace(/\\/g, '/')
 }
 
-function stripTrailingPunctuation(path: string): string {
-  return path.replace(/[.,;:]+$/, '')
+// ASCII brackets and quotes around a prose token, sentence punctuation after it,
+// and Markdown emphasis only as a matching pair, so `.eslintrc`, `./a` and
+// `__init__.py` keep their leading characters.
+function stripWrappers(token: string): string {
+  let t = token
+  for (let prev = ''; prev !== t; ) {
+    prev = t
+    t = t.replace(/^[()[\]{}<>"']+/, '').replace(/[()[\]{}<>"'.,;:]+$/, '')
+    const emphasis = /^([*_]+)(.+?)([*_]+)$/.exec(t)
+    if (emphasis && emphasis[1] === emphasis[3]) t = emphasis[2] ?? ''
+  }
+  return t
 }
 
 function isLikelyFilePath(token: string): boolean {
@@ -73,6 +82,19 @@ async function resolveAndCheck(
   return { path: normalized }
 }
 
+// A line ref's path match starts at the first letter of its word, so an ASCII
+// path written straight after CJK text (`請看src/a.ts:12`) is also tried alone.
+async function resolveLineRefPath(
+  candidate: string,
+  cwd: string,
+  stat: (path: string) => Promise<boolean>
+): Promise<FileRef | null> {
+  const ref = await resolveAndCheck(candidate, cwd, stat)
+  const ascii = candidate.replace(/^[^\x00-\x7f]+/, '')
+  if (ref || !ascii || ascii === candidate) return ref
+  return resolveAndCheck(ascii, cwd, stat)
+}
+
 export async function findFileRefs(
   text: string,
   cwd: string,
@@ -80,6 +102,15 @@ export async function findFileRefs(
 ): Promise<FileRef[]> {
   const refs: FileRef[] = []
   const seen = new Set<string>()
+  // Adds a ref unless the same path and range is in already; true once the cap is reached.
+  const push = (ref: FileRef): boolean => {
+    const key = `${ref.path}:${ref.line ?? ''}-${ref.end ?? ''}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      refs.push(ref)
+    }
+    return refs.length >= LIMIT
+  }
 
   // 1. Markdown links: [label](target)
   for (const match of text.matchAll(MARKDOWN_LINK_REGEX)) {
@@ -104,12 +135,7 @@ export async function findFileRefs(
         ref.line = line
         ref.end = end ?? line
       }
-      const key = `${ref.path}:${ref.line ?? ''}-${ref.end ?? ''}`
-      if (!seen.has(key)) {
-        seen.add(key)
-        refs.push(ref)
-        if (refs.length >= LIMIT) return refs
-      }
+      if (push(ref)) return refs
     }
   }
 
@@ -122,17 +148,8 @@ export async function findFileRefs(
     const line = Number(match[2])
     const end = match[3] ? Number(match[3]) : line
 
-    const ref = await resolveAndCheck(path, cwd, stat)
-    if (ref) {
-      ref.line = line
-      ref.end = end
-      const key = `${ref.path}:${line}-${end}`
-      if (!seen.has(key)) {
-        seen.add(key)
-        refs.push(ref)
-        if (refs.length >= LIMIT) return refs
-      }
-    }
+    const ref = await resolveLineRefPath(path, cwd, stat)
+    if (ref && push({ ...ref, line, end })) return refs
   }
 
   // 3. Path with line (hash syntax): path#Lline, path#Lline-Lend
@@ -144,17 +161,8 @@ export async function findFileRefs(
     const line = Number(match[2])
     const end = match[3] ? Number(match[3]) : line
 
-    const ref = await resolveAndCheck(path, cwd, stat)
-    if (ref) {
-      ref.line = line
-      ref.end = end
-      const key = `${ref.path}:${line}-${end}`
-      if (!seen.has(key)) {
-        seen.add(key)
-        refs.push(ref)
-        if (refs.length >= LIMIT) return refs
-      }
-    }
+    const ref = await resolveLineRefPath(path, cwd, stat)
+    if (ref && push({ ...ref, line, end })) return refs
   }
 
   // 4. Backtick-quoted paths: `path`
@@ -163,39 +171,22 @@ export async function findFileRefs(
     if (!isLikelyFilePath(content)) continue
 
     const ref = await resolveAndCheck(content, cwd, stat)
-    if (ref) {
-      const key = `${ref.path}:`
-      if (!seen.has(key)) {
-        seen.add(key)
-        refs.push(ref)
-        if (refs.length >= LIMIT) return refs
-      }
-    }
+    if (ref && push(ref)) return refs
   }
 
   // 5. Bare paths in prose - tokens containing / or known extension
   // Split text into tokens at whitespace and CJK punctuation/brackets
   const tokens = text.split(PROSE_SEPARATOR_REGEX)
   for (const token of tokens) {
-    const trimmed = token.trim()
-    if (!trimmed || /^(https?:)?$/.test(trimmed)) continue
+    // Drop wrappers (e.g. "(README.md)," or "**package.json**")
+    const cleaned = stripWrappers(token.trim())
+    if (!cleaned || /^(https?:)?$/.test(cleaned)) continue
     // Skip if it looks like a URL
-    if (/^https?:\/\//.test(trimmed)) continue
-    // Clean trailing punctuation (e.g. "README.md," or "package.json.")
-    const cleanedToken = stripTrailingPunctuation(trimmed)
-    if (!isLikelyFilePath(cleanedToken)) continue
-    // Skip if already captured by other extractors (markdown link target, backticks, line refs)
-    const cleaned = cleanedToken
+    if (/^https?:\/\//.test(cleaned)) continue
+    if (!isLikelyFilePath(cleaned)) continue
 
     const ref = await resolveAndCheck(cleaned, cwd, stat)
-    if (ref) {
-      const key = `${ref.path}:`
-      if (!seen.has(key)) {
-        seen.add(key)
-        refs.push(ref)
-        if (refs.length >= LIMIT) return refs
-      }
-    }
+    if (ref && push(ref)) return refs
   }
 
   return refs
