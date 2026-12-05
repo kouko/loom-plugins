@@ -43,12 +43,13 @@ export async function loadDiff(
     mergeBase = mb.stdout.trim()
   }
 
-  const diffArgs =
-    base === 'branch'
-      ? ['diff', '--no-color', '-U3', mergeBase!, '--', file]
-      : ['diff', '--no-color', '-U3', 'HEAD', '--', file]
-
-  const diffRun = await run(diffArgs)
+  // A repository's own config must not run commands or hide hunks: no external
+  // diff driver, no textconv filter, no fsmonitor hook.
+  const noHooks = ['-c', 'core.fsmonitor=false']
+  const diffRun = await run([
+    ...noHooks, 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '-U3',
+    base === 'branch' ? mergeBase! : 'HEAD', '--', file,
+  ])
 
   if (diffRun.exitCode !== 0 && !diffRun.stdout.trim()) {
     if (/not a git repository/i.test(diffRun.stderr)) {
@@ -61,7 +62,16 @@ export async function loadDiff(
   }
 
   if (!diffRun.stdout.trim()) {
+    // git diff of a file git does not track is empty too.
+    const tracked = await run([...noHooks, 'ls-files', '--error-unmatch', '--', file])
+    if (tracked.exitCode !== 0) {
+      return { kind: 'unavailable', reason: '檔案尚未加入 git' }
+    }
     return { kind: 'no-changes' }
+  }
+
+  if (/^Binary files .* differ$/m.test(diffRun.stdout)) {
+    return { kind: 'unavailable', reason: '無法比對二進位檔' }
   }
 
   const hunks = parseHunks(diffRun.stdout)

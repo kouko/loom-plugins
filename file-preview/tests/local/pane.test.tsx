@@ -44,8 +44,11 @@ function fakeEngine(
     return { value: { isPlaced: true } }
   })
   on('process.run', async (_, e) => {
-    const [program, command, ...rest] = e.argv
+    const [program, ...args] = e.argv
     if (program !== 'git') return ran(127, '', `${program}: command not found`)
+    // `-c key=value` options come before the git command.
+    while (args[0] === '-c') args.splice(0, 2)
+    const [command, ...rest] = args
     // A failing merge base models a repository with no `main`, as git answers.
     if (command === 'rev-parse' && rest.includes('--is-inside-work-tree')) return ran(0, 'true\n')
     if (command === 'rev-parse' && rest.includes('--verify')) return ran(mergeBaseExit ? 1 : 0, mergeBaseExit ? '' : 'main123\n')

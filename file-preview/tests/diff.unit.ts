@@ -240,4 +240,52 @@ index abc123..def456 100644
     ok(result.kind === 'unavailable')
     strictEqual(result.reason, '找不到 main branch')
   })
+
+  // A repo's diff.external / textconv / fsmonitor config must neither hide hunks nor run commands.
+  test('diff-ignores-repo-command-config: both bases pass the no-ext-diff, no-textconv and fsmonitor-off flags', async () => {
+    for (const base of ['uncommitted', 'branch'] as const) {
+      const calls: string[][] = []
+      const run: RunFn = async (argv) => {
+        calls.push(argv)
+        return { exitCode: 0, stdout: argv.includes('merge-base') ? 'mb1\n' : '', stderr: '' }
+      }
+      await loadDiff(run, '/r/a.txt', base)
+      const diff = calls.find(a => a.includes('diff'))
+      ok(diff, base)
+      for (const flag of ['--no-ext-diff', '--no-textconv']) ok(diff.includes(flag), `${base} ${flag}`)
+      for (const call of calls.filter(a => a.includes('diff') || a.includes('ls-files'))) {
+        strictEqual(call.slice(0, 2).join(' '), '-c core.fsmonitor=false', `${base} ${call.join(' ')}`)
+      }
+    }
+  })
+
+  // Real git: `git diff HEAD -- <untracked>` prints nothing and exits 0;
+  // `git ls-files --error-unmatch -- <untracked>` exits 1.
+  test('untracked-file-unavailable: an empty diff of an untracked file is not no-changes', async () => {
+    for (const base of ['uncommitted', 'branch'] as const) {
+      const run: RunFn = async (argv) => {
+        if (argv.includes('ls-files')) {
+          return { exitCode: 1, stdout: '', stderr: "error: pathspec '/r/new.txt' did not match any file(s) known to git\n" }
+        }
+        return { exitCode: 0, stdout: argv.includes('merge-base') ? 'mb1\n' : '', stderr: '' }
+      }
+      const result = await loadDiff(run, '/r/new.txt', base)
+      ok(result.kind === 'unavailable', base)
+      strictEqual(result.reason, '檔案尚未加入 git')
+    }
+  })
+
+  // Real git for a changed binary file prints a header and this one line, no hunks.
+  test('binary-change-unavailable: a Binary files differ line is not no-changes', async () => {
+    const run: RunFn = async (argv) => ({
+      exitCode: 0,
+      stdout: argv.includes('diff')
+        ? 'diff --git a/img.png b/img.png\nindex 1..2 100644\nBinary files a/img.png and b/img.png differ\n'
+        : '',
+      stderr: '',
+    })
+    const result = await loadDiff(run, '/r/img.png', 'uncommitted')
+    ok(result.kind === 'unavailable')
+    strictEqual(result.reason, '無法比對二進位檔')
+  })
 })

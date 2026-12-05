@@ -9,11 +9,14 @@ declare module 'claude-code' {
   interface PreviewCode { kind: 'code'; text: string; startLine: number; truncated?: boolean }
   type Preview = PreviewMissing | PreviewBinary | PreviewMarkdown | PreviewCode
 
-  interface DiffRowSame { kind: 'same'; leftLine?: number; leftText?: string; rightLine?: number; rightText?: string }
-  interface DiffRowAdd { kind: 'add'; rightLine?: number; rightText?: string }
-  interface DiffRowRemove { kind: 'remove'; leftLine?: number; leftText?: string }
-  interface DiffRowReplace { kind: 'replace'; leftLine?: number; leftText?: string; rightLine?: number; rightText?: string }
-  type DiffRow = DiffRowSame | DiffRowAdd | DiffRowRemove | DiffRowReplace
+  // Same shape as DiffRow in hooks/diff.ts, the source; change both together.
+  interface DiffRow {
+    kind: 'same' | 'add' | 'remove' | 'replace'
+    leftLine?: number
+    leftText?: string
+    rightLine?: number
+    rightText?: string
+  }
 
   interface DiffOkRows { kind: 'ok-rows'; rows: DiffRow[] }
   interface DiffNoChanges { kind: 'no-changes' }
