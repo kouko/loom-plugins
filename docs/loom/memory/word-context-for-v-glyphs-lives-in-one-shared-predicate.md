@@ -3,7 +3,7 @@ name: word-context-for-v-glyphs-lives-in-one-shared-predicate
 description: The prose-pipe guard in loom-visualization's checks_ascii misread three shapes of word-adjacent v/^ — a v after `_`, an adjacent v-run (vvverbose), and a CJK neighbour invisible in display-column cell lookup — because word context was a single isalnum cell test; the fix put the predicate in glyphs.py (isalnum or `_` only — box-drawing glyphs and arrows stay outside word content), made neighbour lookup char-adjacent, and made the guard step over v/^ runs bounded by word content; pin one counter-example per shape
 type: gotcha
 sources:
-  - resource: change 2026-12-04-visualization-boxed-dag-nodes (2026-12-04) — external Codex audit Finding 1; counter-examples re-run and verified at HEAD by the orchestrator; fix in commit 0a193d635
+  - resource: change 2026-12-04-visualization-boxed-dag-nodes (2026-12-04) — external Codex audit Finding 1; counter-examples re-run and verified at HEAD by the orchestrator; fix in commit 0a193d635, narrowed in 1caee2aa7
 ---
 
 Acceptance 1 of that change says a prose `|` above a word containing `v`
@@ -30,6 +30,7 @@ arrows are not; neighbour lookup is char-adjacent over the raw string, so a
 CJK neighbour is seen across its span; and the guard steps over a v/^ run bounded by word
 content before deciding arrow vs word. Verification technique worth keeping:
 differential the fixed scripts against the base over the pinned broken-diagram
-shapes (14 here) and require byte-identical stdout and exit codes, so the
-widening provably cannot swallow a stem (`─v─`, `│v│`, adjacent `vv` fan-out
-stay clean; broken diagrams keep their line and column).
+shapes (8 inputs N1–N8 inside the recorded 23/24-input differential runs here)
+and require byte-identical stdout and exit codes, so the widening provably
+cannot swallow a stem (`─v─`, `│v│`, adjacent `vv` fan-out stay clean; broken
+diagrams keep their line and column).
