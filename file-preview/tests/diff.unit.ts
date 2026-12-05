@@ -216,16 +216,28 @@ index abc123..def456 100644
   })
 
   // Repo with no commits: real git says "fatal: bad revision 'HEAD'", exit 128
-  test('no-commits-unavailable: bad revision HEAD returns unavailable with a reason', async () => {
-    const fakeRun: RunFn = async () => ({
-      exitCode: 128,
-      stdout: '',
-      stderr: "fatal: bad revision 'HEAD'\n",
-    })
+  // Captured from a fresh `git init`: inside a work tree, main absent, HEAD unborn.
+  const noCommitsRun: RunFn = async (argv) => {
+    if (argv.includes('--is-inside-work-tree')) {
+      return { exitCode: 0, stdout: 'true\n', stderr: '' }
+    }
+    if (argv.includes('--verify')) {
+      return { exitCode: 1, stdout: '', stderr: '' }
+    }
+    return { exitCode: 128, stdout: '', stderr: "fatal: bad revision 'HEAD'\n" }
+  }
 
-    const result = await loadDiff(fakeRun, 'a.txt', 'uncommitted')
+  test('no-commits-unavailable: bad revision HEAD returns the no-commits reason', async () => {
+    const result = await loadDiff(noCommitsRun, 'a.txt', 'uncommitted')
 
     ok(result.kind === 'unavailable')
-    ok(result.reason.length > 0)
+    strictEqual(result.reason, '尚無 commit 可比對')
+  })
+
+  test('no-commits-branch-unavailable: a repo with no commits has no main to compare against', async () => {
+    const result = await loadDiff(noCommitsRun, 'a.txt', 'branch')
+
+    ok(result.kind === 'unavailable')
+    strictEqual(result.reason, '找不到 main branch')
   })
 })
