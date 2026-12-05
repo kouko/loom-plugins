@@ -1,5 +1,5 @@
 # Conditional loom-memory operation procedures — plan
-intent: 2026-12-05-loom-memory-operation-extraction@82a407c9d
+intent: 2026-12-05-loom-memory-operation-extraction@ce855a931
 charter: 1.1
 
 ## Current State Evidence
