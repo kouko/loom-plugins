@@ -434,6 +434,18 @@ def test_double_separator_is_flagged():
     assert any("separator" in m.lower() for m in messages)
 
 
+def test_side_by_side_boxes_each_checked_in_its_own_columns():
+    """Only the right box (cols 7..12) has a separator over its bottom border."""
+    boxes = [
+        "┌────┐ ┌────┐",
+        "│ A  │ │ B  │",
+        "├────┤ ├────┤",
+        "│ a  │ └────┘",
+        "└────┘",
+    ]
+    assert [(ln, col) for ln, col, _msg in nodes_find_issues(boxes)] == [(3, 7)]
+
+
 def test_nodes_issue_tuple_shape():
     issues = nodes_find_issues(SEPARATOR_FIRST_LINE.splitlines())
     if issues:
@@ -461,6 +473,35 @@ def test_ascii_broken_pipe_flagged_with_line_col():
     assert [(ln, col) for ln, col, _msg in issues] == [(2, 5)]
     # Two parallel trunks, the right one drifted: not an empty table row.
     assert ascii_find_issues(["A    B", "|     |", "|    |", "C    D"]) != []
+
+
+def test_prose_pipe_over_v_word_no_issue():
+    # A letter inside a word is not an arrowhead: `|` over "via", `^` over `|`.
+    assert analyze("run a | b\n      via ssh")[1] == []
+    assert analyze("Pick a | b here\n       v1 is next")[1] == []
+    assert analyze("see ^x\n    | y")[1] == []
+    # A v beside a ^ is an arrowhead, not a word: the ^ still caps its lane.
+    assert analyze("A\n|B\nv^\nC|\n D")[1] == []
+    # A word letter v or ^ ends a stem like any label, below or above it.
+    box = "+-------+\n| build |\n+---+---+\n"
+    assert analyze(box + "    |\n    via ssh")[1] == []
+    assert analyze("    via ssh\n    |\n+---+---+\n| build |\n+-------+")[1] == []
+    assert analyze(box + "    |\n   2^8 hosts")[1] == []
+    # The word test covers the whole v/^ run: '_' and CJK are word content,
+    # and a run bounded by word content is letters even when its neighbours
+    # are v or ^ — so the prose pipe above stays prose.
+    assert analyze("x | y\n  v_value")[1] == []
+    assert analyze("x | y\n  vvverbose")[1] == []
+    assert analyze("x   | y\n  中v")[1] == []
+
+
+def test_ascii_v_on_box_drawing_run_keeps_its_stem():
+    # glyphs.py's docstring: box-drawing glyphs are not word content, so a `v`
+    # sitting on a ─ run keeps its stem and the `|` above it stays connected.
+    region = "┌───────┐\n│  src  │\n└───┬───┘\n    |\n   ─v─"
+    assert analyze(region)[1] == []
+    # The region is really checked: a `v` one column off the stem is drift.
+    assert analyze("┌───────┐\n│  src  │\n└───┬───┘\n    |\n  ─v──")[1] != []
 
 
 def test_ascii_aligned_dag_no_drift():

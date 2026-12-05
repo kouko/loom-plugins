@@ -1,0 +1,144 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-04-visualization-boxed-dag-nodes",
+  "content_digest": "9a56126b7d8dda3646138b22aa6e2ddbbbd3a2e6",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/loom-visualization/test_adversarial_boxed_dag.py",
+      "artifact": "loom-workflow/tests/loom-visualization/test_adversarial_boxed_dag.py",
+      "result": "pass",
+      "command_digest": "317db8ad7405b75828e0544747531f47fdf3000c1856867c6afa242d628da234"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code-a6e26233",
+      "vendor": "anthropic",
+      "model": "Qwen4-35B-A3B-oQ4e-mtp",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "6498496895dade0c78ae0ea295ed2cd17ce6f05e",
+      "review_target_sha": "1caee2aa78f4cec80e8d3cea7f7c1c283c0923e5",
+      "dimension_scores": {
+        "security": "PASS — delta touches only local text-check scripts; no injection, auth, secrets, deserialization or encoding-attack surface (checks read diagram text, output tuples).",
+        "architecture": "PASS — the shared word-context predicate lives in glyphs.py, the taxonomy SSOT the check modules already import (code-design §4 shared-extraction rule); checks_ascii keeps the single consumer; no boundary or dependency-direction change.",
+        "correctness": "PASS — R2 finding stays fixed (word v under a | stem reads as label); independent differentials: repo-wide sweep of 1,136 fenced blocks over 2,000 tracked .md files shows 0 new head-only flags vs base 6498496 (the one base→head difference is a correctly removed Mermaid false positive, live since R2's PASS), bb2084d55-vs-HEAD sweep shows 0/1136 differences, 10 pinned broken plain-ASCII shapes byte-identical vs base, the 3 prose counter-examples flip flagged→clean exactly as claimed, and the stem region is RED at 0dd3fe871 / GREEN at HEAD with the drift guard still firing.",
+        "naming": "PASS — is_word_char says what it is; _standalone's run-skip variables (starts/i/step/j) are clear at 19 lines.",
+        "tests": "PASS — reviewer ran every changed test file: test_ascii_checks.py 33 passed, test_adversarial_boxed_dag.py 3 passed, loom-visualization suite + test_release_metadata.py 302 passed; new cases assert verdicts through the public entries (analyze / ascii_find_issues), carry literal expected values from the intent's Acceptance, the stem test includes a drift guard so the clean region cannot pass vacuously, and the new prose assertions extend the existing case per tests-standard §6; RED evidence confirmed by re-running the shapes at bb2084d55 and 0dd3fe871.",
+        "refactoring": "PASS — the divergent per-module neighbour predicates were replaced by one shared predicate; no duplication left in checks_ascii.",
+        "cross-task-coherence": "PASS — CHANGELOG 5.30.0 bullet, memory entry, index line, glyphs.py and _standalone docstrings, and the tests all describe the same final behavior (isalnum or '_', CJK/full-width in, box-drawing/arrows out, runs stepped); no task quietly exceeded its fix.",
+        "external-surface-grounding": "N/A — the delta calls no surface the author does not own; pure stdlib text processing.",
+        "principles-conformance": "PASS — no violation of any non-negotiable in PRINCIPLES.md; non-negotiable 4 honored (each new behavior class arrived with a pinned regression case).",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md in the repository.",
+        "deliberate-simplification": "PASS — the run-skip heuristic names its ceiling in the docstring and memory (a run bounded by word content is letters; blank/end keeps arrows), and the narrowing removed an over-broad rule rather than adding a special case.",
+        "deletion-first": "PASS — the delta adds one 2-line shared predicate with a live consumer replacing an inline divergent test, and deletes nothing that was load-bearing; no new flags, config or extension points."
+      },
+      "findings": [],
+      "notes": [
+        "HEAD advanced to eae8a65ca (docs-only acceptance re-run at 1caee2aa7) during this review; git diff 1caee2aa7..eae8a65ca touches only docs/loom/acceptance-test-report.md and evidence/acceptance-test-evidence.md, so functional content is identical to review_target_sha and this verdict binds it.",
+        "attestation.json still pins tested_commit bb2084d / reviewed_commit e104a1b7c — stale by design mid-round; finalize-review regenerates it after this terminal verdict, and the 5.30.0 version bump precedes it with pin tests passing.",
+        "This reviewer session is fresh (prior two sessions died to infrastructure error); R1/R2 verdicts were taken as given context, and every functional claim of the fix delta was independently re-verified as recorded above."
+      ]
+    },
+    {
+      "reviewer": "reviewer-skill-a0dd68f6",
+      "vendor": "anthropic",
+      "model": "Qwen4-35B-A3B-oQ4e-mtp",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "6498496895dade0c78ae0ea295ed2cd17ce6f05e",
+      "review_target_sha": "1caee2aa78f4cec80e8d3cea7f7c1c283c0923e5",
+      "dimension_scores": {
+        "omission": "PASS_WITH_NOTES — every obligation the delta carries is stated and checkable (SKILL.md Step 4 lists the plain-ASCII connector check and the blank-line rule; template 12 states the boxed-style condition and the box-width premise; no step's input is left to guess). One nit: the user-deferred Finding 2 has no home outside the merged change store.",
+        "ambiguity": "PASS — the delta adds no prose with a forking reading or an unsupported absolute. Template 12:31-41 and SKILL.md:160-168 are unchanged in this delta and read one way; a grep for determin/reproducib/same input across SKILL.md, template 12 and node-structure.md returns nothing, so the width-dependent outcome of the style condition (Finding 2, user-deferred) is not claimed to be deterministic anywhere.",
+        "inconsistency": "PASS_WITH_NOTES — the CHANGELOG bullet, glyphs.py's docstring, the memory entry's body and the code all state the same narrowed predicate ('alphanumeric or _'), and every line cite I opened is correct (CHANGELOG.md:7 heading, :11 prose-pipe bullet, checks_ascii.py:124 the single is_word_char call). One nit: template 12:35-36 scopes the 40-cell budget to generator payloads while node-structure.md:37-38 still states it unqualified.",
+        "incorrect-fact": "PASS_WITH_NOTES — verified true by opening or running every checkable claim: the CHANGELOG 5.30.0 bullet (is_word_char is True for _, 中, Ａ and False for ─│└┬┌┐┘━┃▼▲↑↓→← and for ，、; ─v─, │v│, └v┬ and adjacent vv report 0 issues at HEAD while v_value/vvverbose/中v were flagged at bb2084d55 and are clean at HEAD); version 5.30.0 in all four manifests, three loom-workflow READMEs and root README.md:18 and :136 against main's 5.29.0; the criterion run's 116 passed; the skill folder's 287 collected = the evidence's '282 passed, 5 skipped'; `git ls-files | grep -icE 'gen_dag|trace_edges'` → 0. One nit: the memory entry's sources line cites a commit whose predicate the entry's own body no longer describes.",
+        "missing-population": "PASS_WITH_NOTES — the numbers I could reconcile all carry their population (364 markdown files / 101 fenced blocks with the sweep scope named; 116 and 282+5 test counts; 29 models / 35 edges; 23 and 24 differential inputs). One nit: the memory entry's '(14 here)' names no run and matches none.",
+        "deletion-first": "PASS — the delta adds one one-line predicate to glyphs.py, the taxonomy SSOT three check modules already import, with its rule and rationale in the docstring; no new flag, config, extension point, module or forwarding function, and the fix narrowed the existing predicate instead of adding a second code path. The trial generator and edge tracer stay out of the repo (re-verified: 0 tracked files).",
+        "user-judgment-leak": "PASS — the acceptance report's open questions ask what the user wants or confirm behaviour, not technical answers existing decisions hold: the 180-vs-72 question resolves the gap between the user's global ≲72-col instruction and the new 180 default without re-asking the pinned 180 decision, and the description-verbatim and fan-in-grouping questions ask for rules the intent does not settle. No paid service, account the user must hold, or existing data leaving the machine is introduced; the agent-decided lines carry zero obligation and are reversible."
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "missing-population",
+          "anchor": "docs/loom/memory/word-context-for-v-glyphs-lives-in-one-shared-predicate.md:33",
+          "text": "nitpick (non-blocking): \"(14 here)\" gives a count with no population — no recorded run has 14 shapes. The evidence file records 12 inputs (bb2084d run), 23 inputs with 8 broken diagrams N1–N8 (0dd3fe871 run) and 24 inputs with 8 broken diagrams (1caee2aa7 run); the original run had 12 inputs with 5 broken diagrams, and the number 14 appears nowhere in the change store.",
+          "fix": "Replace \"(14 here)\" with the count the evidence records — e.g. \"(8 broken-diagram inputs N1–N8 inside a 23/24-input differential here)\" — or drop the parenthetical."
+        },
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/memory/word-context-for-v-glyphs-lives-in-one-shared-predicate.md:6",
+          "text": "nitpick (non-blocking): the sources line names 0a193d635 as the fix, but that commit's `is_word_char` was `ch.isalnum() or ch == \"_\" or not ch.isascii()` — the over-broad version the entry's own body (line 27-28) now contradicts; 1caee2aa7 narrowed it and updated the body, index and CHANGELOG without updating the citation.",
+          "fix": "Append the narrowing to the sources line, e.g. \"fix in commit 0a193d635, narrowed in 1caee2aa7\"."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-workflow/skills/loom-visualization/references/node-structure.md:37",
+          "text": "nitpick (non-blocking): template 12:35-36 states \"the 40-cell budget in references/node-structure.md is for generator payloads, not this template\", but node-structure.md's Width budget section still says \"Long prose in a box wraps at the default width budget (40 cells)\" with no scope, and its Scope A list includes task dependency steps — so the two files disagree about whether 40 cells governs template 12's boxed nodes. The acceptance drafters drew boxes up to 172 columns, so the override is followed in practice, which is why this is a nit.",
+          "fix": "Add one clause to node-structure.md:37-39 scoping the default — e.g. \"The 40-cell default is the generator's; template 12's boxed style wraps to the box's width within the width ceiling.\" The pin at test_references.py:624-626 only requires the strings \"40\" and \"width budget\", so it still passes."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "docs/loom/2026-12-04-visualization-boxed-dag-nodes/evidence/acceptance-test-evidence.md:241",
+          "text": "nitpick (non-blocking): the entry says Finding 2 \"was recorded as a follow-up by user decision\", but the only records are inside this change's store (this line and acceptance-test-report.md's 我替你決定的事 bullet); a repo-wide grep for the discretion finds nothing else — no intent, no memory entry, no follow-up index — so after merge the deferral is not findable by anyone who next touches the style condition. The change added a durable memory entry for Finding 1 and none for Finding 2.",
+          "fix": "Add one docs/loom/memory gotcha entry naming the discretion (the boxed-style condition's outcome depends on the drafter-chosen box width, so two drafters can pick different styles for one input) and the user's 2026-12-05 deferral, plus its index.md line — or open an intent for it."
+        }
+      ],
+      "notes": [
+        "HEAD moved during this review: the packet's review_target_sha 1caee2aa78f4cec80e8d3cea7f7c1c283c0923e5 is no longer HEAD — eae8a65caa3dcc8110f9a1699a5f10b92b2e5b27 (\"re-run acceptance test for boxed DAG nodes at 1caee2aa7\", acceptance-test-report.md + evidence only) sits on top. functional_content_digest is identical for both (9a56126b7d8dda3646138b22aa6e2ddbbbd3a2e6, computed with loom-code/scripts/loom_checker/digest.py), so finalize-review will accept a confirmation pinned to 1caee2aa7; I re-ran the adversarial file at eae8a65ca as well with the same result. At the packet's target the report still carried the previous run's bullet \"重測時發現一個小的新問題，我壓下來沒有擋合併\", which 1caee2aa7 had already closed; eae8a65ca replaces it with \"上一輪的小問題由這次修正收掉，我重測確認\", so no work is needed — I scored the docs dimensions against HEAD's content where the two differ.",
+        "attestation.json in the tree is stale for this round (tested_commit bb2084d, reviewed_commit e104a1b7c, content_digest d8409be2…) — the renewed finalization must regenerate it. The version side is already correct: 5.30.0 against main's 5.29.0, with the unreleased 5.30.0 CHANGELOG section amended rather than re-versioned, which the evidence records as deliberate. All four findings above sit in functional content (docs/loom/memory/**, a skill reference, the change store), not in publication_only_paths, so Ship cannot batch them as publication-only wording fixes — closing any of them needs a commit and a renewed finalization.",
+        "pytest pads its progress and summary lines to the terminal width (COLUMNS=200 produces a different string than the piped default), so the quoted probe lines below are from a piped non-TTY run of the declared command; compare a fresh run at the same width. The packet named no reviewer id for this round, so the confirmation's reviewer field is a placeholder the orchestrator must replace with the id finalize-review has registered for this round's skill reviewer."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "0b5b9dd22e306ed1adf38a93bf7d5abae43f52fc",
+  "tested_commit": "1caee2aa78f4cec80e8d3cea7f7c1c283c0923e5",
+  "reviewed_commit": "eae8a65caa3dcc8110f9a1699a5f10b92b2e5b27",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}

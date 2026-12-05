@@ -109,3 +109,7 @@ Focused command, using the existing environment:
 `PYTHONDONTWRITEBYTECODE=1 /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q -p no:cacheprovider loom-workflow/tests/scripts/test_critique_compaction.py loom-workflow/tests/critique/ loom-workflow/tests/scripts/test_release_metadata.py`
 — **25 passed**. Runtime source, frontmatter, frozen candidate and release
 metadata are unchanged by this correction. Full package suite remains delegated.
+
+## Merge recovery — 2026-12-05
+
+PR #199 landed first at d86c989f2 and consumed workflow 5.30.0. Land refused the dirty PR before merging. Preserve both changelog entries and update this change to 5.31.0; critique runtime and behavioral fixtures remain byte-identical. Existing release tests observed RED (10 failures), then rerun after synchronized metadata. This is the third and terminal functional review digest; earlier review rounds are retained. Requirements and prior human acceptance remain unchanged.

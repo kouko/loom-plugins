@@ -1,0 +1,349 @@
+{
+ "nodes": [
+  {
+   "id": "R",
+   "title": "int_xx_lnitem",
+   "body": [
+    "contract line items; source of every contract model"
+   ]
+  },
+  {
+   "id": "P1",
+   "title": "int_xx_aamd__contract__plan",
+   "body": [
+    "plan per module"
+   ]
+  },
+  {
+   "id": "P2",
+   "title": "int_xx_abmd__contract__plan",
+   "body": [
+    "intermediate"
+   ]
+  },
+  {
+   "id": "P3",
+   "title": "int_xx_acd__contract__plan",
+   "body": [
+    "population: any module under contract this month"
+   ]
+  },
+  {
+   "id": "C1",
+   "title": "int_xx_acd__contract__plan_change",
+   "body": [
+    "plan change, all modules"
+   ]
+  },
+  {
+   "id": "C2",
+   "title": "int_xx_aamd__contract__plan_change",
+   "body": [
+    "plan change, three named modules"
+   ]
+  },
+  {
+   "id": "F1",
+   "title": "int_xx_aad__contract__first_contract_start_date",
+   "body": [
+    "intermediate"
+   ]
+  },
+  {
+   "id": "F2",
+   "title": "int_xx_ad__contract__first_contract_start_date",
+   "body": [
+    "first contract month to exclude"
+   ]
+  },
+  {
+   "id": "L1",
+   "title": "int_xx_acd__contract__plan_length",
+   "body": [
+    "contract length, all modules"
+   ]
+  },
+  {
+   "id": "L2",
+   "title": "int_xx_acd__contract__plan_length_change",
+   "body": [
+    "contract length change, all modules"
+   ]
+  },
+  {
+   "id": "L3",
+   "title": "int_xx_aamd__contract__plan_length",
+   "body": [
+    "contract length per module"
+   ]
+  },
+  {
+   "id": "L4",
+   "title": "int_xx_aamd__contract__plan_length_change",
+   "body": [
+    "contract length change per module"
+   ]
+  },
+  {
+   "id": "G1",
+   "title": "int_xx_acd__contract__product_ids",
+   "body": [
+    "intermediate"
+   ]
+  },
+  {
+   "id": "G2",
+   "title": "int_xx_acd__contract__subsidy_programme",
+   "body": [
+    "subsidy programme flag"
+   ]
+  },
+  {
+   "id": "G3",
+   "title": "int_xx_acd__contract__subsidy_programme_change",
+   "body": [
+    "subsidy programme, this and last month"
+   ]
+  },
+  {
+   "id": "S1",
+   "title": "int_sd__daily_sales_data",
+   "body": [
+    "daily sales"
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "int_sd__monthly_sales_data__by_platform_service_payment",
+   "body": [
+    "monthly sales"
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "int_sd__smd__sales_data_monthly__by_service_type",
+   "body": [
+    "store × month revenue by service type"
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "int_xx_ad__product_acme1_store_id",
+   "body": [
+    "store to customer id"
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "int_xx_acd__operation_data__sales_data_monthly__by_service_type",
+   "body": [
+    "revenue source: customer × month"
+   ]
+  },
+  {
+   "id": "A1",
+   "title": "int_xx_ad__store_address",
+   "body": [
+    "city, district, metro area"
+   ]
+  },
+  {
+   "id": "A3",
+   "title": "int_xx_aud__near_campuses__by_campus",
+   "body": [
+    "per-campus data"
+   ]
+  },
+  {
+   "id": "A2",
+   "title": "int_xx_ad__near_campuses",
+   "body": [
+    "campus trade area; reads A1 and A3"
+   ]
+  },
+  {
+   "id": "X1",
+   "title": "int_xx_ad__region",
+   "body": [
+    "region filter"
+   ]
+  },
+  {
+   "id": "X2",
+   "title": "int_xx_ad__store_classification",
+   "body": [
+    "business type"
+   ]
+  },
+  {
+   "id": "X3",
+   "title": "int_xx_ad__sales_channel",
+   "body": [
+    "inbound channel"
+   ]
+  },
+  {
+   "id": "X4",
+   "title": "int_xx_ad__assignment_status",
+   "body": [
+    "lead source"
+   ]
+  },
+  {
+   "id": "X5",
+   "title": "int_xx_ad__store_open_status_before_received",
+   "body": [
+    "status before opening"
+   ]
+  },
+  {
+   "id": "NEW",
+   "title": "int_xx_ad__new_customer_profile",
+   "body": [
+    "the new table every line feeds"
+   ]
+  }
+ ],
+ "edges": [
+  [
+   "R",
+   "P1"
+  ],
+  [
+   "R",
+   "L1"
+  ],
+  [
+   "R",
+   "L3"
+  ],
+  [
+   "R",
+   "G1"
+  ],
+  [
+   "P1",
+   "P2"
+  ],
+  [
+   "P1",
+   "C2"
+  ],
+  [
+   "P2",
+   "P3"
+  ],
+  [
+   "P3",
+   "C1"
+  ],
+  [
+   "P3",
+   "NEW"
+  ],
+  [
+   "C1",
+   "NEW"
+  ],
+  [
+   "C2",
+   "F1"
+  ],
+  [
+   "C2",
+   "NEW"
+  ],
+  [
+   "F1",
+   "F2"
+  ],
+  [
+   "F2",
+   "NEW"
+  ],
+  [
+   "L1",
+   "L2"
+  ],
+  [
+   "L2",
+   "NEW"
+  ],
+  [
+   "L3",
+   "L4"
+  ],
+  [
+   "L4",
+   "NEW"
+  ],
+  [
+   "G1",
+   "G2"
+  ],
+  [
+   "G2",
+   "G3"
+  ],
+  [
+   "G3",
+   "NEW"
+  ],
+  [
+   "S1",
+   "S2"
+  ],
+  [
+   "S2",
+   "S3"
+  ],
+  [
+   "S3",
+   "S5"
+  ],
+  [
+   "S4",
+   "S5"
+  ],
+  [
+   "S5",
+   "NEW"
+  ],
+  [
+   "A1",
+   "A2"
+  ],
+  [
+   "A1",
+   "NEW"
+  ],
+  [
+   "A3",
+   "A2"
+  ],
+  [
+   "A2",
+   "NEW"
+  ],
+  [
+   "X1",
+   "NEW"
+  ],
+  [
+   "X2",
+   "NEW"
+  ],
+  [
+   "X3",
+   "NEW"
+  ],
+  [
+   "X4",
+   "NEW"
+  ],
+  [
+   "X5",
+   "NEW"
+  ]
+ ]
+}

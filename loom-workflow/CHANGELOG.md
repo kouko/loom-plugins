@@ -4,10 +4,18 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
-## [5.30.0] — 2026-12-04 — load critique procedures by selected mode
+## [5.31.0] — 2026-12-05 — load critique procedures by selected mode
 
 - Move critique's complete proposal and complexity procedures into directly routed references; retain shared mode selection, discipline and proposal-first evaluation of three or more proposals.
 - Require reading the selected full procedure before evaluation and preserve the four bundled mindset resources. The entry shrinks from 2,297 to 448 whitespace-delimited words; the complete skill package grows from 11,143 to 11,207 words. This is conditional loading, not a whole-package reduction.
+||||||| 649849689
+## [5.30.0] — 2026-12-04 — loom-visualization boxed DAG nodes, 180-column DAG ceiling, prose-pipe fix
+
+- Template 12 gains a boxed node style: name, a `├──┤` separator and at most three description lines, with the description copied as given. A written condition chooses boxed versus names plus a table, and the user's explicit request wins.
+- The DAG and lineage width ceiling is 180 columns by default, replaced by a width the user names; a diagram splits only past the ceiling, and any box may repeat across sub-diagrams.
+- `checks_ascii.py` no longer reads a `v` or `^` inside a word as a connector — word context now includes `_` and CJK/full-width word characters (alphanumerics; box-drawing glyphs and arrows are not word content), and adjacent arrows are not read as a word — so prose containing a pipe or a letter is not flagged.
+- `align.py` now flags a vertical edge one column off its `┬` or `┴` (`checks_kink.py`), and the node-structure check finds every box on a line, including a box beside a layer label or another box (`checks_nodes.py`); a diagram that passed in 5.29.0 can now fail.
+- SKILL.md Step 4 lists the plain-ASCII check and says to separate a table from a diagram with a blank line.
 
 ## [5.29.0] — 2026-12-04 — loom-visualization draws DAG / lineage with box-drawing layers; align.py checks plain-ASCII connectors
 

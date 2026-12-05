@@ -145,7 +145,7 @@ def test_ascii_blocks_pass_ported_checks():
         generated = {out for s, _, out in generator_examples(text)}
         ascii_blocks = fences(sections(text)["ASCII"])
         if name in ("12-task-dependencies.md", "13-cross-role-workflow.md"):
-            expected_blocks = 4 if name == "12-task-dependencies.md" else 1
+            expected_blocks = 5 if name == "12-task-dependencies.md" else 1
             assert len([block for lang, block in ascii_blocks if lang == ""]) == expected_blocks, name
         for lang, block in ascii_blocks:
             if lang in ("json", "mermaid"):
@@ -274,6 +274,123 @@ def test_template_dag_every_node_connected():
     for label in ("A: 定義介面契約", "B: 建立 API", "C: 撰寫用戶端", "D: 執行整合測試"):
         assert label in labels, labels
     assert labels.count("dim_store") == 2, labels  # one wide fan-in, split in two
+
+
+def _boxes(block):
+    """Return (name, description line count, top-edge `┴` count) per box."""
+    grid = _grid(block)
+    boxes = []
+    for (row, left), ch in sorted(grid.items()):
+        if ch != "┌":
+            continue
+        right = min(c for (r, c), g in grid.items() if r == row and c > left and g == "┐")
+        bottom = min(r for (r, c), g in grid.items() if c == left and r > row and g == "└")
+        separators = [r for r in range(row + 1, bottom) if grid.get((r, left)) == "├"]
+        name = "".join(grid.get((row + 1, c), "") for c in range(left + 1, right)).strip()
+        described = bottom - separators[0] - 1 if separators else 0
+        fan_in = [grid.get((row, c)) for c in range(left, right + 1)].count("┴")
+        boxes.append((name, described, fan_in))
+    return boxes
+
+
+def test_template_12_boxed_block_passes_align():
+    """A2 positive: a boxed example gives every box name, `├──┤` and 1-3 description lines."""
+    ascii_form = sections(_read("12-task-dependencies.md"))["ASCII"]
+    boxed = [b for lang, b in fences(ascii_form) if lang == "" and "├" in b]
+    assert boxed, "no boxed-style example block"
+    for block in boxed:
+        assert analyze(block)[1] == [], analyze(block)[1]
+        boxes = _boxes(block)
+        assert all(1 <= described <= 3 for _, described, _ in boxes), boxes
+        assert any(fan_in >= 2 for _, _, fan_in in boxes), "no fan-in box"
+        assert CJK.search(block) and "▼" in block and "┬" in block
+
+
+STYLE_PINS = (("Use", ("the boxed style when every description fits in three lines", "the width ceiling")),
+              ("put", ("descriptions in a table", "one model per cell")),
+              ("follow", ("that request", "explicitly asks for either style")))
+WIDTH_PINS = (("is", ("180 display columns", "The width ceiling")),
+              ("replaces", ("the default", "A width the user names")),
+              ("stays", ("in one code block", "A diagram within the ceiling")))
+
+
+def _pins_hold(text, pins):
+    sentences = gate_sentences(text)
+    return [literals for verb, literals in pins
+            if not any(pinned_sentence_ok(s, verb, literals) for s in sentences)]
+
+
+def test_template_12_states_style_condition():
+    """A3 positive: template 12 states when the boxed style and the table style apply."""
+    assert _pins_hold("Use the boxed style when every description fits in three lines and each row "
+                      "fits the width ceiling.", STYLE_PINS[:1]) == []
+    assert _pins_hold("Never use the boxed style when every description fits in three lines and each "
+                      "row fits the width ceiling.", STYLE_PINS[:1]) != []
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], STYLE_PINS) == []
+
+
+def test_template_12_width_180():
+    """A4 positive: the DAG ceiling is 180 columns, user-replaceable, unsplit within it."""
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], WIDTH_PINS) == []
+
+
+def test_template_12_has_no_72_rule():
+    """A4 negative: template 12 keeps no 72-column rule; 180 stays out of other templates."""
+    assert not re.search(r"\b72\b", _read("12-task-dependencies.md"))
+    for name in EXPECTED:
+        if name != "12-task-dependencies.md":
+            assert not re.search(r"\b180\b", _read(name)), name
+
+
+def test_skill_routes_to_winning_approach():
+    """A6 positive: the hand-drawn template keeps its boxed style; no `dag` generator shape exists."""
+    ascii_form = sections(_read("12-task-dependencies.md"))["ASCII"]
+    assert any(lang == "" and "├" in block for lang, block in fences(ascii_form))
+    assert _pins_hold(ascii_form, STYLE_PINS[:1]) == []
+    try:
+        render("dag", {})
+    except ValueError as exc:
+        assert "unknown shape" in str(exc)
+    else:
+        raise AssertionError("generate.py accepted a `dag` shape")
+
+
+def test_losing_approach_removed():
+    """A6 negative: the generator spike is deleted and nothing under loom-workflow/ names it."""
+    repo = SKILL_DIR.parents[2]
+    marker = "gen_" + "dag"  # split so this file does not name itself
+    assert not (repo / f"docs/loom/2026-12-04-visualization-boxed-dag-nodes/evidence/{marker}_spike.py").exists()
+    named = [p for p in (repo / "loom-workflow").rglob("*")
+             if p.is_file() and p.suffix != ".pyc" and marker in p.read_text(encoding="utf-8", errors="ignore")]
+    assert named == []
+
+
+def test_template_12_style_checked_after_split():
+    """A3 (a): the row-width condition is checked on every sub-diagram after a fan-in split."""
+    pin = (("applies", ("when every sub-diagram's rows fit", "after any fan-in split")),)
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pin) == []
+
+
+def test_template_12_any_box_repeats_across_sub_diagrams():
+    """A2 (b): any box may repeat across sub-diagrams, once per block, with a same-model line."""
+    pins = (("may", ("repeat across sub-diagrams", "Any box", "inside one code block each box appears once")),
+            ("add", ("one line telling the reader", "is the same model")))
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pins) == []
+
+
+def test_template_12_layer_labels_only_for_several_layers():
+    """A2 (c): rows carry layer labels only when the diagram spans more than one layer."""
+    pins = (("label", ("each layer at the left", "spans more than one layer")),
+            ("name", ("that layer once in the prose", "every model sits in one layer")))
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pins) == []
+
+
+def test_template_12_boxed_body_is_supplied_description():
+    """A2 (d): a boxed body is the supplied description as given, overriding node-structure."""
+    pins = (("is", ("the supplied description", "copied as given", "at most three lines")),
+            ("overrides", ("the `references/node-structure.md` rule", "In the boxed style the supplied description")),
+            ("reword", ("a description only when `align.py` fails", "out of the column that sets")))
+    assert _pins_hold(sections(_read("12-task-dependencies.md"))["ASCII"], pins) == []
 
 
 def test_cross_role_workflow_routes_owned_steps_and_handoffs():
