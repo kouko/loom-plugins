@@ -1,0 +1,193 @@
+export interface FileRef {
+  path: string
+  line?: number
+  end?: number
+}
+
+const MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g
+// A path's characters are letters and digits of any script, so a CJK file name is whole.
+const PATH_LINE_COLON_REGEX = /(?<![\p{L}\p{N}_.@~+/\\:\])\-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\p{L}\p{N}_.@~+/\\\-]+)(?::(\d+)(?:-(\d+))?)(?![\w])/gu
+const PATH_LINE_HASH_REGEX = /(?<![\p{L}\p{N}_.@~+/\\:\])\-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\p{L}\p{N}_.@~+/\\\-]+)#L(\d+)(?:-L?(\d+))?(?![\w])/gu
+const BACKTICK_PATH_REGEX = /`([^`]+)`/g
+// Full-width punctuation and brackets that end or enclose a path in CJK prose.
+const CJK_PUNCT = '。，、；：！？（）【】「」『』《》〈〉'
+const PROSE_SEPARATOR_REGEX = new RegExp(`[\\s${CJK_PUNCT}]+`)
+const CJK_EDGE_REGEX = new RegExp(`^[${CJK_PUNCT}]+|[${CJK_PUNCT}]+$`, 'g')
+
+const KNOWN_EXTENSIONS = new Set([
+  'js', 'ts', 'tsx', 'jsx', 'mjs', 'cjs', 'json', 'md', 'mdx',
+  'py', 'rs', 'go', 'java', 'kt', 'scala', 'cpp', 'cc', 'cxx', 'hpp', 'h',
+  'cs', 'rb', 'php', 'swift', 'm', 'mm', 'pl', 'pm', 'lua', 'r', 'jl',
+  'sh', 'bash', 'zsh', 'fish', 'ps1', 'bat', 'cmd', 'toml', 'yaml', 'yml',
+  'ini', 'cfg', 'conf', 'config', 'env', 'lock', 'sum', 'mod',
+  'html', 'htm', 'css', 'scss', 'sass', 'less', 'vue', 'svelte',
+  'sql', 'graphql', 'gql', 'proto', 'thrift', 'avsc',
+  'txt', 'text', 'log', 'csv', 'tsv', 'xml', 'xsd', 'xsl', 'wsdl',
+  'dockerfile', 'makefile', 'cmake', 'gradle', 'bazel', 'ninja',
+  'gitignore', 'gitattributes', 'gitmodules', 'editorconfig', 'prettierrc',
+  'eslintrc', 'stylelintrc', 'babelrc', 'tslint', 'jslint', 'jshintrc',
+  'npmrc', 'yarnrc', 'pnp', 'nvmrc', 'rvmrc', 'tool-versions',
+])
+
+const LIMIT = 20
+
+function posixJoin(base: string, rel: string): string {
+  return base.replace(/\\/g, '/') + '/' + rel.replace(/^\.\//, '')
+}
+
+function isAbsolutePath(p: string): boolean {
+  return p.startsWith('/') || /^[A-Za-z]:/.test(p)
+}
+
+function isKnownExtension(path: string): boolean {
+  const ext = path.split('.').pop()?.toLowerCase()
+  return ext ? KNOWN_EXTENSIONS.has(ext) : false
+}
+
+function normalizePath(path: string): string {
+  return path.replace(/\\/g, '/')
+}
+
+// ASCII brackets and quotes around a prose token, sentence punctuation after it,
+// and Markdown emphasis only as a matching pair, so `.eslintrc`, `./a` and
+// `__init__.py` keep their leading characters.
+function stripWrappers(token: string): string {
+  let t = token
+  for (let prev = ''; prev !== t; ) {
+    prev = t
+    t = t.replace(/^[()[\]{}<>"']+/, '').replace(/[()[\]{}<>"'.,;:]+$/, '')
+    const emphasis = /^([*_]+)(.+?)([*_]+)$/.exec(t)
+    if (emphasis && emphasis[1] === emphasis[3]) t = emphasis[2] ?? ''
+  }
+  return t
+}
+
+function isLikelyFilePath(token: string): boolean {
+  if (token.includes('/')) return true
+  if (isKnownExtension(token)) return true
+  if (/^[A-Za-z]:[\\/]/.test(token)) return true
+  if (token.startsWith('./') || token.startsWith('../')) return true
+  return false
+}
+
+async function resolveAndCheck(
+  candidate: string,
+  cwd: string,
+  stat: (path: string) => Promise<boolean>
+): Promise<FileRef | null> {
+  const absolutePath = isAbsolutePath(candidate) ? candidate : posixJoin(cwd, candidate)
+  const normalized = normalizePath(absolutePath)
+  const exists = await stat(normalized)
+  if (!exists) return null
+  return { path: normalized }
+}
+
+// A line ref's path match starts at the first letter of its word, so an ASCII
+// path written straight after CJK text (`請看src/a.ts:12`) is also tried alone.
+async function resolveLineRefPath(
+  candidate: string,
+  cwd: string,
+  stat: (path: string) => Promise<boolean>
+): Promise<FileRef | null> {
+  const ref = await resolveAndCheck(candidate, cwd, stat)
+  const ascii = candidate.replace(/^[^\x00-\x7f]+/, '')
+  if (ref || !ascii || ascii === candidate) return ref
+  return resolveAndCheck(ascii, cwd, stat)
+}
+
+export async function findFileRefs(
+  text: string,
+  cwd: string,
+  stat: (path: string) => Promise<boolean>
+): Promise<FileRef[]> {
+  const refs: FileRef[] = []
+  const seen = new Set<string>()
+  // Adds a ref unless the same path and range is in already; true once the cap is reached.
+  const push = (ref: FileRef): boolean => {
+    const key = `${ref.path}:${ref.line ?? ''}-${ref.end ?? ''}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      refs.push(ref)
+    }
+    return refs.length >= LIMIT
+  }
+
+  // 1. Markdown links: [label](target)
+  for (const match of text.matchAll(MARKDOWN_LINK_REGEX)) {
+    const target = match[2] ?? ''
+    // Check if target contains a line reference
+    const lineMatch = target.match(/^(.+?)(?::(\d+)(?:-(\d+))?|#L(\d+)(?:-L?(\d+))?)$/)
+    let path: string
+    let line: number | undefined
+    let end: number | undefined
+
+    if (lineMatch) {
+      path = lineMatch[1] ?? ''
+      line = Number(lineMatch[2] ?? lineMatch[4])
+      end = lineMatch[3] ? Number(lineMatch[3]) : (lineMatch[5] ? Number(lineMatch[5]) : line)
+    } else {
+      path = target
+    }
+
+    const ref = await resolveAndCheck(path, cwd, stat)
+    if (ref) {
+      if (line !== undefined) {
+        ref.line = line
+        ref.end = end ?? line
+      }
+      if (push(ref)) return refs
+    }
+  }
+
+  // 2. Path with line (colon syntax): path:line, path:line-end
+  for (const match of text.matchAll(PATH_LINE_COLON_REGEX)) {
+    const fullMatch = match[0]
+    const pathPart = fullMatch.match(/^(.+?):\d/)
+    if (!pathPart) continue
+    const path = pathPart[1] ?? ''
+    const line = Number(match[2])
+    const end = match[3] ? Number(match[3]) : line
+
+    const ref = await resolveLineRefPath(path, cwd, stat)
+    if (ref && push({ ...ref, line, end })) return refs
+  }
+
+  // 3. Path with line (hash syntax): path#Lline, path#Lline-Lend
+  for (const match of text.matchAll(PATH_LINE_HASH_REGEX)) {
+    const fullMatch = match[0]
+    const pathPart = fullMatch.match(/^(.+?)#L\d/)
+    if (!pathPart) continue
+    const path = pathPart[1] ?? ''
+    const line = Number(match[2])
+    const end = match[3] ? Number(match[3]) : line
+
+    const ref = await resolveLineRefPath(path, cwd, stat)
+    if (ref && push({ ...ref, line, end })) return refs
+  }
+
+  // 4. Backtick-quoted paths: `path`
+  for (const match of text.matchAll(BACKTICK_PATH_REGEX)) {
+    const content = (match[1] ?? '').trim().replace(CJK_EDGE_REGEX, '')
+    if (!isLikelyFilePath(content)) continue
+
+    const ref = await resolveAndCheck(content, cwd, stat)
+    if (ref && push(ref)) return refs
+  }
+
+  // 5. Bare paths in prose - tokens containing / or known extension
+  // Split text into tokens at whitespace and CJK punctuation/brackets
+  const tokens = text.split(PROSE_SEPARATOR_REGEX)
+  for (const token of tokens) {
+    // Drop wrappers (e.g. "(README.md)," or "**package.json**")
+    const cleaned = stripWrappers(token.trim())
+    if (!cleaned || /^(https?:)?$/.test(cleaned)) continue
+    // Skip if it looks like a URL
+    if (/^https?:\/\//.test(cleaned)) continue
+    if (!isLikelyFilePath(cleaned)) continue
+
+    const ref = await resolveAndCheck(cleaned, cwd, stat)
+    if (ref && push(ref)) return refs
+  }
+
+  return refs
+}

@@ -1,0 +1,221 @@
+/**
+ * Side-by-side diff builder for the file-preview pane.
+ * Pure module: never runs a process, never imports claude-code.
+ */
+
+export type RunFn = (argv: string[], cwd?: string) => Promise<{ exitCode: number; stdout: string; stderr: string }>
+
+export type DiffRow = {
+  kind: 'same' | 'add' | 'remove' | 'replace'
+  leftLine?: number
+  leftText?: string
+  rightLine?: number
+  rightText?: string
+}
+
+export type DiffResult =
+  | { kind: 'ok-rows'; rows: DiffRow[] }
+  | { kind: 'no-changes' }
+  | { kind: 'unavailable'; reason: string }
+
+export async function loadDiff(
+  run: RunFn,
+  file: string,
+  base: 'uncommitted' | 'branch'
+): Promise<DiffResult> {
+  let mergeBase: string | undefined
+
+  // Establish repository state first: later git failures are ambiguous outside a repo.
+  const inside = await run(['rev-parse', '--is-inside-work-tree'])
+  if (inside.exitCode !== 0) {
+    return { kind: 'unavailable', reason: '不是 git repository' }
+  }
+
+  if (base === 'branch') {
+    const main = await run(['rev-parse', '--verify', '--quiet', 'main'])
+    if (main.exitCode !== 0) {
+      return { kind: 'unavailable', reason: '找不到 main branch' }
+    }
+    const mb = await run(['merge-base', 'main', 'HEAD'])
+    if (mb.exitCode !== 0) {
+      return { kind: 'unavailable', reason: '無法找到 main 與目前 HEAD 的共同祖先' }
+    }
+    mergeBase = mb.stdout.trim()
+  }
+
+  // A repository's own config must not run commands or hide hunks: no external
+  // diff driver, no textconv filter, no fsmonitor hook.
+  const noHooks = ['-c', 'core.fsmonitor=false']
+  const diffRun = await run([
+    ...noHooks, 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '-U3',
+    base === 'branch' ? mergeBase! : 'HEAD', '--', file,
+  ])
+
+  if (diffRun.exitCode !== 0 && !diffRun.stdout.trim()) {
+    if (/not a git repository/i.test(diffRun.stderr)) {
+      return { kind: 'unavailable', reason: '不是 git repository' }
+    }
+    if (/bad revision 'HEAD'|unknown revision/i.test(diffRun.stderr)) {
+      return { kind: 'unavailable', reason: '尚無 commit 可比對' }
+    }
+    return { kind: 'unavailable', reason: 'git diff 失敗' }
+  }
+
+  if (!diffRun.stdout.trim()) {
+    // git diff of a file git does not track is empty too.
+    const tracked = await run([...noHooks, 'ls-files', '--error-unmatch', '--', file])
+    if (tracked.exitCode !== 0) {
+      return { kind: 'unavailable', reason: '檔案尚未加入 git' }
+    }
+    return { kind: 'no-changes' }
+  }
+
+  if (/^Binary files .* differ$/m.test(diffRun.stdout)) {
+    return { kind: 'unavailable', reason: '二進位檔' }
+  }
+
+  const hunks = parseHunks(diffRun.stdout)
+  const rows: DiffRow[] = []
+
+  for (const hunk of hunks) {
+    rows.push(...alignHunk(hunk))
+  }
+
+  if (rows.length === 0) {
+    return { kind: 'no-changes' }
+  }
+
+  return { kind: 'ok-rows', rows }
+}
+
+// --- internal helpers ---
+
+type Hunk = {
+  oldStart: number
+  newStart: number
+  lines: string[]
+}
+
+function parseHunks(stdout: string): Hunk[] {
+  const lines = stdout.split('\n')
+  const hunks: Hunk[] = []
+  let i = 0
+
+  while (i < lines.length) {
+    const header = lines[i] ?? ''
+    const match = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(header)
+    if (match) {
+      const oldStart = parseInt(match[1] ?? '0', 10)
+      const newStart = parseInt(match[2] ?? '0', 10)
+      const hunkLines: string[] = []
+      i++
+      while (i < lines.length && !(lines[i] ?? '').startsWith('@@ ')) {
+        const line = lines[i] ?? ''
+        if (line === '\\ No newline at end of file') {
+          i++
+          continue
+        }
+        if (line === '' && i + 1 === lines.length) {
+          i++
+          continue
+        }
+        hunkLines.push(line)
+        i++
+      }
+      hunks.push({ oldStart, newStart, lines: hunkLines })
+    } else {
+      i++
+    }
+  }
+
+  return hunks
+}
+
+function alignHunk(hunk: Hunk): DiffRow[] {
+  const rows: DiffRow[] = []
+  let oldLine = hunk.oldStart
+  let newLine = hunk.newStart
+  let i = 0
+
+  while (i < hunk.lines.length) {
+    const line = hunk.lines[i] ?? ''
+
+    if (line.startsWith(' ')) {
+      // context line
+      rows.push({
+        kind: 'same',
+        leftLine: oldLine,
+        leftText: line.slice(1),
+        rightLine: newLine,
+        rightText: line.slice(1),
+      })
+      oldLine++
+      newLine++
+      i++
+    } else if (line.startsWith('-')) {
+      // collect consecutive removals
+      const removes: string[] = []
+      while (i < hunk.lines.length && (hunk.lines[i] ?? '').startsWith('-')) {
+        removes.push((hunk.lines[i] ?? '').slice(1))
+        i++
+      }
+      // collect consecutive additions
+      const adds: string[] = []
+      while (i < hunk.lines.length && (hunk.lines[i] ?? '').startsWith('+')) {
+        adds.push((hunk.lines[i] ?? '').slice(1))
+        i++
+      }
+      // pair removals with additions
+      const pairs = Math.min(removes.length, adds.length)
+      for (let p = 0; p < pairs; p++) {
+        rows.push({
+          kind: 'replace',
+          leftLine: oldLine,
+          leftText: removes[p] ?? '',
+          rightLine: newLine,
+          rightText: adds[p] ?? '',
+        })
+        oldLine++
+        newLine++
+      }
+      // remaining removals
+      for (let r = pairs; r < removes.length; r++) {
+        rows.push({
+          kind: 'remove',
+          leftLine: oldLine,
+          leftText: removes[r] ?? '',
+        })
+        oldLine++
+      }
+      // remaining additions
+      for (let a = pairs; a < adds.length; a++) {
+        rows.push({
+          kind: 'add',
+          rightLine: newLine,
+          rightText: adds[a] ?? '',
+        })
+        newLine++
+      }
+    } else if (line.startsWith('+')) {
+      // lone addition (no preceding removals)
+      const adds: string[] = []
+      while (i < hunk.lines.length && (hunk.lines[i] ?? '').startsWith('+')) {
+        adds.push((hunk.lines[i] ?? '').slice(1))
+        i++
+      }
+      for (const text of adds) {
+        rows.push({
+          kind: 'add',
+          rightLine: newLine,
+          rightText: text,
+        })
+        newLine++
+      }
+    } else {
+      // skip unexpected lines (e.g. --- / +++ markers)
+      i++
+    }
+  }
+
+  return rows
+}

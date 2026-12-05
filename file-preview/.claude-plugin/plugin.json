@@ -1,0 +1,19 @@
+{
+  "name": "file-preview",
+  "version": "0.1.0",
+  "description": "Claude Code mod: files mentioned in a reply become links under it; pressing one previews the file in a side pane — Markdown rendered, code with a side-by-side git diff against uncommitted changes or the branch versus main. Fullscreen terminal and desktop.",
+  "author": {
+    "name": "kouko",
+    "url": "https://github.com/kouko"
+  },
+  "homepage": "https://github.com/kouko/loom-plugins/tree/main/file-preview",
+  "repository": "https://github.com/kouko/loom-plugins",
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "file-preview",
+    "markdown",
+    "diff"
+  ],
+  "types": "./types/index.d.ts"
+}

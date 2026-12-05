@@ -18,6 +18,11 @@
       "name": "loom-design",
       "description": "Optional using-loom-design discovery routing and two stations — capture-intent, write-spec — turn a rough idea into a confirmed intent and a risk-declared spec, route non-blocking second-vendor suggestions, and provide product-principles, design-system, architecture-design and design-research tools, plus independent optional prototype exploration. Claude Code, Codex + Antigravity CLI.",
       "source": "./loom-design/"
+    },
+    {
+      "name": "file-preview",
+      "description": "Claude Code mod: files mentioned in a reply become links under it; pressing one previews the file in a side pane — Markdown rendered, code with a side-by-side git diff against uncommitted changes or the branch versus main. Fullscreen terminal and desktop.",
+      "source": "./file-preview/"
     }
   ]
 }

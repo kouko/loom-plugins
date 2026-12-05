@@ -1,0 +1,249 @@
+import { test, describe, beforeEach, afterEach } from 'node:test'
+import { strictEqual, deepStrictEqual, ok } from 'node:assert/strict'
+import { findFileRefs } from '../hooks/refs.ts'
+import type { FileRef } from '../hooks/refs.ts'
+
+describe('findFileRefs', () => {
+  const cwd = '/home/user/project'
+
+  // Fake stat function - returns true for paths in this set
+  const existingFiles = new Set<string>([
+    '/home/user/project/README.md',
+    '/home/user/project/src/index.ts',
+    '/home/user/project/src/utils.ts',
+    '/home/user/project/package.json',
+    '/home/user/project/docs/guide.md',
+    '/absolute/path/file.txt',
+    '/home/user/project/筆記.md',
+  ])
+
+  const stat = async (path: string): Promise<boolean> => {
+    return existingFiles.has(path)
+  }
+
+  describe('four forms - absolute and relative (A1 positive)', () => {
+    test('markdown link target', async () => {
+      const text = 'See [the readme](/home/user/project/README.md) for details.'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/README.md' && r.line === undefined),
+        'should find markdown link target')
+    })
+
+    test('markdown link target with relative path', async () => {
+      const text = 'See [the readme](README.md) for details.'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/README.md' && r.line === undefined),
+        'should resolve relative markdown link')
+    })
+
+    test('path with line colon syntax', async () => {
+      const text = 'Error at src/index.ts:12'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/index.ts' && r.line === 12 && r.end === 12),
+        'should find path with line')
+    })
+
+    test('path with line range colon syntax', async () => {
+      const text = 'See src/index.ts:12-20 for the function'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/index.ts' && r.line === 12 && r.end === 20),
+        'should find path with line range')
+    })
+
+    test('path with line hash syntax', async () => {
+      const text = 'Check src/index.ts#L12'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/index.ts' && r.line === 12 && r.end === 12),
+        'should find path with #L syntax')
+    })
+
+    test('path with line range hash syntax', async () => {
+      const text = 'Check src/index.ts#L12-L20'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/index.ts' && r.line === 12 && r.end === 20),
+        'should find path with #L range syntax')
+    })
+
+    test('backtick-quoted path', async () => {
+      const text = 'Run `src/utils.ts` to test'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/utils.ts' && r.line === undefined),
+        'should find backtick-quoted path')
+    })
+
+    test('bare relative path in prose', async () => {
+      const text = 'The file src/index.ts has the main entry'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/index.ts' && r.line === undefined),
+        'should find bare relative path')
+    })
+
+    test('bare absolute path in prose', async () => {
+      const text = 'The file /absolute/path/file.txt exists'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/absolute/path/file.txt' && r.line === undefined),
+        'should find bare absolute path')
+    })
+
+    test('all four forms in one reply', async () => {
+      const text = `
+See [the readme](README.md) for details.
+Error at src/index.ts:12
+Run \`src/utils.ts\` to test
+The file package.json has config
+      `
+      const refs = await findFileRefs(text, cwd, stat)
+      const paths = refs.map(r => r.path).sort()
+      deepStrictEqual(paths, [
+        '/home/user/project/README.md',
+        '/home/user/project/package.json',
+        '/home/user/project/src/index.ts',
+        '/home/user/project/src/utils.ts',
+      ])
+    })
+  })
+
+  describe('existing file kept / missing path yields no ref (A6)', () => {
+    test('existing file is kept', async () => {
+      const text = 'See README.md'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/README.md'),
+        'existing file should be kept')
+    })
+
+    test('missing path yields no ref', async () => {
+      const text = 'See missing.txt and README.md'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(!refs.some(r => r.path === '/home/user/project/missing.txt'),
+        'missing file should not produce a ref')
+      ok(refs.some(r => r.path === '/home/user/project/README.md'),
+        'existing file should still be kept')
+    })
+  })
+
+  describe('deduplicate and cap at 20 (boundary)', () => {
+    test('same path mentioned twice yields one ref', async () => {
+      const text = 'See README.md and also README.md again'
+      const refs = await findFileRefs(text, cwd, stat)
+      const readmeRefs = refs.filter(r => r.path === '/home/user/project/README.md')
+      strictEqual(readmeRefs.length, 1, 'should deduplicate same path')
+    })
+
+    test('same path as a markdown link target and in backticks yields one ref', async () => {
+      const refs = await findFileRefs('[a](README.md) and `README.md`', cwd, stat)
+      strictEqual(refs.length, 1)
+    })
+
+    test('same path with different line ranges deduplicates by path+range', async () => {
+      const text = 'See src/index.ts:10 and src/index.ts:10-20'
+      const refs = await findFileRefs(text, cwd, stat)
+      const indexRefs = refs.filter(r => r.path === '/home/user/project/src/index.ts')
+      strictEqual(indexRefs.length, 2, 'different line ranges should be separate refs')
+    })
+
+    test('25 distinct paths capped at 20', async () => {
+      // Create text with 25 distinct existing file references
+      const files = Array.from({ length: 25 }, (_, i) => `file${i}.txt`)
+      // Add them to existingFiles temporarily
+      files.forEach(f => existingFiles.add(`/home/user/project/${f}`))
+
+      const text = files.map(f => `See ${f}`).join(' ')
+      const refs = await findFileRefs(text, cwd, stat)
+
+      strictEqual(refs.length, 20, 'should cap at 20 refs')
+
+      // Clean up
+      files.forEach(f => existingFiles.delete(`/home/user/project/${f}`))
+    })
+  })
+
+  describe('edge cases', () => {
+    test('markdown link with line in target', async () => {
+      const text = 'See [index](src/index.ts:12)'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/index.ts' && r.line === 12),
+        'should find markdown link with line in target')
+    })
+
+    test('windows-style paths are normalized', async () => {
+      const text = 'See src\\index.ts:12'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/src/index.ts' && r.line === 12),
+        'should normalize backslashes')
+    })
+
+    test('trailing punctuation stripped from bare paths', async () => {
+      const text = 'See README.md, and also package.json.'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/README.md'),
+        'should strip trailing comma')
+      ok(refs.some(r => r.path === '/home/user/project/package.json'),
+        'should strip trailing period')
+    })
+
+    test('bare paths in CJK prose are isolated at full-width punctuation and brackets', async () => {
+      const text = '改好了（README.md）、筆記.md。'
+      const refs = await findFileRefs(text, cwd, stat)
+      deepStrictEqual(refs.map(r => r.path), [
+        '/home/user/project/README.md',
+        '/home/user/project/筆記.md',
+      ])
+    })
+
+    test('ASCII brackets, quotes and emphasis around a path are not part of it', async () => {
+      const text = '(see src/index.ts) **README.md** "src/utils.ts" **src/index.ts:12** (src/utils.ts:3)'
+      const refs = await findFileRefs(text, cwd, stat)
+      deepStrictEqual(refs.map(r => `${r.path}:${r.line ?? ''}`).sort(), [
+        '/home/user/project/README.md:',
+        '/home/user/project/src/index.ts:',
+        '/home/user/project/src/index.ts:12',
+        '/home/user/project/src/utils.ts:',
+        '/home/user/project/src/utils.ts:3',
+      ])
+    })
+
+    test('line refs whose path has CJK characters', async () => {
+      existingFiles.add('/home/user/project/docs/筆記.md')
+      // An ASCII path written straight after CJK text, with no space, still links.
+      const refs = await findFileRefs('見 docs/筆記.md:12 與 筆記.md#L3，請看src/index.ts:12', cwd, stat)
+      existingFiles.delete('/home/user/project/docs/筆記.md')
+      deepStrictEqual(refs.map(r => `${r.path}:${r.line}`), [
+        '/home/user/project/docs/筆記.md:12',
+        '/home/user/project/src/index.ts:12',
+        '/home/user/project/筆記.md:3',
+      ])
+    })
+
+    test('backtick path followed by CJK punctuation inside the span', async () => {
+      const refs = await findFileRefs('請看 `README.md。`', cwd, stat)
+      deepStrictEqual(refs.map(r => r.path), ['/home/user/project/README.md'])
+    })
+
+    test('known file extensions recognized in bare paths', async () => {
+      const text = 'The config is in .eslintrc.json'
+      // Add to existingFiles
+      existingFiles.add('/home/user/project/.eslintrc.json')
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(refs.some(r => r.path === '/home/user/project/.eslintrc.json'),
+        'should recognize dotfile extension')
+      existingFiles.delete('/home/user/project/.eslintrc.json')
+    })
+
+    test('URLs are not treated as file paths', async () => {
+      const text = 'See https://example.com/file.txt'
+      const refs = await findFileRefs(text, cwd, stat)
+      ok(!refs.some(r => r.path.includes('https:')),
+        'should not treat URLs as file paths')
+    })
+
+    test('empty text returns empty array', async () => {
+      const refs = await findFileRefs('', cwd, stat)
+      deepStrictEqual(refs, [])
+    })
+
+    test('text with no paths returns empty array', async () => {
+      const refs = await findFileRefs('Hello world, this is just text', cwd, stat)
+      deepStrictEqual(refs, [])
+    })
+  })
+})
