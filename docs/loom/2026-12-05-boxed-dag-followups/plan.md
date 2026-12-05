@@ -1,5 +1,5 @@
-# Boxed-DAG follow-ups: three record fixes and the loom-workflow 5.30.1 release — plan
-intent: 2026-12-05-boxed-dag-followups@c9099600d
+# Boxed-DAG follow-ups: three record fixes and the loom-workflow 5.31.1 release — plan
+intent: 2026-12-05-boxed-dag-followups@9a169e101
 charter: 1.1
 
 ## Current State Evidence
@@ -28,10 +28,10 @@ Wave 1 repairs the three text records in parallel (no file overlaps); wave 2 rel
 - Test: A3 positive: memory_store_validates_with_regenerated_index; boundary: entry_findable_outside_change_store.
 - Risk: index.md is generated — run loom_memory.py regenerate-index from the repo root, never hand-edit; entry is an English gotcha with Why/How-to-apply; grep the store for contradictions first (agent-decided).
 
-**W2-01 Release loom-workflow 5.30.1**  after: W1-01, W1-02, W1-03  acceptance: 4
+**W2-01 Release loom-workflow 5.31.1**  after: W1-01, W1-02, W1-03  acceptance: 4
 - Files: loom-workflow/.claude-plugin/plugin.json, loom-workflow/CHANGELOG.md, loom-workflow/README.md, loom-workflow/README.ja.md, loom-workflow/README.zh-TW.md, README.md, loom-workflow/tests/scripts/test_release_metadata.py
 - Test: A4 positive: release_metadata_synchronized; negative: package_suite_full_run.
-- Risk: patch bump via the SSOT plus scripts/sync_codex_manifests.py --all; CHANGELOG section in the same commit; verify 5.30.1 still free on origin/main before finalize-review.
+- Risk: patch bump via the SSOT plus scripts/sync_codex_manifests.py --all; CHANGELOG section in the same commit; verify 5.31.1 still free on origin/main before finalize-review.
 
 ## Simplicity check
 - none found
