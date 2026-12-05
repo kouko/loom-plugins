@@ -14,6 +14,7 @@ describe('findFileRefs', () => {
     '/home/user/project/package.json',
     '/home/user/project/docs/guide.md',
     '/absolute/path/file.txt',
+    '/home/user/project/筆記.md',
   ])
 
   const stat = async (path: string): Promise<boolean> => {
@@ -173,6 +174,20 @@ The file package.json has config
         'should strip trailing comma')
       ok(refs.some(r => r.path === '/home/user/project/package.json'),
         'should strip trailing period')
+    })
+
+    test('bare paths in CJK prose are isolated at full-width punctuation and brackets', async () => {
+      const text = '改好了（README.md）、筆記.md。'
+      const refs = await findFileRefs(text, cwd, stat)
+      deepStrictEqual(refs.map(r => r.path), [
+        '/home/user/project/README.md',
+        '/home/user/project/筆記.md',
+      ])
+    })
+
+    test('backtick path followed by CJK punctuation inside the span', async () => {
+      const refs = await findFileRefs('請看 `README.md。`', cwd, stat)
+      deepStrictEqual(refs.map(r => r.path), ['/home/user/project/README.md'])
     })
 
     test('known file extensions recognized in bare paths', async () => {

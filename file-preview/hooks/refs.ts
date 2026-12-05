@@ -8,6 +8,10 @@ const MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g
 const PATH_LINE_COLON_REGEX = /(?<![\w.@~+/\\:\])-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\w.@~+/\\-]+)(?::(\d+)(?:-(\d+))?)(?![\w])/g
 const PATH_LINE_HASH_REGEX = /(?<![\w.@~+/\\:\])-])([A-Za-z]:[\\/]|~?[\\/]?|(?:\.[\\/])?)(?:[\w.@~+/\\-]+)#L(\d+)(?:-L?(\d+))?(?![\w])/g
 const BACKTICK_PATH_REGEX = /`([^`]+)`/g
+// Full-width punctuation and brackets that end or enclose a path in CJK prose.
+const CJK_PUNCT = '。，、；：！？（）【】「」『』《》〈〉'
+const PROSE_SEPARATOR_REGEX = new RegExp(`[\\s${CJK_PUNCT}]+`)
+const CJK_EDGE_REGEX = new RegExp(`^[${CJK_PUNCT}]+|[${CJK_PUNCT}]+$`, 'g')
 
 const KNOWN_EXTENSIONS = new Set([
   'js', 'ts', 'tsx', 'jsx', 'mjs', 'cjs', 'json', 'md', 'mdx',
@@ -155,7 +159,7 @@ export async function findFileRefs(
 
   // 4. Backtick-quoted paths: `path`
   for (const match of text.matchAll(BACKTICK_PATH_REGEX)) {
-    const content = match[1].trim()
+    const content = match[1].trim().replace(CJK_EDGE_REGEX, '')
     if (!isLikelyFilePath(content)) continue
 
     const ref = await resolveAndCheck(content, cwd, stat)
@@ -170,8 +174,8 @@ export async function findFileRefs(
   }
 
   // 5. Bare paths in prose - tokens containing / or known extension
-  // Split text into tokens, preserving paths with special chars
-  const tokens = text.split(/(\s+)/)
+  // Split text into tokens at whitespace and CJK punctuation/brackets
+  const tokens = text.split(PROSE_SEPARATOR_REGEX)
   for (const token of tokens) {
     const trimmed = token.trim()
     if (!trimmed || /^(https?:)?$/.test(trimmed)) continue

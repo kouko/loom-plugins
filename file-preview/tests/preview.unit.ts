@@ -35,6 +35,18 @@ describe('loadPreview', () => {
     assertStrict.equal((preview as { kind: string }).kind, 'binary')
   })
 
+  test('markdown with a NUL renders as markdown with NULs removed', async () => {
+    const read = memRead({ 'a.md': { text: '# Title\n\nab\0c' } })
+    const preview = await loadPreview(read, 'a.md')
+    assertStrict.deepEqual(preview, { kind: 'markdown', text: '# Title\n\nabc' })
+  })
+
+  test('non-markdown with its first NUL past 8000 chars is binary', async () => {
+    const read = memRead({ 'image.png': { text: 'a'.repeat(9000) + '\0' } })
+    const preview = await loadPreview(read, 'image.png')
+    assertStrict.equal((preview as { kind: string }).kind, 'binary')
+  })
+
   test('line-length-cap hard-cuts lines longer than 2000 chars', async () => {
     const long = 'y'.repeat(3000) + '\n'
     const read = memRead({ 'a.ts': { text: long } })

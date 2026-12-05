@@ -9,16 +9,7 @@ export type Preview =
 
 const MAX_CHARS = 90_000
 const MAX_LINE = 2_000
-const NUL_WINDOW = 8_000
 const MARKDOWN_EXT = new Set(['.md', '.markdown'])
-
-function hasNul(s: string): boolean {
-  const stop = Math.min(s.length, NUL_WINDOW)
-  for (let i = 0; i < stop; i++) {
-    if (s.charCodeAt(i) === 0) return true
-  }
-  return false
-}
 
 function extOf(path: string): string {
   const idx = path.lastIndexOf('.')
@@ -59,11 +50,13 @@ export async function loadPreview(read: ReadFn, path: string, line?: number): Pr
     return { kind: 'missing' }
   }
 
-  const raw = result.text ?? ''
-
-  if (hasNul(raw)) return { kind: 'binary' }
-
   const isMarkdown = MARKDOWN_EXT.has(extOf(path))
+  const content = result.text ?? ''
+
+  // Markdown is text by its type: stray NULs are dropped. Any other file with
+  // a NUL anywhere is not text.
+  if (!isMarkdown && content.includes('\0')) return { kind: 'binary' }
+  const raw = isMarkdown ? content.replaceAll('\0', '') : content
 
   const lines = raw.split('\n').map(capLine)
 
