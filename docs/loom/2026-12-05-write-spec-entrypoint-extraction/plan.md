@@ -1,5 +1,5 @@
 # Conditional write-spec instructions — plan
-intent: 2026-12-05-write-spec-entrypoint-extraction@5d1c7f91
+intent: 2026-12-05-write-spec-entrypoint-extraction@774a96718
 charter: 1.1
 
 ## Current State Evidence
