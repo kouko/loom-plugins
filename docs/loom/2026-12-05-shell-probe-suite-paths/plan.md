@@ -1,5 +1,5 @@
 # Shell probe suite paths — plan
-intent: 2026-12-05-shell-probe-suite-paths@351075b7
+intent: 2026-12-05-shell-probe-suite-paths@f6ecf13fe
 charter: 1.1
 
 ## Current State Evidence
