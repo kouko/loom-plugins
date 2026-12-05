@@ -24,6 +24,11 @@ Wave 1 adds the pure link-rewriting function; wave 2 wires the reply redraw with
 - Test: A2 positive: press-path-in-write-row-opens-pane; negative: bash-row-passthrough; boundary: running-row-passthrough.
 - Risk: file tools only; header redrawn, result kept; minor bump 0.2.0 with pin test, READMEs state Claude Code 2.1.337 minimum (REQ-2; agent-decided).
 
+**W3-01 Graduate the CJK-adjacent probe into the plugin suite**  after: W2-02  acceptance: 1
+- Files: `file-preview/tests/probe-linkify-cjk-adjacent.unit.ts`, `docs/loom/2026-12-05-file-preview-click-paths-in-reply/evidence/probes/test_linkify_cjk_adjacent.test.ts`
+- Test: A1 positive: `probe-linkify-cjk-adjacent.unit.ts` path-after-cjk-linked; boundary: detected-ref-linked-at-detection-boundaries in `refs.unit.ts`.
+- Risk: probe caught a defect, so it moves unmodified (import path only) into the suite (closing-review probe graduation; agent-decided).
+
 ## Simplicity check
 - Fold English text and widest dock (old W2-03) into W2-01, same files — taken
 - One CJK-free test with an exact English label replaces the separate button test — taken
