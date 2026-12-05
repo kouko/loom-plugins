@@ -22,7 +22,11 @@ const ran = (exitCode: number, stdout = '', stderr = '') => ({
 
 // `deleted` files existed when the reply drew and are gone when read. While a
 // git diff runs, `watch.seen` records the loading line `watch.pane` shows.
-function fakeEngine(on: On, files: Record<string, string>, { mergeBaseExit = 0, deleted = [] as string[] } = {}) {
+function fakeEngine(
+  on: On,
+  files: Record<string, string>,
+  { mergeBaseExit = 0, deleted = [] as string[], uncommittedDiff = UNCOMMITTED_DIFF } = {}
+) {
   const opened: PaneOpenArgs[] = []
   const watch: { pane?: Mounted<RenderSurface, 'Pane'>; seen: string[] } = { seen: [] }
   on('session.cwd', () => ({ value: '/proj' }))
@@ -45,7 +49,7 @@ function fakeEngine(on: On, files: Record<string, string>, { mergeBaseExit = 0, 
     if (command === 'merge-base') return ran(mergeBaseExit, mergeBaseExit ? '' : 'mb123\n')
     if (command !== 'diff') return ran(0)
     if (watch.pane) watch.seen.push((await watch.pane.find({ type: 'Text', text: /讀取中/ }))?.text ?? '')
-    return ran(0, rest.includes('mb123') ? BRANCH_DIFF : UNCOMMITTED_DIFF)
+    return ran(0, rest.includes('mb123') ? BRANCH_DIFF : uncommittedDiff)
   })
   return { opened, watch }
 }
@@ -69,6 +73,8 @@ test('pressing a link opens the pane on that file', async ($, on) => {
   for (const surface of SURFACES) {
     const pane = await pressLink($, surface, 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
     expect(opened.some(o => o.id === 'file-preview')).toBe(true)
+    // Esc closes the pane (spec UI flow "Paths"); a later press opens it anew.
+    expect(opened.every(o => o.closeOnEscape === true)).toBe(true)
     expect((await pane.find({ type: 'Code', text: /const v12 = 12/ }))).toBeDefined()
     await pane.unmount()
   }
@@ -110,6 +116,26 @@ test('each diff base shows its own diff, loading until it arrives', async ($, on
     watch.pane = undefined
     await pane.unmount()
   }
+})
+
+// REQ-5: row N on the left is row N on the right; the side a line is missing
+// from draws an empty cell of the same one-line height.
+test('a removed-only and an added-only line keep both diff columns aligned', async ($, on) => {
+  const diff = '@@ -1,2 +1,2 @@\n-const gone = 0\n const v1 = 1\n+const added = 9\n'
+  fakeEngine(on, { '/proj/src/a.ts': A_TS }, { uncommittedDiff: diff })
+  const pane = await pressLink($, 'terminal', 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+  await pane.press({ key: '差異：未 commit' })
+  const left = ['-const gone = 0', 'const v1 = 1', '']
+  const right = ['', 'const v1 = 1', '+const added = 9']
+  for (let i = 0; i < 3; i++) {
+    const row = await pane.find({ key: `diff-${i}` })
+    const cells = (row?.children ?? []) as Array<{ props: Record<string, unknown> }>
+    expect(cells.length).toBe(2)
+    for (const cell of cells) expect(cell.props.height).toBe(1)
+    expect((await pane.find({ key: `diff-${i}-left` }))?.text).toBe(left[i])
+    expect((await pane.find({ key: `diff-${i}-right` }))?.text).toBe(right[i])
+  }
+  await pane.unmount()
 })
 
 test('a diff base that cannot be compared says why', async ($, on) => {

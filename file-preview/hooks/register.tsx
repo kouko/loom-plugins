@@ -65,7 +65,8 @@ async function openPreview($: EngineInterface, href: string): Promise<void> {
   await update($, currentView, () => 'content' as View)
   await update($, preview, () => null)
   await update($, diffs, () => ({}))
-  await $.ui.open({ id: PANE, title: path })
+  // Esc closes the pane; the next link press opens it again.
+  await $.ui.open({ id: PANE, title: path, closeOnEscape: true })
 
   // A read that fails (the file was deleted since the reply) is `missing`.
   const result = await loadPreview(async p => ({ text: await $.fs.read(p) }), path, line)
@@ -254,30 +255,34 @@ function renderDiff(
       return <Text dimColor>沒有改動</Text>
     case 'unavailable':
       return <Text dimColor>無法比對：{diffResult.reason}</Text>
-    case 'ok-rows':
+    case 'ok-rows': {
+      // Every row fills both halves, one line high, so row N on the left is
+      // row N on the right; the side a line is missing from stays empty.
+      const cell = (key: string, source: string | undefined, startLine: number | undefined) => (
+        <Box key={key} width="50%" height={1}>
+          {source !== undefined && (
+            <Code source={source} language="diff" startLine={startLine} wrap="truncate-end" />
+          )}
+        </Box>
+      )
       return (
         <Box flexDirection="column">
           {diffResult.rows.map((row, i) => (
             <Box key={`diff-${i}`} flexDirection="row">
-              {row.kind !== 'add' && (
-                <Code
-                  source={(row.kind === 'remove' ? `-${row.leftText}` : row.leftText ?? '')}
-                  language="diff"
-                  startLine={row.leftLine}
-                  wrap="truncate-end"
-                />
+              {cell(
+                `diff-${i}-left`,
+                row.kind === 'add' ? undefined : row.kind === 'remove' ? `-${row.leftText ?? ''}` : row.leftText ?? '',
+                row.leftLine
               )}
-              {row.kind !== 'remove' && (
-                <Code
-                  source={row.rightText ? (row.kind === 'add' ? `+${row.rightText}` : row.rightText) : ''}
-                  language="diff"
-                  startLine={row.rightLine}
-                  wrap="truncate-end"
-                />
+              {cell(
+                `diff-${i}-right`,
+                row.kind === 'remove' ? undefined : row.kind === 'add' ? `+${row.rightText ?? ''}` : row.rightText ?? '',
+                row.rightLine
               )}
             </Box>
           ))}
         </Box>
       )
+    }
   }
 }
