@@ -1,0 +1,53 @@
+{
+  "word_count_method": "Whitespace-separated words in the actual full file or inclusive line range read; repeat reads counted separately.",
+  "reads": [
+    {
+      "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/SKILL.md",
+      "range": "full",
+      "actual_words": 448
+    },
+    {
+      "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/complexity.md",
+      "range": "full",
+      "actual_words": 1227
+    },
+    {
+      "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-data-over-abstractions.md",
+      "range": {
+        "start_line": 1,
+        "end_line": 18
+      },
+      "actual_words": 109
+    },
+    {
+      "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-design-is-taking-apart.md",
+      "range": {
+        "start_line": 1,
+        "end_line": 19
+      },
+      "actual_words": 112
+    },
+    {
+      "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-expensive-to-add-later.md",
+      "range": {
+        "start_line": 1,
+        "end_line": 19
+      },
+      "actual_words": 126
+    },
+    {
+      "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-simplicity-vs-easy.md",
+      "range": {
+        "start_line": 1,
+        "end_line": 20
+      },
+      "actual_words": 125
+    },
+    {
+      "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-design-is-taking-apart.md",
+      "range": "full",
+      "actual_words": 1144
+    }
+  ],
+  "total_actual_words": 3291
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/private/tmp/critique-behavior-P/loom-workflow/skills/critique/SKILL.md",
+    "read": "full",
+    "actual_words": 2297
+  },
+  {
+    "path": "/private/tmp/critique-behavior-P/loom-workflow/skills/critique/references/mindset-data-over-abstractions.md",
+    "read": {
+      "start_line": 1,
+      "end_line": 24
+    },
+    "actual_words": 263
+  },
+  {
+    "path": "/private/tmp/critique-behavior-P/loom-workflow/skills/critique/references/mindset-design-is-taking-apart.md",
+    "read": {
+      "start_line": 1,
+      "end_line": 24
+    },
+    "actual_words": 234
+  },
+  {
+    "path": "/private/tmp/critique-behavior-P/loom-workflow/skills/critique/references/mindset-expensive-to-add-later.md",
+    "read": {
+      "start_line": 1,
+      "end_line": 24
+    },
+    "actual_words": 217
+  },
+  {
+    "path": "/private/tmp/critique-behavior-P/loom-workflow/skills/critique/references/mindset-simplicity-vs-easy.md",
+    "read": {
+      "start_line": 1,
+      "end_line": 24
+    },
+    "actual_words": 197
+  },
+  {
+    "path": "/private/tmp/critique-behavior-P/loom-workflow/skills/critique/references/mindset-design-is-taking-apart.md",
+    "read": "full",
+    "actual_words": 1144
+  }
+]
