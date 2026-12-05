@@ -3,7 +3,7 @@ name: word-context-for-v-glyphs-lives-in-one-shared-predicate
 description: The prose-pipe guard in loom-visualization's checks_ascii misread three shapes of word-adjacent v/^ — a v after `_`, an adjacent v-run (vvverbose), and a CJK neighbour invisible in display-column cell lookup — because word context was a single isalnum cell test; the fix put the predicate in glyphs.py (isalnum or `_` only — box-drawing glyphs and arrows stay outside word content), made neighbour lookup char-adjacent, and made the guard step over v/^ runs bounded by word content; pin one counter-example per shape
 type: gotcha
 sources:
-  - resource: change 2026-12-04-visualization-boxed-dag-nodes (2026-12-04) — external Codex audit Finding 1; counter-examples re-run and verified at HEAD by the orchestrator; fix in commit 0a193d635, narrowed in 1caee2aa7
+  - resource: change 2026-12-04-visualization-boxed-dag-nodes (2026-12-04) — external Codex audit Finding 1; counter-examples re-run and verified at HEAD by the orchestrator; fix in commit 0a193d635, narrowed in 1caee2aa7, squash-merged to main as d86c989f2 (PR #199)
 ---
 
 Acceptance 1 of that change says a prose `|` above a word containing `v`
