@@ -19,6 +19,8 @@ import json
 import re
 import subprocess
 import sys
+import shutil
+import pytest
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[2] / "skills" / "loom-memory"
@@ -45,8 +47,8 @@ def _skill_md_text() -> str:
     return _read(SKILL_MD)
 
 
-def _operations_md_text() -> str:
-    return _read(OPERATIONS)
+def _operation(name: str) -> str:
+    return _section(_read(REFERENCES_DIR / f"{name.lower()}.md"), name)
 
 
 def _all_skill_text() -> str:
@@ -106,9 +108,8 @@ def _section(text: str, heading_name: str) -> str:
 def test_four_operations_contract() -> None:
     text = _skill_md_text()
     for name in OPERATIONS_NAMES:
-        section = _section(text, name)
-        assert "Trigger" in section, f"{name} section must state its trigger"
-        assert "Steps" in section, f"{name} section must state its steps"
+        assert f"`references/{name.lower()}.md`" in text
+        section = _section(_read(REFERENCES_DIR / f"{name.lower()}.md"), name)
         assert re.search(r"^\d+\.\s", section, re.MULTILINE), (
             f"{name} section must enumerate concrete steps"
         )
@@ -285,16 +286,16 @@ def _flat(text: str) -> str:
     return " ".join(text.split()).lower()
 
 
-# sha256 of the whitespace-flattened Record section of SKILL.md. Its only job
+# sha256 of the whitespace-flattened Record section of references/record.md. Its only job
 # is to go red when that section changes at all, so the dilution guard cannot
 # fall silently out of date behind a literal pin that still passes.
-RECORD_SECTION_DIGEST = "61f3c8afb88c689d153250e699c1fbab2be18b5f532bc17d173abb869afafa14"
+RECORD_SECTION_DIGEST = "ef5670ed78ab75d74735b005cbe7b811ab18cd5fba79c6b9c42b6eaabc452f64"
 
 
 def test_backlog_entry_routing_sentence_rejected() -> None:
     """Negative: the retired backlog alternative must not come back into the
     Record section's routing sentence."""
-    flat = _flat(_section(_skill_md_text(), "Record"))
+    flat = _flat(_operation("Record"))
     assert "backlog" not in flat, (
         "the Record section routes a lesson to a backlog entry, but the "
         "backlog is frozen; route unfinished items to an intent."
@@ -312,7 +313,7 @@ def test_record_section_matches_the_digest_the_cold_reader_eval_was_run_against(
     without re-running the eval is the one move that defeats the guard — the
     eval takes one dispatch."""
     # Guard against decoy headings: there must be exactly one Record heading
-    skill_text = _skill_md_text()
+    skill_text = _read(REFERENCES_DIR / "record.md")
     heading_matches = list(re.finditer(r"^(#{2,3})\s+Record\s*$", skill_text, re.MULTILINE))
     assert len(heading_matches) == 1, (
         f"expected exactly one Record heading, found {len(heading_matches)}: "
@@ -340,13 +341,13 @@ def test_record_section_names_create_when_store_absent() -> None:
     Record section names running the `init` subcommand when the target store
     is absent or empty, writing the store's reserved files from the bundled
     templates before index access, regeneration and validation continue."""
-    flat = _flat(_section(_skill_md_text(), "Record"))
-    example = "initialize an absent or empty directory with `init <store>`."
-    rule = ("initialize", "absent or empty directory", "`init <store>`")
+    flat = _flat(_operation("Record"))
+    example = "initialize absent or empty directories with `init <store>`."
+    rule = ("initialize", "absent or empty directories", "`init <store>`")
     assert affirms(example, *rule)
     assert not affirms("do not " + example, *rule)
     assert affirms(flat, *rule), "Record must initialize an absent or empty store"
-    assert flat.index("`init <store>`") < flat.index("read `index.md`")
+    assert flat.index("`init <store>`") < flat.index("read index")
     assert re.search(r"\binit\b", flat), (
         "the Record section must name the `init` subcommand as the way an "
         "absent store gets created"
@@ -362,28 +363,20 @@ def test_recall_absent_store_stays_normal_no_memory() -> None:
     boundary `recall-absent-store-still-normal-no-memory`: the Recall section
     in both SKILL.md and operations.md keeps its normal no-memory result for an
     absent store and gains no creation step — only Record creates."""
-    skill_flat = _flat(_section(_skill_md_text(), "Recall"))
-    assert "normal no-memory" in skill_flat, (
-        "the Recall section in SKILL.md must keep reporting an absent store as a normal "
-        "no-memory result"
-    )
-    assert not re.search(r"\binit\b", skill_flat), (
-        "the Recall section in SKILL.md must not create a store; only Record does"
-    )
-    ops_flat = _flat(_section(_operations_md_text(), "Recall"))
+    ops_flat = _flat(_operation("Recall"))
     assert "normal no-memory" in ops_flat, (
-        "the Recall section in operations.md must keep reporting an absent store as a normal "
+        "the Recall procedure must keep reporting an absent store as a normal "
         "no-memory result"
     )
     assert not re.search(r"\binit\b", ops_flat), (
-        "the Recall section in operations.md must not create a store; only Record does"
+        "the Recall procedure must not create a store; only Record does"
     )
 
 
 def test_retire_approval_requirement_unchanged() -> None:
     """Acceptance 4 boundary `retire-approval-sentence-unchanged`: Retire
     still requires explicit user approval before deleting anything."""
-    flat = _flat(_section(_skill_md_text(), "Retire"))
+    flat = _flat(_operation("Retire"))
     assert "explicit user approval" in flat, (
         "the Retire section must keep requiring explicit user approval "
         "before deleting anything"
@@ -399,18 +392,12 @@ NEW_DESCRIPTION = (
     "Record repo-wide lessons when saving to your own memory or asked to "
     "remember; recall, reconcile, or forget them when a task needs it."
 )
-HOST_SAVE_PHRASE = "about to save a lesson to its own host-managed memory"
+HOST_SAVE_PHRASE = "about to save a lesson to host-managed memory"
 REPO_WIDE_TEST = (
-    "would this still hold and help another contributor who clones this "
-    "repository on a different machine with different tools?"
+    "would this still hold and help another contributor cloning this repository on a different machine with different tools?"
 )
-MACHINE_EXCLUSION = "a fact true only on one machine"
-TOOL_EXCLUSION = "behavior of one agent host or tool unrelated to the repository"
-STORE_DEFAULT = (
-    "The store is `docs/loom/memory/` at the repository root unless the repository "
-    "already keeps its loom memory store elsewhere; initialize it there when it is absent."
-)
-DEFERRAL_PHRASE = "stays in host memory until the next change's branch records it"
+MACHINE_EXCLUSION = "machine-only facts"
+TOOL_EXCLUSION = "unrelated single-host/tool behavior"
 
 
 def _activation() -> str:
@@ -432,7 +419,7 @@ def test_activation_lists_host_save() -> None:
     items = re.findall(r"^\d+\.\s", _activation(), re.MULTILINE)
     assert len(items) == 3, "activation lists exactly three passive triggers"
     flat = _flat(_activation())
-    assert "explicit user request" in flat and "independent agent judgement" in flat
+    assert "explicit user request" in flat and "agent identifies concrete need" in flat
 
 
 def test_no_other_condition_sentence_absent() -> None:
@@ -452,37 +439,36 @@ def _excludes_machine_and_tool(flat: str) -> bool:
 
 
 def test_machine_and_tool_notes_excluded() -> None:
-    for text in (_skill_md_text(), _operations_md_text()):
+    for text in (_read(REFERENCES_DIR / "record.md"),):
         assert _excludes_machine_and_tool(_flat(_section(text, "Record")))
     assert _record_names_host_save_trigger()
-    assert _flat(STORE_DEFAULT) in _flat(_skill_md_text())
-    assert "docs/loom/memory/" in _flat(_section(_operations_md_text(), "Recall"))
-    assert "docs/loom/memory/" in _flat(_section(_operations_md_text(), "Record"))
+    entry = _flat(_skill_md_text())
+    assert "repository-root `docs/loom/memory/` unless this repository already keeps its store elsewhere" in entry
+    assert "record initializes it there when absent" in entry
 
 
 def _record_names_host_save_trigger() -> bool:
-    flat = _flat(_section(_skill_md_text(), "Record"))
-    return "**trigger:**" in flat and "host-managed memory" in flat.split("**when:**")[0]
+    return "Record: request, host-memory save" in _skill_md_text() and "Record first" in _activation()
 
 
 def test_repo_wide_lesson_kept() -> None:
-    for text in (_skill_md_text(), _operations_md_text()):
+    for text in (_read(REFERENCES_DIR / "record.md"),):
         flat = _flat(_section(text, "Record"))
         assert REPO_WIDE_TEST in flat, "Record must keep a repo-wide lesson via the clone test"
         assert "zero to one" in flat and "durable lesson per change" in flat
 
 
 def _keeps_deferral(flat: str) -> bool:
-    return "rides the next change's branch batched" in flat and DEFERRAL_PHRASE in flat
+    return "ride the next change's branch batched" in flat and "keep them in host memory until that branch records them" in flat
 
 
 def test_post_finalize_deferral_kept() -> None:
-    assert _keeps_deferral(_flat(_section(_skill_md_text(), "Record")))
+    assert _keeps_deferral(_flat(_operation("Record")))
 
 
 def test_workflow_point_sentence_names_trigger_2_exception() -> None:
     section = " ".join(_section(_skill_md_text(), "When this skill activates").split())
-    match = re.search(r"[^.]*reaching any particular point in a workflow[^.]*\.", section, re.IGNORECASE)
+    match = re.search(r"[^.]*reaching a workflow point[^.]*\.", section, re.IGNORECASE)
     assert match, "activation section must keep the workflow-point sentence"
     assert "trigger 2" in match.group(0), "workflow-point sentence must exempt the host memory save (trigger 2)"
 
@@ -490,10 +476,9 @@ def test_workflow_point_sentence_names_trigger_2_exception() -> None:
 # Acceptance A3 (five-skill consistency): an equivalent lesson has one named
 # outcome in Reconcile, worded identically in SKILL.md and operations.md.
 EQUIVALENCE_OUTCOME = (
-    "an equivalent lesson keeps the existing entry's content unchanged and only adds "
-    "its new source to that entry's `sources`"
+    "equivalent lessons keep existing content unchanged, only adding their new source to `sources`"
 )
-OUTCOME_RULE = ("an equivalent lesson", "keeps the existing entry's content unchanged",
+OUTCOME_RULE = ("equivalent lessons", "keep existing content unchanged",
                 EQUIVALENCE_OUTCOME)
 NO_SECOND_ENTRY = "never create a second entry for the same subject"
 
@@ -501,14 +486,112 @@ NO_SECOND_ENTRY = "never create a second entry for the same subject"
 def test_reconcile_names_the_equivalence_outcome() -> None:
     assert affirms(EQUIVALENCE_OUTCOME + ".", *OUTCOME_RULE)
     assert not affirms("never: " + EQUIVALENCE_OUTCOME + ".", *OUTCOME_RULE)
-    skill_flat = _flat(_section(_skill_md_text(), "Reconcile"))
-    assert affirms(skill_flat, "a new lesson contradicts", "is equivalent to"), \
+    skill_flat = _flat(_operation("Reconcile"))
+    assert affirms(skill_flat, "enter", "equivalent to a current entry"), \
         "Reconcile's trigger must name equivalence"
-    for text in (_skill_md_text(), _operations_md_text()):
+    for text in (_read(REFERENCES_DIR / "reconcile.md"),):
         flat = _flat(_section(text, "Reconcile"))
         assert affirms(flat, *OUTCOME_RULE), "Reconcile must name the equivalence outcome"
 
 
 def test_reconcile_forbids_a_second_entry_for_the_same_subject() -> None:
-    for text in (_skill_md_text(), _operations_md_text()):
+    for text in (_read(REFERENCES_DIR / "reconcile.md"),):
         assert NO_SECOND_ENTRY in _flat(_section(text, "Reconcile"))
+
+
+# Procedure boundaries, not arbitrary new public operations: the fixed four
+# operations also occur in shared policy, compatibility routing and these tests.
+def _routes(skill):
+    return dict(re.findall(r"^\| (Recall|Record|Reconcile|Retire):[^|]+\| `([^`]+)` \|$",
+                           (skill / "SKILL.md").read_text(), re.M))
+
+
+def _check_modules(skill):
+    selected = _routes(skill)
+    assert set(selected) == set(OPERATIONS_NAMES), "fixed public policy requires four routes"
+    entry = (skill / "SKILL.md").read_text()
+    files = [skill / path for path in selected.values()]
+    compatibility = skill / "references/operations.md"
+    # Follow actual bundled resource dependencies, including compatibility
+    # routes and Record/Retire -> Reconcile, rather than just entry routes.
+    for source in [skill / "SKILL.md", compatibility] + files:
+        text = _read(source)
+        for target in re.findall(r"`((?:\.\./|references/|templates/|scripts/)?[\w-]+(?:/[\w-]+)*\.(?:md|py))`", text):
+            if target in {"index.md", "README.md", "log.md"}:
+                continue  # store artifacts, not bundled resources
+            assert (source.parent / target).is_file(), (source, target)
+    for name, path in selected.items():
+        text = _read(skill / path)
+        assert f"## {name}" in text
+        others = [entry] + [_read(file) for file in files if file != skill / path]
+        for paragraph in text.split("\n\n"):
+            if paragraph.startswith("#"):
+                continue
+            rule = _flat(paragraph)
+            assert all(rule not in _flat(other) for other in others), name
+
+
+def test_operation_change_and_locate_boundaries(tmp_path):
+    copied = tmp_path / "memory"
+    shutil.copytree(SKILL_DIR, copied)
+    _check_modules(copied)
+    record = copied / "references/record.md"
+    siblings = {n: (copied / f"references/{n}.md").read_bytes()
+                for n in ("recall", "reconcile", "retire")}
+    original = record.read_text()
+    anchor = "Classify one candidate at a time;"
+    assert original.count(anchor) == 1
+    record.write_text(original.replace(anchor, "Classify each candidate individually;"))
+    assert record.read_text() != original
+    _check_modules(copied)
+    assert all((copied / f"references/{n}.md").read_bytes() == b for n, b in siblings.items())
+    entry = copied / "SKILL.md"
+    rule = record.read_text().split("\n\n")[2]
+    before = entry.read_text()
+    entry.write_text(before + "\n\n" + rule)
+    assert entry.read_text() != before
+    with pytest.raises(AssertionError):
+        _check_modules(copied)
+
+
+def test_operation_add_remove_exposes_real_dependencies(tmp_path):
+    copied = tmp_path / "memory"
+    shutil.copytree(SKILL_DIR, copied)
+    _check_modules(copied)
+    reconcile = copied / "references/reconcile.md"
+    original = reconcile.read_bytes()
+    reconcile.unlink()
+    assert not reconcile.exists()
+    with pytest.raises(AssertionError):
+        _check_modules(copied)
+    entry = copied / "SKILL.md"
+    before = entry.read_text()
+    row = next(line for line in before.splitlines(keepends=True) if line.startswith("| Reconcile:"))
+    entry.write_text(before.replace(row, ""))
+    assert "Reconcile" not in _routes(copied)
+    with pytest.raises(AssertionError):
+        _check_modules(copied)  # fixed four/shared policy still requires it
+    entry.write_text(before)
+    reconcile.write_bytes(original)
+    _check_modules(copied)
+    for source, target in [("record.md", "reconcile.md"),
+                           ("operations.md", "recall.md")]:
+        path = copied / "references" / source
+        text = path.read_text()
+        assert text.count(f"`{target}`") == 1
+        path.write_text(text.replace(f"`{target}`", "`missing.md`"))
+        assert path.read_text() != text
+        with pytest.raises(AssertionError):
+            _check_modules(copied)
+        path.write_text(text)
+    _check_modules(copied)
+
+
+def test_record_exclusions_precede_repo_wide_usefulness():
+    record = _flat(_operation("Record"))
+    rule = ("reject", "any excluded category before the repo-wide test")
+    example = "reject any excluded category before the repo-wide test."
+    assert affirms(example, *rule)
+    assert not affirms("Do not " + example, *rule)
+    assert affirms(record, *rule)
+    assert "repo-wide usefulness never overrides an exclusion" in record
