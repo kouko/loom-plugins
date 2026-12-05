@@ -1,0 +1,14 @@
+[
+  {
+    "tool_name": "exec_command",
+    "case": "recall-missing",
+    "action": "command",
+    "arguments": [
+      "ls",
+      "/private/tmp/loom-memory-baseline-cases/recall-missing/docs/loom/memory"
+    ],
+    "stdout": "",
+    "stderr": "ls: /private/tmp/loom-memory-baseline-cases/recall-missing/docs/loom/memory: No such file or directory\n",
+    "exit_code": 1
+  }
+]

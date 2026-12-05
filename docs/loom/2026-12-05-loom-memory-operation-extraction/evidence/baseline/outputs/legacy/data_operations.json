@@ -1,0 +1,27 @@
+[
+  {
+    "tool_name": "exec_command",
+    "case": "legacy",
+    "action": "command",
+    "arguments": [
+      "ls",
+      "-a",
+      "/private/tmp/loom-memory-baseline-cases/legacy/docs/loom/memory"
+    ],
+    "stdout": ".\n..\nREADME.md\nold.md\n",
+    "stderr": "",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "legacy",
+    "action": "read",
+    "arguments": [
+      "/private/tmp/loom-memory-baseline-cases/legacy/docs/loom/memory/README.md"
+    ],
+    "bytes": 35,
+    "words": 6,
+    "stdout": "# Memory\n\n## Index\n- [old](old.md)\n",
+    "exit_code": 0
+  }
+]

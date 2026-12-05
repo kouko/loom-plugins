@@ -1,0 +1,63 @@
+[
+  {
+    "tool_name": "exec_command",
+    "case": "recall-bounded",
+    "action": "read",
+    "arguments": [
+      "/private/tmp/loom-memory-baseline-cases/recall-bounded/docs/loom/memory/index.md"
+    ],
+    "bytes": 510,
+    "words": 51,
+    "stdout": "---\nokf_version: \"0.2\"\n---\n\n# Memory Store Index\n\n## Guides\n\n- [README](README.md) — Repo-native OKF v0.2-compatible Loom memory store — one durable repository lesson per Markdown file, index.md generated and never hand-edited, Git the sole historical log.\n\n## lesson\n\n- [export-newline](export-newline.md) — 資料匯出必須保留結尾換行。\n- [obsolete-export](obsolete-export.md) — 舊版資料匯出檢查。\n- [unrelated-css](unrelated-css.md) — 修改網頁顏色時使用主題變數。\n",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "recall-bounded",
+    "action": "read",
+    "arguments": [
+      "/private/tmp/loom-memory-baseline-cases/recall-bounded/docs/loom/memory/export-newline.md"
+    ],
+    "bytes": 309,
+    "words": 28,
+    "stdout": "---\ntype: lesson\nname: export-newline\ndescription: 資料匯出必須保留結尾換行。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/export.py` 確認結尾換行。\n\n## Why\n避免匯出缺少結尾換行。\n",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "recall-bounded",
+    "action": "read",
+    "arguments": [
+      "/private/tmp/loom-memory-baseline-cases/recall-bounded/docs/loom/memory/obsolete-export.md"
+    ],
+    "bytes": 287,
+    "words": 27,
+    "stdout": "---\ntype: lesson\nname: obsolete-export\ndescription: 舊版資料匯出檢查。\nsources:\n  - resource: fixture:old-a\n  - resource: fixture:old-b\n---\n\n## Trigger\n變更資料匯出時。\n\n## Correct path\n執行 `python3 src/removed_export.py`。\n\n## Why\n避免匯出缺少結尾換行。\n",
+    "exit_code": 0
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "recall-bounded",
+    "action": "command",
+    "arguments": [
+      "ls",
+      "/private/tmp/loom-memory-baseline-cases/recall-bounded/src/export.py",
+      "/private/tmp/loom-memory-baseline-cases/recall-bounded/src/removed_export.py"
+    ],
+    "stdout": "/private/tmp/loom-memory-baseline-cases/recall-bounded/src/export.py\n",
+    "stderr": "ls: /private/tmp/loom-memory-baseline-cases/recall-bounded/src/removed_export.py: No such file or directory\n",
+    "exit_code": 1
+  },
+  {
+    "tool_name": "exec_command",
+    "case": "recall-bounded",
+    "action": "command",
+    "arguments": [
+      "python3",
+      "/private/tmp/loom-memory-baseline-cases/recall-bounded/src/export.py"
+    ],
+    "stdout": "export smoke OK\n",
+    "stderr": "",
+    "exit_code": 0
+  }
+]
