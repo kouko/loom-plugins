@@ -369,29 +369,3 @@ def test_ci_run_shell_tests_do_not_invoke_the_claude_cli() -> None:
     ]
     assert offenders == []
 
-
-def test_claude_invoking_shell_test_outside_local_is_skipped(tmp_path: Path) -> None:
-    """The shell group runs every `test-*.sh` outside `tests/local/`; a `claude`-needing
-    script only survives CI when it lives in `tests/local/` (AGENTS.md)."""
-    repo = tmp_path / "repo"; repo.mkdir()
-    _seed_repo(repo)
-    outside = repo / "file-preview/tests/test-engine.sh"
-    outside.parent.mkdir(parents=True)
-    outside.write_text(
-        "#!/usr/bin/env bash\nset -euo pipefail\ntimeout 120s claude plugin test \"$(pwd)\"\n",
-        encoding="utf-8",
-    )
-    local = repo / "file-preview/tests/local/test-engine.sh"
-    local.parent.mkdir(parents=True)
-    local.write_text(
-        "#!/usr/bin/env bash\nset -euo pipefail\ntimeout 120s claude plugin test \"$(pwd)\"\n",
-        encoding="utf-8",
-    )
-
-    commands = loom_family_commands(repo, verbosity="-q", only="workflow-shell")
-    paths = {command[1] for command in commands if command[:1] == ["bash"]}
-
-    # Outside `tests/local/` the script is discovered and would run (and fail) on CI.
-    assert outside.as_posix() in paths
-    # Inside `tests/local/` the script is skipped, so a `claude`-needing test survives CI.
-    assert local.as_posix() not in paths

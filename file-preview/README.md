@@ -13,7 +13,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 - Under each reply, a row of links lists the existing files the reply mentions: Markdown links, paths with a line (`a.ts:12`, `a.ts#L12-L20`), paths in backticks and paths written in a sentence, absolute or relative. A path that does not exist gets no link.
 - Pressing a link opens a preview pane beside the conversation, scrolled to the cited line when there is one.
 - Markdown files are shown rendered (headings, lists, tables, code blocks); other text files are shown as code.
-- A code file can switch to a side-by-side diff against uncommitted changes or against the current branch versus `main`; with no change, the pane says so.
+- A code file can switch to a side-by-side diff against uncommitted changes or against the current branch versus `main` (this view also includes changes not yet committed); with no change, the pane says so.
 - A file that is not text (an image, a PDF) shows a note instead of its bytes.
 
 It only reads files and git information; it changes no file and sends nothing off the machine.

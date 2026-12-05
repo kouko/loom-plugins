@@ -367,8 +367,8 @@ python3 scripts/check_plugin_boundaries.py loom-design
 python3 loom-code/scripts/check-skill-crossrefs.py
 ```
 
-The marketplace at `.claude-plugin/marketplace.json` contains only these three
-plugin roots. Homepage and repository URLs inside plugin manifests still point
+The marketplace at `.claude-plugin/marketplace.json` contains these three
+plugin roots plus the Claude Code-only `file-preview` mod. Homepage and repository URLs inside plugin manifests still point
 to the historical origin repository.
 
 ### Opt-in controlled role dogfood (Codex)
