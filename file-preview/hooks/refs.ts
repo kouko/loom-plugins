@@ -83,7 +83,7 @@ export async function findFileRefs(
 
   // 1. Markdown links: [label](target)
   for (const match of text.matchAll(MARKDOWN_LINK_REGEX)) {
-    const target = match[2]
+    const target = match[2] ?? ''
     // Check if target contains a line reference
     const lineMatch = target.match(/^(.+?)(?::(\d+)(?:-(\d+))?|#L(\d+)(?:-L?(\d+))?)$/)
     let path: string
@@ -91,7 +91,7 @@ export async function findFileRefs(
     let end: number | undefined
 
     if (lineMatch) {
-      path = lineMatch[1]
+      path = lineMatch[1] ?? ''
       line = Number(lineMatch[2] ?? lineMatch[4])
       end = lineMatch[3] ? Number(lineMatch[3]) : (lineMatch[5] ? Number(lineMatch[5]) : line)
     } else {
@@ -118,7 +118,7 @@ export async function findFileRefs(
     const fullMatch = match[0]
     const pathPart = fullMatch.match(/^(.+?):\d/)
     if (!pathPart) continue
-    const path = pathPart[1]
+    const path = pathPart[1] ?? ''
     const line = Number(match[2])
     const end = match[3] ? Number(match[3]) : line
 
@@ -140,7 +140,7 @@ export async function findFileRefs(
     const fullMatch = match[0]
     const pathPart = fullMatch.match(/^(.+?)#L\d/)
     if (!pathPart) continue
-    const path = pathPart[1]
+    const path = pathPart[1] ?? ''
     const line = Number(match[2])
     const end = match[3] ? Number(match[3]) : line
 
@@ -159,7 +159,7 @@ export async function findFileRefs(
 
   // 4. Backtick-quoted paths: `path`
   for (const match of text.matchAll(BACKTICK_PATH_REGEX)) {
-    const content = match[1].trim().replace(CJK_EDGE_REGEX, '')
+    const content = (match[1] ?? '').trim().replace(CJK_EDGE_REGEX, '')
     if (!isLikelyFilePath(content)) continue
 
     const ref = await resolveAndCheck(content, cwd, stat)

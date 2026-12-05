@@ -5,7 +5,7 @@ declare module 'claude-code' {
   // Forward declarations of types from hooks
   interface PreviewMissing { kind: 'missing' }
   interface PreviewBinary { kind: 'binary' }
-  interface PreviewMarkdown { kind: 'markdown'; text: string; truncated?: boolean }
+  interface PreviewMarkdown { kind: 'markdown'; text: string; startLine?: number; truncated?: boolean }
   interface PreviewCode { kind: 'code'; text: string; startLine: number; truncated?: boolean }
   type Preview = PreviewMissing | PreviewBinary | PreviewMarkdown | PreviewCode
 
@@ -19,11 +19,14 @@ declare module 'claude-code' {
   interface DiffNoChanges { kind: 'no-changes' }
   interface DiffUnavailable { kind: 'unavailable'; reason: string }
   type DiffResult = DiffOkRows | DiffNoChanges | DiffUnavailable
+  // Each base's last diff, with the file it was run for.
+  interface DiffLoaded { path: string; result: DiffResult }
+  interface DiffsByBase { uncommitted?: DiffLoaded; branch?: DiffLoaded }
 
   interface PluginState {
     'file-preview': {
       preview: Shaped<Preview | null>
-      diff: Shaped<DiffResult | null>
+      diff: Shaped<DiffsByBase>
       currentPath: Shaped<string>
       currentLine: Shaped<number | undefined>
       currentView: Shaped<'content' | 'diff-uncommitted' | 'diff-branch'>

@@ -1,4 +1,154 @@
 import { expect, test } from 'claude-code/testing'
+import type { Engine, Mounted } from 'claude-code/testing'
+import type { On, PaneOpenArgs, RenderSurface } from 'claude-code'
+
+// The flows below press a link in the drawn link row and read the pane, as a
+// person does; the hooks registered here stand for the engine beneath the mod.
+const SURFACES = ['terminal', 'desktop'] as const
+const PANE_PROPS = {
+  title: 'file-preview',
+  isFocused: false,
+  bodyColumns: 60,
+  placement: 'dock',
+  scroll: { offset: 0, bodyRows: 20 },
+  view: {},
+} as const
+const A_TS = Array.from({ length: 40 }, (_, i) => `const v${i + 1} = ${i + 1}`).join('\n')
+const UNCOMMITTED_DIFF = '@@ -1,1 +1,1 @@\n-const v1 = 1\n+const v1 = UNCOMMITTED\n'
+const BRANCH_DIFF = '@@ -1,1 +1,1 @@\n-const v1 = 1\n+const v1 = BRANCHSIDE\n'
+const ran = (exitCode: number, stdout = '', stderr = '') => ({
+  value: { exitCode, stdout, stderr, isStdoutTruncated: false, isStderrTruncated: false },
+})
+
+// `deleted` files existed when the reply drew and are gone when read. While a
+// git diff runs, `watch.seen` records the loading line `watch.pane` shows.
+function fakeEngine(on: On, files: Record<string, string>, { mergeBaseExit = 0, deleted = [] as string[] } = {}) {
+  const opened: PaneOpenArgs[] = []
+  const watch: { pane?: Mounted<RenderSurface, 'Pane'>; seen: string[] } = { seen: [] }
+  on('session.cwd', () => ({ value: '/proj' }))
+  on('fs.stat', (_, e) => {
+    if (files[e.path] === undefined && !deleted.includes(e.path)) throw new Error(`ENOENT: no such file '${e.path}'`)
+    return { value: { kind: 'file', size: 100, mtimeMs: 0, isLink: false } }
+  })
+  on('fs.read', (_, e) => {
+    const text = files[e.path]
+    if (text === undefined) throw new Error(`ENOENT: no such file '${e.path}'`)
+    return { value: text }
+  })
+  on('ui.open', (_, e) => {
+    opened.push(e)
+    return { value: { isPlaced: true } }
+  })
+  on('process.run', async (_, e) => {
+    const [program, command, ...rest] = e.argv
+    if (program !== 'git') return ran(127, '', `${program}: command not found`)
+    if (command === 'merge-base') return ran(mergeBaseExit, mergeBaseExit ? '' : 'mb123\n')
+    if (command !== 'diff') return ran(0)
+    if (watch.pane) watch.seen.push((await watch.pane.find({ type: 'Text', text: /讀取中/ }))?.text ?? '')
+    return ran(0, rest.includes('mb123') ? BRANCH_DIFF : UNCOMMITTED_DIFF)
+  })
+  return { opened, watch }
+}
+
+async function pressLink($: Engine, surface: RenderSurface, text: string, href: string) {
+  const pane = await $.ui.mount({
+    plugin: 'file-preview', surface, component: 'Pane', requestId: 'file-preview', props: PANE_PROPS,
+  })
+  const reply = await $.ui.mount({
+    plugin: 'file-preview', surface, component: 'AssistantMessage',
+    props: { text, isFirstOfReply: true },
+    viewport: { columns: 120, rows: 40, isFullscreen: true },
+  })
+  await reply.press({ key: 'file-preview-refs', link: { href } })
+  await reply.unmount()
+  return pane
+}
+
+test('pressing a link opens the pane on that file', async ($, on) => {
+  const { opened } = fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  for (const surface of SURFACES) {
+    const pane = await pressLink($, surface, 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+    expect(opened.some(o => o.id === 'file-preview')).toBe(true)
+    expect((await pane.find({ type: 'Code', text: /const v12 = 12/ }))).toBeDefined()
+    await pane.unmount()
+  }
+})
+
+test('a link label is the path relative to the session directory', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const reply = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'AssistantMessage',
+    props: { text: 'See src/a.ts:12', isFirstOfReply: true },
+  })
+  const row = await reply.find({ key: 'file-preview-refs' })
+  expect(row?.text).toContain('[src/a.ts:12](file:///proj/src/a.ts#L12)')
+  await reply.unmount()
+})
+
+test('the content view draws the three view buttons', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  for (const surface of SURFACES) {
+    const pane = await pressLink($, surface, 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+    const labels = (await pane.findAll({ type: 'Button' })).map(b => b.props.label)
+    expect(labels).toEqual(['內容', '差異：未 commit', '差異：branch vs main'])
+    await pane.unmount()
+  }
+})
+
+test('each diff base shows its own diff, loading until it arrives', async ($, on) => {
+  const { watch } = fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  for (const surface of SURFACES) {
+    const pane = await pressLink($, surface, 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+    watch.pane = pane
+    watch.seen = []
+    await pane.press({ key: '差異：未 commit' })
+    expect(await pane.find({ type: 'Code', text: /UNCOMMITTED/ })).toBeDefined()
+    await pane.press({ key: '差異：branch vs main' })
+    expect(await pane.find({ type: 'Code', text: /BRANCHSIDE/ })).toBeDefined()
+    expect(await pane.find({ type: 'Code', text: /UNCOMMITTED/ })).toBeUndefined()
+    expect(watch.seen).toEqual(['讀取中…', '讀取中…'])
+    watch.pane = undefined
+    await pane.unmount()
+  }
+})
+
+test('a diff base that cannot be compared says why', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS }, { mergeBaseExit: 128 })
+  for (const surface of SURFACES) {
+    const pane = await pressLink($, surface, 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+    await pane.press({ key: '差異：branch vs main' })
+    expect((await pane.find({ type: 'Text', text: /無法比對/ }))?.text).toBe('無法比對：找不到 main branch')
+    await pane.unmount()
+  }
+})
+
+// The pane scrolls to the element keyed `cited-line` (`$.ui.scroll`); this kit
+// build answers no plugin's `$.ui.scroll`, so these check the scroll target.
+test('a cited line starts the element the pane scrolls to', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const pane = await pressLink($, 'terminal', 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+  const cited = await pane.find({ key: 'cited-line' })
+  expect(cited?.text.startsWith('const v12 = 12')).toBe(true)
+  await pane.unmount()
+})
+
+test('a cited line in a truncated Markdown window starts the scroll target', async ($, on) => {
+  const big = Array.from({ length: 6000 }, (_, i) => `line ${i + 1} ${'x'.repeat(30)}`).join('\n\n')
+  fakeEngine(on, { '/proj/big.md': big })
+  const pane = await pressLink($, 'desktop', 'See big.md:9999', 'file:///proj/big.md#L9999')
+  const cited = await pane.find({ key: 'cited-line' })
+  expect(cited?.text.startsWith('line 5000 ')).toBe(true)
+  await pane.unmount()
+})
+
+test('a file deleted after the reply says it is gone', async ($, on) => {
+  fakeEngine(on, {}, { deleted: ['/proj/src/gone.ts'] })
+  for (const surface of SURFACES) {
+    const pane = await pressLink($, surface, 'See src/gone.ts:3', 'file:///proj/src/gone.ts#L3')
+    expect((await pane.find({ type: 'Text', text: /檔案已不存在/ }))?.text).toBe('檔案已不存在：/proj/src/gone.ts')
+    await pane.unmount()
+  }
+})
 
 test('A2 positive: press-opens-pane-scrolled-to-line', async ($, on) => {
   // Mock session.cwd and fs.stat to find a file

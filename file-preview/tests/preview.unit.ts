@@ -69,4 +69,12 @@ describe('loadPreview', () => {
     assertStrict.ok((preview as { startLine: number }).startLine! <= 5000)
     assertStrict.ok((preview as { text: string }).text.includes('MARKER line 5000'))
   })
+
+  test('over-cap markdown window names the file line it starts at', async () => {
+    const lines = Array.from({ length: 6000 }, (_, i) => (i === 4999 ? 'MARKER line 5000' : 'x'.repeat(30)))
+    const read = memRead({ 'big.md': { text: lines.join('\n') } })
+    const preview = (await loadPreview(read, 'big.md', 5000)) as { kind: string; text: string; startLine?: number }
+    assertStrict.equal(preview.kind, 'markdown')
+    assertStrict.equal(preview.text.split('\n')[5000 - (preview.startLine ?? NaN)], 'MARKER line 5000')
+  })
 })

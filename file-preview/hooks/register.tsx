@@ -1,65 +1,104 @@
-import type { Register, EngineInterface, RenderElement, RenderInput, RenderSurface } from 'claude-code'
+import type { Register, EngineInterface, RenderElement, RenderInput } from 'claude-code'
 import { atom, read, update } from 'claude-code'
-import { findFileRefs } from './refs.ts'
-import { loadPreview } from './preview.ts'
-import type { Preview } from './preview.ts'
-import { loadDiff } from './diff.ts'
-import type { DiffResult, RunFn } from './diff.ts'
+import { findFileRefs } from './refs'
+import { loadPreview } from './preview'
+import type { Preview } from './preview'
+import { loadDiff } from './diff'
+import type { DiffResult, RunFn } from './diff'
 
 const PANE = 'file-preview'
+// The element the pane scrolls to: the part of the preview that starts at the
+// cited line.
+const CITED_KEY = 'cited-line'
+
+type DiffView = 'diff-uncommitted' | 'diff-branch'
+type View = 'content' | DiffView
+type DiffLoaded = { path: string; result: DiffResult }
+type DiffsByBase = { uncommitted?: DiffLoaded; branch?: DiffLoaded }
+
+const VIEWS: ReadonlyArray<readonly [View, string]> = [
+  ['content', '內容'],
+  ['diff-uncommitted', '差異：未 commit'],
+  ['diff-branch', '差異：branch vs main'],
+]
 
 const preview = atom({ plugin: 'file-preview', key: 'preview' } as const, null, { shape: 'preview-1' })
-const diff = atom({ plugin: 'file-preview', key: 'diff' } as const, null, { shape: 'diff-1' })
+const diffs = atom({ plugin: 'file-preview', key: 'diff' } as const, {}, { shape: 'diff-2' })
 const currentPath = atom({ plugin: 'file-preview', key: 'currentPath' } as const, '', { shape: 'path-1' })
 const currentLine = atom({ plugin: 'file-preview', key: 'currentLine' } as const, undefined, { shape: 'line-1' })
-const currentView = atom(
-  { plugin: 'file-preview', key: 'currentView' } as const,
-  'content' as 'content' | 'diff-uncommitted' | 'diff-branch',
-  { shape: 'view-1' },
-)
+const currentView = atom({ plugin: 'file-preview', key: 'currentView' } as const, 'content' as View, { shape: 'view-1' })
 
-async function onLinkPress(
-  $: EngineInterface,
-  href: string,
-  surface: RenderSurface,
-  link: { href: string }
-): Promise<void> {
-  // Parse file:// URL to get path and line
-  const url = new URL(href)
-  const path = decodeURIComponent(url.pathname)
-  const hash = url.hash // #L12 or #L12-L20
-  const line = hash ? parseInt(hash.slice(2).split('-')[0], 10) : undefined
+function baseOf(view: DiffView): 'uncommitted' | 'branch' {
+  return view === 'diff-branch' ? 'branch' : 'uncommitted'
+}
 
-  // Update current path/line
-  await update($, currentPath, () => path)
-  await update($, currentLine, () => line)
-  await update($, currentView, () => 'content')
+function dirOf(path: string): string {
+  return path.slice(0, path.lastIndexOf('/')) || '/'
+}
 
-  // Open pane if not already open
-  await $.ui.open({ id: PANE, title: path, focus: false })
+function labelOf(path: string, cwd: string): string {
+  const prefix = cwd.endsWith('/') ? cwd : `${cwd}/`
+  return path.startsWith(prefix) ? path.slice(prefix.length) : path
+}
 
-  // Load preview asynchronously (kicked from press handler, not render)
-  const readFn = async (p: string) => {
+// git in the file's own folder, so the file's repository answers; a run that
+// cannot start reads as a failed git, never as a pane stuck loading.
+function gitIn($: EngineInterface, dir: string): RunFn {
+  return async argv => {
     try {
-      const result = await $.fs.read(p)
-      return { text: result }
-    } catch {
-      return { text: '' }
+      const ran = await $.process.run(['git', ...argv], { cwd: dir, timeoutMs: 5000 })
+      return { exitCode: ran.exitCode, stdout: ran.stdout, stderr: ran.stderr }
+    } catch (err) {
+      return { exitCode: 1, stdout: '', stderr: String(err) }
     }
   }
-  const result = await loadPreview(readFn, path, line)
-  await update($, preview, () => result)
+}
 
-  // Load diff for this file (uncommitted) asynchronously
-  const runFn: RunFn = async (argv, cwd) => {
-    const result = await $.process.run(argv, {
-      cwd: cwd ?? (await $.session.cwd()),
-      timeoutMs: 5000,
-    })
-    return { exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr }
+async function openPreview($: EngineInterface, href: string): Promise<void> {
+  const url = new URL(href)
+  const path = decodeURIComponent(url.pathname)
+  const cited = /^#L(\d+)/.exec(url.hash)?.[1]
+  const line = cited === undefined ? undefined : Number(cited)
+
+  await update($, currentPath, () => path)
+  await update($, currentLine, () => line)
+  await update($, currentView, () => 'content' as View)
+  await update($, preview, () => null)
+  await update($, diffs, () => ({}))
+  await $.ui.open({ id: PANE, title: path })
+
+  // A read that fails (the file was deleted since the reply) is `missing`.
+  const result = await loadPreview(async p => ({ text: await $.fs.read(p) }), path, line)
+  await update($, preview, () => result)
+  if (line !== undefined && (result.kind === 'code' || result.kind === 'markdown')) {
+    // A host that cannot scroll leaves the preview at its top, still shown.
+    try {
+      await $.ui.scroll({ in: PANE, to: { key: CITED_KEY }, block: 'start' })
+    } catch {}
   }
-  const diffResult = await loadDiff(runFn, path, 'uncommitted')
-  await update($, diff, () => diffResult)
+}
+
+async function showDiff($: EngineInterface, view: DiffView): Promise<void> {
+  await update($, currentView, () => view)
+  const path = await read($, currentPath)
+  const base = baseOf(view)
+  const result = await loadDiff(gitIn($, dirOf(path)), path, base)
+  await update($, diffs, loaded => ({ ...loaded, [base]: { path, result } }))
+}
+
+// Where the part starting at the cited line begins: that line, or for Markdown
+// the start of the block holding it, so no table, list or fence is cut.
+function citedIndex(lines: string[], line: number, startLine: number, isMarkdown: boolean): number {
+  const at = Math.min(Math.max(line - startLine, 0), lines.length - 1)
+  if (!isMarkdown) return at
+  let start = 0
+  let inFence = false
+  for (let i = 0; i <= at; i++) {
+    const isFence = /^\s*(```|~~~)/.test(lines[i] ?? '')
+    if (!inFence && (isFence || i === 0 || (lines[i - 1] ?? '').trim() === '')) start = i
+    if (isFence) inFence = !inFence
+  }
+  return start
 }
 
 export const register: Register = on => {
@@ -89,7 +128,7 @@ export const register: Register = on => {
 
     // Build pressable links with file:// hrefs
     const links = refs.map(r => {
-      const label = r.line !== undefined ? `${r.path}:${r.line}` : r.path
+      const label = labelOf(r.path, cwd) + (r.line !== undefined ? `:${r.line}` : '')
       const href = `file://${encodeURI(r.path)}#L${r.line ?? 1}`
       return { href, label }
     })
@@ -104,155 +143,140 @@ export const register: Register = on => {
           dimColor
           text={`in files: ${linkText}`}
           pressableLinks={links.map(l => l.href)}
-          onLinkPress={(link, p) => void onLinkPress($, link.href, p.surface, link)}
+          onLinkPress={link => openPreview($, link.href)}
         />
       </Box>
     )
   })
 
-  // Pane render hook
+  // Pane render hook: the three view buttons, then the selected view.
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Markdown, Code } = $.ui.resolve(e)
-    const view = await read($, currentView)
+    const { Box, Text, Button } = $.ui.resolve(e)
     const path = await read($, currentPath)
-    const previewResult = await read($, preview)
-    const diffResult = await read($, diff)
-
     if (!path) {
       return <Text dimColor>No file selected</Text>
     }
+    const view = await read($, currentView)
 
-    // Build header buttons
-    const headerButtons = (
+    const buttons = (
       <Box flexDirection="row" gap={2}>
-        <Button
-          plain
-          dimColor={view !== 'content'}
-          label="內容"
-          onPress={() => void update($, currentView, () => 'content')}
-        />
-        <Button
-          plain
-          dimColor={view !== 'diff-uncommitted'}
-          label="差異：未 commit"
-          onPress={() => void update($, currentView, () => 'diff-uncommitted')}
-        />
-        <Button
-          plain
-          dimColor={view !== 'diff-branch'}
-          label="差異：branch vs main"
-          onPress={() => void update($, currentView, () => 'diff-branch')}
-        />
+        {VIEWS.map(([v, label]) => (
+          <Button
+            key={label}
+            plain
+            dimColor={view !== v}
+            label={label}
+            onPress={() => (v === 'content' ? update($, currentView, () => 'content' as View) : showDiff($, v))}
+          />
+        ))}
       </Box>
     )
 
-    // Show loading state while diff is being loaded
-    if (view !== 'content' && (!diffResult || diffResult.kind === 'unavailable')) {
-      return (
-        <Box flexDirection="column">
-          {headerButtons}
-          <Text dimColor>讀取中…</Text>
-        </Box>
-      )
-    }
+    const body = view === 'content'
+      ? renderContent($, e, await read($, preview), path, await read($, currentLine))
+      : renderDiff($, e, (await read($, diffs))[baseOf(view)], path)
 
-    // Render based on view
-    if (view === 'content') {
-      return renderContent($, e, previewResult, path)
-    }
-
-    return renderDiff($, e, diffResult, headerButtons)
+    return (
+      <Box flexDirection="column">
+        {buttons}
+        {body}
+      </Box>
+    )
   })
 }
 
-async function renderContent(
+function renderContent(
   $: EngineInterface,
   e: RenderInput,
   previewResult: Preview | null,
-  path: string
-): Promise<RenderElement> {
+  path: string,
+  line: number | undefined
+): RenderElement {
   const { Box, Text, Markdown, Code } = $.ui.resolve(e)
 
   if (!previewResult) {
     return <Text dimColor>讀取中…</Text>
   }
-
-  switch (previewResult.kind) {
-    case 'missing':
-      return <Text dimColor>檔案已不存在：{path}</Text>
-    case 'binary':
-      return <Text dimColor>無法預覽這個檔案類型</Text>
-    case 'markdown':
-      return (
-        <Box flexDirection="column">
-          <Markdown text={previewResult.text} />
-          {previewResult.truncated && <Text dimColor>檔案已截斷</Text>}
-        </Box>
-      )
-    case 'code':
-      return (
-        <Box flexDirection="column">
-          <Code
-            source={previewResult.text}
-            path={path}
-            startLine={previewResult.startLine}
-            wrap="truncate-end"
-          />
-          {previewResult.truncated && <Text dimColor>檔案已截斷</Text>}
-        </Box>
-      )
+  if (previewResult.kind === 'missing') {
+    return <Text dimColor>檔案已不存在：{path}</Text>
   }
+  if (previewResult.kind === 'binary') {
+    return <Text dimColor>無法預覽這個檔案類型</Text>
+  }
+
+  const isMarkdown = previewResult.kind === 'markdown'
+  const startLine = previewResult.startLine ?? 1
+  const draw = (source: string, from: number) =>
+    isMarkdown
+      ? <Markdown text={source} />
+      : <Code source={source} path={path} startLine={from} wrap="truncate-end" />
+
+  let drawn: RenderElement
+  if (line === undefined) {
+    drawn = draw(previewResult.text, startLine)
+  } else {
+    const lines = previewResult.text.split('\n')
+    const at = citedIndex(lines, line, startLine, isMarkdown)
+    drawn = (
+      <Box flexDirection="column">
+        {at > 0 && draw(lines.slice(0, at).join('\n'), startLine)}
+        <Box key={CITED_KEY} flexDirection="column">
+          {draw(lines.slice(at).join('\n'), startLine + at)}
+        </Box>
+      </Box>
+    )
+  }
+
+  return (
+    <Box flexDirection="column">
+      {drawn}
+      {previewResult.truncated && <Text dimColor>檔案已截斷</Text>}
+    </Box>
+  )
 }
 
-async function renderDiff(
+function renderDiff(
   $: EngineInterface,
   e: RenderInput,
-  diffResult: DiffResult,
-  headerButtons: RenderElement
-): Promise<RenderElement> {
+  loaded: DiffLoaded | undefined,
+  path: string
+): RenderElement {
   const { Box, Text, Code } = $.ui.resolve(e)
 
+  // Nothing yet for this file and base: its diff is still running.
+  if (!loaded || loaded.path !== path) {
+    return <Text dimColor>讀取中…</Text>
+  }
+
+  const diffResult = loaded.result
   switch (diffResult.kind) {
     case 'no-changes':
-      return (
-        <Box flexDirection="column">
-          {headerButtons}
-          <Text dimColor>沒有改動</Text>
-        </Box>
-      )
+      return <Text dimColor>沒有改動</Text>
     case 'unavailable':
-      return (
-        <Box flexDirection="column">
-          {headerButtons}
-          <Text dimColor>無法比對：{diffResult.reason}</Text>
-        </Box>
-      )
+      return <Text dimColor>無法比對：{diffResult.reason}</Text>
     case 'ok-rows':
       return (
         <Box flexDirection="column">
-          {headerButtons}
-          <Box flexDirection="column">
-            {(diffResult.rows ?? []).map((row, i) => (
-              <Box key={`diff-${i}`} flexDirection="row">
-                {row.kind !== 'add' && (
-                  <Code
-                    source={(row.kind === 'remove' ? `-${row.leftText}` : row.leftText ?? '')}
-                    language="diff"
-                    startLine={row.leftLine}
-                    wrap="truncate-end"
-                  />
-                )}
-                {row.kind !== 'remove' && (
-                  <Code
-                    source={row.rightText ? (row.kind === 'add' ? `+${row.rightText}` : row.rightText) : ''}
-                    language="diff"
-                    startLine={row.rightLine}
-                    wrap="truncate-end"
-                  />
-                )}
-              </Box>
-            ))}
-          </Box>
+          {diffResult.rows.map((row, i) => (
+            <Box key={`diff-${i}`} flexDirection="row">
+              {row.kind !== 'add' && (
+                <Code
+                  source={(row.kind === 'remove' ? `-${row.leftText}` : row.leftText ?? '')}
+                  language="diff"
+                  startLine={row.leftLine}
+                  wrap="truncate-end"
+                />
+              )}
+              {row.kind !== 'remove' && (
+                <Code
+                  source={row.rightText ? (row.kind === 'add' ? `+${row.rightText}` : row.rightText) : ''}
+                  language="diff"
+                  startLine={row.rightLine}
+                  wrap="truncate-end"
+                />
+              )}
+            </Box>
+          ))}
         </Box>
       )
   }

@@ -4,7 +4,7 @@ export type ReadFn = (path: string) => Promise<ReadResult>
 export type Preview =
   | { kind: 'missing' }
   | { kind: 'binary' }
-  | { kind: 'markdown'; text: string; truncated?: boolean }
+  | { kind: 'markdown'; text: string; startLine?: number; truncated?: boolean }
   | { kind: 'code'; text: string; startLine: number; truncated?: boolean }
 
 const MAX_CHARS = 90_000
@@ -70,6 +70,6 @@ export async function loadPreview(read: ReadFn, path: string, line?: number): Pr
   const window = windowAround(lines, targetIndex)
   const text = window.lines.join('\n')
 
-  if (isMarkdown) return { kind: 'markdown', text, truncated: true }
+  if (isMarkdown) return { kind: 'markdown', text, startLine: window.startLine, truncated: true }
   return { kind: 'code', text, startLine: window.startLine, truncated: true }
 }
