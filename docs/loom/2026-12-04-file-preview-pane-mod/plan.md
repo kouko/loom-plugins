@@ -34,6 +34,11 @@ Wave 1 builds the plugin shell and three pure modules; wave 2 wires them into th
 - Test: A2 positive: `pane.test.tsx` press-opens-pane-scrolled-to-line; boundary: `pane.test.tsx` reply-without-files-no-row. A3 positive: `pane.test.tsx` same-flow-terminal-and-desktop; negative: `pane.test.tsx` unknown-surface-draws-nothing-extra.
 - Risk: engine tests need the `claude` CLI so they live in `tests/local/`; package suite covers modules via unit tests (REQ-2, REQ-3; agent-decided).
 
+**W3-01 Graduate adversarial probes into the plugin suite**  after: W2-01  acceptance: 1, 4, 7
+- Files: `file-preview/tests/probe-refs-cjk-prose.unit.ts`, `file-preview/tests/probe-preview-markdown-nul.unit.ts`, `file-preview/tests/probe-preview-binary-late-nul.unit.ts`, `docs/loom/2026-12-04-file-preview-pane-mod/evidence/probes/`
+- Test: A1 positive: `probe-refs-cjk-prose.unit.ts` cjk-paths-linked; boundary: full-width-parens. A4 positive: `probe-preview-markdown-nul.unit.ts`; negative: binary-late-nul. A7 positive: `probe-preview-binary-late-nul.unit.ts`; boundary: nul-past-8000.
+- Risk: probes caught defects on this change, so they move unmodified (import paths only) into the suite harness (agent-decided per closing-review probe graduation).
+
 ## Simplicity check
 - Merge release metadata (old W3-01) into W1-01, editing marketplace.json once — taken
 - Drop README-wording test and the unearned acceptance tag on release metadata — taken
