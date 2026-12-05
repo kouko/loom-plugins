@@ -84,8 +84,11 @@ index abc123..def456 100644
   // Boundary: merge-base exits non-zero → unavailable
   test('no-main-branch-unavailable: merge-base fails returns unavailable', async () => {
     const fakeRun: RunFn = async (argv) => {
+      if (argv.includes('--verify')) {
+        return { exitCode: 1, stdout: '', stderr: '' }
+      }
       if (argv[0] === 'merge-base') {
-        return { exitCode: 128, stdout: '', stderr: 'fatal: Not a valid object name: main' }
+        return { exitCode: 128, stdout: '', stderr: 'fatal: Not a valid object name main' }
       }
       return { exitCode: 0, stdout: '', stderr: '' }
     }
@@ -136,6 +139,65 @@ index abc123..def456 100644
 
     ok(result.kind === 'unavailable')
     ok(result.reason.length > 0)
+  })
+
+  // Real git outside a repo (captured under /private/tmp): every rev-parse and merge-base is
+  // "fatal: not a git repository ..." exit 128; `diff HEAD` is "error: Could not access 'HEAD'" exit 1.
+  const outsideRepoRun: RunFn = async (argv) => {
+    if (argv[0] === 'diff') {
+      return { exitCode: 1, stdout: '', stderr: "error: Could not access 'HEAD'\n" }
+    }
+    return {
+      exitCode: 128,
+      stdout: '',
+      stderr: 'fatal: not a git repository (or any of the parent directories): .git\n',
+    }
+  }
+
+  test('outside-repo-uncommitted: reports not a git repository, not a generic diff failure', async () => {
+    const result = await loadDiff(outsideRepoRun, 'a.txt', 'uncommitted')
+
+    ok(result.kind === 'unavailable')
+    strictEqual(result.reason, '不是 git repository')
+  })
+
+  test('outside-repo-branch: reports not a git repository, not a missing main', async () => {
+    const result = await loadDiff(outsideRepoRun, 'a.txt', 'branch')
+
+    ok(result.kind === 'unavailable')
+    strictEqual(result.reason, '不是 git repository')
+  })
+
+  // Real git in a repo without main: `rev-parse --verify --quiet main` exits 1, no output
+  test('main-missing-in-repo: branch base says main branch not found', async () => {
+    const run: RunFn = async (argv) => {
+      if (argv[0] === 'rev-parse' && argv.includes('--is-inside-work-tree')) {
+        return { exitCode: 0, stdout: 'true\n', stderr: '' }
+      }
+      return { exitCode: 1, stdout: '', stderr: '' }
+    }
+
+    const result = await loadDiff(run, 'a.txt', 'branch')
+
+    ok(result.kind === 'unavailable')
+    strictEqual(result.reason, '找不到 main branch')
+  })
+
+  // main exists but merge-base fails (e.g. unrelated histories): must not claim main is missing
+  test('merge-base-fails-with-main-present: reason does not blame a missing main', async () => {
+    const run: RunFn = async (argv) => {
+      if (argv[0] === 'rev-parse') {
+        return { exitCode: 0, stdout: 'true\n', stderr: '' }
+      }
+      return { exitCode: 1, stdout: '', stderr: '' }
+    }
+
+    const result = await loadDiff(run, 'a.txt', 'branch')
+
+    ok(result.kind === 'unavailable')
+    ok(result.reason.length > 0)
+    ok(!result.reason.includes('找不到 main branch'))
+    ok(!result.reason.includes('不是 git repository'))
   })
 
   // Staged-only change: visible only when compared against HEAD

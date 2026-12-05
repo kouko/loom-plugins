@@ -25,10 +25,20 @@ export async function loadDiff(
 ): Promise<DiffResult> {
   let mergeBase: string | undefined
 
+  // Establish repository state first: later git failures are ambiguous outside a repo.
+  const inside = await run(['rev-parse', '--is-inside-work-tree'])
+  if (inside.exitCode !== 0) {
+    return { kind: 'unavailable', reason: '不是 git repository' }
+  }
+
   if (base === 'branch') {
+    const main = await run(['rev-parse', '--verify', '--quiet', 'main'])
+    if (main.exitCode !== 0) {
+      return { kind: 'unavailable', reason: '找不到 main branch' }
+    }
     const mb = await run(['merge-base', 'main', 'HEAD'])
     if (mb.exitCode !== 0) {
-      return { kind: 'unavailable', reason: '找不到 main branch' }
+      return { kind: 'unavailable', reason: '無法找到 main 與目前 HEAD 的共同祖先' }
     }
     mergeBase = mb.stdout.trim()
   }
