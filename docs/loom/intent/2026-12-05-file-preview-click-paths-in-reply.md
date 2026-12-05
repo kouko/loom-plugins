@@ -4,7 +4,7 @@ kind: product
 needs-design: yes — 改變回覆內文的點擊行為、拿掉回覆下方連結列、預覽面板文字改英文；既有 spec 描述的是連結列，沒有涵蓋點內文路徑
 evidence: [docs/loom/2026-12-04-file-preview-pane-mod/spec.md, docs/loom/intent/2026-12-04-file-preview-pane-mod.md]
 status: confirmed 2026-12-05
-intent_confirmed_sha: 1a540fc8bcf3ecf2dd2ca7968203db0d83c1dda8
+intent_confirmed_sha: 13ac861a5d843644d38069efca5fb5c0dbef2d95
 publication: automatic — authorized 2026-12-05 by kouko
 
 ## Problem
@@ -17,7 +17,7 @@ publication: automatic — authorized 2026-12-05 by kouko
 
 ## Acceptance
 1. 在全螢幕終端，單擊回覆內文裡的檔案路徑（Markdown 連結、帶行號路徑、反引號路徑、句子中直接寫的路徑四種寫法），打開的是 file-preview 的預覽（有三個切換按鈕），不是 Claude Code 內建的檢視器；有行號時停在那一行。
-2. 在全螢幕終端，單擊工具執行紀錄那一列（讀檔、寫檔、編輯檔案）裡的檔案路徑，打開的也是 file-preview 的預覽，不是內建檢視器。
+2. 在全螢幕終端，單擊有顯示檔名的工具執行紀錄（寫檔、編輯檔案，以及單獨一列顯示檔名的讀檔）裡的檔案路徑，打開的也是 file-preview 的預覽，不是內建檢視器。
 3. 點 Markdown 檔，預覽是排版後的樣子（標題、清單、表格照格式顯示，不是 `#`、`-` 原字）。
 4. 回覆內文與工具執行紀錄的字面不變：路徑後面不多出網址或其他文字，回覆下方不再出現 `in files:` 那一列。
 5. 預覽面板上的按鈕與所有提示文字都是英文。
@@ -40,6 +40,7 @@ publication: automatic — authorized 2026-12-05 by kouko
 ## Out of scope
 - 讓面板寬於 Claude Code 允許的 45% 上限（mod 做不到）。
 - Codex、OpenCode、Antigravity；一般（非全螢幕）終端。
+- 收成一行摘要、沒有檔名的讀檔紀錄（例如 `Read 1 file`）；維持收起，不展開（kouko 2026-12-05 選 B）。
 - 改變 Claude Code 內建檢視器本身的行為（例如在它處理的地方攔截點擊）。
 
 ## Open questions

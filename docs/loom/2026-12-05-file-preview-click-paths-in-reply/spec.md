@@ -1,13 +1,13 @@
 # Click file paths in replies and tool rows to open the file-preview pane — spec
 intent: 2026-12-05-file-preview-click-paths-in-reply@b072cd61e
-confirmed-behavior: 2026-12-05 @e64fe01
+confirmed-behavior: 2026-12-05 @f4bc2cf
 pre-build-review: not-required — mod-local rendering change; no security, privacy, irreversible data, public contract or cross-system architecture; click routing was proven by a live probe on Claude Code 2.1.337
 
 ## Requirements
 REQ-1 — Paths in reply text open the mod pane
   WHEN the user single-clicks, in the fullscreen terminal, a file path written in an assistant reply's own text (a Markdown link, a path with a line such as `a.ts:12` or `a.ts#L12-L20`, a backtick path, or a bare path in a sentence), the file-preview mod shall open its own preview pane on that file with its three view buttons, scrolled to the cited line when one is given, and Claude Code's built-in viewer shall not open; this is what the user asked for: "對話裡面的檔案路徑可以點擊顯示預覽" → Acceptance #1
 REQ-2 — Paths in tool rows open the mod pane
-  WHEN the user single-clicks, in the fullscreen terminal, the file path shown in a tool row for reading, writing or editing a file, the file-preview mod shall open its own preview pane on that file and Claude Code's built-in viewer shall not open (accepted proposal B: "讓工具列的路徑也打開 mod 的預覽") → Acceptance #2
+  WHEN the user single-clicks, in the fullscreen terminal, the file path shown in a tool row that displays it (writing or editing a file, or a read shown as its own row; a read folded into a count line such as `Read 1 file` shows no path and stays as drawn), the file-preview mod shall open its own preview pane on that file and Claude Code's built-in viewer shall not open (accepted proposal B: "讓工具列的路徑也打開 mod 的預覽") → Acceptance #2
 REQ-3 — Markdown is rendered
   WHEN the pane shows a Markdown file in its content view, the mod shall draw it rendered (headings, lists and tables formatted), not as raw `#` and `-` characters → Acceptance #3
 REQ-4 — Text stays as written
