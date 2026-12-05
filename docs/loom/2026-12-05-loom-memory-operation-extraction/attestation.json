@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-05-loom-memory-operation-extraction",
-  "content_digest": "9a9115191270a31476181e32ef33d0a9e076149c",
+  "content_digest": "8893cdef3811574d7fea40ed1b146e092b8575c4",
   "executions": [
     {
       "kind": "package-tests",
@@ -22,8 +22,8 @@
     {
       "verdict": "PASS",
       "lens": "code",
-      "reviewed_sha": "e103ab2e5eba4c6f3f37e2bffef36521b721dd49",
-      "review_target_sha": "10b33be711785a851d48667d10429db3d400164c",
+      "reviewed_sha": "75fcdafb54928091a6205911872a42373c573c8a",
+      "review_target_sha": "5c7c30664e43f91367f5c23867436b42909bc9e3",
       "dimension_scores": {
         "security": "PASS",
         "architecture": "PASS",
@@ -40,35 +40,35 @@
       },
       "findings": [],
       "notes": [
-        "Independently consulted the installed engineering-quality public entry and its complete baseline, tests, code-design and docs standards. Reviewed intent, plan, changed runtime procedures, changed test functions and guards, release synchronization, acceptance report, final-application evidence, and historical-program archival explanation. No runtime validator, schema or migration implementation changes are shipped; recorded historical program sources are inactive data.",
-        "Ran exactly loom-workflow/tests/loom-memory/test_loom_memory.py, loom-workflow/tests/loom-memory/test_skill_contract.py, and loom-workflow/tests/scripts/test_release_metadata.py via /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest with -q: 95 passed in 1.02s, no skips. Did not run the complete package suite or a separate adversarial program. Existing CLI integration coverage remains; route/prose checks are supplemented by the independent behavioral acceptance evidence rather than treated as behavioral proof.",
-        "Preserved limitations matter: the fixed four-operation policy and cross-operation handoffs remain dependencies, so the module checks are not proof of arbitrary public-operation add/remove independence. Cold reader C missed 1, 4 and 12 while A missed 1 and 4 (one sample each); the current eval, CHANGELOG and acceptance report disclose this and do not establish classifier improvement, universal equivalence, installed-host triggering, token savings or latency improvement."
+        "Independently read the installed reviewer/lenses and engineering-quality public entry with complete baseline, tests, code-design and docs standards; inspected intent, plan, cumulative runtime/test delta, PRINCIPLES, prior raw code review and attestation, and renewed acceptance report/evidence. Previous code review had no findings. Range-diff shows all fourteen implementation/acceptance patches through the previous reviewed target equal after rebase; the fifteenth verification publication commit is additional to that previous target. Main delta is only one unrelated lesson source pointer. Runtime skill/test files are unchanged against the previous target, and the new plan intent pin ce855a931 is an ancestor with the rebased confirmed intent. No rebase interaction or new behavioral claim defect found.",
+        "Independently ran /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q loom-workflow/tests/loom-memory/test_loom_memory.py loom-workflow/tests/loom-memory/test_skill_contract.py loom-workflow/tests/scripts/test_release_metadata.py: 95 passed in 1.05s with no skips. No full package suite or separate adversarial program run. Renewed acceptance explicitly distinguishes fresh clean load/init/validate and 143 passing focused tests from justified unchanged-behavior carryovers. The committed old attestation is historical input to renewal, not evidence of finalization for this new target.",
+        "Prior bounded limitations still hold: four-operation/shared handoff dependencies remain, so checks do not prove arbitrary add/remove independence; cold reader C missed eligible candidates 1, 4 and 12 while A missed 1 and 4, n=1 each. Acceptance and shipped eval retain these failures and do not claim universal equivalence, classifier improvement, installed-host triggering, token savings or latency improvement. Backend model inherited/unverified."
       ],
-      "reviewer": "/root/memory_review_code",
+      "reviewer": "/root/memory_rebase_review_code",
       "vendor": "codex",
       "model": "inherited/unverified"
     },
     {
       "verdict": "PASS",
       "lens": "skill",
-      "reviewed_sha": "e103ab2e5eba4c6f3f37e2bffef36521b721dd49",
-      "review_target_sha": "10b33be711785a851d48667d10429db3d400164c",
+      "reviewed_sha": "75fcdafb54928091a6205911872a42373c573c8a",
+      "review_target_sha": "5c7c30664e43f91367f5c23867436b42909bc9e3",
       "dimension_scores": {
-        "omission": "PASS — Compared both baseline procedure surfaces with the complete current entry, four operation files, compatibility route and profile; bounded lookup, classification-before-access, initialization, provenance, equivalence, approval, validation and legacy protections remain executable.",
-        "ambiguity": "PASS — Operation routes and reference-relative paths are explicit; Record's classification-before-store-access exception resolves the shared index-first rule. Known cold-reader and shared-context limitations are disclosed rather than presented as universal equivalence.",
-        "inconsistency": "PASS — Independently compared dropped and rewritten prohibitions against the baseline. No reversed or orphaned safety obligation found; historical rejected trials are retained separately from the final bounded adoption and acceptance evidence.",
-        "incorrect-fact": "PASS — Independently recomputed all tracked bundle files: 12 files, 12571 words and 95266 bytes become 16 files, 11291 words and 87437 bytes; entry 1508 becomes 528 words. Reviewed referenced procedures, profile, templates, script entry, current eval results and 5.32.0 metadata.",
-        "missing-population": "PASS — Measurements identify entry versus whole package versus selected-route instruction reads; cold classification identifies twelve candidates and n=1 per text, and ten paired operational cases are distinguished from the unpaired supplement.",
-        "user-judgment-leak": "PASS — Technical classification and reconciliation remain agent work; explicit approval remains limited to retirement deletion, with no new user obligation or repeated technical decision introduced.",
-        "deletion-first": "PASS — Four authoritative procedure files replace duplicated inline and expanded instructions. Compatibility routing serves existing references; exclusion priority addresses the observed unscoped-work false positive without adding an operation, schema or runtime mechanism."
+        "omission": "PASS — Independently read intent, plan, complete entry, four procedures, compatibility route, profile and skill README; executable routes preserve bounded lookup, classification, initialization, provenance, validation, migration boundary and explicit deletion consent. Rebase changes no runtime resource.",
+        "ambiguity": "PASS — Selected procedure and handoff reads remain explicit. Shared index-first guidance explicitly exempts classification before store access. Dogfood's two inherited clarification advisories do not demonstrate an extraction regression; the actual corruption probe stopped safely.",
+        "inconsistency": "PASS — Compared extracted rules against both original procedure surfaces, including deleted prohibitions; no safety polarity reversal found. Independently verified the entire loom-workflow tree is identical to the earlier reviewed target. Updated acceptance clearly distinguishes carryovers from fresh execution.",
+        "incorrect-fact": "PASS — Verified plan intent pin resolves to the current intent, unrelated main source-pointer update is outside skill dependencies, and rebase acceptance source SHA has no intervening runtime change. Independently recomputed whole-package and entry measurements and reran changed focused tests.",
+        "missing-population": "PASS — Package accounting includes all tracked bundled files; entry and selected-route readings are separate populations. Cold-classifier sample size and misses, paired synthetic scope and installed-host limitations remain disclosed.",
+        "user-judgment-leak": "PASS — Agent retains technical classification and reconciliation decisions; explicit retirement approval preserves existing authorization boundary. No new user technical decision or service obligation introduced.",
+        "deletion-first": "PASS — Four operation procedures replace duplicated inline and expanded text; compatibility index preserves older callers. Rebase adds no runtime mechanism or operation, and only repins the plan plus publication evidence."
       },
       "findings": [],
       "notes": [
-        "Independent focused verification: /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q loom-workflow/tests/loom-memory/test_skill_contract.py loom-workflow/tests/loom-memory/test_loom_memory.py loom-workflow/tests/scripts/test_release_metadata.py: 95 passed in 0.98s. System Python lacked pytest; no dependency installation was performed. No full suite or adversarial program was run.",
-        "Cold reader C rejects candidate 8 but misses eligible 1, 4 and 12, while baseline A misses 1 and 4. This supports neither general classifier improvement nor all-twelve correctness; these limitations are explicit in the shipped eval, changelog and acceptance report. The user-authorized criterion is bounded task success rather than output/tool identity.",
-        "Historical trial commands are explicitly archived as inactive source records, not claimed current runnable verification. Existing independent acceptance provides synthetic Git archival and selected-route checks; installed-host triggering, billing tokens and latency remain unverified and unclaimed."
+        "Independently consulted installed engineering-quality public SKILL.md and full docs/code-design standards. Focused command: /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q loom-workflow/tests/loom-memory/test_skill_contract.py loom-workflow/tests/loom-memory/test_loom_memory.py loom-workflow/tests/scripts/test_release_metadata.py; 95 passed in 1.08s. No full suite or adversarial program run by this reviewer. Model and effort inherited, backend identity unverified.",
+        "Verified old target 10b33be711785a851d48667d10429db3d400164c to current target changes only acceptance publication, prior attestation, plan intent pin and unrelated main memory source pointer. Acceptance's fresh clean load/init/validate and 143-test run are attributed to its tester; four-operation/archive results are explicitly carried over, not newly executed here. Prior attestation is not a current verdict.",
+        "Read additional dogfood report pinned to 2e69b6badac57c8654e9098c185a44c9b0580ce3: two inherited procedural ambiguities, zero demonstrated extraction regressions, no natural Reconcile/Retire execution in that additional round. Existing cold-reader classification misses remain disclosed; universal equivalence, installed-host activation, billing tokens and latency are unproved."
       ],
-      "reviewer": "/root/memory_review_skill",
+      "reviewer": "/root/memory_rebase_review_skill",
       "vendor": "codex",
       "model": "inherited/unverified"
     }
@@ -76,8 +76,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "56ac35547ec6600d80826a0df1eb469de99dab3b",
-  "tested_commit": "7fd67fe0fda67695ab1213414ee6d46eba718183",
-  "reviewed_commit": "10b33be711785a851d48667d10429db3d400164c",
+  "tested_commit": "598f20cabc47182abfded4093b57dbea5be63cdb",
+  "reviewed_commit": "5c7c30664e43f91367f5c23867436b42909bc9e3",
   "acceptance_status": [
     {
       "acceptance": 1,
