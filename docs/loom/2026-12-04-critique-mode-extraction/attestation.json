@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-04-critique-mode-extraction",
-  "content_digest": "2a4e12567281371a22834dc3923205619620c7c6",
+  "content_digest": "a04d49bc2cb55ef01f06b8fc6f838b2e67936c19",
   "executions": [
     {
       "kind": "package-tests",
@@ -21,33 +21,9 @@
   "verdicts": [
     {
       "verdict": "PASS",
-      "lens": "skill",
-      "reviewed_sha": "6498496895dade0c78ae0ea295ed2cd17ce6f05e",
-      "review_target_sha": "53898929c1679e71fc6c8c3424ffed3e4e31fc41",
-      "dimension_scores": {
-        "omission": "PASS",
-        "ambiguity": "PASS",
-        "inconsistency": "PASS",
-        "incorrect-fact": "PASS",
-        "missing-population": "PASS",
-        "user-judgment-leak": "PASS",
-        "deletion-first": "PASS"
-      },
-      "findings": [],
-      "notes": [
-        "Round 2: this reviewer had no previous findings. Reviewed the complete fix delta and affected evidence claims; confirmed runtime resources and original behavioral records are unchanged, carrying forward the original source review.",
-        "Ran all three focused modules: 25 passed. Damaged copies now invoke the same baseline/package validators and require rejection; shipped-mode retirement checks expose shared policy dependencies. Corrected evidence explicitly withdraws generic one-file-plus-one-route mode independence and fictional optional-test guarantees.",
-        "Acceptance revalidation distinguishes carried evidence from new checks. Recorded-read accounting remains source-checked evidence rather than independent proof of execution; samples establish neither universal equivalence nor total-token savings. Marketplace installation and host triggering remain unverified. This reviewer ran no full suite or adversarial program."
-      ],
-      "reviewer": "/root/review_skill",
-      "vendor": "codex",
-      "model": "inherited/unverified"
-    },
-    {
-      "verdict": "PASS",
       "lens": "code",
-      "reviewed_sha": "6498496895dade0c78ae0ea295ed2cd17ce6f05e",
-      "review_target_sha": "53898929c1679e71fc6c8c3424ffed3e4e31fc41",
+      "reviewed_sha": "d86c989f2a7bedfcc5ea56e9ba81da719818ff31",
+      "review_target_sha": "049842c82547b68aefd92cc4c811d7392a3e6070",
       "dimension_scores": {
         "security": "PASS",
         "architecture": "PASS",
@@ -62,13 +38,53 @@
         "deliberate-simplification": "PASS",
         "deletion-first": "PASS"
       },
-      "findings": [],
-      "notes": [
-        "Fixed original finding at test_mode_modules.py:87: actual shipped proposal and complexity retirement now rejects retained routes and stale shared policy, then accepts explicit policy cleanup with unchanged survivor bytes. Real external shared tests replace fictional optional test paths. Corrected evidence expressly disclaims generic public-mode independence; bounded procedure independence resolves the original fabricated guarantee without changing runtime behavior.",
-        "Fixed original finding at test_critique_compaction.py:45: baseline and package validators pass on pristine source/copies, then reject confirmed obligation deletion and routed-file deletion on those copies. The same validators are rerun on the damaged packages; local mutation assertions are no longer counted alone as negative evidence.",
-        "Reviewed the complete fix delta and affected test/evidence surfaces, including corrected independent acceptance claims. Independently reran all three changed Python test files with the specified conda Python: 25 passed, none skipped. No complete suite or separate adversarial program rerun; no new findings in the fix delta."
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-workflow/CHANGELOG.md:11",
+          "text": "nitpick (non-blocking): Release reconciliation retained the literal merge marker '||||||| 649849689' between the 5.31.0 and 5.30.0 entries. Runtime and version checks still work, but git diff --check origin/main..HEAD reports this leftover conflict marker.",
+          "fix": "Remove the single '||||||| 649849689' line without changing either release entry."
+        }
       ],
-      "reviewer": "/root/review_code",
+      "notes": [
+        "Read installed reviewer, lenses, engineering-quality entry and all baseline/tests/code-design/docs standards; inspected intent, plan, cumulative critique delta against new main and release-recovery delta. No functional critique changes since the prior corrected PASS; prior findings remain resolved.",
+        "Independently ran all three added/changed focused Python test files using the existing conda environment: 25 passed, none skipped. Did not run the complete suite or separate adversarial programs. Baseline preservation, real-package mutation rejection and procedure-boundary tests pass.",
+        "Verified upstream changelog content from 5.30.0 onward is preserved byte-for-byte; scanned every cumulative changed file for merge markers and found only the reported line. No further blockers found; nit does not require another formal review under lens rules."
+      ],
+      "reviewer": "/root/review_code_r3",
+      "vendor": "codex",
+      "model": "inherited/unverified"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "d86c989f2a7bedfcc5ea56e9ba81da719818ff31",
+      "review_target_sha": "049842c82547b68aefd92cc4c811d7392a3e6070",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-workflow/CHANGELOG.md:12",
+          "text": "chore (non-blocking): The release merge retained the diff3 base marker `||||||| 649849689` between the 5.31.0 and 5.30.0 entries. Both release entries and runtime instructions remain intact; the stray marker is publication debris rather than a conflicting instruction.",
+          "fix": "Delete only the stray diff3 marker line, preserving both release entries."
+        }
+      ],
+      "notes": [
+        "Independently read the installed reviewer contract, lens definitions, engineering-quality entry and complete docs/code-design standards, then intent, plan, full entry and both extracted procedures. Full baseline-preservation checks pass; conditional routing preserves single-mode and proposal-first combined execution.",
+        "Ran the three changed focused test modules: 25 passed in 0.21s. Verified zero runtime/behavioral diff from 470b779 to target. No complete package suite or adversarial program was run by this reviewer.",
+        "Accounting distinguishes entry reduction from package growth and limits behavioral evidence to three paired cases. Standalone operational paths are local; optional canonical provenance and downstream handoffs remain descriptive. No fourth functional review digest is requested."
+      ],
+      "reviewer": "/root/review_skill_r3",
       "vendor": "codex",
       "model": "inherited/unverified"
     }
@@ -76,8 +92,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "c2e638192d2e82213a5745f2e3c70fff9697150a",
-  "tested_commit": "470b779",
-  "reviewed_commit": "53898929c1679e71fc6c8c3424ffed3e4e31fc41",
+  "tested_commit": "15b5990eaa18780985e94dc6d303b72126800925",
+  "reviewed_commit": "049842c82547b68aefd92cc4c811d7392a3e6070",
   "acceptance_status": [
     {
       "acceptance": 1,
