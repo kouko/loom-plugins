@@ -96,7 +96,7 @@ index abc123..def456 100644
     const result = await loadDiff(fakeRun, 'test.ts', 'branch')
 
     ok(result.kind === 'unavailable')
-    ok(result.reason.includes('找不到 main branch'))
+    ok(result.reason.includes('no main branch found'))
   })
 
   // Boundary: stderr "not a git repository" → unavailable
@@ -110,7 +110,7 @@ index abc123..def456 100644
     const result = await loadDiff(fakeRun, 'test.ts', 'uncommitted')
 
     ok(result.kind === 'unavailable')
-    ok(result.reason.includes('不是 git repository'))
+    ok(result.reason.includes('not a git repository'))
   })
 
   // Real git 2.54 outside a repo: capitalised warning + usage text, exit 129
@@ -124,7 +124,7 @@ index abc123..def456 100644
     const result = await loadDiff(fakeRun, 'test.ts', 'uncommitted')
 
     ok(result.kind === 'unavailable')
-    ok(result.reason.includes('不是 git repository'))
+    ok(result.reason.includes('not a git repository'))
   })
 
   // Real git outside a repo with HEAD: no-index mode, exit 1, empty stdout
@@ -158,14 +158,14 @@ index abc123..def456 100644
     const result = await loadDiff(outsideRepoRun, 'a.txt', 'uncommitted')
 
     ok(result.kind === 'unavailable')
-    strictEqual(result.reason, '不是 git repository')
+    strictEqual(result.reason, 'not a git repository')
   })
 
   test('outside-repo-branch: reports not a git repository, not a missing main', async () => {
     const result = await loadDiff(outsideRepoRun, 'a.txt', 'branch')
 
     ok(result.kind === 'unavailable')
-    strictEqual(result.reason, '不是 git repository')
+    strictEqual(result.reason, 'not a git repository')
   })
 
   // Real git in a repo without main: `rev-parse --verify --quiet main` exits 1, no output
@@ -180,7 +180,7 @@ index abc123..def456 100644
     const result = await loadDiff(run, 'a.txt', 'branch')
 
     ok(result.kind === 'unavailable')
-    strictEqual(result.reason, '找不到 main branch')
+    strictEqual(result.reason, 'no main branch found')
   })
 
   // main exists but merge-base fails (e.g. unrelated histories): must not claim main is missing
@@ -196,8 +196,8 @@ index abc123..def456 100644
 
     ok(result.kind === 'unavailable')
     ok(result.reason.length > 0)
-    ok(!result.reason.includes('找不到 main branch'))
-    ok(!result.reason.includes('不是 git repository'))
+    ok(!result.reason.includes('no main branch found'))
+    ok(!result.reason.includes('not a git repository'))
   })
 
   // Staged-only change: visible only when compared against HEAD
@@ -231,14 +231,14 @@ index abc123..def456 100644
     const result = await loadDiff(noCommitsRun, 'a.txt', 'uncommitted')
 
     ok(result.kind === 'unavailable')
-    strictEqual(result.reason, '尚無 commit 可比對')
+    strictEqual(result.reason, 'no commit to compare yet')
   })
 
   test('no-commits-branch-unavailable: a repo with no commits has no main to compare against', async () => {
     const result = await loadDiff(noCommitsRun, 'a.txt', 'branch')
 
     ok(result.kind === 'unavailable')
-    strictEqual(result.reason, '找不到 main branch')
+    strictEqual(result.reason, 'no main branch found')
   })
 
   // A repo's diff.external / textconv / fsmonitor config must neither hide hunks nor run commands.
@@ -271,7 +271,7 @@ index abc123..def456 100644
       }
       const result = await loadDiff(run, '/r/new.txt', base)
       ok(result.kind === 'unavailable', base)
-      strictEqual(result.reason, '檔案尚未加入 git')
+      strictEqual(result.reason, 'file is not tracked by git')
     }
   })
 
@@ -286,6 +286,6 @@ index abc123..def456 100644
     })
     const result = await loadDiff(run, '/r/img.png', 'uncommitted')
     ok(result.kind === 'unavailable')
-    strictEqual(result.reason, '二進位檔')
+    strictEqual(result.reason, 'binary file')
   })
 })
