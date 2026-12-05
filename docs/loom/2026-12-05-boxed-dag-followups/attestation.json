@@ -1,0 +1,113 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-05-boxed-dag-followups",
+  "content_digest": "63cfdbf40455c41a52e3e3c97fa6a1775eef50c0",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/scripts/test_release_metadata.py",
+      "artifact": "loom-workflow/tests/scripts/test_release_metadata.py",
+      "result": "pass",
+      "command_digest": "16016cba7da92022892787124daf8058024d5cd244a3f498573902f62c9c47be"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-docs-a0757a09",
+      "vendor": "anthropic",
+      "model": "Qwen4-35B-A3B-oQ4e-mtp",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "f0415751ce2d8de6f9bc0118ba8b4d63de19f529",
+      "review_target_sha": "ef70f30986da4df710d6aa0e7d676220db0d48fd",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — every factual claim in the fix delta verified against source and empirically (both hashing computations reproduced via the checker's own module, grep behavior on this host, five-file sweep, topological confirmation order); one carried Round 1 nit remains unfixed as recorded",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "status": "unfixed",
+          "anchor": "docs/loom/memory/word-context-for-v-glyphs-lives-in-one-shared-predicate.md:32",
+          "text": "nitpick (non-blocking): carried from Round 1 — the sentence calls all eight inputs 'the pinned broken-diagram shapes', but the cited evidence distinguishes N1–N4 (pinned test literals) from N5–N8 (equivalents) at docs/loom/2026-12-04-visualization-boxed-dag-nodes/evidence/acceptance-test-evidence.md:287-288; the fix delta did not touch it.",
+          "fix": "Change 'the pinned broken-diagram shapes' to 'the broken-diagram shapes recorded in the evidence' (or 'the pinned and equivalent broken-diagram shapes'), keeping the corrected count and population as-is."
+        }
+      ],
+      "notes": [
+        "The EOF repair preserved the pin convention exactly as the entry's How-to-apply prescribes: newline appended, pin value untouched, both computations now yield 3567bf1a… — verified with the checker's real _content_identity, not a reimplementation.",
+        "The new memory file itself ends without a trailing newline; no pin convention governs memory files (validate passes; five+ store files share the pattern), so it remains style-only.",
+        "Package suite and evidence/probes/ not run, per lens rules — finalize-review executes them mechanically."
+      ]
+    },
+    {
+      "reviewer": "reviewer-skill-a4f27194",
+      "vendor": "anthropic",
+      "model": "Qwen4-35B-A3B-oQ4e-mtp",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "f0415751ce2d8de6f9bc0118ba8b4d63de19f529",
+      "review_target_sha": "ef70f30986da4df710d6aa0e7d676220db0d48fd",
+      "dimension_scores": {
+        "omission": "PASS — skill content byte-identical to Round 1; scoping sentence still directs the reader to template 12 for the ceiling, nothing to guess.",
+        "ambiguity": "PASS — unchanged; 40-cell default stated then scoped (generator payloads vs template 12), one reading.",
+        "inconsistency": "PASS — unchanged; scoping still agrees with templates/12-task-dependencies.md:35-36 and its :43 ceiling; base polarity clause retained.",
+        "incorrect-fact": "PASS — unchanged; '40 cells', the template-12 path, and the stated ceiling all verify; pins pass (30 passed) at the new HEAD.",
+        "missing-population": "PASS — unchanged; the 40-cell default carries its scope (generator payloads).",
+        "deletion-first": "PASS — unchanged; one scoping clause is the minimal shape, template 12 untouched per Out of scope.",
+        "user-judgment-leak": "PASS — unchanged; the reference asks the user nothing."
+      },
+      "findings": [],
+      "notes": [
+        "Fix delta is record-class only (intent trailing newline, acceptance report/evidence, new memory entry, index); no skill surface changed, so Round 1 findings carry over with no new findings."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "docs/loom/memory/word-context-for-v-glyphs-lives-in-one-shared-predicate.md:6",
+      "text": "commit-citation reachability (latent): cited 0a193d635/1caee2aa7 exist only on the squash-merged feature branch, not on origin/main; deletion of that branch would make the sources line unresolvable from a fresh clone",
+      "fix": "append the squash-merge commit d86c989f2 (PR #199) alongside the feature-branch SHAs on the entry's next edit"
+    },
+    {
+      "severity": "nit",
+      "anchor": "loom-workflow/skills/loom-visualization/references/node-structure.md:41",
+      "text": "pre-existing misdirection: 'see SKILL.md width table' — SKILL.md carries width rules as bullets, not a table (sentence predates this change; only reflowed here)",
+      "fix": "name the actual section when the file is next touched"
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "3567bf1a3c2e60c06776b578f671a9cc8cf74b38",
+  "tested_commit": "beeb4c736f693f7eb341d190a733d8aae56b46f0",
+  "reviewed_commit": "ef70f30986da4df710d6aa0e7d676220db0d48fd",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
