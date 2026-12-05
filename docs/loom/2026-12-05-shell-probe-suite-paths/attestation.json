@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-05-shell-probe-suite-paths",
-  "content_digest": "3b66eb7d0724c31f5e56aec143cba17d8186c40a",
+  "content_digest": "d2922c844be455ef430481f786861997c63edca1",
   "executions": [
     {
       "kind": "package-tests",
@@ -22,8 +22,8 @@
     {
       "verdict": "PASS",
       "lens": "code",
-      "reviewed_sha": "75fcdafb54928091a6205911872a42373c573c8a",
-      "review_target_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+      "reviewed_sha": "88cbeed239e4737b0e18db6287652fde5106a115",
+      "review_target_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
       "dimension_scores": {
         "security": "PASS",
         "architecture": "PASS",
@@ -40,14 +40,14 @@
       },
       "findings": [],
       "notes": [
-        "Independently consulted installed engineering-quality baseline, tests, code-design and docs standards; read intent, plan, changed entry, callers, inventory producer and release delta. No omitted acceptance behavior or unrequested behavior found.",
-        "Independently ran python3 -m pytest -q loom-code/tests/test_probe_shell_suite_collection.py loom-code/tests/test_write_plan_station_text.py loom-code/tests/test_probe_artifact_path_escape.py loom-code/tests/test_probe_pytest_summary.py: 63 passed in 56.00s, none skipped. Diff whitespace check passed; recorded RED identifies the original absolute-inventory rejection.",
-        "Shell comparison preserves the authoritative inventory, existence requirement and lexical containment without resolving aliases or parsing shell contents. Full package and adversarial runs were handed evidence, not rerun; actual-repository smoke was reported by the orchestrator as (True, '')."
+        "Round 2 of the same bounded review episode. Previous PASS had no findings; reviewed only conflict repair and its plan/evidence updates, without reviewing upstream PR #204.",
+        "Production entry and changed tests have identical content to the previously reviewed target. Root README preserves loom-code 3.97.1 and upstream loom-workflow 5.32.0 in both table and section; no requirement or guarantee was dropped.",
+        "Independently reran focused release metadata/version checks for both plugins and checked diff whitespace; all passed. Renewed full package and adversarial executions are handed evidence."
       ],
       "probe_confirmations": [
         {
           "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
-          "reviewed_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+          "reviewed_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
           "quote": "loom-code/tests/test_probe_shell_suite_collection.py .......             [100%]"
         }
       ],
@@ -58,8 +58,8 @@
     {
       "verdict": "PASS",
       "lens": "docs",
-      "reviewed_sha": "75fcdafb54928091a6205911872a42373c573c8a",
-      "review_target_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+      "reviewed_sha": "88cbeed239e4737b0e18db6287652fde5106a115",
+      "review_target_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
       "dimension_scores": {
         "omission": "PASS",
         "ambiguity": "PASS",
@@ -70,14 +70,14 @@
       },
       "findings": [],
       "notes": [
-        "A1-A3 are mechanically decidable: the tests call real suite_collection and finalize-review, include unlisted and containment controls, and reuse existing path-restriction coverage. Omitting an independent acceptance report is consistent with closing-review section 3; this does not claim independent acceptance testing occurred.",
-        "Independent focused verification: python3 -m pytest -q loom-code/tests/test_probe_shell_suite_collection.py loom-code/tests/test_write_plan_station_text.py returned 50 passed in 9.91s. The complete package suite was not rerun by this reviewer.",
-        "Release versions agree at 3.97.1. Documentation consistently limits the fix to lexical identity of listed shell artifacts; symlink aliases and indirect Node dependencies remain outside its promise. Historical PR 201 context agrees with merged commit e103ab2e5. Blocked transcription checks are explicitly excluded from executed evidence."
+        "Round 2 of the same bounded episode; prior PASS had no findings. Reviewed only the README conflict resolution and its plan/build-evidence additions, without reopening upstream PR 204.",
+        "README preserves loom-code 3.97.1 and upstream loom-workflow 5.32.0 in both version locations, matching their source manifests. The target is a merge of the previously published branch and the named new base; own production source and regression tests are unchanged. Added documentation preserves requirements and explains the concrete release-metadata conflict without reversing an existing obligation.",
+        "Renewed package and adversarial logs were supplied and inspected; no full suite or adversarial command was rerun by this reviewer. The previous mechanical A1-A3 acceptance judgment remains applicable to the unchanged implementation."
       ],
       "probe_confirmations": [
         {
           "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
-          "reviewed_sha": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+          "reviewed_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
           "quote": "loom-code/tests/test_probe_shell_suite_collection.py .......             [100%]"
         }
       ],
@@ -89,7 +89,7 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "2d5f3afe1f0bbaba7dfe9bce8a1cde86f128177b",
-  "tested_commit": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
-  "reviewed_commit": "eed5de57a702d74d0969baf5658f9b348ce3ea33",
+  "tested_commit": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
+  "reviewed_commit": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
   "acceptance_status": []
 }
