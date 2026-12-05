@@ -156,7 +156,45 @@ test('A6 missing-not-pressable', async ($, on) => {
   await reply.unmount()
 })
 
+// The bullet cell beside a redrawn reply or tool row: its text and width.
+async function gutter(row: Mounted<RenderSurface, 'AssistantMessage' | 'ToolUse'>) {
+  const cell = await row.find({ key: 'file-preview-gutter' })
+  return { text: cell?.text ?? '', width: cell?.props.width }
+}
+
+// The engine opens a reply with `●` in a 2-column gutter; later blocks keep the
+// gutter empty, so their text stays in the same column.
+test('first-block-has-bullet / later-block-no-bullet-same-indent', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const first = await mountReply($, 'See src/a.ts')
+  expect(await gutter(first)).toEqual({ text: '●', width: 2 })
+  await first.unmount()
+  const later = await mountReply($, 'See src/a.ts', { isFirstOfReply: false })
+  expect(await gutter(later)).toEqual({ text: '', width: 2 })
+  expect(await later.find({ type: 'Markdown', key: REPLY })).toBeDefined()
+  await later.unmount()
+})
+
+// `]` in a file name would end the link label early; it is escaped, except in
+// a code span, where Markdown already keeps it literal.
+test('a file named a]b.md links whole in a reply', async ($, on) => {
+  fakeEngine(on, { '/proj/a]b.md': '# X' })
+  const reply = await mountReply($, 'See a]b.md and `a]b.md`')
+  expect((await reply.find({ key: REPLY }))?.text).toBe(
+    'See [a\\]b.md](file:///proj/a%5Db.md#L1) and [`a]b.md`](file:///proj/a%5Db.md#L1)'
+  )
+  await reply.unmount()
+})
+
 const TOOL_ROW = 'file-preview-tool-row'
+
+test('tool-row-has-dot / a]b.md tool label escaped', async ($, on) => {
+  fakeEngine(on, { '/proj/a]b.md': '# X' })
+  const row = await mountToolRow($, 'terminal', 'Read', { file_path: '/proj/a]b.md' })
+  expect(await gutter(row)).toEqual({ text: '●', width: 2 })
+  expect((await row.find({ key: TOOL_ROW }))?.text).toBe('**Read**([a\\]b.md](file:///proj/a%5Db.md#L1))')
+  await row.unmount()
+})
 
 async function mountToolRow($: Engine, surface: RenderSurface, tool: string, input: unknown, extra: Record<string, unknown> = {}) {
   return $.ui.mount({

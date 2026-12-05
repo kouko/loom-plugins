@@ -1,6 +1,6 @@
 import type { Register, EngineInterface, RenderElement, RenderInput } from 'claude-code'
 import { atom, read, update } from 'claude-code'
-import { fileHref, findFileRefs, linkifyText } from './refs'
+import { escapeLinkLabel, fileHref, findFileRefs, linkifyText } from './refs'
 import { loadPreview } from './preview'
 import type { Preview } from './preview'
 import { loadDiff } from './diff'
@@ -119,6 +119,18 @@ function citedIndex(lines: string[], line: number, startLine: number, isMarkdown
   return start
 }
 
+// A redrawn reply or tool row as the engine lays it out: a 2-column gutter
+// (its `●`, or empty on a reply's later blocks) and the content beside it.
+function withGutter($: EngineInterface, e: RenderInput, mark: RenderElement | null, content: RenderElement): RenderElement {
+  const { Box } = $.ui.resolve(e)
+  return (
+    <Box flexDirection="row">
+      <Box key="file-preview-gutter" width={2} flexShrink={0}>{mark}</Box>
+      <Box flexDirection="column" flexGrow={1}>{content}</Box>
+    </Box>
+  )
+}
+
 export const register: Register = on => {
   // AssistantMessage hook: paths written in the reply become links to the pane
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
@@ -147,8 +159,11 @@ export const register: Register = on => {
     // element every surface draws reply text with, each found path a link.
     const linked = linkifyText(text, refs)
     const hrefs = [...new Set([...linked.matchAll(/\]\((file:\/\/[^)\s]+)\)/g)].map(m => m[1]!))]
-    const { Markdown } = $.ui.resolve(e)
-    return (
+    const { Markdown, Text } = $.ui.resolve(e)
+    return withGutter(
+      $,
+      e,
+      e.props.isFirstOfReply ? <Text>●</Text> : null,
       <Markdown
         key="file-preview-reply"
         text={linked}
@@ -177,11 +192,16 @@ export const register: Register = on => {
     const cwd = await $.session.cwd()
     const label = path.startsWith(`${cwd}/`) ? path.slice(cwd.length + 1) : path
     const href = fileHref({ path })
-    const { Markdown } = $.ui.resolve(e)
-    return (
+    const { Markdown, Text } = $.ui.resolve(e)
+    // The engine's dot blinks while running and turns red on error; this row is
+    // drawn only once finished without error, so its dot is the fixed success colour.
+    return withGutter(
+      $,
+      e,
+      <Text color="success">●</Text>,
       <Markdown
         key="file-preview-tool-row"
-        text={`**${tool}**([${label}](${href}))`}
+        text={`**${tool}**([${escapeLinkLabel(label)}](${href}))`}
         pressableLinks={[href]}
         onLinkPress={link => openPreview($, link.href)}
       />

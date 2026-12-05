@@ -240,6 +240,12 @@ function sourcePattern(source: string): string {
 
 const FENCE_SPLIT_REGEX = /(^```[^\n]*\n[\s\S]*?^```[^\n]*$|^~~~[^\n]*\n[\s\S]*?^~~~[^\n]*$)/m
 
+// Text placed as a Markdown link label: `\ [ ] ( )` escaped so a file name
+// holding them cannot end the label or the link early.
+export function escapeLinkLabel(text: string): string {
+  return text.replace(/[\\[\]()]/g, c => `\\${c}`)
+}
+
 // Turns each found reference into a Markdown link labelled with its text as
 // written; an existing link keeps its label and gets the file href. Fenced
 // code blocks are left as they are.
@@ -260,7 +266,8 @@ export function linkifyText(text: string, refs: FileRef[]): string {
       const href = hrefBySource.get(m)
       if (!href) return m
       const link = /^\[([^\]]+)\]\([^)]+\)$/.exec(m)
-      return `[${link ? link[1] : m}](${href})`
+      // A code span keeps its characters literal; bare text is escaped.
+      return `[${link ? link[1] : m.startsWith('`') ? m : escapeLinkLabel(m)}](${href})`
     })
 
   return text.split(FENCE_SPLIT_REGEX).map((part, i) => (i % 2 ? part : linkify(part))).join('')
