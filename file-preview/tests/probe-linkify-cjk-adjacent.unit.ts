@@ -1,7 +1,7 @@
 // concern: a reference the finder reports is left unclickable in the reply because the linker's boundary rejects a CJK letter written straight before it.
 import { test } from 'node:test'
 import { strictEqual } from 'node:assert/strict'
-import { findFileRefs, linkifyText } from '../../../../../file-preview/hooks/refs.ts'
+import { findFileRefs, linkifyText } from '../hooks/refs.ts'
 
 test('test_linkifyText_pathAfterCjkWithoutSpace_isLinked', async () => {
   // A path written straight after CJK prose, which findFileRefs already finds, becomes a link.
