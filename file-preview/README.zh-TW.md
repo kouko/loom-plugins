@@ -4,14 +4,15 @@
 
 Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文**
 
-> Claude Code 的 mod：Claude 回覆中提到的檔案會在回覆下方列成連結，點一下就在對話旁邊預覽該檔案。
+> Claude Code 的 mod：Claude 回覆內文與檔案工具列中的檔案路徑可以點擊，點一下就在對話旁邊預覽該檔案。
 
-**Version**：0.1.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：0.2.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 功能
 
-- 每則回覆下方會列出一行連結，對應回覆中提到且實際存在的檔案：Markdown 連結、帶行號的路徑（`a.ts:12`、`a.ts#L12-L20`）、反引號標起來的路徑、句子中直接寫的路徑，絕對路徑與相對路徑都適用。不存在的路徑不會出現連結。
-- 點擊連結會在對話旁邊打開預覽；有行號時預覽停在那一行。
+- 回覆內文中寫到且實際存在的檔案路徑，會在原處變成連結（回覆下方不再另列連結）：Markdown 連結、帶行號的路徑（`a.ts:12`、`a.ts#L12-L20`）、反引號標起來的路徑、句子中直接寫的路徑，絕對路徑與相對路徑都適用。不存在的路徑不會出現連結。
+- 已完成的 Read、Write、Edit 工具列（例如 `Write(src/a.ts)`）中的路徑也是連結，會打開這個預覽，而不是 Claude Code 內建的檢視器。
+- 點擊連結會在對話旁邊以主機允許的最大寬度打開預覽；有行號時預覽停在那一行。預覽中的文字為英文。
 - Markdown 檔以排版後的樣式呈現（標題、清單、表格、程式碼區塊）；其他文字檔以程式碼呈現。
 - 程式碼檔可切換成左右並排的差異檢視，比對基準可選「尚未 commit 的改動」或「目前 branch 相對 `main` 的改動」（也包含尚未 commit 的改動）；沒有差異時會清楚顯示。
 - 不是文字檔的檔案（例如圖片、PDF）顯示無法預覽的說明，而不是亂碼。
@@ -20,7 +21,7 @@ Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文*
 
 ## 需求
 
-- Claude Code 2.1.336 以上。
+- Claude Code 2.1.337 以上。
 - 終端機全螢幕模式，或 Claude Code 桌面版。一般終端模式下不處理點擊。
 - 只支援 Claude Code；沒有 Codex、OpenCode、Antigravity CLI 版本。
 
