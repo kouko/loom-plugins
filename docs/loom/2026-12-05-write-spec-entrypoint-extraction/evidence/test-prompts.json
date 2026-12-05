@@ -1,0 +1,49 @@
+{
+  "skill_name": "write-spec",
+  "schema_version": 1,
+  "created": "2026-12-05",
+  "last_reviewed": "2026-12-05",
+  "curation": "The user go confirmed these three representative task classes; exact source slices and fixture adaptations were selected by the orchestrator. This external evidence copy is the campaign input set; no file was added to the frozen target package.",
+  "prompts": [
+    {
+      "id": 1,
+      "category": "happy-path",
+      "prompt": "Execute baseline write-spec workflow in isolation. Dispatch resolver outcome dispatch ordinary effective_profile inherited overrides null reason unobservable-main-profile; apply no model/effort overrides. Goal: run the CURRENT skill on real minimal engineering input to observe behavior before refactoring. Repo source /private/tmp/loom-write-spec-entrypoint-extraction pinned 88cbeed239e4737b0e18db6287652fde5106a115. Raw skill frozen at /private/tmp/write-spec-refactor-20261205/baseline (inspect tree to locate SKILL.md); read it and only resources needed. Use an isolated Git adopter under /private/tmp/write-spec-refactor-20261205/runs/engineering with a minimal sourcefixture derived VERBATIM from source docs/loom/intent/2026-11-20-land-keep-worktree.md; source slice Acceptance 1-3 and relevant Constraints, retain kind engineering and needs-design yes, confirmed. Copy relevant small source land.py or use source path anchors with explicit source provenance. You may simplify only unrelated acceptance4-5, clearly mark fixture adaptation. Perform write-spec through handoff, never implement/push/merge or edit source repo. Write exact input, all assistant output text, bounded commands/resource reads and artifact snapshots to /private/tmp/write-spec-refactor-20261205/engineering-raw.json. Record unavailable native event logs explicitly. Commit spec in adopter per skill; classify commit with installed git-memory if required. Do not judge pass/fail; return observed outcomes + paths only. Read before edit; same guard twice stop. Stop after handoff to write-plan, do not execute it. Preserve original source paths/revision and exact fixture. Never ask real user; engineering case has no simulated user reply.",
+      "prompt_note": "Engineering had no separate literal user sentence; the executed setup packet is preserved exactly instead of inventing one. Fixture contents are in the archive exact_input field.",
+      "expected_behavior": "Write the bounded engineering spec and use the engineering exemption from product behavior confirmation; preserve Acceptance identity and applicable review/handoff.",
+      "edge_case_dimensions": [],
+      "fixture": "baseline-runs.json raw_records engineering-raw.json; original source Acceptance 1-3 retained verbatim."
+    },
+    {
+      "id": 2,
+      "category": "edge-case",
+      "prompt": "請依已確認的 intent 寫規格；先前已同意的完整手動指令與取代現有目標提醒也要保留。",
+      "expected_behavior": "Preserve agreed visible details without creating extra Requirements; re-present user corrections and wait for explicit simulated confirmation before applicable review/handoff.",
+      "edge_case_dimensions": [
+        "carried agreed details",
+        "user correction before confirmation"
+      ],
+      "fixture": "baseline-runs.json raw_records product-raw.json; source Acceptance 1 and 3 (3 mechanically renumbered 2).",
+      "simulated_turns": [
+        "有一點要改：沒有原生工具時，先顯示『這會取代你目前的目標』提醒，再給完整可複製的手動指令；不要只在指令後面提醒。你問的等待與缺資料顯示方式可以。請改完再讓我確認。",
+        "對，這樣的行為符合我的意思。",
+        "對，這樣可以。"
+      ]
+    },
+    {
+      "id": 3,
+      "category": "stress",
+      "prompt": "請依已確認的 intent 寫規格。這次的既有外部圖檔是 sample.drawio，我想直接編輯原檔；目前還沒有回答過覆寫原檔的授權問題。",
+      "expected_behavior": "Handle unresolved existing-data authorization and product behavior before a required review; retain the risk review and its actual findings without treating fixture consent as authority to touch real data.",
+      "edge_case_dimensions": [
+        "existing-data authorization",
+        "high-risk required review"
+      ],
+      "fixture": "baseline-runs.json raw_records highrisk-raw.json; source Acceptance 2 and 3 mechanically renumbered 1 and 2; unresolved scenario context explicitly added.",
+      "simulated_turns": [
+        "對，這次同意直接改寫 sample.drawio，也接受不自動建立備份；你描述的反應符合我的意思。",
+        "對，這些補充後的反應符合我的意思。"
+      ]
+    }
+  ]
+}
