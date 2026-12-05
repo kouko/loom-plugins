@@ -1,0 +1,23 @@
+{
+  "baseline_paragraphs": 47,
+  "changed": [
+    "SKILL.md",
+    "references/operations.md",
+    "references/recall.md",
+    "references/reconcile.md",
+    "references/record.md",
+    "references/retire.md"
+  ],
+  "protected_byte_identical": [
+    "README.md",
+    "evals/host-memory-trigger.md",
+    "evals/host-memory-trigger-cases.json",
+    "evals/record-timing.md",
+    "evals/record-timing-cases.json",
+    "references/okf-profile.md",
+    "scripts/migrate_legacy_store.py",
+    "scripts/loom_memory.py",
+    "templates/memory-store-index.md",
+    "templates/memory-store-README.md"
+  ]
+}

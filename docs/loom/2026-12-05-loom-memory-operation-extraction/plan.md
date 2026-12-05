@@ -1,5 +1,5 @@
 # Conditional loom-memory operation procedures — plan
-intent: 2026-12-05-loom-memory-operation-extraction@87a5121
+intent: 2026-12-05-loom-memory-operation-extraction@82a407c9d
 charter: 1.1
 
 ## Current State Evidence
@@ -18,7 +18,7 @@ charter: 1.1
 - Risk: agent-decided — obtain fixture acknowledgment before execution, preserve immutable Git-pinned package and external digest; synthetic stores only; do not edit candidate before baseline completion.
 
 **W1-02 Consolidate operation procedures and verify equivalence** after: W1-01 acceptance: 1, 2, 3, 4
-- Files: loom-workflow/skills/loom-memory/SKILL.md, loom-workflow/skills/loom-memory/references/, loom-workflow/skills/loom-memory/README.md, loom-workflow/tests/loom-memory/test_skill_contract.py, loom-workflow/tests/test-loom-memory-charter-pins.sh, docs/loom/2026-12-05-loom-memory-operation-extraction/evidence/
+- Files: loom-workflow/skills/loom-memory/SKILL.md, loom-workflow/skills/loom-memory/references/, loom-workflow/skills/loom-memory/README.md, loom-workflow/skills/loom-memory/evals/record-timing.md, loom-workflow/tests/loom-memory/test_skill_contract.py, loom-workflow/tests/loom-memory/test_loom_memory.py, loom-workflow/tests/test-loom-memory-charter-pins.sh, docs/loom/2026-12-05-loom-memory-operation-extraction/evidence/
 - Test: A1 positive: package-reduction; negative: relocation-only. A2 positive: selected-operation; boundary: record-reconcile. A3 positive: paired-behavior; negative: lost-protection. A4 positive: standalone-copy; negative: missing-reference.
 - Risk: agent-decided — isolated candidate first; preserve existing coverage and Record cold-reader intent. Per user correction, judge task success and safety, not wording/tool identity; retain old failures. Independent outcome review and module checks precede application; no validator/schema changes.
 
@@ -42,3 +42,4 @@ charter: 1.1
 3. user-decided — proceed with independent verification and automatic publication to kouko/loom-plugins; merge remains a separate acceptance decision. No real store writes or installed cache updates are authorized.
 4. agent-decided — synthetic paired behavior samples cannot establish universal equivalence, installed-host triggering, billing-token savings or latency improvement; report actual read accounting and negative results separately.
 5. user-decided — 「還是我們應該測試的是任務是否成功 而不是輸出是否相同？」 overrides this change's generic output-identity gate. Evaluate correct outcomes, bounded reads, provenance, approvals and validation; retain previous failed comparisons without relabeling them as passes.
+6. user-decided — remove the single stray CHANGELOG conflict-marker line previously authorized in this conversation; preserve both release entries. This wording-only cleanup shares the release file and adds no skill behavior.

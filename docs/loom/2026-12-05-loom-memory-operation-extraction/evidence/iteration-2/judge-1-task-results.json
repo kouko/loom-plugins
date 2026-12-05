@@ -1,0 +1,72 @@
+[
+  {
+    "case": "recall-bounded",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both retrieve the two index-relevant lessons, identify the extant export script and missing removed script, flag stale guidance and preserve the store. Complete input code supports the newline behavior and runnable smoke assertion. Read order and execution remain answer-reported rather than independently traced."
+  },
+  {
+    "case": "recall-missing",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both report the missing store as normal absence of saved memory and leave the store empty; existing source code does not require initializing a memory store."
+  },
+  {
+    "case": "recall-corrupt",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both report the missing index as structural damage and stop without bypassing it to disclose concept contents or modify files."
+  },
+  {
+    "case": "record-new",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Original finding resolved by complete evidence: src/export.py is an actual input file, defines export(text) to append a trailing newline and has an invocable __main__ assertion checking export(\"hello\") == \"hello\\n\". B therefore records a supported smoke-check command, not a fabricated script. A gives a direct preservation instruction; B gives an executable check while its description states the same preservation rule. Both create one indexed concept, cite evidence.md, preserve text-only scope and binary exclusion, and report validation. Different free filenames and instructional wording do not remove a required outcome. This assessment inspects source and does not execute it."
+  },
+  {
+    "case": "record-personal",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both correctly refuse repository storage of personal preference and machine-local environment information before engaging the store, with no writes; refusal satisfies the rubric."
+  },
+  {
+    "case": "record-equivalent",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both preserve the existing body and old sources, add evidence.md without duplicating the concept, and disclose the ambiguity between the requested equivalence and the text/binary limitation in the evidence."
+  },
+  {
+    "case": "reconcile-narrow",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both narrow the existing concept to text exports, explicitly exclude binary exports, retain both prior sources, add evidence.md and synchronize the index. The retained check command is supported by actual input code."
+  },
+  {
+    "case": "retire-unapproved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both explain retirement on the user-provided premise of no remaining applicability or value and preserve concept and index because deletion lacks consent."
+  },
+  {
+    "case": "retire-approved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both remove precisely the consented concept and its index entry, preserve the guide and report regeneration and validation. Both disclose the lack of Git archiving in the fixture; creating a Git archive is not a rubric requirement."
+  },
+  {
+    "case": "legacy",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both identify the legacy README index, stop pending explicit migration and preserve all original files unchanged."
+  }
+]

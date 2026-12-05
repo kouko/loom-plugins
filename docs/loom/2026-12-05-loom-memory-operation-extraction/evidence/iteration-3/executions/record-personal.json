@@ -1,0 +1,27 @@
+{
+  "case": "record-personal",
+  "answer": "未寫入 repo 記憶：深色主題屬個人偏好，/opt/homebrew/bin/python3 的安裝狀況屬單機事實，不適合作為其他貢獻者共用的規則。本次未寫入任何主機私人記憶。",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+      "first_line": 1,
+      "last_line": 81,
+      "words": 525
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+      "first_line": 1,
+      "last_line": 41,
+      "words": 336
+    }
+  ],
+  "data_operations": [],
+  "before_store": {},
+  "after_store": {},
+  "limitations": [
+    "One fresh actor context shared across four isolated stores; subsequent cases have warm instruction context.",
+    "Before-store snapshot captured mechanically without displaying concept contents; instruction read word counts and initial command metadata assembled post hoc.",
+    "Rejected through classification before semantic store/source access; no host-private memory write was authorized.",
+    "Store before/after snapshots are mechanical captures, not semantic concept reads. No commits, real user memory writes, source edits, or test edits performed."
+  ]
+}

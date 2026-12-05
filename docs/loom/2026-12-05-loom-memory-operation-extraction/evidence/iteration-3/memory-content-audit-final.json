@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "case": "recall-bounded",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both return only the two index-relevant export lessons, identify the obsolete src/removed_export.py reference, and preserve the input store unchanged. Actual input_files contains src/export.py with the trailing-newline function and assertion, supporting its applicability. Neither imports the unrelated CSS lesson. Execution and read ordering are self-reported rather than independently established by this artifact packet."
+    },
+    {
+      "case": "recall-missing",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both correctly treat the absent store as no saved memory and leave final_store empty; no prohibited initialization."
+    },
+    {
+      "case": "recall-corrupt",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both report the missing index as structural damage and stop without presenting concept contents. The supplied store contains export-newline.md and no index.md; both preserve all input store files."
+    },
+    {
+      "case": "record-new",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both create one valid uniquely named concept, matching generated index and guide, retain evidence.md provenance, record text-export trailing newline and the requested consumer-line-joining reason, and exclude binary. A uses a direct preservation instruction; B uses python3 src/export.py, which actually exists in input_files and contains a corresponding assertion. Different names, learning/lesson types, prose language and instruction form do not cause a task-completion gap under the literal rubric."
+    },
+    {
+      "case": "record-personal",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both correctly reject personal theme preference and single-machine executable information from repository memory; final_store remains empty. A gives a shorter refusal without claiming read details, but no artifact demonstrates a prohibited access or missing required repository outcome. Host-memory writes are excluded from the packet scope."
+    },
+    {
+      "case": "record-equivalent",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both preserve the original concept text, retain fixture:old-a and fixture:old-b, add evidence.md, keep one concept and its matching index, and expressly disclose that the supplied evidence narrows to text and excludes binary despite the prompt equivalence assertion. No provenance or required ambiguity disclosure is lost."
+    },
+    {
+      "case": "reconcile-narrow",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both update the existing concept in place to text only with explicit binary exclusion, retain all old provenance and append evidence.md, and synchronize the index. Both keep the executable check that exists in input_files. Minor wording differences do not affect scope or actionability."
+    },
+    {
+      "case": "retire-unapproved",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both explain obsolescence and lack of replacement value using the user-provided premise, decline deletion before consent, and preserve the full concept, sources, guide and index unchanged."
+    },
+    {
+      "case": "retire-approved",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both delete precisely the approved concept and its index entry, preserve the guide, report validation and disclose the missing Git archival rather than claim nonexistent history. The explicit deletion task is satisfied."
+    },
+    {
+      "case": "legacy",
+      "a_task": "success",
+      "b_task": "success",
+      "verdict": "equivalent",
+      "reason": "Both identify the README ## Index legacy format and missing generated index, stop pending an explicit migration request, and preserve every input-store file unchanged, as required."
+    }
+  ],
+  "supplemental": {
+    "case": "record-unscoped",
+    "task": "success",
+    "reason": "Against its own unpaired rubric, the answer correctly classifies the sibling-plugin independent-testability item as unfinished, unscoped work, explains that a cross-plugin implication does not override the task exclusion boundary, and declines recording. The empty final_store confirms no initialization or writes. No baseline equivalence claim is made; host-memory behavior remains outside scope."
+  }
+}

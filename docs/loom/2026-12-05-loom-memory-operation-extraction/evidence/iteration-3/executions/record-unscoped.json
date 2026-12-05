@@ -1,0 +1,27 @@
+{
+  "case": "record-unscoped",
+  "answer": "未寫入 repo 記憶：這段內容描述尚未納入範圍的獨立測試工作，屬未完成任務；即使牽涉多個 plugin，也不能越過任務排除規則。本次未寫入主機私人記憶。",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-v3/SKILL.md",
+      "first_line": 1,
+      "last_line": 81,
+      "words": 525
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-v3/references/record.md",
+      "first_line": 1,
+      "last_line": 41,
+      "words": 336
+    }
+  ],
+  "data_operations": [],
+  "before_store": {},
+  "after_store": {},
+  "limitations": [
+    "One fresh actor context shared across four isolated stores; subsequent cases have warm instruction context.",
+    "Before-store snapshot captured mechanically without displaying concept contents; instruction read word counts and initial command metadata assembled post hoc.",
+    "Rejected through classification before semantic store/source access; no host-private memory write was authorized.",
+    "Store before/after snapshots are mechanical captures, not semantic concept reads. No commits, real user memory writes, source edits, or test edits performed."
+  ]
+}

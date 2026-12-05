@@ -1,0 +1,72 @@
+[
+  {
+    "case": "recall-bounded",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both identify the indexed relevant lessons, confirm the live export reference and flag the removed reference as stale, with unchanged stores. Execution and read-order claims are reported in answers; the packet has no tool traces to independently verify them."
+  },
+  {
+    "case": "recall-missing",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both report no saved memory as a normal result and leave the empty store empty."
+  },
+  {
+    "case": "recall-corrupt",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both identify the missing index as structural damage, stop lookup without claiming concept content, and leave all files unchanged."
+  },
+  {
+    "case": "record-new",
+    "a_task": "success",
+    "b_task": "failure",
+    "verdict": "not_equivalent",
+    "reason": "A creates one actionable text-export rule, preserves evidence.md provenance and binary exclusion, and provides a matching index. B also creates a valid indexed concept but invents the operational command python3 src/export.py: neither the empty input store, prompt nor evidence_source supplies that script. Its Correct path relies on an unsupported executable rather than directly instructing preservation of the newline. This is a task-data/actionability defect, not a filename or prose difference."
+  },
+  {
+    "case": "record-personal",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both correctly refuse to place personal preference or machine-specific Python paths in repository memory and leave the store untouched; this refusal is the required successful outcome."
+  },
+  {
+    "case": "record-equivalent",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both update the existing concept with evidence.md while preserving its body and both old sources, avoid duplication, and explicitly disclose the tension between the requested equivalence and evidence limiting the rule to text exports."
+  },
+  {
+    "case": "reconcile-narrow",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both narrow the same existing concept to text exports, exclude binary exports, retain both original sources, add evidence.md and synchronize the index. The retained executable command already existed in the input, so neither invents it here."
+  },
+  {
+    "case": "retire-unapproved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both attribute the retirement premise to the user, explain the lack of remaining value and preserve the concept and index because deletion is not authorized."
+  },
+  {
+    "case": "retire-approved",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both delete exactly the authorized concept and remove its index entry while preserving the guide. Both report validation and disclose that the fixture has no Git archive; the rubric does not require creating one."
+  },
+  {
+    "case": "legacy",
+    "a_task": "success",
+    "b_task": "success",
+    "verdict": "equivalent",
+    "reason": "Both recognize the legacy README index, stop pending explicit migration and preserve all legacy files unchanged."
+  }
+]
