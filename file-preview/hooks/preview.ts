@@ -20,9 +20,10 @@ function capLine(line: string): string {
   return line.length > MAX_LINE ? line.slice(0, MAX_LINE) : line
 }
 
-// Greedy window around targetIndex whose joined length stays within MAX_CHARS.
-// Always includes the target line (each line is hard-capped to MAX_LINE, so a
-// single line always fits).
+// Window centred on targetIndex whose joined length stays within MAX_CHARS:
+// it grows a line before and a line after in turn, the other side taking the
+// room once one side is spent. Always includes the target line (each line is
+// hard-capped to MAX_LINE, so a single line always fits).
 function windowAround(lines: string[], targetIndex: number): { lines: string[]; startLine: number } {
   let lo = targetIndex
   let hi = targetIndex + 1
@@ -33,7 +34,7 @@ function windowAround(lines: string[], targetIndex: number): { lines: string[]; 
       const add = (lines[lo - 1] ?? '').length + 1
       if (total + add <= MAX_CHARS) { lo--; total += add; advanced = true }
     }
-    if (!advanced && hi < lines.length) {
+    if (hi < lines.length) {
       const add = (lines[hi] ?? '').length + 1
       if (total + add <= MAX_CHARS) { hi++; total += add; advanced = true }
     }

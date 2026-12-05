@@ -91,6 +91,17 @@ test('a link label is the path relative to the session directory', async ($, on)
   await reply.unmount()
 })
 
+test('a cited range is labelled with both of its lines', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const reply = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'AssistantMessage',
+    props: { text: 'See src/a.ts#L10-L12', isFirstOfReply: true },
+  })
+  const row = await reply.find({ key: 'file-preview-refs' })
+  expect(row?.text).toContain('[src/a.ts:10-12](file:///proj/src/a.ts#L10)')
+  await reply.unmount()
+})
+
 test('the content view draws the three view buttons', async ($, on) => {
   fakeEngine(on, { '/proj/src/a.ts': A_TS })
   for (const surface of SURFACES) {
@@ -138,6 +149,28 @@ test('a removed-only and an added-only line keep both diff columns aligned', asy
   await pane.unmount()
 })
 
+// Spec UI flow "switch view": changed lines coloured. A changed line wider
+// than its half wraps instead of losing its tail, both halves growing alike.
+test('a long changed line wraps whole, marked and coloured on each side', async ($, on) => {
+  const before = `const v1 = '${'a'.repeat(40)}' // OLD-TAIL`
+  const after = `const v1 = '${'a'.repeat(40)}' // NEW-TAIL ${'b'.repeat(30)}`
+  fakeEngine(on, { '/proj/src/a.ts': A_TS }, { uncommittedDiff: `@@ -1,1 +1,1 @@\n-${before}\n+${after}\n` })
+  const pane = await pressLink($, 'terminal', 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+  await pane.press({ key: '差異：未 commit' })
+  const row = await pane.find({ key: 'diff-0' })
+  const [left, right] = (row?.children ?? []) as Array<{ props: Record<string, unknown> }>
+  const leftText = (await pane.find({ key: 'diff-0-left' }))?.text ?? ''
+  const rightText = (await pane.find({ key: 'diff-0-right' }))?.text ?? ''
+  expect(left?.props.height).toBe(right?.props.height)
+  expect(Number(left?.props.height)).toBeGreaterThan(1)
+  expect(Number(right?.props.height)).toBeGreaterThanOrEqual(rightText.split('\n').length)
+  expect(left?.props.backgroundColor).toBe('diffRemoved')
+  expect(right?.props.backgroundColor).toBe('diffAdded')
+  expect(leftText.replaceAll('\n', '')).toBe(`-${before}`)
+  expect(rightText.replaceAll('\n', '')).toBe(`+${after}`)
+  await pane.unmount()
+})
+
 test('a diff base that cannot be compared says why', async ($, on) => {
   fakeEngine(on, { '/proj/src/a.ts': A_TS }, { mergeBaseExit: 128 })
   for (const surface of SURFACES) {
@@ -148,13 +181,36 @@ test('a diff base that cannot be compared says why', async ($, on) => {
   }
 })
 
-// The pane scrolls to the element keyed `cited-line` (`$.ui.scroll`); this kit
+// The pane scrolls to the element keyed `cited-line…` (`$.ui.scroll`); this kit
 // build answers no plugin's `$.ui.scroll`, so these check the scroll target.
+async function findCited(pane: Mounted<RenderSurface, 'Pane'>) {
+  return (await pane.findAll({ type: 'Box' })).find(b => b.key?.startsWith('cited-line'))
+}
+
 test('a cited line starts the element the pane scrolls to', async ($, on) => {
   fakeEngine(on, { '/proj/src/a.ts': A_TS })
   const pane = await pressLink($, 'terminal', 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
-  const cited = await pane.find({ key: 'cited-line' })
+  const cited = await findCited(pane)
   expect(cited?.text.startsWith('const v12 = 12')).toBe(true)
+  await pane.unmount()
+})
+
+// The scroll is asked before the pane redraws, so the key it names must not be
+// the one still drawn at the line the previous press cited.
+test('a second line of the same file is a new scroll target at that line', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const pane = await pressLink($, 'terminal', 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+  const first = await findCited(pane)
+  const reply = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'AssistantMessage',
+    props: { text: 'See src/a.ts:30', isFirstOfReply: true },
+    viewport: { columns: 120, rows: 40, isFullscreen: true },
+  })
+  await reply.press({ key: 'file-preview-refs', link: { href: 'file:///proj/src/a.ts#L30' } })
+  await reply.unmount()
+  const second = await findCited(pane)
+  expect(second?.text.startsWith('const v30 = 30')).toBe(true)
+  expect(second?.key).not.toBe(first?.key)
   await pane.unmount()
 })
 
@@ -162,7 +218,7 @@ test('a cited line in a truncated Markdown window starts the scroll target', asy
   const big = Array.from({ length: 6000 }, (_, i) => `line ${i + 1} ${'x'.repeat(30)}`).join('\n\n')
   fakeEngine(on, { '/proj/big.md': big })
   const pane = await pressLink($, 'desktop', 'See big.md:9999', 'file:///proj/big.md#L9999')
-  const cited = await pane.find({ key: 'cited-line' })
+  const cited = await findCited(pane)
   expect(cited?.text.startsWith('line 5000 ')).toBe(true)
   await pane.unmount()
 })

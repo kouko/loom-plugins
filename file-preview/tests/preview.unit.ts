@@ -70,6 +70,17 @@ describe('loadPreview', () => {
     assertStrict.ok((preview as { text: string }).text.includes('MARKER line 5000'))
   })
 
+  // Spec UI flow "Very large file": the part around the cited line.
+  test('over-cap window has as many lines after the cited line as before it', async () => {
+    const lines = Array.from({ length: 6000 }, () => 'x'.repeat(30))
+    const read = memRead({ 'big.ts': { text: lines.join('\n') } })
+    const preview = (await loadPreview(read, 'big.ts', 3000)) as { text: string; startLine: number }
+    const before = 3000 - preview.startLine
+    const after = preview.startLine + preview.text.split('\n').length - 1 - 3000
+    assertStrict.ok(before > 1000, `window holds ${before} lines before the cited line`)
+    assertStrict.ok(Math.abs(before - after) <= 1, `${before} lines before, ${after} after`)
+  })
+
   test('over-cap markdown window names the file line it starts at', async () => {
     const lines = Array.from({ length: 6000 }, (_, i) => (i === 4999 ? 'MARKER line 5000' : 'x'.repeat(30)))
     const read = memRead({ 'big.md': { text: lines.join('\n') } })

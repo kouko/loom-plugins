@@ -7,9 +7,14 @@ import { loadDiff } from './diff'
 import type { DiffResult, RunFn } from './diff'
 
 const PANE = 'file-preview'
+
 // The element the pane scrolls to: the part of the preview that starts at the
-// cited line.
-const CITED_KEY = 'cited-line'
+// cited line. The scroll is asked before the pane redraws, so its key names the
+// file and line: a key shared by every press still sat at the previous press's
+// line and the pane landed there.
+function citedKey(path: string, line: number): string {
+  return `cited-line:${path}#L${line}`
+}
 
 type DiffView = 'diff-uncommitted' | 'diff-branch'
 type View = 'content' | DiffView
@@ -74,7 +79,7 @@ async function openPreview($: EngineInterface, href: string): Promise<void> {
   if (line !== undefined && (result.kind === 'code' || result.kind === 'markdown')) {
     // A host that cannot scroll leaves the preview at its top, still shown.
     try {
-      await $.ui.scroll({ in: PANE, to: { key: CITED_KEY }, block: 'start' })
+      await $.ui.scroll({ in: PANE, to: { key: citedKey(path, line) }, block: 'start' })
     } catch {}
   }
 }
@@ -129,7 +134,8 @@ export const register: Register = on => {
 
     // Build pressable links with file:// hrefs
     const links = refs.map(r => {
-      const label = labelOf(r.path, cwd) + (r.line !== undefined ? `:${r.line}` : '')
+      const range = r.end !== undefined && r.end !== r.line ? `-${r.end}` : ''
+      const label = labelOf(r.path, cwd) + (r.line !== undefined ? `:${r.line}${range}` : '')
       const href = `file://${encodeURI(r.path)}#L${r.line ?? 1}`
       return { href, label }
     })
@@ -175,7 +181,7 @@ export const register: Register = on => {
 
     const body = view === 'content'
       ? renderContent($, e, await read($, preview), path, await read($, currentLine))
-      : renderDiff($, e, (await read($, diffs))[baseOf(view)], path)
+      : renderDiff($, e, (await read($, diffs))[baseOf(view)], path, e.props.bodyColumns)
 
     return (
       <Box flexDirection="column">
@@ -221,7 +227,7 @@ function renderContent(
     drawn = (
       <Box flexDirection="column">
         {at > 0 && draw(lines.slice(0, at).join('\n'), startLine)}
-        <Box key={CITED_KEY} flexDirection="column">
+        <Box key={citedKey(path, line)} flexDirection="column">
           {draw(lines.slice(at).join('\n'), startLine + at)}
         </Box>
       </Box>
@@ -236,11 +242,36 @@ function renderContent(
   )
 }
 
+// A character's cells in the terminal: two for East Asian wide and full-width
+// characters and the common emoji, one for the rest.
+const WIDE = /[\u{1100}-\u{115f}\u{2e80}-\u{303e}\u{3041}-\u{33ff}\u{3400}-\u{4dbf}\u{4e00}-\u{9fff}\u{a000}-\u{a4cf}\u{ac00}-\u{d7a3}\u{f900}-\u{faff}\u{fe30}-\u{fe4f}\u{ff00}-\u{ff60}\u{ffe0}-\u{ffe6}\u{1f300}-\u{1f64f}\u{1f900}-\u{1f9ff}\u{20000}-\u{3fffd}]/u
+
+// A line cut into rows of at most `columns` cells, so the pane knows how tall
+// the line is drawn; a tab counts as the four spaces it is drawn as.
+function rowsOf(text: string, columns: number): string[] {
+  const rows: string[] = []
+  let row = ''
+  let used = 0
+  for (const ch of text.replaceAll('\t', '    ')) {
+    const cells = WIDE.test(ch) ? 2 : 1
+    if (used + cells > columns && row) {
+      rows.push(row)
+      row = ''
+      used = 0
+    }
+    row += ch
+    used += cells
+  }
+  rows.push(row)
+  return rows
+}
+
 function renderDiff(
   $: EngineInterface,
   e: RenderInput,
   loaded: DiffLoaded | undefined,
-  path: string
+  path: string,
+  columns: number
 ): RenderElement {
   const { Box, Text, Code } = $.ui.resolve(e)
 
@@ -256,31 +287,37 @@ function renderDiff(
     case 'unavailable':
       return <Text dimColor>無法比對：{diffResult.reason}</Text>
     case 'ok-rows': {
-      // Every row fills both halves, one line high, so row N on the left is
-      // row N on the right; the side a line is missing from stays empty.
-      const cell = (key: string, source: string | undefined, startLine: number | undefined) => (
-        <Box key={key} width="50%" height={1}>
-          {source !== undefined && (
-            <Code source={source} language="diff" startLine={startLine} wrap="truncate-end" />
-          )}
+      // Every row fills both halves at one height, so row N on the left is row
+      // N on the right: a line wider than its half wraps onto more rows and
+      // the other half grows with it. The side a line is missing from stays
+      // empty; a changed side is marked - or + and coloured.
+      const { rows } = diffResult
+      const half = Math.max(Math.floor((columns - 1) / 2), 2)
+      const gutter = String(Math.max(...rows.flatMap(r => [r.leftLine ?? 0, r.rightLine ?? 0]))).length + 1
+      const textColumns = Math.max(half - gutter, 1)
+      const cell = (key: string, lines: string[], height: number, line?: number, color?: string) => (
+        <Box width={half} height={height} flexDirection="row" {...(color ? { backgroundColor: color } : {})}>
+          {line !== undefined && <Text dimColor>{`${String(line).padStart(gutter - 1)} `}</Text>}
+          <Box key={key} flexDirection="column">
+            {lines.length > 0 && <Code source={lines.join('\n')} path={path} wrap="truncate-end" />}
+          </Box>
         </Box>
       )
       return (
         <Box flexDirection="column">
-          {diffResult.rows.map((row, i) => (
-            <Box key={`diff-${i}`} flexDirection="row">
-              {cell(
-                `diff-${i}-left`,
-                row.kind === 'add' ? undefined : row.kind === 'remove' ? `-${row.leftText ?? ''}` : row.leftText ?? '',
-                row.leftLine
-              )}
-              {cell(
-                `diff-${i}-right`,
-                row.kind === 'remove' ? undefined : row.kind === 'add' ? `+${row.rightText ?? ''}` : row.rightText ?? '',
-                row.rightLine
-              )}
-            </Box>
-          ))}
+          {rows.map((row, i) => {
+            const isChanged = row.kind !== 'same'
+            const mark = (sign: string) => (isChanged ? sign : '')
+            const left = row.kind === 'add' ? [] : rowsOf(`${mark('-')}${row.leftText ?? ''}`, textColumns)
+            const right = row.kind === 'remove' ? [] : rowsOf(`${mark('+')}${row.rightText ?? ''}`, textColumns)
+            const height = Math.max(left.length, right.length, 1)
+            return (
+              <Box key={`diff-${i}`} flexDirection="row" gap={1}>
+                {cell(`diff-${i}-left`, left, height, row.leftLine, isChanged && left.length ? 'diffRemoved' : undefined)}
+                {cell(`diff-${i}-right`, right, height, row.rightLine, isChanged && right.length ? 'diffAdded' : undefined)}
+              </Box>
+            )
+          })}
         </Box>
       )
     }
