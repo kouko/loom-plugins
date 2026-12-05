@@ -1,5 +1,21 @@
 # Build evidence
 
+## Trunk synchronization
+
+The installed `loom-python --repair sync-trunk` exited 0 and reported:
+
+```text
+sync-trunk: rebased fix-tool-issue onto origin/main (75fcdafb54928091a6205911872a42373c573c8a); HEAD is now f2a67bae14da5d244787bb2c691c50c140179091.
+sync-trunk: the branch's commit ids changed -- re-pin any commit-sha reference recorded on this branch (for example a plan's intent: line).
+sync-trunk: content changed -- re-run the package suite and adversarial programs before dispatching reviewers.
+```
+
+The observed tool behavior was a rebase, although the loaded station guidance
+describes merging. No separate history operation was issued. Trunk added only
+a source-reference correction in an unrelated memory entry. The plan's intent
+reference was refreshed to the rewritten intent commit. Subsequent adversarial
+and package verification use the synchronized content.
+
 ## W1-01 — Shell inventory path identity
 
 Consulted the installed implementer contract and engineering-quality baseline,

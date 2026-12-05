@@ -1,3 +1,4 @@
+# concern: absolute shell inventory paths must not admit unlisted or aliased programs
 """Shell inventory paths identify the listed file without resolving aliases."""
 from pathlib import Path
 
