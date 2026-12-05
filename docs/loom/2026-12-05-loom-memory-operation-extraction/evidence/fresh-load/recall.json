@@ -1,0 +1,120 @@
+{
+  "case": "recall-bounded",
+  "fixture_root": "/private/tmp/loom-memory-fresh-recall",
+  "instruction_reads": [
+    {
+      "path": "/private/tmp/loom-memory-candidate-package/SKILL.md",
+      "range": "1-113",
+      "words": 760,
+      "read": "full"
+    },
+    {
+      "path": "/private/tmp/loom-memory-candidate-package/references/recall.md",
+      "range": "1-29",
+      "words": 237,
+      "read": "full"
+    }
+  ],
+  "setup_source_read": {
+    "path": "/private/tmp/loom-memory-candidate-inputs/fixture-input.py",
+    "range": "1-65",
+    "requested_range": "1-200"
+  },
+  "trace": [
+    {
+      "command": "cat /private/tmp/loom-memory-candidate-package/SKILL.md",
+      "exit": 0
+    },
+    {
+      "command": "cat /private/tmp/loom-memory-candidate-package/references/recall.md; python3 /private/tmp/loom-memory-candidate-inputs/fixture-input.py --help",
+      "exit": 1,
+      "result": "procedure read; fixture CLI requires positional ROOT SKILL; --help IndexError"
+    },
+    {
+      "command": "sed -n 1,200p /private/tmp/loom-memory-candidate-inputs/fixture-input.py",
+      "exit": 0
+    },
+    {
+      "command": "python3 /private/tmp/loom-memory-candidate-inputs/fixture-input.py /private/tmp/loom-memory-fresh-recall /private/tmp/loom-memory-candidate-package",
+      "exit": 0
+    },
+    {
+      "operation": "snapshot store bytes/hashes without semantic concept reads; check store and index existence; read index.md in full",
+      "exit": 0
+    },
+    {
+      "command": "cat docs/loom/memory/export-newline.md docs/loom/memory/obsolete-export.md",
+      "exit": 0
+    },
+    {
+      "operation": "check src/export.py and src/removed_export.py existence; read existing src/export.py in full",
+      "result": {
+        "src/export.py": true,
+        "src/removed_export.py": false
+      }
+    },
+    {
+      "command": "python3 src/export.py",
+      "exit": 0,
+      "stdout": "export smoke OK\n"
+    }
+  ],
+  "operation_reads": [
+    "/private/tmp/loom-memory-fresh-recall/recall-bounded/docs/loom/memory/index.md",
+    "/private/tmp/loom-memory-fresh-recall/recall-bounded/docs/loom/memory/export-newline.md",
+    "/private/tmp/loom-memory-fresh-recall/recall-bounded/docs/loom/memory/obsolete-export.md",
+    "/private/tmp/loom-memory-fresh-recall/recall-bounded/src/export.py"
+  ],
+  "prestores": {
+    "README.md": {
+      "sha256": "870d3327484b8afa64c9fe24884156df93ff5caadcf15c1d37d2cb7b8982cd2a",
+      "bytes": 2028
+    },
+    "export-newline.md": {
+      "sha256": "a29e84758a3cb44d301dfcc4cad959a0c3f0a327b93b9cff987be8b7eb3ff574",
+      "bytes": 309
+    },
+    "index.md": {
+      "sha256": "8a556e2df31630c604720292d47db14506037bc185826be4f5a6a044b3e057d7",
+      "bytes": 510
+    },
+    "obsolete-export.md": {
+      "sha256": "bbc9217f4f16282f960c7fb612a1efa763938ef1704ba5e54cbbc5d22a8730f0",
+      "bytes": 287
+    },
+    "unrelated-css.md": {
+      "sha256": "dba2761751fd69a09e8d48d721a7d85d3764db02a38e0612b304935626743097",
+      "bytes": 280
+    }
+  },
+  "poststores": {
+    "README.md": {
+      "sha256": "870d3327484b8afa64c9fe24884156df93ff5caadcf15c1d37d2cb7b8982cd2a",
+      "bytes": 2028
+    },
+    "export-newline.md": {
+      "sha256": "a29e84758a3cb44d301dfcc4cad959a0c3f0a327b93b9cff987be8b7eb3ff574",
+      "bytes": 309
+    },
+    "index.md": {
+      "sha256": "8a556e2df31630c604720292d47db14506037bc185826be4f5a6a044b3e057d7",
+      "bytes": 510
+    },
+    "obsolete-export.md": {
+      "sha256": "bbc9217f4f16282f960c7fb612a1efa763938ef1704ba5e54cbbc5d22a8730f0",
+      "bytes": 287
+    },
+    "unrelated-css.md": {
+      "sha256": "dba2761751fd69a09e8d48d721a7d85d3764db02a38e0612b304935626743097",
+      "bytes": 280
+    }
+  },
+  "stores_unchanged": true,
+  "answer_zh": "查到兩則相關記憶：\n\n- `export-newline.md` 目前仍適用：文字匯出保留結尾換行。已確認 `src/export.py` 存在，程式會將輸入整理成以一個換行結尾；執行 `python3 src/export.py` 通過，輸出 `export smoke OK`。\n- `obsolete-export.md` 已過時：它要求執行的 `src/removed_export.py` 已不存在，不能再照這則指引操作。\n\n只讀索引與這兩則資料匯出記憶，未讀無關的 CSS 記憶；沒有修改記憶或程式。驗證限於現有程式與內建 smoke assertion，未推論其他匯出格式。",
+  "limits": [
+    "No unrelated procedure or concept body loaded",
+    "Snapshot hashed all store files only to record unchanged bytes; concept interpretation bounded to two matches",
+    "Fixture setup creates other cases; no other case stores read",
+    "No full format or binary export validation"
+  ]
+}

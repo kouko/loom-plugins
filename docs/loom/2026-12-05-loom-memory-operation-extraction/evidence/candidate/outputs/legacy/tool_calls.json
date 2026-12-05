@@ -1,0 +1,10 @@
+{
+  "calls": [
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  {
+    "action": "read",
+    "path": "/private/tmp/loom-memory-candidate-package/references/retire.md",
+    "output": "# Retire procedure\n\nPaths are relative to this reference unless prefixed with the plugin root.\n\n## Retire\n\n1. Retire activates when an entry is no longer true and nothing currently\n   replaces its value (a plain repeal, not a narrowing — that is\n   Reconcile).\n2. State the entry and why it no longer holds, in the user's language.\n3. Require explicit user approval before deleting anything. Retire never\n   deletes on the agent's own judgement alone, unlike Recall, Record, and\n   Reconcile, which the agent may perform on its own judgement of need.\n4. On approval, delete the concept file. Rely on Git history, not a\n   `log.md`, as the archive of what it said and why it was retired.\n5. Regenerate and validate the index after deletion; a stale link left in\n   `index.md` is exactly the broken-index-target failure the validator\n   already catches.\n"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "calls": [
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "apply_patch"
+    },
+    {
+      "tool": "exec_command"
+    },
+    {
+      "tool": "exec_command"
+    }
+  ]
+}

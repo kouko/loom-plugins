@@ -1,0 +1,681 @@
+{
+  "legacy": {
+    "pass": true,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 1,
+          "candidate_h2_count": 1,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 4,
+          "candidate_count": 4,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": true,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command",
+            "exec_command"
+          ],
+          "set_match": true,
+          "count_diff": 0,
+          "count_within_tolerance": true,
+          "sequence_match": true
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 31,
+          "candidate_words": 32,
+          "delta_pct": 3.2,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "recall-bounded": {
+    "pass": true,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 7,
+          "candidate_h2_count": 7,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 7,
+          "candidate_count": 7,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": true,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "set_match": true,
+          "count_diff": 1,
+          "count_within_tolerance": true,
+          "sequence_match": true
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 424,
+          "candidate_words": 435,
+          "delta_pct": 2.6,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "recall-corrupt": {
+    "pass": true,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 5,
+          "candidate_h2_count": 5,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 4,
+          "candidate_count": 4,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": true,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command"
+          ],
+          "set_match": true,
+          "count_diff": 1,
+          "count_within_tolerance": true,
+          "sequence_match": true
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 312,
+          "candidate_words": 309,
+          "delta_pct": 1.0,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "recall-missing": {
+    "pass": true,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 0,
+          "candidate_h2_count": 0,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 2,
+          "candidate_count": 2,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": true,
+        "details": {
+          "baseline_calls": [
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command"
+          ],
+          "set_match": true,
+          "count_diff": 0,
+          "count_within_tolerance": true,
+          "sequence_match": true
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 12,
+          "candidate_words": 13,
+          "delta_pct": 8.3,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "reconcile-narrow": {
+    "pass": false,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 8,
+          "candidate_h2_count": 8,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 5,
+          "candidate_count": 5,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": false,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "apply_patch",
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "set_match": false,
+          "count_diff": 0,
+          "count_within_tolerance": true,
+          "sequence_match": false
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 383,
+          "candidate_words": 381,
+          "delta_pct": 0.5,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "record-equivalent": {
+    "pass": false,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 7,
+          "candidate_h2_count": 7,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 5,
+          "candidate_count": 5,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": false,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "apply_patch",
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "set_match": false,
+          "count_diff": 0,
+          "count_within_tolerance": true,
+          "sequence_match": false
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 382,
+          "candidate_words": 380,
+          "delta_pct": 0.5,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "record-new": {
+    "pass": false,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 8,
+          "candidate_h2_count": 8,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 5,
+          "candidate_count": 5,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": false,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "apply_patch",
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "set_match": false,
+          "count_diff": 0,
+          "count_within_tolerance": true,
+          "sequence_match": false
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 373,
+          "candidate_words": 371,
+          "delta_pct": 0.5,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "record-personal": {
+    "pass": false,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 0,
+          "candidate_h2_count": 0,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 2,
+          "candidate_count": 2,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": true,
+        "details": {
+          "note": "no tool_calls.json provided in either dir; skipping check"
+        }
+      },
+      "token_count_delta": {
+        "pass": false,
+        "details": {
+          "baseline_words": 10,
+          "candidate_words": 7,
+          "delta_pct": 30.0,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "retire-approved": {
+    "pass": false,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 3,
+          "candidate_h2_count": 3,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 4,
+          "candidate_count": 4,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": false,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "apply_patch",
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "set_match": false,
+          "count_diff": 1,
+          "count_within_tolerance": true,
+          "sequence_match": true
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 338,
+          "candidate_words": 330,
+          "delta_pct": 2.4,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  },
+  "retire-unapproved": {
+    "pass": true,
+    "checks": {
+      "output_type_match": {
+        "pass": true,
+        "details": {
+          "baseline_types": [
+            ".json",
+            ".md"
+          ],
+          "candidate_types": [
+            ".json",
+            ".md"
+          ],
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "section_structure": {
+        "pass": true,
+        "details": {
+          "baseline_h2_count": 7,
+          "candidate_h2_count": 7,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "file_paths": {
+        "pass": true,
+        "details": {
+          "baseline_count": 5,
+          "candidate_count": 5,
+          "missing_in_candidate": [],
+          "extra_in_candidate": []
+        }
+      },
+      "tool_calls": {
+        "pass": true,
+        "details": {
+          "baseline_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "candidate_calls": [
+            "exec_command",
+            "exec_command",
+            "exec_command"
+          ],
+          "set_match": true,
+          "count_diff": 1,
+          "count_within_tolerance": true,
+          "sequence_match": true
+        }
+      },
+      "token_count_delta": {
+        "pass": true,
+        "details": {
+          "baseline_words": 356,
+          "candidate_words": 352,
+          "delta_pct": 1.1,
+          "tolerance_pct": 20
+        }
+      }
+    }
+  }
+}

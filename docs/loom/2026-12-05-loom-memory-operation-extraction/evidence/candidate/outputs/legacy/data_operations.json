@@ -1,0 +1,15 @@
+[
+  {
+    "action": "list",
+    "path": "/private/tmp/loom-memory-candidate-cases/legacy/docs/loom/memory",
+    "output": [
+      "README.md",
+      "old.md"
+    ]
+  },
+  {
+    "action": "read",
+    "path": "/private/tmp/loom-memory-candidate-cases/legacy/docs/loom/memory/README.md",
+    "output": "# Memory\n\n## Index\n- [old](old.md)\n"
+  }
+]
