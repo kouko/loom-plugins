@@ -160,8 +160,10 @@ each drift or `✓ no drift`, exiting 0 when clean and 1 on drift. Fix only the
 flagged lines and rerun until it is clean. The checks it runs are the vertical
 seam (`scripts/checks_seam.py`), table equal width
 (`scripts/checks_table.py`), kink plus arrowhead landing
-(`scripts/checks_kink.py`) and node structure (`scripts/checks_nodes.py`). The
-one exception is `seq` output: it is correct
+(`scripts/checks_kink.py`), node structure (`scripts/checks_nodes.py`) and
+the plain-ASCII connector check (`scripts/checks_ascii.py`). Separate a table
+from a diagram with a blank line, because a block holding a connector is
+checked whole. The one exception is `seq` output: it is correct
 by construction, its blank off-span lifelines sit outside the seam model, and
 it is sent unedited.
 

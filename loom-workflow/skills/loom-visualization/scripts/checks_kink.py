@@ -14,7 +14,14 @@ Catches what the plain seam check misses:
    line for ▲) is flagged as a misaimed arrowhead.
 
 Heuristics stay conservative: shifts justified by a junction glyph
-(┬ ┴ ├ ┤ ┼ └ ┘ ┌ ┐) on either endpoint are never flagged.
+(┬ ┴ ├ ┤ ┼ └ ┘ ┌ ┐) on either endpoint are not flagged, with one exception:
+
+3. Tee-drift — a vertical connector one column off the ┬ directly above it
+   or the ┴ directly below it, with no connector or junction at its own
+   column there, has left the tee's column (┬ │ ▼ ┴ must stay in one
+   column). A corner bend (└──┐) is not a tee and stays unflagged.
+   Known ceiling: only a drift of exactly one column is checked, so a
+   connector two or more columns off its tee is not flagged.
 """
 
 import pathlib
@@ -30,6 +37,11 @@ from width import display_width  # noqa: E402
 CONNECTORS = VERTICAL_CONNECTORS
 # Arrowheads and the direction (line offset) of the box they point into.
 ARROW_TARGET_OFFSET = {"▼": +1, "▲": -1}
+# Tees that open toward a vertical run below them / above them.
+DOWN_TEES = frozenset("┬┳╦┼╋╬")
+UP_TEES = frozenset("┴┻╩┼╋╬")
+# Glyphs a vertical run may continue through or end on at its own column.
+RUN_GLYPHS = CONNECTORS | JUNCTIONS
 
 
 def _connector_columns(line: str) -> dict:
@@ -105,6 +117,27 @@ def find_issues(lines: list[str]) -> list[tuple[int, int, str]]:
                                 col,
                                 f"arrowhead '{glyph}' at col {col} misses target "
                                 f"box span {span[0]}..{span[1]}",
+                            )
+                        )
+
+            # --- Tee-drift -----------------------------------------------
+            # A connector one column off the tee it leaves (┬ above) or lands
+            # on (┴ below), with no glyph of its own run at its column, has
+            # drifted: the tee is the run's end, not a bend.
+            for nidx, tees in ((idx - 1, DOWN_TEES), (idx + 1, UP_TEES)):
+                if not 0 <= nidx < len(lines):
+                    continue
+                near = per_line_structural[nidx]
+                if near.get(col) in RUN_GLYPHS:
+                    continue
+                for delta in (-1, 1):
+                    if near.get(col + delta) in tees:
+                        issues.append(
+                            (
+                                idx + 1,
+                                col,
+                                f"seam kink: connector at col {col} is off the "
+                                f"'{near[col + delta]}' at col {col + delta}",
                             )
                         )
 
