@@ -1,6 +1,6 @@
 # Click file paths in replies and tool rows to open the file-preview pane — plan
-intent: 2026-12-05-file-preview-click-paths-in-reply@b072cd61e
-spec: docs/loom/2026-12-05-file-preview-click-paths-in-reply/spec.md@fa6430e11
+intent: 2026-12-05-file-preview-click-paths-in-reply@bad1f4de0
+spec: docs/loom/2026-12-05-file-preview-click-paths-in-reply/spec.md@812ff2905
 charter: 1.1
 
 ## Task DAG
