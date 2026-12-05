@@ -4,10 +4,11 @@
 declare module 'claude-code' {
   // Forward declarations of types from hooks
   interface PreviewMissing { kind: 'missing' }
+  interface PreviewUnreadable { kind: 'unreadable' }
   interface PreviewBinary { kind: 'binary' }
   interface PreviewMarkdown { kind: 'markdown'; text: string; startLine?: number; truncated?: boolean }
   interface PreviewCode { kind: 'code'; text: string; startLine: number; truncated?: boolean }
-  type Preview = PreviewMissing | PreviewBinary | PreviewMarkdown | PreviewCode
+  type Preview = PreviewMissing | PreviewUnreadable | PreviewBinary | PreviewMarkdown | PreviewCode
   // The last preview read, with the file it was read for.
   interface PreviewLoaded { path: string; result: Preview }
 

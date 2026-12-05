@@ -74,8 +74,16 @@ async function openPreview($: EngineInterface, href: string): Promise<void> {
   // Esc closes the pane; the next link press opens it again.
   await $.ui.open({ id: PANE, title: path, closeOnEscape: true })
 
-  // A read that fails (the file was deleted since the reply) is `missing`.
-  const result = await loadPreview(async p => ({ text: await $.fs.read(p) }), path, line)
+  // A read that fails is `missing` when the file was deleted since the reply,
+  // and `unreadable` when it is still there (the host refuses large files).
+  const exists = async (p: string) => {
+    try {
+      return (await $.fs.stat(p)).kind === 'file'
+    } catch {
+      return false
+    }
+  }
+  const result = await loadPreview(async p => ({ text: await $.fs.read(p) }), path, line, exists)
   // A slow read of an earlier press must not show under a later one: it is
   // dropped once another link was pressed, and stored with its file.
   if ((await read($, currentPath)) !== path || (await read($, currentLine)) !== line) return
@@ -213,6 +221,9 @@ function renderContent(
   const previewResult = loaded.result
   if (previewResult.kind === 'missing') {
     return <Text dimColor>檔案已不存在：{path}</Text>
+  }
+  if (previewResult.kind === 'unreadable') {
+    return <Text dimColor>無法預覽：檔案太大或無法讀取</Text>
   }
   if (previewResult.kind === 'binary') {
     return <Text dimColor>無法預覽這個檔案類型</Text>

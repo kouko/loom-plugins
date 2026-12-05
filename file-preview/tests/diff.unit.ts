@@ -286,6 +286,6 @@ index abc123..def456 100644
     })
     const result = await loadDiff(run, '/r/img.png', 'uncommitted')
     ok(result.kind === 'unavailable')
-    strictEqual(result.reason, '無法比對二進位檔')
+    strictEqual(result.reason, '二進位檔')
   })
 })

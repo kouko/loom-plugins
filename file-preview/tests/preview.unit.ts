@@ -88,4 +88,15 @@ describe('loadPreview', () => {
     assertStrict.equal(preview.kind, 'markdown')
     assertStrict.equal(preview.text.split('\n')[5000 - (preview.startLine ?? NaN)], 'MARKER line 5000')
   })
+
+  test('an existing file the host refuses to read is unreadable, not missing', async () => {
+    const refuse: ReadFn = async () => { throw new Error('File too large to read (4.2 MiB > 4 MiB)') }
+    const preview = await loadPreview(refuse, 'huge.log', 1, async () => true)
+    assertStrict.deepEqual(preview, { kind: 'unreadable' })
+  })
+
+  test('a failed read of a file that no longer exists is missing', async () => {
+    const preview = await loadPreview(memRead({}), 'gone.ts', 1, async () => false)
+    assertStrict.deepEqual(preview, { kind: 'missing' })
+  })
 })

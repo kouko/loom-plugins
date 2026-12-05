@@ -1,8 +1,10 @@
 export type ReadResult = { text?: string; base64?: string }
 export type ReadFn = (path: string) => Promise<ReadResult>
+export type ExistsFn = (path: string) => Promise<boolean>
 
 export type Preview =
   | { kind: 'missing' }
+  | { kind: 'unreadable' }
   | { kind: 'binary' }
   | { kind: 'markdown'; text: string; startLine?: number; truncated?: boolean }
   | { kind: 'code'; text: string; startLine: number; truncated?: boolean }
@@ -46,12 +48,19 @@ function windowAround(lines: string[], targetIndex: number): { lines: string[]; 
 // Ceilings: the whole file is read before windowing, and a line past 2,000
 // chars is cut with no truncated notice; upgrade path: a ranged read and a
 // per-line notice when a host read API takes an offset and length.
-export async function loadPreview(read: ReadFn, path: string, line?: number): Promise<Preview> {
+export async function loadPreview(
+  read: ReadFn,
+  path: string,
+  line?: number,
+  exists: ExistsFn = async () => false
+): Promise<Preview> {
   let result: ReadResult
   try {
     result = await read(path)
   } catch {
-    return { kind: 'missing' }
+    // A failed read of a file that is still there (the host refuses files
+    // over its read size limit) is not a deleted file.
+    return (await exists(path)) ? { kind: 'unreadable' } : { kind: 'missing' }
   }
 
   const isMarkdown = MARKDOWN_EXT.has(extOf(path))

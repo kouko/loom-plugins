@@ -71,7 +71,7 @@ export async function loadDiff(
   }
 
   if (/^Binary files .* differ$/m.test(diffRun.stdout)) {
-    return { kind: 'unavailable', reason: '無法比對二進位檔' }
+    return { kind: 'unavailable', reason: '二進位檔' }
   }
 
   const hunks = parseHunks(diffRun.stdout)

@@ -20,28 +20,39 @@ const ran = (exitCode: number, stdout = '', stderr = '') => ({
   value: { exitCode, stdout, stderr, isStdoutTruncated: false, isStderrTruncated: false },
 })
 
-// `deleted` files existed when the reply drew and are gone when read. While a
-// git diff runs, `watch.seen` records the loading line `watch.pane` shows.
+// `deleted` files existed when the reply drew and are gone from the first read
+// on. `tooLarge` files exist but the host refuses to read them. While a git
+// diff runs, `watch.seen` records the loading line `watch.pane` shows.
 function fakeEngine(
   on: On,
   files: Record<string, string>,
   {
     mergeBaseExit = 0,
     deleted = [] as string[],
+    tooLarge = [] as string[],
     uncommittedDiff = UNCOMMITTED_DIFF,
     readGates = {} as Record<string, Promise<void>>,
   } = {}
 ) {
   const opened: PaneOpenArgs[] = []
   const watch: { pane?: Mounted<RenderSurface, 'Pane'>; seen: string[] } = { seen: [] }
-  on('session.cwd', () => ({ value: '/proj' }))
+  // A reply draw asks for the cwd first, so each new reply sees deleted files
+  // as present again.
+  const gone = new Set<string>()
+  on('session.cwd', () => {
+    gone.clear()
+    return { value: '/proj' }
+  })
   on('fs.stat', (_, e) => {
-    if (files[e.path] === undefined && !deleted.includes(e.path)) throw new Error(`ENOENT: no such file '${e.path}'`)
+    const present = files[e.path] !== undefined || tooLarge.includes(e.path) || (deleted.includes(e.path) && !gone.has(e.path))
+    if (!present) throw new Error(`ENOENT: no such file '${e.path}'`)
     return { value: { kind: 'file', size: 100, mtimeMs: 0, isLink: false } }
   })
   // A read whose path has a gate answers only once that gate opens.
   on('fs.read', async (_, e) => {
     await readGates[e.path]
+    if (deleted.includes(e.path)) gone.add(e.path)
+    if (tooLarge.includes(e.path)) throw new Error('File too large to read')
     const text = files[e.path]
     if (text === undefined) throw new Error(`ENOENT: no such file '${e.path}'`)
     return { value: text }
@@ -278,6 +289,15 @@ test('a file deleted after the reply says it is gone', async ($, on) => {
   for (const surface of SURFACES) {
     const pane = await pressLink($, surface, 'See src/gone.ts:3', 'file:///proj/src/gone.ts#L3')
     expect((await pane.find({ type: 'Text', text: /檔案已不存在/ }))?.text).toBe('檔案已不存在：/proj/src/gone.ts')
+    await pane.unmount()
+  }
+})
+
+test('a file too large for the host to read says so, not that it is gone', async ($, on) => {
+  fakeEngine(on, {}, { tooLarge: ['/proj/big.log'] })
+  for (const surface of SURFACES) {
+    const pane = await pressLink($, surface, 'See big.log:3', 'file:///proj/big.log#L3')
+    expect((await pane.find({ type: 'Text', text: /無法預覽/ }))?.text).toBe('無法預覽：檔案太大或無法讀取')
     await pane.unmount()
   }
 })
