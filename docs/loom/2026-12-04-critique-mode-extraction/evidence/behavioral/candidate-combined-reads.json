@@ -1,0 +1,42 @@
+[
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/SKILL.md",
+    "range": "full",
+    "words": 448
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/proposal.md",
+    "range": "full",
+    "words": 686
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/complexity.md",
+    "range": "full",
+    "words": 1227
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-data-over-abstractions.md",
+    "range": "1-16",
+    "words": 98
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-design-is-taking-apart.md",
+    "range": "1-16",
+    "words": 97
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-expensive-to-add-later.md",
+    "range": "1-16",
+    "words": 101
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-simplicity-vs-easy.md",
+    "range": "1-16",
+    "words": 100
+  },
+  {
+    "path": "/private/tmp/critique-behavior-Q/loom-workflow/skills/critique/references/mindset-design-is-taking-apart.md",
+    "range": "full",
+    "words": 1144
+  }
+]

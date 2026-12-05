@@ -4,6 +4,17 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.31.1] — 2026-12-05 — boxed-DAG follow-up fixes: memory-entry count and sources, 40-cell width budget scoped to generator payloads, width-discretion deferral recorded
+
+- Scope the 40-cell width budget in `loom-visualization/references/node-structure.md` to generator payloads: template 12's boxed style wraps each description at the box's width within the ceiling the template states, so the reference no longer contradicts it.
+- Correct the word-context memory entry: the differential comparison counts the 8 broken-diagram inputs N1–N8 inside the recorded 23/24-input runs, and its sources cite both the fixing commit (0a193d635) and the narrowing commit (1caee2aa7).
+- Record the user's 2026-12-05 deferral of boxed-style width discretion as its own repo memory entry, findable outside the change store.
+
+## [5.31.0] — 2026-12-05 — load critique procedures by selected mode
+
+- Move critique's complete proposal and complexity procedures into directly routed references; retain shared mode selection, discipline and proposal-first evaluation of three or more proposals.
+- Require reading the selected full procedure before evaluation and preserve the four bundled mindset resources. The entry shrinks from 2,297 to 448 whitespace-delimited words; the complete skill package grows from 11,143 to 11,207 words. This is conditional loading, not a whole-package reduction.
+||||||| 649849689
 ## [5.30.0] — 2026-12-04 — loom-visualization boxed DAG nodes, 180-column DAG ceiling, prose-pipe fix
 
 - Template 12 gains a boxed node style: name, a `├──┤` separator and at most three description lines, with the description copied as given. A written condition chooses boxed versus names plus a table, and the user's explicit request wins.

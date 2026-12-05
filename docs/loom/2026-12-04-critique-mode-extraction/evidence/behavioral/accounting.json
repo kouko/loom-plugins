@@ -1,0 +1,56 @@
+{
+  "baseline_revision": "6498496895dade0c78ae0ea295ed2cd17ce6f05e",
+  "candidate_revision": "c4a422fddded5e38df623bf178cc4eff51e9fa4c",
+  "source": "six fresh native agent executions; synthetic prompts; no other variant/output supplied",
+  "read_accounting": "agent-recorded actual reads, independently recounted against requested inclusive ranges; not billing/token trace",
+  "rows": [
+    {
+      "variant": "baseline",
+      "case": "proposal",
+      "observed_read_words": 2297,
+      "read_count": 1,
+      "core_procedure_words": 2297
+    },
+    {
+      "variant": "baseline",
+      "case": "complexity",
+      "observed_read_words": 4352,
+      "read_count": 6,
+      "core_procedure_words": 2297
+    },
+    {
+      "variant": "baseline",
+      "case": "combined",
+      "observed_read_words": 3913,
+      "read_count": 6,
+      "core_procedure_words": 2297
+    },
+    {
+      "variant": "candidate",
+      "case": "proposal",
+      "observed_read_words": 1134,
+      "read_count": 2,
+      "core_procedure_words": 1134
+    },
+    {
+      "variant": "candidate",
+      "case": "complexity",
+      "observed_read_words": 3291,
+      "read_count": 7,
+      "core_procedure_words": 1675
+    },
+    {
+      "variant": "candidate",
+      "case": "combined",
+      "observed_read_words": 3901,
+      "read_count": 8,
+      "core_procedure_words": 2361
+    }
+  ],
+  "limitations": [
+    "one execution per variant/case; inherited model, no weaker-model or cross-vendor claim",
+    "candidate proposal and combined actors accidentally displayed all fixture requests before evaluating designated case; no other variant/answers exposed",
+    "opening-section line ranges differ; compare core procedure words separately for extraction attribution",
+    "repeated reads count; listing overhead and injected host context excluded"
+  ]
+}

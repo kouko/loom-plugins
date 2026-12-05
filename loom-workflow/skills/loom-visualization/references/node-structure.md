@@ -35,8 +35,11 @@ In template 12's boxed style, a body is the supplied description; see `templates
 
 ## Width budget
 Long prose in a box wraps at the default width budget (40 cells) or an
-explicit `width` payload field. Width budget does not widen the box
-without limit (see `SKILL.md` width table).
+explicit `width` payload field. The 40-cell default belongs to generator
+payloads; template 12's boxed style instead wraps each description at the
+box's width, within the width ceiling `templates/12-task-dependencies.md`
+states. Width budget does not widen the box without limit (see `SKILL.md`
+width table).
 
 ## Scope A
 The title/body content rule applies to ASCII node labels in:
