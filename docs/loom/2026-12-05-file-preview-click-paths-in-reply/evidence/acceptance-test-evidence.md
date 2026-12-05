@@ -71,3 +71,9 @@ Tried on 2026-12-05, in a clean copy of the project at d1577a1d8.
   Result: no standalone Read row with a path could be produced in the normal view.
 - 1, 3, 4, 5, 6: carried over — no plugin code changed in the fix range.
 - 7: carried over — no code change; user chose to leave it ("先不管了"), stays not verified.
+
+## Re-run on 2026-12-05, at 8140a4454
+- Branch rebased onto origin/main 88cbeed23; `git diff c8f2f214d 8140a4454 -- file-preview/` is empty (plugin code and tests byte-identical).
+- Clean copy at 8140a4454: `claude plugin validate file-preview` -> passed with warnings; unit script -> pass 70, fail 0;
+  `claude plugin test file-preview` (engine kit, `file-preview/tests/local/pane.test.tsx`) -> 27 pass, 0 fail.
+- 1-7: carried over — live-click results from d1577a1d8/c8f2f214d kept because the file-preview/ diff is empty; verdicts unchanged (2 partly, 7 not verified, rest works).

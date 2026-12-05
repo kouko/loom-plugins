@@ -1,6 +1,6 @@
 # 回覆與工具紀錄裡的路徑點了開 file-preview — 我試了什麼、結果如何
 
-Tried on 2026-12-05, in a clean copy of the project at c8f2f214d (re-run; the first run was at d1577a1d8). How I tried
+Tried on 2026-12-05, in a clean copy of the project at 8140a4454 (re-run after the branch was rebased; earlier runs at d1577a1d8 and c8f2f214d). How I tried
 each line and what came back: `docs/loom/2026-12-05-file-preview-click-paths-in-reply/evidence/acceptance-test-evidence.md`.
 
 ## 你要的，逐條
