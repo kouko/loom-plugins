@@ -47,3 +47,4 @@ Wave 1 adds the pure link-rewriting function; wave 2 wires the reply redraw with
 2. Click routing and pane placement are proven only live or by `claude plugin test`; acceptance testing must run in the fullscreen renderer.
 3. Redrawing replies may diverge from the engine's own reply look on future Claude Code versions; minimum version 2.1.337 stated.
 4. The dev probe mod `link-click-probe` lives outside this repo (~/.claude/dev-mods); removed after acceptance, not a repo task.
+5. skipped-by-instruction: finalize-review 2026-12-06 — user chose to ship the change unattested (PR shows verification absent) because the checker cannot accept the graduated node-run probe as an adversarial artifact; the adversarial step itself ran and its probe passed.
