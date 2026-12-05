@@ -25,7 +25,12 @@ const ran = (exitCode: number, stdout = '', stderr = '') => ({
 function fakeEngine(
   on: On,
   files: Record<string, string>,
-  { mergeBaseExit = 0, deleted = [] as string[], uncommittedDiff = UNCOMMITTED_DIFF } = {}
+  {
+    mergeBaseExit = 0,
+    deleted = [] as string[],
+    uncommittedDiff = UNCOMMITTED_DIFF,
+    readGates = {} as Record<string, Promise<void>>,
+  } = {}
 ) {
   const opened: PaneOpenArgs[] = []
   const watch: { pane?: Mounted<RenderSurface, 'Pane'>; seen: string[] } = { seen: [] }
@@ -34,7 +39,9 @@ function fakeEngine(
     if (files[e.path] === undefined && !deleted.includes(e.path)) throw new Error(`ENOENT: no such file '${e.path}'`)
     return { value: { kind: 'file', size: 100, mtimeMs: 0, isLink: false } }
   })
-  on('fs.read', (_, e) => {
+  // A read whose path has a gate answers only once that gate opens.
+  on('fs.read', async (_, e) => {
+    await readGates[e.path]
     const text = files[e.path]
     if (text === undefined) throw new Error(`ENOENT: no such file '${e.path}'`)
     return { value: text }
@@ -226,6 +233,43 @@ test('a cited line in a truncated Markdown window starts the scroll target', asy
   const pane = await pressLink($, 'desktop', 'See big.md:9999', 'file:///proj/big.md#L9999')
   const cited = await findCited(pane)
   expect(cited?.text.startsWith('line 5000 ')).toBe(true)
+  await pane.unmount()
+})
+
+test('a slow read of an earlier link never shows under a later link', async ($, on) => {
+  let openA = () => {}
+  const gateA = new Promise<void>(resolve => { openA = resolve })
+  fakeEngine(on, { '/proj/a.ts': 'const FROM_A = 1', '/proj/b.ts': 'const FROM_B = 2' }, { readGates: { '/proj/a.ts': gateA } })
+  const pane = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'Pane', requestId: 'file-preview', props: PANE_PROPS,
+  })
+  const reply = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'AssistantMessage',
+    props: { text: 'See a.ts:1 and b.ts:1', isFirstOfReply: true },
+    viewport: { columns: 120, rows: 40, isFullscreen: true },
+  })
+  const pressA = reply.press({ key: 'file-preview-refs', link: { href: 'file:///proj/a.ts#L1' } })
+  await reply.press({ key: 'file-preview-refs', link: { href: 'file:///proj/b.ts#L1' } })
+  openA()
+  await pressA
+  await reply.unmount()
+  expect(await pane.find({ type: 'Code', text: /FROM_B/ })).toBeDefined()
+  expect(await pane.find({ type: 'Code', text: /FROM_A/ })).toBeUndefined()
+  await pane.unmount()
+})
+
+// `#` and `?` in a file name are part of the path, not the link's fragment or query.
+test('a file name with # or ? opens that file', async ($, on) => {
+  fakeEngine(on, { '/proj/a#b?.md': '# FROM_HASH_FILE' })
+  const reply = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'AssistantMessage',
+    props: { text: 'See `a#b?.md`', isFirstOfReply: true },
+  })
+  const row = await reply.find({ key: 'file-preview-refs' })
+  const href = /\]\((file:[^)]+)\)/.exec(row?.text ?? '')?.[1] ?? ''
+  await reply.unmount()
+  const pane = await pressLink($, 'terminal', 'See `a#b?.md`', href)
+  expect(await pane.find({ type: 'Markdown', text: /FROM_HASH_FILE/ })).toBeDefined()
   await pane.unmount()
 })
 

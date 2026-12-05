@@ -20,6 +20,7 @@ type DiffView = 'diff-uncommitted' | 'diff-branch'
 type View = 'content' | DiffView
 type DiffLoaded = { path: string; result: DiffResult }
 type DiffsByBase = { uncommitted?: DiffLoaded; branch?: DiffLoaded }
+type PreviewLoaded = { path: string; result: Preview }
 
 const VIEWS: ReadonlyArray<readonly [View, string]> = [
   ['content', '內容'],
@@ -27,7 +28,7 @@ const VIEWS: ReadonlyArray<readonly [View, string]> = [
   ['diff-branch', '差異：branch vs main'],
 ]
 
-const preview = atom({ plugin: 'file-preview', key: 'preview' } as const, null, { shape: 'preview-1' })
+const preview = atom({ plugin: 'file-preview', key: 'preview' } as const, null, { shape: 'preview-2' })
 const diffs = atom({ plugin: 'file-preview', key: 'diff' } as const, {}, { shape: 'diff-2' })
 const currentPath = atom({ plugin: 'file-preview', key: 'currentPath' } as const, '', { shape: 'path-1' })
 const currentLine = atom({ plugin: 'file-preview', key: 'currentLine' } as const, undefined, { shape: 'line-1' })
@@ -75,7 +76,10 @@ async function openPreview($: EngineInterface, href: string): Promise<void> {
 
   // A read that fails (the file was deleted since the reply) is `missing`.
   const result = await loadPreview(async p => ({ text: await $.fs.read(p) }), path, line)
-  await update($, preview, () => result)
+  // A slow read of an earlier press must not show under a later one: it is
+  // dropped once another link was pressed, and stored with its file.
+  if ((await read($, currentPath)) !== path || (await read($, currentLine)) !== line) return
+  await update($, preview, () => ({ path, result }))
   if (line !== undefined && (result.kind === 'code' || result.kind === 'markdown')) {
     // A host that cannot scroll leaves the preview at its top, still shown.
     try {
@@ -136,7 +140,8 @@ export const register: Register = on => {
     const links = refs.map(r => {
       const range = r.end !== undefined && r.end !== r.line ? `-${r.end}` : ''
       const label = labelOf(r.path, cwd) + (r.line !== undefined ? `:${r.line}${range}` : '')
-      const href = `file://${encodeURI(r.path)}#L${r.line ?? 1}`
+      // Each segment escaped whole, so a `#` or `?` in a name stays in the path.
+      const href = `file://${r.path.split('/').map(encodeURIComponent).join('/')}#L${r.line ?? 1}`
       return { href, label }
     })
 
@@ -195,15 +200,17 @@ export const register: Register = on => {
 function renderContent(
   $: EngineInterface,
   e: RenderInput,
-  previewResult: Preview | null,
+  loaded: PreviewLoaded | null,
   path: string,
   line: number | undefined
 ): RenderElement {
   const { Box, Text, Markdown, Code } = $.ui.resolve(e)
 
-  if (!previewResult) {
+  // Nothing yet for this file: its read is still running.
+  if (!loaded || loaded.path !== path) {
     return <Text dimColor>讀取中…</Text>
   }
+  const previewResult = loaded.result
   if (previewResult.kind === 'missing') {
     return <Text dimColor>檔案已不存在：{path}</Text>
   }

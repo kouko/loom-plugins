@@ -43,6 +43,9 @@ function windowAround(lines: string[], targetIndex: number): { lines: string[]; 
   return { lines: lines.slice(lo, hi), startLine: lo + 1 }
 }
 
+// Ceilings: the whole file is read before windowing, and a line past 2,000
+// chars is cut with no truncated notice; upgrade path: a ranged read and a
+// per-line notice when a host read API takes an offset and length.
 export async function loadPreview(read: ReadFn, path: string, line?: number): Promise<Preview> {
   let result: ReadResult
   try {
