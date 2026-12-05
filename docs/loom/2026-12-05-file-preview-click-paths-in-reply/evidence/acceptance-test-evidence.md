@@ -60,3 +60,14 @@ Tried on 2026-12-05, in a clean copy of the project at d1577a1d8.
   ("file-preview: reloaded"), reopen: divider stayed at 143 each time. The requested width had no visible effect here.
 - No width was dragged in this session; whether the host keeps an earlier stored width for this account is unknown.
 - Drag-to-resize not tried.
+
+## Re-run on 2026-12-05, at c8f2f214d
+- Fix range d1577a1d8..c8f2f214d touches only intent, spec and the earlier report/evidence; no plugin file changed.
+- Setup check in a fresh clean copy at c8f2f214d: `claude plugin validate file-preview` -> passed with warnings; unit script -> pass 70, fail 0.
+- 2: re-tested under the new wording. Write and Edit rows: carried from the first run's clicks on the same code (both opened the 3-button pane).
+  Standalone Read row: live session (`claude --plugin-dir <clean copy>` in tmux, 200x50), prompt "Call the Read tool once on src/app.py with offset 3 and limit 2" -> normal view shows only `Read 1 file`, no path.
+  ctrl+o detailed transcript shows `⏺ Read(/.../proj/src/app.py · lines 3-4)` with a file:// link, drawn by the engine (dot and "· lines" suffix present; the hook passes expanded rows, `register.tsx:166`).
+  Click on that path (20,9) -> no pane opened, screen unchanged. Engine test kit not tried for a mounted Read row.
+  Result: no standalone Read row with a path could be produced in the normal view.
+- 1, 3, 4, 5, 6: carried over — no plugin code changed in the fix range.
+- 7: carried over — no code change; user chose to leave it ("先不管了"), stays not verified.
