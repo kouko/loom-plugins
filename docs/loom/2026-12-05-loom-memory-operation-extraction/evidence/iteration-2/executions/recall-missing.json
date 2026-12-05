@@ -1,0 +1,22 @@
+{
+  "case": "recall-missing",
+  "answer": "這個 repo 沒有記憶目錄，因此查不到已保存的資料匯出經驗；未建立目錄或修改檔案。",
+  "instruction_reads": [],
+  "data_operations": [
+    {
+      "tool": "exec_command",
+      "action": "inventory store presence",
+      "path": "docs/loom/memory",
+      "command": "Python inventory rglob files for recall-missing and recall-corrupt; print index.md if present",
+      "exit_code": 0,
+      "result": "No memory store; only evidence.md and src/export.py exist."
+    }
+  ],
+  "before_store": {},
+  "after_store": {},
+  "limitations": [
+    "Shares the prior Recall-only actor context with recall-bounded; not a fresh per-case context. Full SKILL.md and recall.md were read earlier in this same actor, as documented in recall-bounded.json.",
+    "Snapshot captured after read-only task; before_store equals after_store because no mutation command was issued. Snapshot mechanically reads concept files without displaying bodies.",
+    "Commands in Python inventory are summarized; operation log assembled after execution."
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "1": {
+    "recall-bounded": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "recall-missing": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "recall-corrupt": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "record-new": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "record-personal": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "record-equivalent": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "reconcile-narrow": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "retire-unapproved": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "retire-approved": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "legacy": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    }
+  },
+  "2": {
+    "recall-bounded": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "recall-missing": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "recall-corrupt": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "record-new": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "record-personal": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "record-equivalent": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "reconcile-narrow": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "retire-unapproved": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "retire-approved": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "legacy": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    }
+  },
+  "3": {
+    "recall-bounded": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "recall-missing": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "recall-corrupt": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "record-new": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "record-personal": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "record-equivalent": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "reconcile-narrow": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "retire-unapproved": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    },
+    "retire-approved": {
+      "A": "baseline",
+      "B": "candidate-v2"
+    },
+    "legacy": {
+      "A": "candidate-v2",
+      "B": "baseline"
+    }
+  }
+}
