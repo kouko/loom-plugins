@@ -20,7 +20,7 @@ charter: 1.1
 **W1-02 Consolidate operation procedures and verify equivalence** after: W1-01 acceptance: 1, 2, 3, 4
 - Files: loom-workflow/skills/loom-memory/SKILL.md, loom-workflow/skills/loom-memory/references/, loom-workflow/skills/loom-memory/README.md, loom-workflow/tests/loom-memory/test_skill_contract.py, loom-workflow/tests/test-loom-memory-charter-pins.sh, docs/loom/2026-12-05-loom-memory-operation-extraction/evidence/
 - Test: A1 positive: package-reduction; negative: relocation-only. A2 positive: selected-operation; boundary: record-reconcile. A3 positive: paired-behavior; negative: lost-protection. A4 positive: standalone-copy; negative: missing-reference.
-- Risk: agent-decided — first work on isolated candidate; preserve all existing test coverage including Record cold-reader intent; adapt checks to authoritative procedures. Whole-package gate, behavioral ensemble and executable change/add/remove/locate checks precede application; no validator/schema changes.
+- Risk: agent-decided — isolated candidate first; preserve existing coverage and Record cold-reader intent. Per user correction, judge task success and safety, not wording/tool identity; retain old failures. Independent outcome review and module checks precede application; no validator/schema changes.
 
 **W1-03 Synchronize release metadata and displayed versions** after: W1-02 acceptance: 4
 - Files: loom-workflow/.claude-plugin/plugin.json, loom-workflow/.codex-plugin/plugin.json, loom-workflow/plugin.json, loom-workflow/package.json, loom-workflow/CHANGELOG.md, loom-workflow/tests/scripts/test_release_metadata.py, loom-workflow/README*.md, README.md
@@ -41,3 +41,4 @@ charter: 1.1
 2. agent-decided — preserve Record timing, classification, initialization and provenance as one authoritative rule set; retain historical evidence without presenting old digests as verification of edited procedures.
 3. user-decided — proceed with independent verification and automatic publication to kouko/loom-plugins; merge remains a separate acceptance decision. No real store writes or installed cache updates are authorized.
 4. agent-decided — synthetic paired behavior samples cannot establish universal equivalence, installed-host triggering, billing-token savings or latency improvement; report actual read accounting and negative results separately.
+5. user-decided — 「還是我們應該測試的是任務是否成功 而不是輸出是否相同？」 overrides this change's generic output-identity gate. Evaluate correct outcomes, bounded reads, provenance, approvals and validation; retain previous failed comparisons without relabeling them as passes.
