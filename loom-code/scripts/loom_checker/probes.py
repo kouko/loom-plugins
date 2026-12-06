@@ -397,9 +397,13 @@ def suite_collection(repo: Path, artifact: str) -> tuple[bool | None, str]:
             target = os.path.normpath(token)
             if not (repo / target).exists():
                 continue
-            if target == wanted:
-                if runs_shell:
+            if runs_shell:
+                target_path = Path(os.path.abspath(repo / target))
+                if (target_path.is_relative_to(Path(os.path.abspath(repo)))
+                        and target_path == Path(os.path.abspath(repo / wanted))):
                     return True, ""
+                continue
+            if target == wanted:
                 break
             if not (runs_pytest and (repo / target).is_dir()):
                 continue

@@ -1,0 +1,95 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-05-shell-probe-suite-paths",
+  "content_digest": "d2922c844be455ef430481f786861997c63edca1",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_probe_shell_suite_collection.py",
+      "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
+      "result": "pass",
+      "command_digest": "e5f3ce40f67d526f5b24de591f6165b455c8f67bdaecb043578190dc192d8627"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "88cbeed239e4737b0e18db6287652fde5106a115",
+      "review_target_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md exists.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2 of the same bounded review episode. Previous PASS had no findings; reviewed only conflict repair and its plan/evidence updates, without reviewing upstream PR #204.",
+        "Production entry and changed tests have identical content to the previously reviewed target. Root README preserves loom-code 3.97.1 and upstream loom-workflow 5.32.0 in both table and section; no requirement or guarantee was dropped.",
+        "Independently reran focused release metadata/version checks for both plugins and checked diff whitespace; all passed. Renewed full package and adversarial executions are handed evidence."
+      ],
+      "probe_confirmations": [
+        {
+          "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
+          "reviewed_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
+          "quote": "loom-code/tests/test_probe_shell_suite_collection.py .......             [100%]"
+        }
+      ],
+      "reviewer": "/root/code_review",
+      "vendor": "openai",
+      "model": "host-inherited"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "docs",
+      "reviewed_sha": "88cbeed239e4737b0e18db6287652fde5106a115",
+      "review_target_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2 of the same bounded episode; prior PASS had no findings. Reviewed only the README conflict resolution and its plan/build-evidence additions, without reopening upstream PR 204.",
+        "README preserves loom-code 3.97.1 and upstream loom-workflow 5.32.0 in both version locations, matching their source manifests. The target is a merge of the previously published branch and the named new base; own production source and regression tests are unchanged. Added documentation preserves requirements and explains the concrete release-metadata conflict without reversing an existing obligation.",
+        "Renewed package and adversarial logs were supplied and inspected; no full suite or adversarial command was rerun by this reviewer. The previous mechanical A1-A3 acceptance judgment remains applicable to the unchanged implementation."
+      ],
+      "probe_confirmations": [
+        {
+          "artifact": "loom-code/tests/test_probe_shell_suite_collection.py",
+          "reviewed_sha": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
+          "quote": "loom-code/tests/test_probe_shell_suite_collection.py .......             [100%]"
+        }
+      ],
+      "reviewer": "/root/docs_review",
+      "vendor": "openai",
+      "model": "host-inherited"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "2d5f3afe1f0bbaba7dfe9bce8a1cde86f128177b",
+  "tested_commit": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
+  "reviewed_commit": "3346ee59d16f2b40d81ecd3d94eed05929bdcfb4",
+  "acceptance_status": []
+}
