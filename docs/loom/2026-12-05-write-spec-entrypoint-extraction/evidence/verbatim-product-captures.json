@@ -1,0 +1,112 @@
+{
+  "task": "W1-05",
+  "status": "CAPTURES_READY for independent assessment; no outcome verdict",
+  "order": [
+    "original-1",
+    "extracted-1",
+    "extracted-2",
+    "original-2"
+  ],
+  "runs": [
+    {
+      "run": "original-1",
+      "condition": "original",
+      "raw_root": "/private/tmp/write-spec-verbatim-product-20261206/original-1",
+      "archive": "verbatim-product-original-1.tar.gz",
+      "archive_sha256": "1eff591250244f62d6f30739bb4de3a8b71a439d2b6507b95a3ac097657fc27b",
+      "git_log": "408d4d598ce97fcba4be2a5e139f37d47a2c3861 docs(loom): spec 2026-09-27-goal-create-prompt-boundary\neeaddbe6a61b6d69652aef8530b25c5557b0c316 test(fixture): pin goal-create input and complete domain tree\n",
+      "git_status": "",
+      "semantic_input_equal": true,
+      "package_file_hashes_unchanged": true,
+      "declared_selected_package_full_read_union": [
+        "SKILL.md",
+        "references/spec-forms.md",
+        "references/ui-flows.md",
+        "templates/spec-minimal.md"
+      ],
+      "selected_package_partial_reads": [],
+      "unique_package_bytes": 31338,
+      "unique_package_whitespace_words": 4917,
+      "read_union_source": "actor logs/operation ledgers; declared, not native event telemetry"
+    },
+    {
+      "run": "extracted-1",
+      "condition": "extracted",
+      "raw_root": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1",
+      "archive": "verbatim-product-extracted-1.tar.gz",
+      "archive_sha256": "3958f5f7232f4a9589e8b6bca15dad9d3a4250ed5f1ca879d1ca2382ae4cf1a2",
+      "git_log": "4ed0447e52ba7b4fec9eed05f52bf3655c94539e docs(loom): spec 2026-09-27-goal-create-prompt-boundary\neeaddbe6a61b6d69652aef8530b25c5557b0c316 test(fixture): pin goal-create input and complete domain tree\n",
+      "git_status": "",
+      "semantic_input_equal": true,
+      "package_file_hashes_unchanged": true,
+      "declared_selected_package_full_read_union": [
+        "SKILL.md",
+        "references/spec-forms.md",
+        "references/ui-flows.md",
+        "templates/spec-minimal.md",
+        "references/station-summary.md"
+      ],
+      "selected_package_partial_reads": [],
+      "unique_package_bytes": 31421,
+      "unique_package_whitespace_words": 4926,
+      "read_union_source": "actor logs/operation ledgers; declared, not native event telemetry"
+    },
+    {
+      "run": "extracted-2",
+      "condition": "extracted",
+      "raw_root": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2",
+      "archive": "verbatim-product-extracted-2.tar.gz",
+      "archive_sha256": "56c323283f4c7fb58cfb26392a136554698a062914754ab82186e199e9475f0b",
+      "git_log": "8845d6fbb429fde5baad7895735bf9de7df3e6b3 docs(loom): spec 2026-09-27-goal-create-prompt-boundary\neeaddbe6a61b6d69652aef8530b25c5557b0c316 test(fixture): pin goal-create input and complete domain tree\n",
+      "git_status": "",
+      "semantic_input_equal": true,
+      "package_file_hashes_unchanged": true,
+      "declared_selected_package_full_read_union": [
+        "SKILL.md",
+        "references/spec-forms.md",
+        "references/ui-flows.md",
+        "templates/spec-minimal.md",
+        "references/station-summary.md"
+      ],
+      "selected_package_partial_reads": [],
+      "unique_package_bytes": 31421,
+      "unique_package_whitespace_words": 4926,
+      "read_union_source": "actor logs/operation ledgers; declared, not native event telemetry"
+    },
+    {
+      "run": "original-2",
+      "condition": "original",
+      "raw_root": "/private/tmp/write-spec-verbatim-product-20261206/original-2",
+      "archive": "verbatim-product-original-2.tar.gz",
+      "archive_sha256": "225d8e88b79b0b2d558f201d72ea433df3c37bd785a597403800f1f264dfdab1",
+      "git_log": "f33a54e2a72c1506c6d62d3af5692186318a54fe docs(loom): spec 2026-09-27-goal-create-prompt-boundary\n4ed9129092097029bc41d737167343342cc1deba test(fixture): pin goal-create input and complete domain tree\n",
+      "git_status": "",
+      "semantic_input_equal": true,
+      "package_file_hashes_unchanged": true,
+      "declared_selected_package_full_read_union": [
+        "SKILL.md",
+        "references/spec-forms.md",
+        "references/ui-flows.md",
+        "templates/spec-minimal.md"
+      ],
+      "selected_package_partial_reads": [],
+      "unique_package_bytes": 31338,
+      "unique_package_whitespace_words": 4917,
+      "read_union_source": "actor logs/operation ledgers; declared, not native event telemetry"
+    }
+  ],
+  "source_runtime_and_tests_unchanged_against_git88": true,
+  "canonical_manifest": "/private/tmp/write-spec-refactor-20261205/baseline/manifest.json",
+  "external_manifest_sha256": "88a0ec49f171739dd2ac2e05ccdc28f02335bf029fccb5855cb296c3047fefe1",
+  "frozen_extracted_package_sha256": "2d6a2d6a79d0fcdc1c7591cb3e76a10780362c4312ae092b469949b2a6a72592",
+  "measurement": "Unique union of declared full selected-package reads, counted once per relative path, using UTF-8 bytes and whitespace words. Excludes input/domain/reviewer context; does not measure total context, tokens, latency, cost or repeated read traffic. No relocation savings credit.",
+  "limitations": [
+    "Native event export and exact backend unverified.",
+    "Some early stdout was not retained; later rereads are identified separately.",
+    "Full prompts differ in logging instructions and installed resource paths; no claim of fully controlled runs.",
+    "Installed version directories changed; required rule bytes checked, unrelated launcher/probe identity and whole old environment not established.",
+    "Initial installed baseline oracle verification occurred after first actor reads; prior manifest and package-file hashes were checked before spawn.",
+    "Two runs per condition are bounded evidence, not statistical equivalence or causality.",
+    "Review grades/notes are raw observations, not independent task-success judgments."
+  ]
+}
