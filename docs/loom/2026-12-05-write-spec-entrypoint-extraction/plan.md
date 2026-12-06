@@ -1,5 +1,5 @@
 # Conditional write-spec instructions — plan
-intent: 2026-12-05-write-spec-entrypoint-extraction@774a96718
+intent: 2026-12-05-write-spec-entrypoint-extraction@74c730ac
 charter: 1.1
 
 ## Current State Evidence
@@ -20,9 +20,24 @@ charter: 1.1
 **W1-02 Consolidate isolated candidate and verify protections** after: W1-01 acceptance: 1, 2, 3, 4
 - Files: loom-design/skills/write-spec/, loom-design/tests/spec/test_write_spec_contract.py, loom-design/tests/spec/test_adversarial_write_spec_no_reask_unpinned_sentences.py, docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/
 - Test: A1 positive: package-account; negative: moved-only. A2 positive: selected-route; boundary: cross-route. A3 positive: confirmation-gates; negative: missing-consent. A4 positive: task-success-dogfood; boundary: standalone-links.
-- Risk: agent-decided — preserve every case in both named test modules, adapt ownership without weakening coverage. Select detailed moves only after baseline; keep authority/stop/handoff visible. Apply isolated candidate only after package, outcome and invariant checks pass; no new runtime mechanism.
+- Risk: agent-decided — terminal rejected rewrite, not resumed. Initial execution plus two completed redispatches exhausted; authority/outcome failures remain in evidence/refactor-result.md. Nothing was applied. The new extraction has a different transformation oracle; prior failure count remains.
 
-**W1-03 Synchronize loom-design release packet** after: W1-02 acceptance: 4
+**W1-04 Extract only the unchanged station overview in isolation** after: W1-01 acceptance: 1, 2, 3, 4
+- Files: loom-design/skills/write-spec/SKILL.md, loom-design/skills/write-spec/references/station-summary.md, loom-design/tests/spec/test_write_spec_contract.py, docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/
+- Test: A1 positive: entry-shorter; negative: relocation-saving-claim. A2 positive: unchanged-rule-reconstruction; boundary: direct-route. A3 positive: original-gate-bodies; negative: missing-authority. A4 positive: standalone-reference; boundary: unchanged-global-guards.
+- Risk: user-decided — allow package growth. Move one unchanged overview section, add only its route; preserve remaining runtime bytes, both test modules' distinct cases and global guard coverage. Entry remains SKILL.md. Keep candidate isolated until outcome gates pass.
+
+**W1-05 Repeat the real product case against both fixed packages** after: W1-04 acceptance: 1, 2, 3, 4
+- Files: docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/
+- Test: A1 positive: declared-read-populations; negative: package-saving-credit. A2 positive: native-and-manual-branches; boundary: faithful-fit. A3 positive: correction-before-pin; negative: premature-review. A4 positive: paired-task-success; boundary: execution-variance.
+- Risk: agent-decided — interleave two fresh executions per package, identical input/replies, preserving all outputs. Independent assessment judges task success, not wording/review grades. Separate shared defects, candidate gaps and variation; this bounded sample cannot establish causality. No application here.
+
+**W1-06 Validate other routes and decide source application** after: W1-05 acceptance: 1, 2, 3, 4
+- Files: loom-design/skills/write-spec/, loom-design/tests/spec/test_write_spec_contract.py, docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/
+- Test: A1 positive: whole-package-account; negative: unsupported-efficiency. A2 positive: engineering-and-product-spec; boundary: consent-route. A3 positive: correction-and-consent; negative: missing-authority. A4 positive: independent-task-judgments; boundary: standalone-dogfood.
+- Risk: agent-decided — require satisfactory product evidence before continuing. Run engineering/high-risk cases, exploratory dogfood and three independent outcome judgments; shared baseline defects excuse no target gaps. Apply exact frozen package only after resource/invariant/outcome checks. No rewriting or domain hints.
+
+**W1-03 Synchronize loom-design release packet** after: W1-06 acceptance: 4
 - Files: loom-design/.claude-plugin/plugin.json, loom-design/.codex-plugin/plugin.json, loom-design/plugin.json, loom-design/package.json, loom-design/CHANGELOG.md, loom-design/README*.md, README.md, loom-design/tests/spec/test_capture_intent_contract.py
 - Test: A4 positive: synchronized-release; negative: stale-version.
 - Risk: agent-decided — use next available minor release for station guidance; edit Claude SSOT, regenerate exports and update CHANGELOG, all displayed versions and existing version pin. Preserve other plugins and historical entries.
@@ -36,7 +51,8 @@ charter: 1.1
 ## Risks
 1. user-decided — go confirms the restated scope and automatic non-forced publication; merge remains separate. No external-vendor review, real specification writes or installed cache updates are authorized.
 2. user-decided — evaluate task success and protection boundaries, not identical wording, output length or tool calls; retain negative results and disclose every carried-over or unverified claim.
-3. agent-decided — account for all five original files and every added resource; moving prose alone saves no package words. Require applicable package reduction before application; no token, cost or latency claim.
+3. user-decided — 「繼續下一輪」 on 2026-12-06 accepts preserved wording, possible package growth and repeated product comparison. Override this task's whole-package reduction threshold only; account for every file, give relocation no savings credit, and claim no token/cost/latency improvement.
 4. agent-decided — new references must be directly routed, flat and portable. Preserve both registered gate identities and their executable coverage; no cross-plugin internal or development-record runtime citations.
 5. agent-decided — baseline and candidate use three tasks: engineering exemption; product read-back with carried details and correction; high-risk product confirmation/consent before review. Add exploratory real-input dogfood beyond these known cases.
 6. agent-decided — this is internal guidance, needs-design no, with no carried product behavior details or new irreversible user-data operation. Retain the existing confirmed intent; no additional spec is needed.
+7. agent-decided — changed obligation: original-text extraction/source reconstruction replaces compressed rewriting/package reduction. W1-02 retains exhausted retries; W1-04 owns the new transformation oracle. No formal Closing Review began. Prior failures remain diagnostic history, never passing evidence for the new package.
