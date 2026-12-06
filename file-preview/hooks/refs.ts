@@ -2,6 +2,10 @@ export interface FileRef {
   path: string
   line?: number
   end?: number
+  /** The reference's text exactly as written in the reply. */
+  source?: string
+  /** Every way this reference is written in the reply, first one first. */
+  sources?: string[]
 }
 
 const MARKDOWN_LINK_REGEX = /\[([^\]]+)\]\(([^)]+)\)/g
@@ -92,24 +96,43 @@ async function resolveLineRefPath(
   const ref = await resolveAndCheck(candidate, cwd, stat)
   const ascii = candidate.replace(/^[^\x00-\x7f]+/, '')
   if (ref || !ascii || ascii === candidate) return ref
-  return resolveAndCheck(ascii, cwd, stat)
+  const asciiRef = await resolveAndCheck(ascii, cwd, stat)
+  // The CJK prefix is prose, not part of the reference as written.
+  if (asciiRef) asciiRef.source = ascii
+  return asciiRef
+}
+
+// A line number a file can have: a safe integer from 1 up.
+function isValidLine(line: number): boolean {
+  return Number.isSafeInteger(line) && line >= 1
+}
+
+// A line ref's text as written: the whole match, less any CJK prose prefix.
+function sourceOf(fullMatch: string, path: string, ref: FileRef): string {
+  return ref.source ? fullMatch.slice(path.length - ref.source.length) : fullMatch
 }
 
 export async function findFileRefs(
   text: string,
   cwd: string,
-  stat: (path: string) => Promise<boolean>
+  stat: (path: string) => Promise<boolean>,
+  limit: number = LIMIT
 ): Promise<FileRef[]> {
   const refs: FileRef[] = []
-  const seen = new Set<string>()
-  // Adds a ref unless the same path and range is in already; true once the cap is reached.
+  const seen = new Map<string, FileRef>()
+  // Adds a ref unless the same path and range is in already, whose written forms
+  // then gain this one; true once the cap is reached.
   const push = (ref: FileRef): boolean => {
     const key = `${ref.path}:${ref.line ?? ''}-${ref.end ?? ''}`
-    if (!seen.has(key)) {
-      seen.add(key)
-      refs.push(ref)
+    const known = seen.get(key)
+    if (!known) {
+      const added = { ...ref, sources: ref.source ? [ref.source] : [] }
+      seen.set(key, added)
+      refs.push(added)
+    } else if (ref.source && !known.sources?.includes(ref.source)) {
+      known.sources?.push(ref.source)
     }
-    return refs.length >= LIMIT
+    return refs.length >= limit
   }
 
   // 1. Markdown links: [label](target)
@@ -129,8 +152,10 @@ export async function findFileRefs(
       path = target
     }
 
+    if (line !== undefined && !isValidLine(line)) continue
     const ref = await resolveAndCheck(path, cwd, stat)
     if (ref) {
+      ref.source = match[0]
       if (line !== undefined) {
         ref.line = line
         ref.end = end ?? line
@@ -147,9 +172,10 @@ export async function findFileRefs(
     const path = pathPart[1] ?? ''
     const line = Number(match[2])
     const end = match[3] ? Number(match[3]) : line
+    if (!isValidLine(line)) continue
 
     const ref = await resolveLineRefPath(path, cwd, stat)
-    if (ref && push({ ...ref, line, end })) return refs
+    if (ref && push({ ...ref, line, end, source: sourceOf(fullMatch, path, ref) })) return refs
   }
 
   // 3. Path with line (hash syntax): path#Lline, path#Lline-Lend
@@ -160,9 +186,10 @@ export async function findFileRefs(
     const path = pathPart[1] ?? ''
     const line = Number(match[2])
     const end = match[3] ? Number(match[3]) : line
+    if (!isValidLine(line)) continue
 
     const ref = await resolveLineRefPath(path, cwd, stat)
-    if (ref && push({ ...ref, line, end })) return refs
+    if (ref && push({ ...ref, line, end, source: sourceOf(fullMatch, path, ref) })) return refs
   }
 
   // 4. Backtick-quoted paths: `path`
@@ -171,7 +198,7 @@ export async function findFileRefs(
     if (!isLikelyFilePath(content)) continue
 
     const ref = await resolveAndCheck(content, cwd, stat)
-    if (ref && push(ref)) return refs
+    if (ref && push({ ...ref, source: match[0] })) return refs
   }
 
   // 5. Bare paths in prose - tokens containing / or known extension
@@ -186,8 +213,62 @@ export async function findFileRefs(
     if (!isLikelyFilePath(cleaned)) continue
 
     const ref = await resolveAndCheck(cleaned, cwd, stat)
-    if (ref && push(ref)) return refs
+    if (ref && push({ ...ref, source: cleaned })) return refs
   }
 
   return refs
+}
+
+// Each path segment escaped whole, so a `#` or `?` in a name stays in the path.
+export function fileHref(ref: FileRef): string {
+  return `file://${ref.path.split('/').map(encodeURIComponent).join('/')}#L${ref.line ?? 1}`
+}
+
+const escapeRegex = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const BARE_EDGE = `\\s${CJK_PUNCT}()[\\]{}<>"'*_`
+
+// A source matches only where its detection pass would have found it, so every
+// detected reference is linked: a backtick or link form anywhere; a line ref
+// after anything but an ASCII path character (CJK prose included) and before
+// anything but an ASCII word character; a bare path as a whole prose token.
+function sourcePattern(source: string): string {
+  const s = escapeRegex(source)
+  if (/^`.*`$|^\[.*\)$/s.test(source)) return s
+  if (/(?::\d+(?:-\d+)?|#L\d+(?:-L?\d+)?)$/.test(source)) return `(?<![A-Za-z0-9_.@~+/\\\\:\\])\\-])${s}(?!\\w)`
+  return `(?<=^|[${BARE_EDGE}])${s}(?=$|[${BARE_EDGE}]|[.,;:]+(?:$|[${BARE_EDGE}]))`
+}
+
+const FENCE_SPLIT_REGEX = /(^```[^\n]*\n[\s\S]*?^```[^\n]*$|^~~~[^\n]*\n[\s\S]*?^~~~[^\n]*$)/m
+
+// Text placed as a Markdown link label: `\ [ ] ( )` escaped so a file name
+// holding them cannot end the label or the link early.
+export function escapeLinkLabel(text: string): string {
+  return text.replace(/[\\[\]()]/g, c => `\\${c}`)
+}
+
+// Turns each found reference into a Markdown link labelled with its text as
+// written; an existing link keeps its label and gets the file href. Fenced
+// code blocks are left as they are.
+export function linkifyText(text: string, refs: FileRef[]): string {
+  const hrefBySource = new Map<string, string>()
+  for (const ref of refs) {
+    for (const source of ref.sources ?? (ref.source ? [ref.source] : [])) {
+      if (!hrefBySource.has(source)) hrefBySource.set(source, fileHref(ref))
+    }
+  }
+  if (!hrefBySource.size) return text
+
+  const sources = [...hrefBySource.keys()].sort((a, b) => b.length - a.length).map(sourcePattern)
+  // A whole Markdown link is consumed first, so a path inside one is never linked twice.
+  const pattern = new RegExp(`\\[[^\\]]+\\]\\([^)]+\\)|${sources.join('|')}`, 'gu')
+  const linkify = (segment: string): string =>
+    segment.replace(pattern, m => {
+      const href = hrefBySource.get(m)
+      if (!href) return m
+      const link = /^\[([^\]]+)\]\([^)]+\)$/.exec(m)
+      // A code span keeps its characters literal; bare text is escaped.
+      return `[${link ? link[1] : m.startsWith('`') ? m : escapeLinkLabel(m)}](${href})`
+    })
+
+  return text.split(FENCE_SPLIT_REGEX).map((part, i) => (i % 2 ? part : linkify(part))).join('')
 }

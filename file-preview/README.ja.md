@@ -4,14 +4,15 @@
 
 Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW.md)
 
-> Claude Code の mod：Claude の返答に出てくるファイルが返答の下にリンクとして並び、押すと会話の横でそのファイルをプレビューできます。
+> Claude Code の mod：Claude の返答やファイル系ツールの行に出てくるファイルパスがクリックでき、クリックすると会話の横でそのファイルをプレビューできます。
 
-**Version**：0.1.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：0.2.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## できること
 
-- 各返答の下に、返答が触れている実在のファイルへのリンクが 1 行で並びます。対象は Markdown リンク、行番号付きのパス（`a.ts:12`、`a.ts#L12-L20`）、バッククォートで囲んだパス、文中にそのまま書かれたパスで、絶対パスと相対パスの両方に対応します。存在しないパスにはリンクが付きません。
-- リンクを押すと会話の横にプレビューが開き、行番号があればその行まで移動します。
+- 返答の本文中に書かれた実在のファイルのパスが、その場でリンクになります（返答の下に別のリンク行は出ません）。対象は Markdown リンク、行番号付きのパス（`a.ts:12`、`a.ts#L12-L20`）、バッククォートで囲んだパス、文中にそのまま書かれたパスで、絶対パスと相対パスの両方に対応します。存在しないパスにはリンクが付きません。
+- 完了した Read、Write、Edit、MultiEdit、NotebookEdit ツールの行（例：`Write(src/a.ts)`）のパスもリンクになり、Claude Code 内蔵のビューアではなくこのプレビューを開きます。
+- リンクをクリックすると会話の横に、ホストが許す最大の幅でプレビューが開き、行番号があればその行まで移動します。プレビュー内の表示は英語です。
 - Markdown ファイルは整形して表示します（見出し、リスト、表、コードブロック）。その他のテキストファイルはコードとして表示します。
 - コードファイルは左右並びの差分表示に切り替えられ、比較の基準を「未 commit の変更」と「現在の branch と `main` の差」（未 commit の変更も含みます）から選べます。変更がなければその旨を表示します。
 - テキストでないファイル（画像、PDF など）は中身の代わりに説明を表示します。
@@ -20,7 +21,7 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 
 ## 必要なもの
 
-- Claude Code 2.1.336 以降。
+- Claude Code 2.1.337 以降。
 - ターミナルのフルスクリーン表示、または Claude Code デスクトップアプリ。通常のターミナル表示ではクリックは処理されません。
 - Claude Code 専用です。Codex、OpenCode、Antigravity CLI 版はありません。
 

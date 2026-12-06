@@ -21,7 +21,7 @@
     },
     {
       "name": "file-preview",
-      "description": "Claude Code mod: files mentioned in a reply become links under it; pressing one previews the file in a side pane — Markdown rendered, code with a side-by-side git diff against uncommitted changes or the branch versus main. Fullscreen terminal and desktop.",
+      "description": "Claude Code mod: file paths in a reply's text and in file tool rows are clickable; clicking one previews the file in a side pane — Markdown rendered, code with a side-by-side git diff against uncommitted changes or the branch versus main. Fullscreen terminal and desktop.",
       "source": "./file-preview/"
     }
   ]

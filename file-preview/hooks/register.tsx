@@ -1,12 +1,15 @@
 import type { Register, EngineInterface, RenderElement, RenderInput } from 'claude-code'
 import { atom, read, update } from 'claude-code'
-import { findFileRefs } from './refs'
+import { escapeLinkLabel, fileHref, findFileRefs, linkifyText } from './refs'
 import { loadPreview } from './preview'
 import type { Preview } from './preview'
 import { loadDiff } from './diff'
 import type { DiffResult, RunFn } from './diff'
 
 const PANE = 'file-preview'
+const PANE_COLUMNS = 10000
+// Tools whose input names one file (`file_path`, or `notebook_path`).
+const FILE_TOOLS = new Set(['Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit'])
 
 // The element the pane scrolls to: the part of the preview that starts at the
 // cited line. The scroll is asked before the pane redraws, so its key names the
@@ -23,9 +26,9 @@ type DiffsByBase = { uncommitted?: DiffLoaded; branch?: DiffLoaded }
 type PreviewLoaded = { path: string; result: Preview }
 
 const VIEWS: ReadonlyArray<readonly [View, string]> = [
-  ['content', '內容'],
-  ['diff-uncommitted', '差異：未 commit'],
-  ['diff-branch', '差異：branch vs main'],
+  ['content', 'Content'],
+  ['diff-uncommitted', 'Diff: uncommitted'],
+  ['diff-branch', 'Diff: branch vs main'],
 ]
 
 const preview = atom({ plugin: 'file-preview', key: 'preview' } as const, null, { shape: 'preview-2' })
@@ -40,11 +43,6 @@ function baseOf(view: DiffView): 'uncommitted' | 'branch' {
 
 function dirOf(path: string): string {
   return path.slice(0, path.lastIndexOf('/')) || '/'
-}
-
-function labelOf(path: string, cwd: string): string {
-  const prefix = cwd.endsWith('/') ? cwd : `${cwd}/`
-  return path.startsWith(prefix) ? path.slice(prefix.length) : path
 }
 
 // git in the file's own folder, so the file's repository answers; a run that
@@ -71,8 +69,10 @@ async function openPreview($: EngineInterface, href: string): Promise<void> {
   await update($, currentView, () => 'content' as View)
   await update($, preview, () => null)
   await update($, diffs, () => ({}))
-  // Esc closes the pane; the next link press opens it again.
-  await $.ui.open({ id: PANE, title: path, closeOnEscape: true })
+  // Esc closes the pane; the next link press opens it again. More columns than
+  // any terminal's widest dock, so the host clamps to that ceiling; a width the
+  // person dragged still wins by the host's rule.
+  await $.ui.open({ id: PANE, title: path, closeOnEscape: true, columns: PANE_COLUMNS })
 
   // A read that fails is `missing` when the file was deleted since the reply,
   // and `unreadable` when it is still there (the host refuses large files).
@@ -119,8 +119,20 @@ function citedIndex(lines: string[], line: number, startLine: number, isMarkdown
   return start
 }
 
+// A redrawn reply or tool row as the engine lays it out: a 2-column gutter
+// (its `●`, or empty on a reply's later blocks) and the content beside it.
+function withGutter($: EngineInterface, e: RenderInput, mark: RenderElement | null, content: RenderElement): RenderElement {
+  const { Box } = $.ui.resolve(e)
+  return (
+    <Box flexDirection="row">
+      <Box key="file-preview-gutter" width={2} flexShrink={0}>{mark}</Box>
+      <Box flexDirection="column" flexGrow={1}>{content}</Box>
+    </Box>
+  )
+}
+
 export const register: Register = on => {
-  // AssistantMessage hook: append link row with file references
+  // AssistantMessage hook: paths written in the reply become links to the pane
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
     const drawn = await next(e)
 
@@ -139,33 +151,60 @@ export const register: Register = on => {
       }
     }
 
-    const refs = await findFileRefs(text, cwd, stat)
+    const refs = await findFileRefs(text, cwd, stat, Infinity)
     if (!refs.length) return drawn
 
-    const { Markdown, Box } = $.ui.resolve(e)
+    // The engine's drawing is an opaque handle (`{ type: 'engine' }`), so its
+    // Markdown leaf cannot be swapped: the reply is redrawn as the one Markdown
+    // element every surface draws reply text with, each found path a link.
+    const linked = linkifyText(text, refs)
+    const hrefs = [...new Set([...linked.matchAll(/\]\((file:\/\/[^)\s]+)\)/g)].map(m => m[1]!))]
+    const { Markdown, Text } = $.ui.resolve(e)
+    return withGutter(
+      $,
+      e,
+      e.props.isFirstOfReply ? <Text>●</Text> : null,
+      <Markdown
+        key="file-preview-reply"
+        text={linked}
+        pressableLinks={hrefs}
+        onLinkPress={link => openPreview($, link.href)}
+      />
+    )
+  })
 
-    // Build pressable links with file:// hrefs
-    const links = refs.map(r => {
-      const range = r.end !== undefined && r.end !== r.line ? `-${r.end}` : ''
-      const label = labelOf(r.path, cwd) + (r.line !== undefined ? `:${r.line}${range}` : '')
-      // Each segment escaped whole, so a `#` or `?` in a name stays in the path.
-      const href = `file://${r.path.split('/').map(encodeURIComponent).join('/')}#L${r.line ?? 1}`
-      return { href, label }
-    })
-
-    const linkText = links.map(l => `[${l.label}](${l.href})`).join('  ')
-
-    return (
-      <Box flexDirection="column">
-        {drawn}
-        <Markdown
-          key="file-preview-refs"
-          dimColor
-          text={`in files: ${linkText}`}
-          pressableLinks={links.map(l => l.href)}
-          onLinkPress={link => openPreview($, link.href)}
-        />
-      </Box>
+  // ToolUse hook: the path in a file tool's finished row opens the pane. Only
+  // the header is redrawn; a standalone row's result is its own `ToolResult`,
+  // so it stays. An expanded row draws its result inline, so it passes.
+  on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
+    const { tool, input, isRunning, isErrored, isInterrupted, isExpanded } = e.props
+    if (!FILE_TOOLS.has(tool) || isRunning || isErrored || isInterrupted || isExpanded) return next(e)
+    if (e.surface !== 'terminal' && e.surface !== 'desktop') return next(e)
+    const fields = (input ?? {}) as { file_path?: unknown; notebook_path?: unknown }
+    const path = typeof fields.file_path === 'string' ? fields.file_path : fields.notebook_path
+    if (typeof path !== 'string' || !path.startsWith('/')) return next(e)
+    try {
+      if ((await $.fs.stat(path)).kind !== 'file') return next(e)
+    } catch {
+      return next(e)
+    }
+    // The label as the engine writes it: relative to the cwd when inside it.
+    const cwd = await $.session.cwd()
+    const label = path.startsWith(`${cwd}/`) ? path.slice(cwd.length + 1) : path
+    const href = fileHref({ path })
+    const { Markdown, Text } = $.ui.resolve(e)
+    // The engine's dot blinks while running and turns red on error; this row is
+    // drawn only once finished without error, so its dot is the fixed success colour.
+    return withGutter(
+      $,
+      e,
+      <Text color="success">●</Text>,
+      <Markdown
+        key="file-preview-tool-row"
+        text={`**${tool}**([${escapeLinkLabel(label)}](${href}))`}
+        pressableLinks={[href]}
+        onLinkPress={link => openPreview($, link.href)}
+      />
     )
   })
 
@@ -216,17 +255,17 @@ function renderContent(
 
   // Nothing yet for this file: its read is still running.
   if (!loaded || loaded.path !== path) {
-    return <Text dimColor>讀取中…</Text>
+    return <Text dimColor>Loading…</Text>
   }
   const previewResult = loaded.result
   if (previewResult.kind === 'missing') {
-    return <Text dimColor>檔案已不存在：{path}</Text>
+    return <Text dimColor>File no longer exists: {path}</Text>
   }
   if (previewResult.kind === 'unreadable') {
-    return <Text dimColor>無法預覽：檔案太大或無法讀取</Text>
+    return <Text dimColor>Cannot preview: file too large or unreadable</Text>
   }
   if (previewResult.kind === 'binary') {
-    return <Text dimColor>無法預覽這個檔案類型</Text>
+    return <Text dimColor>Cannot preview this file type</Text>
   }
 
   const isMarkdown = previewResult.kind === 'markdown'
@@ -255,7 +294,7 @@ function renderContent(
   return (
     <Box flexDirection="column">
       {drawn}
-      {previewResult.truncated && <Text dimColor>檔案已截斷</Text>}
+      {previewResult.truncated && <Text dimColor>File truncated</Text>}
     </Box>
   )
 }
@@ -295,15 +334,15 @@ function renderDiff(
 
   // Nothing yet for this file and base: its diff is still running.
   if (!loaded || loaded.path !== path) {
-    return <Text dimColor>讀取中…</Text>
+    return <Text dimColor>Loading…</Text>
   }
 
   const diffResult = loaded.result
   switch (diffResult.kind) {
     case 'no-changes':
-      return <Text dimColor>沒有改動</Text>
+      return <Text dimColor>No changes</Text>
     case 'unavailable':
-      return <Text dimColor>無法比對：{diffResult.reason}</Text>
+      return <Text dimColor>Cannot compare: {diffResult.reason}</Text>
     case 'ok-rows': {
       // Every row fills both halves at one height, so row N on the left is row
       // N on the right: a line wider than its half wraps onto more rows and

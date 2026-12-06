@@ -1,6 +1,6 @@
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import { strictEqual, deepStrictEqual, ok } from 'node:assert/strict'
-import { findFileRefs } from '../hooks/refs.ts'
+import { findFileRefs, linkifyText } from '../hooks/refs.ts'
 import type { FileRef } from '../hooks/refs.ts'
 
 describe('findFileRefs', () => {
@@ -245,5 +245,65 @@ The file package.json has config
       const refs = await findFileRefs('Hello world, this is just text', cwd, stat)
       deepStrictEqual(refs, [])
     })
+  })
+})
+
+describe('linkifyText', () => {
+  const cwd = '/home/user/project'
+  const existing = new Set(['/home/user/project/README.md', '/home/user/project/src/index.ts', '/home/user/project/package.json'])
+  const stat = async (p: string) => existing.has(p)
+  const linkify = async (text: string) => linkifyText(text, await findFileRefs(text, cwd, stat))
+  const readme = 'file:///home/user/project/README.md#L1'
+
+  test('four-forms-linked-label-unchanged', async () => {
+    const text = 'a src/index.ts:12 b src/index.ts#L3 c `package.json` d README.md'
+    strictEqual(await linkify(text),
+      'a [src/index.ts:12](file:///home/user/project/src/index.ts#L12) b [src/index.ts#L3](file:///home/user/project/src/index.ts#L3)' +
+      ` c [\`package.json\`](file:///home/user/project/package.json#L1) d [README.md](${readme})`)
+  })
+
+  test('path-inside-link-not-double-linked', async () => {
+    strictEqual(await linkify('See [the readme](README.md) now'), `See [the readme](${readme}) now`)
+  })
+
+  test('no-refs-text-identical', async () => {
+    const text = 'Hello [x](https://e.com) world'
+    strictEqual(await linkify(text), text)
+  })
+
+  test('code-fence-untouched', async () => {
+    const text = 'README.md\n```\ncat README.md\n```'
+    strictEqual(await linkify(text), `[README.md](${readme})\n\`\`\`\ncat README.md\n\`\`\``)
+    strictEqual(await linkify('~~~\ncat README.md\n~~~'), '~~~\ncat README.md\n~~~')
+  })
+
+  test('same-file-two-forms-both-linked', async () => {
+    strictEqual(await linkify('`README.md` and README.md'), `[\`README.md\`](${readme}) and [README.md](${readme})`)
+  })
+
+  test('occurrences-past-the-cap-linked', async () => {
+    const text = Array.from({ length: 25 }, (_, i) => `f${i}.ts`).join(' ')
+    const refs = await findFileRefs(text, cwd, async () => true, Infinity)
+    ok(!linkifyText(text, refs).split(' ').some(w => !w.startsWith('[')), 'every path linked')
+  })
+
+  test('detected-ref-linked-at-detection-boundaries', async () => {
+    const idx = 'file:///home/user/project/src/index.ts'
+    strictEqual(await linkify('請看src/index.ts:12'), `請看[src/index.ts:12](${idx}#L12)`)
+    strictEqual(await linkify('src/index.ts:12請看'), `[src/index.ts:12](${idx}#L12)請看`)
+    strictEqual(await linkify('x`README.md`'), `x[\`README.md\`](${readme})`)
+    strictEqual(await linkify('_README.md_'), `_[README.md](${readme})_`)
+  })
+
+  test('line-below-one-ignored', async () => {
+    deepStrictEqual(await findFileRefs('src/index.ts:0 src/index.ts#L0', cwd, stat), [])
+  })
+
+  test('existing-path-linked', async () => {
+    strictEqual(await linkify('open src/index.ts.'), 'open [src/index.ts](file:///home/user/project/src/index.ts#L1).')
+  })
+
+  test('missing-path-left-plain', async () => {
+    strictEqual(await linkify('open src/gone.ts and README.md'), `open src/gone.ts and [README.md](${readme})`)
   })
 })

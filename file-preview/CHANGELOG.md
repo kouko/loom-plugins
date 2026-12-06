@@ -4,6 +4,13 @@ All notable changes to the file-preview plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] — 2026-12-05 — click file paths in the reply text and in tool rows
+
+- File paths written in a reply's own text are now links in place; the separate `in files:` link row under each reply is gone.
+- The path in a finished Read, Write, Edit, MultiEdit or NotebookEdit row opens the mod's preview pane instead of Claude Code's built-in viewer; the result block under the row is kept.
+- The preview pane opens at the widest dock the host allows, and every pane message is in English.
+- Needs Claude Code 2.1.337 or later.
+
 ## [0.1.0] — 2026-12-04 — new Claude Code mod: preview files a reply mentions in a side pane
 
 - New standalone plugin `file-preview`, a Claude Code mod (Claude Code 2.1.336 or later), published from the `loom` marketplace.

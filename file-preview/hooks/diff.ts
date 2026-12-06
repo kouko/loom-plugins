@@ -28,17 +28,17 @@ export async function loadDiff(
   // Establish repository state first: later git failures are ambiguous outside a repo.
   const inside = await run(['rev-parse', '--is-inside-work-tree'])
   if (inside.exitCode !== 0) {
-    return { kind: 'unavailable', reason: '不是 git repository' }
+    return { kind: 'unavailable', reason: 'not a git repository' }
   }
 
   if (base === 'branch') {
     const main = await run(['rev-parse', '--verify', '--quiet', 'main'])
     if (main.exitCode !== 0) {
-      return { kind: 'unavailable', reason: '找不到 main branch' }
+      return { kind: 'unavailable', reason: 'no main branch found' }
     }
     const mb = await run(['merge-base', 'main', 'HEAD'])
     if (mb.exitCode !== 0) {
-      return { kind: 'unavailable', reason: '無法找到 main 與目前 HEAD 的共同祖先' }
+      return { kind: 'unavailable', reason: 'no common ancestor of main and HEAD' }
     }
     mergeBase = mb.stdout.trim()
   }
@@ -53,25 +53,25 @@ export async function loadDiff(
 
   if (diffRun.exitCode !== 0 && !diffRun.stdout.trim()) {
     if (/not a git repository/i.test(diffRun.stderr)) {
-      return { kind: 'unavailable', reason: '不是 git repository' }
+      return { kind: 'unavailable', reason: 'not a git repository' }
     }
     if (/bad revision 'HEAD'|unknown revision/i.test(diffRun.stderr)) {
-      return { kind: 'unavailable', reason: '尚無 commit 可比對' }
+      return { kind: 'unavailable', reason: 'no commit to compare yet' }
     }
-    return { kind: 'unavailable', reason: 'git diff 失敗' }
+    return { kind: 'unavailable', reason: 'git diff failed' }
   }
 
   if (!diffRun.stdout.trim()) {
     // git diff of a file git does not track is empty too.
     const tracked = await run([...noHooks, 'ls-files', '--error-unmatch', '--', file])
     if (tracked.exitCode !== 0) {
-      return { kind: 'unavailable', reason: '檔案尚未加入 git' }
+      return { kind: 'unavailable', reason: 'file is not tracked by git' }
     }
     return { kind: 'no-changes' }
   }
 
   if (/^Binary files .* differ$/m.test(diffRun.stdout)) {
-    return { kind: 'unavailable', reason: '二進位檔' }
+    return { kind: 'unavailable', reason: 'binary file' }
   }
 
   const hunks = parseHunks(diffRun.stdout)
