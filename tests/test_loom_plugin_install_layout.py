@@ -526,6 +526,10 @@ def test_isolated_host_hook_lifecycle_matrix(tmp_path: Path) -> None:
     runtime = tmp_path / "cache/loom-code/python-3.11-pyyaml-6.0.2-v1/bin"
     runtime.mkdir(parents=True)
     (runtime / "python").symlink_to(sys.executable)
+    venv_cfg = Path(sys.prefix) / "pyvenv.cfg"
+    if venv_cfg.is_file():  # keep a venv python's site-packages behind the symlink
+        shutil.copyfile(venv_cfg, runtime.parent / "pyvenv.cfg")
+        (runtime.parent / "lib").symlink_to(Path(sys.prefix) / "lib", target_is_directory=True)
     cache_env = {"XDG_CACHE_HOME": str(tmp_path / "cache")}
     codex_manifest = json.loads(
         (code_root / ".codex-plugin/plugin.json").read_text(encoding="utf-8")
