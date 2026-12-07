@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.97.2] — 2026-12-07 — Keep the package suite passing on current uv
+
+- Test-only: the fake launcher runtime keeps the uv isolated virtual environment, so the declared package suite passes locally under uv 0.13.7. No station, field, rule or contract change.
+
 ## [3.97.1] — 2026-12-05 — Recognize absolute shell inventory paths
 
 - Suite membership recognizes the same repository-contained shell test whether the package runner lists its relative or absolute lexical path, including checkout paths with spaces. Existing file and repository restrictions remain; symlink aliases and unlisted scripts gain no membership, and shell contents are not parsed for indirect dependencies.

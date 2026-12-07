@@ -30,6 +30,10 @@ if args[0] == 'venv':
     target = pathlib.Path(args[-1])
     (target / 'bin').mkdir(parents=True)
     (target / 'bin' / 'python').symlink_to(sys.executable)
+    cfg = pathlib.Path(sys.prefix) / 'pyvenv.cfg'
+    if cfg.is_file():
+        (target / 'pyvenv.cfg').write_text(cfg.read_text())
+        (target / 'lib').symlink_to(pathlib.Path(sys.prefix) / 'lib')
     sys.exit(0)
 if args[:2] == ['pip', 'install']:
     sys.exit(0)

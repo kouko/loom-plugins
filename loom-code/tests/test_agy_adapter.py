@@ -25,6 +25,8 @@ from pathlib import Path
 
 import pytest
 
+from loom_runtime_link import link_runtime_python
+
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = PLUGIN_ROOT / "hooks" / "agy_adapter.py"
 
@@ -45,7 +47,7 @@ def _run(mode: str, payload: dict, tmp_path: Path, adapter: Path = ADAPTER, **en
     runtime.mkdir(parents=True, exist_ok=True)
     python = runtime / "python"
     if not python.exists():
-        python.symlink_to(sys.executable)
+        link_runtime_python(python)
     environ.update(TMPDIR=str(tmp_path), XDG_CACHE_HOME=str(tmp_path / "cache"), **env)
     result = subprocess.run(
         [sys.executable, str(adapter), mode],
