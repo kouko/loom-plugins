@@ -141,8 +141,10 @@ mechanical checks, in this order:
    adversarial programs, or records a no-program outcome and its reason when
    nothing earned a program. It works from the recipes in
    [`adversarial.md`](../closing-review/references/adversarial.md).
-3. Run the repository's complete package suite, then each committed
-   adversarial program. The suite command is the `package-tests:` value in
+3. Commit, then run the repository's complete package suite on the clean tree
+   with `"<loom-code>/scripts/loom-python" --repair package-tests <change-id>`,
+   which records a passing run; then run each committed adversarial program.
+   The suite command that checker command resolves is the `package-tests:` value in
    `docs/loom/KICKOFF-DEFAULTS.md`, or, when absent, the command of the first
    `TEST_COMMAND_MARKERS` row in `<loom-code>/scripts/loom_checker/probes.py`
    whose marker file is committed and not git-ignored; when it is `none`, the complete package suite is skipped:
@@ -158,7 +160,9 @@ is skipped by the user's plain-words
 instruction, and until every adversarial program has passed or `adversarial`
 is skipped by the user's plain-words
 instruction, each skip waiving only its own check.
-`finalize-review` still executes both once more on committed content.
+`finalize-review` reuses that passing suite run when functional content and
+the suite command are unchanged and runs the suite again otherwise; it always
+runs the adversarial programs again.
 When the user skipped the suite or the adversary in plain words, closing-review
 hands the change to Ship unattested (closing-review §5).
 
@@ -167,8 +171,8 @@ instruction, dispatch no adversary and run no adversarial
 program. When `package-tests` is skipped by the user's plain-words
 instruction, run no complete package suite.
 
-Repeat these end-of-Build checks after every fix: run the complete package
-suite and re-run the existing adversarial programs. After a fix where every
+Repeat these end-of-Build checks after every fix: commit, run the complete package
+suite through `package-tests <change-id>` and re-run the existing adversarial programs. After a fix where every
 adversarial program still passes, or fails only for a product defect, do not
 dispatch the adversary again.
 
