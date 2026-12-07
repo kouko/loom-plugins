@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 
+from loom_checker import attestation as attestation_module
+from loom_checker import verification
+from loom_checker.command_handlers import package_tests as package_tests_module
 from loom_checker.command_handlers.package_tests import matching_suite_run
 
 CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "loom_checker.py"
@@ -120,3 +123,127 @@ def test_edited_or_handwritten_record_rejected(tmp_path: Path) -> None:
     for forged in (edited, handwritten, dict(handwritten, mac="0" * 64)):
         path.write_text(json.dumps(forged), encoding="utf-8")
         assert matching_suite_run(repo, CHANGE, head, PASS_COMMAND) is None
+
+
+COUNTED = "python3 count.py"
+PASSING = [
+    {"reviewer": "r1", "vendor": "openai", "model": "m", "lens": "code", "verdict": "PASS", "findings": []},
+    {"reviewer": "r2", "vendor": "other", "model": "m", "lens": "code", "verdict": "PASS", "findings": []},
+]
+NO_PROGRAM = {"no_program": "every attack failed and no repository test covers it"}
+
+
+def make_walk_repo(tmp_path: Path, monkeypatch) -> tuple[Path, Path]:
+    """A feature branch whose package suite appends one line per execution
+    to a counter outside the repo, and fails when SUITE_FAIL is set."""
+    counter = tmp_path / "suite-executions.txt"
+    monkeypatch.setenv("SUITE_COUNTER", str(counter))
+    monkeypatch.delenv("SUITE_FAIL", raising=False)
+    repo = make_repo(tmp_path, COUNTED)
+    git(repo, "checkout", "-q", "-b", "feature")
+    (repo / "count.py").write_text(
+        "import os\n"
+        "open(os.environ['SUITE_COUNTER'], 'a').write('run\\n')\n"
+        "assert not os.environ.get('SUITE_FAIL')\n", encoding="utf-8")
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "feature")
+    return repo, counter
+
+
+def executions(counter: Path) -> int:
+    return len(counter.read_text(encoding="utf-8").splitlines()) if counter.exists() else 0
+
+
+def finalize(repo: Path, tmp_path: Path) -> subprocess.CompletedProcess:
+    path = tmp_path / "review-input.json"
+    path.write_text(json.dumps({"verdicts": PASSING, "findings": [], "adversarial": [NO_PROGRAM]}),
+                    encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, str(CHECKER), "finalize-review", CHANGE, "--input", str(path)],
+        capture_output=True, text=True, cwd=str(repo),
+    )
+
+
+def package_run(repo: Path) -> dict:
+    return json.loads((repo / f"docs/loom/{CHANGE}/attestation.json").read_text(encoding="utf-8"))["executions"][0]
+
+
+def test_finalize_reuses_matching_run(tmp_path: Path, monkeypatch) -> None:
+    """A1/A3/A5 positive and A4 new-attestation-publishes: one execution in
+    the whole walk, and the attestation names the reused run and validates."""
+    repo, counter = make_walk_repo(tmp_path, monkeypatch)
+    assert package_tests(repo).returncode == 0
+    head = git(repo, "rev-parse", "HEAD")
+    [record_path] = records(repo)
+    record = json.loads(record_path.read_text(encoding="utf-8"))
+
+    result = finalize(repo, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert executions(counter) == 1
+    assert f"reused the package suite run at {head}" in result.stderr
+    assert "finalize-review: package-tests started" not in result.stderr
+    assert package_run(repo) == {
+        "kind": "package-tests", "command": COUNTED, "artifact": "", "result": "pass",
+        "command_digest": record["command_digest"],
+        "reused_run": {"head_sha": head, "ran_at": record["ran_at"],
+                       "content_digest": record["content_digest"]},
+    }
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "publish attestation")
+    assert verification.verification_status(repo, CHANGE, base="main") == "valid"
+
+
+@pytest.mark.parametrize("variant, expected", [
+    ("no-record", 1), ("content-change", 2), ("command-change", 2), ("forged-record", 2),
+])
+def test_finalize_executes_without_matching_run(
+    tmp_path: Path, monkeypatch, variant: str, expected: int,
+) -> None:
+    """A1/A3 negative, A2 positive/boundary, A5 changed-walk-reruns and A4
+    old-attestation-validates: no reusable record means the suite executes."""
+    repo, counter = make_walk_repo(tmp_path, monkeypatch)
+    if variant != "no-record":
+        assert package_tests(repo).returncode == 0
+        [record_path] = records(repo)
+        genuine = json.loads(record_path.read_text(encoding="utf-8"))
+    if variant == "content-change":
+        (repo / "src.py").write_text("VALUE = 2\n", encoding="utf-8")
+        git(repo, "commit", "-qam", "functional change")
+    elif variant == "command-change":
+        body = {key: value for key, value in genuine.items() if key != "mac"}
+        other = "python3 count.py --other"
+        package_tests_module._write_record(repo, dict(
+            body, command=other, command_digest=attestation_module._command_digest(other)))
+    elif variant == "forged-record":
+        record_path.write_text(json.dumps(dict(genuine, ran_at="2000-01-01T00:00:00+00:00")),
+                               encoding="utf-8")
+
+    result = finalize(repo, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert executions(counter) == expected
+    assert "reused" not in result.stderr
+    assert "reused_run" not in package_run(repo)
+    assert attestation_module.validate_attestation(
+        repo, git(repo, "rev-parse", "HEAD"), CHANGE,
+        json.loads((repo / f"docs/loom/{CHANGE}/attestation.json").read_text(encoding="utf-8")),
+    ) == []
+
+
+def test_forged_record_failing_suite_blocks(tmp_path: Path, monkeypatch) -> None:
+    """A3 negative: a tampered record cannot stand in for a failing suite."""
+    repo, counter = make_walk_repo(tmp_path, monkeypatch)
+    assert package_tests(repo).returncode == 0
+    [record_path] = records(repo)
+    genuine = json.loads(record_path.read_text(encoding="utf-8"))
+    record_path.write_text(json.dumps(dict(genuine, ran_at="2000-01-01T00:00:00+00:00")),
+                           encoding="utf-8")
+    monkeypatch.setenv("SUITE_FAIL", "1")
+
+    result = finalize(repo, tmp_path)
+
+    assert result.returncode == 1
+    assert f"`{COUNTED}` exited 1" in result.stderr
+    assert executions(counter) == 2
+    assert not (repo / f"docs/loom/{CHANGE}/attestation.json").exists()
