@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-07-package-suite-passes-on-current-uv",
-  "content_digest": "b4dac5ac4649432c7aadcfe6dc956a03afc795af",
+  "content_digest": "30bdf20411c3b08198ac03d9c15fb72fa6bada60",
   "executions": [
     {
       "kind": "package-tests",
@@ -26,24 +26,8 @@
       "lens": "code",
       "verdict": "PASS",
       "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
-      "review_target_sha": "93783e2bd216100863cfd08d4d58dadedf4da375",
-      "findings": [
-        {
-          "severity": "nit",
-          "anchor": "loom-code/tests/test_loom_runtime_link.py:21",
-          "text": "Non-venv helper case duplicates coverage the seven call sites already give on CI."
-        },
-        {
-          "severity": "nit",
-          "anchor": "docs/loom/2026-12-07-package-suite-passes-on-current-uv/plan.md",
-          "text": "Risk 1 names one update site; the venv branch also lives inline in two other tests."
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/tests/test_hooks_json.py:27",
-          "text": "First-party helper import sits inside the stdlib import group."
-        }
-      ]
+      "review_target_sha": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
+      "findings": []
     },
     {
       "reviewer": "reviewer-b",
@@ -52,22 +36,22 @@
       "lens": "code",
       "verdict": "PASS",
       "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
-      "review_target_sha": "93783e2bd216100863cfd08d4d58dadedf4da375",
+      "review_target_sha": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
       "findings": [
         {
           "severity": "nit",
           "anchor": "docs/loom/2026-12-07-package-suite-passes-on-current-uv/plan.md",
-          "text": "Risk 1 names one update site; the venv-copy logic lives in three places."
+          "text": "fixed — Risk 1 names all three update sites."
         },
         {
           "severity": "nit",
           "anchor": "loom-code/tests/test_adversarial_agy_adapter.py:16",
-          "text": "First-party helper import sits inside the stdlib import group."
+          "text": "fixed — helper import in its own first-party group in all five files."
         },
         {
           "severity": "nit",
           "anchor": "loom-code/tests/test_loom_runtime_link.py:21",
-          "text": "Non-venv helper case adds no defect detection beyond existing call sites."
+          "text": "fixed — duplicate non-venv helper case deleted."
         }
       ]
     }
@@ -75,7 +59,7 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "e5338a9291a291d84f19ad778276ab0e81fd9df6",
-  "tested_commit": "93783e2bd216100863cfd08d4d58dadedf4da375",
-  "reviewed_commit": "93783e2bd216100863cfd08d4d58dadedf4da375",
+  "tested_commit": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
+  "reviewed_commit": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
   "acceptance_status": []
 }
