@@ -35,6 +35,11 @@ charter: 1.1
 - Test: A4 positive: test_current_release_metadata_is_synchronized; boundary: loom-design capture-intent contract version pin.
 - Risk: agent-decided — loom-code minor (new checker command and station guidance), loom-design patch (table wording); bump before finalize-review per AGENTS.md.
 
+**W2-03 Graduate the non-hex mac probe**  after: W1-01  acceptance: 2
+- Files: `loom-code/tests/test_suite_run_reuse.py`, `loom-code/scripts/loom_checker/command_handlers/package_tests.py`
+- Test: A2 positive: test_finalize_executes_without_matching_run; negative: test_edited_or_handwritten_record_rejected (non-ASCII mac case).
+- Risk: agent-decided — the adversary's probe caught a TypeError on a non-ASCII mac; the forged-record case carries it into the suite; preserves existing coverage.
+
 ## Simplicity check
 - Drop `attestation.py` edits; validators already accept an extra `reused_run` field — taken
 - Fold the record module into `command_handlers/package_tests.py`; finalize imports its lookup — taken
