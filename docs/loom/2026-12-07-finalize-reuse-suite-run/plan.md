@@ -1,5 +1,5 @@
 # Finalize reuses a checker-run passing package suite — plan
-intent: 2026-12-07-finalize-reuse-suite-run@bca12249
+intent: 2026-12-07-finalize-reuse-suite-run@edcaaecb
 charter: 1.1
 
 ## Current State Evidence
@@ -26,7 +26,7 @@ charter: 1.1
 ### Wave 2 — station text and release
 
 **W2-01 Station prose names the checker run and the reuse**  after: W1-02  acceptance: 1, 2
-- Files: `loom-code/skills/build/SKILL.md`, `loom-code/skills/closing-review/SKILL.md`, `loom-code/skills/write-plan/SKILL.md`, `loom-code/agents/implementer.md`, `loom-design/skills/capture-intent/SKILL.md`, `loom-design/skills/write-spec/SKILL.md`, `loom-code/tests/test_simplified_station_text.py`
+- Files: `loom-code/skills/build/SKILL.md`, `loom-code/skills/closing-review/SKILL.md`, `loom-code/skills/closing-review/README.md`, `loom-code/skills/write-plan/SKILL.md`, `loom-code/agents/implementer.md`, `loom-design/skills/capture-intent/SKILL.md`, `loom-design/skills/write-spec/SKILL.md`, `loom-code/tests/test_simplified_station_text.py`
 - Test: A1 positive: build-names-checker-command; negative: no-row-says-always-reruns. A2 positive: review-says-rerun-on-change; boundary: tool-skills-carry-no-table.
 - Risk: agent-decided — three station tables change together because `test_simplified_station_text.py` pins one shared row shape.
 
