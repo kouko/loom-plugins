@@ -14,7 +14,7 @@ charter: 1.1
 ### Wave 1 — checker
 
 **W1-01 Checker-run package suite with a reuse record**  acceptance: 1, 2, 3
-- Files: `loom-code/scripts/loom_checker/command_handlers/package_tests.py`, `loom-code/scripts/loom_checker.py`, `loom-code/tests/test_suite_run_reuse.py`
+- Files: `loom-code/scripts/loom_checker/command_handlers/package_tests.py`, `loom-code/scripts/loom_checker.py`, `loom-code/tests/test_suite_run_reuse.py`, `loom-code/tests/test_loom_checker_modules.py`
 - Test: A1 positive: clean-pass-writes-record; negative: failing-suite-writes-none. A2 positive: rerun-replaces-record; boundary: dirty-tree-or-moved-head-writes-none. A3 positive: intact-record-verifies; negative: edited-or-handwritten-record-rejected.
 - Risk: agent-decided — record lives under the git common dir keyed by functional digest, HMAC with a local key; it resists edits, not a deliberate forger holding the key.
 
