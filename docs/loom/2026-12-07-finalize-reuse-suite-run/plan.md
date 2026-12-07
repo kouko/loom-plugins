@@ -35,6 +35,11 @@ charter: 1.1
 - Test: A4 positive: test_current_release_metadata_is_synchronized; boundary: loom-design capture-intent contract version pin.
 - Risk: agent-decided — loom-code minor (new checker command and station guidance), loom-design patch (table wording); bump before finalize-review per AGENTS.md.
 
+**W2-04 Build prose pin follows the rewritten step 3**  after: W2-01  acceptance: 1
+- Files: `loom-code/tests/test_build_mechanical_checks.py`
+- Test: A1 positive: test_suite_command_points_to_checker_marker_table; negative: its never-the-first-row denial case.
+- Risk: agent-decided — W2-01 reworded step 3; only the split anchor moves, every assertion is preserved.
+
 **W2-03 Graduate the non-hex mac probe**  after: W1-01  acceptance: 2
 - Files: `loom-code/tests/test_suite_run_reuse.py`, `loom-code/scripts/loom_checker/command_handlers/package_tests.py`
 - Test: A2 positive: test_finalize_executes_without_matching_run; negative: test_edited_or_handwritten_record_rejected (non-ASCII mac case).
