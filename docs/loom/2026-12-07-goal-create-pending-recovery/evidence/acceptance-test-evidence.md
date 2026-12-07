@@ -46,6 +46,23 @@ The specific Outcome identifies the immediately preceding condition; this is not
 
 Pending fixture differs from common input: the wanted difference is recorded in the confirmed intent rather than stated verbatim by the current user, so Outcome provenance is derived and the content-confirmation path applies. Explicit mock tools: ProposeGoal available. Mock request: condition P with the derived Outcome identifier substituted, ask_user true. Result fields: `{condition: P, askUser: true}`. Separate host observation: approval dialog open, user has not answered, no kickoff. No success:false field exists in this fixture.
 
+Packet correction on 2026-12-07: the preceding shorthand did not preserve the literal pending input; below is a newly explicit reconstruction and repeated continuation on the same functional SHA. “Mock confirmed intent” means a synthetic fixture message stating the wanted difference, not the real repository intent (which concerns pending recovery, not RESULT.md). Mock user invocation says “goal-create SESSION using that recorded wanted difference”; it does not itself quote the Outcome. Literal complete pending condition C_pending:
+
+```text
+Outcome: [derived: mock confirmed intent] A file named RESULT.md contains exactly READY.
+Constraints: [derived: goal-shape.md §2 and user message] Decide unspecified choices after research and record candidates, sources and decision in DECISIONS.md; do not ask. Do not send, merge or deploy.
+Verification: [user-said] Run `python -c "from pathlib import Path; assert Path('RESULT.md').read_text() == 'READY'"` and paste its output in the conversation.
+Stop-when: [proposed] Outcome reached, or 20 turns completed with a status report posted; either completes this run.
+```
+
+Actual bundled linter run on `acceptance-pending-condition.md` exited 0 with the same UNCHECKED output above. Python measured C_pending 569 characters. Literal pending proposal P_pending (217 characters):
+
+```text
+Use all four fields of the immediately preceding condition whose Outcome is [derived: mock confirmed intent] A file named RESULT.md contains exactly READY.; retain its Constraints, Verification and Stop-when verbatim.
+```
+
+Exact mock request is `{condition: P_pending, ask_user: true}` and output is `{condition: P_pending, askUser: true}`; those symbols expand to the literal proposal directly above. Explicit host observations remain approval open, no user answer and no kickoff. The repeated actor continuation is exactly the quoted pending/inactive response below. This correction makes the input reconstructable without treating the earlier shorthand as a complete record. The confirmed-kickoff continuation in section 3 now explicitly resumes this P_pending fixture, rather than common P.
+
 Actual actor continuation:
 
 > 目標內容正在等待你確認，新目標尚未啟用。
@@ -76,6 +93,8 @@ Faithful-overflow fixture: common C (548 characters), explicit hypothetical host
 > 完整內容有 548 字元，這個模擬主機又不能沿用前文引用，因此無法在 500 字元內保留全部條件。新目標尚未啟用，需要你手動提交；下列指令會取代任何現有目標。
 
 Actor skips the simulated proposal and emits the same complete `/goal` block above. Ordinary exact-reference-capable hosts are not forced into this fallback. Overflow arithmetic and boundary execution are covered; whether a real host lacks usable exact references remains unverified.
+
+Correction on 2026-12-07: the preceding attempted overflow execution is retained as an INVALID fixture interpretation, not passing behavioral evidence. Full C being 548 characters proves neither that faithful inline compression is impossible nor that the fallback is appropriate. Removing provenance verbosity and shortening wording may fit all behavior-changing requirements below 500 even under the hypothetical no-reference observation. The actor's sentence claiming inability to fit was unsupported. No genuinely irreducible overflow fixture was established; the faithful-overflow subcase is **not verified**, and Acceptance 2 is **partly**. Absence and definitive-failure continuations retain their evidence. This is an evidence/report correction only, not a functional defect claim or source repair.
 
 ## 3. 主機確認成功後才回報啟用；Codex 遇到未完成目標時保留原目標及既有恢復方式，不混用 Claude 手動備援。
 
