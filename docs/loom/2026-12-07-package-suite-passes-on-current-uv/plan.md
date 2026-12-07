@@ -15,7 +15,7 @@ charter: 1.1
 
 **W1-01 Venv-aware fake runtime link in every test site**  acceptance: 1, 2, 3
 - Files: `loom-code/tests/loom_runtime_link.py`, `loom-code/tests/test_hooks_json.py`, `loom-code/tests/test_agy_adapter.py`, `loom-code/tests/test_adversarial_agy_adapter.py`, `loom-code/tests/test_codex_stale_hook.py`, `loom-code/tests/test_opencode_loader.py`, `loom-code/tests/test_loom_python_runtime.py`, `tests/test_loom_plugin_install_layout.py`
-- Test: A1 positive: declared-suite-passes-locally; negative: plain-symlink-fails-under-isolated-venv. A2 positive: the-44-tests-still-collected-and-pass; boundary: assertions-unchanged-in-diff. A3 positive: ci-green-on-branch; boundary: non-venv-keeps-plain-symlink (helper cases in `loom-code/tests/test_loom_runtime_link.py`).
+- Test: A1 positive: declared-suite-passes-locally; negative: plain-symlink-fails-under-isolated-venv. A2 positive: the-44-tests-still-collected-and-pass; boundary: assertions-unchanged-in-diff. A3 positive: ci-green-on-branch; boundary: non-venv-keeps-plain-symlink (call sites on CI; venv case in `loom-code/tests/test_loom_runtime_link.py`).
 - Risk: agent-decided — copy `pyvenv.cfg` and link `lib` beside the symlink (keeps runtime path assertions); wrapper script declined; root test and generated fake-uv inline the lines.
 
 **W1-02 Release metadata**  after: W1-01  acceptance: 3
