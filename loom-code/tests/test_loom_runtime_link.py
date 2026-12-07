@@ -8,6 +8,7 @@ import pytest
 from loom_runtime_link import link_runtime_python
 
 
+# concern: environment regression — a faked runtime symlinked to a uv/venv interpreter loses its site-packages and the launcher fails
 @pytest.mark.skipif(not (Path(sys.prefix) / "pyvenv.cfg").is_file(), reason="needs a venv python")
 def test_linked_venv_python_still_imports_yaml(tmp_path: Path) -> None:
     python = tmp_path / "runtime/bin/python"
