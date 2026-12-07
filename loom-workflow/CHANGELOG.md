@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.32.1] — 2026-12-07 — keep pending Goal confirmation outside failure recovery
+
+- Keep Claude Goal proposals pending while user confirmation is incomplete; reserve manual recovery for unavailable tools or terminal activation failure.
+- Preserve complete-prompt overflow recovery, confirmed-success reporting and Codex's existing unfinished-goal recovery.
+
 ## [5.32.0] — 2026-12-05 — load complete memory procedures by operation
 
 - Route Recall, Record, Reconcile and Retire to complete individual procedures; retain shared safeguards and a compatibility route index.
