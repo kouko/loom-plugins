@@ -143,3 +143,35 @@ Read prior report and source receipts at `docs/skill-dogfood/2026-12-07-goal-cre
 - Artifact-only source excerpt gap: prior blind package omitted supporting excerpts, not proof of fabrication. This report includes actual current-state absence observation and full fixture; historical evidence remains separately attributed.
 
 No formally dismissed important finding was supplied. Independent tester found no new important failure within the confirmed simulated acceptance scope. All native state, backend telemetry, settings, real replacement effects, real confirmation UI and installed-cache behavior remain unverified by design.
+
+## Re-run on 2026-12-08, at 45ecc8fd
+
+Exact tested SHA: 45ecc8fd92c949502642ca20420f0ea521772618. Prior 2026-12-07 measurements at a5fc478 and the invalid overflow attempt/correction above remain history. Report commits 4ecd7c43 and a793b8d6 are not new behavioral measurements. This follow-up resumes the same independent tester after W2-01/W2-02; no writer work or new reviewer identity is claimed.
+
+Started another clean clone with `git clone --no-hardlinks /private/tmp/loom-goal-create-pending-recovery /private/tmp/goal-pending-acceptance-rerun`; exit 0, clone completed. `git rev-parse HEAD` returned the exact tested SHA and initial `git status --porcelain` was empty. Read current intent, complete plan, raw goal-create entry and plugin README Development instructions; raw uninstalled setup remains appropriate because actual installation is prohibited. Actual setup command:
+
+```text
+python3 loom-workflow/skills/goal-create/scripts/goal_lint.py /private/tmp/goal-pending-acceptance-clean/acceptance-condition.md
+UNCHECKED [condition-currently-false]: Whether the described condition is currently false cannot be checked from goal text alone — it needs the repository's current state, not just the text.
+```
+
+Exit 0. The input is the preserved complete C fixture, not an installed-cache file; current clone's bundled linter loaded and executed. Its Verification command and objective were never executed. An earlier attempt to extract the fixture with inline Python subprocess code was blocked by dcg shell-grammar inspection before execution. No allowlist or settings were changed; the direct linter command above provided the required setup observation.
+
+Diff-grounded scope check: `git diff --exit-code a5fc478..45ecc8fd -- loom-workflow/skills/goal-create` exited 0 with empty output, covering every raw skill entry/reference/script/README. Inspection of the test diff showed only the two explanatory docstrings changed, with assertions untouched. The supplied f1882aec..45ecc8fd fix range additionally integrates latest main; the relevant goal-create runtime remained unchanged through that integration. Evidence diff has exactly two changes: adjacent withdrawal label preserving the invalid overflow claim verbatim, and kickoff fixture identifier P to P_pending. The latter agrees with the already-explicit pending fixture, not a changed actor input or output. Release reconciliation changes unshipped 5.32.1 to 5.33.1 after trunk 5.33.0.
+
+- 1: carried over — pending rule and all literal pending input/output unchanged; test docstring explanations and release metadata do not change this behavior. No new pending actor measurement asserted.
+- 2: carried over — absent-tool, definitive-failure and faithful-overflow runtime instructions unchanged. The old overflow attempt remains invalid with an adjacent withdrawal; no irreducibility or native reference limit has been established. Result stays partly, faithful-overflow not verified.
+- 3: carried over — Claude pending/kickoff/direct-success and Codex unfinished-Goal rules unchanged. P_pending corrects the evidence alias to the existing literal case; actual observations and actor replies unchanged. All surfaces retain their previous simulated result, with inferred Codex confirmation still outside verified coverage.
+- 4: re-tested — reloaded raw skill/linter in clean clone; checked complete retained case inputs, outputs and native limits; verified two evidence corrections preserve raw output/history, including unsupported 548-character assertion and its explicit withdrawal; checked current release coherence using the focused tests below. Only report/evidence edits occurred during this rerun; no actual Goal API, external vendor process, objective execution, settings change, installed-cache update or user data operation occurred. No claim of OS-wide state telemetry is made.
+
+Focused actual command and output in the new clean clone:
+
+```text
+/Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest loom-workflow/tests/goal-create/test_skill_md.py loom-workflow/tests/scripts/test_release_metadata.py -q
+.....................                                                    [100%]
+21 passed in 0.15s
+```
+
+Exit 0. No full suite rerun by tester. The README suite command remains the one recorded above. The automated package suite, which runs before acceptance and blocks it on failure, will be checked through finalize-review; the station reports a matching successful Build suite-run record at this SHA, which is attributed handoff information rather than this tester's execution. No package-tests/finalize-review skip or skipped-by-instruction line was supplied or found.
+
+No new important finding. The inherited Codex inferred-content confirmation ambiguity remains an important deferred issue under unchanged scope, not a formally dismissed finding or pending regression. Other dogfood advisories and every native-host/faithful-overflow limit remain as recorded. No new external-review outcome is claimed by this tester.
