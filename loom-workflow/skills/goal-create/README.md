@@ -27,9 +27,11 @@ This skill drafts a goal for the current run when invoked by name.
   unfinished Goal requires `/goal clear` and then running the skill again;
   if Codex does not expose `create_goal`, the complete prompt remains
   available for manual use and the Goal is not active. When Claude Code does
-  not expose `ProposeGoal` or native activation returns a non-success result,
+  not expose `ProposeGoal` or native activation has definitively failed,
   the skill provides one complete manual `/goal` command and states that
-  submitting it replaces any active Goal.
+  submitting it replaces any active Goal. Pending content confirmation stays
+  on the native confirmation path, reported as pending and not active, without
+  a manual replacement command.
 
 This README is a human-facing overview. `SKILL.md` in this folder is the
 operational contract — the source SESSION mode and both reference files

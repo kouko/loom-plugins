@@ -14,7 +14,11 @@ resolving.
 """
 
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "loom-code/scripts"))
+from prose_pin import affirms  # noqa: E402
 
 SKILL_DIR = Path(__file__).resolve().parents[2] / "skills" / "goal-create"
 SKILL_PATH = SKILL_DIR / "SKILL.md"
@@ -128,6 +132,15 @@ def test_session_activation_rules_are_one_registered_gate():
         (SKILL_DIR / "references" / "input-floor.md").read_text(),
         "goal-create.session-activation",
     )
+
+
+def test_pending_confirmation_stays_outside_manual_fallback():
+    # Intent Acceptance 1: awaiting content confirmation keeps the native path.
+    rule = ("Keep", "pending content confirmation", "outside manual fallback")
+    example = "Keep pending content confirmation outside manual fallback."
+    assert affirms(example, *rule)
+    assert not affirms(example.replace("Keep", "Do not Keep"), *rule)
+    assert affirms(_gate(_read_skill_md(), "goal-create.session-activation"), *rule)
 
 
 # The token the Invocation section must contain for each surface that
