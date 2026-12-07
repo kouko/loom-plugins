@@ -13,11 +13,12 @@ import os
 import shutil
 import subprocess
 import sys
-from loom_runtime_link import link_runtime_python
 import time
 from pathlib import Path
 
 import pytest
+
+from loom_runtime_link import link_runtime_python
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = PLUGIN_ROOT / "hooks" / "agy_adapter.py"

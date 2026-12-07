@@ -24,10 +24,11 @@ import json
 import os
 import subprocess
 import sys
-from loom_runtime_link import link_runtime_python
 from pathlib import Path
 
 import pytest
+
+from loom_runtime_link import link_runtime_python
 
 REPO = Path(__file__).resolve().parents[2]
 HOOKS_DIR = REPO / "loom-code" / "hooks"

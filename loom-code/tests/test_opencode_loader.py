@@ -16,10 +16,11 @@ import re
 import shutil
 import subprocess
 import sys
-from loom_runtime_link import link_runtime_python
 from pathlib import Path
 
 import pytest
+
+from loom_runtime_link import link_runtime_python
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

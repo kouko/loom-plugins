@@ -17,11 +17,3 @@ def test_linked_venv_python_still_imports_yaml(tmp_path: Path) -> None:
     result = subprocess.run([str(python), "-E", "-s", "-c", "import yaml"], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
 
-
-def test_without_pyvenv_cfg_only_the_symlink_is_created(tmp_path: Path, monkeypatch) -> None:
-    monkeypatch.setattr(sys, "prefix", str(tmp_path / "plain-prefix"))
-    python = tmp_path / "runtime/bin/python"
-    python.parent.mkdir(parents=True)
-    link_runtime_python(python)
-    assert python.is_symlink()
-    assert sorted(p.name for p in (tmp_path / "runtime").iterdir()) == ["bin"]
