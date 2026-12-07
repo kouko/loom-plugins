@@ -8,10 +8,11 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+
+from loom_runtime_link import link_runtime_python
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,7 +93,7 @@ def test_codex_hook_present_root_delegates_every_bash_payload(tmp_path: Path) ->
     launcher.chmod(0o755)
     runtime = tmp_path / "cache/loom-code/python-3.11-pyyaml-6.0.2-v1/bin"
     runtime.mkdir(parents=True)
-    (runtime / "python").symlink_to(sys.executable)
+    link_runtime_python(runtime / "python")
     env = dict(os.environ, PLUGIN_ROOT=str(root), XDG_CACHE_HOME=str(tmp_path / "cache"))
     result = subprocess.run(_command(), shell=True, input=_payload("git status"),
                             text=True, capture_output=True, env=env)

@@ -1,0 +1,65 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-07-package-suite-passes-on-current-uv",
+  "content_digest": "30bdf20411c3b08198ac03d9c15fb72fa6bada60",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest -q -p no:cacheprovider loom-code/tests/test_loom_runtime_link.py",
+      "artifact": "loom-code/tests/test_loom_runtime_link.py",
+      "result": "pass",
+      "command_digest": "4879511d8a6f79cbed68c608ec905e3fb0d688945df8b45c50cf5fe82d86d1c8"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-a",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-5",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
+      "review_target_sha": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-b",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-5",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
+      "review_target_sha": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "docs/loom/2026-12-07-package-suite-passes-on-current-uv/plan.md",
+          "text": "fixed — Risk 1 names all three update sites."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-code/tests/test_adversarial_agy_adapter.py:16",
+          "text": "fixed — helper import in its own first-party group in all five files."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-code/tests/test_loom_runtime_link.py:21",
+          "text": "fixed — duplicate non-venv helper case deleted."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "e5338a9291a291d84f19ad778276ab0e81fd9df6",
+  "tested_commit": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
+  "reviewed_commit": "7a49900cda738df9d93f1dc8f26e2aafd5595f85",
+  "acceptance_status": []
+}
