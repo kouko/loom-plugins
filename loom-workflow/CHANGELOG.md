@@ -8,6 +8,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Inspect each requested tab's panes using both terminal output and the exact saved session records, with bounded recent-message reads and separate source labels.
 - Report unavailable records, identity mismatches, remote-store limits and truncation without claiming complete context. Keep existing conversation search and file hand-off behavior; no reader code changes.
+- Distinguish injected context from human dialogue while preserving human quotations and sourced tool evidence. Verify record identity, roles and order independently of the search extractor; disclose specific unknown fields and use confirmed portions with their limits.
 
 ## [5.32.0] — 2026-12-05 — load complete memory procedures by operation
 
