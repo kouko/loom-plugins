@@ -4,6 +4,11 @@ All notable changes to the file-preview plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] — 2026-12-07 — document the herdr link setting
+
+- Docs only, no code change: the READMEs now explain that in herdr, which Claude Code does not recognize as supporting clickable links, a reply path shows as `path (url)` and a plain click does not open the preview.
+- herdr users set `FORCE_HYPERLINK=1` before starting Claude Code, only in herdr.
+
 ## [0.2.0] — 2026-12-05 — click file paths in the reply text and in tool rows
 
 - File paths written in a reply's own text are now links in place; the separate `in files:` link row under each reply is gone.

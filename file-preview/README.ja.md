@@ -6,7 +6,7 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 
 > Claude Code の mod：Claude の返答やファイル系ツールの行に出てくるファイルパスがクリックでき、クリックすると会話の横でそのファイルをプレビューできます。
 
-**Version**：0.2.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：0.2.1 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## できること
 
@@ -24,6 +24,16 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 - Claude Code 2.1.337 以降。
 - ターミナルのフルスクリーン表示、または Claude Code デスクトップアプリ。通常のターミナル表示ではクリックは処理されません。
 - Claude Code 専用です。Codex、OpenCode、Antigravity CLI 版はありません。
+
+### Claude Code が認識しないターミナル（herdr）
+
+Claude Code がクリックできるリンクを有効にするのは、認識しているターミナルだけです。herdr などそれ以外のターミナルでは、返答中のパスが `path (url)` の形で表示され、パスをクリックしてもプレビューは開きません。Claude Code を起動する前に `FORCE_HYPERLINK=1` を設定してください（そのターミナルだけに限るのがおすすめです）。パスが通常のクリック可能なリンクになり、プレビューが開きます。zsh の例：
+
+```zsh
+if [[ ${TERM_PROGRAM:-} == herdr ]]; then
+  export FORCE_HYPERLINK=1
+fi
+```
 
 ## インストール
 
