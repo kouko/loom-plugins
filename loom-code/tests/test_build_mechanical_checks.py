@@ -63,7 +63,7 @@ def test_no_other_role_edits_adversarial_program() -> None:
 
 
 def test_suite_command_points_to_checker_marker_table() -> None:
-    step3 = VERIFY.split("3. Run the repository's complete package suite", 1)[1]
+    step3 = VERIFY.split("run the repository's complete package suite", 1)[1]
     # The marker-file qualifier ("committed and not git-ignored") follows
     # `whose`; the pin covers the pointer before it.
     pointer = step3.split(" whose marker file", 1)[0]

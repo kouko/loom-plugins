@@ -12,6 +12,10 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.29.1] — 2026-12-07 — Station summary wording
+
+- Station-summary row wording names the checker-run package suite and its reuse in finalize-review. No field, rule or contract change.
+
 ## [2.29.0] — 2026-11-30 — standalone prototype exploration
 
 - Add `prototype` as an independent, optional skill: assess whether interaction resolves an important design choice; build an isolated logic or UI prototype only when useful.

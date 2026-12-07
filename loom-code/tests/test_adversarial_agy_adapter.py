@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pytest
 
+from loom_runtime_link import link_runtime_python
+
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 ADAPTER = PLUGIN_ROOT / "hooks" / "agy_adapter.py"
 _spec = importlib.util.spec_from_file_location("loom_language_anchor",
@@ -37,7 +39,7 @@ def _run_raw(mode: str, stdin: str, tmp_path: Path, adapter: Path = ADAPTER, tim
     runtime.mkdir(parents=True, exist_ok=True)
     python = runtime / "python"
     if not python.exists():
-        python.symlink_to(sys.executable)
+        link_runtime_python(python)
     environ["XDG_CACHE_HOME"] = str(tmp_path / "cache")
     result = subprocess.run(
         [sys.executable, str(adapter), mode], input=stdin, capture_output=True, text=True,
