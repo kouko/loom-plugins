@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
+from loom_runtime_link import link_runtime_python
 from pathlib import Path
 
 import pytest
@@ -64,7 +65,7 @@ def _own_tmpdir(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("TMPDIR", str(tmp_path))
     runtime = tmp_path / "cache/loom-code/python-3.11-pyyaml-6.0.2-v1/bin"
     runtime.mkdir(parents=True)
-    (runtime / "python").symlink_to(sys.executable)
+    link_runtime_python(runtime / "python")
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
 
 

@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import sys
+from loom_runtime_link import link_runtime_python
 import time
 from pathlib import Path
 
@@ -37,7 +38,7 @@ def _run_raw(mode: str, stdin: str, tmp_path: Path, adapter: Path = ADAPTER, tim
     runtime.mkdir(parents=True, exist_ok=True)
     python = runtime / "python"
     if not python.exists():
-        python.symlink_to(sys.executable)
+        link_runtime_python(python)
     environ["XDG_CACHE_HOME"] = str(tmp_path / "cache")
     result = subprocess.run(
         [sys.executable, str(adapter), mode], input=stdin, capture_output=True, text=True,

@@ -24,6 +24,7 @@ import json
 import os
 import subprocess
 import sys
+from loom_runtime_link import link_runtime_python
 from pathlib import Path
 
 import pytest
@@ -268,7 +269,7 @@ def test_codex_manifest_selects_only_codex_hooks():
 def _ready_env(tmp_path):
     runtime = tmp_path / "cache/loom-code/python-3.11-pyyaml-6.0.2-v1/bin"
     runtime.mkdir(parents=True)
-    (runtime / "python").symlink_to(sys.executable)
+    link_runtime_python(runtime / "python")
     return {**os.environ, "XDG_CACHE_HOME": str(tmp_path / "cache"), "PATH": "/bin"}
 
 
