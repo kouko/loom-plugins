@@ -4,7 +4,7 @@ kind: engineering
 needs-design: no — 只改 file-preview 的說明文件與版號，不改任何可見行為
 evidence: [docs/loom/2026-12-05-file-preview-click-paths-in-reply/spec.md, docs/loom/2026-12-05-file-preview-click-paths-in-reply/acceptance-test-report.md]
 status: confirmed 2026-12-07
-intent_confirmed_sha: f44a48322727702b21f7bee22c9dbfd81fa6b113
+intent_confirmed_sha: f44a483
 publication: automatic — authorized 2026-12-07 by kouko
 
 ## Problem
