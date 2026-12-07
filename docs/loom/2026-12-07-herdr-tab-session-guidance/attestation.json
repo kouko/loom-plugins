@@ -1,0 +1,87 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-07-herdr-tab-session-guidance",
+  "content_digest": "dac1ec8377ab40e787eaa34707ef286e2033dab0",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Behavioral decision attacks held. Existing tests cover search and old skill contracts, not the new selected-session agent behavior. No defect earned a new executable program; release checks alone would not cover the changed behavior."
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "skill",
+      "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
+      "review_target_sha": "aa79cb0fa0be23d78990ec537c6acb1348b47128",
+      "dimension_scores": {
+        "omission": "PASS_WITH_NOTES — The instructions cover exact identity resolution, bounded reads, multiple panes and unavailable records, but operational A1 and the missing/mismatched-store parts of A2 remain unverified because Herdr discovery was denied.",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently read the installed engineering-quality entry and its full docs/code-design standards, entire changed skill, ground truth and evidence. The additive guidance preserves existing restrictions and search/file-hand-off behavior; no reader implementation changed.",
+        "Independently ran the changed release metadata test file through the locked uv environment: 15 passed in 0.01s, exit 0. Initial cache-lock access denial was resolved through the supported host escalation; no Herdr retry occurred.",
+        "This is a prose review with no identified instruction defect, not evidence of operational acceptance. A1 remains not verified and A2 partly verified; synthetic behavioral attempts do not establish live session reading or complete format support. No adversarial programs or full package suite were run by this reviewer."
+      ],
+      "reviewer": "/root/review_one",
+      "vendor": "codex",
+      "model": "inherited"
+    },
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "skill",
+      "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
+      "review_target_sha": "aa79cb0fa0be23d78990ec537c6acb1348b47128",
+      "dimension_scores": {
+        "omission": "PASS_WITH_NOTES — The guidance covers exact pane/session attribution, bounded reads, unavailable stores and source separation; actual offscreen-session acquisition remains unverified because independent acceptance could not access Herdr.",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — Read the referenced store-location reader and release metadata checks; independently rerunning the changed release test was blocked by uv cache permissions and then missing offline execnet.",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently consulted the installed engineering-quality entry and full docs/code-design standards, and read the entire skill and referenced location reader. No product defect established.",
+        "Acceptance A1 is not verified and A2 is partial. Synthetic adversarial decisions establish bounded instruction-following observations, not operational integration or complete format support; evidence states these limits accurately.",
+        "Changed test rerun stopped after two blocked attempts. Build and acceptance report 38 focused passes and complete suite exit 0; these reported runs were not represented as independently reproduced. No probes or complete suite were run."
+      ],
+      "reviewer": "/root/review_two",
+      "vendor": "codex",
+      "model": "inherited"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "3197b2098ad001ff28f9f3a1e015f77e47110b8f",
+  "tested_commit": "28e5956b",
+  "reviewed_commit": "aa79cb0fa0be23d78990ec537c6acb1348b47128",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "not_verified"
+    },
+    {
+      "acceptance": 2,
+      "status": "partly"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    }
+  ]
+}
