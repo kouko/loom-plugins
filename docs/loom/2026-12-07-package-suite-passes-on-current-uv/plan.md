@@ -30,5 +30,5 @@ charter: 1.1
 ① — consequence — 「這份 OK 嗎？」 (answered: ＯＫ)
 
 ## Risks
-1. The fake runtime now borrows the isolated venv's `lib`; if uv changes venv layout again, the helper's inside-venv branch is the single place to update.
+1. The fake runtime borrows the isolated venv's `lib`; a uv venv layout change needs three edits: `loom_runtime_link.py`, the root install-layout test, the fake uv in `test_loom_python_runtime.py`.
 2. user-decided — automatic publication authorized at decision point ①; merge stays a separate decision.
