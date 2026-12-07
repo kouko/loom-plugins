@@ -15,6 +15,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -56,7 +57,8 @@ def matching_suite_run(repo: Path, change_id: str, head_sha: str, command: str) 
         record = json.loads((_common_dir(repo) / RUNS_DIRECTORY / f"{digest}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError, UsageError):
         return None
-    if not isinstance(record, dict) or not isinstance(record.get("mac"), str):
+    if (not isinstance(record, dict) or not isinstance(record.get("mac"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", record["mac"])):
         return None
     if not hmac.compare_digest(record["mac"], _mac(key, record)):
         return None

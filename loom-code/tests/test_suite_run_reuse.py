@@ -120,7 +120,7 @@ def test_edited_or_handwritten_record_rejected(tmp_path: Path) -> None:
     genuine = json.loads(path.read_text(encoding="utf-8"))
     edited = dict(genuine, ran_at="2000-01-01T00:00:00+00:00")
     handwritten = {key: value for key, value in genuine.items() if key != "mac"}
-    for forged in (edited, handwritten, dict(handwritten, mac="0" * 64)):
+    for forged in (edited, handwritten, dict(handwritten, mac="0" * 64), dict(genuine, mac="é")):
         path.write_text(json.dumps(forged), encoding="utf-8")
         assert matching_suite_run(repo, CHANGE, head, PASS_COMMAND) is None
 
