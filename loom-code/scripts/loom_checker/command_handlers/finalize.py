@@ -7,6 +7,7 @@ from loom_checker.attestation import artifact_path_form_failure
 from loom_checker.attestation import check_attestation_evidence
 from loom_checker.attestation import reused_swift_confirmation_failure
 from loom_checker.xcresult import acquire_native_result, native_result_failure
+from loom_checker.command_handlers.package_tests import matching_suite_run
 from loom_checker.digest import functional_content_digest
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
@@ -311,7 +312,8 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         package_command, source = declared_test_command(repo)
         if package_command is None or package_command.strip().lower() == NO_PACKAGE_TESTS:
             return [("finalize.package-tests", f"no executable package command ({source})")]
-        work.append(("package-tests", package_command, "", {}))
+        reused = matching_suite_run(repo, change_id, head_sha, package_command)
+        work.append(("package-tests", package_command, "", {"reused": reused} if reused else {}))
     for item in adversarial:
         if not isinstance(item, dict):
             return [("finalize.adversarial", "malformed adversarial input")]
@@ -391,6 +393,14 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
                                "result": "pass", "command_digest": _command_digest(command),
                                "evidence": "native-xcresult", "native_result": native,
                                "confirmation": how["confirmation"]})
+            continue
+        if how.get("reused"):
+            record = how["reused"]
+            progress(kind, f"reused the package suite run at {record['head_sha']}")
+            executions.append({"kind": kind, "command": command, "artifact": artifact,
+                               "result": "pass", "command_digest": _command_digest(command),
+                               "reused_run": {name: record[name] for name in
+                                              ("head_sha", "ran_at", "content_digest")}})
             continue
         pytest_probe = (kind == "adversarial" and how["route"] == "direct"
                         and runs_pytest(command))

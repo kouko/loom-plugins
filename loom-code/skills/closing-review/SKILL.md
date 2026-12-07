@@ -71,7 +71,7 @@ Before dispatching reviewers in Round 1, run
 `"<loom-code>/scripts/loom-python" --repair sync-trunk` from the change
 worktree. When it reports `up to date`, continue. When it reports
 `content changed`, dispatch no reviewer and return to Build §3 to re-run the
-complete package suite and the existing adversarial programs, then start
+complete package suite through `package-tests <change-id>` and the existing adversarial programs, then start
 Round 1 again. When it prints `WARN review.sync`, state the warning in the
 round report and continue. When it prints `BLOCK review.sync`, dispatch no
 reviewer and return the change to Build. Any other result, including exit 2,
@@ -534,7 +534,9 @@ When the required reviewer verdicts and probe evidence are available and §4
 permits finalization, run `finalize-review` in this turn. A progress update
 alone does not complete this step.
 
-The checker runs the declared package suite and each adversarial program once;
+The checker reuses Build's passing `package-tests` run when functional content
+and the suite command are unchanged,
+runs the package suite again when functional content or the command changed, and runs each adversarial program once;
 native-xcresult declarations instead ingest already completed results.
 Only after all executions and verdicts pass does it atomically generate the
 attestation bound to the functional-content digest. When `finalize-review`

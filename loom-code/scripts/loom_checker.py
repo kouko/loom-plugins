@@ -26,6 +26,7 @@ Sub-commands (the CLI contract other stations depend on):
     loom_checker.py github-rules [--print-setup]
     loom_checker.py pr-floor --body-file <f> --base <sha> --head <sha> [--branch <name>]
     loom_checker.py reviewer-count <change-id> [--json]
+    loom_checker.py package-tests <change-id>
     loom_checker.py finalize-review <change-id> --input <review-input.json>
     loom_checker.py standing <path-to-intent>
     loom_checker.py contract --require <major.minor> [--json]
@@ -40,7 +41,7 @@ with your plan file path.
 Plan takes a file path; intake takes a station and a change-id.
 Plan, intake, contract and reviewer-count accept an optional final --json selector;
 text remains default. Delivery retains its separate JSON interface.
-Detailed help: finalize-review --help, open-pr --help, delivery --help
+Detailed help: finalize-review --help, package-tests --help, open-pr --help, delivery --help
               plan --help, intake --help, reviewer-count --help
               intent --help, intents --help, push --help, land --help
               sync-trunk --help, github-rules --help, pr-floor --help
@@ -72,6 +73,7 @@ from loom_checker.command_handlers.intake import cmd_intake
 from loom_checker.command_handlers.intent import cmd_intent
 from loom_checker.command_handlers.intents import cmd_intents
 from loom_checker.command_handlers.land import cmd_land
+from loom_checker.command_handlers.package_tests import cmd_package_tests
 from loom_checker.command_handlers.plan import cmd_plan
 from loom_checker.command_handlers.publish import cmd_publish
 from loom_checker.command_handlers.publish import cmd_delivery
@@ -392,6 +394,26 @@ provides the unchanged operand and floor; errors set both values to null.
 There is no blocked result for this command. Two can also follow ordinary
 policy or outside-review selection; it does not prove complete classification.
 """,
+    "package-tests": """package-tests — run the declared package suite and record a passing run
+Usage: package-tests <change-id>
+<change-id> identifies the change; it is not a file path. Run inside the
+selected repository with a clean tree: commit functional content first.
+The checker itself runs the repository's declared package command (the
+KICKOFF-DEFAULTS.md package-tests line or the build markers), the same way
+finalize-review runs it, with progress on stderr.
+A pass with HEAD and the working tree unchanged writes one record under the
+Git common directory, loom/suite-runs/<content digest>.json, bound to the
+functional content and the exact command and sealed with a local key
+(loom/suite-run.key, created on first use). A rerun for the same content
+replaces it. finalize-review may reuse a record only while the content and
+command still match; a self-reported result or an edited record never counts.
+Results: exit 0 means the suite passed and the record path is printed on
+stdout. Exit 1 reports BLOCK with the reason: no executable package command,
+a failing suite (with its output tail) or a HEAD or tree that moved during the
+run; no record is written. Exit 2 means a dirty tree, missing change-id or
+internal failure. Fix the reported cause and rerun; this grants no review,
+PR-opening or merge authority.
+""",
     "finalize-review": """finalize-review — verify committed content and generate an attestation
 Usage: finalize-review <change-id> --input <review-input.json>
 <change-id> identifies the change; it is not a file path. --input names a
@@ -580,6 +602,7 @@ COMMANDS = {
     "charter": cmd_charter,
     "plan": cmd_plan,
     "reviewer-count": cmd_reviewer_count,
+    "package-tests": cmd_package_tests,
     "finalize-review": cmd_finalize_review,
 }
 
