@@ -1,0 +1,107 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-07-goal-create-pending-recovery",
+  "content_digest": "785eef7718ada3543f5f2f4b37fd6ccf0814858d",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "command": "/Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest loom-workflow/tests/goal-create/test_skill_md.py",
+      "artifact": "loom-workflow/tests/goal-create/test_skill_md.py",
+      "result": "pass",
+      "command_digest": "56c54a36c7e4b6589d8ae155571cd7b11c8d66c086b0d8eb36b58429c3f1dc6e"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "code",
+      "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
+      "review_target_sha": "a793b8d6c9ab5febfa6ee4a53f9cb262cf3935e8",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — The pending/failure split is consistent with intent and isolated actor continuations. Faithful-overflow behavior and native host activation remain unverified; the retained overflow instruction is unchanged. No functional defect follows from the invalid overflow fixture.",
+        "naming": "PASS",
+        "tests": "PASS_WITH_NOTES — Independently ran both changed ordinary test files: 21 passed, no skips. The affirmative guard includes positive and negated examples and the recorded landed mutants cover the distinct pending exclusion. Acceptance 2 remains partly verified because no irreducible overflow fixture was established.",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS_WITH_NOTES — Runtime, translations, release version changes and current evidence agree. The historical CHANGELOG body was not independently read in full; its new entry and cumulative release diff were checked.",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Engineering-quality public entry and complete baseline, tests, code-design and docs dependencies consulted independently. Ground truth read before the cumulative diff; all twelve code dimensions considered, including excess. No added host operation, state, API, parser, setting or capability was found.",
+        "Inherited Codex inferred-content confirmation ambiguity, cold-reader uncertainty and historical artifact-only evidence gap remain advisory limitations. The repaired Claude pending route is explicit; source receipts corroborate historical reads separately and do not erase the blind auditors' judgments.",
+        "No full suite, store probe, new test, native Goal operation, objective execution, cache write or external vendor was run. Repository remained unchanged. No probe confirmation is inferred from abbreviated handed output."
+      ],
+      "reviewer": "/root/goal_pending_review_code",
+      "vendor": "openai",
+      "model": "inherited/unverified"
+    },
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "skill",
+      "reviewed_sha": "b38247ab4bbed44b4fd78351fc8e314303499f64",
+      "review_target_sha": "a793b8d6c9ab5febfa6ee4a53f9cb262cf3935e8",
+      "dimension_scores": {
+        "omission": "PASS_WITH_NOTES — The pending exclusion, complete manual recovery, proposal-overflow route and host-specific recovery remain present; the irreducible faithful-overflow acceptance subcase remains explicitly unverified.",
+        "ambiguity": "PASS_WITH_NOTES — An inherited Codex inferred-content confirmation fork remains actionable; the changed Claude pending versus definitive-failure distinction itself has one consistent reading.",
+        "inconsistency": "PASS — Compared the complete runtime entry and bundles with the base; the narrowed fallback preserves prior authorization, confirmation, overflow and native-success polarity.",
+        "incorrect-fact": "PASS_WITH_NOTES — Relative references and release metadata were checked and focused tests passed; live retrieval of the unchanged SDK declaration and Codex spec citation failed, so those external claims were not independently revalidated.",
+        "missing-population": "PASS — Reported routing counts identify their bounded corpus and distinguish decisions from conversations; fixture character counts identify the counted strings and simulation limits.",
+        "user-judgment-leak": "PASS — The change adds no technical question or repeated replacement authorization request; pending content approval remains a legitimate visible-behavior decision.",
+        "deletion-first": "PASS — Two pending-only lines replace the observed broad non-success classification defect without new state, parser, host mechanism or fallback capability; no excess behavior found."
+      },
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "ambiguity",
+          "anchor": "loom-workflow/skills/goal-create/SKILL.md:60",
+          "text": "issue: For an inferred Codex Outcome, the shared rule at lines 55–56 requires a host confirmation path, but this branch immediately directs create_goal without identifying how or when that confirmation occurs. A reader can either wait for an unspecified mechanism or activate the inferred content directly; this is inherited from the base and is not a regression in the repaired Claude branch.",
+          "fix": "State the Codex procedure explicitly: when Outcome content was inferred or materially changed, present the complete condition and wait for the user's content approval before calling create_goal; retain the existing no-separate-replacement-confirmation rule and unfinished-Goal refusal recovery."
+        }
+      ],
+      "notes": [
+        "Independently consulted the active engineering-quality public entry and complete docs/code-design standards. Ran both changed test files: 21 passed in 0.23s. No full suite, store probe, new test, native Goal operation or repository edit was performed.",
+        "Acceptance evidence correctly retracts the 548-character overflow argument and reports A2 partly. Current authored actor continuations support the explicit simulated pending/absence/failure/success fixtures, not real host activation or irreducibility; acceptance remains a separate user decision.",
+        "The cold-reader undefined-term observations alone do not demonstrate a wrong pending classification. The blind artifact excerpt gap is retained honestly and separately corroborated by receipts; neither warrants a second important runtime finding."
+      ],
+      "reviewer": "/root/goal_pending_review_skill",
+      "vendor": "openai",
+      "model": "inherited/unverified"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "a4009bfdaf901b3a46f2bce6d6f37b91793eb0df",
+  "tested_commit": "a5fc478",
+  "reviewed_commit": "a793b8d6c9ab5febfa6ee4a53f9cb262cf3935e8",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "partly"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
