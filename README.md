@@ -14,9 +14,9 @@ Claude Code-only mod, `file-preview`:
 
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
-| [`loom-design`](loom-design/README.md) | 2.29.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.97.1 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
-| [`loom-workflow`](loom-workflow/README.md) | 5.32.0 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
+| [`loom-design`](loom-design/README.md) | 2.29.1 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
+| [`loom-code`](loom-code/README.md) | 3.98.0 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
+| [`loom-workflow`](loom-workflow/README.md) | 5.33.0 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -88,7 +88,7 @@ acceptance. Existing maps remain readable history without migration or rewriting
 
 ## loom-design
 
-Version 2.29.0. Turns a rough idea into a confirmed intent and a risk-declared
+Version 2.29.1. Turns a rough idea into a confirmed intent and a risk-declared
 spec, and provides product-definition tools and optional design research and prototyping. Requires `loom-code` for
 planning onward; intent and spec work alone.
 
@@ -105,7 +105,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.97.1. Five stations carry one change from plan to PR with
+Version 3.98.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All sixteen CLI commands define optional advisory next steps; five have direct
 JSON modes and two have checked station consumers. Advice changes neither
@@ -135,7 +135,7 @@ agents that the stations dispatch.
 
 ## loom-workflow
 
-Version 5.32.0. Workflow tools used around the stations; most work without
+Version 5.33.0. Workflow tools used around the stations; most work without
 `loom-code`. Explicitly requested outside
 code, plan or decision reviews need it. See
 [Where loom-workflow plugs in](#where-loom-workflow-plugs-in) for how they
