@@ -144,7 +144,7 @@ mechanical checks, in this order:
 3. Commit, then run the repository's complete package suite on the clean tree
    with `"<loom-code>/scripts/loom-python" --repair package-tests <change-id>`,
    which records a passing run; then run each committed adversarial program.
-   The suite command that checker command resolves is the `package-tests:` value in
+   The suite command is the `package-tests:` value in
    `docs/loom/KICKOFF-DEFAULTS.md`, or, when absent, the command of the first
    `TEST_COMMAND_MARKERS` row in `<loom-code>/scripts/loom_checker/probes.py`
    whose marker file is committed and not git-ignored; when it is `none`, the complete package suite is skipped:
