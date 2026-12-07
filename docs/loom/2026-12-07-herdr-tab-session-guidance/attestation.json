@@ -68,12 +68,12 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "3197b2098ad001ff28f9f3a1e015f77e47110b8f",
-  "tested_commit": "28e5956b",
-  "reviewed_commit": "aa79cb0fa0be23d78990ec537c6acb1348b47128",
+  "tested_commit": "bf2e28dd",
+  "reviewed_commit": "3b89e818ce63cc9f3311a779b57eb999f484f48d",
   "acceptance_status": [
     {
       "acceptance": 1,
-      "status": "not_verified"
+      "status": "works"
     },
     {
       "acceptance": 2,
