@@ -95,9 +95,11 @@ the exact Outcome. Otherwise use its confirmation path and report the Goal as
 pending, not active, until the host confirms kickoff. An existing Goal does
 not change this content-confirmation rule: the SESSION invocation already
 authorizes replacing it without a separate replacement confirmation.
+Keep pending content confirmation outside manual fallback; report only that
+confirmation is pending and the Goal is not active while awaiting the host.
 
 When the current session does not expose `ProposeGoal`, or native activation
-returns a non-success result, say the Goal is not active and user action is
+has definitively failed, say the Goal is not active and user action is
 required. Emit one copyable `/goal <condition>` command in a code block containing the
 complete condition, not the compact proposal, and disclose that submitting it
 replaces any active Goal. Do not invoke `claude -p`, inject keystrokes, launch

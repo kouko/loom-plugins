@@ -1,0 +1,113 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-07-goal-create-pending-recovery",
+  "content_digest": "513d420e7f752b0f9db168be3c305b430eda44ea",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "45ecc8fd92c949502642ca20420f0ea521772618",
+        "ran_at": "2026-12-07T16:29:36.007594+00:00",
+        "content_digest": "513d420e7f752b0f9db168be3c305b430eda44ea"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "/Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest loom-workflow/tests/goal-create/test_skill_md.py",
+      "artifact": "loom-workflow/tests/goal-create/test_skill_md.py",
+      "result": "pass",
+      "command_digest": "56c54a36c7e4b6589d8ae155571cd7b11c8d66c086b0d8eb36b58429c3f1dc6e"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "code",
+      "reviewed_sha": "a793b8d6c9ab5febfa6ee4a53f9cb262cf3935e8",
+      "review_target_sha": "43b2ea90b3e33b2bf46cc14975c3a8b7898f8b0b",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — No runtime goal-create change occurred in this fix range. Evidence now withdraws the invalid overflow coverage claim adjacent to its preserved text and consistently resumes P_pending. Faithful-overflow and native activation remain unverified as in Round 1.",
+        "naming": "PASS",
+        "tests": "PASS_WITH_NOTES — Both changed ordinary files independently ran: 21 passed, no skips. Executable AST ignoring docstrings is identical for test_skill_md.py against the prior target. No assertions or test cases were removed. Acceptance 2 remains partly verified; no new overflow evidence is claimed.",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — The fix delta and the PR delta against eefaaa76d0dab49062be022394e16db4ddab8368 preserve incoming trunk content. All ten release-conflict surfaces differ from trunk only by the 5.33.1 release packet; loom-code and loom-design have no PR delta. Evidence and acceptance report explicitly distinguish carried-over rows 1–3 from re-tested row 4.",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Same reviewer, bounded Round 2. Previous findings list was empty, so no finding status transitions apply. Independently consulted the active 3.98.0 reviewer/lenses and engineering-quality public entry with full baseline, tests, code-design and docs dependencies; read confirmed intent and updated plan before the fix diff. No new finding outside the fix delta was introduced.",
+        "Independent checks: goal-create directory diff against the prior target is empty; test executable AST is unchanged; focused tests show 6 goal-create and 15 release cases passed; incoming trunk is an ancestor; repository status stayed clean. Broad old-target diff --check reports one blank EOF line in incoming loom-code/tests/test_loom_runtime_link.py, which is identical to trunk and outside this authored fix. Historical CHANGELOG rereading remains bounded to the changed release entry and merge-resolution comparison, not a new archival audit.",
+        "Native activation, irreducible overflow, inferred-content Codex confirmation and historical blind artifact-evidence limitations remain disclosed. No complete suite, store probe, new test, native Goal operation, objective execution, setting/cache write or external vendor was run. Interim stale attestation was not treated as product failure; renewed finalization remains the orchestrator's next obligation."
+      ],
+      "reviewer": "/root/goal_pending_review_code",
+      "vendor": "openai",
+      "model": "inherited/unverified"
+    },
+    {
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "skill",
+      "reviewed_sha": "a793b8d6c9ab5febfa6ee4a53f9cb262cf3935e8",
+      "review_target_sha": "43b2ea90b3e33b2bf46cc14975c3a8b7898f8b0b",
+      "dimension_scores": {
+        "omission": "PASS_WITH_NOTES — No new omission in the bounded fix; faithful-overflow acceptance remains explicitly unverified and A2 remains partly.",
+        "ambiguity": "PASS_WITH_NOTES — The prior important inferred-Codex content-confirmation ambiguity remains unfixed and explicitly deferred, not dismissed.",
+        "inconsistency": "PASS — The two test explanations now match the separate affirmative guard, P_pending agrees with the literal pending fixture, and the invalid overflow claim is adjacent to its withdrawal. Runtime skill content is unchanged from the prior review target.",
+        "incorrect-fact": "PASS_WITH_NOTES — Independently confirmed unchanged executable test AST and 21 passing focused tests, plus 5.33.1 release coherence. Prior external-citation retrieval limitations remain unchanged; this bounded round does not claim fresh external or native-host verification.",
+        "missing-population": "PASS — The refreshed report identifies its exact tested revision and clearly separates carried-over A1/A2/A3 behavior from re-tested A4 setup/evidence checks.",
+        "user-judgment-leak": "PASS — The fix adds no technical question, changes no pinned user choice and respects the explicit deferral without representing it as a dismissal.",
+        "deletion-first": "PASS — Corrections replace stale explanations and reconcile existing release files; no new runtime mechanism, test assertion or fallback capability was introduced."
+      },
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "ambiguity",
+          "status": "unfixed",
+          "anchor": "loom-workflow/skills/goal-create/SKILL.md:60",
+          "text": "issue: The prior inferred-Codex ambiguity remains: shared lines 55–56 require a content-confirmation path, while this branch directs create_goal without specifying that path. The entire runtime directory is unchanged since Round 1; user-authorized deferral does not fix or dismiss the finding.",
+          "fix": "In a separately authorized change, specify that inferred or materially changed Outcome content is presented for user approval before create_goal, preserving existing replacement authorization and unfinished-Goal refusal recovery."
+        }
+      ],
+      "notes": [
+        "Same reviewer and bounded Round 2. Independently read active 3.98.0 reviewer/lenses and engineering-quality public entry with complete docs/code-design standards; inspected the prior verdict, fix delta and authored delta against current trunk. No new finding arose within the fix delta.",
+        "Independent checks: both changed ordinary test files yielded 21 passed in 0.22s; executable AST excluding docstrings is equal; runtime directory diff against the prior target is empty; authored diff against trunk preserves incoming code/design and introduces only the bounded repair and release/evidence files.",
+        "A2 remains partly, native Goal behavior remains unverified, and prior external-citation limits persist. No full suite, store probe, new test, repository edit, Goal operation, external vendor execution or installed-cache/settings write was performed."
+      ],
+      "reviewer": "/root/goal_pending_review_skill",
+      "vendor": "openai",
+      "model": "inherited/unverified"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "a4009bfdaf901b3a46f2bce6d6f37b91793eb0df",
+  "tested_commit": "45ecc8fd",
+  "reviewed_commit": "43b2ea90b3e33b2bf46cc14975c3a8b7898f8b0b",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "partly"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}

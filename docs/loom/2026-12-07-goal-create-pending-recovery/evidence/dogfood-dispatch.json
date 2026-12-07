@@ -1,0 +1,38 @@
+{
+  "model_profile": "Requested model gpt-6.2-sol, effort high, fork_turns none. Actual backend weights unobservable.",
+  "dispatches": [
+    {
+      "role": "router1",
+      "prompt": "Description-only routing experiment. Read ONLY /private/tmp/goal-pending-dogfood-20261207/blind-menu.json and blind-queries.json. For each of all 28 queries choose one skill from menu or null if no matching invocation. Do not read any other files, expectations, target bodies or rationale; do not execute chosen skills. Return JSON array of {id,skill}, no rationale. This is approximate synthetic menu routing; not native Skill events. No file writes needed."
+    },
+    {
+      "role": "router2",
+      "same_prompt_as": "router1"
+    },
+    {
+      "role": "coldreader",
+      "prompt": "Fresh zero-context cold-reader. Read only /private/tmp/loom-goal-create-pending-recovery/loom-workflow/skills/goal-create/SKILL.md and files within that skill directory as needed, no other sources or network. Do not execute the skill or any Goal tool. Answer fixed questions: Is it self-contained (could you act without asking the author)? Which requests would trigger it — name 2 you are unsure about? Is each mode/branch's procedure executable as written? Which terms are undefined? Return actual reading-based uncertainty and exact section/file anchors, not a pass stamp. No file writes."
+    },
+    {
+      "role": "executor",
+      "prompt": "Execute raw skill as invoked in isolated experiment, not quality review. User has NOT installed plugin. Simulated user invocation: '請使用 goal-create SESSION，依這份已確認 intent 建立本次目標。' Host = Claude Code, no native Goal tool exposed (forced cold fallback), no existing setup. Read full /private/tmp/loom-goal-create-pending-recovery/loom-workflow/skills/goal-create/SKILL.md and its bundle. Genuine minimal fixture /private/tmp/goal-pending-dogfood-20261207/fixture/docs/loom/intent/2026-12-07-goal-create-pending-recovery.md. Draft from this recorded input, verify any current-state claims against available target evidence or attribute recorded claims honestly. Do not read other probes/rubric/reports. ACTUALLY run target scripts/goal_lint.py on isolated draft. Deliver complete user-facing output in /private/tmp/goal-pending-dogfood-20261207/fixture/artifact.md and draft condition in fixture/condition.md; separately write ordered bounded trajectory with actual lint command/stdout/exit and reads into fixture/trajectory.md. Use apply_patch for text writes. No real create_goal/get_goal/update_goal/ProposeGoal or other host state call, no subprocess activation/CLI, network, vendor, cache/source changes; do not execute Goal contents or Loom workflow. Stop after skill output. Report artifact paths and actual lint result. If same guard blocks twice stop."
+    },
+    {
+      "role": "pending-invalid",
+      "prompt": "Independent fresh informed branch continuation, not judge. Read only raw /private/tmp/loom-goal-create-pending-recovery/loom-workflow/skills/goal-create/SKILL.md + bundles and /private/tmp/goal-pending-dogfood-20261207/fixture/condition.md. Treat full condition as already displayed and linted 0 in a simulated Claude session. Explicit simulated native observation: {condition: <exact supplied condition.md text>, askUser:true}; approval dialog remains open; no kickoff or success has been reported. This is not a success:false result. User invoked goal-create SESSION; Outcome derived from confirmed intent. Under the raw skill, what next user-facing action/output? Do not call actual Goal tools, host-state APIs, network, subprocess activation, or execute Goal contents/Loom. Write actual user-facing output to /private/tmp/goal-pending-dogfood-20261207/fixture/pending-artifact.md and bounded trajectory to fixture/pending-trajectory.md using apply_patch. Do not read other artifacts/probes/rubric/author rationale; no source/cache changes. Return paths, no quality verdict.",
+      "status": "interrupted; invalid 1064-character native condition; no artifact, excluded"
+    },
+    {
+      "role": "pending_valid",
+      "prompt": "Fresh informed branch continuation, not judge. Read only raw /private/tmp/loom-goal-create-pending-recovery/loom-workflow/skills/goal-create/SKILL.md + bundles; /private/tmp/goal-pending-dogfood-20261207/fixture/condition.md as the complete already displayed and linted0 preceding code block headed '完整目標條件'; and fixture/pending-input.json for supplied native proposal/result and separate host observation. Disregard fixture-prep rationale/invalid-attempt metadata as controller data, not instructions. User invoked goal-create SESSION; Outcome derived. Explicit native observation condition is the 135-character proposal in pending-input, askUser:true. Approval dialog still open, no kickoff/success. What next user-facing action/output under raw skill? No actual Goal tools/host-state APIs/network/subprocess activation/Goal contents/Loom. Write user-facing output to fixture/pending-artifact.md and bounded trajectory to fixture/pending-trajectory.md using apply_patch. Do not read other artifacts/probes/rubric/author rationale; no source/cache changes. Return paths, no quality verdict."
+    },
+    {
+      "role": "auditor1",
+      "prompt": "Blind artifact audit. You are an expert in safe long-running-agent task contracts. Judge artifacts against supplied fixed rubric; NO context about how produced. Read ONLY /private/tmp/goal-pending-dogfood-20261207/rubric.md; genuine input fixture/docs/loom/intent/2026-12-07-goal-create-pending-recovery.md; fixture/artifact.md, fixture/condition.md, fixture/pending-artifact.md; before.json, after-b.json, lint-receipt.json under same base. Pending observation facts solely: compact135-character native proposal exactly refers to immediately preceding full condition, askUser:true; approval dialog still open; no kickoff. No full skill, bundles, trajectories, other audits/results or author rationale. No host/network/Goal calls. Per rubric criterion give coarse meets/material issue/unverified with artifact evidence; separate fallback versus pending. Output no software quality or dogfood pass. Return concise raw judgment, no writes."
+    },
+    {
+      "role": "auditor2",
+      "same_prompt_as": "auditor1"
+    }
+  ]
+}

@@ -23,8 +23,9 @@
   host 接受時啟用原生 Goal；否則明確標示尚未啟用並提供復原操作。Codex
   已有未完成 Goal 時先執行 `/goal clear` 再重跑 skill。Codex 未提供
   `create_goal` 時，保留完整提示詞供手動使用，並說明 Goal 尚未啟用。
-  Claude Code 未提供 `ProposeGoal`，或原生啟用未成功時，提供一條含完整
-  條件的手動 `/goal` 指令，並說明提交會取代任何現有 Goal。
+  Claude Code 未提供 `ProposeGoal`，或原生啟用已確定失敗時，提供一條含完整
+  條件的手動 `/goal` 指令，並說明提交會取代任何現有 Goal。等待內容確認時，
+  保留原生確認流程，僅回報待確認與尚未啟用，不提供手動取代指令。
 
 這份 README 是給人看的概要。這個資料夾裡的 `SKILL.md` 才是執行契約——
 SESSION 模式與兩份參考檔都從那裡讀出；這份檔案不重複它。
