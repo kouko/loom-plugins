@@ -1,4 +1,5 @@
 # concern: unavailable Codex Goal tool must not be treated as native activation.
+# concern: pending Claude content confirmation must not enter manual replacement fallback.
 """
 Structural tests for the SESSION-only skill, reference/script seams,
 activation gate and actual offer-site count. Retired ARC authoring and
