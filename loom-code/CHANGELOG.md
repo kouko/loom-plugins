@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.98.0] — 2026-12-07 — Finalize-review reuses a checker-recorded passing package suite run
+
+- New checker command `package-tests <change-id>` runs the package suite and records a passing run; finalize-review reuses that recorded run instead of running the suite again while it still matches. New BLOCK rule ids guard the record.
+
 ## [3.97.2] — 2026-12-07 — Keep the package suite passing on current uv
 
 - Test-only: the fake launcher runtime keeps the uv isolated virtual environment, so the declared package suite passes locally under uv 0.13.7. No station, field, rule or contract change.
