@@ -5,7 +5,8 @@ Structural tests for the SESSION-only skill, reference/script seams,
 activation gate and actual offer-site count. Retired ARC authoring and
 PURPOSE scaffold no longer form part of this skill's contract.
 
-The rules' wording is review-only.
+Most wording remains a review concern; the pending-confirmation boundary
+also has an affirmative contract guard below.
 
 The reference-path check (`test_reference_pointers_resolve`) finds
 every `references/*` and `scripts/*` path in SKILL.md regardless of
@@ -127,7 +128,7 @@ def test_floor_invocation_line_names_the_script():
 
 
 def test_session_activation_rules_are_one_registered_gate():
-    """Gate-block presence only; the block's wording is review-only."""
+    """Check gate-block presence; the separate pending test checks its boundary."""
     _gate(_read_skill_md(), "goal-create.session-activation")
     _gate(
         (SKILL_DIR / "references" / "input-floor.md").read_text(),

@@ -92,13 +92,13 @@ Faithful-overflow fixture: common C (548 characters), explicit hypothetical host
 
 > 完整內容有 548 字元，這個模擬主機又不能沿用前文引用，因此無法在 500 字元內保留全部條件。新目標尚未啟用，需要你手動提交；下列指令會取代任何現有目標。
 
-Actor skips the simulated proposal and emits the same complete `/goal` block above. Ordinary exact-reference-capable hosts are not forced into this fallback. Overflow arithmetic and boundary execution are covered; whether a real host lacks usable exact references remains unverified.
+Actor skips the simulated proposal and emits the same complete `/goal` block above. Ordinary exact-reference-capable hosts are not forced into this fallback. Withdrawn claim from this invalid attempt: “Overflow arithmetic and boundary execution are covered; whether a real host lacks usable exact references remains unverified.” The correction below supersedes that claim.
 
 Correction on 2026-12-07: the preceding attempted overflow execution is retained as an INVALID fixture interpretation, not passing behavioral evidence. Full C being 548 characters proves neither that faithful inline compression is impossible nor that the fallback is appropriate. Removing provenance verbosity and shortening wording may fit all behavior-changing requirements below 500 even under the hypothetical no-reference observation. The actor's sentence claiming inability to fit was unsupported. No genuinely irreducible overflow fixture was established; the faithful-overflow subcase is **not verified**, and Acceptance 2 is **partly**. Absence and definitive-failure continuations retain their evidence. This is an evidence/report correction only, not a functional defect claim or source repair.
 
 ## 3. 主機確認成功後才回報啟用；Codex 遇到未完成目標時保留原目標及既有恢復方式，不混用 Claude 手動備援。
 
-Confirmed kickoff fixture resumes pending case 1. A result `{condition: P, askUser: true}` alone does not imply kickoff. Separate subsequent observation: “user accepted content; host confirms Goal kickoff completed.” Actual actor continuation:
+Confirmed kickoff fixture resumes pending case 1. A result `{condition: P_pending, askUser: true}` alone does not imply kickoff. Separate subsequent observation: “user accepted content; host confirms Goal kickoff completed.” Actual actor continuation:
 
 > 主機已確認啟動，新目標已啟用。
 
