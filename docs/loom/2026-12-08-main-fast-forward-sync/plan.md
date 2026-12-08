@@ -22,8 +22,14 @@ charter: 1.1
 - Test: A1 positive: release-sync; negative: stale-version. A2 positive: protection-contract; negative: overbroad-exception. A4 positive: shared-entry; boundary: adapter-contract. A5 positive: unchanged-optout; boundary: release-pin.
 - Risk: agent-decided — retain existing parser and shared host entry; change no land cleanup policy. Bump minor for protection guidance, add CHANGELOG section, update README versions and pin, derive manifests with sync_codex_manifests.py.
 
+### Wave 3
+**W3-01 Remove trusted fetch-prefix capability** after: W2-01 acceptance: 1, 2, 4
+- Files: loom-code/scripts/loom_checker/command_handlers/push.py (entry cmd_push), loom-code/tests/test_main_branch_hook.py, loom-code/scripts/loom_checker.py, loom-code/README*.md, loom-code/CHANGELOG.md
+- Test: A1 positive: standalone-after-fetch; negative: combined-fetch. A2 positive: fetched-shadow-rejection; boundary: qualified-source. A4 positive: cd-C-sync; negative: invalidated-prefix.
+- Risk: agent-decided — remove newly introduced fetch-prefix authorization; separate fetch and merge calls expose actual refs before validation. Research 01-post-fetch-reference-identity.md records C2, alternatives, preserved W1 retry count and terminal-digest continuity.
+
 ## Simplicity check
-- none found
+- Remove the trusted-fetch helper and perform fetch separately after C2 research — taken
 
 ## Questions asked
 ① — what — 這是否符合你要的範圍？
