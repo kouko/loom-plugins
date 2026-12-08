@@ -12,7 +12,8 @@ adapter maps agy events onto the handlers Claude Code and Codex already use:
 
 Exit status is always 0; decisions travel in the JSON. The checker denies
 direct Git merge, commit, or push on main/master, except the shared hook's
-bounded corresponding remote-trunk --ff-only merge; push reminders allow.
+bounded, configuration-checked corresponding remote-trunk --ff-only merge;
+push reminders allow.
 When the checker is missing or cannot answer, the adapter allows and says so
 (the same rule as the Codex stale-root fallback).
 """

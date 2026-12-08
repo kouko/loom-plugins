@@ -386,9 +386,18 @@ def _remote_trunk_sync(args: list[str], where: Path, branch: str) -> bool:
     # --ff-only refuses non-fast-forward history: https://git-scm.com/docs/git-merge
     if "--ff-only" not in args:
         return False
-    sources = [arg for arg in args if arg not in {"--ff-only", "--no-edit"}]
+    sources = [arg for arg in args if arg not in {"--ff-only", "--no-edit", "--no-autostash"}]
     if len(sources) != 1 or any(arg.startswith("-") for arg in sources):
         return False
+    # CONFIGURATION and --no-autostash: https://git-scm.com/docs/git-merge
+    # Inherited options can turn a fast-forward into a squash or enable autostash.
+    if git_maybe(where, "config", "--get-all", f"branch.{branch}.mergeoptions"):
+        return False
+    if "--no-autostash" not in args and git_maybe(where, "config", "--bool", "--get", "merge.autostash") == "true":
+        # Porcelain, tracked-only output and BACKGROUND REFRESH (avoid index writes):
+        # https://git-scm.com/docs/git-status
+        if git_maybe(where, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no") != "":
+            return False
     source = sources[0]
     remotes = (git_maybe(where, "remote") or "").splitlines()
     candidates = [f"refs/remotes/{remote}/{branch}" for remote in remotes

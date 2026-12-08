@@ -224,11 +224,14 @@ The same shared host hook blocks direct commits, merges and pushes on `main`
 or `master`, and pushes targeting those branches. It follows recognized `cd`,
 `git -C`, branch switches and compound commands. The bounded merge exception
 allows `git merge --ff-only origin/main` on `main` (likewise `master`, or another
-configured remote), with optional `--no-edit` and one unambiguous short or full
+configured remote), with optional `--no-edit` / `--no-autostash` and one unambiguous short or full
 remote-tracking ref. Fetch mappings must be the standard `heads/*` to remote
 mapping or the exact corresponding trunk mapping; custom mappings, feature
 sources, tags, revision expressions, extra sources and other merge options are
 refused. Unknown Git global context overrides also refuse the exception.
+Nonempty `branch.<trunk>.mergeoptions` are refused rather than reinterpreted.
+With `merge.autostash` enabled and tracked or staged changes present, include
+`--no-autostash`; clean or untracked-only work needs no extra flag.
 The hook permits the command; Git rejects divergence or obstructing local work
 without discarding it. Feature-branch work and the repository-local
 `loom.protectMain=false` opt-out retain their behavior. Shell wrappers, scripts

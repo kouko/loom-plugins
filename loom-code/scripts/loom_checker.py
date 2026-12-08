@@ -178,12 +178,15 @@ Only --hook reads PreToolUse JSON from stdin; invalid ordinary calls do not.
 The shared host hook refuses git commit, merge and push on main/master, and
 pushes targeting those branches, with exit 2. It follows recognized cd, git -C,
 branch switches and compound commands. A merge exception allows --ff-only
-(optionally --no-edit) with exactly one unambiguous corresponding remote trunk,
+(optionally --no-edit and --no-autostash) with one unambiguous corresponding remote trunk,
 for example git merge --ff-only origin/main on main. The configured fetch
 mapping must be the standard heads/* to remote/* mapping or the exact matching
 trunk mapping; custom mappings, feature sources, tags, revision expressions,
 extra sources and other merge options are refused. Unknown Git global context
-overrides also refuse the exception. The hook only permits the command; Git
+overrides also refuse the exception. Nonempty branch.<trunk>.mergeoptions are
+refused. With merge.autostash enabled and tracked/index changes present, add
+--no-autostash; clean or untracked-only work needs no extra flag.
+The hook only permits the command; Git
 rejects divergence or obstructing local work without a forced update.
 Repository-local loom.protectMain=false retains the explicit opt-out.
 This opt-out affects the host hook, not the separate native hooks below.

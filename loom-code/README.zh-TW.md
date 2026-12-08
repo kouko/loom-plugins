@@ -193,10 +193,13 @@ hook 在 `git push` 與 `gh pr create` 之前再跑一次：重算內容 digest�
 同一個共享 host hook 會阻止在 `main`／`master` 直接 commit、merge、push，
 以及推送至這兩個分支；也會追蹤已支援的 `cd`、`git -C`、分支切換與複合指令。
 有限例外允許在 `main` 執行 `git merge --ff-only origin/main`（`master` 或其他
-已設定 remote 同理），可加 `--no-edit`，來源須為一個無歧義的遠端追蹤參照，
+已設定 remote 同理），可加 `--no-edit`／`--no-autostash`，來源須為一個無歧義的遠端追蹤參照，
 可用短寫或完整名稱。fetch 對應只接受標準 `heads/*` 至 remote 的對應，或精確
 對應同名主幹；自訂對應、功能分支、tag、revision 表達式、額外來源與其他 merge
-選項仍拒絕，未知的 Git 全域情境覆寫也不適用例外。hook 只允許指令通過；
+選項仍拒絕，未知的 Git 全域情境覆寫也不適用例外。
+非空的 `branch.<trunk>.mergeoptions` 直接拒絕，不另外解析選項。
+若啟用 `merge.autostash` 且有已追蹤或暫存區變更，須加 `--no-autostash`；
+沒有這些變更、只有未追蹤檔案時不必加。hook 只允許指令通過；
 歷史分歧或本機工作阻擋由 Git 拒絕，保留工作內容。功能分支操作與儲存庫本機
 `loom.protectMain=false` 停用設定維持原行為。shell 包裝命令、腳本與 alias
 仍不在解析範圍內；不改變 `land` 清理政策。

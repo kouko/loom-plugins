@@ -33,3 +33,4 @@ charter: 1.1
 2. agent-decided — Git remains responsible for stopping divergent history and obstructing local changes; permit the command without modifying files in the hook.
 3. user-decided — kouko confirmed the scope and automatic non-forced push plus Ready PR on 2026-12-08; merge remains separate.
 4. agent-decided — retain the dedicated main-pull-block worktree and rename its branch to fix/2026-12-08-main-fast-forward-sync for canonical publication and cleanup identification; it was clean before the intent draft.
+5. agent-decided — inherited configuration can override synchronization semantics. Refuse nonempty branch.<trunk>.mergeoptions; require --no-autostash for enabled merge.autostash with tracked/index changes. Clean or untracked-only work retains the original command. Fixes A1-A3 without another options parser or hook mutation.
