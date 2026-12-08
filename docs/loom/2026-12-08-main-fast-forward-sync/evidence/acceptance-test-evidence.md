@@ -1,0 +1,53 @@
+# Protected trunk synchronization — acceptance test evidence
+
+Tried on 2026-12-08, in a clean copy of the project at 926d048c81d26b62bbd88443c2882ba6900a3b4e.
+
+## Setup
+
+- Fresh copy: `git clone --no-hardlinks --quiet /Users/kouko/.herdr/worktrees/loom-plugins/main-pull-block /private/tmp/loom-acceptance-926d048`; tested HEAD exactly matches the SHA above. Original checkout was clean at dispatch.
+- Read root README installation instructions. This is a local cloned plugin test, avoiding changes to installed plugins or marketplace state. Loaded actual registered PreToolUse command from clean-copy `loom-code/hooks/hooks.json` with `/bin/sh -c`, `CLAUDE_PLUGIN_ROOT` pointing to that copy, stdin containing cwd, Bash tool name and command. Existing cached runtime loaded successfully: allowed commands returned 0 with empty stderr, refused commands returned 2 with the protection message. No hook was disabled or bypassed. The Codex command was likewise loaded from `hooks-codex.json` with `PLUGIN_ROOT`.
+- Existing user configuration: `git config --show-origin --get merge.autostash` returned `file:/Users/kouko/.gitconfig true`. A separate controlled run used `GIT_CONFIG_GLOBAL=/dev/null`, preserving the actual plugin runtime and public hook but excluding host Git settings. No user Git configuration was modified.
+- Standalone witness: `/private/tmp/test_trunk_sync_acceptance.py` creates a published local repository, clones it on main/master, publishes a new commit and fetches it into the clone. For each branch it tests clean, divergent, untracked obstruction and tracked obstruction; creates tracked edits and an unrelated untracked file; submits commands to the public hook, verifies the hook itself leaves HEAD unchanged, and then executes real Git merges. Configuration witness: `/private/tmp/test_trunk_options_acceptance.py`.
+- Focused clean-copy command: `/Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q loom-code/tests/test_main_branch_hook.py loom-code/tests/test_agy_adapter.py loom-code/tests/test_opencode_loader.py loom-code/tests/test_write_plan_station_text.py::test_current_release_metadata_is_synchronized`. Observed **127 passed in 41.13s**. System python3 and the cached Loom runtime lack pytest; no packages were installed. Full suite was not run by this tester; canonical suite command owned by finalize-review: `python3 scripts/run_package_tests.py --loom-family` (station reports its locked complete run already passed; finalize-review will execute its required check).
+- Initial acceptance scratch scripts are retained outside the repository at `/private/tmp/initial-acceptance-trunk-sync-configured-preservation.py` and `/private/tmp/initial-acceptance-trunk-options-configured-semantics.py`; their ROOT points at the tested clean clone. These are temporary witnesses, not permanent regression programs. The configured witness intentionally records the failed obstruction case and continues. Exact failure commands and decisive results remain in the numbered sections below.
+- Raw scratch logs: `/private/tmp/trunk-sync-acceptance.log`, `/private/tmp/trunk-sync-controlled-acceptance.log`, `/private/tmp/trunk-codex-controlled-acceptance.log`, `/private/tmp/trunk-options-acceptance.log`. Durable decisive excerpts and repeatable commands are below. A misleading final PASS banner in the host-config scratch witness refers to completed assertions, not to the intentionally captured tracked-obstruction failures; the verdict is fails.
+
+## 1. Fast-forward-only synchronization from the corresponding remote trunk is allowed on main and master, including the command form used by the Viewfinder session.
+
+- How I tried it: `python3 /private/tmp/test_trunk_sync_acceptance.py`, then `GIT_CONFIG_GLOBAL=/dev/null python3 /private/tmp/test_trunk_sync_acceptance.py`. Both main and master use `git merge --ff-only origin/<branch>` after real fetch. Also submitted `cd <clone> && git -C . merge --no-edit --ff-only origin/<branch>` and `git -C <clone> merge --ff-only origin/<branch>`.
+- What came back: all hook decisions were 0; clean cases fast-forwarded and preserved local tracked/untracked files. Main/master untracked-obstruction and divergent cases were permitted by the hook and safely refused by Git.
+- Counterexample: `git config branch.main.mergeoptions --squash` followed by the public hook and `git merge --ff-only origin/main` returned gate=0, git_exit=0, stdout `Squash commit -- not updating HEAD`; HEAD stayed `2aca6529db769380962a384b81d16f6f2ea01bfe`, remote was `edb2bd1920e1f6f518e616291e0ea0c939432beb`, status `M  tracked`. It stages remote content instead of synchronizing trunk.
+- Evidence: public-hook/Git witness clean cases; configuration witness squash case; focused `test_remote_trunk_ff_only_sync` and release metadata pin.
+
+## 2. Direct commits, direct pushes to protected branches, merges from feature branches, and merges without an explicit fast-forward-only restriction remain refused under the existing protection policy.
+
+- How I tried it: on main/master submitted `git commit -m forbidden`, `git push origin HEAD`, `git merge --ff-only feature`, `git merge origin/<branch>`, `git push origin HEAD:<branch>` through the registered public hook.
+- What came back: all returned exit 2 and `loom: direct git merge, commit, or push on main/master is blocked. Next: preserve your work on a feature branch or worktree and open its PR.`
+- Counterexample: configured `branch.main.mergeoptions=--squash` is not on the command line and bypasses the bounded synchronization semantics (section 1). Explicit `--squash` is correctly rejected by focused tests, but effective configuration supplies it unnoticed. Configured `--no-ff` alone is overridden safely by explicit `--ff-only`: gate 0, Git 0, HEAD equals remote, clean status; this is a negative control, not a finding.
+- Evidence: public-hook denial output; focused `test_remote_sync_rejects_unsafe_sources_and_options`, protected-mutation and protected-destination cases; configuration witness.
+
+## 3. A permitted synchronization preserves local tracked and untracked work; divergence or an obstructing local change stops the operation without discarding work.
+
+- How I tried it: real fetched main/master repositories with local tracked edits and unrelated untracked files, then clean, divergent, untracked obstruction and tracked obstruction states; submitted the public hook first, then actually executed Git.
+- What came back under controlled Git settings: all eight states behaved as requested. Clean cases advanced to remote and retained both local files; divergence and either obstruction returned nonzero, retained HEAD and preserved files.
+- Actual user-config failure on master: gate 0, Git 0; HEAD advanced from `f0e345354e588373fa8f41d8720e1917ac479de4` to `6fc04f0ed711cfedcdbcb3176b1673db4985c8ab`; stdout included `Created autostash` and `Fast-forward`; stderr `Applying autostash resulted in conflicts. Your changes are safe in the stash.`; status `UU tracked` and `?? untracked`; stash `stash@{0}: autostash`; tracked file contained conflict markers. Main reproduced the same failure. No data loss is claimed: the failure is advancing instead of stopping and turning the local edit into conflicts plus a stash.
+- Independent local-config reproduction: set `merge.autostash=false`, `branch.main.mergeoptions=--autostash`; gate 0, Git 0, HEAD advanced from `c65d989aa598b6aa36de5467d773ba72ae2e5de8` to `4597893835dcc832b20d0392ef1751a90f007642`; status `UU tracked`, stash `stash@{0}: autostash`. Thus both configuration paths trigger the same issue.
+- Evidence: public-hook/Git witness host-config and controlled runs; configuration witness; focused `test_remote_sync_leaves_worktree_and_history_safety_to_git` passes but omits tracked obstruction and the host autostash behavior.
+
+## 4. The exception follows the effective checkout for command forms already recognized by the guard, including directory changes and git -C, and behaves consistently through the shared hook and its existing host adapters.
+
+- How I tried it: registered Claude and Codex public commands with effective directories above, both main/master. Codex run: `ACCEPTANCE_HOOK_FILE=hooks-codex.json GIT_CONFIG_GLOBAL=/dev/null python3 /private/tmp/test_trunk_sync_acceptance.py`. Focused adapter tests exercised actual Antigravity adapter process and OpenCode loader execute.before handler with host-shaped input and fresh repositories.
+- What came back: cd/git -C synchronization allowed, prohibited effective-main mutations denied; Antigravity returned allow/deny as expected and OpenCode threw on prohibited operations and did not throw on permitted synchronization. Host API contexts are test fixtures; no installed host session or installed plugin update was performed.
+- Evidence: registered-hook witness logs and focused `test_main_spellings_from_feature_branch`, `test_main_spellings_refused_from_feature_session`, plus effective-checkout cases in the main hook test module.
+
+## 5. Existing feature-branch operations and the explicit protection opt-out retain their current behavior.
+
+- How I tried it: switched each disposable clone to feature, submitted `git commit -m feature`; switched back to protected trunk, set local `loom.protectMain=false`, submitted `git commit -m optout`. Focused suite also exercises feature merges/pushes, alternate checkout commands and opt-out while changing directories.
+- What came back: both public-hook decisions returned 0; focused cases passed. No actual forbidden commit/push was executed on a protected branch; actual Git operations for preservation used only disposable repositories.
+- Evidence: public-hook witness output; focused `test_feature_branch_allows_git_mutation`, `test_feature_targets_from_main_allowed`, `test_repo_local_opt_out_allows_main_branch`, `test_opt_out_allows_cd_main_commit`.
+
+## Findings
+
+- important — A1/A2: effective `branch.main.mergeoptions=--squash` permits staging changes on protected main instead of fast-forward synchronization. Close by ensuring accepted commands retain bounded synchronization semantics under effective configuration, then re-test both positive synchronization and configured squash.
+- important — A3: effective `merge.autostash=true` or `branch.main.mergeoptions=--autostash` permits advancing the protected branch despite an obstructing tracked edit, leaving conflicts and a stash. Close by preventing that state transition while preserving permitted clean/unrelated-local-work synchronization; re-test global and per-branch paths.
+- No production fixes, commits, full-suite run, or installed-plugin changes were performed by this tester.
