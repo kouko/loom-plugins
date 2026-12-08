@@ -1,0 +1,107 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-08-main-fast-forward-sync",
+  "content_digest": "f5fcba80b226d49ca5308b9c7391edab6a40f5e8",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "de201ef37f2b5314bdb81cf479b5e8d46deffaa0",
+        "ran_at": "2026-12-08T13:54:42.371231+00:00",
+        "content_digest": "f5fcba80b226d49ca5308b9c7391edab6a40f5e8"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_main_branch_hook.py",
+      "artifact": "loom-code/tests/test_main_branch_hook.py",
+      "result": "pass",
+      "command_digest": "4d77496d695523498f773ac310575c068532bf6c4880d3feb80b1e2f06a6bc1e"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "eefaaa76d0dab49062be022394e16db4ddab8368",
+      "review_target_sha": "de34ee457206e74603f5e45c671b3d9792184f6f",
+      "dimension_scores": {
+        "security": "PASS — removal introduces no execution surface; hook metadata checks remain read-only.",
+        "architecture": "PASS — deleting the trusted-fetch helper removes speculative transition handling and retains the shared hook boundary.",
+        "correctness": "PASS — C2 is fixed: any preceding fetch invalidates the synchronization exception; standalone post-fetch validation sees the actual shadow tag, refuses the short source and allows only the unambiguous remote-tracking source.",
+        "naming": "PASS — the remaining context flag retains its policy meaning; removed capability leaves no stale helper references.",
+        "tests": "PASS — independently ran the sole changed executable test file: 68 passed in 17.28s, no skips; the public-hook unsafe-source case now uses an actual bare remote, fetched feature tag and real qualified merge with independent ref identity assertions.",
+        "refactoring": "PASS — helper deletion reduces policy logic without removing the independent assignment/configuration protections.",
+        "cross-task-coherence": "PASS — W3 plan, research, translated README guidance, help, changelog and updated acceptance report consistently require separate fetch and merge calls while preserving cd/-C.",
+        "external-surface-grounding": "PASS — the research grounds automatic tag following and reference precedence in Git's official manuals; no new external interface is added.",
+        "principles-conformance": "PASS — the fix removes the unsafe authorization capability, retains data-preservation protections and supplies a permanent public-entry regression case.",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md exists, unchanged from previous rounds.",
+        "deliberate-simplification": "PASS — the ceiling and operational consequence are explicit: fetch in a separate call, then inspect actual metadata rather than predict shell effects.",
+        "deletion-first": "PASS — the smaller shape deletes _standard_fetch and its allowlist instead of adding more prefix state or tag prediction."
+      },
+      "findings": [],
+      "notes": [
+        "Terminal Round3 reviewed only 37c0cf3a6e07a5e2a9cdbcd5fa9bcc4e3ffc9f93..de34ee457206e74603f5e45c671b3d9792184f6f and its consequences. C2 is fixed; C1's previously resolved conservative assignment/preceding-command boundary remains intact. No new findings.",
+        "Independent changed-test command: /Users/kouko/.conda/envs/dbt-redshift/bin/python3 -m pytest -q loom-code/tests/test_main_branch_hook.py; 68 passed in 17.28s. git diff --check passed, and no _standard_fetch references remain in production scripts or the changed test file.",
+        "Read W3 plan, post-fetch reference research, updated report and relevant fix delta; retained prior independently consulted engineering-quality standards. No repository edits, new probes or full package suite execution were performed by this reviewer."
+      ],
+      "reviewer": "/root/review_code",
+      "vendor": "codex",
+      "model": "inherited"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "docs",
+      "reviewed_sha": "eefaaa76d0dab49062be022394e16db4ddab8368",
+      "review_target_sha": "de34ee457206e74603f5e45c671b3d9792184f6f",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Same DOCS reviewer, terminal Round 3, fix-only delta 37c0cf3a6e07a5e2a9cdbcd5fa9bcc4e3ffc9f93..de34ee457206e74603f5e45c671b3d9792184f6f. Earlier DOCS rounds had no findings to disposition.",
+        "Research, revised W3 plan, help, three README translations, CHANGELOG, report and walker prose consistently remove trusted fetch-prefix authorization and preserve separate fetch followed by standalone sync. Checked the cited Git fetch tag-following and rev-parse reference-precedence spans at https://git-scm.com/docs/git-fetch and https://git-scm.com/docs/git-rev-parse; they support the research premise.",
+        "Read changed test source and final independent acceptance evidence: 28 state cases and four fetched-shadow cases have scoped populations and dated targets. Prior combined-fetch passes are expressly historical. The report explains the separate-call consequence and qualified-source fallback; no tests, suite, probes or repository edits were performed by this reviewer."
+      ],
+      "reviewer": "/root/review_docs",
+      "vendor": "codex",
+      "model": "inherited"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "97eaf6346f34192ddc87f2187bec2c3f0ab016d9",
+  "tested_commit": "de201ef37f2b5314bdb81cf479b5e8d46deffaa0",
+  "reviewed_commit": "de34ee457206e74603f5e45c671b3d9792184f6f",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

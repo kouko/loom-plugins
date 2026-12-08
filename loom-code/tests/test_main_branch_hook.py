@@ -51,7 +51,8 @@ def test_direct_git_mutation_denied_on_main_branches(tmp_path, branch, command):
     assert result.stdout == ""
 
 
-@pytest.mark.parametrize("command", ["git merge feature", "git commit -m change", "git push origin HEAD"])
+@pytest.mark.parametrize("command", ["git merge feature", "git commit -m change", "git push origin HEAD",
+                                     "FOO=1 git merge --ff-only origin/main"])
 def test_feature_branch_allows_git_mutation(tmp_path, command):
     repo = _repo(tmp_path)
     _git(repo, "switch", "-q", "-c", "feature")
@@ -140,6 +141,7 @@ def test_repo_local_opt_out_allows_main_branch(tmp_path):
     repo = _repo(tmp_path)
     _git(repo, "config", "--local", "loom.protectMain", "false")
     assert _hook(repo, "git commit -m change").returncode == 0
+    assert _hook(repo, "FOO=1 git merge --ff-only origin/main").returncode == 0
 
 
 def test_pr_merge_keeps_reminder_policy_on_main(tmp_path):
@@ -147,3 +149,126 @@ def test_pr_merge_keeps_reminder_policy_on_main(tmp_path):
     result = _hook(repo, "gh pr merge 12 --squash")
     assert result.returncode == 0
     assert "merging anyway." in result.stderr
+
+
+@pytest.mark.parametrize("branch", ["main", "master"])
+def test_remote_trunk_ff_only_sync(tmp_path, branch):
+    repo = _repo(tmp_path, branch)
+    _git(repo, "config", "merge.autostash", "true")
+    (repo / "untracked").write_text("keep\n")
+    published = tmp_path / "published.git"
+    _git(repo, "clone", "--bare", str(repo), str(published))
+    _git(repo, "remote", "add", "upstream", str(published))
+    assert _hook(repo, "git fetch upstream").returncode == 0
+    _git(repo, "fetch", "upstream")
+    for command in (f"git merge --ff-only upstream/{branch}",
+                    f"git merge --no-edit --ff-only refs/remotes/upstream/{branch}",
+                    f"cd {repo} && git -c core.pager=cat -C . merge --ff-only upstream/{branch}"):
+        result = _hook(tmp_path, command) if command.startswith("cd ") else _hook(repo, command)
+        assert result.returncode == 0, (command, result.stderr)
+
+
+def test_remote_sync_rejects_unsafe_sources_and_options(tmp_path):
+    repo = _repo(tmp_path)
+    _git(repo, "remote", "add", "origin", "../published")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _git(repo, "branch", "feature")
+    permitted_prefixes = []
+    for prefix in ("FOO=1 ", "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=merge.autostash GIT_CONFIG_VALUE_0=true ",
+                   "HOME=/elsewhere ", "XDG_CONFIG_HOME=/elsewhere ", "PATH=/elsewhere ",
+                   "git config branch.main.mergeoptions --squash && ",
+                   "export GIT_CONFIG_COUNT=1; ", "setenv HOME /elsewhere; ",
+                   "git update-ref refs/remotes/origin/main feature && ",
+                   "git symbolic-ref refs/remotes/origin/main refs/heads/feature && ",
+                   "git fetch origin feature:refs/remotes/origin/main && ",
+                   "git fetch origin > .git/config && "):
+        result = _hook(repo, prefix + "git merge --ff-only origin/main")
+        if result.returncode != 2:
+            permitted_prefixes.append(prefix)
+    assert permitted_prefixes == []
+    _git(repo, "remote", "add", "other", "../published")
+    _git(repo, "config", "remote.other.fetch", "+refs/heads/feature:refs/remotes/origin/main")
+    assert _hook(repo, "git fetch other && git merge --ff-only origin/main").returncode == 2
+    _git(repo, "config", "remote.--all.url", "../published")
+    _git(repo, "config", "remote.--all.fetch", "+refs/heads/*:refs/remotes/--all/*")
+    assert _hook(repo, "git fetch --all && git merge --ff-only origin/main").returncode == 2
+    for args in ("--ff-only feature", "origin/main", "--ff-only origin/main feature",
+                 "--ff-only --no-ff origin/main", "--ff-only --ff origin/main",
+                 "--ff-only --squash origin/main", "--ff-only origin/main~0",
+                 "--ff-only origin/main^{commit}", "--ff-only --autostash origin/main",
+                 "--ff-only", "--ff-only refs/tags/v1", "-- origin/main --ff-only"):
+        assert _hook(repo, f"git merge {args}").returncode == 2, args
+    published = tmp_path / "published.git"
+    _git(repo, "clone", "--bare", str(repo), str(published))
+    _git(repo, "switch", "-q", "feature")
+    _git(repo, "-c", "user.name=T", "-c", "user.email=t@example.com",
+         "commit", "-q", "--allow-empty", "-m", "feature")
+    _git(repo, "push", str(published), "feature")
+    _git(repo, "switch", "-q", "main")
+    _git(published, "tag", "origin/main", "feature")
+    _git(repo, "remote", "set-url", "origin", str(published))
+    assert _hook(repo, "git fetch origin && git merge --ff-only origin/main").returncode == 2
+    assert _hook(repo, "git fetch origin").returncode == 0
+    _git(repo, "fetch", "origin")
+    assert _hook(repo, "git merge --ff-only origin/main").returncode == 2
+    assert _hook(repo, "git merge --ff-only refs/remotes/origin/main").returncode == 0
+    _git(repo, "merge", "--ff-only", "refs/remotes/origin/main")
+    head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"])
+    assert head == subprocess.check_output(["git", "-C", str(repo), "rev-parse", "refs/remotes/origin/main"])
+    assert head != subprocess.check_output(["git", "-C", str(repo), "rev-parse", "refs/tags/origin/main"])
+    assert _hook(repo, "git --git-dir=elsewhere merge --ff-only refs/remotes/origin/main").returncode == 2
+    assert _hook(repo, "git -c remote.origin.fetch=refs/heads/feature:refs/remotes/origin/main merge --ff-only refs/remotes/origin/main").returncode == 2
+    for options in ("--squash", "--autostash", "--no-ff"):
+        _git(repo, "config", "branch.main.mergeoptions", options)
+        assert _hook(repo, "git merge --ff-only refs/remotes/origin/main").returncode == 2, options
+    _git(repo, "config", "--unset", "branch.main.mergeoptions")
+    _git(repo, "config", "remote.origin.fetch", "+refs/heads/feature:refs/remotes/origin/main")
+    assert _hook(repo, "git merge --ff-only refs/remotes/origin/main").returncode == 2
+
+
+def test_remote_sync_refuses_implicit_autostash_of_tracked_changes(tmp_path):
+    repo = _repo(tmp_path)
+    _git(repo, "remote", "add", "origin", "../published")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _git(repo, "config", "merge.autostash", "true")
+    (repo / "tracked").write_text("base\n")
+    _git(repo, "add", "tracked")
+    assert _hook(repo, "git merge --ff-only origin/main").returncode == 2
+    assert _hook(repo, "git merge --ff-only --no-autostash origin/main").returncode == 0
+
+
+@pytest.mark.parametrize("state", ["clean", "divergent", "obstructed", "tracked-obstructed"])
+def test_remote_sync_leaves_worktree_and_history_safety_to_git(tmp_path, state):
+    repo = _repo(tmp_path)
+    (repo / "tracked").write_text("base\n")
+    _git(repo, "add", "tracked")
+    _git(repo, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "base")
+    _git(repo, "switch", "-qc", "published")
+    if state == "tracked-obstructed":
+        (repo / "tracked").write_text("published edit\n")
+        _git(repo, "add", "tracked")
+    (repo / "incoming").write_text("published\n")
+    _git(repo, "add", "incoming")
+    _git(repo, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "published")
+    _git(repo, "remote", "add", "origin", "../published")
+    _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    _git(repo, "switch", "-q", "main")
+    if state == "divergent":
+        _git(repo, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "local")
+    (repo / "tracked").write_text("local edit\n")
+    (repo / "untracked").write_text("keep\n")
+    if state == "obstructed":
+        (repo / "incoming").write_text("local obstruction\n")
+    _git(repo, "config", "merge.autostash", "true")
+    before = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"])
+    assert _hook(repo, "git merge --ff-only --no-autostash origin/main").returncode == 0
+    assert subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"]) == before
+    result = subprocess.run(["git", "-C", str(repo), "merge", "--ff-only", "--no-autostash", "origin/main"], capture_output=True)
+    assert (result.returncode != 0) == (state != "clean")
+    if result.returncode:
+        assert subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"]) == before
+    assert subprocess.check_output(["git", "-C", str(repo), "stash", "list"]) == b""
+    assert (repo / "tracked").read_text() == "local edit\n"
+    assert (repo / "untracked").read_text() == "keep\n"
+    if state == "obstructed":
+        assert (repo / "incoming").read_text() == "local obstruction\n"

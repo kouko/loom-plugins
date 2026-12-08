@@ -116,12 +116,15 @@ def test_main_branch_git_commit_returns_deny(change_repo, tmp_path):
 @pytest.mark.parametrize("command, decision", [
     ("cd {main} && git commit -m change", "deny"),
     ("git -C {main} merge feat", "deny"),
+    ("git -C {main} merge --ff-only origin/main", "allow"),
     ("git push origin HEAD:main", "deny"),
     ("git push origin HEAD:feat", "allow"),
 ])
 def test_main_spellings_from_feature_branch(change_repo, tmp_path, command, decision):
     main = tmp_path / "main-wt"
     _git(change_repo, "worktree", "add", "-q", str(main), "main")
+    _git(change_repo, "remote", "add", "origin", "../published")
+    _git(change_repo, "update-ref", "refs/remotes/origin/main", "main")
     payload = _tool_payload(command.format(main=main), ".", [str(change_repo)])
     out = _run("push-gate", payload, tmp_path)
     assert out["decision"] == decision, out
