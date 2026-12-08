@@ -199,8 +199,12 @@ hook 在 `git push` 與 `gh pr create` 之前再跑一次：重算內容 digest�
 選項仍拒絕，未知的 Git 全域情境覆寫也不適用例外。
 非空的 `branch.<trunk>.mergeoptions` 直接拒絕，不另外解析選項。
 若啟用 `merge.autostash` 且有已追蹤或暫存區變更，須加 `--no-autostash`；
-沒有這些變更、只有未追蹤檔案時不必加。hook 只允許指令通過；
-歷史分歧或本機工作阻擋由 Git 拒絕，保留工作內容。功能分支操作與儲存庫本機
+沒有這些變更、只有未追蹤檔案時不必加。
+僅就同步例外而言，前置環境變數設定與重新導向會使例外失效；先前指令只接受
+已支援的 `cd`，或標準 wildcard 對應、沒有選項與 refspec 的
+`git fetch <已設定 remote>`。其他先前指令須拆成不同工具呼叫，再檢查實際
+Git 資料；hook 不模擬其副作用。hook 只允許指令通過；歷史分歧或本機工作阻擋
+由 Git 拒絕，保留工作內容。功能分支操作與儲存庫本機
 `loom.protectMain=false` 停用設定維持原行為。shell 包裝命令、腳本與 alias
 仍不在解析範圍內；不改變 `land` 清理政策。
 

@@ -231,12 +231,15 @@ def _protect_main(command: str, cwd: Path) -> bool:
     group keeps its `cd` and branch changes inside it. A Git commit, merge
     or push on main/master, or a push whose destination is main/master from
     any branch, is refused, except a corresponding remote-trunk ff-only merge.
+    The exception trusts no assignments, redirections or preceding commands
+    beyond recognized cd and literal standard-mapped remote fetches.
     A directory that cannot be resolved leaves that
     command unjudged; `bash -c`, scripts and other wrappers stay outside the
     guard."""
     here: Path | None = cwd
     branches: dict[str, str] = {}  # checkout -> branch an earlier switch set
     saved: list[tuple[Path | None, dict[str, str]]] = []
+    sync_context = True
     for segment in _operator_segments(_plain_text(command)):
         tokens = _tokenise(segment)
         while tokens and tokens[0][:1] in {"(", "{"}:
@@ -254,14 +257,22 @@ def _protect_main(command: str, cwd: Path) -> bool:
             tokens[-1] = tokens[-1][:-1]
             if not tokens[-1]:
                 tokens = tokens[:-1]
-        tokens = _drop_redirects(tokens)
+        plain = _drop_redirects(tokens)
+        if plain != tokens:
+            sync_context = False
+        tokens = plain
         while tokens and ASSIGNMENT.match(tokens[0]):
+            sync_context = False
             tokens = tokens[1:]
         if tokens[:1] == ["cd"]:
             rest = [t for t in tokens[1:] if t not in {"-P", "-L", "-e", "--"}]
             here = _resolve(here, rest[0] if rest else "~") if rest[:1] != ["-"] else None
-        elif tokens[:1] == ["git"] and _git_on_main(tokens[1:], here, branches):
-            return True
+        else:
+            if tokens[:1] == ["git"] and _git_on_main(tokens[1:], here, branches, sync_context):
+                return True
+            # Do not emulate arbitrary preceding side effects. Only a standard fetch
+            # can precede sync; any other command conservatively invalidates metadata.
+            sync_context &= _standard_fetch(tokens, here)
         for _ in range(closes):
             here, branches = saved.pop()
     return False
@@ -342,9 +353,21 @@ def _switch_target(verb: str, args: list[str], where: Path) -> str | None:
     return operands[0]
 
 
-def _git_on_main(args: list[str], where: Path | None, branches: dict[str, str]) -> bool:
+def _standard_fetch(tokens: list[str], where: Path | None) -> bool:
+    """A literal configured-remote fetch with no options, refspecs or custom mapping."""
+    if where is None or len(tokens) != 3 or tokens[:2] != ["git", "fetch"]:
+        return False
+    remote = tokens[2]
+    if remote.startswith("-") or remote not in (git_maybe(where, "remote") or "").splitlines():
+        return False
+    # CONFIGURED REMOTE-TRACKING BRANCHES: https://git-scm.com/docs/git-fetch
+    fetch = (git_maybe(where, "config", "--get-all", f"remote.{remote}.fetch") or "").splitlines()
+    return bool(fetch) and all(spec.removeprefix("+") == f"refs/heads/*:refs/remotes/{remote}/*"
+                               for spec in fetch)
+
+
+def _git_on_main(args: list[str], where: Path | None, branches: dict[str, str], sync_context: bool) -> bool:
     index = 0
-    sync_context = True
     while index < len(args) and args[index].startswith("-"):
         if args[index] == "-C" and index + 1 < len(args):
             where = _resolve(where, args[index + 1])

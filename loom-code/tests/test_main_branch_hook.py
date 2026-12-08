@@ -51,7 +51,8 @@ def test_direct_git_mutation_denied_on_main_branches(tmp_path, branch, command):
     assert result.stdout == ""
 
 
-@pytest.mark.parametrize("command", ["git merge feature", "git commit -m change", "git push origin HEAD"])
+@pytest.mark.parametrize("command", ["git merge feature", "git commit -m change", "git push origin HEAD",
+                                     "FOO=1 git merge --ff-only origin/main"])
 def test_feature_branch_allows_git_mutation(tmp_path, command):
     repo = _repo(tmp_path)
     _git(repo, "switch", "-q", "-c", "feature")
@@ -140,6 +141,7 @@ def test_repo_local_opt_out_allows_main_branch(tmp_path):
     repo = _repo(tmp_path)
     _git(repo, "config", "--local", "loom.protectMain", "false")
     assert _hook(repo, "git commit -m change").returncode == 0
+    assert _hook(repo, "FOO=1 git merge --ff-only origin/main").returncode == 0
 
 
 def test_pr_merge_keeps_reminder_policy_on_main(tmp_path):
@@ -157,6 +159,7 @@ def test_remote_trunk_ff_only_sync(tmp_path, branch):
     _git(repo, "remote", "add", "upstream", "../published")
     _git(repo, "update-ref", f"refs/remotes/upstream/{branch}", "HEAD")
     for command in (f"git merge --ff-only upstream/{branch}",
+                    f"git fetch upstream && git merge --ff-only upstream/{branch}",
                     f"git merge --no-edit --ff-only refs/remotes/upstream/{branch}",
                     f"cd {repo} && git -c core.pager=cat -C . merge --ff-only upstream/{branch}"):
         result = _hook(tmp_path, command) if command.startswith("cd ") else _hook(repo, command)
@@ -168,6 +171,25 @@ def test_remote_sync_rejects_unsafe_sources_and_options(tmp_path):
     _git(repo, "remote", "add", "origin", "../published")
     _git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
     _git(repo, "branch", "feature")
+    permitted_prefixes = []
+    for prefix in ("FOO=1 ", "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=merge.autostash GIT_CONFIG_VALUE_0=true ",
+                   "HOME=/elsewhere ", "XDG_CONFIG_HOME=/elsewhere ", "PATH=/elsewhere ",
+                   "git config branch.main.mergeoptions --squash && ",
+                   "export GIT_CONFIG_COUNT=1; ", "setenv HOME /elsewhere; ",
+                   "git update-ref refs/remotes/origin/main feature && ",
+                   "git symbolic-ref refs/remotes/origin/main refs/heads/feature && ",
+                   "git fetch origin feature:refs/remotes/origin/main && ",
+                   "git fetch origin > .git/config && "):
+        result = _hook(repo, prefix + "git merge --ff-only origin/main")
+        if result.returncode != 2:
+            permitted_prefixes.append(prefix)
+    assert permitted_prefixes == []
+    _git(repo, "remote", "add", "other", "../published")
+    _git(repo, "config", "remote.other.fetch", "+refs/heads/feature:refs/remotes/origin/main")
+    assert _hook(repo, "git fetch other && git merge --ff-only origin/main").returncode == 2
+    _git(repo, "config", "remote.--all.url", "../published")
+    _git(repo, "config", "remote.--all.fetch", "+refs/heads/*:refs/remotes/--all/*")
+    assert _hook(repo, "git fetch --all && git merge --ff-only origin/main").returncode == 2
     for args in ("--ff-only feature", "origin/main", "--ff-only origin/main feature",
                  "--ff-only --no-ff origin/main", "--ff-only --ff origin/main",
                  "--ff-only --squash origin/main", "--ff-only origin/main~0",

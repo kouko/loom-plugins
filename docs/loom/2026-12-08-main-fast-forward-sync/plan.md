@@ -14,7 +14,7 @@ charter: 1.1
 **W1-01 Permit corresponding remote-trunk fast-forward synchronization** after: none acceptance: 1, 2, 3, 4, 5
 - Files: loom-code/scripts/loom_checker/command_handlers/push.py (entry cmd_push), loom-code/tests/test_main_branch_hook.py, loom-code/tests/test_agy_adapter.py, loom-code/tests/test_opencode_loader.py
 - Test: A1 positive: remote-sync; negative: feature-source. A2 positive: protected-mutations; boundary: unsafe-options. A3 positive: preserved-files; negative: divergent-history. A4 positive: effective-checkout-adapters; negative: ambiguous-source. A5 positive: feature-and-optout; boundary: existing-refusals.
-- Risk: agent-decided — require explicit ff-only and one unambiguous corresponding remote-trunk ref; delegate history and worktree safety to Git. Preserve and widen test_main_branch_hook.py coverage; never allow arbitrary ff-only feature merges.
+- Risk: agent-decided — require explicit ff-only, one unambiguous corresponding remote trunk, and stable metadata context. Reject assignments/redirections and earlier commands beyond cd or standard literal fetch. Preserve tests and delegate history/worktree obstruction checks to Git.
 
 ### Wave 2
 **W2-01 Synchronize protection documentation and release metadata** after: W1-01 acceptance: 1, 2, 4, 5
@@ -34,3 +34,4 @@ charter: 1.1
 3. user-decided — kouko confirmed the scope and automatic non-forced push plus Ready PR on 2026-12-08; merge remains separate.
 4. agent-decided — retain the dedicated main-pull-block worktree and rename its branch to fix/2026-12-08-main-fast-forward-sync for canonical publication and cleanup identification; it was clean before the intent draft.
 5. agent-decided — inherited configuration can override synchronization semantics. Refuse nonempty branch.<trunk>.mergeoptions; require --no-autostash for enabled merge.autostash with tracked/index changes. Clean or untracked-only work retains the original command. Fixes A1-A3 without another options parser or hook mutation.
+6. agent-decided — pre-execution context can become stale. Invalidate synchronization after assignments, redirections or prior commands beyond recognized cd and standard literal remote fetch. Split other operations into separate calls; no shell side-effect simulation. Feature operations and opt-out remain unchanged.
