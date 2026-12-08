@@ -156,10 +156,12 @@ def test_remote_trunk_ff_only_sync(tmp_path, branch):
     repo = _repo(tmp_path, branch)
     _git(repo, "config", "merge.autostash", "true")
     (repo / "untracked").write_text("keep\n")
-    _git(repo, "remote", "add", "upstream", "../published")
-    _git(repo, "update-ref", f"refs/remotes/upstream/{branch}", "HEAD")
+    published = tmp_path / "published.git"
+    _git(repo, "clone", "--bare", str(repo), str(published))
+    _git(repo, "remote", "add", "upstream", str(published))
+    assert _hook(repo, "git fetch upstream").returncode == 0
+    _git(repo, "fetch", "upstream")
     for command in (f"git merge --ff-only upstream/{branch}",
-                    f"git fetch upstream && git merge --ff-only upstream/{branch}",
                     f"git merge --no-edit --ff-only refs/remotes/upstream/{branch}",
                     f"cd {repo} && git -c core.pager=cat -C . merge --ff-only upstream/{branch}"):
         result = _hook(tmp_path, command) if command.startswith("cd ") else _hook(repo, command)
@@ -196,9 +198,24 @@ def test_remote_sync_rejects_unsafe_sources_and_options(tmp_path):
                  "--ff-only origin/main^{commit}", "--ff-only --autostash origin/main",
                  "--ff-only", "--ff-only refs/tags/v1", "-- origin/main --ff-only"):
         assert _hook(repo, f"git merge {args}").returncode == 2, args
-    _git(repo, "tag", "origin/main")
+    published = tmp_path / "published.git"
+    _git(repo, "clone", "--bare", str(repo), str(published))
+    _git(repo, "switch", "-q", "feature")
+    _git(repo, "-c", "user.name=T", "-c", "user.email=t@example.com",
+         "commit", "-q", "--allow-empty", "-m", "feature")
+    _git(repo, "push", str(published), "feature")
+    _git(repo, "switch", "-q", "main")
+    _git(published, "tag", "origin/main", "feature")
+    _git(repo, "remote", "set-url", "origin", str(published))
+    assert _hook(repo, "git fetch origin && git merge --ff-only origin/main").returncode == 2
+    assert _hook(repo, "git fetch origin").returncode == 0
+    _git(repo, "fetch", "origin")
     assert _hook(repo, "git merge --ff-only origin/main").returncode == 2
     assert _hook(repo, "git merge --ff-only refs/remotes/origin/main").returncode == 0
+    _git(repo, "merge", "--ff-only", "refs/remotes/origin/main")
+    head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"])
+    assert head == subprocess.check_output(["git", "-C", str(repo), "rev-parse", "refs/remotes/origin/main"])
+    assert head != subprocess.check_output(["git", "-C", str(repo), "rev-parse", "refs/tags/origin/main"])
     assert _hook(repo, "git --git-dir=elsewhere merge --ff-only refs/remotes/origin/main").returncode == 2
     assert _hook(repo, "git -c remote.origin.fetch=refs/heads/feature:refs/remotes/origin/main merge --ff-only refs/remotes/origin/main").returncode == 2
     for options in ("--squash", "--autostash", "--no-ff"):

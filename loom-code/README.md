@@ -233,10 +233,11 @@ Nonempty `branch.<trunk>.mergeoptions` are refused rather than reinterpreted.
 With `merge.autostash` enabled and tracked or staged changes present, include
 `--no-autostash`; clean or untracked-only work needs no extra flag.
 For synchronization only, leading environment assignments and redirections
-invalidate the exception. Earlier commands must be recognized `cd` or literal
-`git fetch <configured-remote>` with a standard wildcard mapping and no options
-or refspecs. Other earlier commands require a separate tool call so metadata is
-checked again; the hook does not emulate their effects.
+invalidate the exception. Only recognized `cd` may precede synchronization.
+Run fetch and merge in separate tool calls so validation sees fetched refs,
+including newly followed tags. Other earlier commands also require a separate
+call; the hook does not emulate their effects. If a fetched tag shadows the
+short source, use the unambiguous full ref such as `refs/remotes/origin/main`.
 The hook permits the command; Git rejects divergence or obstructing local work
 without discarding it. Feature-branch work and the repository-local
 `loom.protectMain=false` opt-out retain their behavior. Shell wrappers, scripts

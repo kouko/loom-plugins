@@ -232,7 +232,7 @@ def _protect_main(command: str, cwd: Path) -> bool:
     or push on main/master, or a push whose destination is main/master from
     any branch, is refused, except a corresponding remote-trunk ff-only merge.
     The exception trusts no assignments, redirections or preceding commands
-    beyond recognized cd and literal standard-mapped remote fetches.
+    beyond recognized cd; fetch runs in a separate call before merge validation.
     A directory that cannot be resolved leaves that
     command unjudged; `bash -c`, scripts and other wrappers stay outside the
     guard."""
@@ -270,9 +270,9 @@ def _protect_main(command: str, cwd: Path) -> bool:
         else:
             if tokens[:1] == ["git"] and _git_on_main(tokens[1:], here, branches, sync_context):
                 return True
-            # Do not emulate arbitrary preceding side effects. Only a standard fetch
-            # can precede sync; any other command conservatively invalidates metadata.
-            sync_context &= _standard_fetch(tokens, here)
+            # Validate actual metadata after other operations, including fetch,
+            # in a separate tool call rather than predicting their effects.
+            sync_context = False
         for _ in range(closes):
             here, branches = saved.pop()
     return False
@@ -351,19 +351,6 @@ def _switch_target(verb: str, args: list[str], where: Path) -> str | None:
     if verb == "checkout" and (where / operands[0]).exists():
         return None
     return operands[0]
-
-
-def _standard_fetch(tokens: list[str], where: Path | None) -> bool:
-    """A literal configured-remote fetch with no options, refspecs or custom mapping."""
-    if where is None or len(tokens) != 3 or tokens[:2] != ["git", "fetch"]:
-        return False
-    remote = tokens[2]
-    if remote.startswith("-") or remote not in (git_maybe(where, "remote") or "").splitlines():
-        return False
-    # CONFIGURED REMOTE-TRACKING BRANCHES: https://git-scm.com/docs/git-fetch
-    fetch = (git_maybe(where, "config", "--get-all", f"remote.{remote}.fetch") or "").splitlines()
-    return bool(fetch) and all(spec.removeprefix("+") == f"refs/heads/*:refs/remotes/{remote}/*"
-                               for spec in fetch)
 
 
 def _git_on_main(args: list[str], where: Path | None, branches: dict[str, str], sync_context: bool) -> bool:

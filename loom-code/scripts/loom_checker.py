@@ -189,9 +189,9 @@ refused. With merge.autostash enabled and tracked/index changes present, add
 The hook only permits the command; Git
 rejects divergence or obstructing local work without a forced update.
 For synchronization only, assignments and redirections invalidate the exception.
-Preceding commands must be recognized cd or literal git fetch <configured-remote>
-with a standard wildcard mapping, no options or explicit refspecs. Other prior
-commands invalidate it; split them into separate tool calls and recheck metadata.
+Only recognized cd may precede synchronization. Run fetch and merge in separate
+tool calls so validation sees fetched refs, including newly followed tags.
+Other prior commands invalidate the exception; no shell side effects are emulated.
 Repository-local loom.protectMain=false retains the explicit opt-out.
 This opt-out affects the host hook, not the separate native hooks below.
 Malformed/missing payload also exits 2. Push reminders may emit a host
