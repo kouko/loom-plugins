@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.98.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.99.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -190,11 +190,16 @@ native-hook bytes、setup、CI annotations、progress、強制 cleanup cwd hando
 內容上再跑一次 package 測試與對抗程式，並產生綁定內容的 attestation。已安裝的 `PreToolUse`
 hook 在 `git push` 與 `gh pr create` 之前再跑一次：重算內容 digest，並在不重跑
 測試或 probe 的情況下驗證那份證據。
-同一個 hook 也會在 Git 專案的 `main` 或 `master` 分支阻止以
-`git merge`、`git commit` 或 `git push` 開頭的 shell 輸入；即使後面接著
-`&&` 或 `;` 也會阻止。功能分支可照常工作。`cd ... && git push` 這類
-前面有其他指令的輸入、包裝命令與腳本不在保護範圍內；特定儲存庫可透過
-`loom.protectMain=false` 本機設定停用保護。
+同一個共享 host hook 會阻止在 `main`／`master` 直接 commit、merge、push，
+以及推送至這兩個分支；也會追蹤已支援的 `cd`、`git -C`、分支切換與複合指令。
+有限例外允許在 `main` 執行 `git merge --ff-only origin/main`（`master` 或其他
+已設定 remote 同理），可加 `--no-edit`，來源須為一個無歧義的遠端追蹤參照，
+可用短寫或完整名稱。fetch 對應只接受標準 `heads/*` 至 remote 的對應，或精確
+對應同名主幹；自訂對應、功能分支、tag、revision 表達式、額外來源與其他 merge
+選項仍拒絕，未知的 Git 全域情境覆寫也不適用例外。hook 只允許指令通過；
+歷史分歧或本機工作阻擋由 Git 拒絕，保留工作內容。功能分支操作與儲存庫本機
+`loom.protectMain=false` 停用設定維持原行為。shell 包裝命令、腳本與 alias
+仍不在解析範圍內；不改變 `land` 清理政策。
 
 既有 Swift 驗證也能使用 Xcode app 或 xcodebuild 產生的完整 `.xcresult`，
 共用 schema 0.4.0 結果讀取器。原生 target／測試識別可區分同名與參數化測試；

@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.99.0] — 2026-12-08 — Allow corresponding remote-trunk fast-forward synchronization
+
+- The shared host hook permits explicit `git merge --ff-only origin/main` on `main`, likewise `master` or another configured remote, with one unambiguous corresponding remote-tracking ref and an optional `--no-edit`. Standard wildcard or exact corresponding-trunk fetch mappings are required; custom mappings, feature sources, tags, revision expressions, extra sources and other merge options remain refused.
+- The hook only allows the command; Git rejects divergent history or obstructing local work without discarding it. Recognized directory changes, `git -C` and shared host adapters use the same exception. Direct commits and pushes, the existing feature-branch behavior and opt-out, unsupported wrappers, and `land` cleanup policy retain their behavior.
+
 ## [3.98.0] — 2026-12-07 — Finalize-review reuses a checker-recorded passing package suite run
 
 - New checker command `package-tests <change-id>` runs the package suite and records a passing run; finalize-review reuses that recorded run instead of running the suite again while it still matches. New BLOCK rule ids guard the record.

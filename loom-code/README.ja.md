@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.98.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.99.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -213,11 +213,17 @@ checker が「問題なし」と言うことはありません。ステーショ
 生成します。インストール済みの `PreToolUse` hook は `git push` と
 `gh pr create` の前にもう一度走り、内容の digest を再計算して、テストや probe を
 再実行せずにその証拠を検証します。
-同じ hook は、シェル入力が `git merge`、`git commit`、`git push` で始まる場合、
-`main` または `master` で止めます。後ろに `&&` や `;` が続いても対象です。
-機能ブランチでの作業は続行できます。`cd ... && git push` のように前に別の
-コマンドがある場合、ラッパー、スクリプトは対象外です。リポジトリ固有の
-`loom.protectMain=false` 設定で保護を無効にできます。
+同じ共有 host hook は `main` / `master` 上の直接 commit・merge・push と、
+そのブランチ宛ての push を拒否します。認識済みの `cd`、`git -C`、ブランチ切替、
+複合コマンドも追跡します。限定的な例外として、`main` 上の
+`git merge --ff-only origin/main` を許可します（`master` や別の設定済み remote も同様）。
+任意の `--no-edit` と、短縮形または完全形の曖昧でない remote-tracking ref 一つを使えます。
+fetch の対応付けは標準の `heads/*` 対 remote、または対応する trunk の完全一致に限定し、
+独自の対応付け、機能ブランチ、tag、revision 式、追加の参照、他の merge オプションは拒否します。
+不明な Git 全体のコンテキスト上書きも例外の対象外です。hook はコマンドを許可するだけで、
+履歴の分岐やローカル作業の衝突は Git が作業を捨てずに拒否します。
+機能ブランチの動作とリポジトリ固有の `loom.protectMain=false` による無効化は維持します。
+shell ラッパー、スクリプト、alias は parser の対象外です。`land` の削除方針は変更しません。
 
 既存の Swift 検証には、Xcode app または xcodebuild が生成した完成済み
 `.xcresult` も、共通の schema 0.4.0 リーダーで利用できます。target とテストの

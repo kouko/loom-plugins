@@ -175,9 +175,17 @@ Usage: push --hook
        push --install-git-hooks
        push --remove-git-hooks
 Only --hook reads PreToolUse JSON from stdin; invalid ordinary calls do not.
-The host matcher handles command text beginning with literal git commit, git
-merge or git push while the payload cwd is on main/master, with refusal exit 2
-unless repository-local loom.protectMain=false explicitly allows those commands.
+The shared host hook refuses git commit, merge and push on main/master, and
+pushes targeting those branches, with exit 2. It follows recognized cd, git -C,
+branch switches and compound commands. A merge exception allows --ff-only
+(optionally --no-edit) with exactly one unambiguous corresponding remote trunk,
+for example git merge --ff-only origin/main on main. The configured fetch
+mapping must be the standard heads/* to remote/* mapping or the exact matching
+trunk mapping; custom mappings, feature sources, tags, revision expressions,
+extra sources and other merge options are refused. Unknown Git global context
+overrides also refuse the exception. The hook only permits the command; Git
+rejects divergence or obstructing local work without a forced update.
+Repository-local loom.protectMain=false retains the explicit opt-out.
 This opt-out affects the host hook, not the separate native hooks below.
 Malformed/missing payload also exits 2. Push reminders may emit a host
 JSON systemMessage on stdout and a diagnostic on stderr; reminder failures and
@@ -195,8 +203,8 @@ print loom: diagnostics on stderr, exit 2, without BLOCK. Inspect origin and
 repair default metadata as directed before retry. Native hooks protect main,
 master and the origin default branch, but are ordinary Git safeguards, not a
 security boundary or proof of remote branch protection. Help grants no consent.
-Global options before the Git verb, wrappers and later compound commands can
-evade the host matcher. Native hooks do not intercept fast-forward merges or
+Shell wrappers, scripts and aliases remain outside the host parser.
+Native hooks do not intercept fast-forward merges or
 reset/rebase; Git options that skip hooks can bypass applicable native checks.
 """,
     "land": """land — merge an accepted PR or clean up merged changes

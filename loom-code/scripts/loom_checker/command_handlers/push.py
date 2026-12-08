@@ -1,6 +1,8 @@
 """Shell feedback and explicitly installed native Git branch protection.
 
-Direct Git merge, commit, or push on main/master is refused. A publication command's most
+Direct Git merge, commit, or push on main/master is refused, except explicit
+fast-forward-only synchronization from an unambiguous corresponding remote trunk.
+A publication command's most
 common shape earns one reminder line naming the branch's verification
 status, every other shape is silent, and a failure inside that path allows
 (spec 2026-09-22-publication-floor-moves-to-github REQ-4, REQ-12). The one
@@ -228,7 +230,8 @@ def _protect_main(command: str, cwd: Path) -> bool:
     `git switch`/`git checkout` sets that checkout's branch, and a `( … )`
     group keeps its `cd` and branch changes inside it. A Git commit, merge
     or push on main/master, or a push whose destination is main/master from
-    any branch, is refused. A directory that cannot be resolved leaves that
+    any branch, is refused, except a corresponding remote-trunk ff-only merge.
+    A directory that cannot be resolved leaves that
     command unjudged; `bash -c`, scripts and other wrappers stay outside the
     guard."""
     here: Path | None = cwd
@@ -341,9 +344,14 @@ def _switch_target(verb: str, args: list[str], where: Path) -> str | None:
 
 def _git_on_main(args: list[str], where: Path | None, branches: dict[str, str]) -> bool:
     index = 0
+    sync_context = True
     while index < len(args) and args[index].startswith("-"):
         if args[index] == "-C" and index + 1 < len(args):
             where = _resolve(where, args[index + 1])
+        elif args[index] == "-c" and index + 1 < len(args):
+            sync_context &= args[index + 1].startswith("core.pager=")
+        elif args[index] not in {"--no-pager", "--paginate"}:
+            sync_context = False
         index += 2 if args[index] in GIT_VALUE_OPTIONS | {"-C"} else 1
     verb, rest = (args[index], args[index + 1:]) if index < len(args) else ("", [])
     if where is None:
@@ -360,7 +368,7 @@ def _git_on_main(args: list[str], where: Path | None, branches: dict[str, str]) 
         return False
     branch = (branches.get(_checkout(where)) if branches else None) or current_branch(where)
     if branch in PROTECTED:
-        return True
+        return not (verb == "merge" and sync_context and _remote_trunk_sync(rest, where, branch))
     if verb == "push" and "--mirror" in rest:
         return True
     # --all (alias --branches) pushes every local branch, so a local main/master reaches the remote one.
@@ -371,6 +379,33 @@ def _git_on_main(args: list[str], where: Path | None, branches: dict[str, str]) 
         return True
     return verb == "push" and any(_branch_name(dst, branch) in PROTECTED
                                   for dst in _push_destinations(rest))
+
+
+def _remote_trunk_sync(args: list[str], where: Path, branch: str) -> bool:
+    """Recognize one unambiguous remote trunk; Git checks history and worktree safety."""
+    if "--ff-only" not in args:
+        return False
+    sources = [arg for arg in args if arg not in {"--ff-only", "--no-edit"}]
+    if len(sources) != 1 or any(arg.startswith("-") for arg in sources):
+        return False
+    source = sources[0]
+    remotes = (git_maybe(where, "remote") or "").splitlines()
+    candidates = [f"refs/remotes/{remote}/{branch}" for remote in remotes
+                  if source in {f"{remote}/{branch}", f"refs/remotes/{remote}/{branch}"}]
+    if len(candidates) != 1:
+        return False
+    target = candidates[0]
+    # These are Git's DWIM ref candidates, including a same-named tag or local branch.
+    names = {source, f"refs/{source}", f"refs/tags/{source}", f"refs/heads/{source}",
+             f"refs/remotes/{source}", f"refs/remotes/{source}/HEAD"}
+    resolved = {name for name in names if git_maybe(where, "show-ref", "--verify", "--hash", name)}
+    if resolved != {target}:
+        return False
+    remote = target[len("refs/remotes/"):-(len(branch) + 1)]
+    fetch = (git_maybe(where, "config", "--get-all", f"remote.{remote}.fetch") or "").splitlines()
+    allowed = {f"refs/heads/*:refs/remotes/{remote}/*", f"refs/heads/{branch}:{target}"}
+    # Stay conservative for custom fetch mappings: a remote/main name alone is not provenance.
+    return bool(fetch) and all(spec.removeprefix("+") in allowed for spec in fetch)
 
 
 def _push_destinations(args: list[str]) -> list[str]:

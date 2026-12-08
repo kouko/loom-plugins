@@ -1,5 +1,5 @@
 # Protected trunk synchronization — plan
-intent: 2026-12-08-main-fast-forward-sync@c0b693c3
+intent: 2026-12-08-main-fast-forward-sync@b4bc9af89
 charter: 1.1
 
 ## Current State Evidence
@@ -18,7 +18,7 @@ charter: 1.1
 
 ### Wave 2
 **W2-01 Synchronize protection documentation and release metadata** after: W1-01 acceptance: 1, 2, 4, 5
-- Files: loom-code/scripts/loom_checker.py, loom-code/README*.md, README.md, loom-code/.claude-plugin/plugin.json, loom-code/CHANGELOG.md, loom-code/tests/test_write_plan_station_text.py, derived manifests
+- Files: loom-code/scripts/loom_checker.py, loom-code/README*.md, README.md, loom-code/.claude-plugin/plugin.json, loom-code/CHANGELOG.md, loom-code/tests/test_write_plan_station_text.py, loom-code/hooks/agy_adapter.py (header only), derived manifests
 - Test: A1 positive: release-sync; negative: stale-version. A2 positive: protection-contract; negative: overbroad-exception. A4 positive: shared-entry; boundary: adapter-contract. A5 positive: unchanged-optout; boundary: release-pin.
 - Risk: agent-decided — retain existing parser and shared host entry; change no land cleanup policy. Bump minor for protection guidance, add CHANGELOG section, update README versions and pin, derive manifests with sync_codex_manifests.py.
 
@@ -32,4 +32,4 @@ charter: 1.1
 1. agent-decided — origin/main is allowed only when it resolves unambiguously to the corresponding remote tracking ref; tags, revisions, extra sources, and conflicting merge options must not broaden the exception.
 2. agent-decided — Git remains responsible for stopping divergent history and obstructing local changes; permit the command without modifying files in the hook.
 3. user-decided — kouko confirmed the scope and automatic non-forced push plus Ready PR on 2026-12-08; merge remains separate.
-4. agent-decided — reuse the dedicated main-pull-block worktree branch for this change; it was clean before the intent draft and already names the reported defect.
+4. agent-decided — retain the dedicated main-pull-block worktree and rename its branch to fix/2026-12-08-main-fast-forward-sync for canonical publication and cleanup identification; it was clean before the intent draft.
