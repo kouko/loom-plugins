@@ -32,6 +32,11 @@ charter: 1.1
 - Test: A1 positive: declared-read-populations; negative: package-saving-credit. A2 positive: native-and-manual-branches; boundary: faithful-fit. A3 positive: correction-before-pin; negative: premature-review. A4 positive: paired-task-success; boundary: execution-variance.
 - Risk: agent-decided — interleave two fresh executions per package, identical input/replies, preserving all outputs. Independent assessment judges task success, not wording/review grades. Separate shared defects, candidate gaps and variation; this bounded sample cannot establish causality. No application here.
 
+**W1-07 Retain the requested current-source verbatim diagnostic** after: W1-05 acceptance: 1, 2, 3, 4
+- Files: docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/
+- Test: A1 positive: current-frozen-account; negative: relocation-saving-credit. A2 positive: paired-artifact-assessment; boundary: unresolved-reply. A3 positive: preserved-authority; negative: reopened-choice. A4 positive: retained-negative-captures; boundary: incomplete-telemetry.
+- Risk: user-decided — 2026-12-08 retry keeps original wording and prior bounds. One further product execution per condition, on main eefaaa76; preserve source-domain inputs, incomplete captures and all judgments. No application or publication from this pair.
+
 **W1-06 Validate other routes and decide source application** after: W1-05 acceptance: 1, 2, 3, 4
 - Files: loom-design/skills/write-spec/, loom-design/tests/spec/test_write_spec_contract.py, docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/
 - Test: A1 positive: whole-package-account; negative: unsupported-efficiency. A2 positive: engineering-and-product-spec; boundary: consent-route. A3 positive: correction-and-consent; negative: missing-authority. A4 positive: independent-task-judgments; boundary: standalone-dogfood.
@@ -57,3 +62,4 @@ charter: 1.1
 6. agent-decided — this is internal guidance, needs-design no, with no carried product behavior details or new irreversible user-data operation. Retain the existing confirmed intent; no additional spec is needed.
 7. agent-decided — changed obligation: original-text extraction/source reconstruction replaces compressed rewriting/package reduction. W1-02 retains exhausted retries; W1-04 owns the new transformation oracle. No formal Closing Review began. Prior failures remain diagnostic history, never passing evidence for the new package.
 8. agent-decided — W1-05 completed four captures, with mixed/shared outcome deficiencies and reader disagreement (evidence/verbatim-result.md). Hold before W1-06: task success remains insufficiently demonstrated; declared reading grew nine words. No extraction-caused regression, source application or package-level passing verdict is claimed.
+9. user-decided — 「可以重新試試看原本搬移嗎」 requests the bounded current-source pair, recorded in evidence/verbatim-retry-20261208.md. Each condition retains its third execution; old rewrite failures remain exhausted. Outcome FAIL/UNGRADABLE; no application, further actor retry or added scope.
