@@ -1,0 +1,35 @@
+# Protected trunk synchronization — plan
+intent: 2026-12-08-main-fast-forward-sync@c0b693c3
+charter: 1.1
+
+## Current State Evidence
+- Forward: `loom-code/scripts/loom_checker/command_handlers/push.py::_git_on_main` refuses every merge on main/master without inspecting merge arguments.
+- Reverse: `loom-code/tests/test_main_branch_hook.py::_hook` drives the shared public hook through a subprocess.
+- Error: `loom-code/scripts/loom_checker/command_handlers/push.py::cmd_push` returns exit 2 and the existing protected-branch refusal.
+- Data: `loom-code/scripts/loom_checker/command_handlers/land.py::sync_trunk` uses explicit fast-forward merging from origin trunk.
+- Boundary: `loom-code/tests/test_main_branch_hook.py` covers effective directories, branch transitions, protected destinations, opt-out, and unsupported wrappers.
+
+## Task DAG
+### Wave 1
+**W1-01 Permit corresponding remote-trunk fast-forward synchronization** after: none acceptance: 1, 2, 3, 4, 5
+- Files: loom-code/scripts/loom_checker/command_handlers/push.py (entry cmd_push), loom-code/tests/test_main_branch_hook.py, loom-code/tests/test_agy_adapter.py, loom-code/tests/test_opencode_loader.py
+- Test: A1 positive: remote-sync; negative: feature-source. A2 positive: protected-mutations; boundary: unsafe-options. A3 positive: preserved-files; negative: divergent-history. A4 positive: effective-checkout-adapters; negative: ambiguous-source. A5 positive: feature-and-optout; boundary: existing-refusals.
+- Risk: agent-decided — require explicit ff-only and one unambiguous corresponding remote-trunk ref; delegate history and worktree safety to Git. Preserve and widen test_main_branch_hook.py coverage; never allow arbitrary ff-only feature merges.
+
+### Wave 2
+**W2-01 Synchronize protection documentation and release metadata** after: W1-01 acceptance: 1, 2, 4, 5
+- Files: loom-code/scripts/loom_checker.py, loom-code/README*.md, README.md, loom-code/.claude-plugin/plugin.json, loom-code/CHANGELOG.md, loom-code/tests/test_write_plan_station_text.py, derived manifests
+- Test: A1 positive: release-sync; negative: stale-version. A2 positive: protection-contract; negative: overbroad-exception. A4 positive: shared-entry; boundary: adapter-contract. A5 positive: unchanged-optout; boundary: release-pin.
+- Risk: agent-decided — retain existing parser and shared host entry; change no land cleanup policy. Bump minor for protection guidance, add CHANGELOG section, update README versions and pin, derive manifests with sync_codex_manifests.py.
+
+## Simplicity check
+- none found
+
+## Questions asked
+① — what — 這是否符合你要的範圍？
+
+## Risks
+1. agent-decided — origin/main is allowed only when it resolves unambiguously to the corresponding remote tracking ref; tags, revisions, extra sources, and conflicting merge options must not broaden the exception.
+2. agent-decided — Git remains responsible for stopping divergent history and obstructing local changes; permit the command without modifying files in the hook.
+3. user-decided — kouko confirmed the scope and automatic non-forced push plus Ready PR on 2026-12-08; merge remains separate.
+4. agent-decided — reuse the dedicated main-pull-block worktree branch for this change; it was clean before the intent draft and already names the reported defect.
