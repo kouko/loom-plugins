@@ -383,6 +383,7 @@ def _git_on_main(args: list[str], where: Path | None, branches: dict[str, str]) 
 
 def _remote_trunk_sync(args: list[str], where: Path, branch: str) -> bool:
     """Recognize one unambiguous remote trunk; Git checks history and worktree safety."""
+    # --ff-only refuses non-fast-forward history: https://git-scm.com/docs/git-merge
     if "--ff-only" not in args:
         return False
     sources = [arg for arg in args if arg not in {"--ff-only", "--no-edit"}]
@@ -396,12 +397,16 @@ def _remote_trunk_sync(args: list[str], where: Path, branch: str) -> bool:
         return False
     target = candidates[0]
     # These are Git's DWIM ref candidates, including a same-named tag or local branch.
+    # SPECIFYING REVISIONS: https://git-scm.com/docs/git-rev-parse
+    # --verify requires an exact ref path; --hash emits its object ID:
+    # https://git-scm.com/docs/git-show-ref
     names = {source, f"refs/{source}", f"refs/tags/{source}", f"refs/heads/{source}",
              f"refs/remotes/{source}", f"refs/remotes/{source}/HEAD"}
     resolved = {name for name in names if git_maybe(where, "show-ref", "--verify", "--hash", name)}
     if resolved != {target}:
         return False
     remote = target[len("refs/remotes/"):-(len(branch) + 1)]
+    # CONFIGURED REMOTE-TRACKING BRANCHES: https://git-scm.com/docs/git-fetch
     fetch = (git_maybe(where, "config", "--get-all", f"remote.{remote}.fetch") or "").splitlines()
     allowed = {f"refs/heads/*:refs/remotes/{remote}/*", f"refs/heads/{branch}:{target}"}
     # Stay conservative for custom fetch mappings: a remote/main name alone is not provenance.
