@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGIN = REPO / "file-preview"
-CURRENT = "0.2.0"
+CURRENT = "0.2.1"
 
 
 def test_plugin_listed_and_versions_synchronized() -> None:

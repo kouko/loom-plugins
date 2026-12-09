@@ -6,7 +6,7 @@ Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文*
 
 > Claude Code 的 mod：Claude 回覆內文與檔案工具列中的檔案路徑可以點擊，點一下就在對話旁邊預覽該檔案。
 
-**Version**：0.2.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：0.2.1 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 功能
 
@@ -24,6 +24,16 @@ Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文*
 - Claude Code 2.1.337 以上。
 - 終端機全螢幕模式，或 Claude Code 桌面版。一般終端模式下不處理點擊。
 - 只支援 Claude Code；沒有 Codex、OpenCode、Antigravity CLI 版本。
+
+### Claude Code 不認得的終端機（herdr）
+
+Claude Code 只在它認得的終端機中啟用可點擊的連結。在 herdr 或其他它不認得的終端機裡，回覆中的路徑會顯示成 `path (url)`，點擊路徑不會打開預覽。請在啟動 Claude Code 之前設定 `FORCE_HYPERLINK=1`（建議只在該終端機設定），路徑就會變成一般可點擊的連結並打開預覽。zsh 寫法：
+
+```zsh
+if [[ ${TERM_PROGRAM:-} == herdr ]]; then
+  export FORCE_HYPERLINK=1
+fi
+```
 
 ## 安裝
 

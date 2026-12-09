@@ -6,7 +6,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 
 > A Claude Code mod: file paths in Claude's reply and in file tool rows are clickable, and clicking one previews the file beside the conversation.
 
-**Version**: 0.2.0 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
+**Version**: 0.2.1 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
 
 ## What it does
 
@@ -24,6 +24,16 @@ It only reads files and git information; it changes no file and sends nothing of
 - Claude Code 2.1.337 or later.
 - The fullscreen terminal renderer or the Claude Code desktop app. In the classic terminal renderer a click is not handled.
 - Claude Code only: there is no Codex, OpenCode or Antigravity CLI version.
+
+### Terminals Claude Code does not recognize (herdr)
+
+Claude Code turns on clickable links only in terminals it recognizes. In herdr, and in any other terminal it does not recognize, a reply path is drawn as `path (url)` and clicking the path does not open the preview. Set `FORCE_HYPERLINK=1` before starting Claude Code, ideally only in that terminal, and the path becomes a plain clickable link that opens the preview. In zsh:
+
+```zsh
+if [[ ${TERM_PROGRAM:-} == herdr ]]; then
+  export FORCE_HYPERLINK=1
+fi
+```
 
 ## Install
 
