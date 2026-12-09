@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.98.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.99.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -220,11 +220,28 @@ says "fine". Stations call it at intake, for `reviewer-count` and for
 on committed content and generates the content-bound attestation. The installed `PreToolUse` hook
 runs it again before `git push` and `gh pr create`: it recomputes the content
 digest and validates that evidence without replaying tests or probes.
-The same hook blocks `git merge`, `git commit`, and `git push` when the Git
-command starts the shell input on `main` or `master`, even if `&&` or `;`
-follows it. Feature-branch work continues. A prefixed command such as
-`cd ... && git push`, a wrapper, or a script is outside this guard; the
-repo-local `loom.protectMain=false` setting opts out a specific repository.
+The same shared host hook blocks direct commits, merges and pushes on `main`
+or `master`, and pushes targeting those branches. It follows recognized `cd`,
+`git -C`, branch switches and compound commands. The bounded merge exception
+allows `git merge --ff-only origin/main` on `main` (likewise `master`, or another
+configured remote), with optional `--no-edit` / `--no-autostash` and one unambiguous short or full
+remote-tracking ref. Fetch mappings must be the standard `heads/*` to remote
+mapping or the exact corresponding trunk mapping; custom mappings, feature
+sources, tags, revision expressions, extra sources and other merge options are
+refused. Unknown Git global context overrides also refuse the exception.
+Nonempty `branch.<trunk>.mergeoptions` are refused rather than reinterpreted.
+With `merge.autostash` enabled and tracked or staged changes present, include
+`--no-autostash`; clean or untracked-only work needs no extra flag.
+For synchronization only, leading environment assignments and redirections
+invalidate the exception. Only recognized `cd` may precede synchronization.
+Run fetch and merge in separate tool calls so validation sees fetched refs,
+including newly followed tags. Other earlier commands also require a separate
+call; the hook does not emulate their effects. If a fetched tag shadows the
+short source, use the unambiguous full ref such as `refs/remotes/origin/main`.
+The hook permits the command; Git rejects divergence or obstructing local work
+without discarding it. Feature-branch work and the repository-local
+`loom.protectMain=false` opt-out retain their behavior. Shell wrappers, scripts
+and aliases remain outside the parser. This changes no `land` cleanup policy.
 
 Existing Swift verification can also use completed `.xcresult` bundles from
 Xcode app or xcodebuild through the same schema-0.4.0 reader. Native target/test

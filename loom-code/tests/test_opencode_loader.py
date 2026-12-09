@@ -291,6 +291,7 @@ def test_push_reminder_uses_session_directory(tmp_path: Path):
 @pytest.mark.parametrize("command, refused", [
     ("cd {main} && git commit -m change", True),
     ("git -C {main} merge feature", True),
+    ("git -C {main} merge --ff-only origin/main", False),
     ("git push origin HEAD:main", True),
     ("git push origin HEAD:feature", False),
 ])
@@ -301,6 +302,8 @@ def test_main_spellings_refused_from_feature_session(tmp_path: Path, command, re
                     "commit", "-q", "--allow-empty", "-m", "initial"], check=True)
     subprocess.run(["git", "-C", str(main), "worktree", "add", "-q", "-b", "feature", str(feature)],
                    check=True)
+    subprocess.run(["git", "-C", str(main), "remote", "add", "origin", "../published"], check=True)
+    subprocess.run(["git", "-C", str(main), "update-ref", "refs/remotes/origin/main", "main"], check=True)
     call = {"tool": "shell", "sessionID": "root", "id": "c7",
             "input": {"command": command.format(main=main)}}
     env = {**os.environ, "STUB_SESSION_DIR": str(feature)}
