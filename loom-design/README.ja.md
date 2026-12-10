@@ -53,7 +53,7 @@ flowchart TD
 - **ツール** — `product-principles`・`design-system`・`architecture-design` は頼まれたときに
   動き、それぞれプロジェクトのルートに常設ドキュメントを 1 つ書く。フローの段階
   ではない。
-- **プロトタイプ** — `prototype` は、重要な設計判断に操作による比較が役立つとき、または新しいアイデアが追求に値するか手早く試すとき、
+- **プロトタイプ** — `prototype` は、重要な設計判断に操作による比較が役立つとき、または新しいアイデアが追求に値するかをコンセプトプロトタイプで判断するとき、
   description から独立して選択できる。必須の段階ではなく、既存ステーション間の引き渡しは変わらない。
 
 ## Skills
@@ -66,7 +66,7 @@ flowchart TD
 | [`design-system`](skills/design-system/README.md) | ツール | `DESIGN.md` | UI を持つプロダクトのビジュアルシステムを ratify する：色・タイポグラフィ・余白・形状・コンポーネントの token。 |
 | [`architecture-design`](skills/architecture-design/README.md) | ツール | `ARCHITECTURE.md` | ユーザーと一緒にプロジェクトのアーキテクチャを設計する：モジュール境界・技術選定・フォルダ構成・CI ステージ。その後、各ルールをガードテストで裏付ける。 |
 | [`design-research`](skills/design-research/README.md) | ツール | 調査記録 | 設計判断に影響する証拠の不足を調べ、選択肢を比較し、結果を元のタスクに戻す。 |
-| [`prototype`](skills/prototype/README.md) | ツール | 隔離されたプロトタイプ | 操作による探索が有用か判断し、ロジックや UI の選択肢を比較する。新しいアイデアを使い捨てで手早く試すこともできる。プロトタイプを本番コードへ持ち込まない。 |
+| [`prototype`](skills/prototype/README.md) | ツール | 隔離されたプロトタイプ | 操作による探索が有用か判断し、ロジックや UI の選択肢を比較する。新しいアイデアを使い捨てのコンセプトプロトタイプで判断することもできる。プロトタイプを本番コードへ持ち込まない。 |
 | [`using-loom-design`](skills/using-loom-design/README.md) | ルーター | — | 任意：プロダクト定義に関する幅広い依頼を既存のプロダクト定義用 6 skills のどれかに振り分ける。`prototype` は独立して選択できる。前提条件ではなく、各 skill は直接呼び出せる。 |
 
 **常設ドキュメント。** リポジトリに ratify 済みの `PRINCIPLES.md` が無い

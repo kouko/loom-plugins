@@ -16,7 +16,7 @@ Three exploration paths are available:
   rules or state transitions, with visible state, free-play and guided scenarios.
 - UI: an isolated set of meaningfully different interface structures, with
   comparable tasks and data and a way to switch between variants.
-- Idea: a quick throwaway try-out of a new idea where the key moment works and
+- Concept: a quick throwaway concept prototype of a new idea where the key moment works and
   the rest is faked, ending with a verdict and a brief for capture-intent.
 
 The result is an optional design artifact, not production code or a new

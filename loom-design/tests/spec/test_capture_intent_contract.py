@@ -132,16 +132,17 @@ def test_step_4_runs_complexity_check_in_the_one_message() -> None:
 STEP_1 = "## Step 1 — Interview"
 
 
-def test_interview_offers_idea_try_out_without_a_new_stop() -> None:
+def test_interview_offers_concept_prototype_without_a_new_stop() -> None:
     """A4 positive, A6 boundary: offer lives in interview.md read from Step 1."""
     text = _text()
     interview = (SKILL.parent / "references/interview.md").read_text(encoding="utf-8")
     offer = _flat(_section(interview, "## New idea"))
     assert "`loom-design:prototype`" in offer and "`what`" in offer
+    assert "concept prototype" in offer and "try-out" not in offer
     assert re.search(r"source code is not kept", offer)
     assert re.search(r"interview turn, not a decision point", offer)
     assert "`references/interview.md`" in _section(text, STEP_1)
-    assert "idea try-out" not in text
+    assert "concept prototype" not in text
     assert NO_SECOND_STOP in _flat(_section(text, STEP_4))
 
 

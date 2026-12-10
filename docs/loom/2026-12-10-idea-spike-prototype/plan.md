@@ -1,4 +1,4 @@
-# Offer a quick throwaway try-out before building a new idea — plan
+# Offer a quick throwaway concept prototype before building a new idea — plan
 intent: 2026-12-10-idea-spike-prototype@43241b182
 spec: docs/loom/2026-12-10-idea-spike-prototype/spec.md@613fe6e69
 charter: 1.1
@@ -7,12 +7,12 @@ charter: 1.1
 
 Wave 1 — the two skill surfaces (independent files, no shared symbols).
 
-**W1-01 Idea try-out mode in prototype**  after: none  acceptance: 1, 2, 3, 5, 6
-- Files: loom-design/skills/prototype/SKILL.md, loom-design/skills/prototype/references/idea.md, loom-design/skills/prototype/README.md, loom-design/tests/test_prototype_package.py, tests/test_loom_skill_description_catalog.py
-- Test: A1 positive: idea-reference-routed; negative: idea-reference-missing-fails. A2 positive: verdict-brief-pinned; negative: no-verdict-fails. A3 positive: fifteen-minute-aim-pinned; boundary: thirty-minute-stop-pinned. A5 positive: normal-path-after-tryout; negative: no-authority-claims. A6 positive: logic-ui-routes-kept; negative: ui-route-removed-fails.
+**W1-01 Concept prototype mode in prototype**  after: none  acceptance: 1, 2, 3, 5, 6
+- Files: loom-design/skills/prototype/SKILL.md, loom-design/skills/prototype/references/concept.md, loom-design/skills/prototype/README.md, loom-design/tests/test_prototype_package.py, tests/test_loom_skill_description_catalog.py
+- Test: A1 positive: idea-reference-routed; negative: idea-reference-missing-fails. A2 positive: verdict-brief-pinned; negative: no-verdict-fails. A3 positive: fifteen-minute-aim-pinned; boundary: thirty-minute-stop-pinned. A5 positive: normal-path-after-concept-prototype; negative: no-authority-claims. A6 positive: logic-ui-routes-kept; negative: ui-route-removed-fails.
 - Risk: agent-decided third reference per Module Criteria add; description pin updated; README lists exploration paths; per spec Design decision.
 
-**W1-02 Capture-intent offers the try-out**  after: none  acceptance: 4, 6
+**W1-02 Capture-intent offers the concept prototype**  after: none  acceptance: 4, 6
 - Files: loom-design/skills/capture-intent/references/interview.md, loom-design/tests/spec/test_capture_intent_contract.py
 - Test: A4 positive: offer-states-purpose-and-source-discarded; negative: offer-outside-interview-fails. A6 positive: existing-interview-text-kept; boundary: non-new-idea-no-offer-and-single-stop-kept.
 - Risk: agent-decided: offer lives in interview.md because SKILL.md body sits at its 3500-word test cap; per spec Design decision.
@@ -41,5 +41,5 @@ Wave 3 — probe graduation.
 ① — consequence — 是 (confirming option B over the smaller alternative, and automatic PR publication)
 
 ## Risks
-1. user-decided — option B: capture-intent offers the try-out itself, because routing on the user's own words could misread requests.
-2. Behavioural triggering is prose; text pins cannot prove a model offers the try-out, so acceptance testing must exercise it.
+1. user-decided — option B: capture-intent offers the concept prototype itself, because routing on the user's own words could misread requests.
+2. Behavioural triggering is prose; text pins cannot prove a model offers the concept prototype, so acceptance testing must exercise it.

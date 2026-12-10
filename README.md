@@ -100,7 +100,7 @@ planning onward; intent and spec work alone.
 | [`design-system`](loom-design/skills/design-system/README.md) | Ratify a visual `DESIGN.md`: colour, type, layout and component tokens. |
 | [`architecture-design`](loom-design/skills/architecture-design/README.md) | Design and ratify `ARCHITECTURE.md`: module boundaries, tech choices, folder layout and CI stages, each rule backed by a guard test. |
 | [`design-research`](loom-design/skills/design-research/README.md) | Resolve consequential design evidence gaps, compare relevant alternatives and retain research before returning to the original task. |
-| [`prototype`](loom-design/skills/prototype/README.md) | Independently assess whether interactive exploration would resolve a design choice, then build an isolated logic or UI prototype when useful, or quickly try out a new idea as a throwaway. |
+| [`prototype`](loom-design/skills/prototype/README.md) | Independently assess whether interactive exploration would resolve a design choice, then build an isolated logic or UI prototype when useful, or build a throwaway concept prototype to judge whether a new idea is worth pursuing. |
 | [`using-loom-design`](loom-design/skills/using-loom-design/README.md) | Optional router to the right product-definition skill. |
 
 ## loom-code

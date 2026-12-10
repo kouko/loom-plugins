@@ -1,4 +1,4 @@
-# Idea try-out
+# Concept prototype
 
 Use this when the user wants to quickly see whether a new idea is worth pursuing before building it properly. The question is whether the idea is worth pursuing; the alternatives are pursuing it or dropping it.
 
@@ -9,6 +9,6 @@ Use this when the user wants to quickly see whether a new idea is worth pursuing
 - End with a short report:
   - Verdict: holds, unclear, or does not hold, with one line of reason.
   - A list of what was faked.
-  - A short brief the user can paste to start the formal Loom path through capture-intent: the idea, what the try-out showed, and the open questions.
+  - A short brief the user can paste to start the formal Loom path through capture-intent: the idea, what the concept prototype showed, and the open questions.
 
-The try-out does not confirm intent, approve a specification or satisfy acceptance. Its source is not carried into production; any later build starts from capture-intent and follows the normal Loom path and its tests.
+The concept prototype does not confirm intent, approve a specification or satisfy acceptance. Its source is not carried into production; any later build starts from capture-intent and follows the normal Loom path and its tests.

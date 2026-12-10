@@ -29,12 +29,12 @@ idea and gets no offer.
 When the request is to build a new idea, not a change to existing behaviour
 or a bug fix, offer one `what` question before drafting, even when every
 required field is already present: try it out quickly
-first (`loom-design:prototype`, idea try-out), or build it properly. Say
-plainly that the try-out only judges whether the idea is worth pursuing and
+first (`loom-design:prototype`, concept prototype), or build it properly. Say
+plainly that the concept prototype only judges whether the idea is worth pursuing and
 that its source code is not kept; a proper build starts fresh. Choosing the
-try-out pauses intake with nothing written; the offer is an interview turn,
+concept prototype pauses intake with nothing written; the offer is an interview turn,
 not a decision point. A request that
-brings a try-out brief or result goes straight to drafting. Other requests
+brings a concept prototype brief or result goes straight to drafting. Other requests
 get no offer.
 
 ## Engineering question bank

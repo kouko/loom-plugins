@@ -1,7 +1,7 @@
 ---
 name: prototype
 description: |
-  Decide whether an interactive prototype is needed before implementation; explore unresolved UI workflows or business rules when hands-on evidence can change a decision, or quickly try out a new idea.
+  Decide whether an interactive prototype is needed before implementation; explore unresolved UI workflows or business rules when hands-on evidence can change a decision, or build a concept prototype to judge whether an idea is worth pursuing.
 ---
 
 # Prototype
@@ -24,7 +24,7 @@ State the recommendation (prototype now or not), the unresolved question, and wh
 
 - Does a rule or sequence of actions produce the intended state? Read `references/logic.md`.
 - Which interface structure or interaction best supports the task? Read `references/ui.md`.
-- Is a new idea worth pursuing? Read `references/idea.md` for a quick throwaway try-out.
+- Is a new idea worth pursuing? Read `references/concept.md` for a quick throwaway concept prototype.
 
 Resolve consequential ambiguity about the outcome, not routine implementation choices. State any assumptions and distinguish existing behavior (inspect its source) from proposed alternatives.
 
