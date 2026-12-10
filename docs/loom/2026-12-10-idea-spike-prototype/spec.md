@@ -19,7 +19,7 @@ REQ-6 — Existing uses unchanged
 ## Design decision
 - agent-decided: add the try-out as a third artifact reference (`references/idea.md`) routed from prototype's "Choose the artifact" list, matching the existing per-capability split (Module Criteria add = one file plus one routing entry).
 - agent-decided: relax decision condition 1 only by stating that whether a new idea is worth pursuing counts as the unresolved decision; conditions 2 and 3 stay.
-- agent-decided: the offer sits in capture-intent Step 1 (interview), before drafting, so choosing the try-out skips writing a full intent; it is a `what` question and adds no stop. Choosing the try-out pauses intake; nothing is written.
+- agent-decided: the offer sits in capture-intent's interview (`references/interview.md`, which Step 1 already requires reading; SKILL.md body is at its 3500-word test cap), before drafting, so choosing the try-out skips writing a full intent; it is a `what` question and adds no stop. Choosing the try-out pauses intake; nothing is written.
 - user-decided — option B over the smaller alternative (route only on the user's own "try first" words): word-based routing could misread requests.
 - Placement in loom-design, per the user's "Explore 這一層是不是應該是放在 loom-design 裡比較適合？".
 

@@ -13,9 +13,9 @@ Wave 1 — the two skill surfaces (independent files, no shared symbols).
 - Risk: agent-decided third reference per Module Criteria add; description pin updated; README lists exploration paths; per spec Design decision.
 
 **W1-02 Capture-intent offers the try-out**  after: none  acceptance: 4, 6
-- Files: loom-design/skills/capture-intent/SKILL.md, loom-design/tests/spec/test_capture_intent_contract.py
-- Test: A4 positive: offer-states-purpose-and-source-discarded; negative: offer-outside-step1-fails. A6 positive: existing-interview-text-kept; boundary: non-new-idea-no-offer-and-single-stop-kept.
-- Risk: SKILL.md near 3750-word soft target; addition capped near 80 words; agent-decided placement in Step 1 per spec Design decision.
+- Files: loom-design/skills/capture-intent/references/interview.md, loom-design/tests/spec/test_capture_intent_contract.py
+- Test: A4 positive: offer-states-purpose-and-source-discarded; negative: offer-outside-interview-fails. A6 positive: existing-interview-text-kept; boundary: non-new-idea-no-offer-and-single-stop-kept.
+- Risk: agent-decided: offer lives in interview.md because SKILL.md body sits at its 3500-word test cap; per spec Design decision.
 
 Wave 2 — release.
 
