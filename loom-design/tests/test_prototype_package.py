@@ -31,3 +31,11 @@ def test_concept_prototype_pins_verdict_time_box_and_authority_boundary():
     assert re.search(r"\b15 minutes\b", text) and re.search(r"\b30 minutes\b", text)
     assert "capture-intent" in text and "faked" in text
     assert re.search(r"[Ss]ource is not carried into production", text)
+
+
+def test_concept_prototype_tracks_its_own_elapsed_time():
+    """A3 positive and boundary: start time recorded, checked, stop unprompted."""
+    text = " ".join((PACKAGE / "references/concept.md").read_text().split())
+    assert re.search(r"[Rr]ecord the start time", text) and "`date`" in text
+    assert re.search(r"check elapsed time before each substantial step", text)
+    assert re.search(r"without waiting to be told", text)
