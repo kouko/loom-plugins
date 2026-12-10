@@ -19,6 +19,16 @@ question count merely to make the interview look complete.
 
 When a project-specific term has multiple meanings that would change the requested outcome, consult relevant existing glossary or definitions and current code or documentation. Explain the concrete behavioral difference and ask only the unresolved user-owned meaning; do not ask the user to investigate facts or choose implementation details. Record the confirmed meaning in the intent where it affects Acceptance. Do not invent a glossary or update one before its meaning is settled.
 
+## New idea
+
+When the request is to build a new idea, not a change to existing behaviour
+or a bug fix, offer one `what` question before drafting: try it out quickly
+first (`loom-design:prototype`, idea try-out), or build it properly. Say
+plainly that the try-out only judges whether the idea is worth pursuing and
+that its source code is not kept; a proper build starts fresh. Choosing the
+try-out pauses intake with nothing written; this adds no stop. Other requests
+get no offer.
+
 ## Engineering question bank
 
 1. **(what)** What goes wrong today, and who notices it?

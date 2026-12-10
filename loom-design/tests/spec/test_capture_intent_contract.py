@@ -129,6 +129,30 @@ def test_step_4_runs_complexity_check_in_the_one_message() -> None:
         assert sentence in step_4, sentence
 
 
+STEP_1 = "## Step 1 — Interview"
+IDEA_TRY_OUT_OFFER = (
+    "When the request is to build a new idea, not a change to existing "
+    "behaviour or a bug fix, offer one `what` question before drafting: try "
+    "it out quickly first (`loom-design:prototype`, idea try-out), or build "
+    "it properly.",
+    "Say plainly that the try-out only judges whether the idea is worth "
+    "pursuing and that its source code is not kept; a proper build starts fresh.",
+    "Choosing the try-out pauses intake with nothing written; this adds no stop.",
+    "Other requests get no offer.",
+)
+
+
+def test_interview_offers_idea_try_out_without_a_new_stop() -> None:
+    """A4 positive, A6 boundary: offer lives in interview.md read from Step 1."""
+    text = _text()
+    interview = _flat((SKILL.parent / "references/interview.md").read_text(encoding="utf-8"))
+    for sentence in IDEA_TRY_OUT_OFFER:
+        assert sentence in interview, sentence
+    assert "`references/interview.md`" in _section(text, STEP_1)
+    assert "idea try-out" not in text
+    assert NO_SECOND_STOP in _flat(_section(text, STEP_4))
+
+
 def test_critique_named_only_in_step_4() -> None:
     """A1 negative: no other step runs it, and no path reaches into loom-workflow."""
     text = _text()
