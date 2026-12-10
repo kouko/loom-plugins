@@ -12,6 +12,11 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.30.0] — 2026-12-10 — Idea try-out
+
+- `prototype` gains an idea try-out (`references/idea.md`): a throwaway build to try a new idea before committing to it.
+- The capture-intent interview offers a throwaway try-out for a new idea, stating its purpose and that the source is not kept.
+
 ## [2.29.1] — 2026-12-07 — Station summary wording
 
 - Station-summary row wording names the checker-run package suite and its reuse in finalize-review. No field, rule or contract change.
