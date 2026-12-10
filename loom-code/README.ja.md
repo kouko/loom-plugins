@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.99.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.100.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -77,6 +77,7 @@ flowchart TD
 | [`external-review`](skills/external-review/README.md) | 同意を得た外部レビューを明示的なモデルと effort で実行する。呼び出し元の review skill が基準と verdict の検証を保つ。 |
 | [`engineering-research`](skills/engineering-research/README.md) | Loom の作業や単独の技術議論で判断を左右する根拠を調べ、問いごとの研究記録を残す。マージ後、該当する研究を Vault に保存する提案をする場合があり、その都度、保存先と範囲についてユーザーの明示的な同意が必要です。 |
 | [`engineering-quality`](skills/engineering-quality/README.md) | 実装者と独立したレビュー担当者が工学品質基準を共有し、既存コードとテストを読み取り専用で評価する。編集やクロージングレビューの判定は行わない。 |
+| [`coding-style`](skills/coding-style/README.md) | Python、TypeScript、Shell、Swift のコメントとインターフェース説明規範（一時コードを含む）。SQL 規則は dbt 統合まで保留。 |
 
 ## Agents
 

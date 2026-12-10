@@ -20,6 +20,7 @@ follow its linked SKILL.md. A directly named skill goes straight to that skill.
 | Run one consented outside review for an owning Loom review skill | [external-review](../external-review/SKILL.md) |
 | Explicitly consult engineering quality standards or request a read-only quality assessment of existing code | [engineering-quality](../engineering-quality/SKILL.md) |
 | Resolve a factual evidence gap that could change an engineering decision, in an existing task or standalone discussion, including a small capability/version check, or consider preserving research from a merged change | [engineering-research](../engineering-research/SKILL.md) |
+| Ask about cross-language comment and interface documentation standards for Python, TypeScript, Shell or Swift, including temporary code | [coding-style](../coding-style/SKILL.md) |
 
 For a change, the default is the full flow: skip a step only when the user tells
 you to in plain words, then tell the user in one line which step is skipped and
