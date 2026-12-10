@@ -26,7 +26,8 @@ or a bug fix, offer one `what` question before drafting: try it out quickly
 first (`loom-design:prototype`, idea try-out), or build it properly. Say
 plainly that the try-out only judges whether the idea is worth pursuing and
 that its source code is not kept; a proper build starts fresh. Choosing the
-try-out pauses intake with nothing written; this adds no stop. Other requests
+try-out pauses intake with nothing written; this adds no stop. A request that
+brings a try-out brief or result goes straight to drafting. Other requests
 get no offer.
 
 ## Engineering question bank
