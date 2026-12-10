@@ -31,7 +31,7 @@ INTERACTIVE_DIAGRAM_DESCRIPTION_CHARS = 213
 ENGINEERING_RESEARCH_DESCRIPTION_CHARS = 238
 DESIGN_RESEARCH_DESCRIPTION_CHARS = 222
 # Explicit admission for the independent, optional prototype tool.
-PROTOTYPE_DESCRIPTION_CHARS = 168
+PROTOTYPE_DESCRIPTION_CHARS = 199
 # Explicit admission for the shared standards and advisory assessment provider.
 ENGINEERING_QUALITY_DESCRIPTION_CHARS = 281
 # Explicit admission for next-action judgment and contextual pre-stop selection;
