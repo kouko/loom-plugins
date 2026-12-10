@@ -1,5 +1,5 @@
 # Offer a quick throwaway concept prototype before building a new idea — spec
-intent: 2026-12-10-idea-spike-prototype@43241b182
+intent: 2026-12-10-idea-spike-prototype@a7871e099
 pre-build-review: not-required — skill prose only; no security, data, public contract or cross-system architecture change, and requirements are unambiguous
 
 ## Requirements
@@ -8,11 +8,11 @@ REQ-1 — Concept prototype artifact
 REQ-2 — Concept prototype verdict and brief
   WHEN a concept prototype ends, the prototype skill shall report a verdict (holds, unclear, does not hold) with one line of reason, what was faked, and a short brief the user can paste to start the formal path → Acceptance #2
 REQ-3 — Time box
-  WHEN a concept prototype runs, the prototype skill shall aim at about 15 minutes, stop at 30 minutes, and report what blocked an unanswered question instead of continuing → Acceptance #3
+  WHEN a concept prototype runs, the prototype skill shall aim at about 15 minutes, stop at 30 minutes by recording its start time and checking elapsed time itself before substantial work, and report what blocked an unanswered question instead of continuing → Acceptance #3
 REQ-4 — Offer before building
   WHEN capture-intent receives a request to build a new idea, it shall offer a quick concept prototype first or building it properly during its interview, adding no confirmation stop beyond decision point ①; per the user's agreed option B, "一律先進 capture-intent，由它在第一個決策點順便問：『要先花 15 分鐘試做，還是直接正式做？』"; and per the user's "capture-intent 詢問是否要試做時 要跟使用者清楚說明當前試做的目的 以及是否會留下原始碼", the offer states the concept prototype's purpose and that its source code is not kept → Acceptance #4
 REQ-5 — Concept prototype authority boundary
-  WHEN a concept prototype completes, the prototype skill shall not treat it as intent confirmation, spec approval, acceptance or production code; a later build follows the normal Loom path → Acceptance #5
+  WHEN a concept prototype completes, the prototype skill shall not treat it as intent confirmation, spec approval, acceptance or production code; a later build follows the normal Loom path; a returning brief skips only the offer, and capture-intent still asks any required question the brief leaves unanswered → Acceptance #5
 REQ-6 — Existing uses unchanged
   WHEN the request is a UI-structure comparison, a business-rule exploration, or a capture-intent request that is not a new idea, behaviour shall stay as before → Acceptance #6
 
@@ -37,3 +37,7 @@ REQ-6 — Existing uses unchanged
 
 ## UI flows
 N/A
+
+## Requirements change (2026-12-10 reconfirmation)
+- Changed obligations: REQ-3 adds self-tracked elapsed time; REQ-5 limits a returning brief to skipping the offer. Source: outside Codex review findings after a non-convergent episode.
+- Evidence retained: REQ-1, REQ-2, REQ-4 (offer content), REQ-6 trials and tests. Evidence replaced: REQ-3 and REQ-5 acceptance trials, and every review verdict.

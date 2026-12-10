@@ -1,5 +1,5 @@
 # Offer a quick throwaway concept prototype before building a new idea — plan
-intent: 2026-12-10-idea-spike-prototype@43241b182
+intent: 2026-12-10-idea-spike-prototype@a7871e099
 spec: docs/loom/2026-12-10-idea-spike-prototype/spec.md@613fe6e69
 charter: 1.1
 
@@ -31,6 +31,13 @@ Wave 3 — probe graduation.
 - Test: A4 positive: returning-brief-goes-to-drafting; negative: negated-brief-sentence-rejected. Moved probe runs in the package suite.
 - Risk: agent-decided: probe caught the re-entry loop, so it graduates before finalize-review.
 
+Wave 4 — reconfirmed requirements.
+
+**W4-01 Self-timed stop and bounded brief re-entry**  after: W3-01  acceptance: 3, 5
+- Files: loom-design/skills/prototype/references/concept.md, loom-design/skills/capture-intent/references/interview.md, loom-design/tests/test_prototype_package.py, loom-design/tests/spec/test_capture_intent_contract.py, docs/loom/2026-12-10-idea-spike-prototype/acceptance-test-report.md
+- Test: A3 positive: start-time-recorded-and-checked; boundary: stop-without-being-told. A5 positive: brief-skips-offer-only; negative: brief-skips-required-question-rejected.
+- Risk: agent-decided: new obligations per reconfirmed intent; capture-intent SKILL.md word cap untouched; report question on old naming removed.
+
 ## Simplicity check
 - Drop inverted negative tests for A1 and A6 — declined: intake.test-case-pair requires a negative or boundary case per Acceptance; case-ids map to assertions in existing tests, not new functions
 - Drop prototype/README.md from W1-01 — declined: README says "Two exploration paths" and would become wrong
@@ -41,5 +48,6 @@ Wave 3 — probe graduation.
 ① — consequence — 是 (confirming option B over the smaller alternative, and automatic PR publication)
 
 ## Risks
+0. Reconfirmed 2026-12-10 after a non-convergent episode; W4-01 is a concrete changed obligation (Acceptance 3 and 5), so a new review episode starts.
 1. user-decided — option B: capture-intent offers the concept prototype itself, because routing on the user's own words could misread requests.
 2. Behavioural triggering is prose; text pins cannot prove a model offers the concept prototype, so acceptance testing must exercise it.
