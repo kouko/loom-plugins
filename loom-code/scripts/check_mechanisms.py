@@ -718,13 +718,14 @@ def run_measure(repo: Path) -> int:
     # with matching skill/tool budget exceptions.
     # Prototype adds one optional in-flow skill with matching skill/tool
     # budget exceptions.
-    if skill_count > 30:
-        print(f"RED: skill count {skill_count} exceeds the loom budget of 30")
+    # coding-style adds one counted skill (coding-style), raising ceiling to 31.
+    if skill_count > 31:
+        print(f"RED: skill count {skill_count} exceeds the loom budget of 31")
     if artifact_types > 8:
         print(f"RED: artifact-type count {artifact_types} exceeds the per-change budget of 8")
     print(f"session-start word count: {words}")
 
-    exit_code = 1 if (skill_count > 30 or artifact_types > 8) else 0
+    exit_code = 1 if (skill_count > 31 or artifact_types > 8) else 0
     if words < 0:
         print("RED: no loom-code/hooks/session-start to measure; the injection "
               "budget cannot be recomputed")

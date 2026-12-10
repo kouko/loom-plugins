@@ -5,6 +5,7 @@
 - New `coding-style` skill at `loom-code/skills/coding-style/`: SKILL.md plus Python, TypeScript, Shell and Swift references, defining cross-language comment and interface documentation standards (public items documented, in-function comments say *why* only, inline comments allowed at flow nodes, change-narration and restatement comments forbidden, formatting delegated to each language's formatter). Temporary and throwaway code follows the same doctrine; SQL-specific rules deferred to dbt-model-style integration (`待 dbt 整合後補足`).
 - `dbt-model-style` unchanged; coding-style's boundary with engineering-quality stated in SKILL.md (coding-style = comment style + interface docs; engineering-quality = naming, abstraction, Rule of Three).
 - Bump 3.99.0 → 3.100.0 (new skill = minor).
+- budget-exception: coding-style — adds one counted coding-style skill; regression eval `loom-code/tests/test_coding_style_contract.py`.
 
 ## [3.99.0] — 2026-12-08 — Allow corresponding remote-trunk fast-forward synchronization
 
