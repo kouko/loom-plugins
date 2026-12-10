@@ -1,6 +1,6 @@
 # coding-style skill — plan
 intent: 2026-12-10-coding-style-skill@a26c872
-spec: docs/loom/2026-12-10-coding-style-skill/spec.md@a26c872
+spec: docs/loom/2026-12-10-coding-style-skill/spec.md@926c47f
 
 ## Current State Evidence                  # needs-design: no — five lines, ≤30 words each
 - Forward: loom-code skills follow flat-folder convention; SKILL.md token cap ~6,000; module criteria (change/add/remove/locate) each have executable checks; tests live in loom-code/tests/ not inside skill folder
@@ -13,30 +13,21 @@ spec: docs/loom/2026-12-10-coding-style-skill/spec.md@a26c872
 
 ### Wave 1
 
-**W1-01 Create coding-style skill package skeleton**  after: none  acceptance: 1, 2
-- Files: `loom-code/skills/coding-style/SKILL.md`, `loom-code/skills/coding-style/references/`, `loom-code/.claude-plugin/plugin.json` (bump to 3.10.0), `loom-code/README.md` (version table entry)
-- Test: A1 positive: skill-SKILL-md-exists-passes-token-cap; negative: nested-subfolder-under-coding-style-breaks-flatness; A2 positive: skill-references-engineering-quality; boundary: single-level-coding-style-passes-flatness
-- Risk: agent-decided — skill folder flatness must not break tree-walking tests; plugin manifest bump and README version entry checked by `test_current_release_metadata_is_synchronized`
-
-**W1-02 Add four language reference files**  after: W1-01  acceptance: 3
-- Files: `loom-code/skills/coding-style/references/python.md`, `typescript.md`, `shell.md`, `swift.md`
-- Test: A3 positive: all-four-ref-files-exist-referenced-from-SKILL-md; negative: missing-any-ref-file-causes-SKILL-md-missing; boundary: each-ref-file-follows-repo-convention-no-restated-formatting
-- Risk: agent-decided — each reference file follows repo convention (single-level content, no restated formatting rules, formatter points to existing tooling); references from SKILL.md use relative paths `references/<lang>.md`
+**W1-01 Create coding-style skill package**  after: none  acceptance: 1, 2, 3
+- Files: `loom-code/skills/coding-style/SKILL.md`, `loom-code/skills/coding-style/references/python.md`, `typescript.md`, `shell.md`, `swift.md`, `loom-code/.claude-plugin/plugin.json` (bump to 3.100.0), `loom-code/README.md` (version table entry)
+- Test: A1 positive: skill-SKILL-md-exists-passes-token-cap; negative: nested-subfolder-fails-repo-flatness-check; A2 positive: SKILL-md-states-generic-comment-doctrine; boundary: SQL-rules-marked-deferred-not-enforced; A3 positive: four-reference-files-exist-referenced-from-SKILL-md; negative: missing-reference-file-fails-contract-test
+- Risk: agent-decided — flatness enforced repo-wide by `tests/test_skill_folder_flatness.py`; plugin bump and README checked by `test_current_release_metadata_is_synchronized`; references cited by relative paths; doctrine pinned by spec REQ-2/REQ-3
 
 ### Wave 2
 
-**W2-03 Add minimal comment checker script**  after: W1-02  acceptance: 5
-- Files: `loom-code/skills/coding-style/scripts/checker_minimal.py`
-- Test: A5 positive: checker-runs-on-prohibited-patterns-exits-zero-on-compliant; negative: checker-does-not-flag-formatter-patterns-delegated-to-tools; boundary: scope-limited-to-change-narration-restating-code-SQL-deferred
-- Risk: agent-decided — checker scope limited to prohibited patterns only (change-narration, restating code); SQL specifics deferred to dbt integration completes
-
-**W2-04 Add self-check test and install-layout dependency**  after: W2-03  acceptance: 4, 6
-- Files: `loom-code/tests/test_coding_style_flatness.py`, `loom-code/tests/test_coding_style_contract.py`
-- Test: A4 positive: test-coding-style-flatness-runs-passes; negative: nested-subfolder-under-coding-style-fails-flatness; A6 positive: test-coding-style-contract-runs-exit-zero-compatible; negative: missing-canonical-reference-causes-contract-failure
-- Risk: agent-decided — test patterns follow existing test conventions; installer layout validates loom-code:engineering-quality public provider; contract mirrors test_engineering_quality_contract.py structure (four references, no root duplicate, runtime callers use public provider)
+**W2-02 Add contract test and minimal comment checker**  after: W1-01  acceptance: 4, 5, 6
+- Files: `loom-code/tests/test_coding_style_contract.py`, `loom-code/skills/coding-style/scripts/checker_minimal.py`
+- Test: A4 positive: SKILL-md-applicability-names-temporary-throwaway-code; boundary: temporary-script-exports-follow-interface-comment-rule; A5 positive: checker-flags-change-narration-comment; negative: checker-passes-clean-comment-file; A6 positive: contract-test-runs-exit-zero; negative: missing-canonical-reference-fails-contract-test
+- Risk: agent-decided — checker scope limited to prohibited patterns (change-narration, restating code; SQL deferred per spec REQ-5); contract mirrors `test_engineering_quality_contract.py` (four references, no root duplicate, engineering-quality boundary text present); A4 covered by skill text per spec REQ-4
 
 ## Simplicity check
-- none found
+- adopted — merge W1-01 + W1-02 into one task: the four language references are content files, not consumers of SKILL.md, so the `after: W1-01` edge was false; one task still meets Acceptance #1-#3
+- adopted — drop `loom-code/tests/test_coding_style_flatness.py` and its flatness A4 cases: `tests/test_skill_folder_flatness.py::test_repository_skill_folders_are_flat` already enforces single-level skill folders for every plugin including loom-code; A4 cases re-pointed to temporary-code applicability (contract test), fixing a case-to-Acceptance mismatch
 
 ## Questions asked
 ① — what — 「將 coding-style skill 整合到 loom-code 時，是將 SQL 細節納入同一版本還是等 dbt-model-style 整合後補足？」 (user's verbalised choice: defer SQL, Option B — recorded by intent's Constraints)
