@@ -139,10 +139,19 @@ def test_interview_offers_idea_try_out_without_a_new_stop() -> None:
     offer = _flat(_section(interview, "## New idea"))
     assert "`loom-design:prototype`" in offer and "`what`" in offer
     assert re.search(r"source code is not kept", offer)
-    assert "no stop" in offer
+    assert re.search(r"interview turn, not a decision point", offer)
     assert "`references/interview.md`" in _section(text, STEP_1)
     assert "idea try-out" not in text
     assert NO_SECOND_STOP in _flat(_section(text, STEP_4))
+
+
+def test_new_idea_definition_excludes_requested_feature() -> None:
+    """A6 boundary: a requested feature with a known outcome is not a new idea."""
+    interview = (SKILL.parent / "references/interview.md").read_text(encoding="utf-8")
+    offer = _flat(_section(interview, "## New idea"))
+    assert re.search(r"A new idea is .*worth is still in question", offer)
+    assert re.search(r"requested feature .*existing product.*known wanted outcome", offer)
+    assert "every required field" in offer
 
 
 def test_critique_named_only_in_step_4() -> None:

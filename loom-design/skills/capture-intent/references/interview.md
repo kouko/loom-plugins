@@ -21,12 +21,19 @@ When a project-specific term has multiple meanings that would change the request
 
 ## New idea
 
+A new idea is a product or capability whose worth is still in question, such
+as a new app, or a feature the user calls an idea or wants to try. A requested
+feature added to an existing product with a known wanted outcome is not a new
+idea and gets no offer.
+
 When the request is to build a new idea, not a change to existing behaviour
-or a bug fix, offer one `what` question before drafting: try it out quickly
+or a bug fix, offer one `what` question before drafting, even when every
+required field is already present: try it out quickly
 first (`loom-design:prototype`, idea try-out), or build it properly. Say
 plainly that the try-out only judges whether the idea is worth pursuing and
 that its source code is not kept; a proper build starts fresh. Choosing the
-try-out pauses intake with nothing written; this adds no stop. A request that
+try-out pauses intake with nothing written; the offer is an interview turn,
+not a decision point. A request that
 brings a try-out brief or result goes straight to drafting. Other requests
 get no offer.
 

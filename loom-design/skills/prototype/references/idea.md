@@ -1,6 +1,6 @@
 # Idea try-out
 
-Use this when the user wants to quickly see whether a new idea is worth pursuing before building it properly.
+Use this when the user wants to quickly see whether a new idea is worth pursuing before building it properly. The question is whether the idea is worth pursuing; the alternatives are pursuing it or dropping it.
 
 - Name the idea's key moment: the one interaction or result that would show the idea holds. Make that moment actually work; fake everything else (data, other screens, integrations) with fixtures or stubs.
 - Build it as a throwaway runnable artifact isolated from production code, following the shared procedure. Prefer a single self-contained file with one obvious way to start.
