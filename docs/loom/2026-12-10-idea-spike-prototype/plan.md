@@ -24,6 +24,13 @@ Wave 2 — release.
 - Test: A6 positive: synchronized-release; negative: mismatch-pin. Existing release pin in test_capture_intent_contract.py rewritten to 2.30.0; full package inventory.
 - Risk: minor bump since station guidance changes; must land before finalize-review.
 
+Wave 3 — probe graduation.
+
+**W3-01 Graduate the returning-brief probe test**  after: W2-01  acceptance: 4
+- Files: docs/loom/2026-12-10-idea-spike-prototype/evidence/probes/test_idea_offer_returning_brief.py, `loom-design/tests/spec/test_adversarial_idea_offer_returning_brief.py`
+- Test: A4 positive: returning-brief-goes-to-drafting; negative: negated-brief-sentence-rejected. Moved probe runs in the package suite.
+- Risk: agent-decided: probe caught the re-entry loop, so it graduates before finalize-review.
+
 ## Simplicity check
 - Drop inverted negative tests for A1 and A6 — declined: intake.test-case-pair requires a negative or boundary case per Acceptance; case-ids map to assertions in existing tests, not new functions
 - Drop prototype/README.md from W1-01 — declined: README says "Two exploration paths" and would become wrong
