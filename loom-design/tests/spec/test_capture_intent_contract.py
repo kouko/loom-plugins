@@ -129,6 +129,42 @@ def test_step_4_runs_complexity_check_in_the_one_message() -> None:
         assert sentence in step_4, sentence
 
 
+STEP_1 = "## Step 1 — Interview"
+
+
+def test_interview_offers_concept_prototype_without_a_new_stop() -> None:
+    """A4 positive, A6 boundary: offer lives in interview.md read from Step 1."""
+    text = _text()
+    interview = (SKILL.parent / "references/interview.md").read_text(encoding="utf-8")
+    offer = _flat(_section(interview, "## New idea"))
+    assert "`loom-design:prototype`" in offer and "`what`" in offer
+    assert "concept prototype" in offer and "try-out" not in offer
+    assert re.search(r"source code is not kept", offer)
+    assert re.search(r"interview turn, not a decision point", offer)
+    assert "`references/interview.md`" in _section(text, STEP_1)
+    assert "concept prototype" not in text
+    assert NO_SECOND_STOP in _flat(_section(text, STEP_4))
+
+
+def test_new_idea_definition_excludes_requested_feature() -> None:
+    """A6 boundary: a requested feature with a known outcome is not a new idea."""
+    interview = (SKILL.parent / "references/interview.md").read_text(encoding="utf-8")
+    offer = _flat(_section(interview, "## New idea"))
+    assert re.search(r"A new idea is .*worth is still in question", offer)
+    assert re.search(r"requested feature .*existing product.*known wanted outcome", offer)
+    assert "every required field" in offer
+
+
+def test_returning_brief_skips_only_the_offer() -> None:
+    """A5 positive and negative: the brief skips the offer, never a required question."""
+    offer = _flat(_section(
+        (SKILL.parent / "references/interview.md").read_text(encoding="utf-8"), "## New idea"))
+    assert re.search(r"brief or result skips only the offer", offer)
+    assert re.search(r"still asks any required question the brief leaves unanswered", offer)
+    assert "straight to drafting" not in offer
+    assert re.search(r"one exception to asking only for missing required fields", offer)
+
+
 def test_critique_named_only_in_step_4() -> None:
     """A1 negative: no other step runs it, and no path reaches into loom-workflow."""
     text = _text()
@@ -265,21 +301,21 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.29.1"
-    assert codex_manifest["version"] == "2.29.1"
-    assert agy_manifest["version"] == "2.29.1"
-    assert package_manifest["version"] == "2.29.1"
-    assert "## [2.29.1]" in changelog
+    assert claude_manifest["version"] == "2.30.0"
+    assert codex_manifest["version"] == "2.30.0"
+    assert agy_manifest["version"] == "2.30.0"
+    assert package_manifest["version"] == "2.30.0"
+    assert "## [2.30.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.29.1 |",
-        "loom-design/README.md": "**Version**: 2.29.1",
-        "loom-design/README.ja.md": "**Version**: 2.29.1",
-        "loom-design/README.zh-TW.md": "**Version**: 2.29.1",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.30.0 |",
+        "loom-design/README.md": "**Version**: 2.30.0",
+        "loom-design/README.ja.md": "**Version**: 2.30.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.30.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
-    assert "## loom-design\n\nVersion 2.29.1." in (REPO / "README.md").read_text(encoding="utf-8")
+    assert "## loom-design\n\nVersion 2.30.0." in (REPO / "README.md").read_text(encoding="utf-8")
 
 
 def test_capture_intent_bare_branch_absent() -> None:

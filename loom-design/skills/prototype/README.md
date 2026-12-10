@@ -10,12 +10,14 @@ implementation. Otherwise proceed without a prototype.
 For example: “Should retrying a failed task move it to the front or back of
 the queue? Help me compare how each policy behaves across interruptions.”
 
-Two exploration paths are available:
+Three exploration paths are available:
 
 - Logic: a runnable, preferably self-contained HTML demo to compare business
   rules or state transitions, with visible state, free-play and guided scenarios.
 - UI: an isolated set of meaningfully different interface structures, with
   comparable tasks and data and a way to switch between variants.
+- Concept: a quick throwaway concept prototype of a new idea where the key moment works and
+  the rest is faked, ending with a verdict and a brief for capture-intent.
 
 The result is an optional design artifact, not production code or a new
 workflow station. It does not confirm the intent, specification or acceptance.

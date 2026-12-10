@@ -1,7 +1,7 @@
 ---
 name: prototype
 description: |
-  Decide whether an interactive prototype is needed before implementation; explore unresolved UI workflows or business rules when hands-on evidence can change a decision.
+  Decide whether an interactive prototype is needed before implementation; explore unresolved UI workflows or business rules when hands-on evidence can change a decision, or build a concept prototype to judge whether an idea is worth pursuing.
 ---
 
 # Prototype
@@ -12,7 +12,7 @@ A prototype is disposable code for answering a design question, not a production
 
 Start with the decision, not the artifact. Recommend a prototype when all three hold:
 
-- A consequential behavior or design choice remains unresolved. State the decision and plausible alternatives; a vague problem needs clarification first.
+- A consequential behavior or design choice remains unresolved. State the decision and plausible alternatives; a vague problem needs clarification first. Whether a new idea is worth pursuing counts as such a decision.
 - Operating the alternatives reveals something that source inspection, a static example, decision table or ordinary test cannot expose as cheaply. Look for interacting states, order-dependent actions, recovery paths or an interface task that requires trying different interaction structures. Complexity alone is not enough.
 - A small isolated experiment can answer that question without prematurely building production functionality. Name the operation to try and what observation would change the decision.
 
@@ -24,6 +24,7 @@ State the recommendation (prototype now or not), the unresolved question, and wh
 
 - Does a rule or sequence of actions produce the intended state? Read `references/logic.md`.
 - Which interface structure or interaction best supports the task? Read `references/ui.md`.
+- Is a new idea worth pursuing? Read `references/concept.md` for a quick throwaway concept prototype.
 
 Resolve consequential ambiguity about the outcome, not routine implementation choices. State any assumptions and distinguish existing behavior (inspect its source) from proposed alternatives.
 
