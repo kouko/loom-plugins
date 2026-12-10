@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = Path(__file__).resolve().parents[3]
 INTERVIEW = ROOT / "loom-design/skills/capture-intent/references/interview.md"
 AFFIRMATIVE = re.compile(r"\b(carries|carry|returns?|brings?|goes|go|proceeds?|starts?|skips?|continues?|drafts?)\b", re.I)
 NEGATION = re.compile(r"\b(not|no|never|without|n't)\b|n't", re.I)
