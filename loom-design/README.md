@@ -57,7 +57,8 @@ diagram use `loom-design`.
 - **Research** — `design-research` resolves consequential design evidence gaps as needed,
   retains applicable sources and conclusions, and returns to the original task.
 - **Prototype** — `prototype` can be selected independently from its description when
-  interactive exploration would resolve a consequential design choice. It is not a
+  interactive exploration would resolve a consequential design choice, or to quickly
+  try out whether a new idea is worth pursuing. It is not a
   required step and does not change the existing station handoffs.
 
 ## Skills
@@ -70,7 +71,7 @@ diagram use `loom-design`.
 | [`design-system`](skills/design-system/README.md) | tool | `DESIGN.md` | Ratify the visual system for a product with a UI: colour, type, spacing, shape and component tokens. |
 | [`architecture-design`](skills/architecture-design/README.md) | tool | `ARCHITECTURE.md` | Design the project's architecture with the user — module boundaries, tech choices, folder layout, CI stages — then back each rule with a guard test. |
 | [`design-research`](skills/design-research/README.md) | tool | `docs/loom/research/<date>-<topic>.md` | Investigate design evidence gaps, compare relevant alternatives and return findings within the original task's authority. |
-| [`prototype`](skills/prototype/README.md) | tool | Isolated prototype | Decide whether interactive exploration is worthwhile; compare logic or UI alternatives without promoting prototype code into production. |
+| [`prototype`](skills/prototype/README.md) | tool | Isolated prototype | Decide whether interactive exploration is worthwhile; compare logic or UI alternatives, or quickly try out a new idea as a throwaway, without promoting prototype code into production. |
 | [`using-loom-design`](skills/using-loom-design/README.md) | router | — | Optional: route a broad product-definition request to one of the six existing product-definition skills; `prototype` is independently discoverable. It is not a prerequisite; each skill can be called directly. |
 
 **Standing documents.** A `kind: product` change is refused by loom-code's

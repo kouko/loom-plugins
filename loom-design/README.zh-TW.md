@@ -50,7 +50,7 @@ flowchart TD
   `loom-code:write-plan`。
 - **工具** — `product-principles`、`design-system` 與 `architecture-design` 是你叫它才跑，各自在
   專案根目錄寫一份常設文件。它們不是流程裡的步驟。
-- **原型** — 若實際操作比較有助於釐清重要設計決策，可依 description 獨立選用
+- **原型** — 若實際操作比較有助於釐清重要設計決策，或想快速試做新點子是否值得追求，可依 description 獨立選用
   `prototype`。它不是必經步驟，也不改變現有站點間的交棒。
 
 ## Skills
@@ -63,7 +63,7 @@ flowchart TD
 | [`design-system`](skills/design-system/README.md) | 工具 | `DESIGN.md` | Ratify 有 UI 的產品的視覺系統：顏色、字級、間距、形狀與元件 token。 |
 | [`architecture-design`](skills/architecture-design/README.md) | 工具 | `ARCHITECTURE.md` | 和使用者一起設計專案架構：模組邊界、技術選型、資料夾結構、CI 階段，再用守護測試撐住每條規則。 |
 | [`design-research`](skills/design-research/README.md) | 工具 | 研究紀錄 | 針對會影響設計決策的證據缺口研究、比較方案，再將發現帶回原任務。 |
-| [`prototype`](skills/prototype/README.md) | 工具 | 隔離的原型 | 判斷互動探索是否值得，再比較邏輯或介面方案；原型不直接進入正式程式碼。 |
+| [`prototype`](skills/prototype/README.md) | 工具 | 隔離的原型 | 判斷互動探索是否值得，再比較邏輯或介面方案，或快速試做新點子（用完即丟）；原型不直接進入正式程式碼。 |
 | [`using-loom-design`](skills/using-loom-design/README.md) | 入口路由 | — | 可選：把較廣泛的產品定義請求分派給原有六個產品定義 skill 之一；`prototype` 可獨立選用。不是前置條件；每個 skill 都能直接呼叫。 |
 
 **常設文件。** 只要 repo 裡沒有 ratify 過的 `PRINCIPLES.md`，`kind: product`
