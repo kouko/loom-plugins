@@ -6,6 +6,9 @@ Scope (spec REQ-5): exactly two prohibited patterns, nothing else:
      removed/updated/changed/refactored/WIP-style history comments)
   2. comments that merely restate what the code does
 
+Scope is line comments only (`#` and `//`); docstrings and block comments
+are out of scope.
+
 SQL-specific checks are deferred per spec REQ-5; formatting is delegated to
 each language's existing formatter, so neither is checked here.
 
@@ -27,12 +30,29 @@ class Finding:
     reason: str
 
 
-# Case-insensitive whole-word match of change-history markers in a comment.
+# Case-insensitive match of change-history markers at the start of a comment,
+# optionally preceded by a narration-introducing phrase ("this change", "the
+# change", "this commit", "this PR", "WIP", "work in progress") or a first-person
+# subject ("I", "we", "I've", "we've"). Bare verbs mid-sentence in a why-comment
+# are not narration and are not flagged.
 CHANGE_NARRATION_RE = re.compile(
-    r"\b(?:this change|the change|this commit|this PR|WIP|work in progress"
-    r"|fixed|added|removed|updated|changed|refactored)\b",
+    r"^(?:\s*(?:this change|the change|this commit|this PR|WIP|work in progress)"
+    r"\s+)?(?:\b(?:I|we|I've|we've)\s+)?"
+    r"(?:fixed|added|removed|updated|changed|refactored)\b",
     re.IGNORECASE,
 )
+
+# Words that mean the same thing but are spelled differently in a comment
+# versus the code it describes (e.g. comment says "counter", code says "count").
+WORD_NORMALIZE = {
+    "counter": "count",
+    "counters": "count",
+    "index": "idx",
+    "indexes": "idx",
+    "indices": "idx",
+    "iterator": "iter",
+    "iterators": "iter",
+}
 
 # Verbs that may appear in a restatement comment without proving it explains
 # "why"; any comment word that is either such a verb or appears verbatim in
@@ -69,16 +89,22 @@ def _words(text: str) -> set[str]:
     return set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text))
 
 
+def _normalize(word: str) -> str:
+    return WORD_NORMALIZE.get(word, word)
+
+
 def _restates_code(comment: str, code: str) -> bool:
     """True when comment merely repeats what `code` does.
 
     Heuristic: every meaningful word of the comment (stopwords removed) is
-    either a plain restatement verb or appears verbatim in the code line.
+    either a plain restatement verb or appears verbatim (after normalization)
+    in the code line. Related words like comment "counter" vs code "count"
+    are normalized before comparison.
     """
-    c_words = _words(comment) - STOPWORDS
+    c_words = {_normalize(w) for w in _words(comment)} - STOPWORDS
     if not c_words:
         return False
-    code_words = _words(code)
+    code_words = {_normalize(w) for w in _words(code)}
     return all(w in code_words or w in RESTATEMENT_VERBS for w in c_words)
 
 
