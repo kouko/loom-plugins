@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-10-idea-spike-prototype",
-  "content_digest": "e1a35b551b1cf33e5b97853a21bfd451209c90e8",
+  "content_digest": "fc656ba6c2f4233a878d578a1c1060ee462fac29",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "fd8f316c954697dcaa0c173b243c6ce3850c4530",
-        "ran_at": "2026-12-10T06:54:25.128211+00:00",
-        "content_digest": "e1a35b551b1cf33e5b97853a21bfd451209c90e8"
+        "head_sha": "21a8238fe897427d921d28e35cda329612111fe1",
+        "ran_at": "2026-12-10T07:49:57.314390+00:00",
+        "content_digest": "fc656ba6c2f4233a878d578a1c1060ee462fac29"
       }
     },
     {
@@ -44,8 +44,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "1b6869b9ef52ce9217d7851fe92830d2f95c12ae",
-  "tested_commit": "fd8f316c9",
-  "reviewed_commit": "79be98d89ac78278b0163e040a0cdbdaaaec56f1",
+  "tested_commit": "21a8238fe",
+  "reviewed_commit": "ffa28e28927c2741fba884ab106c4ed64cec4495",
   "acceptance_status": [
     {
       "acceptance": 1,
