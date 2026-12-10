@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — skill prose and references only; no CLI, API, template or other interface surface, and no multi-object workflow
 evidence: [loom-design/skills/prototype/SKILL.md, loom-design/skills/prototype/references/ui.md, loom-design/skills/prototype/references/logic.md, loom-design/skills/capture-intent/SKILL.md]
-status: confirmed 2026-12-10
+status: confirmed 2026-12-10 (canonical)
 publication: automatic — authorized 2026-12-10 by kouko
 intent_confirmed_sha: 6cf4740a8cbee1fc52f0f0dcf04edc3fc53f6f16
 
