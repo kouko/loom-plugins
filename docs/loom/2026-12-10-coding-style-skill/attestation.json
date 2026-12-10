@@ -1,0 +1,79 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-10-coding-style-skill",
+  "content_digest": "732e3f0e6a48f8c793811dd0fe89517a38f3c9c9",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "41aa99e9edc27032664dc46370bf1a435e58dc46",
+        "ran_at": "2026-12-10T22:27:50.992185+00:00",
+        "content_digest": "732e3f0e6a48f8c793811dd0fe89517a38f3c9c9"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_why_updated_notflagged.py",
+      "artifact": "docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_why_updated_notflagged.py",
+      "result": "pass",
+      "command_digest": "05d08e1c12767d41eb0ccd660fe3771670dd08f164229113f94c44d38446cf1e"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_restatement_increment_flagged.py",
+      "artifact": "docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_restatement_increment_flagged.py",
+      "result": "pass",
+      "command_digest": "77ed88684d278f4ae62671ad9e84a9c3f6c9102d467ba4a6808d2ee4dc78f850"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-1",
+      "vendor": "anthropic",
+      "model": "sonnet",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "/Users/kouko/.herdr/worktrees/loom-plugins/coding-style/docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_why_updated_notflagged.py:12",
+          "text": "nitpick: probe test function names are not in the test_<unit>_<state>_<expected> shape (test_checker_why_updated_notflagged and test_checker_restatement_increment_flagged across both probe files); per the lens, any probe function name outside that shape is a nit regardless of docs-lint.",
+          "fix": "Rename probe test functions to test_<unit>_<state>_<expected> shape (e.g. test_checker_why_comment_containing_updated_is_not_flagged; test_checker_restatement_comment_above_increment_is_flagged) and update the pytest node identifiers that quote the probe names."
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "/Users/kouko/.herdr/worktrees/loom-plugins/coding-style/docs/loom/2026-12-10-coding-style-skill/spec.md:23",
+          "text": "nitpick: checker_minimal.py docstring declares 'Scope is line comments only (# and //); docstrings and block comments are out of scope', but spec REQ-5 states no such line-comment-only scope; spec and implementation do not agree on which comment kinds the checker's recomputable pass/fail covers.",
+          "fix": "Add an explicit line-comment-only scope sentence to spec REQ-5, or extend the checker to docstrings/block comments so both documents agree."
+        },
+        {
+          "severity": "nit",
+          "dimension": "architecture",
+          "anchor": "/Users/kouko/.herdr/worktrees/loom-plugins/coding-style/loom-code/scripts/check_mechanisms.py:721",
+          "text": "nitpick: check_mechanisms.py hardcodes the skill-count ceiling 31 as a hand-maintained magic number (if skill_count > 31) rather than deriving it from the registered skill population; the bump from 30 to 31 for coding-style is a manual edit with no derivation.",
+          "fix": "Derive the ceiling from the admitted skill count, or document the derivation next to the literal so future bumps are not hand-edited."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-2",
+      "vendor": "anthropic",
+      "model": "sonnet",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "4b71288b535dd2fdd44ad127c037834d980c465c",
+  "tested_commit": "41aa99e9edc27032664dc46370bf1a435e58dc46",
+  "reviewed_commit": "41aa99e9edc27032664dc46370bf1a435e58dc46",
+  "acceptance_status": []
+}
