@@ -33,8 +33,10 @@ first (`loom-design:prototype`, concept prototype), or build it properly. Say
 plainly that the concept prototype only judges whether the idea is worth pursuing and
 that its source code is not kept; a proper build starts fresh. Choosing the
 concept prototype pauses intake with nothing written; the offer is an interview turn,
-not a decision point. A request that
-brings a concept prototype brief or result goes straight to drafting. Other requests
+not a decision point. The offer is the one exception to asking only for
+missing required fields: ask it before that check. A request that brings a
+concept prototype brief or result skips only the offer; the normal interview
+still asks any required question the brief leaves unanswered. Other requests
 get no offer.
 
 ## Engineering question bank

@@ -30,4 +30,4 @@ Nothing — no step was skipped.
 
 ## 我不確定你要的
 
-- intent 的 Acceptance 原文仍用舊名稱描述這個模式；要不要也把 intent 的用詞改成 concept prototype？
+Nothing — intent 已用新名稱 concept prototype 重新確認，原本關於改名的問題已不需要回答。

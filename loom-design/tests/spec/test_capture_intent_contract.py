@@ -155,6 +155,16 @@ def test_new_idea_definition_excludes_requested_feature() -> None:
     assert "every required field" in offer
 
 
+def test_returning_brief_skips_only_the_offer() -> None:
+    """A5 positive and negative: the brief skips the offer, never a required question."""
+    offer = _flat(_section(
+        (SKILL.parent / "references/interview.md").read_text(encoding="utf-8"), "## New idea"))
+    assert re.search(r"brief or result skips only the offer", offer)
+    assert re.search(r"still asks any required question the brief leaves unanswered", offer)
+    assert "straight to drafting" not in offer
+    assert re.search(r"one exception to asking only for missing required fields", offer)
+
+
 def test_critique_named_only_in_step_4() -> None:
     """A1 negative: no other step runs it, and no path reaches into loom-workflow."""
     text = _text()
