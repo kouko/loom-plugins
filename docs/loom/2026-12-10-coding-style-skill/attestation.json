@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-10-coding-style-skill",
-  "content_digest": "732e3f0e6a48f8c793811dd0fe89517a38f3c9c9",
+  "content_digest": "918659ba26a099336b5e20117ca610f3572b56d6",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "41aa99e9edc27032664dc46370bf1a435e58dc46",
-        "ran_at": "2026-12-10T22:27:50.992185+00:00",
-        "content_digest": "732e3f0e6a48f8c793811dd0fe89517a38f3c9c9"
+        "head_sha": "38a554ba625e3614dee7f008c72d81e0847eb20e",
+        "ran_at": "2026-12-11T12:20:58.336375+00:00",
+        "content_digest": "918659ba26a099336b5e20117ca610f3572b56d6"
       }
     },
     {
@@ -32,7 +32,55 @@
   ],
   "verdicts": [
     {
-      "reviewer": "reviewer-1",
+      "reviewer": "reviewer-1-r2",
+      "vendor": "anthropic",
+      "model": "sonnet",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "docs/loom/2026-12-10-coding-style-skill/attestation.json:13-16 and :76-77",
+          "text": "nitpick: committed attestation binds package-tests/adversarial executions to 41aa99e9, but HEAD 38a554ba6 carries a post-attestation functional edit (checker case-normalization fix); per loom-code/README.md 'functional edits invalidate it', the committed content_digest no longer matches HEAD content",
+          "fix": "Regenerate attestation at finalize-review so executions and content_digest bind HEAD 38a554ba6 (the station does this mechanically — not a blocker for this review)"
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_restatement_increment_flagged.py:12 and docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_why_updated_notflagged.py:12",
+          "text": "nitpick: probe test functions are not in the test_<unit>_<state>_<expected> shape (test_checker_restatement_increment_flagged, test_checker_why_updated_notflagged); per the code lens, any probe function name outside that shape is a nit regardless of docs-lint",
+          "fix": "Rename probe test functions to test_<unit>_<state>_<expected> shape and update pytest node identifiers that quote the probe names"
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:8-10 and docs/loom/2026-12-10-coding-style-skill/spec.md:23",
+          "text": "nitpick: checker docstring declares line-comment-only scope ('docstrings and block comments are out of scope') while spec REQ-5 states no such scope — implementation and spec disagree on which comment kinds the recomputable pass/fail covers",
+          "fix": "Add an explicit line-comment-only scope sentence to spec REQ-5 (or extend the checker to docstrings/block comments) so both documents agree"
+        },
+        {
+          "severity": "nit",
+          "dimension": "architecture",
+          "anchor": "loom-code/scripts/check_mechanisms.py:724-726",
+          "text": "nitpick: skill-count ceiling hardcoded as magic number `if skill_count > 31`; the 30→31 bump for coding-style is a manual edit with no derivation from the registered skill population",
+          "fix": "Derive the ceiling from the admitted skill count, or document the derivation beside the literal so future bumps are not hand-edited"
+        },
+        {
+          "severity": "nit",
+          "dimension": "architecture",
+          "anchor": "docs/loom/2026-12-10-coding-style-skill/spec.md:31, :33, :35",
+          "text": "nitpick: spec design decisions double-label user choices as 'agent-decided' (comment philosophy, SQL deferral Option B, minimal checker Option A, loom-code placement) — contradictory labels on the same line",
+          "fix": "Keep one label per design decision; mark the four user-chosen items user-decided"
+        }
+      ],
+      "notes": [
+        "All changed test files ran green: loom-code/tests/test_coding_style_contract.py 8/8; batch of test_check_mechanisms.py, test_contract_manifest.py, test_opencode_loader.py, test_write_plan_station_text.py plus tests/test_loom_skill_description_catalog.py 166/166.",
+        "Scope: per station constraints I read but did not run the complete package suite (run_package_tests.py --loom-family) or the adversarial probes under docs/loom/2026-12-10-coding-style-skill/evidence/probes/ — both run mechanically at finalize-review."
+      ]
+    },
+    {
+      "reviewer": "reviewer-2-r2",
       "vendor": "anthropic",
       "model": "sonnet",
       "lens": "code",
@@ -41,39 +89,36 @@
         {
           "severity": "nit",
           "dimension": "tests",
-          "anchor": "/Users/kouko/.herdr/worktrees/loom-plugins/coding-style/docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_why_updated_notflagged.py:12",
-          "text": "nitpick: probe test function names are not in the test_<unit>_<state>_<expected> shape (test_checker_why_updated_notflagged and test_checker_restatement_increment_flagged across both probe files); per the lens, any probe function name outside that shape is a nit regardless of docs-lint.",
-          "fix": "Rename probe test functions to test_<unit>_<state>_<expected> shape (e.g. test_checker_why_comment_containing_updated_is_not_flagged; test_checker_restatement_comment_above_increment_is_flagged) and update the pytest node identifiers that quote the probe names."
+          "anchor": "docs/loom/2026-12-10-coding-style-skill/evidence/probes/test_checker_restatement_increment_flagged.py:12",
+          "text": "Probe test function name `test_checker_restatement_increment_flagged` does not follow `test_<unit>_<state>_<expected>` naming convention (also `test_checker_why_updated_notflagged.py:12`). Per the lens, any probe function name outside that shape is a nit regardless of docs-lint.",
+          "fix": "Rename probe test functions to `test_<unit>_<state>_<expected>` shape (e.g., `test_checker_restatement_comment_above_increment_is_flagged`, `test_checker_why_comment_containing_updated_is_not_flagged`) and update pytest node identifiers that quote the probe names."
         },
         {
           "severity": "nit",
           "dimension": "correctness",
-          "anchor": "/Users/kouko/.herdr/worktrees/loom-plugins/coding-style/docs/loom/2026-12-10-coding-style-skill/spec.md:23",
-          "text": "nitpick: checker_minimal.py docstring declares 'Scope is line comments only (# and //); docstrings and block comments are out of scope', but spec REQ-5 states no such line-comment-only scope; spec and implementation do not agree on which comment kinds the checker's recomputable pass/fail covers.",
+          "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:11",
+          "text": "Checker docstring states 'Scope is line comments only (`#` and `//`); docstrings and block comments are out of scope', but spec REQ-5 (`docs/loom/2026-12-10-coding-style-skill/spec.md` REQ-5 section) does not declare a line-comment-only scope. Spec and implementation do not agree on which comment kinds the checker's recomputable pass/fail covers.",
           "fix": "Add an explicit line-comment-only scope sentence to spec REQ-5, or extend the checker to docstrings/block comments so both documents agree."
         },
         {
           "severity": "nit",
           "dimension": "architecture",
-          "anchor": "/Users/kouko/.herdr/worktrees/loom-plugins/coding-style/loom-code/scripts/check_mechanisms.py:721",
-          "text": "nitpick: check_mechanisms.py hardcodes the skill-count ceiling 31 as a hand-maintained magic number (if skill_count > 31) rather than deriving it from the registered skill population; the bump from 30 to 31 for coding-style is a manual edit with no derivation.",
+          "anchor": "loom-code/scripts/check_mechanisms.py:721",
+          "text": "check_mechanisms.py hardcodes the skill-count ceiling 31 as a hand-maintained magic number (`if skill_count > 31:`) rather than deriving it from the registered skill population; the bump from 30 to 31 for coding-style is a manual edit with no derivation.",
           "fix": "Derive the ceiling from the admitted skill count, or document the derivation next to the literal so future bumps are not hand-edited."
         }
+      ],
+      "notes": [
+        "Fix commit 38a554ba6 normalizes case in `_words()` (line 89 → `{w.lower() for w in ...}`) and adds regression test `test_checker_flags_capitalized_restatement_comment`; the changed test file `loom-code/tests/test_coding_style_contract.py` runs 8 passed.",
+        "All four loom-code manifests (.claude-plugin, .codex-plugin, package.json, plugin.json) plus root/loom-code READMEs and CHANGELOG are synchronized at version 3.100.0.",
+        "No ratified ARCHITECTURE.md exists in the repo → architecture-conformance scored N/A per lens rules."
       ]
-    },
-    {
-      "reviewer": "reviewer-2",
-      "vendor": "anthropic",
-      "model": "sonnet",
-      "lens": "code",
-      "verdict": "PASS",
-      "findings": []
     }
   ],
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "4b71288b535dd2fdd44ad127c037834d980c465c",
-  "tested_commit": "41aa99e9edc27032664dc46370bf1a435e58dc46",
-  "reviewed_commit": "41aa99e9edc27032664dc46370bf1a435e58dc46",
+  "tested_commit": "38a554ba625e3614dee7f008c72d81e0847eb20e",
+  "reviewed_commit": "38a554ba625e3614dee7f008c72d81e0847eb20e",
   "acceptance_status": []
 }
