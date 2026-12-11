@@ -86,7 +86,7 @@ def _line_comment(stripped: str) -> str | None:
 
 
 def _words(text: str) -> set[str]:
-    return set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text))
+    return {w.lower() for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text)}
 
 
 def _normalize(word: str) -> str:

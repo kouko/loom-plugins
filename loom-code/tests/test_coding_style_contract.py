@@ -59,6 +59,17 @@ def test_checker_flags_change_narration_comment(tmp_path):
     assert "change-narration" in proc.stdout
 
 
+def test_checker_flags_capitalized_restatement_comment(tmp_path):
+    p = tmp_path / "capitalized.py"
+    p.write_text("# Increment the counter\ncount += 1\n", encoding="utf-8")
+    proc = subprocess.run(
+        [sys.executable, str(CHECKER), str(p)],
+        capture_output=True, text=True,
+    )
+    assert proc.returncode == 1
+    assert "restatement" in proc.stdout
+
+
 def test_checker_passes_clean_why_only_comments(tmp_path):
     p = tmp_path / "clean.py"
     p.write_text(
