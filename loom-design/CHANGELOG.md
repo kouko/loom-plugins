@@ -12,6 +12,11 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.31.0] — 2026-12-12 — Write-spec station summary extraction
+
+- Move the unchanged write-spec Station summary into a directly routed reference; retain all other runtime instructions verbatim.
+- Preserve station-table parity checks through the bundled reference.
+
 ## [2.30.0] — 2026-12-10 — Concept prototype
 
 - `prototype` gains a concept prototype (`references/concept.md`): a throwaway build to try a new idea before committing to it.

@@ -240,6 +240,10 @@ def test_station_summary_three_station_copies_byte_identical() -> None:
     ours = _section(_text(), "## Station summary")
     for station in (WRITE_SPEC, WRITE_PLAN):
         theirs = _section(station.read_text(encoding="utf-8"), "## Station summary")
+        if station == WRITE_SPEC:
+            reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", theirs)
+            assert reference, theirs
+            theirs = (station.parent / reference.group(1)).read_text(encoding="utf-8")
         assert ours == theirs, station
 
 
@@ -301,21 +305,21 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.30.0"
-    assert codex_manifest["version"] == "2.30.0"
-    assert agy_manifest["version"] == "2.30.0"
-    assert package_manifest["version"] == "2.30.0"
-    assert "## [2.30.0]" in changelog
+    assert claude_manifest["version"] == "2.31.0"
+    assert codex_manifest["version"] == "2.31.0"
+    assert agy_manifest["version"] == "2.31.0"
+    assert package_manifest["version"] == "2.31.0"
+    assert "## [2.31.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.30.0 |",
-        "loom-design/README.md": "**Version**: 2.30.0",
-        "loom-design/README.ja.md": "**Version**: 2.30.0",
-        "loom-design/README.zh-TW.md": "**Version**: 2.30.0",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.31.0 |",
+        "loom-design/README.md": "**Version**: 2.31.0",
+        "loom-design/README.ja.md": "**Version**: 2.31.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.31.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
-    assert "## loom-design\n\nVersion 2.30.0." in (REPO / "README.md").read_text(encoding="utf-8")
+    assert "## loom-design\n\nVersion 2.31.0." in (REPO / "README.md").read_text(encoding="utf-8")
 
 
 def test_capture_intent_bare_branch_absent() -> None:
