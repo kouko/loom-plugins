@@ -1,4 +1,5 @@
 # concern: terminology clarification must not reopen settled user outcomes or create another confirmation gate
+# concern: extracting the station summary must retain its direct portable route and unchanged station obligations
 """write-spec station contract (plan W2-02).
 
 write-spec turns a confirmed intent into `docs/loom/<change-id>/spec.md`
