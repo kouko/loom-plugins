@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.100.0] — 2026-12-11 — Add coding-style skill
+
+- New `coding-style` skill at `loom-code/skills/coding-style/`: SKILL.md plus Python, TypeScript, Shell and Swift references, defining cross-language comment and interface documentation standards (public items documented, in-function comments say *why* only, inline comments allowed at flow nodes, change-narration and restatement comments forbidden, formatting delegated to each language's formatter). Temporary and throwaway code follows the same doctrine; SQL-specific rules deferred to dbt-model-style integration (`待 dbt 整合後補足`).
+- `dbt-model-style` unchanged; coding-style's boundary with engineering-quality stated in SKILL.md (coding-style = comment style + interface docs; engineering-quality = naming, abstraction, Rule of Three).
+- Bump 3.99.0 → 3.100.0 (new skill = minor).
+- budget-exception: coding-style — adds one counted coding-style skill; regression eval `loom-code/tests/test_coding_style_contract.py`.
+
 ## [3.99.0] — 2026-12-08 — Allow corresponding remote-trunk fast-forward synchronization
 
 - The shared host hook permits explicit `git merge --ff-only origin/main` on `main`, likewise `master` or another configured remote, with one unambiguous corresponding remote-tracking ref and optional `--no-edit` / `--no-autostash`. Standard wildcard or exact corresponding-trunk fetch mappings are required; custom mappings, feature sources, tags, revision expressions, extra sources and other merge options remain refused.

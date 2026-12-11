@@ -112,6 +112,9 @@ mechanisms:
   - id: engineering-quality
     class: skill
     eval: loom-code/tests/test_engineering_quality_contract.py
+  - id: coding-style
+    class: skill
+    eval: loom-code/tests/test_coding_style_contract.py
   - id: design-research
     class: skill
     eval: loom-design/tests/test_design_research_package.py

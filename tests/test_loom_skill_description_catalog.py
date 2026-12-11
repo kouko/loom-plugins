@@ -39,6 +39,8 @@ ENGINEERING_QUALITY_DESCRIPTION_CHARS = 281
 WHATS_NEXT_DESCRIPTION_CHARS = 369
 # Explicit admission for the herdr operator skill; keep the frozen catalog.
 LOOM_HERDR_DESCRIPTION_CHARS = 308
+# Explicit admission for the cross-language comment doctrine skill.
+CODING_STYLE_DESCRIPTION_CHARS = 197
 ROUTER_NAMES = {
     "loom-code": "using-loom-code",
     "loom-design": "using-loom-design",
@@ -66,6 +68,7 @@ ADDED_LEAVES = {
     "loom-design/skills/prototype/SKILL.md",
     "loom-workflow/skills/whats-next/SKILL.md",
     "loom-workflow/skills/loom-herdr/SKILL.md",
+    "loom-code/skills/coding-style/SKILL.md",
 }
 # The old frozen corpus stays historical; roadmap replaces a retired capability
 # rather than renaming the same behavior. Both sides count toward current total.
@@ -203,12 +206,15 @@ def test_candidate_rendered_description_total_counts_router_overhead() -> None:
     assert len(whats_next) == WHATS_NEXT_DESCRIPTION_CHARS
     loom_herdr = _description(_skills()["loom-workflow"]["loom-herdr"])
     assert len(loom_herdr) == LOOM_HERDR_DESCRIPTION_CHARS
+    coding_style = _description(_skills()["loom-code"]["coding-style"])
+    assert len(coding_style) == CODING_STYLE_DESCRIPTION_CHARS
     exception = (PROJECT_RETRO_DESCRIPTION_CHARS + SKILL_RETRO_DESCRIPTION_DELTA
                  + INTERACTIVE_DIAGRAM_DESCRIPTION_CHARS + ENGINEERING_RESEARCH_DESCRIPTION_CHARS
                  + DESIGN_RESEARCH_DESCRIPTION_CHARS + PROTOTYPE_DESCRIPTION_CHARS
                  + ENGINEERING_QUALITY_DESCRIPTION_CHARS
                  + WHATS_NEXT_DESCRIPTION_CHARS
-                 + LOOM_HERDR_DESCRIPTION_CHARS)
+                 + LOOM_HERDR_DESCRIPTION_CHARS
+                 + CODING_STYLE_DESCRIPTION_CHARS)
     assert candidate <= DESCRIPTION_BUDGET + exception
     assert (candidate - exception) * 100 <= BASELINE_RENDERED_DESCRIPTION_CHARS * 60
 

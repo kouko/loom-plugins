@@ -117,10 +117,10 @@ def test_both_retros_are_discoverable_as_opencode_model_skills():
     assert not {"loom-workflow:retro", "loom-workflow:distill-sessions"} & ids
 
 
-def test_loom_code_registers_router_and_engineering_quality_commands():
+def test_loom_code_registers_router_and_consultable_commands():
     seen = _register("loom-code")
     assert sorted(c["name"] for c in seen["commands"]) == [
-        "loom-code:engineering-quality", "loom-code:using-loom-code",
+        "loom-code:coding-style", "loom-code:engineering-quality", "loom-code:using-loom-code",
     ]
     assert all(c["execute"] == "function" for c in seen["commands"])
 

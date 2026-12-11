@@ -60,7 +60,7 @@ def test_loom_code_station_names_match_skill_dirs(manifest):
     """Lifecycle stations exclude optional routing, execution and research tools."""
     declared = {s["name"] for s in manifest["stations"] if s["owner"] == "loom-code"}
     on_disk = {p.name for p in (REPO / "loom-code" / "skills").iterdir() if p.is_dir()}
-    nonstations = {"using-loom-code", "external-review", "engineering-research", "engineering-quality"}
+    nonstations = {"using-loom-code", "external-review", "engineering-research", "engineering-quality", "coding-style"}
     assert not declared.intersection(nonstations)
     assert nonstations <= on_disk
     assert declared == on_disk - nonstations

@@ -15,7 +15,7 @@ Claude Code-only mod, `file-preview`:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.30.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.99.0 | 9 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research and quality assessment. |
+| [`loom-code`](loom-code/README.md) | 3.100.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.33.0 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
@@ -105,7 +105,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.99.0. Five stations carry one change from plan to PR with
+Version 3.100.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All sixteen CLI commands define optional advisory next steps; five have direct
 JSON modes and two have checked station consumers. Advice changes neither
@@ -129,6 +129,7 @@ the measured environment. See [native evidence guidance](loom-code/agents/review
 | [`external-review`](loom-code/skills/external-review/README.md) | Execute one authorized outside review with an explicit model and effort; the caller keeps its review criteria. |
 | [`engineering-research`](loom-code/skills/engineering-research/README.md) | Resolve consequential evidence gaps and retain question-scoped research records; offer authorized long-term preservation after merge. |
 | [`engineering-quality`](loom-code/skills/engineering-quality/README.md) | Share engineering standards between implementation and independent review; optionally assess existing code and tests without edits or a closing-review verdict. |
+| [`coding-style`](loom-code/skills/coding-style/README.md) | Cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift, including temporary code; SQL rules deferred to dbt integration. |
 
 It also ships the `implementer`, `reviewer`, `acceptance-tester` and `adversary`
 agents that the stations dispatch.

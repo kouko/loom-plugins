@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.99.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.100.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -69,6 +69,7 @@ flowchart TD
 | [`external-review`](skills/external-review/README.md) | 經同意後，以明確的模型與 effort 執行外部審查；呼叫它的審查 skill 保留自己的標準與 verdict 檢查。 |
 | [`engineering-research`](skills/engineering-research/README.md) | 查證 Loom 任務或獨立工程討論中會影響決策的證據缺口，按問題保存研究紀錄；合併後若研究符合條件，技能可能會提議保存到 Vault，每次保存前都須就目的地與內容範圍取得使用者的明確授權。 |
 | [`engineering-quality`](skills/engineering-quality/README.md) | 讓實作者與獨立審查者共用工程品質標準；唯讀評估既有程式碼與測試，不修改檔案或產生收尾審查結論。 |
+| [`coding-style`](skills/coding-style/README.md) | Python、TypeScript、Shell、Swift 跨語言註解與介面文件規範（含臨時/一次性程式碼），SQL 規則保留給 dbt 整合。 |
 
 ## Agents
 
