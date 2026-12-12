@@ -1,0 +1,32 @@
+{
+  "task": "W1-02",
+  "choice": "Retain existing explore mode; consolidate common report honesty rules into the existing report authority.",
+  "rejected_shape": "Extracting only the rear explore roles omits explore rules already in routing, candidate selection and execution; the same passage includes both-mode packet completeness rules. A complete mode framework requires larger changes than original-text relocation.",
+  "module_criteria_applicability": "No per-capability extraction implemented: explore mode remains unchanged in its original entry; report rules extend an existing mandatory report resource, not a new mode module. Thus no generic add/remove framework is introduced.",
+  "entry_words_before": 2809,
+  "entry_words_after": 2381,
+  "package_words_before": 7423,
+  "package_words_after": 7465,
+  "exact_entry_reconstruction": true,
+  "existing_report_skeleton_unchanged": true,
+  "moved_body_unchanged_except_relative_retry_link": true,
+  "remaining_original_files_unchanged": true,
+  "report_route": "## The report\n\nBefore writing or validating any consultation report in either mode, read\n[the complete report contract](references/report-contract.md) in full.\nOwner-governed reviews retain their owner's verdict contract.\n\nReport only packet coverage: a pinned revision is not the reviewed tree,\nand a no-hit scan is not a safety verdict. Qualify blindness against\n`scope_boundary`, disclose shared reviewer blind spots, and never claim\ncomplete coverage.\n",
+  "consumer_scan": "All four test roots searched; only compaction test locates moved report field names in entry. Other advisor readme/authorization tests keep entry assertions unchanged.",
+  "red": {
+    "command": "test_independent_advisor_compaction.py -q",
+    "exit_code": 1,
+    "result": "2 failed, 2 passed in 0.03s: direct report route absent before production extraction."
+  },
+  "guard_failure": {
+    "count": 1,
+    "reason": "dcg heredoc.posix:substitution-unverified rejected generated patch command before execution; switched to direct apply_patch tool, no override or retry."
+  },
+  "green": {
+    "command": "UV_CACHE_DIR=/private/tmp/loom-closing-review-uv uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-workflow/tests/scripts/test_independent_advisor_compaction.py loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py loom-workflow/tests/scripts/test_independent_advisor_plugin_readmes.py tests/test_skill_folder_flatness.py -q",
+    "exit_code": 0,
+    "stdout": "..............................................                           [100%]\n46 passed in 3.04s\n",
+    "stderr": ""
+  },
+  "measurement_limits": "Entrypoint maintenance only. Both consultation modes must load report contract; no runtime-reading reduction credited. No actual external execution or paired behavior actor run in this task."
+}
