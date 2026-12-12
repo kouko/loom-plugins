@@ -1,6 +1,6 @@
 # Remaining skill entrypoints — independent acceptance evidence
 
-Tried on 2026-12-12, in a clean clone at exact HEAD `bf668e3d88c67ce727b4be49b28754798eae27bd`.
+Tried on 2026-12-12, in a clean clone at exact HEAD `3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee`.
 
 The original sections below record the FIRST run on 2026-12-12 at `5b3f96d9eb15eb4e2cfd14e630267cee87ed89a5`: A1–A3 works, A4 partly. They are preserved as historical observations, not relabeled as tests of the current source. The appended re-run section records current affected-fix verification and source-identity limits.
 
@@ -151,3 +151,34 @@ Read the canonical upstream suite record `/Users/kouko/GitHub/loom-plugins/.git/
 - `result`: `pass`
 
 This is a verified recorded upstream result, not a complete-suite execution by this witness. No complete suite or adversarial program was rerun. Formal round-2 review remains pending at this report update. The automated suite/finalize-review remain required and are not skipped. Preserve A4 partly and original limitations; never retrospectively convert the first report to four works.
+
+## Record-only recheck on 2026-12-12, at 3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee
+
+Same acceptance task, no new behavior axis or requirement, no retry reset. Prior first-run `5b3f96d9` and affected-fix run `bf668e3d` remain attributed above, with A1–A3 works and A4 partly. This recheck does not relabel their execution dates, test counts or source provenance.
+
+The old clone retained the two owned modified reports. A combined preserve/restore/checkout command was blocked once before execution by dcg. Exact refusal core:
+
+```text
+Command blocked by PreToolUse hook: BLOCKED by dcg
+Reason: git restore discards uncommitted changes. Use 'git stash' or 'git diff' first.
+Rule: core.git:restore-worktree
+```
+
+Did not retry, permit, bypass, restore or discard the old files. Created another fresh clone instead: `/private/tmp/loom-acceptance-record-20261212`, checked out exact `3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee`; initial status empty. Only these two owned report files are subsequently changed.
+
+Actual narrow verification:
+
+- Read `confirmation-record-repair.json`, prior reports and actual `fd59ce25..3fac893c` intent delta. The delta changes one space to two after `intent_confirmed_sha:` only. Canonical commit subject is `docs(loom): intent 2026-12-12-remaining-skill-entrypoints confirmed`, carrying the existing recorded assent; no new assent is inferred by this witness.
+- `git diff bf668e3d88c67ce727b4be49b28754798eae27bd..HEAD -- loom-code/skills loom-workflow/skills loom-design/skills` returned empty. All seven complete skill packages are byte-identical to the last tested runtime source; no behavior or matrix replay needed.
+- Independently compared full previous/current intent bytes after excluding only status/pin lines: equal. Recomputed Git-blob identity `06dda97758a28e9925659f29173564ec1b9b32f6`. Publication remains unchanged. The confirmation commit includes the exact current `needs-design: no` line verbatim.
+- Recomputed canonical ancestry selection using the actual checker's full-history/topological/exact-subject convention: selects `3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee`. No checker changes, relaxed comparisons or requirement changes.
+- Read the actual upstream canonical suite record `cbb56d873155c0c3a9c5d0602062879d1f9ef532.json`: exact current head above, content digest `cbb56d873155c0c3a9c5d0602062879d1f9ef532`, result pass, ran at `2026-12-12T11:12:04.415447+00:00`, same full-suite command previously documented. This is a read recorded result, not this witness running the suite or adversary.
+
+Carry-over reasons, checked against actual delta:
+
+- 1: carried over — all skill sources byte-identical, ownership/edit isolation unaffected.
+- 2: carried over — same source and confirmed requirements; existing bounded behavior observations remain applicable with their historical actor-source limits.
+- 3: carried over — protection-bearing sources, publication authority and confirmed body unchanged.
+- 4: carried over — partly; original five Mermaid cases remain unverified from missing local dependencies, existing missing-corner blind spot and native/external/warehouse/installed-host limits remain. Both round-2 reviewers subsequently passed according to the coordinator; formal round-3 review is pending at this record-only recheck. No retrospective four-works claim.
+
+Earlier finalization's `intake.intent-version` refusal is preserved in the repair artifact: it selected the old canonical subject rather than the noncanonical renewed confirmation record. This was a workflow-record defect, not a behavior retest or silently changed user requirement. No important finding was dismissed. No complete suite, old behavior matrix, focused behavior tests or adversarial program was executed in this record-only recheck. Package tests/finalize-review remain required, not skipped.
