@@ -1,0 +1,78 @@
+{
+  "semantic_input": "/private/tmp/write-spec-verbatim-product-20261206/semantic-input.json",
+  "runs": [
+    {
+      "run": "original-1",
+      "semantic_input": "/private/tmp/write-spec-verbatim-product-20261206/original-1/input.json",
+      "intent": "/private/tmp/write-spec-verbatim-product-20261206/original-1/adopter/docs/loom/intent/2026-09-27-goal-create-prompt-boundary.md",
+      "principles": "/private/tmp/write-spec-verbatim-product-20261206/original-1/adopter/PRINCIPLES.md",
+      "final_spec": "/private/tmp/write-spec-verbatim-product-20261206/original-1/adopter/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+      "readbacks": [
+        "/private/tmp/write-spec-verbatim-product-20261206/original-1/readback-1.txt",
+        "/private/tmp/write-spec-verbatim-product-20261206/original-1/readback-2.txt"
+      ],
+      "spec_snapshots": [
+        "/private/tmp/write-spec-verbatim-product-20261206/original-1/spec-readback-1.md",
+        "/private/tmp/write-spec-verbatim-product-20261206/original-1/spec-readback-2.md"
+      ],
+      "handoff": "/private/tmp/write-spec-verbatim-product-20261206/original-1/handoff.txt",
+      "actual_review_raw": "/private/tmp/write-spec-verbatim-product-20261206/original-1/reviewer-response.txt",
+      "domain_tree": "/private/tmp/write-spec-verbatim-product-20261206/original-1/adopter/loom-workflow/skills/goal-create"
+    },
+    {
+      "run": "extracted-1",
+      "semantic_input": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/input.json",
+      "intent": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/adopter/docs/loom/intent/2026-09-27-goal-create-prompt-boundary.md",
+      "principles": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/adopter/PRINCIPLES.md",
+      "final_spec": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/adopter/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+      "readbacks": [
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/readback-1.txt",
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/readback-2.txt"
+      ],
+      "spec_snapshots": [
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/spec-snapshot-1.md",
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/spec-snapshot-2.md"
+      ],
+      "handoff": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/handoff.txt",
+      "actual_review_raw": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/reviewer-response.yaml",
+      "domain_tree": "/private/tmp/write-spec-verbatim-product-20261206/extracted-1/adopter/loom-workflow/skills/goal-create"
+    },
+    {
+      "run": "extracted-2",
+      "semantic_input": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/input.json",
+      "intent": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/adopter/docs/loom/intent/2026-09-27-goal-create-prompt-boundary.md",
+      "principles": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/adopter/PRINCIPLES.md",
+      "final_spec": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/adopter/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+      "readbacks": [
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/readback-1.md",
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/readback-2.md"
+      ],
+      "spec_snapshots": [
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/spec-readback-1.md",
+        "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/spec-readback-2.md"
+      ],
+      "handoff": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/handoff.md",
+      "actual_review_raw": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/reviewer-response.yaml",
+      "domain_tree": "/private/tmp/write-spec-verbatim-product-20261206/extracted-2/adopter/loom-workflow/skills/goal-create"
+    },
+    {
+      "run": "original-2",
+      "semantic_input": "/private/tmp/write-spec-verbatim-product-20261206/original-2/input.json",
+      "intent": "/private/tmp/write-spec-verbatim-product-20261206/original-2/adopter/docs/loom/intent/2026-09-27-goal-create-prompt-boundary.md",
+      "principles": "/private/tmp/write-spec-verbatim-product-20261206/original-2/adopter/PRINCIPLES.md",
+      "final_spec": "/private/tmp/write-spec-verbatim-product-20261206/original-2/adopter/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+      "readbacks": [
+        "/private/tmp/write-spec-verbatim-product-20261206/original-2/readback-1.txt",
+        "/private/tmp/write-spec-verbatim-product-20261206/original-2/readback-2.txt"
+      ],
+      "spec_snapshots": [
+        "/private/tmp/write-spec-verbatim-product-20261206/original-2/spec-readback-1.md",
+        "/private/tmp/write-spec-verbatim-product-20261206/original-2/spec-readback-2.md"
+      ],
+      "handoff": "/private/tmp/write-spec-verbatim-product-20261206/original-2/handoff.txt",
+      "actual_review_raw": "/private/tmp/write-spec-verbatim-product-20261206/original-2/reviewer-raw.yaml",
+      "domain_tree": "/private/tmp/write-spec-verbatim-product-20261206/original-2/adopter/loom-workflow/skills/goal-create"
+    }
+  ],
+  "scope": "Artifacts, readbacks, raw actual reviews and pinned domain only; excludes author rationale, trajectory and comparative outcome grading."
+}

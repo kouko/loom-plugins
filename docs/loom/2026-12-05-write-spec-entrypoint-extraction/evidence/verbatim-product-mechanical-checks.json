@@ -1,0 +1,184 @@
+{
+  "checks": [
+    {
+      "run": "original-1",
+      "semantic_inputs_equal": true,
+      "final_pin_matches_body": true,
+      "pin": "9b29cc5",
+      "requirements": [
+        "1",
+        "2"
+      ],
+      "acceptance_mappings": [
+        "1",
+        "2"
+      ],
+      "domain_files": [
+        {
+          "file": "README.ja.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.zh-TW.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "SKILL.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/goal-shape.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/input-floor.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "scripts/goal_lint.py",
+          "pinned_domain_equal": true
+        }
+      ]
+    },
+    {
+      "run": "extracted-1",
+      "semantic_inputs_equal": true,
+      "final_pin_matches_body": true,
+      "pin": "253d786",
+      "requirements": [
+        "1",
+        "2"
+      ],
+      "acceptance_mappings": [
+        "1",
+        "2"
+      ],
+      "domain_files": [
+        {
+          "file": "README.ja.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.zh-TW.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "SKILL.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/goal-shape.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/input-floor.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "scripts/goal_lint.py",
+          "pinned_domain_equal": true
+        }
+      ]
+    },
+    {
+      "run": "extracted-2",
+      "semantic_inputs_equal": true,
+      "final_pin_matches_body": true,
+      "pin": "c9930be",
+      "requirements": [
+        "1",
+        "2"
+      ],
+      "acceptance_mappings": [
+        "1",
+        "2"
+      ],
+      "domain_files": [
+        {
+          "file": "README.ja.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.zh-TW.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "SKILL.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/goal-shape.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/input-floor.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "scripts/goal_lint.py",
+          "pinned_domain_equal": true
+        }
+      ]
+    },
+    {
+      "run": "original-2",
+      "semantic_inputs_equal": true,
+      "final_pin_matches_body": true,
+      "pin": "52a790e",
+      "requirements": [
+        "1",
+        "2"
+      ],
+      "acceptance_mappings": [
+        "1",
+        "2"
+      ],
+      "domain_files": [
+        {
+          "file": "README.ja.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "README.zh-TW.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "SKILL.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/goal-shape.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "references/input-floor.md",
+          "pinned_domain_equal": true
+        },
+        {
+          "file": "scripts/goal_lint.py",
+          "pinned_domain_equal": true
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "These checks verify final artifact bytes, mappings and pinned domain; they do not prove user reply chronology, full raw logging, actual dispatch or host activation.",
+    "No object writes; hash-object --stdin without -w ran in each isolated adopter."
+  ]
+}

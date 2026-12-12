@@ -32,7 +32,12 @@ def test_review_uses_one_computed_reviewer_floor_without_prose_allowlist() -> No
 
 
 def _design_skill(name: str) -> str:
-    return (ROOT / "loom-design/skills" / name / "SKILL.md").read_text(encoding="utf-8")
+    entry = ROOT / "loom-design/skills" / name / "SKILL.md"
+    text = entry.read_text(encoding="utf-8")
+    route = re.search(r"^Read `([^`]+)` for the station summary\.$", text, re.M)
+    if route:
+        text += (entry.parent / route.group(1)).read_text(encoding="utf-8")
+    return text
 
 
 # The station summary table lives in the three stations only; the three

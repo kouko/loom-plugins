@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.100.1] — 2026-12-12 — Follow bundled station summary in contract tests
+
+- Test-only: cross-station contract checks read the directly routed write-spec summary while retaining all assertions. Runtime guidance and checker behavior are unchanged.
+
 ## [3.100.0] — 2026-12-11 — Add coding-style skill
 
 - New `coding-style` skill at `loom-code/skills/coding-style/`: SKILL.md plus Python, TypeScript, Shell and Swift references, defining cross-language comment and interface documentation standards (public items documented, in-function comments say *why* only, inline comments allowed at flow nodes, change-narration and restatement comments forbidden, formatting delegated to each language's formatter). Temporary and throwaway code follows the same doctrine; SQL-specific rules deferred to dbt-model-style integration (`待 dbt 整合後補足`).

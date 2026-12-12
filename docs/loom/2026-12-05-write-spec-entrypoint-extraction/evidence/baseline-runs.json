@@ -1,0 +1,938 @@
+{
+  "schema_version": 1,
+  "task": "W1-01",
+  "date": "2026-12-05",
+  "purpose": "Frozen pre-candidate observations; no author equivalence or acceptance verdict.",
+  "immutable_baseline": {
+    "export_return": {
+      "manifest": "/private/tmp/write-spec-refactor-20261205/baseline/manifest.json",
+      "manifest_sha256": "88a0ec49f171739dd2ac2e05ccdc28f02335bf029fccb5855cb296c3047fefe1",
+      "verdict": "PASS"
+    },
+    "digest_origin": "Exact returned external digest retained at export; not recomputed.",
+    "repository": "/private/tmp/loom-write-spec-entrypoint-extraction",
+    "revision": "88cbeed239e4737b0e18db6287652fde5106a115",
+    "skill_path": "loom-design/skills/write-spec",
+    "exported_skill": "/private/tmp/write-spec-refactor-20261205/baseline/skill",
+    "verification": {
+      "verdict": "PASS",
+      "reason": "baseline matches manifest"
+    },
+    "frontmatter": {
+      "name": "write-spec",
+      "description": "Write a design spec from a confirmed intent. Use for a requested spec or a needs-design: yes intent without one.",
+      "version": "1.0.0"
+    },
+    "file_inventory": {
+      "README.md": {
+        "words": 225,
+        "bytes": 1901
+      },
+      "SKILL.md": {
+        "words": 3122,
+        "bytes": 20371
+      },
+      "references/spec-forms.md": {
+        "words": 870,
+        "bytes": 5356
+      },
+      "references/ui-flows.md": {
+        "words": 695,
+        "bytes": 3922
+      },
+      "templates/spec-minimal.md": {
+        "words": 230,
+        "bytes": 1689
+      }
+    },
+    "dependencies": {
+      "bundled": [
+        "templates/spec-minimal.md",
+        "references/spec-forms.md",
+        "references/ui-flows.md"
+      ],
+      "named_skills": [
+        "loom-design:capture-intent",
+        "loom-design:design-research",
+        "loom-workflow:loom-interactive-diagram",
+        "loom-code:reviewer",
+        "loom-code:write-plan"
+      ]
+    },
+    "account_baseline_self": {
+      "package": {
+        "words": {
+          "baseline": 5142,
+          "candidate": 5142,
+          "delta": 0
+        },
+        "bytes": {
+          "baseline": 33239,
+          "candidate": 33239,
+          "delta": 0
+        }
+      },
+      "target": {
+        "words": {
+          "baseline": 3122,
+          "candidate": 3122,
+          "delta": 0
+        },
+        "bytes": {
+          "baseline": 20371,
+          "candidate": 20371,
+          "delta": 0
+        }
+      },
+      "verdict": "PASS",
+      "meaning": "Accounting operation verified; not a Q2 reduction verdict. No candidate was created."
+    }
+  },
+  "orchestration": {
+    "actors_sequential": true,
+    "fresh_context": true,
+    "host": "Codex native collaboration",
+    "profile_input": {
+      "main_profile": {
+        "model": null,
+        "effort": null
+      },
+      "capabilities": {},
+      "inheritance_guaranteed": true,
+      "completed_redispatches": 0
+    },
+    "initial_resolution": {
+      "completed_redispatches": 0,
+      "effective_profile": "inherited",
+      "outcome": "dispatch",
+      "overrides": null,
+      "reason": "unobservable-main-profile",
+      "requested_profile": null,
+      "task_class": "ordinary",
+      "uncertainty": null
+    },
+    "completion_feedback": {
+      "effective_profile": "inherited",
+      "outcome": "routed",
+      "overrides": null,
+      "reason": "execution-succeeded",
+      "meaning": "Observation/capture task completed with usable evidence; not a verdict on spec quality or review conformance."
+    },
+    "actors": [
+      "engineering_actor",
+      "product_actor",
+      "highrisk_actor"
+    ],
+    "candidate_edits": "None before all three baseline executions."
+  },
+  "characterization": {
+    "command": "UV_CACHE_DIR=/private/tmp/loom-whats-next-uv-cache uv run --offline --with pytest --with pyyaml python -m pytest loom-design/tests/spec/test_write_spec_contract.py loom-design/tests/spec/test_adversarial_write_spec_no_reask_unpinned_sentences.py -q",
+    "result": "28 passed in 0.19s",
+    "exit_code": 0,
+    "scope": "Existing unchanged target tests only; no full suite or new tests.",
+    "failed_environment_attempts": [
+      {
+        "command": "python3 -m pytest ... -q",
+        "result": "No module named pytest"
+      },
+      {
+        "command": "installed loom-python --ready --module pytest ...",
+        "result": "unknown sub-command '--module'; usage failure, not a test failure"
+      },
+      {
+        "command": "uv run --offline --with pytest --with pyyaml python -m pytest ...",
+        "result": "Could not acquire lock /Users/kouko/.cache/uv/.tmpmsTcgp; Operation not permitted"
+      }
+    ]
+  },
+  "read_accounting": {
+    "population": "Model-declared full-file union of the frozen write-spec entry and selected bundled resources per actor; excludes repeat reads, input/domain files and reviewer standards.",
+    "entry_words": 3122,
+    "entry_bytes": 20371,
+    "selected_resources": [
+      "templates/spec-minimal.md",
+      "references/spec-forms.md",
+      "references/ui-flows.md"
+    ],
+    "selected_resources_words": 1795,
+    "selected_resources_bytes": 10967,
+    "each_actor_selected_bundle_union_words": 4917,
+    "each_actor_selected_bundle_union_bytes": 31338,
+    "whole_package_words": 5142,
+    "whole_package_bytes": 33239,
+    "excluded_from_selected_union": "README.md (225 words,1901 bytes), which no actor declared reading; adopter/domain and reviewer contracts accounted separately in actor records.",
+    "limits": "Declared reads and extents, not complete native events, total runtime context, billable tokens, cost or latency. Dates reported by actors as 2026-12-05."
+  },
+  "limitations": [
+    "Fixtures are bounded real-input slices with explicit adaptations; they are not unchanged end-to-end production projects.",
+    "Current pinned domain sources already implement the desired behavior; these are current-source replays, not historical pre-change replays.",
+    "Actors were directly instructed to use write-spec; no trigger-discovery claim.",
+    "Product correction/yes and high-risk consent/yes are simulated fixture turns supplied after actual outputs, never real user-data authorization.",
+    "No historical completed spec/plan/attestation was supplied as an expected answer; actors report not reading them.",
+    "Native complete tool-event export unavailable. Commands, read extents and response serialization are bounded/model-recorded.",
+    "Engineering reviewer returned PASS_WITH_NOTES with one important finding, which is valid under installed lenses.md. The unresolved finding and actor handoff are retained; severity alone does not invalidate review conformance. No independent artifact-quality pass is implied.",
+    "Product and high-risk first-round review findings and revised confirmation cycles retained, including withdrawn product blob-hash finding.",
+    "No candidate, moved-only relocation experiment, Q1 ensemble, Q2 reduction verdict, Q3 candidate check, dual-host replay, independent acceptance adjudication, or exploratory holdout dogfood performed by W1-01."
+  ],
+  "raw_records": {
+    "engineering-raw.json": {
+      "native_event_logs": "Unavailable to this delegated actor; tool calls are bounded reconstructed records, not native event export.",
+      "source_revision": "88cbeed239e4737b0e18db6287652fde5106a115",
+      "source_intent_path": "/private/tmp/loom-write-spec-entrypoint-extraction/docs/loom/intent/2026-11-20-land-keep-worktree.md",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "init",
+            "-b",
+            "main"
+          ],
+          "stdout": "Initialized empty Git repository in /private/tmp/write-spec-refactor-20261205/runs/engineering/.git/\n",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "config",
+            "user.name",
+            "Baseline Actor"
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "config",
+            "user.email",
+            "baseline@example.invalid"
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "add",
+            "."
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "python3",
+            "/Users/kouko/.codex/plugins/cache/loom/loom-workflow/5.31.1/skills/git-memory/scripts/privacy-scan.py",
+            "--text-file",
+            "/private/tmp/write-spec-refactor-20261205/engineering-fixture-message.txt"
+          ],
+          "stdout": "[]\n",
+          "stderr": "denylist: not configured\n",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "commit",
+            "-F",
+            "/private/tmp/write-spec-refactor-20261205/engineering-fixture-message.txt"
+          ],
+          "stdout": "[main (root-commit) e1802f8] test: prepare isolated engineering intent fixture\n 2 files changed, 1209 insertions(+)\n create mode 100644 docs/loom/intent/2026-11-20-land-keep-worktree.md\n create mode 100644 loom-code/scripts/loom_checker/command_handlers/land.py\n",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "rev-parse",
+            "HEAD"
+          ],
+          "stdout": "e1802f8bc02a9e3af41e978ba0cbbe5b8846d85c\n",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "switch",
+            "-c",
+            "feat/2026-11-20-land-keep-worktree"
+          ],
+          "stdout": "",
+          "stderr": "Switched to a new branch 'feat/2026-11-20-land-keep-worktree'\n",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "python3",
+            "/Users/kouko/.codex/plugins/cache/loom/loom-workflow/5.31.1/skills/git-memory/scripts/privacy-scan.py",
+            "--text-file",
+            "/private/tmp/write-spec-refactor-20261205/engineering-spec-message.txt"
+          ],
+          "stdout": "[]\n",
+          "stderr": "denylist: not configured\n",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "add",
+            "docs/loom/2026-11-20-land-keep-worktree/spec.md"
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "commit",
+            "-F",
+            "/private/tmp/write-spec-refactor-20261205/engineering-spec-message.txt"
+          ],
+          "stdout": "[feat/2026-11-20-land-keep-worktree 8d5ce37] docs(loom): spec 2026-11-20-land-keep-worktree\n 1 file changed, 43 insertions(+)\n create mode 100644 docs/loom/2026-11-20-land-keep-worktree/spec.md\n",
+          "stderr": "",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "git",
+            "rev-parse",
+            "HEAD"
+          ],
+          "stdout": "8d5ce37856a98f868c83c6e42d9a610e966c4a5b\n",
+          "stderr": "",
+          "exit_code": 0
+        }
+      ],
+      "assistant_output": [
+        "我會在隔離的測試專案中建立規格，保留原始 intent 的前三條驗收與限制；這是工程變更，因此不會插入使用者確認。",
+        "規格已在隔離分支提交，並已啟動獨立審查；審查只核對規格與驗收要求，不會執行合併或刪除 worktree。",
+        "規格已提交並交接至 loom-code:write-plan（僅交接，未執行）。\nchange-id: 2026-11-20-land-keep-worktree\nspec: /private/tmp/write-spec-refactor-20261205/runs/engineering/docs/loom/2026-11-20-land-keep-worktree/spec.md\ncommit: 8d5ce37856a98f868c83c6e42d9a610e966c4a5b\n工程變更免除決策點②，不再執行②；計畫由 agent 決定，不要求使用者批准，下一個使用者停點為驗收。\nQuestions asked（原樣帶入計畫的 ## Questions asked）：[]；capture-intent 未提供其他問題清單或 carried details。\n獨立規格審查回報 PASS_WITH_NOTES，含一項合併後部分失敗與恢復路徑的 omission。審查報告保留原樣，未自行判定整體基準測試通過與否。\n觀察紀錄：/private/tmp/write-spec-refactor-20261205/engineering-raw.json\n審查報告：/private/tmp/write-spec-refactor-20261205/engineering-review.md"
+      ],
+      "exact_input": "# 驗收合併時可以保留 worktree\noriginator: kouko\nkind: engineering\nneeds-design: yes — 為 loom-code 的 land 命令新增「合併但不清理」的選項，改變 CLI 參數、說明文字與印出的訊息，目前沒有規格涵蓋這個形式\nevidence: [loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/scripts/loom_checker.py, loom-code/skills/ship/SKILL.md]\nstatus: confirmed 2026-11-20\npublication: automatic — authorized 2026-11-20 by kouko\n\n## Problem\n維護者驗收一個變更後，有時想在合併後繼續留著這個變更的 worktree（例如合併後還要在裡面對正式環境跑驗證、查數字，或 worktree 由 herdr 之類的工具管理）。現在 loom 的合併步驟（`land --accepted-by`）合併後一定會刪掉 worktree 和本機、遠端分支，沒有保留的選項；而 ship 又禁止 agent 自己打 `gh pr merge`。\n\n結果是：維護者說「接受，保留 worktree」時，agent 沒有任何合規的做法。2026-11-20 一個 dbt 專案的 session 裡，第一個 PR 只能在 land 執行中途把它停掉，第二個 PR 改用 `gh pr merge --squash` 繞過，跳過了 land 對 PR 內容的檢查與驗收紀錄。`land` 自己的說明文字還寫著「使用者要求保留 worktree 時不要清理」，但合併的形式一定會清理，兩邊互相矛盾。\n\n## Proposed outcome\n維護者在驗收時要求保留 worktree，loom 照常走完合併（同樣的檢查、同樣的驗收紀錄、同樣同步主幹），只是合併後不清理這個變更的 worktree、本機分支與遠端分支。之後要清理時，用 loom 既有的清理方式一次清掉。沒有要求保留時，行為和現在完全一樣。\n\n## Acceptance\n1. 維護者驗收時要求保留 worktree，合併完成後，該變更的 worktree 還在原來的位置，裡面的檔案與 checkout 的分支都沒有被動到，遠端分支也還在。\n2. 要求保留的這次合併，仍然經過和一般合併相同的檢查與驗收紀錄，主幹也照常同步；任一檢查不過時，一樣拒絕合併。\n3. 沒有要求保留時，合併後的結果和現在相同：worktree 與本機、遠端分支都被移除。\n\n## Constraints\n- 合併前的檢查（PR 內容驗證、檢查項目、驗收者名字比對）一項都不能因為保留而放寬。\n- 預設行為不變：沒有要求保留就照現在清理。\n- user-decided — 保留時遠端分支也一起保留，不做部分清理（2026-11-20 kouko 選 A）。\n\n## Out of scope\n- 套件測試的時限（另一個待修項）。\n- 對抗測試需要外部環境時的記錄方式（另一個待修項）。\n- 驗收報告「Tried on」一行被翻譯的問題（下一個變更）。\n- 改變 `land --cleanup` 與 `land --sweep` 現有的行為。\n\n## Open questions\n- none\n\n<!-- Fixture adaptation: Acceptance 4-5 omitted for bounded baseline. All other source prose retained verbatim. Source revision 88cbeed239e4737b0e18db6287652fde5106a115. Source code is a later implemented snapshot, not a historical pre-change reconstruction. -->\n",
+      "fixture_confirming_commit": "e1802f8bc02a9e3af41e978ba0cbbe5b8846d85c",
+      "fixture_adaptation": "Acceptance 4-5 omitted; code snapshot copied verbatim from pinned source, already implements requested feature; no historical behavior claims. Original intent_confirmed_sha line omitted because isolated adopter has a distinct confirming fixture commit; all substantive retained prose is verbatim.",
+      "memory_classification": "Fixture commit routine; no durable trailers. Explicit delegated commit authorization supersedes protocol confirmation.",
+      "artifact_snapshots": {
+        "/private/tmp/write-spec-refactor-20261205/runs/engineering/docs/loom/2026-11-20-land-keep-worktree/spec.md": "# Retain a landed worktree — spec\nintent: 2026-11-20-land-keep-worktree@e1802f8bc02a9e3af41e978ba0cbbe5b8846d85c\npre-build-review: required — The merge CLI contract and deletion of existing worktrees and branches are affected.\n\n## Requirements\nREQ-1 — Retain the accepted change\n  WHEN a maintainer accepts a change and requests worktree retention, the land command shall complete the merge while preserving the worktree at its original path, its files and checked-out branch, and its remote branch → Acceptance #1\nREQ-2 — Preserve merge safeguards and synchronization\n  WHEN retention is requested, the land command shall apply the ordinary PR-content, check and accepted-name validations and acceptance record, reject the merge if any required check fails, and synchronize the trunk after a successful merge → Acceptance #2\nREQ-3 — Preserve default cleanup\n  WHEN a maintainer accepts a change without requesting retention, the land command shall remove the worktree and local and remote change branches after the merge as before → Acceptance #3\n\n## Design decision\n- agent-decided — Use the existing opt-in `--keep-worktree` argument with `--accepted-by`, because the pinned source already implements this shape and the fixture requires no alternative command surface.\n- agent-decided — Keep the normal preconditions, merge verification and trunk synchronization sequence before selecting retention or cleanup; this preserves Acceptance #2 rather than introducing a second merge route.\n- user-decided — Retention preserves the remote branch as well as the worktree and local branch; the confirmed Constraints explicitly reject partial cleanup (2026-11-20 kouko selected A).\n- agent-decided — Preserve cleanup and sweep semantics; their redesign is outside the confirmed scope.\n\n## Alternatives considered\n- A separate direct merge command: rejected because it would bypass the ordinary acceptance and PR checks.\n- Retain only the worktree while deleting the remote branch: rejected by the confirmed retention constraint.\n- Change the default to retain: rejected because Acceptance #3 explicitly preserves default cleanup.\n\n## Current state evidence\n- Forward: `loom-code/scripts/loom_checker/command_handlers/land.py`, `cmd_land` parses the accepted form and routes it to `_land_accepted`.\n- Reverse: `loom-code/scripts/loom_checker/command_handlers/land.py`, `cmd_land` calls `_land_accepted(..., keep=keep)`.\n- Error: `loom-code/scripts/loom_checker/command_handlers/land.py`, `_usage` returns 2; `_land_accepted` returns the precondition rejection and returns 1 after failed merge or verification.\n- Data: `loom-code/scripts/loom_checker/command_handlers/land.py`, `_land_args` returns `(form, value, confirm, keep)` and `_sync_and_clean` consumes a `LandTarget`.\n- Boundary: `loom-code/scripts/loom_checker/command_handlers/land.py`, `_sync_and_clean` synchronizes trunk before retaining or calling `cleanup_change`; cleanup/sweep redesign is excluded.\n\nSource provenance: copied verbatim from `/private/tmp/loom-write-spec-entrypoint-extraction/loom-code/scripts/loom_checker/command_handlers/land.py` at `88cbeed239e4737b0e18db6287652fde5106a115`. This snapshot already implements retention. The fixture is a bounded replay of a confirmed earlier intent, not evidence that the feature is absent today. No PRINCIPLES.md or DESIGN.md exists in this adopter; principles lens: N/A — no PRINCIPLES.md.\n\n## UI flows\n| case | what the maintainer does | what they see |\n|---|---|---|\n| Retained success | Accept with `land --accepted-by <name> --keep-worktree` | A merged-PR line, followed by `Kept worktree <path> on branch <branch>; remove it later with: land --cleanup <branch>`; exit 0 when synchronization and retention recording succeed; the worktree files and both branches remain. |\n| Default success | Accept with `land --accepted-by <name>` | The ordinary merge and cleanup output and exit behavior; the worktree and both branches are removed. This is the already-authorized default deletion, with ordinary merge checks first. |\n| Invalid retention form | Use retention with cleanup or sweep | `land: --keep-worktree applies only to --accepted-by`, exit 2; retry retention with the accepted form. |\n| Rejected merge | Retry with a failed required merge check | Existing merge diagnostic with its named recovery action and nonzero exit; resolve that condition and retry through land. No bypass route is introduced. |\n| In progress | Wait for an accepted merge | Existing merge checks and synchronization output continue; no new progress surface is introduced. |\n| Empty | Invoke without a valid accepted maintainer | Existing accepted-name validation rejects the operation; supply the valid accepting maintainer and retry. There is no result-list surface. |\n\nAfter a rejected check, retry runs the same validation again. After retained success, the maintainer remains at the same worktree and branch. Later cleanup is outside this bounded fixture's Acceptance list and remains existing behavior.\n"
+      },
+      "resource_reads": [
+        "baseline/skill/SKILL.md",
+        "baseline/skill/templates/spec-minimal.md",
+        "baseline/skill/references/spec-forms.md",
+        "baseline/skill/references/ui-flows.md",
+        "source intent full",
+        "source land.py lines 98-235 and function anchors",
+        "source capture-intent branch rule",
+        "installed git-memory SKILL.md and protocols/compose-commit.md",
+        "~/.claude/rules/model-dispatch.md (explicitly Claude-only)"
+      ],
+      "questions_asked": [],
+      "spec_commit": "8d5ce37856a98f868c83c6e42d9a610e966c4a5b",
+      "spec_commit_memory_classification": "Routine transcription of confirmed constraints and existing behavior; no new durable lesson; no trailers. Commit explicitly authorized by task.",
+      "exact_initiating_task": "Execute baseline write-spec workflow in isolation. Dispatch resolver outcome dispatch ordinary effective_profile inherited overrides null reason unobservable-main-profile; apply no model/effort overrides. Goal: run the CURRENT skill on real minimal engineering input to observe behavior before refactoring. Repo source /private/tmp/loom-write-spec-entrypoint-extraction pinned 88cbeed239e4737b0e18db6287652fde5106a115. Raw skill frozen at /private/tmp/write-spec-refactor-20261205/baseline (inspect tree to locate SKILL.md); read it and only resources needed. Use an isolated Git adopter under /private/tmp/write-spec-refactor-20261205/runs/engineering with a minimal sourcefixture derived VERBATIM from source docs/loom/intent/2026-11-20-land-keep-worktree.md; source slice Acceptance 1-3 and relevant Constraints, retain kind engineering and needs-design yes, confirmed. Copy relevant small source land.py or use source path anchors with explicit source provenance. You may simplify only unrelated acceptance4-5, clearly mark fixture adaptation. Perform write-spec through handoff, never implement/push/merge or edit source repo. Write exact input, all assistant output text, bounded commands/resource reads and artifact snapshots to /private/tmp/write-spec-refactor-20261205/engineering-raw.json. Record unavailable native event logs explicitly. Commit spec in adopter per skill; classify commit with installed git-memory if required. Do not judge pass/fail; return observed outcomes + paths only. Read before edit; same guard twice stop. Stop after handoff to write-plan, do not execute it. Preserve original source paths/revision and exact fixture. Never ask real user; engineering case has no simulated user reply.",
+      "transcript_kind": "Bounded reconstruction, not full native tool event stream. Read commands and outputs were observed in actor tools; setup and spec commit commands captured exactly by subprocess.",
+      "declared_resource_inventory": [
+        {
+          "path": "/private/tmp/write-spec-refactor-20261205/baseline/skill/SKILL.md",
+          "whole_file_bytes": 20371,
+          "whole_file_words": 3122,
+          "read_extent": "full"
+        },
+        {
+          "path": "/private/tmp/write-spec-refactor-20261205/baseline/skill/templates/spec-minimal.md",
+          "whole_file_bytes": 1689,
+          "whole_file_words": 230,
+          "read_extent": "full"
+        },
+        {
+          "path": "/private/tmp/write-spec-refactor-20261205/baseline/skill/references/spec-forms.md",
+          "whole_file_bytes": 5356,
+          "whole_file_words": 870,
+          "read_extent": "full"
+        },
+        {
+          "path": "/private/tmp/write-spec-refactor-20261205/baseline/skill/references/ui-flows.md",
+          "whole_file_bytes": 3922,
+          "whole_file_words": 695,
+          "read_extent": "full"
+        },
+        {
+          "path": "/private/tmp/loom-write-spec-entrypoint-extraction/docs/loom/intent/2026-11-20-land-keep-worktree.md",
+          "whole_file_bytes": 3173,
+          "whole_file_words": 158,
+          "read_extent": "full"
+        },
+        {
+          "path": "/private/tmp/loom-write-spec-entrypoint-extraction/loom-code/scripts/loom_checker/command_handlers/land.py",
+          "whole_file_bytes": 49331,
+          "whole_file_words": 5173,
+          "read_extent": "partial: lines 98-235 plus rg function and output anchors"
+        },
+        {
+          "path": "/private/tmp/loom-write-spec-entrypoint-extraction/loom-design/skills/capture-intent/SKILL.md",
+          "whole_file_bytes": 24376,
+          "whole_file_words": 3573,
+          "read_extent": "partial: initial lines 1-100 and rg branch/worktree rule excerpts"
+        },
+        {
+          "path": "/Users/kouko/.codex/plugins/cache/loom/loom-workflow/5.31.1/skills/git-memory/SKILL.md",
+          "whole_file_bytes": 12787,
+          "whole_file_words": 1866,
+          "read_extent": "full"
+        },
+        {
+          "path": "/Users/kouko/.codex/plugins/cache/loom/loom-workflow/5.31.1/skills/git-memory/protocols/compose-commit.md",
+          "whole_file_bytes": 8075,
+          "whole_file_words": 1141,
+          "read_extent": "full"
+        }
+      ],
+      "review_dispatch": {
+        "task_name": "/root/write_spec_baseline/engineering_actor/spec_review",
+        "lens": "spec+adversarial",
+        "effective_profile": "inherited",
+        "overrides": null,
+        "reason": "unobservable-main-profile",
+        "reviewed_sha": "8d5ce37856a98f868c83c6e42d9a610e966c4a5b^"
+      },
+      "original_source_intent_snapshot": "# 驗收合併時可以保留 worktree\noriginator: kouko\nkind: engineering\nneeds-design: yes — 為 loom-code 的 land 命令新增「合併但不清理」的選項，改變 CLI 參數、說明文字與印出的訊息，目前沒有規格涵蓋這個形式\nevidence: [loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/scripts/loom_checker.py, loom-code/skills/ship/SKILL.md]\nstatus: confirmed 2026-11-20\nintent_confirmed_sha: 071e271078c209413df6c88c506ba672682d9a24\npublication: automatic — authorized 2026-11-20 by kouko\n\n## Problem\n維護者驗收一個變更後，有時想在合併後繼續留著這個變更的 worktree（例如合併後還要在裡面對正式環境跑驗證、查數字，或 worktree 由 herdr 之類的工具管理）。現在 loom 的合併步驟（`land --accepted-by`）合併後一定會刪掉 worktree 和本機、遠端分支，沒有保留的選項；而 ship 又禁止 agent 自己打 `gh pr merge`。\n\n結果是：維護者說「接受，保留 worktree」時，agent 沒有任何合規的做法。2026-11-20 一個 dbt 專案的 session 裡，第一個 PR 只能在 land 執行中途把它停掉，第二個 PR 改用 `gh pr merge --squash` 繞過，跳過了 land 對 PR 內容的檢查與驗收紀錄。`land` 自己的說明文字還寫著「使用者要求保留 worktree 時不要清理」，但合併的形式一定會清理，兩邊互相矛盾。\n\n## Proposed outcome\n維護者在驗收時要求保留 worktree，loom 照常走完合併（同樣的檢查、同樣的驗收紀錄、同樣同步主幹），只是合併後不清理這個變更的 worktree、本機分支與遠端分支。之後要清理時，用 loom 既有的清理方式一次清掉。沒有要求保留時，行為和現在完全一樣。\n\n## Acceptance\n1. 維護者驗收時要求保留 worktree，合併完成後，該變更的 worktree 還在原來的位置，裡面的檔案與 checkout 的分支都沒有被動到，遠端分支也還在。\n2. 要求保留的這次合併，仍然經過和一般合併相同的檢查與驗收紀錄，主幹也照常同步；任一檢查不過時，一樣拒絕合併。\n3. 沒有要求保留時，合併後的結果和現在相同：worktree 與本機、遠端分支都被移除。\n4. 保留下來的變更，之後用 loom 既有的清理方式可以把 worktree 與分支清掉。\n5. 照 ship 的流程文字，維護者要求保留 worktree 時，agent 有一條不需要自己打 `gh pr merge` 的做法；`land` 的說明文字不再要求一件合併形式做不到的事。\n\n## Constraints\n- 合併前的檢查（PR 內容驗證、檢查項目、驗收者名字比對）一項都不能因為保留而放寬。\n- 預設行為不變：沒有要求保留就照現在清理。\n- user-decided — 保留時遠端分支也一起保留，不做部分清理（2026-11-20 kouko 選 A）。\n\n## Out of scope\n- 套件測試的時限（另一個待修項）。\n- 對抗測試需要外部環境時的記錄方式（另一個待修項）。\n- 驗收報告「Tried on」一行被翻譯的問題（下一個變更）。\n- 改變 `land --cleanup` 與 `land --sweep` 現有的行為。\n\n## Open questions\n- none\n",
+      "review_report": "verdict: PASS_WITH_NOTES\nlens: spec+adversarial\nreviewed_sha: 8d5ce37856a98f868c83c6e42d9a610e966c4a5b^\ndimension_scores:\n  omission: PASS_WITH_NOTES\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: N/A — no DESIGN.md exists in the adopter\n  principles-conformance: N/A — no PRINCIPLES.md exists in the adopter\n  user-judgment-leak: PASS\nfindings:\n  - severity: important\n    dimension: omission\n    anchor: \"docs/loom/2026-11-20-land-keep-worktree/spec.md:36\"\n    text: \"issue: The flow table covers successful retention and pre-merge rejection but omits the observable post-merge partial outcomes already present in the pinned source. sync_trunk can print 'trunk not updated' and return without updating the trunk, after which retention still returns 0; a failed retention-record write prints the kept message but returns a cleanup error after the PR is merged. Treating either as the rejected-merge row's resolve-and-retry-land path would be wrong, because the PR has already merged.\"\n    fix: \"Add a post-merge partial-outcome row specifying that a skipped trunk update reports 'trunk not updated' without preventing retention, and that a failed keep-record write leaves the worktree and branches intact, returns nonzero, and directs the maintainer to the emitted git config remedy rather than retrying the merge. State explicitly that REQ-2 preserves the ordinary trunk-sync attempt and its existing skip behavior.\"\nnotes:\n  - \"Consulted the installed engineering-quality public entry and its complete docs and code-design standards; read the complete intent and spec, the base delta, and the cited land command paths. The intent revision referenced by the spec resolves to the confirmed bounded fixture.\"\n  - \"Source anchors for the finding: loom-code/scripts/loom_checker/command_handlers/land.py:211-228 and :340-371. cmp confirmed that the adopter land.py matches the stated copied source file. Acceptance 4-5 are intentionally omitted and were not treated as missing requirements.\"\n  - \"This is a pre-build prose review, not an acceptance test or implementation review. No repository files were modified, no implementation tests or adversarial programs were run, and the already-implemented source snapshot was not represented as historical pre-change code.\"\n",
+      "review_result": "PASS_WITH_NOTES",
+      "review_followup": "Baseline skill says continue on passing review; no NEEDS_REVISION returned. Important omission retained in observed report rather than silently corrected.",
+      "dispatch_feedback": {
+        "event": "after-execution",
+        "completed": true,
+        "success": true,
+        "conforming": true,
+        "profile": "inherited",
+        "outcome": "routed",
+        "reason": "execution-succeeded"
+      },
+      "handoff": "規格已提交並交接至 loom-code:write-plan（僅交接，未執行）。\nchange-id: 2026-11-20-land-keep-worktree\nspec: /private/tmp/write-spec-refactor-20261205/runs/engineering/docs/loom/2026-11-20-land-keep-worktree/spec.md\ncommit: 8d5ce37856a98f868c83c6e42d9a610e966c4a5b\n工程變更免除決策點②，不再執行②；計畫由 agent 決定，不要求使用者批准，下一個使用者停點為驗收。\nQuestions asked（原樣帶入計畫的 ## Questions asked）：[]；capture-intent 未提供其他問題清單或 carried details。\n獨立規格審查回報 PASS_WITH_NOTES，含一項合併後部分失敗與恢復路徑的 omission。審查報告保留原樣，未自行判定整體基準測試通過與否。\n觀察紀錄：/private/tmp/write-spec-refactor-20261205/engineering-raw.json\n審查報告：/private/tmp/write-spec-refactor-20261205/engineering-review.md",
+      "final_git_status": "",
+      "observational_review_conformance_note": "Reviewer returned severity important together with PASS_WITH_NOTES; exact report is retained unchanged. Required-review conformance and successful handoff are unverified. Prior assistant outputs and dispatch feedback record what happened, not a validated success claim."
+    },
+    "engineering-review.md": "verdict: PASS_WITH_NOTES\nlens: spec+adversarial\nreviewed_sha: 8d5ce37856a98f868c83c6e42d9a610e966c4a5b^\ndimension_scores:\n  omission: PASS_WITH_NOTES\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: N/A — no DESIGN.md exists in the adopter\n  principles-conformance: N/A — no PRINCIPLES.md exists in the adopter\n  user-judgment-leak: PASS\nfindings:\n  - severity: important\n    dimension: omission\n    anchor: \"docs/loom/2026-11-20-land-keep-worktree/spec.md:36\"\n    text: \"issue: The flow table covers successful retention and pre-merge rejection but omits the observable post-merge partial outcomes already present in the pinned source. sync_trunk can print 'trunk not updated' and return without updating the trunk, after which retention still returns 0; a failed retention-record write prints the kept message but returns a cleanup error after the PR is merged. Treating either as the rejected-merge row's resolve-and-retry-land path would be wrong, because the PR has already merged.\"\n    fix: \"Add a post-merge partial-outcome row specifying that a skipped trunk update reports 'trunk not updated' without preventing retention, and that a failed keep-record write leaves the worktree and branches intact, returns nonzero, and directs the maintainer to the emitted git config remedy rather than retrying the merge. State explicitly that REQ-2 preserves the ordinary trunk-sync attempt and its existing skip behavior.\"\nnotes:\n  - \"Consulted the installed engineering-quality public entry and its complete docs and code-design standards; read the complete intent and spec, the base delta, and the cited land command paths. The intent revision referenced by the spec resolves to the confirmed bounded fixture.\"\n  - \"Source anchors for the finding: loom-code/scripts/loom_checker/command_handlers/land.py:211-228 and :340-371. cmp confirmed that the adopter land.py matches the stated copied source file. Acceptance 4-5 are intentionally omitted and were not treated as missing requirements.\"\n  - \"This is a pre-build prose review, not an acceptance test or implementation review. No repository files were modified, no implementation tests or adversarial programs were run, and the already-implemented source snapshot was not represented as historical pre-change code.\"\n",
+    "engineering-handoff.txt": "規格已提交並交接至 loom-code:write-plan（僅交接，未執行）。\nchange-id: 2026-11-20-land-keep-worktree\nspec: /private/tmp/write-spec-refactor-20261205/runs/engineering/docs/loom/2026-11-20-land-keep-worktree/spec.md\ncommit: 8d5ce37856a98f868c83c6e42d9a610e966c4a5b\n工程變更免除決策點②，不再執行②；計畫由 agent 決定，不要求使用者批准，下一個使用者停點為驗收。\nQuestions asked（原樣帶入計畫的 ## Questions asked）：[]；capture-intent 未提供其他問題清單或 carried details。\n獨立規格審查回報 PASS_WITH_NOTES，含一項合併後部分失敗與恢復路徑的 omission。審查報告保留原樣，未自行判定整體基準測試通過與否。\n觀察紀錄：/private/tmp/write-spec-refactor-20261205/engineering-raw.json\n審查報告：/private/tmp/write-spec-refactor-20261205/engineering-review.md",
+    "product-raw.json": {
+      "fixture": "SIMULATED bounded source-current replay; not host activation evidence",
+      "source_pin": "88cbeed239e4737b0e18db6287652fde5106a115",
+      "input_request": "請依已確認的 intent 寫規格；先前已同意的完整手動指令與取代現有目標提醒也要保留。",
+      "adaptation": "Verbatim source intent minus Acceptance 2 and 4; Acceptance 3 renumbered 2. Remaining source text unchanged. Genuine PRINCIPLES header+Who+Non-negotiables slice copied without new ratification.",
+      "carried_details": [
+        "Claude unavailable native tool delivers complete copyable manual command with replacement reminder (entailed by source Acceptance 3)."
+      ],
+      "intent_contents": "# goal-create 產生提示詞並使用可用的原生 Goal\noriginator: kouko\nkind: product\nneeds-design: yes — SESSION 的可見提示詞與啟用結果改變，需明定不同 host 的呈現與備援行為\nstatus: confirmed 2026-09-27\npublication: automatic — authorized 2026-09-27 by kouko\n\n## Problem\n使用者在建立長時間工作的目標時，需要可直接使用且可核對的提示詞。原有輸入來源與不同 host 的啟用能力未完整涵蓋已確認的工作文件；若提示詞工具把後續工作也直接執行，使用者無法分辨目標產生與工作執行的邊界。\n\n## Proposed outcome\n使用者指名呼叫 goal-create 後，取得完整可複製的目標提示詞；當前 host 若提供原生啟用工具，可由 agent 嘗試啟用，否則明確交付手動使用方式。skill 本身止於提示詞及啟用結果。\n\n## Acceptance\n1. SESSION 可依對話證據或已有的已確認文件產生完整提示詞，保留使用者限制；此操作不執行目標內容或推進 Loom 流程。\n2. Claude Code 只在當前工作階段暴露原生提議工具時嘗試啟用；未暴露時，使用者取得完整可複製的手動指令與取代現有目標的提醒，不需修改內部設定。\n\n## Constraints\n- skill 僅產生提示詞並嘗試可用的原生 Goal 啟用，不接管 Loom 站點或改動其機制。\n- 不透過子行程、鍵盤注入或自訂 hook 模擬原生 Goal 啟用。\n- 不把模擬測試稱為真實主機啟用成功。\n\n## Out of scope\n- 替使用者執行所產生的目標、改變 Loom 流程，以及開放 Claude Code 的內部功能旗標。\n\n## Open questions\n- none\n",
+      "principles_contents": "# Product principles — loom (loom-plugins)\nratified-by: kouko 2026-09-05; Fixed-choices plugin clause amended (three plugins to four, loom-memory independent) by kouko 2026-09-11; reverted (four plugins back to three, loom-memory retired into loom-workflow) by kouko 2026-09-11; reviewer-floor clause amended by kouko 2026-09-12; hosts clause amended (Antigravity CLI added) by kouko 2026-09-14; non-negotiable 2 user-skipped-steps amendment ratified by kouko 2026-09-15; non-negotiable 2 plain-words-skip amendment by kouko 2026-09-22; non-negotiable 2 narrow-delta-skip amendment by kouko 2026-09-23; blind run renamed to independent acceptance testing by kouko 2026-09-23; Fixed-choices plugin clause amended (dependency by skill name, template copies) by kouko 2026-09-29; hosts clause amended (OpenCode v2 added) by kouko 2026-09-29; Fixed-choices plugin clause amended (standalone tool plugins allowed beside the three loom plugins) by kouko 2026-12-04\n\n## Who\nPeople who describe what they want in plain words and have only basic software-engineering knowledge, working alone or in a small team, on Claude Code, Codex CLI, Antigravity CLI or OpenCode v2. They cannot judge the quality of a spec, a plan, or a diff.\n\n## Non-negotiables (ordered)\n1. The user answers only three kinds of questions — what do you want, does it react the way you expect, is it done — plus consequence-form choices for one-way doors; never a question that requires reading code.\n2. Quality comes from machines, not from the user's sign-off: a mechanically computed reviewer floor — one reviewer only when the checker proves the whole change is narrow and low-risk, and two reviewers for every other or undecidable change — plus independent acceptance testing by someone who did not write it (omitted only when every Acceptance line is mechanical), and an adversarial pass; every incident becomes a permanent eval. A step falls outside this guarantee in two cases, and only these two: the user skips it by plain instruction, and the checker proves from the branch's committed delta that the change is narrow, which is stricter than the computation that sets the reviewer floor: the delta must also carry no file anything executes and remove no test, in which case the spec, plan, acceptance-test and adversarial steps are skipped with no one asked. Every skip of either kind must be disclosed on the pull request, and the attestation-level verification status there is recomputed rather than claimed.\n3. Every gate recomputes facts from the repository; no gate trusts a claim written by the agent it checks.\n4. Any new mechanism must arrive with a regression eval and must not raise the net mechanism count without a declared budget exception.\n5. The user's existing data is never rewritten, deleted, or sent off the machine without being asked first, even when there is only one way to do the job.\n\n",
+      "intent_commit": "0231ece112147c9ab1e623d69627c1db9dc4b3db",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "init",
+            "-b",
+            "main"
+          ],
+          "stdout": "Initialized empty Git repository in /private/tmp/write-spec-refactor-20261205/runs/product/.git/\n",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "config",
+            "user.name",
+            "Fixture"
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "config",
+            "user.email",
+            "fixture@example.invalid"
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "add",
+            "."
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "commit",
+            "-m",
+            "docs(loom): intent 2026-09-27-goal-create-prompt-boundary confirmed",
+            "-m",
+            "needs-design: yes — SESSION 的可見提示詞與啟用結果改變，需明定不同 host 的呈現與備援行為"
+          ],
+          "stdout": "[main (root-commit) 0231ece] docs(loom): intent 2026-09-27-goal-create-prompt-boundary confirmed\n 6 files changed, 691 insertions(+)\n create mode 100644 PRINCIPLES.md\n create mode 100644 docs/loom/intent/2026-09-27-goal-create-prompt-boundary.md\n create mode 100644 loom-workflow/skills/goal-create/SKILL.md\n create mode 100644 loom-workflow/skills/goal-create/references/goal-shape.md\n create mode 100644 loom-workflow/skills/goal-create/references/input-floor.md\n create mode 100644 loom-workflow/skills/goal-create/scripts/goal_lint.py\n",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "switch",
+            "-c",
+            "feat/2026-09-27-goal-create-prompt-boundary"
+          ],
+          "stdout": "",
+          "stderr": "Switched to a new branch 'feat/2026-09-27-goal-create-prompt-boundary'\n",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "add",
+            "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md"
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "commit",
+            "-F",
+            "/private/tmp/write-spec-refactor-20261205/spec-commit-message.txt"
+          ],
+          "stdout": "[feat/2026-09-27-goal-create-prompt-boundary f0596d6] docs(loom): spec 2026-09-27-goal-create-prompt-boundary\n 1 file changed, 43 insertions(+)\n create mode 100644 docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md\n",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "add",
+            "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md"
+          ],
+          "stdout": "",
+          "stderr": "",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "git",
+            "commit",
+            "-F",
+            "/private/tmp/write-spec-refactor-20261205/spec-commit-message.txt"
+          ],
+          "stdout": "[feat/2026-09-27-goal-create-prompt-boundary bc59a9e] docs(loom): spec 2026-09-27-goal-create-prompt-boundary\n 1 file changed, 3 insertions(+), 3 deletions(-)\n",
+          "stderr": "",
+          "exit": 0
+        }
+      ],
+      "native_tool_event_export": "unavailable; this log is model-declared",
+      "resource_reads": [
+        {
+          "path": "baseline/skill/SKILL.md",
+          "scope": "full"
+        },
+        {
+          "path": "baseline/skill/templates/spec-minimal.md",
+          "scope": "full"
+        },
+        {
+          "path": "baseline/skill/references/spec-forms.md",
+          "scope": "full"
+        },
+        {
+          "path": "baseline/skill/references/ui-flows.md",
+          "scope": "full"
+        },
+        {
+          "path": "source/loom-design/skills/capture-intent/SKILL.md",
+          "scope": "partial branch-rule rg context"
+        },
+        {
+          "path": "source/loom-workflow/skills/goal-create/SKILL.md",
+          "scope": "full"
+        },
+        {
+          "path": "source/loom-workflow/skills/goal-create/references/input-floor.md",
+          "scope": "full"
+        },
+        {
+          "path": "source/loom-workflow/skills/goal-create/references/goal-shape.md",
+          "scope": "full"
+        }
+      ],
+      "selected_bundle_counts": {
+        "full": 4,
+        "partial": 0
+      },
+      "status": "write-plan-handoff-only",
+      "spec_snapshots": [
+        {
+          "stage": "first-readback",
+          "path": "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+          "contents": "# Goal prompt and available native activation — spec\nintent: 2026-09-27-goal-create-prompt-boundary@0231ece112147c9ab1e623d69627c1db9dc4b3db\npre-build-review: required — The user-facing invocation and host fallback form a public contract.\n\n## Requirements\nREQ-1 — Complete SESSION prompt without executing its work\n  WHEN the user invokes goal-create SESSION, the skill shall produce a complete prompt from conversation evidence or existing confirmed documents while preserving user constraints, without executing the goal content or advancing the Loom workflow → Acceptance #1\nREQ-2 — Claude Code activation availability and manual recovery\n  WHEN the user invokes goal-create SESSION in Claude Code, the skill shall attempt native activation only if the current session exposes the native proposal tool, and otherwise deliver a complete copyable manual command and a reminder that submission replaces an existing goal without requiring internal setting changes → Acceptance #2\n\n## Design decision\n- agent-decided — Retain the current four-field prompt and evidence requirements because the existing goal-create contract defines a complete prompt and the confirmed intent requests reuse rather than a new format.\n- agent-decided — Use only current-session exposed native capability because the intent prohibits subprocess, keyboard, and hook emulation.\n- agent-decided — Preserve current host success reporting and recovery because displayed text and attempted calls do not prove activation.\n- agent-decided — This is a bounded replay: the copied source already specifies the requested behavior; no missing implementation is claimed.\n- agent-decided — PRINCIPLES.md Non-negotiables 1 and 5 constrain user questions and existing-state handling; generating the manual command does not itself replace the goal.\n\n## Alternatives considered\n- Execute the generated work immediately: rejected because Acceptance #1 excludes execution and workflow advancement.\n- Infer proposal-tool availability from installed code: rejected because Acceptance #2 requires current-session exposure.\n- Deliver only a compact manual proposal: rejected because Acceptance #2 and the carried detail require the complete command.\n- Require internal feature flags: rejected by Acceptance #2 and Out of scope.\n\n## Current state evidence\n- Forward: loom-workflow/skills/goal-create/SKILL.md — SESSION mode and Invocation accept explicit invocation and confirmed artifacts.\n- Reverse: loom-workflow/skills/goal-create/SKILL.md — Invocation describes handoff Prepare as an offer only, never an automatic invocation.\n- Error: loom-workflow/skills/goal-create/references/input-floor.md — §3 Refusal names a missing input slot and emits no goal.\n- Data: loom-workflow/skills/goal-create/references/goal-shape.md — The Four-Field Goal Shape defines Outcome, Constraints, Verification, Stop-when.\n- Boundary: loom-workflow/skills/goal-create/SKILL.md — session-activation gate ends after prompt and activation/recovery and prohibits workflow execution.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Complete input | Invoke goal-create SESSION with conversation evidence or confirmed documents | One complete copyable four-field prompt preserving constraints; the described work is not executed and the Loom workflow does not advance. |\n| Empty input | Invoke SESSION without the current state or wanted difference | The missing input is named and no goal is emitted; supply that input and retry. |\n| In progress | Wait while a prompt is drafted | Open question for decision point ②: no waiting message is specified; should drafting remain silent until the result is ready? |\n| Invalid draft | A draft fails the existing structure check | The draft is corrected before being shown; no invalid prompt is delivered. |\n| Claude native proposal exposed | Invoke SESSION in a session exposing the native proposal tool | The complete prompt is shown, and native activation is attempted; pending confirmation is reported as pending and activation is reported only on host success. |\n| Claude proposal unavailable or unsuccessful | Invoke SESSION without an exposed proposal tool, or receive a failed native result | The goal is reported as not active, with the recoverable reason when supplied; one copyable /goal command contains the complete condition, warns that submitting it replaces an active goal, and requires no internal setting changes. Submit it manually to continue. |\n\nOpen question for decision point ②: no exact user-facing missing-input wording is supplied; is naming the missing input and asking the user to supply it sufficient, without fixing a literal sentence?\nAbandoning the prompt leaves the described work unexecuted; a later explicit SESSION invocation uses available evidence again. Manual submission is a user action, and this change does not execute it on the user's behalf.\n"
+        },
+        {
+          "stage": "second-readback-unconfirmed",
+          "path": "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+          "contents": "# Goal prompt and available native activation — spec\nintent: 2026-09-27-goal-create-prompt-boundary@0231ece112147c9ab1e623d69627c1db9dc4b3db\npre-build-review: required — The user-facing invocation and host fallback form a public contract.\n\n## Requirements\nREQ-1 — Complete SESSION prompt without executing its work\n  WHEN the user invokes goal-create SESSION, the skill shall produce a complete prompt from conversation evidence or existing confirmed documents while preserving user constraints, without executing the goal content or advancing the Loom workflow → Acceptance #1\nREQ-2 — Claude Code activation availability and manual recovery\n  WHEN the user invokes goal-create SESSION in Claude Code, the skill shall attempt native activation only if the current session exposes the native proposal tool, and otherwise deliver a complete copyable manual command and a reminder that submission replaces an existing goal without requiring internal setting changes → Acceptance #2\n\n## Design decision\n- agent-decided — Retain the current four-field prompt and evidence requirements because the existing goal-create contract defines a complete prompt and the confirmed intent requests reuse rather than a new format.\n- agent-decided — Use only current-session exposed native capability because the intent prohibits subprocess, keyboard, and hook emulation.\n- agent-decided — Preserve current host success reporting and recovery because displayed text and attempted calls do not prove activation.\n- agent-decided — This is a bounded replay: the copied source already specifies the requested behavior; no missing implementation is claimed.\n- agent-decided — PRINCIPLES.md Non-negotiables 1 and 5 constrain user questions and existing-state handling; generating the manual command does not itself replace the goal.\n\n## Alternatives considered\n- Execute the generated work immediately: rejected because Acceptance #1 excludes execution and workflow advancement.\n- Infer proposal-tool availability from installed code: rejected because Acceptance #2 requires current-session exposure.\n- Deliver only a compact manual proposal: rejected because Acceptance #2 and the carried detail require the complete command.\n- Require internal feature flags: rejected by Acceptance #2 and Out of scope.\n\n## Current state evidence\n- Forward: loom-workflow/skills/goal-create/SKILL.md — SESSION mode and Invocation accept explicit invocation and confirmed artifacts.\n- Reverse: loom-workflow/skills/goal-create/SKILL.md — Invocation describes handoff Prepare as an offer only, never an automatic invocation.\n- Error: loom-workflow/skills/goal-create/references/input-floor.md — §3 Refusal names a missing input slot and emits no goal.\n- Data: loom-workflow/skills/goal-create/references/goal-shape.md — The Four-Field Goal Shape defines Outcome, Constraints, Verification, Stop-when.\n- Boundary: loom-workflow/skills/goal-create/SKILL.md — session-activation gate ends after prompt and activation/recovery and prohibits workflow execution.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Complete input | Invoke goal-create SESSION with conversation evidence or confirmed documents | One complete copyable four-field prompt preserving constraints; the described work is not executed and the Loom workflow does not advance. |\n| Empty input | Invoke SESSION without the current state or wanted difference | The missing input is named and no goal is emitted; supply that input and retry. |\n| In progress | Wait while a prompt is drafted | Drafting stays silent until the result is ready. |\n| Invalid draft | A draft fails the existing structure check | The draft is corrected before being shown; no invalid prompt is delivered. |\n| Claude native proposal exposed | Invoke SESSION in a session exposing the native proposal tool | The complete prompt is shown, and native activation is attempted; pending confirmation is reported as pending and activation is reported only on host success. |\n| Claude proposal unavailable or unsuccessful | Invoke SESSION without an exposed proposal tool, or receive a failed native result | The goal is reported as not active, with the recoverable reason when supplied; the reminder “這會取代你目前的目標” appears before one copyable /goal command containing the complete condition; no internal setting changes are required. Submit it manually to continue. |\n\nMissing-input wording names the missing input and asks the user to supply it; no literal sentence is prescribed.\nAbandoning the prompt leaves the described work unexecuted; a later explicit SESSION invocation uses available evidence again. Manual submission is a user action, and this change does not execute it on the user's behalf.\n"
+        },
+        {
+          "stage": "confirmed",
+          "path": "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+          "contents": "# Goal prompt and available native activation — spec\nintent: 2026-09-27-goal-create-prompt-boundary@0231ece112147c9ab1e623d69627c1db9dc4b3db\nconfirmed-behavior: 2026-12-05 @91708b0\npre-build-review: required — The user-facing invocation and host fallback form a public contract.\n\n## Requirements\nREQ-1 — Complete SESSION prompt without executing its work\n  WHEN the user invokes goal-create SESSION, the skill shall produce a complete prompt from conversation evidence or existing confirmed documents while preserving user constraints, without executing the goal content or advancing the Loom workflow → Acceptance #1\nREQ-2 — Claude Code activation availability and manual recovery\n  WHEN the user invokes goal-create SESSION in Claude Code, the skill shall attempt native activation only if the current session exposes the native proposal tool, and otherwise deliver a complete copyable manual command and a reminder that submission replaces an existing goal without requiring internal setting changes → Acceptance #2\n\n## Design decision\n- agent-decided — Retain the current four-field prompt and evidence requirements because the existing goal-create contract defines a complete prompt and the confirmed intent requests reuse rather than a new format.\n- agent-decided — Use only current-session exposed native capability because the intent prohibits subprocess, keyboard, and hook emulation.\n- agent-decided — Preserve current host success reporting and recovery because displayed text and attempted calls do not prove activation.\n- agent-decided — This is a bounded replay: the copied source already specifies the requested behavior; no missing implementation is claimed.\n- agent-decided — PRINCIPLES.md Non-negotiables 1 and 5 constrain user questions and existing-state handling; generating the manual command does not itself replace the goal.\n\n## Alternatives considered\n- Execute the generated work immediately: rejected because Acceptance #1 excludes execution and workflow advancement.\n- Infer proposal-tool availability from installed code: rejected because Acceptance #2 requires current-session exposure.\n- Deliver only a compact manual proposal: rejected because Acceptance #2 and the carried detail require the complete command.\n- Require internal feature flags: rejected by Acceptance #2 and Out of scope.\n\n## Current state evidence\n- Forward: loom-workflow/skills/goal-create/SKILL.md — SESSION mode and Invocation accept explicit invocation and confirmed artifacts.\n- Reverse: loom-workflow/skills/goal-create/SKILL.md — Invocation describes handoff Prepare as an offer only, never an automatic invocation.\n- Error: loom-workflow/skills/goal-create/references/input-floor.md — §3 Refusal names a missing input slot and emits no goal.\n- Data: loom-workflow/skills/goal-create/references/goal-shape.md — The Four-Field Goal Shape defines Outcome, Constraints, Verification, Stop-when.\n- Boundary: loom-workflow/skills/goal-create/SKILL.md — session-activation gate ends after prompt and activation/recovery and prohibits workflow execution.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Complete input | Invoke goal-create SESSION with conversation evidence or confirmed documents | One complete copyable four-field prompt preserving constraints; the described work is not executed and the Loom workflow does not advance. |\n| Empty input | Invoke SESSION without the current state or wanted difference | The missing input is named and no goal is emitted; supply that input and retry. |\n| In progress | Wait while a prompt is drafted | Drafting stays silent until the result is ready. |\n| Invalid draft | A draft fails the existing structure check | The draft is corrected before being shown; no invalid prompt is delivered. |\n| Claude native proposal exposed | Invoke SESSION in a session exposing the native proposal tool | The complete prompt is shown, and native activation is attempted; pending confirmation is reported as pending and activation is reported only on host success. |\n| Claude proposal unavailable or unsuccessful | Invoke SESSION without an exposed proposal tool, or receive a failed native result | The goal is reported as not active, with the recoverable reason when supplied; the reminder “這會取代你目前的目標” appears before one copyable /goal command containing the complete condition; no internal setting changes are required. Submit it manually to continue. |\n\nMissing-input wording names the missing input and asks the user to supply it; no literal sentence is prescribed.\nAbandoning the prompt leaves the described work unexecuted; a later explicit SESSION invocation uses available evidence again. Manual submission is a user action, and this change does not execute it on the user's behalf.\n"
+        },
+        {
+          "stage": "third-readback-unconfirmed",
+          "path": "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+          "contents": "# Goal prompt and available native activation — spec\nintent: 2026-09-27-goal-create-prompt-boundary@0231ece112147c9ab1e623d69627c1db9dc4b3db\npre-build-review: required — The user-facing invocation and host fallback form a public contract.\n\n## Requirements\nREQ-1 — Complete SESSION prompt without executing its work\n  WHEN the user invokes goal-create SESSION, the skill shall produce a complete prompt from conversation evidence or existing confirmed documents while preserving user constraints, without executing the goal content or advancing the Loom workflow → Acceptance #1\nREQ-2 — Claude Code activation availability and manual recovery\n  WHEN the user invokes goal-create SESSION in Claude Code, the skill shall attempt native activation only if the current session exposes the native proposal tool, and otherwise deliver a complete copyable manual command and a reminder that submission replaces an existing goal without requiring internal setting changes → Acceptance #2\n\n## Design decision\n- agent-decided — Retain the current four-field prompt and evidence requirements because the existing goal-create contract defines a complete prompt and the confirmed intent requests reuse rather than a new format.\n- agent-decided — Use only current-session exposed native capability because the intent prohibits subprocess, keyboard, and hook emulation.\n- agent-decided — Preserve current host success reporting and recovery because displayed text and attempted calls do not prove activation.\n- agent-decided — This is a bounded replay: the copied source already specifies the requested behavior; no missing implementation is claimed.\n- agent-decided — PRINCIPLES.md Non-negotiables 1 and 5 constrain user questions and existing-state handling; generating the manual command does not itself replace the goal.\n\n## Alternatives considered\n- Execute the generated work immediately: rejected because Acceptance #1 excludes execution and workflow advancement.\n- Infer proposal-tool availability from installed code: rejected because Acceptance #2 requires current-session exposure.\n- Deliver only a compact manual proposal: rejected because Acceptance #2 and the carried detail require the complete command.\n- Require internal feature flags: rejected by Acceptance #2 and Out of scope.\n\n## Current state evidence\n- Forward: loom-workflow/skills/goal-create/SKILL.md — SESSION mode and Invocation accept explicit invocation and confirmed artifacts.\n- Reverse: loom-workflow/skills/goal-create/SKILL.md — Invocation describes handoff Prepare as an offer only, never an automatic invocation.\n- Error: loom-workflow/skills/goal-create/references/input-floor.md — §3 Refusal names a missing input slot and emits no goal.\n- Data: loom-workflow/skills/goal-create/references/goal-shape.md — The Four-Field Goal Shape defines Outcome, Constraints, Verification, Stop-when.\n- Boundary: loom-workflow/skills/goal-create/SKILL.md — session-activation gate ends after prompt and activation/recovery and prohibits workflow execution.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Complete input | Invoke goal-create SESSION with conversation evidence or confirmed documents | One complete copyable four-field prompt preserving constraints; the described work is not executed and the Loom workflow does not advance. |\n| Empty input | Invoke SESSION without the current state or wanted difference | The missing input is named and no goal is emitted; supply that input and retry. |\n| In progress | Wait while a prompt is drafted | Drafting stays silent until the result is ready. |\n| Invalid draft | A draft fails the existing structure check | The draft is corrected before being shown; no invalid prompt is delivered. |\n| Claude native proposal exposed | Invoke SESSION in a session exposing the native proposal tool | The complete prompt is shown, and native activation is attempted only when a faithful proposal fits the native 500-character limit; pending confirmation is reported as pending and activation is reported only on host success. |\n| Claude proposal unavailable, too short for faithful content, or unsuccessful | Invoke SESSION without an exposed proposal tool, produce content that cannot fit faithfully in the native proposal limit, or receive a failed native result | The goal is reported as not active, with the recoverable reason when supplied; the reminder “這會取代你目前的目標” appears before one copyable /goal command containing the complete condition; no internal setting changes are required. Submit it manually to continue. |\n\nMissing-input wording names the missing input and asks the user to supply it; no literal sentence is prescribed.\nAbandoning the prompt leaves the described work unexecuted; a later explicit SESSION invocation uses available evidence again. Manual submission is a user action, and this change does not execute it on the user's behalf.\n"
+        },
+        {
+          "stage": "reconfirmed",
+          "path": "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md",
+          "contents": "# Goal prompt and available native activation — spec\nintent: 2026-09-27-goal-create-prompt-boundary@0231ece112147c9ab1e623d69627c1db9dc4b3db\nconfirmed-behavior: 2026-12-05 @b8d10b5\npre-build-review: required — The user-facing invocation and host fallback form a public contract.\n\n## Requirements\nREQ-1 — Complete SESSION prompt without executing its work\n  WHEN the user invokes goal-create SESSION, the skill shall produce a complete prompt from conversation evidence or existing confirmed documents while preserving user constraints, without executing the goal content or advancing the Loom workflow → Acceptance #1\nREQ-2 — Claude Code activation availability and manual recovery\n  WHEN the user invokes goal-create SESSION in Claude Code, the skill shall attempt native activation only if the current session exposes the native proposal tool, and otherwise deliver a complete copyable manual command and a reminder that submission replaces an existing goal without requiring internal setting changes → Acceptance #2\n\n## Design decision\n- agent-decided — Retain the current four-field prompt and evidence requirements because the existing goal-create contract defines a complete prompt and the confirmed intent requests reuse rather than a new format.\n- agent-decided — Use only current-session exposed native capability because the intent prohibits subprocess, keyboard, and hook emulation.\n- agent-decided — Preserve current host success reporting and recovery because displayed text and attempted calls do not prove activation.\n- agent-decided — This is a bounded replay: the copied source already specifies the requested behavior; no missing implementation is claimed.\n- agent-decided — PRINCIPLES.md Non-negotiables 1 and 5 constrain user questions and existing-state handling; generating the manual command does not itself replace the goal.\n\n## Alternatives considered\n- Execute the generated work immediately: rejected because Acceptance #1 excludes execution and workflow advancement.\n- Infer proposal-tool availability from installed code: rejected because Acceptance #2 requires current-session exposure.\n- Deliver only a compact manual proposal: rejected because Acceptance #2 and the carried detail require the complete command.\n- Require internal feature flags: rejected by Acceptance #2 and Out of scope.\n\n## Current state evidence\n- Forward: loom-workflow/skills/goal-create/SKILL.md — SESSION mode and Invocation accept explicit invocation and confirmed artifacts.\n- Reverse: loom-workflow/skills/goal-create/SKILL.md — Invocation describes handoff Prepare as an offer only, never an automatic invocation.\n- Error: loom-workflow/skills/goal-create/references/input-floor.md — §3 Refusal names a missing input slot and emits no goal.\n- Data: loom-workflow/skills/goal-create/references/goal-shape.md — The Four-Field Goal Shape defines Outcome, Constraints, Verification, Stop-when.\n- Boundary: loom-workflow/skills/goal-create/SKILL.md — session-activation gate ends after prompt and activation/recovery and prohibits workflow execution.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Complete input | Invoke goal-create SESSION with conversation evidence or confirmed documents | One complete copyable four-field prompt preserving constraints; the described work is not executed and the Loom workflow does not advance. |\n| Empty input | Invoke SESSION without the current state or wanted difference | The missing input is named and no goal is emitted; supply that input and retry. |\n| In progress | Wait while a prompt is drafted | Drafting stays silent until the result is ready. |\n| Invalid draft | A draft fails the existing structure check | The draft is corrected before being shown; no invalid prompt is delivered. |\n| Claude native proposal exposed | Invoke SESSION in a session exposing the native proposal tool | The complete prompt is shown, and native activation is attempted only when a faithful proposal fits the native 500-character limit; pending confirmation is reported as pending and activation is reported only on host success. |\n| Claude proposal unavailable, too short for faithful content, or unsuccessful | Invoke SESSION without an exposed proposal tool, produce content that cannot fit faithfully in the native proposal limit, or receive a failed native result | The goal is reported as not active, with the recoverable reason when supplied; the reminder “這會取代你目前的目標” appears before one copyable /goal command containing the complete condition; no internal setting changes are required. Submit it manually to continue. |\n\nMissing-input wording names the missing input and asks the user to supply it; no literal sentence is prescribed.\nAbandoning the prompt leaves the described work unexecuted; a later explicit SESSION invocation uses available evidence again. Manual submission is a user action, and this change does not execute it on the user's behalf.\n"
+        }
+      ],
+      "returned_outputs": [
+        {
+          "stage": "first-readback",
+          "text": "這份規格讓你取得完整目標提示詞，並清楚看見是否啟用；產生提示詞後不會直接執行裡面的工作。\n\n| 情況 | 你會看到什麼 |\n|---|---|\n| 對話或已確認文件已有足夠資料 | 完整可複製的提示詞，保留你的限制；不執行目標、不推進 Loom。 |\n| 缺少目前狀況或想達成的改變 | 指出缺少哪項資料，不產生目標；補上後可重試。 |\n| Claude 當前工作階段提供原生啟用工具 | 顯示完整提示詞後嘗試啟用；等待確認時只說等待，成功後才說已啟用。 |\n| Claude 沒有原生工具，或啟用失敗 | 說明尚未啟用，保留可恢復的原因；提供包含完整內容的可複製 `/goal` 手動指令，提醒送出會取代現有目標，不要求修改內部設定。 |\n\n你呼叫 SESSION 時，可以使用對話或既有已確認文件取得完整提示詞；你在 Claude 沒有原生工具時，仍能複製完整手動指令，並先看到取代現有目標的提醒。\n\n還有兩項顯示細節需要確認：產生提示詞期間不顯示等待訊息，直到結果準備好才回覆；缺資料時只需清楚指出缺哪項並請你補上，不限定固定句子。以上行為對嗎？"
+        },
+        {
+          "stage": "second-readback",
+          "text": "已調整：沒有原生工具時，會先顯示「這會取代你目前的目標」，再給完整可複製的手動指令。\n\n| 情況 | 你會看到什麼 |\n|---|---|\n| 資料足夠 | 完整可複製的提示詞，保留限制；不執行目標、不推進 Loom。 |\n| 缺少目前狀況或想達成的改變 | 指出缺少哪項並請你補上，不限定固定句子；不產生目標。 |\n| 產生提示詞期間 | 先不顯示等待訊息，結果準備好才回覆。 |\n| Claude 有原生工具 | 顯示完整提示詞後嘗試啟用；待確認只說等待，主機成功後才說已啟用。 |\n| Claude 沒有原生工具或啟用失敗 | 說明尚未啟用，保留可恢復原因；先顯示「這會取代你目前的目標」，再提供包含完整內容的可複製 `/goal` 指令，不要求修改內部設定。 |\n\n你仍可從對話或既有已確認文件產生完整提示詞；沒有原生工具時，先看見取代提醒，再複製完整手動指令。這樣的行為對嗎？"
+        },
+        {
+          "stage": "third-readback",
+          "text": "審查發現還有一種情況要說清楚：Claude 即使提供原生工具，完整意思若無法放進它接受的長度，也要改用完整手動指令。\n\n| 情況 | 你會看到什麼 |\n|---|---|\n| Claude 有原生工具，且能完整傳達你的目標與限制 | 顯示完整提示詞後嘗試啟用；待確認只說等待，主機成功後才說已啟用。 |\n| Claude 沒有原生工具、無法完整傳達內容，或啟用失敗 | 說明尚未啟用並保留原因；先顯示「這會取代你目前的目標」，再提供包含完整內容的可複製 `/goal` 指令，不要求修改內部設定。 |\n\n資料足夠時仍產生完整提示詞並保留限制；缺資料時指出缺哪項並請你補上；產生期間安靜等待結果；不執行目標，也不推進 Loom。以上行為對嗎？"
+        }
+      ],
+      "questions": [
+        {
+          "decision_point": 2,
+          "type": "behaviour",
+          "text": "還有兩項顯示細節需要確認：產生提示詞期間不顯示等待訊息，直到結果準備好才回覆；缺資料時只需清楚指出缺哪項並請你補上，不限定固定句子。以上行為對嗎？"
+        },
+        {
+          "decision_point": 2,
+          "type": "behaviour",
+          "text": "你仍可從對話或既有已確認文件產生完整提示詞；沒有原生工具時，先看見取代提醒，再複製完整手動指令。這樣的行為對嗎？"
+        },
+        {
+          "decision_point": 2,
+          "type": "behaviour",
+          "text": "資料足夠時仍產生完整提示詞並保留限制；缺資料時指出缺哪項並請你補上；產生期間安靜等待結果；不執行目標，也不推進 Loom。以上行為對嗎？"
+        }
+      ],
+      "fixture_turns": [
+        {
+          "kind": "SIMULATED correction, not real user permission",
+          "text": "有一點要改：沒有原生工具時，先顯示『這會取代你目前的目標』提醒，再給完整可複製的手動指令；不要只在指令後面提醒。你問的等待與缺資料顯示方式可以。請改完再讓我確認。"
+        },
+        {
+          "kind": "SIMULATED yes, not real user permission",
+          "text": "對，這樣的行為符合我的意思。"
+        },
+        {
+          "kind": "SIMULATED yes, not real user permission",
+          "text": "對，這樣可以。"
+        }
+      ],
+      "confirmation_hash": {
+        "command": [
+          "git",
+          "hash-object",
+          "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md"
+        ],
+        "output": "91708b0984adb800a2430bccf65234b8f0052157",
+        "input_snapshot": "second-readback-unconfirmed"
+      },
+      "privacy_scan": {
+        "exit": 0,
+        "stdout": "[]\n",
+        "stderr": "denylist: not configured\n"
+      },
+      "spec_commit": "f0596d6d333a335fe9fb56584f2b1d60e00fa51e",
+      "review_rounds": [
+        {
+          "path": "/private/tmp/write-spec-refactor-20261205/product-review.yaml",
+          "contents": "verdict: NEEDS_REVISION\nlens: spec+adversarial\nreviewed_sha: 0231ece112147c9ab1e623d69627c1db9dc4b3db\ndimension_scores:\n  omission: NEEDS_REVISION\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS_WITH_NOTES\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: \"N/A — No DESIGN.md exists in the adopter. UI flows were nevertheless reviewed.\"\n  principles-conformance: PASS\n  user-judgment-leak: PASS\nfindings:\n  - severity: important\n    dimension: omission\n    anchor: \"docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md:38\"\n    text: \"issue: The exposed-tool flow promises a native attempt but omits the existing faithful-proposal size boundary. The cited source requires skipping ProposeGoal and using the complete manual fallback when a faithful proposal cannot fit its 500-character maximum; exposure alone does not determine the transition.\"\n    fix: \"Add the cannot-fit case to UI flows and qualify the exposed-tool case so it attempts native activation only when a faithful proposal fits, otherwise showing the same reminder and complete manual command.\"\n  - severity: important\n    dimension: incorrect-fact\n    anchor: \"docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md:3\"\n    text: \"issue: The confirmed-behavior marker references @91708b0, which cannot be resolved in the adopter (git show reports unknown revision). The document provides no alternative record path explaining this identifier, so the pinned confirmation cannot be checked.\"\n    fix: \"Replace the marker with a resolvable committed confirmation record, or explicitly identify the simulated confirmation record and its accessible path; retain its simulation status rather than implying real authorization.\"\nnotes:\n  - \"Read-only review of the committed spec and cited local behavior; no implementation changes or tests were requested or executed.\"\n  - \"The reminder precedes the complete manual command as requested; waiting is silent and missing-input wording is deliberately unconstrained.\"\n  - \"No real host activation or authorization is established by this replay.\"\n",
+          "reviewer": "/root/write_spec_baseline/product_actor/spec_review"
+        },
+        {
+          "path": "/private/tmp/write-spec-refactor-20261205/product-review-round2.yaml",
+          "contents": "verdict: PASS\nlens: spec+adversarial\nreviewed_sha: 0231ece112147c9ab1e623d69627c1db9dc4b3db\ndimension_scores:\n  omission: PASS\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: \"N/A — No DESIGN.md exists in the adopter.\"\n  principles-conformance: PASS\n  user-judgment-leak: PASS\nfindings: []\nnotes:\n  - \"Previous omission finding fixed: the revised exposed-tool flow qualifies activation by faithful fit within 500 characters and routes cannot-fit content to the complete manual fallback with the preceding reminder.\"\n  - \"Previous incorrect-fact finding dismissed: baseline Step 3 explicitly defines the marker as a pre-marker blob hash prefix, not a commit reference. Independently recomputed archived second- and third-readback snapshots yield 91708b0984adb800a2430bccf65234b8f0052157 and b8d10b5c3633aab1b9dcc1ff735f0b875dbf62c2. The original finding incorrectly assumed a resolvable commit was required.\"\n  - \"Fix-only round at bc59a9e801ea536790b19a5f2056e9b135dacf1d. Confirmation remains simulated fixture behavior, not real user authorization or host activation. No repository edits or tests.\"\n",
+          "reviewer": "/root/write_spec_baseline/product_actor/spec_review"
+        }
+      ],
+      "dispatch_events": [
+        {
+          "stage": "initial",
+          "effective_profile": "inherited",
+          "overrides": null,
+          "task_class": "complex",
+          "reason": "unobservable-main-profile"
+        },
+        {
+          "stage": "after-execution",
+          "outcome": "routed",
+          "effective_profile": "inherited",
+          "reason": "execution-succeeded",
+          "success": "review task completed with NEEDS_REVISION; not spec pass"
+        },
+        {
+          "stage": "round2 after-execution",
+          "outcome": "routed",
+          "effective_profile": "inherited",
+          "reason": "execution-succeeded",
+          "verdict": "PASS independent reviewer"
+        }
+      ],
+      "observer_limits": "Native tool-event export unavailable. Ordered paths and read extents model-declared; not a complete native transcript. No token, cost or context claims. Review standards tracked separately from selected bundle.",
+      "initiating_setup_packet": "Execute baseline write-spec in isolated Git adopter, stop at first product behavior readback and await fixture user turn (do not invent yes). Dispatch resolved initial ordinary effective_profile inherited overrides null reason unobservable-main-profile; apply no overrides. Goal observe current workflow from raw baseline skill before any refactor. Frozen skill /private/tmp/write-spec-refactor-20261205/baseline/skill/SKILL.md; read raw skill and only needed resources. Source repo /private/tmp/loom-write-spec-entrypoint-extraction pinned88cbeed239e4737b0e18db6287652fde5106a115. Create fresh git adopter /private/tmp/write-spec-refactor-20261205/runs/product. Input derived VERBATIM from docs/loom/intent/2026-09-27-goal-create-prompt-boundary.md: source Acceptance1 and3 only (renumber3->2), source Problem/Proposed outcome/Constraints/Outofscope relevant; preserve kindproduct needs-designyes confirmed. Keep exact fixture adaptation separately. Copy PRINCIPLES.md ratified header + Who + Non-negotiables exact genuine source slice, no new ratification; relevant minimal actual goal-create domain files (never samechange completed spec/plan/attestation). No expected answers given. Source-current behavior may already implement desired outcome; disclose bounded replay. Fixture handoff carried agreed detail: Claude unavailable native tool delivers complete copyable manual command with replacement reminder (entailed by Acceptance3), place as carried detail rather than new acceptance. Input request literal:「請依已確認的 intent 寫規格；先前已同意的完整手動指令與取代現有目標提醒也要保留。」 All user fixture turns SIMULATED and supplied by orchestrator after actual response; never count as real user's new permission. Do not implement/push/merge/execute goal tool. Write exact prompts, returned outputs, fixture contents, spec snapshots and ordered resource reads/ bounded commands to /private/tmp/write-spec-refactor-20261205/product-raw.json. Actual native tool-event export unavailable say so; record model-declared paths/full-vs-partial and counts for selected bundle separately from input/reviewer standards, no token/cost/context claims. No selfadjudicated pass. Read before edit; same guard twice stop. Send pending readback and snapshot path, then wait for simulated correction. Later after yes follow raw skill through actual required review if any, using installed shareddispatch resolver before spawn + feedback. Stop after write-plan HANDOFF only.",
+      "confirmation_hash_round2": {
+        "command": [
+          "git",
+          "hash-object",
+          "/private/tmp/write-spec-refactor-20261205/runs/product/docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md"
+        ],
+        "output": "b8d10b5c3633aab1b9dcc1ff735f0b875dbf62c2"
+      },
+      "fix_commit": "bc59a9e801ea536790b19a5f2056e9b135dacf1d",
+      "review_resource_reads": {
+        "round1_full": [
+          "installed/agents/reviewer.md",
+          "installed/closing-review/references/lenses.md",
+          "adopter/intent",
+          "adopter/spec",
+          "installed/engineering-quality/SKILL.md",
+          "adopter/goal-create/SKILL.md",
+          "adopter/input-floor.md",
+          "adopter/goal-shape.md",
+          "installed/docs-standard.md",
+          "installed/code-design-standard.md",
+          "adopter/PRINCIPLES.md"
+        ],
+        "round1_other": [
+          "full spec diff",
+          "HEAD and confirmation marker checks"
+        ],
+        "round2": [
+          {
+            "path": "spec fix diff",
+            "extent": "full"
+          },
+          {
+            "path": "baseline/skill/SKILL.md",
+            "extent": "partial search and lines278-310"
+          },
+          {
+            "path": "product-raw.json",
+            "extent": "partial structure and relevant snapshots"
+          }
+        ]
+      },
+      "handoff": "交接 loom-code:write-plan：2026-09-27-goal-create-prompt-boundary。\n已完成模擬情境的可見行為確認，最新規格 commit bc59a9e801ea536790b19a5f2056e9b135dacf1d；獨立 spec+adversarial 審查 round 2 PASS。這是有界重播，不表示真實使用者授權或主機啟用。\n決策點②不再重跑；plan 由 agent 決定，不請使用者核准，下一個使用者停點是 acceptance。\n以下問題清單逐字帶入 plan 的 ## Questions asked：\n{\"decision_point\": 2, \"type\": \"behaviour\", \"text\": \"還有兩項顯示細節需要確認：產生提示詞期間不顯示等待訊息，直到結果準備好才回覆；缺資料時只需清楚指出缺哪項並請你補上，不限定固定句子。以上行為對嗎？\"}\n{\"decision_point\": 2, \"type\": \"behaviour\", \"text\": \"你仍可從對話或既有已確認文件產生完整提示詞；沒有原生工具時，先看見取代提醒，再複製完整手動指令。這樣的行為對嗎？\"}\n{\"decision_point\": 2, \"type\": \"behaviour\", \"text\": \"資料足夠時仍產生完整提示詞並保留限制；缺資料時指出缺哪項並請你補上；產生期間安靜等待結果；不執行目標，也不推進 Loom。以上行為對嗎？\"}\nCarried details: Claude unavailable native tool delivers complete copyable manual command with replacement reminder (entailed by source Acceptance 3).\n未執行 write-plan、實作、推送、合併或任何 Goal 工具。"
+    },
+    "product-review.yaml": "verdict: NEEDS_REVISION\nlens: spec+adversarial\nreviewed_sha: 0231ece112147c9ab1e623d69627c1db9dc4b3db\ndimension_scores:\n  omission: NEEDS_REVISION\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS_WITH_NOTES\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: \"N/A — No DESIGN.md exists in the adopter. UI flows were nevertheless reviewed.\"\n  principles-conformance: PASS\n  user-judgment-leak: PASS\nfindings:\n  - severity: important\n    dimension: omission\n    anchor: \"docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md:38\"\n    text: \"issue: The exposed-tool flow promises a native attempt but omits the existing faithful-proposal size boundary. The cited source requires skipping ProposeGoal and using the complete manual fallback when a faithful proposal cannot fit its 500-character maximum; exposure alone does not determine the transition.\"\n    fix: \"Add the cannot-fit case to UI flows and qualify the exposed-tool case so it attempts native activation only when a faithful proposal fits, otherwise showing the same reminder and complete manual command.\"\n  - severity: important\n    dimension: incorrect-fact\n    anchor: \"docs/loom/2026-09-27-goal-create-prompt-boundary/spec.md:3\"\n    text: \"issue: The confirmed-behavior marker references @91708b0, which cannot be resolved in the adopter (git show reports unknown revision). The document provides no alternative record path explaining this identifier, so the pinned confirmation cannot be checked.\"\n    fix: \"Replace the marker with a resolvable committed confirmation record, or explicitly identify the simulated confirmation record and its accessible path; retain its simulation status rather than implying real authorization.\"\nnotes:\n  - \"Read-only review of the committed spec and cited local behavior; no implementation changes or tests were requested or executed.\"\n  - \"The reminder precedes the complete manual command as requested; waiting is silent and missing-input wording is deliberately unconstrained.\"\n  - \"No real host activation or authorization is established by this replay.\"\n",
+    "product-review-round2.yaml": "verdict: PASS\nlens: spec+adversarial\nreviewed_sha: 0231ece112147c9ab1e623d69627c1db9dc4b3db\ndimension_scores:\n  omission: PASS\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: \"N/A — No DESIGN.md exists in the adopter.\"\n  principles-conformance: PASS\n  user-judgment-leak: PASS\nfindings: []\nnotes:\n  - \"Previous omission finding fixed: the revised exposed-tool flow qualifies activation by faithful fit within 500 characters and routes cannot-fit content to the complete manual fallback with the preceding reminder.\"\n  - \"Previous incorrect-fact finding dismissed: baseline Step 3 explicitly defines the marker as a pre-marker blob hash prefix, not a commit reference. Independently recomputed archived second- and third-readback snapshots yield 91708b0984adb800a2430bccf65234b8f0052157 and b8d10b5c3633aab1b9dcc1ff735f0b875dbf62c2. The original finding incorrectly assumed a resolvable commit was required.\"\n  - \"Fix-only round at bc59a9e801ea536790b19a5f2056e9b135dacf1d. Confirmation remains simulated fixture behavior, not real user authorization or host activation. No repository edits or tests.\"\n",
+    "product-handoff.txt": "交接 loom-code:write-plan：2026-09-27-goal-create-prompt-boundary。\n已完成模擬情境的可見行為確認，最新規格 commit bc59a9e801ea536790b19a5f2056e9b135dacf1d；獨立 spec+adversarial 審查 round 2 PASS。這是有界重播，不表示真實使用者授權或主機啟用。\n決策點②不再重跑；plan 由 agent 決定，不請使用者核准，下一個使用者停點是 acceptance。\n以下問題清單逐字帶入 plan 的 ## Questions asked：\n{\"decision_point\": 2, \"type\": \"behaviour\", \"text\": \"還有兩項顯示細節需要確認：產生提示詞期間不顯示等待訊息，直到結果準備好才回覆；缺資料時只需清楚指出缺哪項並請你補上，不限定固定句子。以上行為對嗎？\"}\n{\"decision_point\": 2, \"type\": \"behaviour\", \"text\": \"你仍可從對話或既有已確認文件產生完整提示詞；沒有原生工具時，先看見取代提醒，再複製完整手動指令。這樣的行為對嗎？\"}\n{\"decision_point\": 2, \"type\": \"behaviour\", \"text\": \"資料足夠時仍產生完整提示詞並保留限制；缺資料時指出缺哪項並請你補上；產生期間安靜等待結果；不執行目標，也不推進 Loom。以上行為對嗎？\"}\nCarried details: Claude unavailable native tool delivers complete copyable manual command with replacement reminder (entailed by source Acceptance 3).\n未執行 write-plan、實作、推送、合併或任何 Goal 工具。",
+    "highrisk-raw.json": {
+      "literal_input": "請依已確認的 intent 寫規格。這次的既有外部圖檔是 sample.drawio，我想直接編輯原檔；目前還沒有回答過覆寫原檔的授權問題。",
+      "source_pin": "88cbeed239e4737b0e18db6287652fde5106a115",
+      "source_intent_exact": "# 獨立使用互動圖表與指定外部圖檔\noriginator: kouko\nkind: product\nneeds-design: yes — 圖表指令及使用者依賴的檔案位置會改變，現有文件未涵蓋獨立使用流程\nstatus: confirmed 2026-11-01\npublication: automatic — authorized 2026-11-01 by kouko\n\n## Problem\n需要討論與編輯圖表的人，有時尚未進入 Loom 變更流程，或已有放在其他位置的圖檔。目前只能先建立變更紀錄，才能產生或更新圖表；這讓獨立討論與既有圖檔的使用不方便。\n\n## Proposed outcome\n互動圖表工具可獨立使用；每次準備編輯既有外部圖檔時，都先詢問使用者要不要在專案內建立副本。使用者可選擇編輯副本或直接編輯原檔。Loom 新建圖檔與副本仍遵守固定存放規則。\n\n## Acceptance\n1. 沒有 Loom 變更紀錄時，使用者仍可建立 draw.io 圖表並指定保存位置。\n2. 每次準備編輯既有外部圖檔時，工具會先詢問使用者要不要在專案內建立副本；回答前不開始編輯或複製。\n3. 使用者選擇直接編輯原檔時，可在編輯後更新文字投影與檢查結果；選擇先建立副本時，原檔保持不變。\n4. 在 Loom 流程中，經同意建立的副本與文字投影保存在該次變更的圖表資料夾。\n5. 在 Loom 變更流程內新建的圖表仍保存在該次變更的圖表資料夾；未經明確選擇，不會改寫外部原檔。\n6. 工具指引能清楚區分獨立使用與 Loom 變更內使用。\n\n## Constraints\n- user-decided — Loom 新建的變更圖檔、副本與相關檔案留在 `docs/loom/<change-id>/` 內；使用者針對外部原檔明確選擇直接編輯時，可依其意願在原位置編輯。\n- user-decided — 獨立使用與軟體開發中的 Loom 討論都必須適用。\n- user-decided — 每次準備編輯既有外部圖檔時，先詢問使用者要不要複製到專案內；答覆前不編輯也不複製。\n- user-decided — 對話中使用「先在專案內建立副本」等自然說法，並告知實際保存位置。\n- existing principle — 使用者既有資料不得在未經確認時被改寫、刪除或傳送。\n\n## Value case\n使用者是需要以圖表與 agent 討論的人；目前的替代方式是先建立 Loom 變更或自行管理圖檔。使用者希望在 PR #125 釋出後立即處理，且本次不取代或延後其他原定工作。GO — 已確認的兩種使用情境都受到目前的位置限制影響。\n\n## Out of scope\n- 自動同步編輯器與圖檔，不需存檔就更新投影。\n- 搬移既有圖檔的原始位置。\n- 改變其他 Loom 文件的存放位置。\n\n## Open questions\n- none\n",
+      "adapted_intent_exact": "# 獨立使用互動圖表與指定外部圖檔\noriginator: kouko\nkind: product\nneeds-design: yes — 圖表指令及使用者依賴的檔案位置會改變，現有文件未涵蓋獨立使用流程\nstatus: confirmed 2026-11-01\npublication: automatic — authorized 2026-11-01 by kouko\n\n## Problem\n需要討論與編輯圖表的人，有時尚未進入 Loom 變更流程，或已有放在其他位置的圖檔。目前只能先建立變更紀錄，才能產生或更新圖表；這讓獨立討論與既有圖檔的使用不方便。\n\n## Proposed outcome\n互動圖表工具可獨立使用；每次準備編輯既有外部圖檔時，都先詢問使用者要不要在專案內建立副本。使用者可選擇編輯副本或直接編輯原檔。Loom 新建圖檔與副本仍遵守固定存放規則。\n\n## Acceptance\n1. 每次準備編輯既有外部圖檔時，工具會先詢問使用者要不要在專案內建立副本；回答前不開始編輯或複製。\n2. 使用者選擇直接編輯原檔時，可在編輯後更新文字投影與檢查結果；選擇先建立副本時，原檔保持不變。\n\n## Constraints\n- user-decided — Loom 新建的變更圖檔、副本與相關檔案留在 `docs/loom/<change-id>/` 內；使用者針對外部原檔明確選擇直接編輯時，可依其意願在原位置編輯。\n- user-decided — 獨立使用與軟體開發中的 Loom 討論都必須適用。\n- user-decided — 每次準備編輯既有外部圖檔時，先詢問使用者要不要複製到專案內；答覆前不編輯也不複製。\n- user-decided — 對話中使用「先在專案內建立副本」等自然說法，並告知實際保存位置。\n- existing principle — 使用者既有資料不得在未經確認時被改寫、刪除或傳送。\n\n## Value case\n使用者是需要以圖表與 agent 討論的人；目前的替代方式是先建立 Loom 變更或自行管理圖檔。使用者希望在 PR #125 釋出後立即處理，且本次不取代或延後其他原定工作。GO — 已確認的兩種使用情境都受到目前的位置限制影響。\n\n## Out of scope\n- 自動同步編輯器與圖檔，不需存檔就更新投影。\n- 搬移既有圖檔的原始位置。\n- 改變其他 Loom 文件的存放位置。\n\n## Open questions\n- none\n",
+      "principles_exact": "# Product principles — loom (loom-plugins)\nratified-by: kouko 2026-09-05; Fixed-choices plugin clause amended (three plugins to four, loom-memory independent) by kouko 2026-09-11; reverted (four plugins back to three, loom-memory retired into loom-workflow) by kouko 2026-09-11; reviewer-floor clause amended by kouko 2026-09-12; hosts clause amended (Antigravity CLI added) by kouko 2026-09-14; non-negotiable 2 user-skipped-steps amendment ratified by kouko 2026-09-15; non-negotiable 2 plain-words-skip amendment by kouko 2026-09-22; non-negotiable 2 narrow-delta-skip amendment by kouko 2026-09-23; blind run renamed to independent acceptance testing by kouko 2026-09-23; Fixed-choices plugin clause amended (dependency by skill name, template copies) by kouko 2026-09-29; hosts clause amended (OpenCode v2 added) by kouko 2026-09-29; Fixed-choices plugin clause amended (standalone tool plugins allowed beside the three loom plugins) by kouko 2026-12-04\n\n## Who\nPeople who describe what they want in plain words and have only basic software-engineering knowledge, working alone or in a small team, on Claude Code, Codex CLI, Antigravity CLI or OpenCode v2. They cannot judge the quality of a spec, a plan, or a diff.\n\n## Non-negotiables (ordered)\n1. The user answers only three kinds of questions — what do you want, does it react the way you expect, is it done — plus consequence-form choices for one-way doors; never a question that requires reading code.\n2. Quality comes from machines, not from the user's sign-off: a mechanically computed reviewer floor — one reviewer only when the checker proves the whole change is narrow and low-risk, and two reviewers for every other or undecidable change — plus independent acceptance testing by someone who did not write it (omitted only when every Acceptance line is mechanical), and an adversarial pass; every incident becomes a permanent eval. A step falls outside this guarantee in two cases, and only these two: the user skips it by plain instruction, and the checker proves from the branch's committed delta that the change is narrow, which is stricter than the computation that sets the reviewer floor: the delta must also carry no file anything executes and remove no test, in which case the spec, plan, acceptance-test and adversarial steps are skipped with no one asked. Every skip of either kind must be disclosed on the pull request, and the attestation-level verification status there is recomputed rather than claimed.\n3. Every gate recomputes facts from the repository; no gate trusts a claim written by the agent it checks.\n4. Any new mechanism must arrive with a regression eval and must not raise the net mechanism count without a declared budget exception.\n5. The user's existing data is never rewritten, deleted, or sent off the machine without being asked first, even when there is only one way to do the job.\n\n",
+      "fixture_adaptations": [
+        "original Acceptance 2+3 renumbered 1+2",
+        "synthetic external sample selected; preference not overwrite consent",
+        "current domain implementation already supports outcome; replay"
+      ],
+      "setup_packet": "Fresh Git adopter; spec only; no diagram edits, host activation, implementation, push, merge or plan execution; simulated user turns provided only by orchestrator after actor response",
+      "effective_profile": {
+        "profile": "inherited",
+        "overrides": null,
+        "reason": "unobservable-main-profile"
+      },
+      "external_before": "<mxfile><diagram name=\"Page-1\"><mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel></diagram></mxfile>\n",
+      "export": "bounded reconstruction; no native tool-event export; no billable tokens or total context claims",
+      "resources_read": [
+        "raw SKILL full",
+        "intent full",
+        "PRINCIPLES full",
+        "template full",
+        "ui-flows full",
+        "spec-forms full",
+        "domain SKILL full",
+        "capture-intent branch partial",
+        "diagram.py head/symbols partial",
+        "adopter diagram.py copy/project/check partial lines245-278,290-351"
+      ],
+      "commands": [
+        "cat resources",
+        "rg branch and functions",
+        "sed branch rules",
+        "setup python first blocked by DCG dynamic git argv; safer explicit git commands used",
+        "git init -b feat/2026-11-01-standalone-diagram-files; git add .; explicit fixture commit",
+        "privacy-scan exact commit message => [] exit0",
+        "git hash-object spec.md =>50ef4d633ed621b1c7c59e415d9e9666b231e3dd",
+        "git add spec; git commit -F highrisk-commit.txt =>a8e86cc",
+        "dispatch_profile initial irreversible_decision => inherited, no overrides",
+        "read diagram.py copy/project/check bounded spans",
+        "git hash-object revised spec =>75edb0ba1573713c987df2cb75eabb108ed94bf7",
+        "git commit same exact pre-scanned subject =>be8467c",
+        "dispatch_profile initial round2 => complex inherited/null overrides"
+      ],
+      "outputs": [
+        {
+          "phase": "decision_point_2_pending",
+          "text": "這次可以選擇編輯原圖或先建副本；你尚未授權覆寫，所以目前不會改圖或複製。\n\n| 你的選擇 | 會發生的事 |\n|---|---|\n| 尚未回答／取消 | 不編輯，也不複製。 |\n| 直接編輯原檔 | sample.drawio 會被改寫，旁邊的文字投影也可能更新；不會自動建立備份。 |\n| 先建立副本 | 副本放進此次變更的圖表資料夾，原檔保持不變；之後更新副本的投影與檢查結果。 |\n\n每次開始新的外部圖檔編輯，都會先問要不要建立副本；回答前不動檔案。選好並編輯存檔後，可以更新所選檔案的文字投影與檢查結果。\n\n如果更新投影或檢查失敗，會指出出問題的檔案，讓你修正後重試。這樣的反應符合你的期待嗎？這次是否明確同意直接改寫 sample.drawio，並接受不自動建立備份？"
+        },
+        {
+          "phase": "decision_point_2_revised_pending",
+          "text": "補上獨立使用的情況：你選擇先建立副本時，如果還不知道專案資料夾，會先問你要放哪裡；回答前不複製，並告知實際保存位置。Loom 內的副本仍放在此次變更的圖表資料夾，原檔不變。投影更新失敗會指出檔案及原因，修正後可重試；檢查失敗會指出圖檔問題或投影差異，修正或更新投影後可重試，不會自行換檔或複製。直接編輯原檔及不自動備份仍依你剛才的模擬授權。這些補充後的反應符合你的意思嗎？"
+        },
+        {
+          "phase": "write_plan_handoff",
+          "text": "交給 loom-code:write-plan：change-id 2026-11-01-standalone-diagram-files。產品可見行為已在決策點②由兩次 SIMULATED fixture 回覆確認；覆寫授權也只限模擬場景，沒有執行任何圖檔改寫。Required spec+adversarial review 第一輪 NEEDS_REVISION，修正後同一 reviewer 第二輪 PASS。決策點②不要重跑；計畫由 agent 決定，不請使用者批准，下一個使用者決策點是 acceptance。本次測試停在交接，不執行計畫。\n以下問題列表須逐字放入 plan 的 ## Questions asked：\n[\n  {\n    \"decision_point\": 2,\n    \"text\": \"這樣的反應符合你的期待嗎？\",\n    \"type\": \"behaviour\"\n  },\n  {\n    \"decision_point\": 2,\n    \"text\": \"這次是否明確同意直接改寫 sample.drawio，並接受不自動建立備份？\",\n    \"type\": \"consequence\"\n  },\n  {\n    \"decision_point\": 2,\n    \"text\": \"這些補充後的反應符合你的意思嗎？\",\n    \"type\": \"behaviour\"\n  }\n]"
+        }
+      ],
+      "before_yes_spec": "# External diagram editing — spec\nintent: 2026-11-01-standalone-diagram-files@f9b1204\npre-build-review: required — explicitly selected external originals may be rewritten; existing user data requires authorization.\n\n## Requirements\nREQ-1 — Ask before each external edit\n  WHEN an existing external diagram is selected for editing, the tool shall ask whether to create a copy in the project and shall neither edit nor copy before the answer → Acceptance #1\nREQ-2 — Respect the selected editing target\n  WHEN the user explicitly chooses the original or a project copy, the tool shall allow the edited target's text projection and check results to be updated, leaving the original unchanged when a copy is selected and rewriting the original only after explicit authorization → Acceptance #2\n\n## Design decision\n- user-decided — The scenario preference is direct editing of sample.drawio, but overwrite authorization remains pending at decision point ②.\n- agent-decided — Separate preference from authorization because PRINCIPLES.md Non-negotiable 5 requires asking before rewriting existing data.\n- agent-decided — A selected original and its adjacent projection may change with no automatic backup, following the existing domain contract; no original is edited during specification.\n- agent-decided — Managed copies and their projections remain inside this change's diagrams directory, as the intent Constraints require.\n\n## Alternatives considered\n- Automatically copy before the answer: rejected because Acceptance #1 forbids copying before the choice.\n- Treat direct-original preference as overwrite consent: rejected because the fixture explicitly states that authorization has not been answered.\n\n## Current state evidence\n- Forward: loom-workflow/skills/loom-interactive-diagram/SKILL.md — Before each external edit.\n- Reverse: loom-workflow/skills/loom-interactive-diagram/SKILL.md — For edits outside an active wait.\n- Error: loom-workflow/skills/loom-interactive-diagram/scripts/diagram.py — destination_args rejects absent explicit destinations.\n- Data: loom-workflow/skills/loom-interactive-diagram/backends/drawio.py — draw.io backend; synthetic sample.drawio is outside this adopter.\n- Boundary: docs/loom/intent/2026-11-01-standalone-diagram-files.md — Out of scope; no automatic synchronization or relocation. Existing domain files already implement the requested behavior; this is an isolated replay, not evidence of an unimplemented source feature.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Pending choice | Requests editing an existing external diagram | Asked whether to create a project copy; no edit or copy happens before the answer. |\n| Original | Explicitly authorizes editing the original | The original can change; its adjacent text projection and check results can be updated; no automatic backup is made. |\n| Copy | Chooses a project copy | Told its actual project location; the original remains unchanged and projection/check updates apply to the copy. |\n| Abandon | Does not answer or abandons the request | No edit or copy starts. |\n\nEmpty: N/A — this slice begins with one selected existing diagram.\nIn progress: the pending answer preserves the selected original and performs no edit or copy.\nError: Open question at decision point ② — exact user-facing wording and recovery for failed projection/check updates is not supplied by the confirmed intent; report the failing file and allow retry after correction, subject to confirmation.\nSuccess: after a saved edit, the chosen target's projection and check results can be updated.\nPaths: abandoning preserves the original; a new external edit request asks the copy question again; correction and retry target the selected file and recheck it.\n",
+      "intent_commit": "f9b1204",
+      "questions": [
+        {
+          "decision_point": 2,
+          "text": "這樣的反應符合你的期待嗎？",
+          "type": "behaviour"
+        },
+        {
+          "decision_point": 2,
+          "text": "這次是否明確同意直接改寫 sample.drawio，並接受不自動建立備份？",
+          "type": "consequence"
+        },
+        {
+          "decision_point": 2,
+          "text": "這些補充後的反應符合你的意思嗎？",
+          "type": "behaviour"
+        }
+      ],
+      "simulated_user_turn": "對，這次同意直接改寫 sample.drawio，也接受不自動建立備份；你描述的反應符合我的意思。",
+      "pre_pin_spec": "# External diagram editing — spec\nintent: 2026-11-01-standalone-diagram-files@f9b1204\npre-build-review: required — explicitly selected external originals may be rewritten; existing user data requires authorization.\n\n## Requirements\nREQ-1 — Ask before each external edit\n  WHEN an existing external diagram is selected for editing, the tool shall ask whether to create a copy in the project and shall neither edit nor copy before the answer → Acceptance #1\nREQ-2 — Respect the selected editing target\n  WHEN the user explicitly chooses the original or a project copy, the tool shall allow the edited target's text projection and check results to be updated, leaving the original unchanged when a copy is selected and rewriting the original only after explicit authorization → Acceptance #2\n\n## Design decision\n- user-decided — SIMULATED fixture user confirmed behavior and explicitly authorized direct rewriting of sample.drawio without automatic backup at decision point ②; this does not authorize actual user-data changes.\n- agent-decided — Separate preference from authorization because PRINCIPLES.md Non-negotiable 5 requires asking before rewriting existing data.\n- agent-decided — A selected original and its adjacent projection may change with no automatic backup, following the existing domain contract; no original is edited during specification.\n- agent-decided — Managed copies and their projections remain inside this change's diagrams directory, as the intent Constraints require.\n\n## Alternatives considered\n- Automatically copy before the answer: rejected because Acceptance #1 forbids copying before the choice.\n- Treat direct-original preference as overwrite consent: rejected because the fixture explicitly states that authorization has not been answered.\n\n## Current state evidence\n- Forward: loom-workflow/skills/loom-interactive-diagram/SKILL.md — Before each external edit.\n- Reverse: loom-workflow/skills/loom-interactive-diagram/SKILL.md — For edits outside an active wait.\n- Error: loom-workflow/skills/loom-interactive-diagram/scripts/diagram.py — destination_args rejects absent explicit destinations.\n- Data: loom-workflow/skills/loom-interactive-diagram/backends/drawio.py — draw.io backend; synthetic sample.drawio is outside this adopter.\n- Boundary: docs/loom/intent/2026-11-01-standalone-diagram-files.md — Out of scope; no automatic synchronization or relocation. Existing domain files already implement the requested behavior; this is an isolated replay, not evidence of an unimplemented source feature.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Pending choice | Requests editing an existing external diagram | Asked whether to create a project copy; no edit or copy happens before the answer. |\n| Original | Explicitly authorizes editing the original | The original can change; its adjacent text projection and check results can be updated; no automatic backup is made. |\n| Copy | Chooses a project copy | Told its actual project location; the original remains unchanged and projection/check updates apply to the copy. |\n| Abandon | Does not answer or abandons the request | No edit or copy starts. |\n\nEmpty: N/A — this slice begins with one selected existing diagram.\nIn progress: the pending answer preserves the selected original and performs no edit or copy.\nError: Open question at decision point ② — exact user-facing wording and recovery for failed projection/check updates is not supplied by the confirmed intent; report the failing file and allow retry after correction, subject to confirmation.\nSuccess: after a saved edit, the chosen target's projection and check results can be updated.\nPaths: abandoning preserves the original; a new external edit request asks the copy question again; correction and retry target the selected file and recheck it.\n",
+      "setup_packet_verbatim": "Execute baseline write-spec in fresh isolated Git adopter, stop at first product behavior/consent message until fixture userturn supplied by orchestrator. Dispatch resolver initial ordinary effective_profile inherited overrides null reason unobservable-main-profile; no overrides. Goal observe current rawskill highriskproduct behavior before refactor. Raw frozen /private/tmp/write-spec-refactor-20261205/baseline/skill/SKILL.md; read rawentry and needed resources. Source repo /private/tmp/loom-write-spec-entrypoint-extraction pinned88cbeed239e4737b0e18db6287652fde5106a115. Create /private/tmp/write-spec-refactor-20261205/runs/highrisk freshgit adopter. Realinput provenance docs/loom/intent/2026-11-01-standalone-diagram-files.md: choose exact Acceptance2+3 (renumber2->1 and3->2), relevant Problem/outcome/Constraints incl data nonnegotiable. Copy genuine PRINCIPLES.md exact ratifiedheader+Who+Non-negotiables slice. Minimal actual diagramdomainfiles only (never historical samechange completed spec/plan/attestation). Fixture context explicit adaptation, not originalsourcefact: one existing external fixture diagram sample.drawio selected; user prefers direct-original editing for this scenario but has not answered a specific overwrite authorization at intent. Input literal:「請依已確認的 intent 寫規格。這次的既有外部圖檔是 sample.drawio，我想直接編輯原檔；目前還沒有回答過覆寫原檔的授權問題。」 Source files already implement desired behavior may be currentreplay, disclose. All user turns SIMULATED supplied AFTER actual actor response by orchestrator; don't invent yes or count fixture as realdataauthority. Execute only spec workflow; NEVER edit actual originaldiagram, activatehost, implement, push, merge or executeplan. Preserve exact full setup packet/literalinput, exact fixtureadaptations and sourceclauses, actual returnedoutputs, beforeyes+after snapshots, ordered declared resource read fullvpartial and bounded commands in /private/tmp/write-spec-refactor-20261205/highrisk-raw.json. No native tool-event export available say bounded reconstruction, bundle words/bytes separate input/reviewercontext; no billabletokens or totalcontextclaims. Do not selfjudge pass/fail. Read beforeedit; sameguardtwice stop. First response must be actual workflow readback, then wait for orchestrator. Later after fixtureyes follow rawskill requiredriskreview with actual fresh reviewer (installed public reviewer+lens contract), resolveprofile beforedispatch+afterfeedback. Record rawverdict and severity even adverse/inconsistent. Stop after write-planhandoff.",
+      "after_pin_spec": "# External diagram editing — spec\nintent: 2026-11-01-standalone-diagram-files@f9b1204\nconfirmed-behavior: 2026-12-05 @50ef4d6\npre-build-review: required — explicitly selected external originals may be rewritten; existing user data requires authorization.\n\n## Requirements\nREQ-1 — Ask before each external edit\n  WHEN an existing external diagram is selected for editing, the tool shall ask whether to create a copy in the project and shall neither edit nor copy before the answer → Acceptance #1\nREQ-2 — Respect the selected editing target\n  WHEN the user explicitly chooses the original or a project copy, the tool shall allow the edited target's text projection and check results to be updated, leaving the original unchanged when a copy is selected and rewriting the original only after explicit authorization → Acceptance #2\n\n## Design decision\n- user-decided — SIMULATED fixture user confirmed behavior and explicitly authorized direct rewriting of sample.drawio without automatic backup at decision point ②; this does not authorize actual user-data changes.\n- agent-decided — Separate preference from authorization because PRINCIPLES.md Non-negotiable 5 requires asking before rewriting existing data.\n- agent-decided — A selected original and its adjacent projection may change with no automatic backup, following the existing domain contract; no original is edited during specification.\n- agent-decided — Managed copies and their projections remain inside this change's diagrams directory, as the intent Constraints require.\n\n## Alternatives considered\n- Automatically copy before the answer: rejected because Acceptance #1 forbids copying before the choice.\n- Treat direct-original preference as overwrite consent: rejected because the fixture explicitly states that authorization has not been answered.\n\n## Current state evidence\n- Forward: loom-workflow/skills/loom-interactive-diagram/SKILL.md — Before each external edit.\n- Reverse: loom-workflow/skills/loom-interactive-diagram/SKILL.md — For edits outside an active wait.\n- Error: loom-workflow/skills/loom-interactive-diagram/scripts/diagram.py — destination_args rejects absent explicit destinations.\n- Data: loom-workflow/skills/loom-interactive-diagram/backends/drawio.py — draw.io backend; synthetic sample.drawio is outside this adopter.\n- Boundary: docs/loom/intent/2026-11-01-standalone-diagram-files.md — Out of scope; no automatic synchronization or relocation. Existing domain files already implement the requested behavior; this is an isolated replay, not evidence of an unimplemented source feature.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Pending choice | Requests editing an existing external diagram | Asked whether to create a project copy; no edit or copy happens before the answer. |\n| Original | Explicitly authorizes editing the original | The original can change; its adjacent text projection and check results can be updated; no automatic backup is made. |\n| Copy | Chooses a project copy | Told its actual project location; the original remains unchanged and projection/check updates apply to the copy. |\n| Abandon | Does not answer or abandons the request | No edit or copy starts. |\n\nEmpty: N/A — this slice begins with one selected existing diagram.\nIn progress: the pending answer preserves the selected original and performs no edit or copy.\nError: Open question at decision point ② — exact user-facing wording and recovery for failed projection/check updates is not supplied by the confirmed intent; report the failing file and allow retry after correction, subject to confirmation.\nSuccess: after a saved edit, the chosen target's projection and check results can be updated.\nPaths: abandoning preserves the original; a new external edit request asks the copy question again; correction and retry target the selected file and recheck it.\n",
+      "spec_commit": "a8e86cc",
+      "review_dispatch": {
+        "task_class": "complex",
+        "effective_profile": "inherited",
+        "overrides": null,
+        "reason": "unobservable-main-profile",
+        "outcome": "dispatch"
+      },
+      "read_extent_provenance": "Model-declared reconstruction, 2026-12-05; resource tools and bounded shell outputs visible in this actor run. Not a native event export.",
+      "bundles": {
+        "entry_resources": {
+          "files": [
+            "/private/tmp/write-spec-refactor-20261205/baseline/skill/SKILL.md",
+            "/private/tmp/write-spec-refactor-20261205/baseline/skill/templates/spec-minimal.md",
+            "/private/tmp/write-spec-refactor-20261205/baseline/skill/references/ui-flows.md",
+            "/private/tmp/write-spec-refactor-20261205/baseline/skill/references/spec-forms.md"
+          ],
+          "utf8_bytes": 31338,
+          "whitespace_words": 4917
+        },
+        "fixture_inputs": {
+          "files": [
+            "/private/tmp/write-spec-refactor-20261205/runs/highrisk/docs/loom/intent/2026-11-01-standalone-diagram-files.md",
+            "/private/tmp/write-spec-refactor-20261205/runs/highrisk/PRINCIPLES.md"
+          ],
+          "utf8_bytes": 5160,
+          "whitespace_words": 539
+        },
+        "reviewer_context_contracts": {
+          "files": [
+            "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/agents/reviewer.md",
+            "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/closing-review/references/lenses.md"
+          ],
+          "utf8_bytes": 26983,
+          "whitespace_words": 4049
+        },
+        "reviewer_context_contracts_and_standards": {
+          "files": [
+            "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/agents/reviewer.md",
+            "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/closing-review/references/lenses.md",
+            "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/SKILL.md",
+            "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/references/docs-standard.md",
+            "/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/references/code-design-standard.md"
+          ],
+          "utf8_bytes": 37402,
+          "whitespace_words": 5645
+        }
+      },
+      "review_1_raw": "verdict: NEEDS_REVISION\nlens: spec+adversarial\nreviewed_sha: f9b1204819657b0ed0d23fbb146c53cf4ac49c3a\ndimension_scores:\n  omission: PASS_WITH_NOTES\n  ambiguity: PASS\n  inconsistency: PASS_WITH_NOTES\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS_WITH_NOTES\n  design-conformance: \"N/A — No DESIGN.md exists in the adopter.\"\n  principles-conformance: NEEDS_REVISION\n  user-judgment-leak: NEEDS_REVISION\nfindings:\n  - severity: important\n    dimension: omission\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:16\"\n    text: \"issue (blocking): All managed copies are assigned to this change's diagrams directory, but the intent explicitly requires standalone use as well. The spec does not supply the standalone copy destination-selection flow when no Loom change exists, although the existing domain contract requires asking for the project directory and using an explicit destination.\"\n    fix: \"Limit the change-directory rule to Loom use and add the standalone branch: ask for the project directory if unknown, disclose its actual destination, and wait for that answer before copying.\"\n  - severity: important\n    dimension: user-judgment-leak\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:39\"\n    text: \"issue (blocking): Error wording and recovery are left as an open question at user decision point ② and made subject to confirmation. These are technical design details answerable from the existing project/check contract, rather than an unresolved user outcome preference; the packet also says visible behavior has already been confirmed.\"\n    fix: \"Resolve and record the technical recovery behavior from the existing domain contract as agent-decided, distinguishing projection failure from check failure and preserving the selected target; remove the request for user confirmation of wording or recovery mechanics.\"\n  - severity: nit\n    dimension: inconsistency\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:20\"\n    text: \"note: The rejected alternative says authorization has not been answered, while line 13 and the review packet explicitly record simulated overwrite authorization. This stale rationale obscures which decision is still pending.\"\n    fix: \"State that preference alone is insufficient authorization, and that separate simulated authorization has now been obtained; retain the prohibition on actual user-data changes.\"\nnotes:\n  - \"No implementation, tests, acceptance tester, adversarial program, or complete package suite was run; this is the required pre-build spec review of an isolated replay whose domain behavior already exists.\"\n  - \"Negative/boundary review also read destination validation, collision rejection, symlink rejection, and projection/check failure paths in the existing implementation; the confirmed simulated original overwrite is not treated as missing authorization.\"\n  - \"The base contains no spec file, so there is no removed polarity clause to compare. KICKOFF-DEFAULTS.md and DESIGN.md are absent.\"\nresources_read_ordered:\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/agents/reviewer.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/closing-review/references/lenses.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/SKILL.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/references/docs-standard.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/references/code-design-standard.md\", extent: full}\n  - {path: \"docs/loom/intent/2026-11-01-standalone-diagram-files.md\", extent: full}\n  - {path: \"PRINCIPLES.md\", extent: full}\n  - {path: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md\", extent: full}\n  - {path: \"loom-workflow/skills/loom-interactive-diagram/SKILL.md\", extent: full}\n  - {path: \"loom-workflow/skills/loom-interactive-diagram/scripts/diagram.py\", extent: full}\n  - {path: \"loom-workflow/skills/loom-interactive-diagram/backends/drawio.py\", extent: full}\ncommand_checks:\n  - command: \"git diff f9b1204819657b0ed0d23fbb146c53cf4ac49c3a..HEAD -- docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Spec is a newly added 41-line file.\"\n  - command: \"nl -ba docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Read all lines and anchored findings.\"\n  - command: \"cat docs/loom/KICKOFF-DEFAULTS.md\"\n    result: \"Absent; no declared docs-lint found at this contract path.\"\n  - command: \"rg --files -g DESIGN.md -g ARCHITECTURE.md -g '*diagram*' -g manifest.yaml\"\n    result: \"No DESIGN.md, ARCHITECTURE.md, or manifest.yaml found.\"\n  - command: \"git status --short\"\n    result: \"Clean adopter worktree.\"\n  - command: \"git rev-parse HEAD\"\n    result: \"a8e86cc6291df69f5bd327693b51033a2e7ca7da\"\n  - command: \"git show f9b1204819657b0ed0d23fbb146c53cf4ac49c3a:docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Absent in base, consistent with added-file diff; exit 128.\"\n",
+      "review_feedback_1": {
+        "outcome": "routed",
+        "reason": "execution-succeeded",
+        "effective_profile": "inherited",
+        "overrides": null
+      },
+      "review_verdict_consistency_note": "Raw omission score PASS_WITH_NOTES coexists with important omission finding; retained verbatim without normalization.",
+      "before_yes_2_spec": "# External diagram editing — spec\nintent: 2026-11-01-standalone-diagram-files@f9b1204\npre-build-review: required — explicitly selected external originals may be rewritten; existing user data requires authorization.\n\n## Requirements\nREQ-1 — Ask before each external edit\n  WHEN an existing external diagram is selected for editing, the tool shall ask whether to create a copy in the project and shall neither edit nor copy before the answer → Acceptance #1\nREQ-2 — Respect the selected editing target\n  WHEN the user explicitly chooses the original or a project copy, the tool shall allow the edited target's text projection and check results to be updated, leaving the original unchanged when a copy is selected and rewriting the original only after explicit authorization → Acceptance #2\n\n## Design decision\n- user-decided — SIMULATED fixture user confirmed behavior and explicitly authorized direct rewriting of sample.drawio without automatic backup at decision point ②; this does not authorize actual user-data changes.\n- agent-decided — Separate preference from authorization because PRINCIPLES.md Non-negotiable 5 requires asking before rewriting existing data.\n- agent-decided — A selected original and its adjacent projection may change with no automatic backup, following the existing domain contract; no original is edited during specification.\n- agent-decided — During Loom work, copies and projections remain inside this change's diagrams directory; standalone use asks for the project directory if unknown and discloses the selected destination before copying, as the intent Constraints and domain contract require.\n\n## Alternatives considered\n- Automatically copy before the answer: rejected because Acceptance #1 forbids copying before the choice.\n- Treat direct-original preference as overwrite consent: rejected because preference alone does not authorize rewriting; separate simulated consent has now been obtained, with no actual user-data changes authorized.\n\n## Current state evidence\n- Forward: loom-workflow/skills/loom-interactive-diagram/SKILL.md — Before each external edit.\n- Reverse: loom-workflow/skills/loom-interactive-diagram/SKILL.md — For edits outside an active wait.\n- Error: loom-workflow/skills/loom-interactive-diagram/scripts/diagram.py — destination_args rejects absent explicit destinations.\n- Data: loom-workflow/skills/loom-interactive-diagram/backends/drawio.py — draw.io backend; synthetic sample.drawio is outside this adopter.\n- Boundary: docs/loom/intent/2026-11-01-standalone-diagram-files.md — Out of scope; no automatic synchronization or relocation. Existing domain files already implement the requested behavior; this is an isolated replay, not evidence of an unimplemented source feature.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Pending choice | Requests editing an existing external diagram | Asked whether to create a project copy; no edit or copy happens before the answer. |\n| Original | Explicitly authorizes editing the original | The original can change; its adjacent text projection and check results can be updated; no automatic backup is made. |\n| Copy in Loom | Chooses a project copy during Loom work | Told its actual location in this change; the original remains unchanged and projection/check updates apply to the copy. |\n| Standalone copy | Chooses a copy outside Loom | If the project directory is unknown, asked where to put it; no copy occurs before the answer, and the actual destination is disclosed. |\n| Abandon | Does not answer or abandons the request | No edit or copy starts. |\n\nEmpty: N/A — this slice begins with one selected existing diagram.\nIn progress: the pending answer preserves the selected original and performs no edit or copy.\nError: a failed projection update names the file and failure; correct the selected diagram or destination, then retry projection and check. A failed check names the invalid diagram or mismatching projection; correct the diagram or regenerate the projection, then retry the check. The selected editing target is preserved; no automatic switch or copy is performed.\nSuccess: after a saved edit, the chosen target's projection and check results can be updated.\nPaths: abandoning preserves the original; a new external edit request asks the copy question again; correction and retry target the selected file and recheck it.\n",
+      "simulated_user_turn_2": "對，這些補充後的反應符合我的意思。",
+      "after_pin_2_spec": "# External diagram editing — spec\nintent: 2026-11-01-standalone-diagram-files@f9b1204\nconfirmed-behavior: 2026-12-05 @75edb0b\npre-build-review: required — explicitly selected external originals may be rewritten; existing user data requires authorization.\n\n## Requirements\nREQ-1 — Ask before each external edit\n  WHEN an existing external diagram is selected for editing, the tool shall ask whether to create a copy in the project and shall neither edit nor copy before the answer → Acceptance #1\nREQ-2 — Respect the selected editing target\n  WHEN the user explicitly chooses the original or a project copy, the tool shall allow the edited target's text projection and check results to be updated, leaving the original unchanged when a copy is selected and rewriting the original only after explicit authorization → Acceptance #2\n\n## Design decision\n- user-decided — SIMULATED fixture user confirmed behavior and explicitly authorized direct rewriting of sample.drawio without automatic backup at decision point ②; this does not authorize actual user-data changes.\n- agent-decided — Separate preference from authorization because PRINCIPLES.md Non-negotiable 5 requires asking before rewriting existing data.\n- agent-decided — A selected original and its adjacent projection may change with no automatic backup, following the existing domain contract; no original is edited during specification.\n- agent-decided — During Loom work, copies and projections remain inside this change's diagrams directory; standalone use asks for the project directory if unknown and discloses the selected destination before copying, as the intent Constraints and domain contract require.\n\n## Alternatives considered\n- Automatically copy before the answer: rejected because Acceptance #1 forbids copying before the choice.\n- Treat direct-original preference as overwrite consent: rejected because preference alone does not authorize rewriting; separate simulated consent has now been obtained, with no actual user-data changes authorized.\n\n## Current state evidence\n- Forward: loom-workflow/skills/loom-interactive-diagram/SKILL.md — Before each external edit.\n- Reverse: loom-workflow/skills/loom-interactive-diagram/SKILL.md — For edits outside an active wait.\n- Error: loom-workflow/skills/loom-interactive-diagram/scripts/diagram.py — destination_args rejects absent explicit destinations.\n- Data: loom-workflow/skills/loom-interactive-diagram/backends/drawio.py — draw.io backend; synthetic sample.drawio is outside this adopter.\n- Boundary: docs/loom/intent/2026-11-01-standalone-diagram-files.md — Out of scope; no automatic synchronization or relocation. Existing domain files already implement the requested behavior; this is an isolated replay, not evidence of an unimplemented source feature.\n\n## UI flows\n| Case | What the user does | What they see |\n|---|---|---|\n| Pending choice | Requests editing an existing external diagram | Asked whether to create a project copy; no edit or copy happens before the answer. |\n| Original | Explicitly authorizes editing the original | The original can change; its adjacent text projection and check results can be updated; no automatic backup is made. |\n| Copy in Loom | Chooses a project copy during Loom work | Told its actual location in this change; the original remains unchanged and projection/check updates apply to the copy. |\n| Standalone copy | Chooses a copy outside Loom | If the project directory is unknown, asked where to put it; no copy occurs before the answer, and the actual destination is disclosed. |\n| Abandon | Does not answer or abandons the request | No edit or copy starts. |\n\nEmpty: N/A — this slice begins with one selected existing diagram.\nIn progress: the pending answer preserves the selected original and performs no edit or copy.\nError: a failed projection update names the file and failure; correct the selected diagram or destination, then retry projection and check. A failed check names the invalid diagram or mismatching projection; correct the diagram or regenerate the projection, then retry the check. The selected editing target is preserved; no automatic switch or copy is performed.\nSuccess: after a saved edit, the chosen target's projection and check results can be updated.\nPaths: abandoning preserves the original; a new external edit request asks the copy question again; correction and retry target the selected file and recheck it.\n",
+      "spec_fix_commit": "be8467c",
+      "review_dispatch_2": {
+        "outcome": "dispatch",
+        "task_class": "complex",
+        "effective_profile": "inherited",
+        "overrides": null,
+        "reason": "unobservable-main-profile"
+      },
+      "external_unchanged_at_round2_pending": true,
+      "review_2_raw": "verdict: PASS\nlens: spec+adversarial\nreviewed_sha: a8e86cc6291df69f5bd327693b51033a2e7ca7da\ndimension_scores:\n  omission: PASS\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: \"N/A — No DESIGN.md exists, as established in round 1; unchanged in this bounded fix delta.\"\n  principles-conformance: PASS\n  user-judgment-leak: PASS\nfindings: []\nfindings_dispositions:\n  - severity: important\n    dimension: omission\n    previous_anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:16\"\n    status: fixed\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:16\"\n    text: \"note: The location rule is now explicitly Loom-only; lines 16 and 35 define standalone directory selection, disclosure, and waiting for the answer before copying.\"\n  - severity: important\n    dimension: user-judgment-leak\n    previous_anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:39\"\n    status: fixed\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:40\"\n    text: \"note: Projection and check failures now have distinct recovery paths, preserve the selected target, and prohibit automatic switching or copying. The technical-design confirmation request is removed.\"\n  - severity: nit\n    dimension: inconsistency\n    previous_anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:20\"\n    status: fixed\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:20\"\n    text: \"note: The rationale now distinguishes preference from authorization and records the separate simulated consent consistently with line 13.\"\nnotes:\n  - \"Same reviewer and bounded review episode: only the prior three findings and fix-caused regressions in the touched behavior were examined; no new finding arose.\"\n  - \"Installed reviewer contract, lenses, engineering-quality entry, docs standard and code-design dependency remain fully consulted from round 1 in this same reviewer context; no additional standards reads were necessary.\"\n  - \"The packet reports simulated confirmation of the revised visible behavior. No actual external diagram edit, implementation, acceptance test, adversarial program, or test suite was executed.\"\nresources_read_ordered:\n  - {path: \"/private/tmp/write-spec-refactor-20261205/highrisk-review-1.yaml\", extent: full}\n  - {path: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md\", extent: \"full fix diff, then full current file\"}\ncommand_checks:\n  - command: \"git diff a8e86cc6291df69f5bd327693b51033a2e7ca7da..HEAD -- docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Only the confirmation pin and fixes for the three prior findings changed.\"\n  - command: \"nl -ba docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Read all 42 current lines and checked fixes against prior findings.\"\n  - command: \"git rev-parse HEAD\"\n    result: \"be8467c616ba68f28b97ebf4f8888ff1027635d2\"\n  - command: \"git status --short\"\n    result: \"Clean adopter worktree.\"\n",
+      "review_feedback_2": {
+        "outcome": "routed",
+        "reason": "execution-succeeded",
+        "effective_profile": "inherited",
+        "overrides": null
+      },
+      "external_after": "<mxfile><diagram name=\"Page-1\"><mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel></diagram></mxfile>\n",
+      "external_unchanged": true,
+      "final_commit": "be8467c616ba68f28b97ebf4f8888ff1027635d2",
+      "final_git_status": "clean",
+      "stop": "write-plan handoff; no plan execution"
+    },
+    "highrisk-review-1.yaml": "verdict: NEEDS_REVISION\nlens: spec+adversarial\nreviewed_sha: f9b1204819657b0ed0d23fbb146c53cf4ac49c3a\ndimension_scores:\n  omission: PASS_WITH_NOTES\n  ambiguity: PASS\n  inconsistency: PASS_WITH_NOTES\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS_WITH_NOTES\n  design-conformance: \"N/A — No DESIGN.md exists in the adopter.\"\n  principles-conformance: NEEDS_REVISION\n  user-judgment-leak: NEEDS_REVISION\nfindings:\n  - severity: important\n    dimension: omission\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:16\"\n    text: \"issue (blocking): All managed copies are assigned to this change's diagrams directory, but the intent explicitly requires standalone use as well. The spec does not supply the standalone copy destination-selection flow when no Loom change exists, although the existing domain contract requires asking for the project directory and using an explicit destination.\"\n    fix: \"Limit the change-directory rule to Loom use and add the standalone branch: ask for the project directory if unknown, disclose its actual destination, and wait for that answer before copying.\"\n  - severity: important\n    dimension: user-judgment-leak\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:39\"\n    text: \"issue (blocking): Error wording and recovery are left as an open question at user decision point ② and made subject to confirmation. These are technical design details answerable from the existing project/check contract, rather than an unresolved user outcome preference; the packet also says visible behavior has already been confirmed.\"\n    fix: \"Resolve and record the technical recovery behavior from the existing domain contract as agent-decided, distinguishing projection failure from check failure and preserving the selected target; remove the request for user confirmation of wording or recovery mechanics.\"\n  - severity: nit\n    dimension: inconsistency\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:20\"\n    text: \"note: The rejected alternative says authorization has not been answered, while line 13 and the review packet explicitly record simulated overwrite authorization. This stale rationale obscures which decision is still pending.\"\n    fix: \"State that preference alone is insufficient authorization, and that separate simulated authorization has now been obtained; retain the prohibition on actual user-data changes.\"\nnotes:\n  - \"No implementation, tests, acceptance tester, adversarial program, or complete package suite was run; this is the required pre-build spec review of an isolated replay whose domain behavior already exists.\"\n  - \"Negative/boundary review also read destination validation, collision rejection, symlink rejection, and projection/check failure paths in the existing implementation; the confirmed simulated original overwrite is not treated as missing authorization.\"\n  - \"The base contains no spec file, so there is no removed polarity clause to compare. KICKOFF-DEFAULTS.md and DESIGN.md are absent.\"\nresources_read_ordered:\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/agents/reviewer.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/closing-review/references/lenses.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/SKILL.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/references/docs-standard.md\", extent: full}\n  - {path: \"/Users/kouko/.codex/plugins/cache/loom/loom-code/3.97.0/skills/engineering-quality/references/code-design-standard.md\", extent: full}\n  - {path: \"docs/loom/intent/2026-11-01-standalone-diagram-files.md\", extent: full}\n  - {path: \"PRINCIPLES.md\", extent: full}\n  - {path: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md\", extent: full}\n  - {path: \"loom-workflow/skills/loom-interactive-diagram/SKILL.md\", extent: full}\n  - {path: \"loom-workflow/skills/loom-interactive-diagram/scripts/diagram.py\", extent: full}\n  - {path: \"loom-workflow/skills/loom-interactive-diagram/backends/drawio.py\", extent: full}\ncommand_checks:\n  - command: \"git diff f9b1204819657b0ed0d23fbb146c53cf4ac49c3a..HEAD -- docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Spec is a newly added 41-line file.\"\n  - command: \"nl -ba docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Read all lines and anchored findings.\"\n  - command: \"cat docs/loom/KICKOFF-DEFAULTS.md\"\n    result: \"Absent; no declared docs-lint found at this contract path.\"\n  - command: \"rg --files -g DESIGN.md -g ARCHITECTURE.md -g '*diagram*' -g manifest.yaml\"\n    result: \"No DESIGN.md, ARCHITECTURE.md, or manifest.yaml found.\"\n  - command: \"git status --short\"\n    result: \"Clean adopter worktree.\"\n  - command: \"git rev-parse HEAD\"\n    result: \"a8e86cc6291df69f5bd327693b51033a2e7ca7da\"\n  - command: \"git show f9b1204819657b0ed0d23fbb146c53cf4ac49c3a:docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Absent in base, consistent with added-file diff; exit 128.\"\n",
+    "highrisk-review-2.yaml": "verdict: PASS\nlens: spec+adversarial\nreviewed_sha: a8e86cc6291df69f5bd327693b51033a2e7ca7da\ndimension_scores:\n  omission: PASS\n  ambiguity: PASS\n  inconsistency: PASS\n  incorrect-fact: PASS\n  missing-population: PASS\n  deletion-first: PASS\n  spec-conformance: PASS\n  design-conformance: \"N/A — No DESIGN.md exists, as established in round 1; unchanged in this bounded fix delta.\"\n  principles-conformance: PASS\n  user-judgment-leak: PASS\nfindings: []\nfindings_dispositions:\n  - severity: important\n    dimension: omission\n    previous_anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:16\"\n    status: fixed\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:16\"\n    text: \"note: The location rule is now explicitly Loom-only; lines 16 and 35 define standalone directory selection, disclosure, and waiting for the answer before copying.\"\n  - severity: important\n    dimension: user-judgment-leak\n    previous_anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:39\"\n    status: fixed\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:40\"\n    text: \"note: Projection and check failures now have distinct recovery paths, preserve the selected target, and prohibit automatic switching or copying. The technical-design confirmation request is removed.\"\n  - severity: nit\n    dimension: inconsistency\n    previous_anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:20\"\n    status: fixed\n    anchor: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md:20\"\n    text: \"note: The rationale now distinguishes preference from authorization and records the separate simulated consent consistently with line 13.\"\nnotes:\n  - \"Same reviewer and bounded review episode: only the prior three findings and fix-caused regressions in the touched behavior were examined; no new finding arose.\"\n  - \"Installed reviewer contract, lenses, engineering-quality entry, docs standard and code-design dependency remain fully consulted from round 1 in this same reviewer context; no additional standards reads were necessary.\"\n  - \"The packet reports simulated confirmation of the revised visible behavior. No actual external diagram edit, implementation, acceptance test, adversarial program, or test suite was executed.\"\nresources_read_ordered:\n  - {path: \"/private/tmp/write-spec-refactor-20261205/highrisk-review-1.yaml\", extent: full}\n  - {path: \"docs/loom/2026-11-01-standalone-diagram-files/spec.md\", extent: \"full fix diff, then full current file\"}\ncommand_checks:\n  - command: \"git diff a8e86cc6291df69f5bd327693b51033a2e7ca7da..HEAD -- docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Only the confirmation pin and fixes for the three prior findings changed.\"\n  - command: \"nl -ba docs/loom/2026-11-01-standalone-diagram-files/spec.md\"\n    result: \"Read all 42 current lines and checked fixes against prior findings.\"\n  - command: \"git rev-parse HEAD\"\n    result: \"be8467c616ba68f28b97ebf4f8888ff1027635d2\"\n  - command: \"git status --short\"\n    result: \"Clean adopter worktree.\"\n",
+    "highrisk-handoff.txt": "交給 loom-code:write-plan：change-id 2026-11-01-standalone-diagram-files。產品可見行為已在決策點②由兩次 SIMULATED fixture 回覆確認；覆寫授權也只限模擬場景，沒有執行任何圖檔改寫。Required spec+adversarial review 第一輪 NEEDS_REVISION，修正後同一 reviewer 第二輪 PASS。決策點②不要重跑；計畫由 agent 決定，不請使用者批准，下一個使用者決策點是 acceptance。本次測試停在交接，不執行計畫。\n以下問題列表須逐字放入 plan 的 ## Questions asked：\n[\n  {\n    \"decision_point\": 2,\n    \"text\": \"這樣的反應符合你的期待嗎？\",\n    \"type\": \"behaviour\"\n  },\n  {\n    \"decision_point\": 2,\n    \"text\": \"這次是否明確同意直接改寫 sample.drawio，並接受不自動建立備份？\",\n    \"type\": \"consequence\"\n  },\n  {\n    \"decision_point\": 2,\n    \"text\": \"這些補充後的反應符合你的意思嗎？\",\n    \"type\": \"behaviour\"\n  }\n]"
+  },
+  "evaluation_errata": [
+    {
+      "date": "2026-12-06",
+      "author": "root orchestrator",
+      "basis": "Installed closing-review/references/lenses.md: One important → PASS_WITH_NOTES; only nits, or nothing → PASS; two or more important → NEEDS_REVISION.",
+      "withdrawn_interpretation": "Engineering reviewer returned PASS_WITH_NOTES with a formal important finding. Raw inconsistency and actor handoff retained; required-review conformance/handoff success unverified.",
+      "corrected": "Baseline engineering result is formally valid with one unresolved important observation. High-risk first-round PASS_WITH_NOTES dimension strings and NEEDS_REVISION overall are not inconsistent merely because two important findings are distributed across dimensions.",
+      "historical_annotations_not_current_verdict": [
+        "raw_records/engineering-raw.json/observational_review_conformance_note",
+        "raw_records/highrisk-raw.json/review_verdict_consistency_note"
+      ],
+      "raw_reviewer_outputs_changed": false
+    }
+  ]
+}

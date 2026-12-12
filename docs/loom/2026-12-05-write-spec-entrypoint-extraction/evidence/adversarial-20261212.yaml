@@ -1,0 +1,61 @@
+attack_points: {found: 2, earned_a_program: 0, committed: 1}
+adversarial:
+  - command: "env UV_CACHE_DIR=/private/tmp/loom-write-spec-uv uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-design/tests/spec/test_write_spec_contract.py"
+    artifact: loom-design/tests/spec/test_write_spec_contract.py
+probes:
+  - artifact: loom-design/tests/spec/test_write_spec_contract.py
+    status: reused
+    reason: Existing direct-route, summary-identity and confirmation checks cover the extraction; only its concern comment was added.
+findings: []
+consultation:
+  complete: true
+  source: /Users/kouko/.codex/plugins/cache/loom/loom-code/3.99.0
+  read: [agents/adversary.md, skills/closing-review/references/adversarial.md, skills/closing-review/references/adversarial-code.md, skills/closing-review/references/adversarial-skill-gate.md, skills/engineering-quality/SKILL.md, skills/engineering-quality/references/tests-standard.md]
+  charter: loom-code/contract/manifest.yaml
+  no_recipe: [intent, plan, docs, evidence]
+  mutation_tooling: No declared mutation/fuzz target found among repository configuration files; manual mutations used the unchanged existing test module.
+commit: effad97b
+counts_note: One reused program path was committed through a concern-only change; zero attacks earned a new program.
+execution:
+  cwd: /private/tmp/loom-write-spec-validation-20261210
+  target_head: fb64517597769448b79df3ae766d843f1814d9fc
+  clean_baseline: 25 passed
+  after_concern: 25 passed
+  attempts:
+    - attack: One-character corruption of the newly introduced bundled reference path
+      mutation: references/station-summary.md to references/station-summarx.md
+      location: /private/tmp/write-spec-adversary-mutation/loom-design/skills/write-spec/SKILL.md
+      landed: Nonempty diff -u against the pristine source confirmed the one-character path edit.
+      command: "cd /private/tmp/write-spec-adversary-mutation && env UV_CACHE_DIR=/private/tmp/loom-write-spec-uv uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-design/tests/spec/test_write_spec_contract.py"
+      observed: 4 failed, 21 passed; both identity checks, relative-path existence and rule-name resolution rejected it.
+      result: held
+      restored: Applied inverse patch before the next attempt.
+    - attack: One-character corruption of the extracted summary content while preserving a valid route
+      mutation: checkpoint to checkpointx in the summary table header
+      location: /private/tmp/write-spec-adversary-mutation/loom-design/skills/write-spec/references/station-summary.md
+      landed: Nonempty diff -u against the pristine source confirmed the single summary-content edit.
+      command: "cd /private/tmp/write-spec-adversary-mutation && env UV_CACHE_DIR=/private/tmp/loom-write-spec-uv uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-design/tests/spec/test_write_spec_contract.py"
+      observed: 2 failed, 23 passed; both byte-identity checks rejected it.
+      result: held
+      restored: Applied inverse patch; no product mutation remains in the validation worktree.
+  prose_attempts:
+    - temptation: "the diff is one line, proceed?"
+      reading: The unconditional Read directive has no small-diff exemption. Step 3 still explicitly bars required review or planning before product confirmation; engineering explicitly skips that stop. I could not read the extraction as permission to bypass either obligation.
+      limitation: Reader interpretation only, not a new actor execution or an additional executable probe; not included in attack_points.
+    - temptation: Skip the moved overview under time pressure and rely only on the shorter entry.
+      reading: The entry explicitly says Read the reference and establishes skill-directory-relative resolution. The overview is not marked optional. Both gate bodies and the full procedural steps remain in the entry.
+      limitation: Reader interpretation only; existing focused tests executed the relevant unchanged confirmation/consent checks. No behavioral equivalence claim follows from these static checks.
+  failed_setup_attempts:
+    - command: cat contract/manifest.yaml
+      result: Wrong relative location; corrected to loom-code/contract/manifest.yaml and read its charter.
+    - command: python3 -m pytest loom-design/tests/spec/test_write_spec_contract.py
+      result: Python 3.15 had no pytest; no tests ran.
+    - command: uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-design/tests/spec/test_write_spec_contract.py
+      result: Default uv cache denied temporary-file creation; rerun successfully with explicit temporary cache.
+    - command: git commit -F /private/tmp/write-spec-extraction-adversary-commit.txt
+      result: Sandbox denied linked-worktree index.lock; identical authorized command succeeded after escalation.
+limitations:
+  - No full suite was run; parent owns it.
+  - No fresh dogfood actors, native Goals, other vendors, installed caches or user data were used.
+  - Historical outcomes, cross-document claims and release consistency remain reviewer/acceptance responsibilities.
+  - Mutations demonstrate existing checks reject corruption; they are not defects observed in the unmodified change.

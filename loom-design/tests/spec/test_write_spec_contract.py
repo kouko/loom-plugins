@@ -1,4 +1,5 @@
 # concern: terminology clarification must not reopen settled user outcomes or create another confirmation gate
+# concern: extracting the station summary must retain its direct portable route and unchanged station obligations
 """write-spec station contract (plan W2-02).
 
 write-spec turns a confirmed intent into `docs/loom/<change-id>/spec.md`
@@ -151,13 +152,19 @@ def test_body_within_word_cap() -> None:
 
 
 def test_station_summary_is_byte_identical_to_write_plan() -> None:
-    ours = _section(_text(), "## Station summary")
+    route = _section(_text(), "## Station summary")
+    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
+    assert reference, route
+    ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
     theirs = _section(WRITE_PLAN.read_text(encoding="utf-8"), "## Station summary")
     assert ours == theirs
 
 
 def test_station_summary_is_byte_identical_to_capture_intent() -> None:
-    ours = _section(_text(), "## Station summary")
+    route = _section(_text(), "## Station summary")
+    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
+    assert reference, route
+    ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
     theirs = _section(CAPTURE_INTENT.read_text(encoding="utf-8"), "## Station summary")
     assert ours == theirs
 
@@ -224,7 +231,11 @@ def test_referenced_relative_paths_exist() -> None:
 
 def test_checker_rules_named_exist() -> None:
     rules = _checker_rule_ids()
-    named = set(re.findall(r"`((?:intake|intent|push|standing|contract)\.[a-z-]+)`", _text()))
+    route = _section(_text(), "## Station summary")
+    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
+    assert reference, route
+    summary = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
+    named = set(re.findall(r"`((?:intake|intent|push|standing|contract)\.[a-z-]+)`", _text() + summary))
     assert {"intake.confirmed", "standing.product-principles-reject"} <= named, named
     unknown = sorted(named - rules)
     assert not unknown, unknown
