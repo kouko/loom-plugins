@@ -12,6 +12,11 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.32.0] — 2026-12-12 — Isolate the portable intent station summary
+
+- Load the complete station summary through a mandatory self-contained reference before capture-intent starts.
+- Preserve parity with the write-spec and write-plan summary copies and session-start routing.
+
 ## [2.31.0] — 2026-12-12 — Write-spec station summary extraction
 
 - Move the unchanged write-spec Station summary into a directly routed reference; retain all other runtime instructions verbatim.
