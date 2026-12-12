@@ -128,6 +128,10 @@ def test_outside_retry_requires_new_authorization_in_both_owner_clauses():
         start = content.index(f"<!-- gate: {marker} -->")
         end = content.index(GATE_END, start)
         passage = _normalize(content[start:end])
+        if marker == "review.external-dispatch":
+            route = re.search(r"\]\((references/[^)]+)\)", passage)
+            assert route is not None, "external gate must directly route its full procedure"
+            passage = _normalize((SKILL.parent / route.group(1)).read_text(encoding="utf-8"))
         assert re.search(r"malformed.{0,350}newly authorized review with a fresh preflight", passage), marker
         assert re.search(r"rapid-refill-breaker.{0,200}private diagnostics before requesting", passage), marker
         assert "retry once" in passage or "retried once" in passage, marker
