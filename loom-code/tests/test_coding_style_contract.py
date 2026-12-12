@@ -57,16 +57,20 @@ def _self_check() -> str:
 def test_self_check_names_machine_checks_not_reading_only():
     # self_check_names_formatter_then_checker
     text = _self_check()
-    formatter = text.find("black --check")
-    checker = text.find("python3 scripts/checker_minimal.py")
-    assert formatter != -1 and checker != -1
-    assert formatter < checker
+    checker = text.find("python3 <skill-dir>/scripts/checker_minimal.py")
+    assert checker != -1
+    for command in ("black --check", "prettier --check", "shfmt -d", "swift-format lint"):
+        formatter = text.find(command)
+        assert formatter != -1 and formatter < checker, command
     # self_check_no_read_only_checking_claim
-    assert "checked by reading" not in text
+    assert not re.search(r"checked\b.*\bby reading", text, re.IGNORECASE)
+    # self_check_missing_formatter_and_report
+    assert "If the formatter is not installed, say it was not run" in text
+    assert "Report each step's result" in text
 
 
 def test_self_check_checker_command_path_resolves():
-    match = re.search(r"python3 (scripts/\S+\.py)", _self_check())
+    match = re.search(r"python3 <skill-dir>/(scripts/\S+\.py)", _self_check())
     assert match
     assert (PROVIDER / match.group(1)).resolve() == CHECKER.resolve()
 

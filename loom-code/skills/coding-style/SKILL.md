@@ -103,8 +103,12 @@ After writing or editing code, run these on each changed file, in order:
 
 1. The language's formatter in check mode: `black --check`, `prettier --check`,
    `shfmt -d` or `swift-format lint`. Apply the formatter on any diff.
-2. The bundled comment checker: `python3 scripts/checker_minimal.py <file>`.
+   If the formatter is not installed, say it was not run; do not skip it
+   silently.
+2. The bundled comment checker: `python3 <skill-dir>/scripts/checker_minimal.py <file>`.
    Fix every finding it reports. It reads only `#` and `//` line comments.
+
+Report each step's result: passed, findings fixed, or not run and why.
 
 Then read the code once through and confirm:
 
