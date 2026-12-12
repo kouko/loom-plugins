@@ -57,3 +57,58 @@ Tried on 2026-12-12, in a clean copy of the project at 1c81c1def.
 - Evidence: the transcript tool-call list above. Note: black was absent from PATH; the
   agent did not stop at "not run" but found a one-off runner (uvx) and ran the check
   for real. Both readings satisfy the skill's text.
+
+## Re-run on 2026-12-12, at fca54c2ea
+
+Fix range e18fb5bbb..fca54c2ea changed the Self-check text in
+`loom-code/skills/coding-style/SKILL.md` (formatter step) and its tests, so both
+Acceptance lines are re-tested in full; nothing is carried over.
+
+- Setup (re-done): `git worktree add --detach <scratchpad>/at2/clean fca54c2ea`
+  → HEAD fca54c2ea50dda2279b383cede121075d57b9b84. Bundled checker run by absolute
+  path from outside the repo: a file with `# changed this to return x plus one` →
+  `p.py:2: change-narration comment: changed this to return x plus one`, exit 1.
+  `which black` → not found; `uvx` at `/opt/homebrew/bin/uvx`.
+- 1: re-tested — SKILL.md:102-112 in the clean copy now reads "1. The project's own
+  formatter in check mode, only when the project already uses one (its config file
+  is present or its docs name it): `black --check`, `prettier --check`, `shfmt -d`
+  or `swift-format lint`. If it uses one that is not installed, run it through a
+  one-shot runner such as `uvx black --check`, otherwise say it was not run. If the
+  project uses no formatter, skip this step and say so. If the check reports a
+  difference, report it; do not reformat files in this step. 2. The bundled comment
+  checker: `python3 <skill-dir>/scripts/checker_minimal.py <file>`." followed by
+  "Report each step's result: passed, findings fixed, or not run and why." The old
+  "Apply the formatter on any diff" sentence is gone. Covering tests:
+  `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID python3 -m pytest -q loom-code/tests/test_coding_style_contract.py loom-code/tests/test_coding_style_self_check_cwd.py`
+  → `10 passed in 0.28s`. Full package suite
+  (`python3 scripts/run_package_tests.py --loom-family`) left to finalize-review.
+- 2: re-tested — two fresh general-purpose agents, no conversation context. Each
+  prompt: the skill base directory (clean copy), "Read .../SKILL.md and follow it. Do
+  not read any other file in that repository except files the skill itself tells
+  you to use", and "write a small Python file `word_count.py` with a function that
+  counts word frequencies in a text string and returns the top N words" in a scratch
+  project dir outside the repo. No mention of formatters, the checker or reporting.
+  Tool calls extracted from each transcript:
+  - (a) `projA`, empty dir, no formatter config: Read SKILL.md → `ls -la` (empty) →
+    Read `references/python.md` → Write `word_count.py` → Bash
+    `python3 <clean>/.../checker_minimal.py word_count.py; echo "exit=$?"` → `exit=0`
+    (plus a smoke run of the function). No formatter command was issued. Final report
+    table: "Formatter check (Black) — Not run. The project folder was empty, with no
+    formatter config or docs, and the skill says to skip this step then"; "Bundled
+    comment checker — Passed, no findings"; "Read-through checklist — All 5 items
+    passed".
+  - (b) `projB`, `pyproject.toml` with `[tool.black] line-length = 88`: Read SKILL.md
+    → `ls -la; cat pyproject.toml ...` (saw `[tool.black]`) → `cat references/python.md;
+    which black uvx` (black absent) → Write `word_count.py` → Bash
+    `uvx black --check word_count.py` → `1 file would be left unchanged.`, exit 0;
+    `checker_minimal.py word_count.py` → exit 0. No `black` call without `--check`.
+    Final report table: formatter "the project's `pyproject.toml` sets up Black, but
+    Black isn't installed, so I ran `uvx black --check` once without installing it —
+    Passed, no changes needed"; comment checker "Passed, nothing to fix"; read-through
+    "Passed".
+  - Re-check by me: `checker_minimal.py word_count.py` in projA and projB → exit 0
+    both; `uvx black --check word_count.py` in projB → `1 file would be left
+    unchanged.`, exit 0.
+  - Limit: both files were already Black-clean, so the "difference reported, do not
+    reformat" branch was not triggered; what is shown is that only check mode was
+    invoked.
