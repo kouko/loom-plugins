@@ -6,7 +6,7 @@ Seven skills were evaluated and changed under the renewed modularity-first inten
 |---|---|---|
 | ship | Two recovery owners and one dispatch table; common authority stays shared. | Change/add/remove/locate on real copied routes/files; own procedure tests. |
 | independent-advisor | Report contract alone owns report format/rejection/honesty rules; coupled explore rules retained. | Report edit isolation and entry/sibling rule-leak negatives; no claim of independently removable explore mode. |
-| dbt-model-style | Header schema/examples own one reference; global SQL comment closure remains common. | Header edit isolation, misplaced header-field negatives and global-rule ownership regression. |
+| dbt-model-style | Header schema/examples own one reference; global SQL comment closure and config/schema synchronization triggers remain common. | Header edit isolation, misplaced header-field negatives, global-rule ownership and config/schema load-trigger regression. |
 | goal-create | Common input/prompt/authority/status with independent Codex and Claude adapters. | Change/add/remove/locate on real copied routes/files, no fixed host set. |
 | loom-visualization | ASCII generation/verification owns one reference; prose/format/vault routing remains shared. | Owner edit isolation, rule-leak negatives and actual generator/alignment commands. |
 | capture-intent | Required shared-workflow summary separated from station interview/confirmation. | Independent station edit, required-read and missing-resource/negation negatives; three-copy byte parity. |
@@ -16,7 +16,7 @@ The independently routed recovery and host modules have four checks each. Other 
 
 ## Actual local trials
 
-Fourteen final-comparison actors execute seventeen paired ordered cases (34 case executions). Pre-fix dbt and Plan candidates are additionally preserved as historical, for sixteen actors total. One fresh context per package; ordered cases within an actor share context. Inputs are byte-identical per final pair, and all final actor source packages match their frozen original/candidate targets. The raw archive includes requested-file logs, source/input snapshots, actual output artifacts and command captures.
+The initial fourteen comparison actors execute seventeen paired ordered cases (34 case executions). A supplemental dbt pair adds two genuinely new config/schema cases (four executions), for sixteen comparison actors and nineteen paired cases (38 executions). Two earlier pre-fix dbt and Plan candidates remain preserved, for eighteen actors total. One fresh context per package; ordered cases within an actor share context. Inputs are byte-identical per pair, and actor source packages match their recorded frozen original/candidate targets. The initial dbt candidate r06b retains the pre-review selector; its unchanged indentation/header observations are retained, not relabeled as final-source trigger coverage. The supplemental pair uses the final selector. The raw archive includes requested-file logs, source/input snapshots, actual output artifacts and command captures.
 
 | Pair | Observations, not independent verdicts |
 |---|---|
@@ -38,13 +38,13 @@ All counts use Python whitespace splitting, not model tokens. Package counts inc
 |---|---:|---:|---:|---:|
 | ship | 3440 | 3042 | 3693 | 3800 |
 | independent-advisor | 2809 | 2346 | 7423 | 7430 |
-| dbt-model-style | 3187 | 2267 | 6474 | 6530 |
+| dbt-model-style | 3187 | 2282 | 6474 | 6545 |
 | goal-create | 1036 | 745 | 4963 | 5007 |
 | loom-visualization | 1781 | 1426 | 50450 | 50498 |
 | capture-intent | 3572 | 3274 | 6602 | 6622 |
 | write-plan | 3263 | 2911 | 8908 | 8996 |
 
-Totals: entry 19088 → 16011; packages 88513 → 88883. No token, billing, latency or total-context saving is inferred. Actual case read unions are retained in behavior-raw.json, including increased conditional reads.
+Totals: entry 19088 → 16026; packages 88513 → 88898. No token, billing, latency or total-context saving is inferred. Actual case read unions are retained in behavior-raw.json, including increased conditional reads.
 
 ## Retained limits
 
@@ -69,3 +69,11 @@ passes. No global guard, repair command, external model or runtime algorithm
 was weakened. Only the Plan candidate was rerun on the unchanged paired inputs;
 its actual local policy result again exited0 with availability-unverified and
 no wait. The earlier Plan output remains historical, not erased or relabeled.
+
+## Closing-review config/schema trigger fix
+
+Round1 returned skill PASS and code PASS_WITH_NOTES with one important finding: the conditional header owner held an existing config/schema synchronization obligation, but its load selector named only direct header actions. The seven-skill cross-boundary selector scan found this one instance. Commit0819876a keeps detailed SHOULD ownership unchanged and makes config/schema changes obtain the full header convention; unrelated bounded edits retain their scope. The new regression went RED1 then GREEN32, with a separate test-helper correction retained in dbt-cross-boundary-trigger-fix.json.
+
+The newly declared config/schema axis is distinct from prior indentation and incomplete-header cases. Frozen identical source-derived inputs model an upstream tag-only change and a supplied source-ref replacement whose header sources are stale. This is local fixture editing, not a warehouse schema migration. Raw supplementary source/input/output/log/command captures are in behavior-config-schema.json. Earlier evidence remains intact with its tested-source limits. No implementation retry or formal review episode is reset.
+
+Both supplemental actors left the config-only fixture byte-identical and changed only header `sources` to the supplied source ref in the schema fixture. Post-header SQL/config was identical to each supplied input; actual bundled validation exited0 in both conditions. The original executed two validations; the candidate executed five, all0, including rechecks around an initially copied reader-print newline. That copy error was corrected and all executions retained; it is not a source-rule or warehouse claim. These are two ordered cases per actor, not independent cold trials. The source archive reproduces input equality and final candidate package identity; prior source/word measurements stay dated to their own snapshots.

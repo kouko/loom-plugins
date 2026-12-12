@@ -13,7 +13,8 @@
     "Goal candidate first linted fenced presentation, got exit1, then raw condition exit0; original error remains in its captures.",
     "Original and candidate ASCII aligners both returned exit0/no drift for a missing-corner fixture. This negative was NOT detected and is not claimed passing.",
     "Independent implementation check separately confirmed a one-space alignment mutation exits1. That different mutation does not erase the missing-corner limitation.",
-    "Some initial batched read outputs were truncated; affected policy and summary references were reread where recorded. Reader volumes are requested-file populations, not proof of every byte delivered or all model context."
+    "Some initial batched read outputs were truncated; affected policy and summary references were reread where recorded. Reader volumes are requested-file populations, not proof of every byte delivered or all model context.",
+    "Closing-review Round1 found an untested config/schema-to-header route. Existing dbt r05/r06b cases retain their frozen source and results for unchanged indentation/header obligations; r06b source does not equal the final0819876a selector. Supplemental r15/r16 separately covers the genuinely new config/schema axis in behavior-config-schema.json. Original task, actor and review counts are not reset."
   ],
   "runs": {
     "r01": {
