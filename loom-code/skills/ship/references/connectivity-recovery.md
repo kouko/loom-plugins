@@ -19,9 +19,9 @@ Explicit platform denial, an unavailable permission mechanism, or a failed retry
 ends recovery. Preserve the original and retry outputs, report the blocker and
 unfinished or unconfirmed state, and stop automatic retries. Inspect partial
 PR-opening state through the canonical Loom route before any further mutation:
-use the read-only `delivery` observation in Handoff while the branch exists;
-after a confirmed merge use §5's `land --cleanup` recovery when appropriate,
-without replaying `--accepted-by`. Never substitute raw Git push or GitHub CLI
+use the read-only `delivery` observation in Ship's Handoff while the branch exists.
+After a confirmed merge, follow Ship's applicable recovery procedure before
+further mutation, without replaying `--accepted-by`. Never substitute raw Git push or GitHub CLI
 PR-opening/merge commands, alter credentials, or bypass a denial. A successful
 retry is evidence only for the result it actually reports.
 

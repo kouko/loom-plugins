@@ -9,99 +9,144 @@ from __future__ import annotations
 
 import ast
 import re
+import shutil
 from pathlib import Path
 
-from prose_pin import affirms, has_negation, split_sentences
+import pytest
+
+from prose_pin import has_negation, split_sentences
 
 SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
 
 
+def _recovery_routes(skill):
+    entry = (skill / "SKILL.md").read_text(encoding="utf-8")
+    section = entry.split("## Recovery procedures\n", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"^\| `([\w-]+)` \| ([^|]+) \| \[[^\]]+\]\((references/[^)]+)\) \|$",
+                      section, re.M)
+    assert len({key for key, _, _ in rows}) == len(rows), "duplicate recovery key"
+    return {key: (trigger.strip(), path) for key, trigger, path in rows}
+
+
+def _validate_recovery_layout(skill, tests=None):
+    routes = _recovery_routes(skill)
+    assert routes, "recovery procedures need direct routes"
+    paths = {path for _, path in routes.values()}
+    assert len(paths) == len(routes), "each recovery owns its procedure"
+    assert paths == {str(p.relative_to(skill)) for p in (skill / "references").glob("*-recovery.md")}
+    if tests is not None:
+        for test in tests.glob("test_ship_*_recovery.py"):
+            key = test.name.removeprefix("test_ship_").removesuffix("_recovery.py")
+            assert key in routes, f"orphan procedure test: {test.name}"
+    documents = {"SKILL.md": (skill / "SKILL.md").read_text(encoding="utf-8")}
+    for _, path in routes.values():
+        documents[path] = (skill / path).read_text(encoding="utf-8")
+    for owner, text in documents.items():
+        for target in re.findall(r"\]\(([^)]+)\)", text):
+            if "://" not in target:
+                assert (skill / owner).parent.joinpath(target).is_file(), target
+        if owner == "SKILL.md":
+            continue
+        for sentence in split_sentences(" ".join(text.split())):
+            if len(sentence.split()) >= 6 and re.search(r"\b(never|must|only|do not)\b", sentence, re.I):
+                for other, other_text in documents.items():
+                    if other != owner:
+                        assert sentence not in " ".join(other_text.split()), (owner, other, sentence)
+    return routes
+
+
+def test_ship_recovery_change_is_confined_to_its_procedure(tmp_path):
+    skill = tmp_path / "ship"
+    shutil.copytree(SHIP.parent, skill)
+    routes = _validate_recovery_layout(skill)
+    before = {p.relative_to(skill): p.read_bytes() for p in skill.rglob("*") if p.is_file()}
+    _, (_, path) = next(iter(routes.items()))
+    procedure = skill / path
+    with procedure.open("a", encoding="utf-8") as stream:
+        stream.write("\nNever retry a newly denied operation through this recovery.\n")
+    _validate_recovery_layout(skill)
+    changed = {p.relative_to(skill) for p in skill.rglob("*") if p.is_file()
+               and p.read_bytes() != before[p.relative_to(skill)]}
+    assert changed == {Path(path)}
+
+
+def test_ship_recovery_add_is_one_file_and_one_route(tmp_path):
+    skill = tmp_path / "ship"
+    shutil.copytree(SHIP.parent, skill)
+    _validate_recovery_layout(skill)
+    before = {p.relative_to(skill): p.read_bytes() for p in skill.rglob("*") if p.is_file()}
+    resource = skill / "references/interruption-recovery.md"
+    resource.write_text("Resume an interrupted local observation without sending data.\n", encoding="utf-8")
+    entry = skill / "SKILL.md"
+    text = entry.read_text(encoding="utf-8")
+    boundary = text.index("\n## ", text.index("## Recovery procedures\n") + 1)
+    row = "| `interruption` | An interrupted observation | [Procedure](references/interruption-recovery.md) |\n"
+    entry.write_text(text[:boundary].rstrip() + "\n" + row + "\n" + text[boundary:], encoding="utf-8")
+    routes = _validate_recovery_layout(skill)
+    assert routes["interruption"][1] == "references/interruption-recovery.md"
+    assert {p.relative_to(skill) for p in skill.rglob("*") if p.is_file()} - set(before) == {resource.relative_to(skill)}
+    assert all((skill / name).read_bytes() == content for name, content in before.items() if name != Path("SKILL.md"))
+
+
+def test_ship_recovery_remove_leaves_no_live_reference(tmp_path):
+    skill = tmp_path / "ship"
+    shutil.copytree(SHIP.parent, skill)
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    for source in Path(__file__).parent.glob("test_ship_*_recovery.py"):
+        shutil.copy2(source, tests / source.name)
+    key, (_, path) = next(iter(_validate_recovery_layout(skill, tests).items()))
+    own_test = tests / f"test_ship_{key}_recovery.py"
+    test_bytes = own_test.read_bytes() if own_test.exists() else None
+    if own_test.exists():
+        own_test.unlink()
+    (skill / path).unlink()
+    entry = skill / "SKILL.md"
+    entry.write_text("".join(line for line in entry.read_text(encoding="utf-8").splitlines(True)
+                             if not line.startswith(f"| `{key}` |")), encoding="utf-8")
+    _validate_recovery_layout(skill, tests)
+    for document in skill.rglob("*.md"):
+        assert Path(path).name not in document.read_text(encoding="utf-8")
+    if test_bytes is not None:
+        own_test.write_bytes(test_bytes)
+        with pytest.raises(AssertionError):
+            _validate_recovery_layout(skill, tests)
+        own_test.unlink()
+    with entry.open("a", encoding="utf-8") as stream:
+        stream.write(f"\n[Stale procedure]({path})\n")
+    with pytest.raises(AssertionError):
+        _validate_recovery_layout(skill)
+
+
+def test_ship_recovery_rules_stay_with_their_owner(tmp_path):
+    skill = tmp_path / "ship"
+    shutil.copytree(SHIP.parent, skill)
+    routes = _validate_recovery_layout(skill)
+    # Frozen original Ship obligation, not a rule inferred from the candidate.
+    rule = ("Never substitute raw Git push or GitHub CLI "
+            "PR-opening/merge commands, alter credentials, or bypass a denial.")
+    owners = [path for _, path in routes.values()
+              if rule in " ".join((skill / path).read_text(encoding="utf-8").split())]
+    assert len(owners) == 1
+    sibling = next(path for _, path in routes.values() if path != owners[0])
+    for target in (skill / "SKILL.md", skill / sibling):
+        pristine = target.read_text(encoding="utf-8")
+        target.write_text(pristine + "\n" + rule + "\n", encoding="utf-8")
+        assert target.read_text(encoding="utf-8") != pristine
+        with pytest.raises(AssertionError):
+            _validate_recovery_layout(skill)
+        target.write_text(pristine, encoding="utf-8")
+
+
+def _recovery_text(skill, key):
+    return (skill / _recovery_routes(skill)[key][1]).read_text(encoding="utf-8")
+
+
 def _ship_text() -> str:
-    """Read recovery obligations through the entry's direct procedure routes."""
     text = SHIP.read_text(encoding="utf-8")
-    for name in ("connectivity-recovery", "cleanup-recovery"):
-        route = re.compile(rf"\[[^\]]+\]\((references/{name}\.md)\)")
-        matches = list(route.finditer(text))
-        assert len(matches) == 1, f"one direct {name} procedure route"
-        resource = SHIP.parent / matches[0].group(1)
-        text = route.sub(lambda _: resource.read_text(encoding="utf-8"), text)
+    for _, path in _recovery_routes(SHIP.parent).values():
+        text = text.replace(f"]({path})", "] " + (SHIP.parent / path).read_text(encoding="utf-8"))
     return text
-
-
-def test_ship_bounds_execution_context_network_recovery() -> None:
-    text = " ".join(_ship_text().split())
-    start = text.index("### Execution-context connectivity recovery")
-    recovery = text[start:text.index("Repository protection is opt-in", start)]
-    for verb, literal, extras in (
-        ("Apply", "`github-rules`", ("`open-pr` (including CI checks), `land`, and `delivery`",)),
-        ("identifies", "known sandbox network restrictions", (
-            "policy permits recovery", "authorization applicable to that operation",
-            "retry the same authorized Loom command once",
-            "host's permitted execution or approval mechanism")),
-        ("ends", "recovery", ("Explicit platform denial", "unavailable permission mechanism", "failed retry")),
-        ("Preserve", "original and retry outputs", ("stop automatic retries",)),
-        ("Inspect", "partial PR-opening state", ("canonical Loom route",)),
-    ):
-        assert affirms(recovery, verb, literal, *extras), literal
-        sample = f"{verb} {literal} {' '.join(extras)}."
-        assert affirms(sample, verb, literal, *extras)
-        assert not affirms(f"Do not {sample}", verb, literal, *extras)
-    # Check the prohibited inference and actions in their own clauses;
-    # surrounding prose and conjunctions may change without changing the rule.
-    sentences = split_sentences(recovery)
-    assert any(
-        "connection" in s and re.search(r"\bproves neither\b.*\bDNS\b.*\bnor\b.*\bcredentials\b", s)
-        for s in sentences
-    )
-    assert any(
-        "Authentication" in s and "repository-permission" in s
-        and re.search(r"\brequire\b.*\bremedy\b.*\bnot\b.*\bexecution-permission retry\b", s)
-        for s in sentences
-    )
-    assert any(
-        re.match(r"Never substitute\b", s) and "raw Git push" in s
-        and "GitHub CLI" in s and "PR-opening/merge" in s
-        and "alter credentials" in s and "bypass a denial" in s
-        for s in sentences
-    )
-    assert "apply the recovery guidance above before stopping" in text
-    assert "Other observation errors stop immediately." not in text
-
-
-def _land_sentences() -> list[str]:
-    text = _ship_text()
-    section = re.search(r"^## 5\. Land after acceptance$(.*?)^## ", text, re.M | re.S)
-    assert section, "ship §5 heading"
-    return split_sentences(" ".join(section.group(1).split()))
-
-
-# ship-reports-trunk-not-updated-and-asks (A3 positive)
-def test_ship_reports_trunk_not_updated_to_the_maintainer() -> None:
-    assert any(
-        "`trunk not updated`" in s and "report" in s and "maintainer" in s
-        and not has_negation(s.replace("`trunk not updated`", ""))
-        for s in _land_sentences()
-    ), "§5 must tell the agent to report land's `trunk not updated` line"
-
-
-# acceptance-is-not-permission-to-discard (A3 negative)
-def test_merge_acceptance_is_not_permission_to_discard_trunk() -> None:
-    rule = [s for s in _land_sentences() if "discard" in s and "trunk" in s]
-    assert rule, "§5 must carry the never-discard-trunk-commits rule"
-    for s in rule:
-        assert has_negation(s), f"affirmative discard instruction: {s}"
-    # The prohibition must be the clause's own, not a negation elsewhere in
-    # the sentence ("without", "is not that permission").
-    assert any(re.search(r"\bNever discard local trunk commits\b", s) for s in rule), rule
-    assert any(
-        "reset" in s and "branch -f" in s and "explicit yes" in s
-        and "③" in s and "not that permission" in s
-        for s in rule
-    ), "the rule names reset/branch -f and denies that acceptance at ③ is permission"
-    assert any(
-        "uncommitted" in s and "stash" in s and "restore" in s and "explicit yes" in s
-        for s in rule
-    ), "the rule also covers uncommitted changes in the trunk checkout"
 
 
 # ship-text-calls-open-pr (A5 positive) / no-station-text-runs-publish-subcommand (A5 negative)
@@ -129,77 +174,6 @@ def test_ship_text_has_no_direct_gh_pr_merge() -> None:
             assert has_negation(sentence), f"affirmative merge instruction: {sentence}"
             clause = next(c for c in re.split(r"[:;,]", sentence) if "gh pr merge" in c)
             assert has_negation(clause), f"`gh pr merge` clause is affirmative: {sentence}"
-
-
-# ship-text-adds-keep-worktree-when-maintainer-asks (A5 positive)
-def test_ship_text_adds_keep_worktree_when_maintainer_asks() -> None:
-    flat = " ".join(_ship_text().split())
-    land = flat[flat.index("## 5. Land after acceptance"):]
-    land = land[:land.index("## 6.")] if "## 6." in land else land
-    assert affirms(land, "add", "`--keep-worktree`", "maintainer asks to keep the worktree")
-    assert "Never type `gh pr merge` yourself" in land
-    assert affirms(land, "kept", "`land --cleanup <branch>`")
-    research = flat[flat.index("After verified merge into main"):]
-    research = research[:research.index("`loom-code:engineering-research`")]
-    assert "successful cleanup" not in research, "research follow-up waits on cleanup"
-
-
-KEEP_FLAG = "`--keep-worktree`"
-KEEP_VERB = re.compile(r"\b(keep|keeps|leave|leaves|stay|stays|preserve|preserves)\b.*\bworktree\b",
-                       re.IGNORECASE)
-
-
-def _keeps_after_block(sentences: list[str]) -> bool:
-    """Some sentence names a BLOCK and the flag, and affirms keeping the worktree."""
-    for s in sentences:
-        if "BLOCK" not in s or KEEP_FLAG not in s:
-            continue
-        # The flag's own spelling contains "keep" and "worktree"; it is not the verb.
-        if KEEP_VERB.search(s.replace(KEEP_FLAG, " ")) and not has_negation(s):
-            return True
-    return False
-
-
-# ship-keep-block-recovery-keeps-worktree (A5 positive)
-def test_ship_keep_block_recovery_keeps_worktree() -> None:
-    land = _land_sentences()
-    assert any("If land prints `Merged PR` and then a BLOCK" in s for s in land)
-    assert _keeps_after_block(land), (
-        "ship §5 routes a post-merge BLOCK to `land --cleanup <branch>` with no "
-        "`--keep-worktree` exception; the kept worktree would be removed")
-
-
-def _earlier_work_sentences() -> list[str]:
-    land = _land_sentences()
-    start = next(i for i, s in enumerate(land) if "earlier work" in s)
-    return land[start:]
-
-
-# ship-leaves-kept-lines-and-asks-before-earlier-work-cleanup (A5 positive)
-# ship-has-no-unasked-earlier-work-cleanup (A5 negative)
-def test_ship_earlier_work_cleanup_leaves_kept_and_asks() -> None:
-    later = _earlier_work_sentences()
-    assert any("`land --sweep`" in s and not has_negation(s.replace("removes nothing", ""))
-               for s in later), "earlier work is listed by `land --sweep`"
-    assert any(re.search(r"\bLeave every change on a `kept` line\b", s) for s in later)
-    cleaning = [s for s in later if "`land --cleanup <branch>`" in s or "--confirm <token>" in s]
-    assert cleaning, "ship §5 earlier-work cleanup sentence"
-    for s in cleaning:
-        assert re.search(r"only after the maintainer answers yes", s), (
-            f"earlier-work cleanup without the maintainer's yes: {s}")
-    joined = " ".join(later)
-    assert "covers only its `remove` lines" in joined and "names that branch" in joined, (
-        "ship §5 must say a yes covers only `remove` lines and a kept change needs its branch named")
-
-
-# negated-keep-sentence-rejected (A5 negative)
-def test_keep_block_matcher_negated_sentence_rejected() -> None:
-    assert _keeps_after_block(split_sentences(
-        "When land with `--keep-worktree` prints a BLOCK, keep the worktree."))
-    assert not _keeps_after_block(split_sentences(
-        "When land with `--keep-worktree` prints a BLOCK, do not keep the worktree."))
-    assert not _keeps_after_block(split_sentences(
-        "When land with `--keep-worktree` prints a BLOCK, run `land --cleanup <branch>`."))
 
 
 GATE_OPEN_RE = re.compile(r"<!--\s*gate:\s*[A-Za-z0-9._-]+\s*-->")
