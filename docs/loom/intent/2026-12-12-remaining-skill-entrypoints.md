@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — 整理既有內部指示與載入位置，保留現有選擇條件、工具介面、工作流程與使用者決策點
 status: confirmed 2026-12-12
-intent_confirmed_sha: 06dda97758a28e9925659f29173564ec1b9b32f6
+intent_confirmed_sha:  06dda97758a28e9925659f29173564ec1b9b32f6
 publication: automatic — authorized 2026-12-12 by kouko
 
 ## Problem
