@@ -102,7 +102,7 @@ until integration. Neither skill edits the other.
 After writing or editing code, run these on each changed file, in order:
 
 1. The language's formatter in check mode: `black --check`, `prettier --check`,
-   `shfmt -d` or `swift-format lint`. Apply the formatter on any diff.
+   `shfmt -d` or `swift-format lint`. If the check reports a difference or warning, run the formatter in write mode and re-check.
    If the formatter is not installed, say it was not run; do not skip it
    silently.
 2. The bundled comment checker: `python3 <skill-dir>/scripts/checker_minimal.py <file>`.
@@ -117,6 +117,5 @@ Then read the code once through and confirm:
 - No comment records what a past change did.
 - Every in-function comment explains *why* or non-obvious intent.
 - Temporary or throwaway files follow the same four lines above.
-- Docstring meaning was judged by reading; the checker does not read docstrings.
 
 Fail any line → fix the comment, then re-read the changed block.

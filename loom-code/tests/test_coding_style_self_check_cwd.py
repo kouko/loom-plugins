@@ -1,3 +1,4 @@
+# concern: the Self-check checker command must resolve from a target repo's working directory, or the comment check silently never runs
 """Regression: run the Self-check comment-checker command, as SKILL.md
 writes it, from the working directory of a repository being edited."""
 from __future__ import annotations

@@ -69,12 +69,6 @@ def test_self_check_names_machine_checks_not_reading_only():
     assert "Report each step's result" in text
 
 
-def test_self_check_checker_command_path_resolves():
-    match = re.search(r"python3 <skill-dir>/(scripts/\S+\.py)", _self_check())
-    assert match
-    assert (PROVIDER / match.group(1)).resolve() == CHECKER.resolve()
-
-
 def test_checker_flags_change_narration_comment(tmp_path):
     p = tmp_path / "narrate.py"
     p.write_text("# fixed the counter increment here\ncount = 0\n", encoding="utf-8")
