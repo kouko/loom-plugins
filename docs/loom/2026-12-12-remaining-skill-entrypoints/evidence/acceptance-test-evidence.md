@@ -1,6 +1,8 @@
 # Remaining skill entrypoints — independent acceptance evidence
 
-Tried on 2026-12-12, in a clean clone at exact HEAD `5b3f96d9eb15eb4e2cfd14e630267cee87ed89a5`.
+Tried on 2026-12-12, in a clean clone at exact HEAD `bf668e3d88c67ce727b4be49b28754798eae27bd`.
+
+The original sections below record the FIRST run on 2026-12-12 at `5b3f96d9eb15eb4e2cfd14e630267cee87ed89a5`: A1–A3 works, A4 partly. They are preserved as historical observations, not relabeled as tests of the current source. The appended re-run section records current affected-fix verification and source-identity limits.
 
 Clean root: `/private/tmp/loom-acceptance-entrypoints-20261212`.
 Source root: `/private/tmp/loom-remaining-entrypoints-20261212`.
@@ -89,3 +91,63 @@ Result: partly. The local portable/focused checks pass, but the five actual miss
 - Read protocol and historical r06/r14 archive records: earlier misplaced SQL-wide rule and policy-root context issue are retained, with final affected candidates distinct. No historical result was relabeled final. Original Goal fenced-lint error, fixture support/path repairs, truncated reads and shared actor contexts remain limits.
 - Coordinator supplied no dismissed important/fatal findings. No real user data was read or mutated beyond authorized repository artifacts; all replay data came from retained isolated fixtures and temporary outputs. No installed plugin or global dependency installation was performed.
 - Only this report and its evidence are copied back to the source tree. No commit is created by the witness.
+
+## Re-run on 2026-12-12, at bf668e3d88c67ce727b4be49b28754798eae27bd
+
+This is the same acceptance task after the round-1 important finding, not a reset. Read the actual finding from `/private/tmp/remaining-review-round1.json`, the current intent/plan, and `git diff 44732f6e..bf668e3d` before tests. The finding was incomplete module loading across config/schema-to-header synchronization: a bounded source/schema edit could skip its required header.sources/grain/keys/narrative check. It was fixed, not dismissed. No new dismissed important/fatal findings were supplied.
+
+### Clean setup and affected scope
+
+- First checkout attempt refused to overwrite the two untracked first-run report files. Preserved them at `/private/tmp/acceptance-first-report-preserved.md` and `/private/tmp/acceptance-first-evidence-preserved.md`, then checked out the exact new commit. No repeated blocked command or source discard. `git status --short` was empty before retesting.
+- Source-only diff from the first tested SHA over all three skill trees contains exactly `loom-workflow/skills/dbt-model-style/SKILL.md`. All six other skill packages and dbt support files are byte-identical; their original observations are retained with their original tested source identities.
+- The actual fix adds config/schema changes to the shared complete-read trigger, and excludes them from the leave-alone exception. Header details remain in their existing owner. The plan explicitly adds this new behavior axis; the supplemental archive contains the predeclared rubric and actual r15/r16 artifacts.
+- Prior r05/r06b dbt observations concern indentation/header repair at their historical source versions. They do not establish this newly tested axis or exact-current dbt package identity. Their unchanged rules remain relevant preservation evidence, while current triggered reading is demonstrated by r15/r16 below.
+
+### 1. Re-tested — responsibility and ownership over all affected surfaces
+
+Read the full shared dbt entry, header owner and self-check against the fixed original. The shared entry now carries all three relevant routes: direct header authoring/review, config edits, and schema edits. The owner's sync rule still requires documentation synchronization when config (`sort`/`tags`) or schema changes, especially grain/keys/sources and narrative. Unrelated bounded edits still leave the header alone. No other skill responsibility changed.
+
+Executed `UV_CACHE_DIR=/private/tmp/loom-closing-review-uv uv run --isolated --offline --with-requirements requirements-package-tests.lock python -m pytest -q loom-workflow/tests/scripts/test_dbt_model_style_compaction.py`:
+
+`5 passed in 0.03s`.
+
+This reruns existing edit-isolation/rule-leak/global-rule checks plus the new config/schema trigger regression; its mutations reject missing config/schema triggers and a negated read. No new independently removable capability or extra physical source of truth was introduced.
+
+Independently recomputed current dbt entry/package whitespace words: 2282/6545. The earlier 2267/6530 belongs to the first-run package. This is 15 additional words for the missing obligation; it is not treated as failure or a performance claim.
+
+Result: works; other six packages' earlier evidence retained after exact source-diff verification.
+
+### 2. Re-tested — same-input ordinary, negative and new cross-boundary paths
+
+Independent auditor `/private/tmp/acceptance-entrypoints-sync-retest.py` verified actual supplemental artifacts rather than the archive's `recomputed` flags:
+
+- All r15/r16 inputs byte-identical, every captured source/input/output blob matches its digest, original source equals frozen Git baseline, candidate source equals the current clean tree.
+- Both tag-only config outputs equal their supplied input byte for byte: no unnecessary header change.
+- Both schema inputs already contain the intentionally replaced `ref('int_metric__daily_value__region_b__source_b__by_entity')`, while their header still names `...__by_sub`. Both actual outputs change exactly that one header.sources line to `...__by_entity`. All bytes after the first `*/`, including SQL/config, and all other header fields are unchanged. Source model naming alone does not establish new cardinality, so no speculative grain or calculation edit is warranted.
+- Candidate r16 requested the complete header owner immediately after the entry in the FIRST config case, before captured SQL production/validation. The schema case then uses that retained complete-rule context. These are two ordered cases sharing one actor; no cold-read or native-transcript claim is made.
+- Read actual `review.md`, SQL outputs and command captures; recorded newline copy corrections and multiple successful validator invocations remain retained. They are not labeled a new actor retry or hidden test failure.
+- Replayed the actual local header validator independently on all FOUR original/candidate config/schema SQL outputs: every invocation exit 0 and `✓ 1 file(s) clean.`.
+
+Auditor's first assertion used an incorrect guessed source identifier; it failed before any validator invocation. Corrected the temporary auditor to the actual ref present in the supplied input, then reran successfully. This was a witness probe mistake, not a candidate failure or a product edit.
+
+Original ordinary/negative observations for unchanged skills remain from the first run. dbt indentation/header obligations were unchanged by this route expansion; their prior outputs are retained as historical bounded evidence, supplemented rather than retrospectively rewritten. Result: works for declared representative paths including the newly discovered cross-boundary axis; full integration remains unverified.
+
+### 3. Re-tested — preserved protections over every affected surface
+
+Current complete entry and owner preserve zero-logic, unchanged CTE/output naming, bounded-edit scope and comment closure. Exact schema suffix equality and unchanged config outputs independently establish no new SQL calculation/config edit in these trials. Complete-header reading now precedes both cross-boundary decisions. Remaining authorization/retry/Goal/diagram/startup surfaces are byte-identical to the original tested packages, so their original evidence is retained. No warehouse, native host, external vendor, Goal, installed plugin or Vault operation was performed. The prior ASCII missing-corner negative remains undetected in both versions; this fix does not touch it.
+
+Result: works for preservation; no newly discovered source defect in the affected fix.
+
+### 4. Carried over — partly, with current supporting records distinguished
+
+The code change does not supply missing Mermaid dependencies or execute those five cases; original first-run 518 passes/5 skips remain historical, not the current full-suite result. This rerun executed only 5 affected pytest cases, four actual validator replays and `python3 loom-code/scripts/check-skill-crossrefs.py` (exit 0, all relative references resolve). Counts overlap first-run coverage and must not be added as unique tests.
+
+Read the canonical upstream suite record `/Users/kouko/GitHub/loom-plugins/.git/loom/suite-runs/4084bbc6a3a953b1b6e5124ca66b7445d984875f.json`:
+
+- `head_sha`: `bf668e3d88c67ce727b4be49b28754798eae27bd`
+- `content_digest`: `4084bbc6a3a953b1b6e5124ca66b7445d984875f`
+- `command`: `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`
+- `ran_at`: `2026-12-12T10:57:19.078176+00:00`
+- `result`: `pass`
+
+This is a verified recorded upstream result, not a complete-suite execution by this witness. No complete suite or adversarial program was rerun. Formal round-2 review remains pending at this report update. The automated suite/finalize-review remain required and are not skipped. Preserve A4 partly and original limitations; never retrospectively convert the first report to four works.
