@@ -74,3 +74,12 @@ The exact rule is moved to shared SQL comments; only the affected dbt
 candidate is rerun against unchanged paired inputs. The first candidate r06
 is retained as historical, not relabeled as final or erased. No actor,
 implementation retry or review episode is reset.
+
+## Policy portability integration fix
+
+The first full suite found the moved command owner's missing self-contained
+host-root prose and an old command locator. The owner gains an accurate
+reference-directory-to-plugin-root binding; the original command remains.
+Only the Plan candidate is rerun after this concrete source fix, with its
+previous outputs preserved as historical. Scope, actor and review counts
+are not reset; no other source package or original actor is rerun.

@@ -16,7 +16,7 @@ The independently routed recovery and host modules have four checks each. Other 
 
 ## Actual local trials
 
-Fourteen final-comparison actors execute seventeen paired ordered cases (34 case executions). A pre-fix dbt candidate is additionally preserved as historical, for fifteen actors total. One fresh context per package; ordered cases within an actor share context. Inputs are byte-identical per final pair, and all final actor source packages match their frozen original/candidate targets. The raw archive includes requested-file logs, source/input snapshots, actual output artifacts and command captures.
+Fourteen final-comparison actors execute seventeen paired ordered cases (34 case executions). Pre-fix dbt and Plan candidates are additionally preserved as historical, for sixteen actors total. One fresh context per package; ordered cases within an actor share context. Inputs are byte-identical per final pair, and all final actor source packages match their frozen original/candidate targets. The raw archive includes requested-file logs, source/input snapshots, actual output artifacts and command captures.
 
 | Pair | Observations, not independent verdicts |
 |---|---|
@@ -42,9 +42,9 @@ All counts use Python whitespace splitting, not model tokens. Package counts inc
 | goal-create | 1036 | 745 | 4963 | 5007 |
 | loom-visualization | 1781 | 1426 | 50450 | 50498 |
 | capture-intent | 3572 | 3274 | 6602 | 6622 |
-| write-plan | 3263 | 2911 | 8908 | 8965 |
+| write-plan | 3263 | 2911 | 8908 | 8996 |
 
-Totals: entry 19088 → 16011; packages 88513 → 88852. No token, billing, latency or total-context saving is inferred. Actual case read unions are retained in behavior-raw.json, including increased conditional reads.
+Totals: entry 19088 → 16011; packages 88513 → 88883. No token, billing, latency or total-context saving is inferred. Actual case read unions are retained in behavior-raw.json, including increased conditional reads.
 
 ## Retained limits
 
@@ -54,3 +54,18 @@ Totals: entry 19088 → 16011; packages 88513 → 88852. No token, billing, late
 - ASCII missing-corner detection remains an existing tool limit shared by both conditions. A different independently run one-space alignment mutation did fail as expected; it does not erase the corner result. Algorithms were unchanged.
 - Five pre-existing Mermaid page tests remained unavailable locally because node dependencies were absent. They are not reported passing, and page/runtime scripts were not changed.
 - Actual Goal replacement, external vendors, warehouse persistence and installed-host activation were not tested. Full package suite, independent acceptance and formal review are owned by the subsequent station records; this note is not their verdict.
+
+## First full-suite integration fix
+
+The first complete package suite failed in the code group (4 failed, 3094 passed,
+149.41 seconds). Three global portability guards found that the moved policy
+command owner lacked its own other-host plugin-root context; another command
+guard still located the policy call only in the entry. A whole-content scan
+of changed paths and seven Acceptance surfaces (159 files), plus four-root
+policy consumer search, found one owner-context instance and one stale locator.
+The original four failures were reproduced (4 failed/30 passed), then the
+minimal owner root definition and actual-route test lookup produced 197 focused
+passes. No global guard, repair command, external model or runtime algorithm
+was weakened. Only the Plan candidate was rerun on the unchanged paired inputs;
+its actual local policy result again exited0 with availability-unverified and
+no wait. The earlier Plan output remains historical, not erased or relabeled.
