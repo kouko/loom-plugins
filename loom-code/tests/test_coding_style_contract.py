@@ -65,7 +65,9 @@ def test_self_check_names_machine_checks_not_reading_only():
     # self_check_no_read_only_checking_claim
     assert not re.search(r"checked\b.*\bby reading", text, re.IGNORECASE)
     # self_check_missing_formatter_and_report
-    assert "If the formatter is not installed, say it was not run" in text
+    flat = " ".join(text.split())
+    assert "If the formatter is not installed, run it through a one-shot runner" in flat
+    assert "otherwise say it was not run. Do not skip it silently." in flat
     assert "Report each step's result" in text
 
 

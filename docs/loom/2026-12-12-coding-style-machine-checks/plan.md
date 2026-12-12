@@ -35,3 +35,4 @@ Wave 1 — single task; one prose surface plus its contract test.
 
 ## Risks
 1. A2 is behavioural (fresh agent obeys prose); the contract test only proves the named commands exist and work, acceptance testing proves an agent runs them.
+2. user-decided — a missing formatter may run through a one-shot runner such as uvx; otherwise report not run (user, 2026-12-12).
