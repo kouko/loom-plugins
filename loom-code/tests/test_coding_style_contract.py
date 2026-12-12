@@ -66,8 +66,9 @@ def test_self_check_names_machine_checks_not_reading_only():
     assert not re.search(r"checked\b.*\bby reading", text, re.IGNORECASE)
     # self_check_missing_formatter_and_report
     flat = " ".join(text.split())
-    assert "If the formatter is not installed, run it through a one-shot runner" in flat
-    assert "otherwise say it was not run. Do not skip it silently." in flat
+    assert "only when the project already uses one" in flat
+    assert "one-shot runner" in flat
+    assert "write mode" not in flat
     assert "Report each step's result" in text
 
 
