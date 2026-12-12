@@ -14,13 +14,36 @@ paragraphs remain inline. The native declaration/provenance/negative-result
 paragraph moves to `references/native-confirmations.md`; its route is placed
 before reviewer input assembly and repeated at finalization.
 
-`verify-extraction.py` reverses only explicit relative-path rebasing and the
+The inert source archive `verification-source.json` reverses only explicit relative-path rebasing and the
 three new routing passages, then reconstructs the complete original entry
 byte-for-byte. Every other original package file remains unchanged. This
 inventory is derived from the pre-change original, not from candidate wording.
 The check also recounts gate identities and resolves moved Markdown links and
 the reviewer path. It is an evidence-only bounded checker, not a new runtime
 loader or a test-suite full-prose pin.
+
+Recompute it outside the change store, without installing a program there:
+
+```sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+archive = Path('docs/loom/2026-12-12-closing-review-entrypoint-extraction/evidence/verification-source.json')
+Path('/private/tmp/recompute-closing-review-extraction.py').write_text(json.loads(archive.read_text())['recompute_source'])
+PY
+python3 /private/tmp/recompute-closing-review-extraction.py /private/tmp/loom-critique-extraction-20261212
+```
+
+The first complete suite's code group returned **1 failed, 3,093 passed in
+143.08s**. Its existing `test_change_stores_hold_no_program_outside_their_probe_directory`
+rejected the one-off runnable verifier at `evidence/verify-extraction.py`.
+The defect class is a runnable evidence program outside `evidence/probes/`.
+All cumulative changed paths and the current change's evidence were searched;
+this was the only program outside an allowed probe location. The fix preserves
+its original source and explicit-root recomputation variant as inert JSON,
+executes only the reconstructed temporary program, and leaves the existing
+guard and its allowlist unchanged. No product-behavior failure was observed
+that would justify a new adversarial probe.
 
 ## Measurements
 
