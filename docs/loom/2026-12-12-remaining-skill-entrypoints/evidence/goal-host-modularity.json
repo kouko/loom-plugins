@@ -1,0 +1,44 @@
+{
+  "task": "W1-04",
+  "responsibility": "One host-to-procedure table selects adapters. Shared gate owns four-field prompt presentation, replacement/content authorization, no emulation and success/failure status; host-only tool calls, size limits and recovery stay in adapters.",
+  "future_edit": "A Codex unfinished-Goal recovery adjustment changes codex-activation.md and its own relevant tests, without touching Claude manual proposal rules or shared goal-input/presentation policy.",
+  "criteria": {
+    "change": "Edit one actual copied adapter, snapshot all files, only selected adapter changes.",
+    "add": "Add one file and one actual host-table row; every existing adapter and other file except route entry stays unchanged.",
+    "remove": "Delete actual adapter and row; remaining layout valid, no filename reference survives; stale direct link is confirmed and rejected.",
+    "locate": "Host tool selectors belong only to their adapter; copying selected tool to shared entry or sibling is confirmed changed and rejected. Criterion selects a currently registered adapter rather than a fixed required host list."
+  },
+  "shared_gate": "Unique existing session-activation gate remains in entry. Existing input-floor gate unchanged. No gate marker added to adapters.",
+  "original_preservation": {
+    "codex_exactly_reconstructed": true,
+    "claude_exactly_reconstructed": true,
+    "entry_exactly_reconstructed": true,
+    "other_six_original_files_unchanged": true,
+    "transformations": [
+      "Codex no-emulation clause moves to shared gate.",
+      "Codex general host-success/failure sentences move to shared gate; unfinished-Goal refusal retains own recovery.",
+      "Claude repeated replacement authorization clause is carried by original shared replacement/content-confirmation rule, not duplicated in adapter.",
+      "For either host becomes For any host for extensible dispatch; original normalized during reconstruction.",
+      "Adapter filenames are relative direct resources; vendor schema links preserved verbatim."
+    ]
+  },
+  "tests": {
+    "baseline": "All existing Goal tests21passed before changes.",
+    "red": "4 new criteria failed while existing5 structural tests passed; host routes absent.",
+    "green": {
+      "exit_code": 0,
+      "stdout": ".......................................................                  [100%]\n55 passed in 5.92s\n",
+      "command": "UV_CACHE_DIR=/private/tmp/loom-closing-review-uv uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-workflow/tests/goal-create loom-workflow/tests/loom-visualization/test_skill_script_paths.py tests/test_skill_folder_flatness.py -q"
+    },
+    "original_tests_removed": 0
+  },
+  "consumer_scan": "Four test roots searched for Goal entry/activation/tool/gate readers. Existing gate, reference, lint, offer-site, readme and cross-skill script-path cases remain unchanged; no old host-heading locator depended on inline procedures.",
+  "entry_words_before": 1036,
+  "entry_words_after": 745,
+  "package_words_before": 4963,
+  "package_words_after": 5007,
+  "limits": [
+    "No current Goal was read/replaced/cleared; no native API called, no process/keystroke emulation.",
+    "This task tests structure/modularity and unchanged lint behavior; coordinator owns matched host behavior preparation cases."
+  ]
+}
