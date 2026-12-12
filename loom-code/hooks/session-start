@@ -5,7 +5,7 @@
 #   1. one line naming the station order,
 #   2. one paragraph naming which requests enter loom (in any repo),
 #   3. the three human decision points in plain words,
-#   4. a pointer to the entry station's SKILL.md for the full summary table,
+#   4. the entry station's mandatory reference route for the full summary table,
 #   5. the repo's KICKOFF-DEFAULTS lines when that file exists.
 #
 # Station names and decision-point owners are DERIVED at runtime from
@@ -104,7 +104,7 @@ relative paths, quoted examples and incidental filenames.
 
 With \`second-vendor: suggest\`, after the plan's risk evidence exists, mention an available other-vendor reviewer according to the write-plan policy; work continues without waiting. This is visibility, not a fourth decision point.
 
-The full station summary table (what each station reads, produces, and when the checker and the checkpoints fire) lives in the entry station's SKILL.md: ${entry_station}, or ${fallback_station} when loom-design is not installed. Load it there; it is not repeated here."
+The full station summary table (what each station reads, produces, and when the checker and the checkpoints fire) is bundled with the entry station: ${entry_station}, or ${fallback_station} when loom-design is not installed. Load its SKILL.md, then follow its mandatory Station summary reference and read it in full before starting; the table is not repeated here."
 
 # --- repo defaults --------------------------------------------------------
 DEFAULTS_FILE="docs/loom/KICKOFF-DEFAULTS.md"

@@ -55,55 +55,22 @@ active Goal with this condition, without a separate replacement confirmation.
 Confirmation is only for content: when the Outcome was inferred or materially
 changed from the user's words, use the host's confirmation path.
 
-### Codex activation
-
-When the current session exposes `create_goal`, call it with the complete
-four-field condition as its objective. If `create_goal` is unavailable, say
-the Goal is not active and keep the complete prompt available for manual use;
-do not emulate activation through another process or tool.
-The authoritative schema and unfinished-Goal refusal are in OpenAI Codex's
-[`spec.rs`](https://github.com/openai/codex/blob/main/codex-rs/ext/goal/src/spec.rs)
-and [`tool.rs`](https://github.com/openai/codex/blob/main/codex-rs/ext/goal/src/tool.rs).
+Do not emulate activation through another process or tool.
 Call the Goal active only after host-provided success. On any failure, report
-the host's reason and say the new Goal is not active. In particular, when an
-unfinished Goal makes `create_goal` refuse replacement, preserve it and tell
-the user to run `/goal clear`, then run `goal-create SESSION` again.
+the host's reason and say the new Goal is not active.
 
-### Claude Code activation
+### Host activation procedures
 
-`/goal` availability does not imply that `ProposeGoal` is exposed to the
-agent. Use the native proposal path only when the current session's tools
-actually include it. Otherwise go directly to the manual fallback below.
-Do not ask the user to change internal settings or feature flags to expose
-the tool, or infer availability from SDK types or installed package code.
+Select the current host and read its complete procedure before any activation
+or recovery action. When no host row applies, keep the complete prompt for
+manual use and report that activation is unavailable; do not infer an adapter.
 
-When the interactive session exposes `ProposeGoal`, derive a proposal of at
-most 500 characters from the complete condition just shown. It preserves the
-Outcome, every behavior-changing Constraint, the decisive Verification, and
-the Stop-when bound, either inline or through an exact reference to that
-immediately preceding condition. A generic phrase such as "the goal above"
-is not an exact reference. If the faithful proposal cannot fit, skip
-`ProposeGoal` and use the manual fallback below.
+| Adapter | Current host | Full procedure |
+|---|---|---|
+| `codex` | Codex | [Activation](references/codex-activation.md) |
+| `claude` | Claude Code | [Activation](references/claude-activation.md) |
 
-Anthropic's published Claude Code package defines the `condition`, its
-500-character maximum, `ask_user` default and direct-set path, and the result
-shape in
-[`sdk-tools.d.ts`](https://unpkg.com/@anthropic-ai/claude-code@2.1.227/sdk-tools.d.ts).
-
-Call `ProposeGoal` with `ask_user: false` only when the user's own words state
-the exact Outcome. Otherwise use its confirmation path and report the Goal as
-pending, not active, until the host confirms kickoff. An existing Goal does
-not change this content-confirmation rule: the SESSION invocation already
-authorizes replacing it without a separate replacement confirmation.
-
-When the current session does not expose `ProposeGoal`, or native activation
-returns a non-success result, say the Goal is not active and user action is
-required. Emit one copyable `/goal <condition>` command in a code block containing the
-complete condition, not the compact proposal, and disclose that submitting it
-replaces any active Goal. Do not invoke `claude -p`, inject keystrokes, launch
-another process, or install a custom Stop hook.
-
-For either host, an attempted call, displayed prose, pending confirmation, or
+For any host, an attempted call, displayed prose, pending confirmation, or
 manual command is not activation evidence. Report active only from the host's
 successful result, and keep its recoverable reason visible otherwise.
 <!-- /gate -->

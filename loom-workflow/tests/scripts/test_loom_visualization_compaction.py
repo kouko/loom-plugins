@@ -1,4 +1,8 @@
 from pathlib import Path
+import re
+import shutil
+
+import pytest
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -51,10 +55,56 @@ PAGE_MODE_TOKENS = (
 )
 
 
+def _ascii_owner(skill):
+    entry = (skill / "SKILL.md").read_text(encoding="utf-8")
+    routes = re.findall(r"\[[^\]]+\]\((references/ascii-execution\.md)\)", entry)
+    assert len(routes) == 1, "one direct complete ASCII-execution route"
+    return skill / routes[0]
+
+
+def _validate_ascii_ownership(skill):
+    owner = _ascii_owner(skill)
+    # Original generator failure rule, independent of the candidate's layout.
+    rule = "Change the JSON input and regenerate."
+    assert rule in owner.read_text(encoding="utf-8")
+    for document in [skill / "SKILL.md", *(skill / "references").glob("*.md")]:
+        if document != owner:
+            assert rule not in document.read_text(encoding="utf-8")
+    return owner
+
+
+def test_ascii_execution_edit_is_confined_to_its_owner(tmp_path):
+    skill = tmp_path / "loom-visualization"
+    shutil.copytree(SKILL_DIR, skill)
+    owner = _validate_ascii_ownership(skill)
+    before = {p.relative_to(skill): p.read_bytes() for p in skill.rglob("*") if p.is_file()}
+    with owner.open("a", encoding="utf-8") as stream:
+        stream.write("\nKeep alignment diagnostics with the generated artifact.\n")
+    assert _ascii_owner(skill).read_bytes() != before[owner.relative_to(skill)]
+    _validate_ascii_ownership(skill)
+    assert {p.relative_to(skill) for p in skill.rglob("*") if p.is_file()
+            and p.read_bytes() != before[p.relative_to(skill)]} == {owner.relative_to(skill)}
+
+
+def test_ascii_rule_leaks_to_prose_entry_or_sibling_are_rejected(tmp_path):
+    skill = tmp_path / "loom-visualization"
+    shutil.copytree(SKILL_DIR, skill)
+    owner = _validate_ascii_ownership(skill)
+    rule = "Change the JSON input and regenerate."
+    sibling = next(p for p in (skill / "references").glob("*.md") if p != owner)
+    for target in (skill / "SKILL.md", sibling):
+        pristine = target.read_text(encoding="utf-8")
+        target.write_text(pristine + "\n" + rule + "\n", encoding="utf-8")
+        assert target.read_text(encoding="utf-8") != pristine
+        with pytest.raises(AssertionError):
+            _validate_ascii_ownership(skill)
+        target.write_text(pristine, encoding="utf-8")
+
+
 def test_entrypoint_has_required_sections_and_routes():
     """Headings and the files the entrypoint routes to, each of which exists.
     The entrypoint's wording is review-only."""
-    text = SKILL_PATH.read_text(encoding="utf-8")
+    text = SKILL_PATH.read_text(encoding="utf-8") + "\n" + _ascii_owner(SKILL_DIR).read_text(encoding="utf-8")
 
     assert text.startswith("---\nname: loom-visualization\n")
     for heading in (

@@ -14,7 +14,10 @@ resolving.
 """
 
 import re
+import shutil
 from pathlib import Path
+
+import pytest
 
 SKILL_DIR = Path(__file__).resolve().parents[2] / "skills" / "goal-create"
 SKILL_PATH = SKILL_DIR / "SKILL.md"
@@ -23,6 +26,105 @@ GOAL_LINT_PATH = SKILL_DIR / "scripts" / "goal_lint.py"
 PURPOSE_TEMPLATE_PATH = (
     SKILL_DIR.parent.parent.parent / "loom-code" / "contract" / "templates" / "PURPOSE.md"
 )
+
+
+def _host_routes(skill):
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `([\w-]+)` \| ([^|]+) \| \[[^\]]+\]\((references/[^)]+-activation\.md)\) \|$",
+                      text, re.M)
+    assert len({key for key, _, _ in rows}) == len(rows), "duplicate host key"
+    return {key: path for key, _, path in rows}
+
+
+def _validate_host_layout(skill):
+    entry = (skill / "SKILL.md").read_text(encoding="utf-8")
+    routes = _host_routes(skill)
+    assert routes, "host adapters need direct routes"
+    assert len(set(routes.values())) == len(routes)
+    assert set(routes.values()) == {str(p.relative_to(skill)) for p in (skill / "references").glob("*-activation.md")}
+    assert entry.count("<!-- gate: goal-create.session-activation -->") == 1
+    documents = {"SKILL.md": entry, **{path: (skill / path).read_text(encoding="utf-8") for path in routes.values()}}
+    for target in re.findall(r"\]\(([^)]+)\)", entry):
+        if "://" not in target:
+            assert (skill / target).is_file(), target
+    for path in routes.values():
+        body = documents[path]
+        assert "<!-- gate:" not in body, "activation gate belongs to shared entry"
+        selectors = re.findall(r"exposes `([\w]+)`", body)
+        assert selectors, f"adapter names its actual exposed tool: {path}"
+        for selector in selectors:
+            for other, text in documents.items():
+                if other != path:
+                    assert f"`{selector}`" not in text, (path, other, selector)
+    return routes
+
+
+def test_host_adapter_change_is_confined_to_its_file(tmp_path):
+    skill = tmp_path / "goal-create"
+    shutil.copytree(SKILL_DIR, skill)
+    routes = _validate_host_layout(skill)
+    before = {p.relative_to(skill): p.read_bytes() for p in skill.rglob("*") if p.is_file()}
+    path = next(iter(routes.values()))
+    with (skill / path).open("a", encoding="utf-8") as stream:
+        stream.write("\nKeep the selected host recovery reason visible.\n")
+    _validate_host_layout(skill)
+    assert {p.relative_to(skill) for p in skill.rglob("*") if p.is_file()
+            and p.read_bytes() != before[p.relative_to(skill)]} == {Path(path)}
+
+
+def test_host_adapter_add_is_one_file_and_one_route(tmp_path):
+    skill = tmp_path / "goal-create"
+    shutil.copytree(SKILL_DIR, skill)
+    _validate_host_layout(skill)
+    before = {p.relative_to(skill): p.read_bytes() for p in skill.rglob("*") if p.is_file()}
+    resource = skill / "references/local-activation.md"
+    resource.write_text("When the host exposes `ActivateGoal`, use its native proposal path.\n", encoding="utf-8")
+    entry = skill / "SKILL.md"
+    text = entry.read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `[^\n]+$", text, re.M)
+    assert rows
+    row = "| `local` | Local host | [Activation](references/local-activation.md) |"
+    entry.write_text(text.replace(rows[-1], rows[-1] + "\n" + row, 1), encoding="utf-8")
+    assert _validate_host_layout(skill)["local"] == "references/local-activation.md"
+    assert {p.relative_to(skill) for p in skill.rglob("*") if p.is_file()} - set(before) == {resource.relative_to(skill)}
+    assert all((skill / name).read_bytes() == content for name, content in before.items() if name != Path("SKILL.md"))
+
+
+def test_host_adapter_remove_leaves_no_reference(tmp_path):
+    skill = tmp_path / "goal-create"
+    shutil.copytree(SKILL_DIR, skill)
+    key, path = next(iter(_validate_host_layout(skill).items()))
+    (skill / path).unlink()
+    entry = skill / "SKILL.md"
+    entry.write_text("".join(line for line in entry.read_text(encoding="utf-8").splitlines(True)
+                             if not line.startswith(f"| `{key}` |")), encoding="utf-8")
+    _validate_host_layout(skill)
+    for document in skill.rglob("*.md"):
+        assert Path(path).name not in document.read_text(encoding="utf-8")
+    with entry.open("a", encoding="utf-8") as stream:
+        stream.write(f"\n[Stale adapter]({path})\n")
+    assert Path(path).name in entry.read_text(encoding="utf-8")
+    with pytest.raises(AssertionError):
+        _validate_host_layout(skill)
+
+
+def test_host_tool_rule_leaks_to_shared_or_other_host_are_rejected(tmp_path):
+    skill = tmp_path / "goal-create"
+    shutil.copytree(SKILL_DIR, skill)
+    routes = _validate_host_layout(skill)
+    # Ownership applies to whichever adapter is currently registered, so
+    # retiring one host does not require changing this shared criterion.
+    owner = next(iter(routes.values()))
+    tool = re.findall(r"exposes `([\w]+)`", (skill / owner).read_text(encoding="utf-8"))[0]
+    selector = f"`{tool}`"
+    sibling = next(path for path in routes.values() if path != owner)
+    for target in (skill / "SKILL.md", skill / sibling):
+        pristine = target.read_text(encoding="utf-8")
+        target.write_text(pristine + "\nCall " + selector + " for this host.\n", encoding="utf-8")
+        assert target.read_text(encoding="utf-8") != pristine
+        with pytest.raises(AssertionError):
+            _validate_host_layout(skill)
+        target.write_text(pristine, encoding="utf-8")
 
 
 def _read_skill_md() -> str:

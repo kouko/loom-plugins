@@ -38,8 +38,8 @@ Long prose in a box wraps at the default width budget (40 cells) or an
 explicit `width` payload field. The 40-cell default belongs to generator
 payloads; template 12's boxed style instead wraps each description at the
 box's width, within the width ceiling `templates/12-task-dependencies.md`
-states. Width budget does not widen the box without limit (see `SKILL.md`
-width table).
+states. Width budget does not widen the box without limit (see the width
+rules in `ascii-execution.md`).
 
 ## Scope A
 The title/body content rule applies to ASCII node labels in:

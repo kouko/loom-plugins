@@ -162,6 +162,18 @@ and probe accounting ledgers and their fields are not valid inputs.
 Publication-only edits (PR title and body text) do not change the functional digest and do not return to
 `closing-review`. Functional edits invalidate the attestation and do.
 
+## Recovery procedures
+
+Before handling a failure or exceptional cleanup state, select its matching
+row and read that procedure in full before taking action. These procedures
+do not grant operation authorization or override a host refusal. When no
+row applies, report the missing condition and stop automatic recovery.
+
+| Recovery | Trigger | Full procedure |
+|---|---|---|
+| `connectivity` | A connection failure in a Ship operation or CI observation | [Procedure](references/connectivity-recovery.md) |
+| `cleanup` | A post-merge BLOCK, an unsynced trunk, or cleanup of previously merged changes | [Procedure](references/cleanup-recovery.md) |
+
 ## 3. Open the PR once
 
 Before opening the PR, run `"<loom-code>/scripts/loom-python" --repair github-rules`
@@ -175,35 +187,6 @@ printed step to the user; add the template only after the user explicitly
 agrees, as its own change and never inside the current change's PR, then run
 `github-rules` again for the rules. When it reports that the rules could not be
 confirmed, tell the user and continue opening the PR.
-
-### Execution-context connectivity recovery
-
-Apply this guidance to `github-rules`, `open-pr` (including CI checks), `land`,
-and `delivery` throughout Ship, before treating a connection failure as terminal
-or rules as unconfirmed. A generic connection error alone proves neither DNS
-failure nor invalid credentials. Authentication or repository-permission errors
-require their own remedy, not an execution-permission retry. Keep an unexplained
-failure unattributed; do not automatically retry it.
-
-When available evidence identifies known sandbox network restrictions as the
-cause, policy permits recovery, and the operation already has the required
-authorization applicable to that operation (PR-opening or merge consent only
-when that operation requires it), retry the same authorized Loom command once
-through the host's permitted execution or approval mechanism. On Codex this can
-be the shell tool's supported permission request; use the current host's actual
-capability rather than assuming that mechanism exists everywhere. Request only
-the execution permission needed for that command; retain all Loom checks and
-human decision boundaries. This guidance grants no permissions or authorization.
-
-Explicit platform denial, an unavailable permission mechanism, or a failed retry
-ends recovery. Preserve the original and retry outputs, report the blocker and
-unfinished or unconfirmed state, and stop automatic retries. Inspect partial
-PR-opening state through the canonical Loom route before any further mutation:
-use the read-only `delivery` observation in Handoff while the branch exists;
-after a confirmed merge use §5's `land --cleanup` recovery when appropriate,
-without replaying `--accepted-by`. Never substitute raw Git push or GitHub CLI
-PR-opening/merge commands, alter credentials, or bypass a denial. A successful
-retry is evidence only for the result it actually reports.
 
 Repository protection is opt-in and affects ordinary human Git operations too.
 Only after explicit consent, run
@@ -250,7 +233,7 @@ the line to carry), an attestation left uncommitted, and an unidentified
 change. Do not run a
 separate attestation preflight, construct Git push or PR-create commands, or
 hand a refused PR-opening command to the user to run; where a refusal names a
-remedy, take it, and where it names none, apply the recovery guidance above
+remedy, take it, and where it names none, follow the applicable recovery procedure
 before stopping; otherwise report the refusal and stop.
 
 The installed plugin's `PreToolUse` hook gives early shell feedback and
@@ -258,7 +241,7 @@ PR-opening reminders; it cannot cover every shell spelling. Native Git
 protection is independent of that reminder and of workflow simplification.
 Preserve work on a feature branch/worktree when blocked; never recommend bypass
 or data discard. Follow a scoped failure's observed reason and safe next action;
-apply the recovery guidance above before stopping on connectivity failures;
+follow the applicable recovery procedure before stopping on connectivity failures;
 if automatic repair is unjustified, report the missing condition and stop.
 
 ## 4. Observe CI
@@ -276,8 +259,8 @@ report that a reliable terminal result could not be obtained. Treat an empty
 required-check snapshot, including GitHub CLI's explicit no-checks response,
 as registration delay. Check every 10 seconds for up to 60 seconds; if checks
 are still absent on the final observation, report that no required checks are
-registered and finish successfully. For other observation errors, apply the
-recovery guidance above before stopping; errors without a justified recovery
+registered and finish successfully. For other observation errors, follow the
+applicable recovery procedure before stopping; errors without a justified recovery
 remain blockers.
 
 Observation belongs only to the active PR-opening process. Do not create a
@@ -334,27 +317,6 @@ Bash command starts with the `cd` printed on land's `next:` line. When no
 the kept worktree and branch stay until a later `land --cleanup <branch>`;
 land prints no `next:` line, so stay in the kept worktree.
 
-If land prints `Merged PR` and then a BLOCK, do not rerun `--accepted-by`;
-resolve the named state. When the land that printed the BLOCK carried
-`--keep-worktree`, keep the worktree for a later `land --cleanup <branch>` once
-the maintainer wants it removed; otherwise run `land --cleanup <branch>`. If it
-names a failing non-required check, repair it as in §4.
-
-If land prints `trunk not updated`, report that line to the maintainer and
-leave the local trunk as it is. Never discard local trunk commits (`git reset`,
-`git branch -f`, or a forced update) or uncommitted changes in the trunk
-checkout (`git stash`, `git restore`, or a checkout discard) without the
-maintainer's explicit yes to that discard: the acceptance at decision point ③ is not that permission.
-
-For merged changes left from earlier work, run `land --sweep` through the same
-command: it lists merged changes, removes nothing, and prints a token. Leave
-every change on a `kept` line alone: it was landed with `--keep-worktree` and
-stays until the maintainer asks for it to be removed. Clean any other listed
-change — `land --cleanup <branch>` for one, or pass `--sweep --confirm <token>`
-— only after the maintainer answers yes to the printed list, never on your own
-judgement. A yes to the printed list covers only its `remove` lines; a kept change is
-removed only when the maintainer names that branch.
-
 ## Handoff
 
 Before reporting that the PR is open and awaiting merge while the change remains identifiable,
@@ -370,8 +332,8 @@ change being reported, use that execution's full result, including exit status,
 verification and cleanup outcomes, without rerunning a branch-dependent delivery
 check. Preserve verification failures, partial cleanup and pending work; a
 `Merged PR` line or `next: cd` hint alone is insufficient to establish completion.
-If the original branch/worktree is gone after partial cleanup, use the existing
-`land --cleanup <type>/<change-id>` recovery from a surviving repository.
+If the original branch/worktree is gone after partial cleanup, follow the
+applicable recovery procedure from a surviving repository.
 Earlier success for another change supplies no evidence for current work.
 Use `--goal local` only for an explicit local-only target.
 Report the observed state, reason, next action and evidence; PR existence,

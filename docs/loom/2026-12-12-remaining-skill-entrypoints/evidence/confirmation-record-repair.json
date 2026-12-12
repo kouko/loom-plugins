@@ -1,0 +1,17 @@
+{
+  "failed_finalize": {
+    "exit": 1,
+    "package_tests": "reused bf668e3d88c67ce727b4be49b28754798eae27bd",
+    "adversarial": "passed",
+    "diagnostic": "BLOCK intake.intent-version: the intent no longer matches confirmation commit 538ec2d (confirmed d569162, current 06dda97); every Acceptance line may be affected."
+  },
+  "cause": "Pinned confirmation lookup selects only the exact canonical subject. c3a656cf recorded real renewed user confirmation but its noncanonical subject was not selected.",
+  "ownership": "Root-owned confirmation workflow record; not a capability/task/requirements change. No retry or episode reset.",
+  "authority": "Existing user 可以 after modularity-first restatement; no new or inferred consent. Existing publication authority retained; merge remains separate.",
+  "repair": "Canonical confirmation commit touching only excluded pin-field spacing; needs-design line copied verbatim. No body, scope, policy, checker, source behavior or installed cache changes.",
+  "previous_confirmation": "538ec2d7",
+  "renewed_semantic_confirmation": "c3a656cf",
+  "content_identity_before": "06dda97758a28e9925659f29173564ec1b9b32f6",
+  "content_identity_after": "06dda97758a28e9925659f29173564ec1b9b32f6",
+  "build_review_obligation": "Preserve failed finalization and all prior rounds; rerun full suite and existing adversarial program, then same reviewer identities final Round3. No future source/style edits."
+}

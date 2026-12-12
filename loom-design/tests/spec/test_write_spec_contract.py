@@ -151,12 +151,19 @@ def test_body_within_word_cap() -> None:
     assert words <= WORD_CAP, words
 
 
+def _station_summary(station):
+    route = _section(station.read_text(encoding="utf-8"), "## Station summary")
+    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
+    assert reference, route
+    return (station.parent / reference.group(1)).read_text(encoding="utf-8")
+
+
 def test_station_summary_is_byte_identical_to_write_plan() -> None:
     route = _section(_text(), "## Station summary")
     reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
     assert reference, route
     ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
-    theirs = _section(WRITE_PLAN.read_text(encoding="utf-8"), "## Station summary")
+    theirs = _station_summary(WRITE_PLAN)
     assert ours == theirs
 
 
@@ -165,7 +172,7 @@ def test_station_summary_is_byte_identical_to_capture_intent() -> None:
     reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
     assert reference, route
     ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
-    theirs = _section(CAPTURE_INTENT.read_text(encoding="utf-8"), "## Station summary")
+    theirs = _station_summary(CAPTURE_INTENT)
     assert ours == theirs
 
 

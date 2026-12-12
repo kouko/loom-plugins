@@ -39,7 +39,7 @@ A split and a join in light lines:
 ```
 
 Mixing styles in one diagram is fine, for example a double-line outer
-boundary around light inner boxes. The width rules in SKILL.md Step 4 still
+boundary around light inner boxes. The width rules in `ascii-execution.md` still
 apply: line glyphs are safe, while ambiguous-width symbols stay out of the
 column that sets a box's width.
 

@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.34.0] — 2026-12-12 — Isolate workflow procedure ownership
+
+- Centralize advisor report rules and dbt header conventions in their complete responsibility owners.
+- Route Goal activation by host and keep ASCII generation and alignment instructions in their dedicated procedure.
+- Preserve common permission boundaries and existing execution behavior.
+
 ## [5.33.1] — 2026-12-12 — Follow closing-review external procedure in tests
 
 - Test-only: independent-advisor consent and continuation checks follow closing-review's directly routed external procedure; every existing assertion and negation self-test remains intact. Runtime workflow guidance is unchanged.

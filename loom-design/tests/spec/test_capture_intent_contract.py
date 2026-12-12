@@ -21,7 +21,10 @@ from __future__ import annotations
 import json
 import re
 import sys
+import shutil
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "loom-code/scripts"))
@@ -230,21 +233,78 @@ def test_second_vendor_direct_request_negation_is_rejected() -> None:
     )
 
 
+def _station_summary(station):
+    route = _section(station.read_text(encoding="utf-8"), "## Station summary")
+    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
+    assert reference, route
+    owner = station.parent / reference.group(1)
+    assert owner.is_file(), owner
+    return owner.read_text(encoding="utf-8")
+
+
+def _assert_summary_parity(stations):
+    ours = _station_summary(stations[0])
+    for station in stations[1:]:
+        assert ours == _station_summary(station), station
+
+
+def _assert_mandatory_summary_read(station):
+    lines = [line for line in station.read_text(encoding="utf-8").splitlines()
+             if "Station summary reference" in line]
+    assert len(lines) == 1
+    assert lines[0].startswith("Before starting this station,")
+    assert affirms(lines[0], "read", "Station summary reference", "in full")
+    _station_summary(station)
+
+
 def test_station_summary_is_byte_identical_to_write_plan() -> None:
-    ours = _section(_text(), "## Station summary")
-    theirs = _section(WRITE_PLAN.read_text(encoding="utf-8"), "## Station summary")
+    ours = _station_summary(SKILL)
+    theirs = _station_summary(WRITE_PLAN)
     assert ours == theirs
 
 
 def test_station_summary_three_station_copies_byte_identical() -> None:
-    ours = _section(_text(), "## Station summary")
-    for station in (WRITE_SPEC, WRITE_PLAN):
-        theirs = _section(station.read_text(encoding="utf-8"), "## Station summary")
-        if station == WRITE_SPEC:
-            reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", theirs)
-            assert reference, theirs
-            theirs = (station.parent / reference.group(1)).read_text(encoding="utf-8")
-        assert ours == theirs, station
+    _assert_summary_parity((SKILL, WRITE_SPEC, WRITE_PLAN))
+
+
+def test_station_procedure_edit_leaves_workflow_copies_unchanged(tmp_path):
+    copied = tmp_path / "capture-intent"
+    shutil.copytree(SKILL.parent, copied)
+    entry = copied / "SKILL.md"
+    before = _station_summary(entry)
+    with entry.open("a", encoding="utf-8") as stream:
+        stream.write("\nRecord a local intake clarification in its intent.\n")
+    assert _station_summary(entry) == before
+    assert _station_summary(WRITE_PLAN) == before
+    assert _station_summary(WRITE_SPEC) == before
+
+
+def test_station_summary_mismatch_missing_resource_and_negated_load_are_rejected(tmp_path):
+    copied = tmp_path / "capture-intent"
+    shutil.copytree(SKILL.parent, copied)
+    entry = copied / "SKILL.md"
+    for source in (SKILL, WRITE_PLAN):
+        _assert_mandatory_summary_read(source)
+    original = _station_summary(entry)
+    owner = copied / "references/station-summary.md"
+    assert original.count("| build |") == 1
+    owner.write_text(original.replace("| build |", "| changed-build |", 1), encoding="utf-8")
+    assert owner.read_text(encoding="utf-8") != original
+    with pytest.raises(AssertionError):
+        _assert_summary_parity((entry, WRITE_PLAN, WRITE_SPEC))
+    owner.unlink()
+    with pytest.raises(AssertionError):
+        _station_summary(entry)
+    owner.write_text(original, encoding="utf-8")
+    text = entry.read_text(encoding="utf-8")
+    sentence = "Before starting this station, read its Station summary reference in full."
+    assert text.count(sentence) == 1
+    assert affirms(sentence, "read", "Station summary reference", "in full")
+    assert not affirms(sentence.replace(", read", ", do not read"), "read", "Station summary reference", "in full")
+    entry.write_text(text.replace(sentence, sentence.replace(", read", ", do not read"), 1), encoding="utf-8")
+    assert entry.read_text(encoding="utf-8") != text
+    with pytest.raises(AssertionError):
+        _assert_mandatory_summary_read(entry)
 
 
 def _carries_station_table(text: str) -> bool:
@@ -258,7 +318,7 @@ def test_tool_skills_carry_no_station_table() -> None:
 
 
 def test_tool_skill_carries_station_table_is_caught() -> None:
-    table = _section(_text(), "## Station summary")
+    table = _station_summary(SKILL)
     rows_only = table.split("\n", 1)[1]
     for tool in TOOL_SKILLS:
         text = tool.read_text(encoding="utf-8")
@@ -305,21 +365,21 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.31.0"
-    assert codex_manifest["version"] == "2.31.0"
-    assert agy_manifest["version"] == "2.31.0"
-    assert package_manifest["version"] == "2.31.0"
-    assert "## [2.31.0]" in changelog
+    assert claude_manifest["version"] == "2.32.0"
+    assert codex_manifest["version"] == "2.32.0"
+    assert agy_manifest["version"] == "2.32.0"
+    assert package_manifest["version"] == "2.32.0"
+    assert "## [2.32.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.31.0 |",
-        "loom-design/README.md": "**Version**: 2.31.0",
-        "loom-design/README.ja.md": "**Version**: 2.31.0",
-        "loom-design/README.zh-TW.md": "**Version**: 2.31.0",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.32.0 |",
+        "loom-design/README.md": "**Version**: 2.32.0",
+        "loom-design/README.ja.md": "**Version**: 2.32.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.32.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
-    assert "## loom-design\n\nVersion 2.31.0." in (REPO / "README.md").read_text(encoding="utf-8")
+    assert "## loom-design\n\nVersion 2.32.0." in (REPO / "README.md").read_text(encoding="utf-8")
 
 
 def test_capture_intent_bare_branch_absent() -> None:
