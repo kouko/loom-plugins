@@ -1,0 +1,104 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-12-closing-review-entrypoint-extraction",
+  "content_digest": "04488cd1258dd8ede83307d5e34a596eb5aafb61",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "633b45aae2bb18cd1d91987c95476a631e410260",
+        "ran_at": "2026-12-12T05:20:54.321087+00:00",
+        "content_digest": "04488cd1258dd8ede83307d5e34a596eb5aafb61"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_closing_review_recovery_rules.py",
+      "artifact": "loom-code/tests/test_closing_review_recovery_rules.py",
+      "result": "pass",
+      "command_digest": "d50810c183f90153ecbe84ad8b76b5f27c93be378d9a6c6f36b8e11789935dce"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "/root/closing_review_change/review_skill",
+      "vendor": "codex",
+      "model": "inherited/unverified",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "992c00bf8dd71cac42efd454a71adaa2674582ac",
+      "review_target_sha": "3b81001223092575d1ffd226266f7d0bfef617fc",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently consulted the installed engineering-quality public entry and complete docs/code-design standards; read the confirmed intent, retained plan, complete closing-review entry and extracted procedures, base text, acceptance report and detailed evidence. The moved external/native bodies preserve their original obligations exactly after relative-path rebasing; the unique inline external gate retains its executable registry evaluation. Early native routing precedes reviewer input assembly. No added user decision point or unrequested runtime capability was found.",
+        "Independently verified the frozen package against its committed source and the review base, resolved direct Markdown links and reviewer-relative paths, and recomputed entry/package whitespace words as 4970/4058 and 11188/11313. Independently ran all four changed test modules: 73 passed in 0.26s. No repository file was edited; the complete package suite and change-store adversarial programs were not run by this reviewer.",
+        "Independently adjudicated the archived ordinary, outside and native original/candidate actions, stop conditions and read records. They support the stated bounded preparation decisions and conditional resource acquisition, not full paired review/acceptance/finalization workflows or vendor/Xcode integration. The report explicitly retains those limits, the original native actor's extra adversarial-reference read, and earlier failed checks; no token, cost, latency, total-context or package-saving claim is inferred."
+      ]
+    },
+    {
+      "reviewer": "/root/closing_review_change/review_code",
+      "vendor": "codex",
+      "model": "inherited/unverified",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "992c00bf8dd71cac42efd454a71adaa2674582ac",
+      "review_target_sha": "3b81001223092575d1ffd226266f7d0bfef617fc",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md exists in the reviewed repository.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently ran every changed test module at the review target: test_closing_review_recovery_rules.py, test_write_plan_station_text.py, test_independent_advisor_readmes.py and test_release_metadata.py; 73 passed, no skips. Original assertions and affirmative/negated synthetic cases survive the locator adaptations. Manifest generation check also passed.",
+        "Read the installed reviewer, lenses and engineering-quality entry plus full baseline, tests, code-design and docs standards. Independently verified the frozen source against Git, rebased external/native bodies against the original, unchanged original sibling files, and resolving Markdown references. Entry/package whitespace counts reproduce 4970/11188 original and 4058/11313 candidate. The archived verifier is inert JSON rather than a runnable misplaced program; no new runtime capability or external invocation was added.",
+        "Adjudicated all six stored actor outputs against their identical per-pair inputs and the independent acceptance evidence. They support bounded preparation decisions, conditional reads and preserved authorization/failure boundaries; they do not establish complete workflow equivalence or live vendor/Xcode integration. Those limitations are disclosed. No complete suite or change-store probe was run by this reviewer."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "f48210be6f3da91889b865da665e9adbd680c30f",
+  "tested_commit": "633b45aae2bb18cd1d91987c95476a631e410260",
+  "reviewed_commit": "3b81001223092575d1ffd226266f7d0bfef617fc",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
