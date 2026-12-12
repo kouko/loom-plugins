@@ -52,3 +52,17 @@ Reused historical actual workflow evidence, not fresh actor execution:
 - Withdraw the initial important acceptance finding as an overbroad interpretation, not as a parent-dismissed defect. Keep the historical output concern as a limitation. Remove the repeated request for user acceptance: the plan records exact-extraction authorization after disclosure; no new unresolved preference was identified.
 - Final acceptance: A1 works; A2 works; A3 works; A4 works. Final findings: none. Earlier negative captures, original first assessment and all execution limitations remain intact above and in their original evidence files.
 
+## Re-run on 2026-12-12, at 4fcb0c5d61b62e3dfc3f6e6fa96e56a7a685fa99
+Tried on 2026-12-12, in a clean copy of the project at 4fcb0c5d61b62e3dfc3f6e6fa96e56a7a685fa99.
+- Fresh git clone --no-hardlinks to /private/tmp/loom-acceptance-metadata-20261212; git rev-parse HEAD matched this SHA and initial git status --porcelain was empty.
+- Current setup: agy plugin validate ./loom-design passed, 8 skills, exit 0. Generic-icon advisory unchanged; no installed-cache change.
+- Independently read git diff 484f4033..HEAD: exactly intent status date and plan binding/repair history changed. Acceptance/Constraints/body unchanged; intent_confirmed_sha still ff53a112f87bb7284839edf47b4355d089098b99. git show confirms f84e6a749bb3f0f86b04d589cf47487a2b1ff55f has the canonical confirmation subject.
+- git diff 384ce0346..HEAD -- loom-design loom-code loom-workflow scripts tests was empty. Runtime, tests, release and enforcement code unchanged.
+- 1: carried over — measured files, frozen original and accounting unchanged; report clarifies whitespace-delimited words, not characters.
+- 2: carried over — confirmed status remains valid; requirements, runtime instructions and historical outcomes unchanged.
+- 3: carried over — protection rules, tests and represented behaviors unchanged; 55 focused passes remain prior-run evidence.
+- 4: carried over — comparative archives, exact extraction and relative routing unchanged; original assessment/reassessment and failures preserved.
+- No actors, full suite or source changes in this run; no skips or dismissed findings supplied.
+- Exact suite command from docs/loom/KICKOFF-DEFAULTS.md: uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q. This supersedes the earlier abbreviation. Station reports current-HEAD suite success and adversary 25 passed; these are parent observations, not fresh witness runs. finalize-review WILL run; package-tests not skipped.
+- Final results A1/A2/A3/A4 works; findings none.
+
