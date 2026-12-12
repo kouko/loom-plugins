@@ -47,6 +47,11 @@ charter: 1.1
 - Test: A4 positive: synchronized-release; negative: stale-version.
 - Risk: agent-decided — use next available minor release for station guidance; edit Claude SSOT, regenerate exports and update CHANGELOG, all displayed versions and existing version pin. Preserve other plugins and historical entries.
 
+**W1-08 Repair integration readers and archive placement** after: W1-03 acceptance: 2, 4
+- Files: loom-code/tests/test_simplified_station_text.py, loom-code/tests/test_write_plan_station_text.py, loom-code/ (release manifests only), loom-code/package.json, loom-code/CHANGELOG.md, loom-code/README*.md and README.md, docs/skill-dogfood/*/report.md, docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/full-dogfood-20261209-data.json
+- Test: A2 positive: routed-summary-rows; negative: missing-mechanical-checks. A4 positive: unchanged-archive-bytes; boundary: recipe-removal-inventory.
+- Risk: agent-decided — preserve every assertion and archived byte; move only the conflicting historical archive into the established change-record store. No runtime or checker edits. Patch-release loom-code because its tests change.
+
 ## Simplicity check
 - none found
 
@@ -76,3 +81,6 @@ charter: 1.1
 16. user-decided — “合併吧” on 2026-12-12 authorizes application, release and eventual merge of the exact frozen Station summary extraction, not redesign or further actor retries. W1-04/W1-06 may now apply /private/tmp/write-spec-full-dogfood-20261209/target only after verifying current source against the canonical original; W1-03 releases the next minor version. Independent Build/Closing Review checks remain distinct from this evidence supplement. No installed-cache updates, real user-data writes or other vendors.
 
 17. agent-decided — Applied the frozen package after source/baseline equality; reconstruction reproduces original entry bytes and every other original package file is unchanged. Existing contract checks now follow the direct reference. Initial focused RED: 3 failed/53 passed; first post-extraction run: 1 failed/58 passed (rule-name reader still assumed inline summary); final three-module focused run: 59 passed. Release packet is 2.31.0. These are implementer checks, not independent acceptance or Closing Review.
+18. agent-decided — Parent's first complete package suite failed: 5 failed/3,089 passed in 141 seconds. One cross-station reader still assumed inline summary rows; four recipe-removal checks found historical recipe names in the December 9 raw archive outside the established change-record store. W1-08 addresses both integration classes without altering frozen runtime, historical trial results or retry counts. The adversary's committed program and concern remain unchanged.
+
+19. agent-decided — W1-08 focused observation: the two originally failing modules returned 4 failed/71 passed/1 warning in 107.18 seconds. Edits began while their nested copies were still executing, so this is not an immutable pristine-tree replay and does not replace the parent’s five-failure full-suite record. After the fix those same two modules returned 75 passed in 107.46 seconds; station and release-pin modules separately returned 78 passed. Archive bytes match the original Git blob exactly; frozen runtime, manifest synchronization and plan checks pass. No complete-suite rerun or independent verdict is claimed here.

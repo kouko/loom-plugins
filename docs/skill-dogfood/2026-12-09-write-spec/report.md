@@ -104,7 +104,7 @@ uncommitted. No PR publication or merge was attempted.
 ## Raw outputs appendix
 
 All supplied material and original available outputs are retained as file text
-in [raw-data.json](raw-data.json), including target files, blind menu/key and
+in [full-dogfood-20261209-data.json](../../loom/2026-12-05-write-spec-entrypoint-extraction/evidence/full-dogfood-20261209-data.json), including target files, blind menu/key and
 answers, controller policy and its declared adaptation, executor prompt, each
 turn's literal input/JSONL/stderr/final/spec snapshot, native reviewer extract,
 blind packet, cold-reader, both auditor outputs and executable checks. Working

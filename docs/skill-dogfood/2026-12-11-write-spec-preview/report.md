@@ -176,3 +176,5 @@ not rerun, and their earlier evidence remains historical and qualified.
 
 The report and archive are local evidence only. Target application, publication,
 PR, merge and installed-host validation remain outside this completed test run.
+
+Archive location maintenance: the earlier 2026-12-09 full dogfood raw archive now resides at `docs/loom/2026-12-05-write-spec-entrypoint-extraction/evidence/full-dogfood-20261209-data.json`, unchanged byte-for-byte. Its original report links there; this supplement’s adjacent raw-data.json remains in place.
