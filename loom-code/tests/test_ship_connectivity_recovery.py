@@ -1,3 +1,4 @@
+# concern: relocating connectivity recovery must not permit unauthorized retries, conceal failures, or bypass platform denial.
 """Connection recovery obligations through their owned procedure."""
 import re
 from prose_pin import affirms, split_sentences
