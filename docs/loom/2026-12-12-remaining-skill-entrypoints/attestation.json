@@ -1,0 +1,104 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-12-remaining-skill-entrypoints",
+  "content_digest": "cbb56d873155c0c3a9c5d0602062879d1f9ef532",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee",
+        "ran_at": "2026-12-12T11:12:04.415447+00:00",
+        "content_digest": "cbb56d873155c0c3a9c5d0602062879d1f9ef532"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --offline --cache-dir /private/tmp/loom-remaining-uv --with pytest --with pyyaml python -m pytest loom-code/tests/test_ship_connectivity_recovery.py",
+      "artifact": "loom-code/tests/test_ship_connectivity_recovery.py",
+      "result": "pass",
+      "command_digest": "19790fa3072c9fb6bcb2131444bccf051d1e8b94f31baf6148f4287de214783a"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "/root/remaining_entrypoints/review_skill",
+      "vendor": "codex",
+      "model": "inherited (exact backend unverified)",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "b4dbb6a5afea0133cdd252ee06f7d59e1a932700",
+      "review_target_sha": "3fdbdc8f5f6ae278e2b0ab323c8a8cb9cde096dd",
+      "dimension_scores": {
+        "omission": "PASS — The record-only delta removes no operative obligation.",
+        "ambiguity": "PASS — Historical execution and current record verification remain distinguished.",
+        "inconsistency": "PASS — Confirmed intent content and runtime sources remain unchanged.",
+        "incorrect-fact": "PASS — The prior validation-count nit is fixed; three original command records support the corrected count.",
+        "missing-population": "PASS — Prior test counts and carried-over observations retain their original scope.",
+        "user-judgment-leak": "PASS — Canonical recording preserves existing authorization without adding a decision or inferring new consent.",
+        "deletion-first": "PASS — The repair uses existing confirmation machinery without changing checker rules or introducing mechanisms."
+      },
+      "findings": [],
+      "notes": [
+        "Round 3 terminal verification covered only fd59ce25..3fdbdc8f. My prior nit is fixed; no new delta-introduced finding. The earlier config/schema loading fix remains unchanged.",
+        "Independently confirmed unchanged intent-body bytes and identity 06dda97758a28e9925659f29173564ec1b9b32f6. Actual installed-checker ancestry rules select canonical confirmation 3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee; runtime skill-source diff is empty.",
+        "Acceptance remains A1–A3 carried-over works and A4 partly, with five Mermaid cases and native integrations unverified. No behavior tests, complete suite or adversarial program were rerun by this reviewer for the record-only delta."
+      ]
+    },
+    {
+      "reviewer": "/root/remaining_entrypoints/review_code",
+      "vendor": "codex",
+      "model": "inherited (exact backend unverified)",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "b4dbb6a5afea0133cdd252ee06f7d59e1a932700",
+      "review_target_sha": "3fdbdc8f5f6ae278e2b0ab323c8a8cb9cde096dd",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md exists.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Terminal Round 3 reviewed only fd59ce25..3fdbdc8f. No runtime, test or owner files changed; the Round 1 important finding remains fixed. The original-validation count now correctly states three.",
+        "Independently inspected the installed confirmation checker and canonical history. Selection resolves to 3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee; recomputed confirmed-body identity remains 06dda97758a28e9925659f29173564ec1b9b32f6. Publication authority and the verbatim needs-design decision are unchanged.",
+        "No unchanged tests, behavior matrix, complete suite or adversary rerun by this reviewer. Previous focused results carry forward; acceptance remains A1–A3 works/A4 partly, with the five Mermaid cases, ASCII blind spot and native/external integration limitations preserved."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "06dda97758a28e9925659f29173564ec1b9b32f6",
+  "tested_commit": "3fac893cb50c1a3f5d17dcfcda31a9d78943e1ee",
+  "reviewed_commit": "3fdbdc8f5f6ae278e2b0ab323c8a8cb9cde096dd",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "partly"
+    }
+  ]
+}
