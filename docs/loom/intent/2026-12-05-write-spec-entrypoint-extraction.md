@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — 整理內部 skill 指示與直接附屬資源，不改變對外介面、規格格式或工作流程能力
-status: confirmed 2026-12-06
+status: confirmed 2026-12-12
 intent_confirmed_sha: ff53a112f87bb7284839edf47b4355d089098b99
 publication: automatic — authorized 2026-12-05 by kouko
 
