@@ -16,8 +16,20 @@ from prose_pin import affirms, has_negation, split_sentences
 SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
 
 
+def _ship_text() -> str:
+    """Read recovery obligations through the entry's direct procedure routes."""
+    text = SHIP.read_text(encoding="utf-8")
+    for name in ("connectivity-recovery", "cleanup-recovery"):
+        route = re.compile(rf"\[[^\]]+\]\((references/{name}\.md)\)")
+        matches = list(route.finditer(text))
+        assert len(matches) == 1, f"one direct {name} procedure route"
+        resource = SHIP.parent / matches[0].group(1)
+        text = route.sub(lambda _: resource.read_text(encoding="utf-8"), text)
+    return text
+
+
 def test_ship_bounds_execution_context_network_recovery() -> None:
-    text = " ".join(SHIP.read_text(encoding="utf-8").split())
+    text = " ".join(_ship_text().split())
     start = text.index("### Execution-context connectivity recovery")
     recovery = text[start:text.index("Repository protection is opt-in", start)]
     for verb, literal, extras in (
@@ -57,7 +69,7 @@ def test_ship_bounds_execution_context_network_recovery() -> None:
 
 
 def _land_sentences() -> list[str]:
-    text = SHIP.read_text(encoding="utf-8")
+    text = _ship_text()
     section = re.search(r"^## 5\. Land after acceptance$(.*?)^## ", text, re.M | re.S)
     assert section, "ship §5 heading"
     return split_sentences(" ".join(section.group(1).split()))
@@ -94,7 +106,7 @@ def test_merge_acceptance_is_not_permission_to_discard_trunk() -> None:
 
 # ship-text-calls-open-pr (A5 positive) / no-station-text-runs-publish-subcommand (A5 negative)
 def test_ship_text_calls_open_pr_not_publish() -> None:
-    text = SHIP.read_text(encoding="utf-8")
+    text = _ship_text()
     assert "--repair open-pr --intent" in text
     assert "--repair open-pr --confirm-authorized" in text
     assert "--repair publish" not in text
@@ -103,14 +115,14 @@ def test_ship_text_calls_open_pr_not_publish() -> None:
 
 # ship-text-separates-authorization-from-acceptance
 def test_ship_text_separates_authorization_from_acceptance() -> None:
-    text = SHIP.read_text(encoding="utf-8")
+    text = _ship_text()
     assert not re.search(r"^## 1\. Confirm acceptance$", text, re.M)
     assert re.search(r"^## 1\. Confirm PR-opening authorization$", text, re.M)
 
 
 # ship-text-has-no-direct-gh-pr-merge (A1 negative)
 def test_ship_text_has_no_direct_gh_pr_merge() -> None:
-    flat = " ".join(SHIP.read_text(encoding="utf-8").split())
+    flat = " ".join(_ship_text().split())
     assert not re.search(r"gh pr merge\s+[<0-9-]", flat), "no gh pr merge command form"
     for sentence in re.split(r"(?<=[.!?])\s+", flat):
         if "gh pr merge" in sentence:
@@ -121,7 +133,7 @@ def test_ship_text_has_no_direct_gh_pr_merge() -> None:
 
 # ship-text-adds-keep-worktree-when-maintainer-asks (A5 positive)
 def test_ship_text_adds_keep_worktree_when_maintainer_asks() -> None:
-    flat = " ".join(SHIP.read_text(encoding="utf-8").split())
+    flat = " ".join(_ship_text().split())
     land = flat[flat.index("## 5. Land after acceptance"):]
     land = land[:land.index("## 6.")] if "## 6." in land else land
     assert affirms(land, "add", "`--keep-worktree`", "maintainer asks to keep the worktree")
@@ -223,7 +235,7 @@ def _gate_marked_occurrences(text: str, rule: str) -> list[int]:
 
 # ship-prose-rule-is-not-marked-as-a-gate (A3 negative)
 def test_ship_prose_rule_is_not_marked_as_a_gate() -> None:
-    text = SHIP.read_text(encoding="utf-8")
+    text = _ship_text()
     assert _gate_marked_occurrences(text, NO_HANDOVER) == [], (
         "PRINCIPLES.md forbids prose-only gates: every copy of the no-handover "
         "rule is advisory prose, and the enforceable carrier is the checker's "
@@ -307,7 +319,7 @@ def test_gate_marked_locator_sees_a_second_gate_marked_copy() -> None:
 
 # ship-setup-consent-in-consequence-form (round-1 review)
 def test_ship_asks_setup_consent_in_consequence_form() -> None:
-    text = SHIP.read_text(encoding="utf-8")
+    text = _ship_text()
     assert _gate_marked_occurrences(text, "consequence form") == [], (
         "a new prose gate would raise the net mechanism count; the consent rule is guidance"
     )

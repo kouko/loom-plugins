@@ -178,32 +178,12 @@ confirmed, tell the user and continue opening the PR.
 
 ### Execution-context connectivity recovery
 
-Apply this guidance to `github-rules`, `open-pr` (including CI checks), `land`,
-and `delivery` throughout Ship, before treating a connection failure as terminal
-or rules as unconfirmed. A generic connection error alone proves neither DNS
-failure nor invalid credentials. Authentication or repository-permission errors
-require their own remedy, not an execution-permission retry. Keep an unexplained
-failure unattributed; do not automatically retry it.
-
-When available evidence identifies known sandbox network restrictions as the
-cause, policy permits recovery, and the operation already has the required
-authorization applicable to that operation (PR-opening or merge consent only
-when that operation requires it), retry the same authorized Loom command once
-through the host's permitted execution or approval mechanism. On Codex this can
-be the shell tool's supported permission request; use the current host's actual
-capability rather than assuming that mechanism exists everywhere. Request only
-the execution permission needed for that command; retain all Loom checks and
-human decision boundaries. This guidance grants no permissions or authorization.
-
-Explicit platform denial, an unavailable permission mechanism, or a failed retry
-ends recovery. Preserve the original and retry outputs, report the blocker and
-unfinished or unconfirmed state, and stop automatic retries. Inspect partial
-PR-opening state through the canonical Loom route before any further mutation:
-use the read-only `delivery` observation in Handoff while the branch exists;
-after a confirmed merge use §5's `land --cleanup` recovery when appropriate,
-without replaying `--accepted-by`. Never substitute raw Git push or GitHub CLI
-PR-opening/merge commands, alter credentials, or bypass a denial. A successful
-retry is evidence only for the result it actually reports.
+Read [the complete connectivity-recovery procedure](references/connectivity-recovery.md)
+in full before diagnosing or retrying a connection failure in `github-rules`,
+`open-pr`, CI observation, `land`, or `delivery`. Operation authorization is
+still required; allow only one justified same-command retry. An unexplained
+failure, authentication problem or explicit denial grants no automatic retry
+or bypass. Preserve original and retry results.
 
 Repository protection is opt-in and affects ordinary human Git operations too.
 Only after explicit consent, run
@@ -334,26 +314,11 @@ Bash command starts with the `cd` printed on land's `next:` line. When no
 the kept worktree and branch stay until a later `land --cleanup <branch>`;
 land prints no `next:` line, so stay in the kept worktree.
 
-If land prints `Merged PR` and then a BLOCK, do not rerun `--accepted-by`;
-resolve the named state. When the land that printed the BLOCK carried
-`--keep-worktree`, keep the worktree for a later `land --cleanup <branch>` once
-the maintainer wants it removed; otherwise run `land --cleanup <branch>`. If it
-names a failing non-required check, repair it as in §4.
-
-If land prints `trunk not updated`, report that line to the maintainer and
-leave the local trunk as it is. Never discard local trunk commits (`git reset`,
-`git branch -f`, or a forced update) or uncommitted changes in the trunk
-checkout (`git stash`, `git restore`, or a checkout discard) without the
-maintainer's explicit yes to that discard: the acceptance at decision point ③ is not that permission.
-
-For merged changes left from earlier work, run `land --sweep` through the same
-command: it lists merged changes, removes nothing, and prints a token. Leave
-every change on a `kept` line alone: it was landed with `--keep-worktree` and
-stays until the maintainer asks for it to be removed. Clean any other listed
-change — `land --cleanup <branch>` for one, or pass `--sweep --confirm <token>`
-— only after the maintainer answers yes to the printed list, never on your own
-judgement. A yes to the printed list covers only its `remove` lines; a kept change is
-removed only when the maintainer names that branch.
+Before handling a post-merge BLOCK, a `trunk not updated` result, or cleanup
+of previously merged changes, read [the complete cleanup-recovery procedure](references/cleanup-recovery.md)
+in full. A merged PR does not establish cleanup success. Preserve kept
+worktrees; never discard local trunk commits or uncommitted changes without
+the maintainer's explicit yes. Merge acceptance does not grant that permission.
 
 ## Handoff
 
