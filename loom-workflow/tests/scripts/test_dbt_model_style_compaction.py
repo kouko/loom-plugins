@@ -80,6 +80,27 @@ def test_header_rule_leaks_to_sql_entry_or_sibling_are_rejected(tmp_path):
         target.write_text(pristine, encoding="utf-8")
 
 
+def test_global_sql_comment_rule_is_shared_not_header_owned(tmp_path):
+    rule = "- **MUST — every `/* */` must be closed.** An unclosed `/* ==` makes the rest of the file get eaten as comment text, breaking Redshift parsing and `dbt run`."
+    skill = tmp_path / "dbt-model-style"
+    shutil.copytree(SKILL.parent, skill)
+    entry = skill / "SKILL.md"
+    owner = _header_owner(skill)
+
+    def validate():
+        assert entry.read_text(encoding="utf-8").count(rule) == 1
+        assert rule not in owner.read_text(encoding="utf-8")
+
+    validate()
+    for target, replacement in ((entry, entry.read_text(encoding="utf-8").replace(rule, "")),
+                                (owner, owner.read_text(encoding="utf-8") + "\n" + rule)):
+        pristine = target.read_text(encoding="utf-8")
+        target.write_text(replacement, encoding="utf-8")
+        with pytest.raises(AssertionError):
+            validate()
+        target.write_text(pristine, encoding="utf-8")
+
+
 def test_entrypoint_pointers_resolve_and_structural_tokens_stay():
     """Each file the entrypoint points to exists, and its SQL keywords, labels
     and commands stay, including the working-language header contract."""

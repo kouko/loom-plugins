@@ -72,5 +72,4 @@ Field requirements are **layered** (staging isn't queried directly by analysts/M
 
 ### 5.3 Common
 
-- **MUST — every `/* */` must be closed.** An unclosed `/* ==` makes the rest of the file get eaten as comment text, breaking Redshift parsing and `dbt run`.
 - **SHOULD** — when `config` (`sort` / `tags`) or the schema changes, keep the frontmatter (especially `grain` / `keys` / `sources`) and the narrative in sync — no drift.

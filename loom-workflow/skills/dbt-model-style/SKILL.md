@@ -96,6 +96,8 @@ Choose among four cases:
 
 ## 4. Column layout & comments
 
+- **MUST — every `/* */` must be closed.** An unclosed `/* ==` makes the rest of the file get eaten as comment text, breaking Redshift parsing and `dbt run`.
+
 - **MUST** — 4-space indent; vertically align `SELECT` columns and inline `--` comments.
 
 - **MUST** — every `final` column has a purpose comment; group columns with section headers.
@@ -175,7 +177,7 @@ FROM (
 | Declaring every column just to rename a few | Rename in the preceding CTE + `.*` for the rest (§1.2 §2) |
 | Renaming a CTE / using short aliases `t` `o` | Keep the CTE name; qualify columns with the full CTE name (§1.1 §3) |
 | Cosmetically renaming an already-pushed column | Change the display label; keep the technical id (§3) |
-| Forgetting to close `/* ==` | Every `/*` needs a `*/` (§5) |
+| Forgetting to close `/* ==` | Every `/*` needs a `*/` (§4) |
 | `STRING_AGG` / `FROM (VALUES)` / `materialization=` | `LISTAGG` / `UNION ALL` / `materialized=` (§6 §7) |
 | Cramming multiple derivations into one CTE | One concern per CTE (§1.1) |
 
