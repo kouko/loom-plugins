@@ -1,0 +1,104 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-05-write-spec-entrypoint-extraction",
+  "content_digest": "6f23e1476f92778a5dcb1aa13d76636e4648b34c",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "4fcb0c5d61b62e3dfc3f6e6fa96e56a7a685fa99",
+        "ran_at": "2026-12-12T00:21:50.536044+00:00",
+        "content_digest": "6f23e1476f92778a5dcb1aa13d76636e4648b34c"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-design/tests/spec/test_write_spec_contract.py",
+      "artifact": "loom-design/tests/spec/test_write_spec_contract.py",
+      "result": "pass",
+      "command_digest": "a5e563eb14305f6aadd88ac6404daedb18436fdac072ee8db86a5795b61936c3"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "ec9c8c565cdf7949e071ac410fed21e52ca859b7",
+      "review_target_sha": "8eda57e47fecdd30f83b398c9c3161c9d3c8f6dc",
+      "dimension_scores": {
+        "omission": "PASS — Direct skill-relative reference resolves; byte reconstruction retains all original instructions and complete gate bodies.",
+        "ambiguity": "PASS — The unconditional Read directive preserves one execution route; historical mixed outcomes are explicitly bounded.",
+        "inconsistency": "PASS — Moved overview matches the original and sibling station tables; historical failure and later reassessment remain dated and distinct.",
+        "incorrect-fact": "PASS — Independently verified canonical reconstruction, frozen-package equality and all four changed test modules: 134 passed.",
+        "missing-population": "PASS — Entry/package whitespace counts and observable reading populations disclose scope and limits; no token, cost or latency saving is claimed.",
+        "user-judgment-leak": "PASS — No new user decision or technical approval was introduced; original confirmation, consent and engineering exemption instructions are unchanged.",
+        "deletion-first": "PASS — One requested extraction and one direct route replace the inline overview; no new workflow mechanism or capability was added."
+      },
+      "findings": [],
+      "notes": [
+        "Same Review episode Round 2: inspected only 484f40334296d254182a481ec5414d6ca37a4ade..8eda57e47fecdd30f83b398c9c3161c9d3c8f6dc and prior findings (none). No new findings; all seven skill scores carry forward.",
+        "Independently read intent_version.py and actual confirmation history. Canonical f84e6a749bb3f0f86b04d589cf47487a2b1ff55f changes only status date; its content identity exactly matches the already reconfirmed c3006bdd0 body and ff53a112f87bb7284839edf47b4355d089098b99 pin. Plan binding follows that canonical commit without changing requirements or authorization.",
+        "Acceptance refresh explicitly carries forward four works judgments with reasons and preserves earlier failures/reassessment. Runtime/tests/releases are unchanged, so no tests or actors were repeated. Prior 134 focused passes remain prior evidence; current full suite/adversary passes are supplied evidence. No equivalence, causality, host activation or current attestation validity is inferred."
+      ],
+      "reviewer": "/root/extraction_review_skill",
+      "vendor": "openai",
+      "model": "gpt-6.1-sol"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "ec9c8c565cdf7949e071ac410fed21e52ca859b7",
+      "review_target_sha": "8eda57e47fecdd30f83b398c9c3161c9d3c8f6dc",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md exists in the reviewed repository.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2 fix verification only; prior findings were empty. Independently read the full fix delta and intent-version implementation/history. Canonical f84e6a749bb3f0f86b04d589cf47487a2b1ff55f changes only the confirmed status date; recomputed body identity remains ff53a112f87bb7284839edf47b4355d089098b99 and the plan now binds the canonical confirmation. No checker bypass or new requirement was introduced.",
+        "Independently confirmed no runtime, tests, release or enforcement changes since Round 1. The prior independent four-module result remains 134 passed, none skipped; no unchanged tests, complete suite or stored probes were rerun in this round. Prior reconstruction, frozen-source equality and archive-byte verification carry over unchanged.",
+        "Updated independent acceptance explicitly carries over each outcome with its reason and retains the initial judgment, reassessment and historical failures. A4 remains bounded to omitted-rule regression; this verdict establishes neither universal model equivalence nor installed-cache behavior. Parent-reported suite/adversary results are not fresh reviewer runs, and no current attestation validity is assumed."
+      ],
+      "reviewer": "/root/extraction_review_code",
+      "vendor": "openai",
+      "model": "gpt-6.1-sol"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "ff53a112f87bb7284839edf47b4355d089098b99",
+  "tested_commit": "4fcb0c5d61b62e3dfc3f6e6fa96e56a7a685fa99",
+  "reviewed_commit": "8eda57e47fecdd30f83b398c9c3161c9d3c8f6dc",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
