@@ -13,14 +13,14 @@ charter: 1.1
 ### Wave 1 — Preserve and extract
 
 **W1-01 Extract conditional procedures and preserve coverage** after: none acceptance: 1, 2, 3, 4
-- Files: loom-code/skills/closing-review/, loom-code/tests/test_closing_review*, docs/loom/2026-12-12-closing-review-entrypoint-extraction/evidence/
+- Files: loom-code/skills/closing-review/, loom-code/tests/test_closing_review*, loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py, docs/loom/2026-12-12-closing-review-entrypoint-extraction/evidence/
 - Test: A1 positive: measured-entry; negative: relocation-credit. A2 positive: ordinary-route; boundary: unselected-reference. A3 positive: external-native-route; negative: consent-bypass. A4 positive: paired-workflow; boundary: standalone-links.
 - Risk: agent-decided — preserve original obligations and gate identities; adapt existing locator tests without dropping cases. Freeze original before editing. Compare local fixture workflows; no actual external vendor execution. Preserve failed observations.
 
 **W1-02 Synchronize release metadata** after: W1-01 acceptance: 4
-- Files: loom-code/.claude-plugin/plugin.json, loom-code/.codex-plugin/plugin.json, loom-code/plugin.json, loom-code/package.json, loom-code/CHANGELOG.md, loom-code/README*.md, README.md, loom-code/tests/test_write_plan_station_text.py
+- Files: loom-code/**/plugin.json, loom-workflow/**/plugin.json, loom-*/package.json, loom-*/CHANGELOG.md, loom-*/README*.md, README.md, loom-code/tests/test_write_plan_station_text.py, loom-workflow/tests/scripts/test_release_metadata.py
 - Test: A4 positive: release-sync; negative: stale-release.
-- Risk: agent-decided — next available minor release because station guidance changes; edit Claude SSOT and regenerate derived manifests. Preserve unrelated plugin versions. Run complete suite and independent adversary before closing review.
+- Risk: agent-decided — minor loom-code release for station guidance; patch loom-workflow for its test-only consumer fix under the touched-plugin version rule. Edit Claude SSOTs, regenerate exports, update changelogs/readmes/pins; preserve loom-design. Run complete suite and independent adversary.
 
 ## Simplicity check
 - none found

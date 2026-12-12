@@ -45,6 +45,30 @@ executes only the reconstructed temporary program, and leaves the existing
 guard and its allowlist unchanged. No product-behavior failure was observed
 that would justify a new adversarial probe.
 
+The second complete suite passed the code and design groups, then stopped at
+the workflow independent-advisor README/consent module: **3 failed, 10 passed
+in 0.04s**. A focused reproduction returned **3 failed, 10 passed in 0.03s**.
+This exposed the same entrypoint-only locator class in cross-plugin consumers,
+which the initial narrow locator search had missed. The changed runtime and
+all four test roots were then searched; the source-reference pattern matched
+16 modules, including help/path and README-only checks. Three test cases in
+the independent-advisor module still read only the entry despite checking
+obligations now in the directly routed external procedure. Its shared test-only
+reader now follows that inline gate's link and fails closed on a missing route.
+Every original assertion and affirmative/negated synthetic check is retained.
+The full matching-module inventory, exact cases, commands and outcomes are
+archived in `consumer-locator-repair.json`.
+
+All **16 matching modules passed: 263 tests in 32.27s**. The unique inline
+`review.external-dispatch` gate and its executable registry evaluation remain
+unchanged. No additional runtime obligation change was needed. To honor the
+repository's touched-plugin version rule, the workflow test-only consumer fix
+also carries a patch release, **5.33.1**; runtime workflow guidance is unchanged.
+The code/workflow release metadata checks returned **58 passed in 0.16s**.
+The plan records the related cross-plugin test and release metadata explicitly.
+These focused successes do not turn either failed complete suite into a pass;
+a fresh complete suite remains required.
+
 ## Measurements
 
 Whitespace words over all UTF-8 files in the closing-review skill:
