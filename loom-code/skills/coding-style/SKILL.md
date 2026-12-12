@@ -99,14 +99,20 @@ until integration. Neither skill edits the other.
 
 ## Self-check
 
-After writing or editing code, read it once through and confirm:
+After writing or editing code, run these on each changed file, in order:
+
+1. The language's formatter in check mode: `black --check`, `prettier --check`,
+   `shfmt -d` or `swift-format lint`. Apply the formatter on any diff.
+2. The bundled comment checker: `python3 scripts/checker_minimal.py <file>`.
+   Fix every finding it reports. It reads only `#` and `//` line comments.
+
+Then read the code once through and confirm:
 
 - Every public item has a doc comment saying what it means, not its signature.
 - No comment repeats code that speaks for itself.
 - No comment records what a past change did.
 - Every in-function comment explains *why* or non-obvious intent.
 - Temporary or throwaway files follow the same four lines above.
-- Formatting was handed to the language's formatter; this file's comment rules
-  were checked by reading, not by restating indentation.
+- Docstring meaning was judged by reading; the checker does not read docstrings.
 
 Fail any line → fix the comment, then re-read the changed block.

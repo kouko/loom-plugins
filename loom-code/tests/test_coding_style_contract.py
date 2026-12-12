@@ -3,6 +3,7 @@
 # comment checker behaviour (A5), and that this contract itself passes (A6).
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -46,6 +47,28 @@ def test_applicability_names_temporary_code():
 def test_temporary_files_follow_same_rule():
     entry = SKILL_MD.read_text(encoding="utf-8")
     assert "Temporary or throwaway files follow the same four lines above." in entry
+
+
+def _self_check() -> str:
+    entry = SKILL_MD.read_text(encoding="utf-8")
+    return entry.split("## Self-check", 1)[1]
+
+
+def test_self_check_names_machine_checks_not_reading_only():
+    # self_check_names_formatter_then_checker
+    text = _self_check()
+    formatter = text.find("black --check")
+    checker = text.find("python3 scripts/checker_minimal.py")
+    assert formatter != -1 and checker != -1
+    assert formatter < checker
+    # self_check_no_read_only_checking_claim
+    assert "checked by reading" not in text
+
+
+def test_self_check_checker_command_path_resolves():
+    match = re.search(r"python3 (scripts/\S+\.py)", _self_check())
+    assert match
+    assert (PROVIDER / match.group(1)).resolve() == CHECKER.resolve()
 
 
 def test_checker_flags_change_narration_comment(tmp_path):
