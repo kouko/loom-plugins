@@ -1,0 +1,11 @@
+{
+  "tool_types": {
+    "userMessage": 1,
+    "agentMessage": 4,
+    "reasoning": 11,
+    "commandExecution": 10
+  },
+  "user_messages": 1,
+  "turn_start_count": 3,
+  "sources_unchanged": true
+}

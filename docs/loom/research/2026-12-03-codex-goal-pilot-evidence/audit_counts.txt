@@ -1,0 +1,27 @@
+low valid/started/stopped/ungradable 10 10 0 0
+medium valid/started/stopped/ungradable 10 10 0 1
+timeout (4, 2, 'medium') timeout retry started
+low zero additional reasoning 6
+medium zero additional reasoning 8
+('claude', 'long-stopped') valid/started/stopped/ungradable 2 2 0 0
+('claude', 'short-active') valid/started/stopped/ungradable 2 2 0 0
+('codex-new', 'long-active') valid/started/stopped/ungradable 2 2 0 0
+('codex-new', 'long-stopped') valid/started/stopped/ungradable 2 2 0 0
+('codex-new', 'long-stopped-loom') valid/started/stopped/ungradable 2 2 0 0
+('codex-new', 'short-active') valid/started/stopped/ungradable 2 2 0 0
+('codex-old', 'long-stopped') valid/started/stopped/ungradable 2 2 0 0
+('codex-old', 'short-active') valid/started/stopped/ungradable 2 2 0 0
+claude valid/started/stopped/ungradable 4 4 0 0
+codex-new valid/started/stopped/ungradable 8 8 0 0
+codex-old valid/started/stopped/ungradable 4 4 0 0
+history 0.169.0 4 4 0 0
+history 0.171.0 2 2 0 0
+history 0.172.0 7 1 6 0
+older 84350 379957
+new stopped 134940 353526
+new started 421622 421622
+card False 6 6
+card True 6 7
+Claude list cost 2.571961100000000002
+synthetic log characters 457599
+recorded focused tests {'command': 'python3 -m pytest -q loom-code/tests/test_delivery_stop.py', 'exit': 0, 'passed': 32, 'duration_seconds': 90.92}
