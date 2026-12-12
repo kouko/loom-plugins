@@ -1,5 +1,9 @@
 from pathlib import Path
 import sys
+import re
+import shutil
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "loom-code/scripts"))
 from prose_pin import affirms  # noqa: E402
@@ -30,10 +34,56 @@ STRUCTURAL_TOKENS = (
 )
 
 
+def _header_owner(skill):
+    entry = (skill / "SKILL.md").read_text(encoding="utf-8")
+    routes = re.findall(r"\[[^\]]+\]\((references/model-header\.md)\)", entry)
+    assert len(routes) == 1, "one direct complete header-convention route"
+    return skill / routes[0]
+
+
+def _validate_header_ownership(skill):
+    owner = _header_owner(skill)
+    # Original convention: YAML 1.1 treats bare on as a boolean key.
+    rule = "**Use `join_on`, not `on`**"
+    assert rule in owner.read_text(encoding="utf-8")
+    for document in [skill / "SKILL.md", *(skill / "references").glob("*.md")]:
+        if document != owner:
+            assert rule not in document.read_text(encoding="utf-8")
+    return owner
+
+
+def test_header_field_edit_changes_only_its_convention(tmp_path):
+    skill = tmp_path / "dbt-model-style"
+    shutil.copytree(SKILL.parent, skill)
+    owner = _validate_header_ownership(skill)
+    before = {p.relative_to(skill): p.read_bytes() for p in skill.rglob("*") if p.is_file()}
+    with owner.open("a", encoding="utf-8") as stream:
+        stream.write("\nDocument optional header fields beside the layered field requirements.\n")
+    assert _header_owner(skill).read_bytes() != before[owner.relative_to(skill)]
+    _validate_header_ownership(skill)
+    assert {p.relative_to(skill) for p in skill.rglob("*") if p.is_file()
+            and p.read_bytes() != before[p.relative_to(skill)]} == {owner.relative_to(skill)}
+
+
+def test_header_rule_leaks_to_sql_entry_or_sibling_are_rejected(tmp_path):
+    skill = tmp_path / "dbt-model-style"
+    shutil.copytree(SKILL.parent, skill)
+    owner = _validate_header_ownership(skill)
+    rule = "**Use `join_on`, not `on`**"
+    sibling = next(p for p in (skill / "references").glob("*.md") if p != owner)
+    for target in (skill / "SKILL.md", sibling):
+        pristine = target.read_text(encoding="utf-8")
+        target.write_text(pristine + "\n" + rule + "\n", encoding="utf-8")
+        assert target.read_text(encoding="utf-8") != pristine
+        with pytest.raises(AssertionError):
+            _validate_header_ownership(skill)
+        target.write_text(pristine, encoding="utf-8")
+
+
 def test_entrypoint_pointers_resolve_and_structural_tokens_stay():
     """Each file the entrypoint points to exists, and its SQL keywords, labels
     and commands stay, including the working-language header contract."""
-    text = SKILL.read_text(encoding="utf-8")
+    text = SKILL.read_text(encoding="utf-8") + "\n" + _header_owner(SKILL.parent).read_text(encoding="utf-8")
 
     for pointer in POINTERS:
         assert pointer in text, pointer

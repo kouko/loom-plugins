@@ -1,0 +1,44 @@
+{
+  "task": "W1-03",
+  "responsibility": "Complete header convention owns two-block shape, layered fields, field meaning, persistence prerequisites/incentives and examples. Entry retains bounded SQL edits, naming/final boundaries, whole writing order and validation invocation.",
+  "future_edit_example": "Clarify related.join_on field documentation in model-header.md and its own header convention tests without editing SQL syntax or CTE responsibilities. A required-key behavior change would also touch the existing header validator, within the same header responsibility.",
+  "module_criteria_applicability": "Existing common header schema responsibility extracted from SQL guide, not a new independently addable/removable SQL mode. Executable owner/edit-isolation and wrong-location checks apply; no arbitrary new capability registry. Header validator/checklist are existing same-responsibility validation consumers, not new competing conventions.",
+  "test_evidence": {
+    "red": "3failed before source extraction: direct header-owner route absent; original assertion now follows route rather than assuming entry location.",
+    "green": {
+      "exit_code": 0,
+      "stdout": "..............................                                           [100%]\n30 passed in 6.29s\n",
+      "command": "UV_CACHE_DIR=/private/tmp/loom-closing-review-uv uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-workflow/tests/scripts/test_dbt_model_style_compaction.py tests/test_skill_folder_flatness.py -q"
+    },
+    "validator_positive": {
+      "command": "python loom-workflow/skills/dbt-model-style/scripts/validate_header.py loom-workflow/skills/dbt-model-style/references/example-model.sql",
+      "exit_code": 0,
+      "stdout": "✓ 1 file(s) clean."
+    },
+    "validator_negative": {
+      "source": "Original bundled SQL example, exactly one title line removed in isolated /private/tmp copy.",
+      "exit_code": 1,
+      "stdout": "HEADER: missing required frontmatter key(s) [base]: title; 1 violation(s) across 1 file(s)."
+    },
+    "new_checks": [
+      "Edit copied actual header authority; only that file byte snapshot changes, route/SQLguide/validator unchanged.",
+      "Frozen original join_on-not-on rule copied to shared SQL entry or sibling reference is confirmed changed and rejected."
+    ]
+  },
+  "preservation": {
+    "whole_original_entry_reconstructed_exactly": true,
+    "section_moved": "Complete section5, including all subheadings, examples and conditional persistence incentives.",
+    "path_fix": "scripts/validate_header.py becomes ../scripts/validate_header.py from header reference; reversed for exact reconstruction.",
+    "other_five_original_package_files_unchanged": true,
+    "scope": "No SQL computation, validator code, SQL example or checklist changed."
+  },
+  "consumer_scan": "All four test roots searched for dbt-model-style and validate_header/dbt-model-self-check. Only compaction module reads moved header rules; contract manifest and skill inventory tests concern unchanged routing/inventory. Validator does not read SKILL.md or convention text.",
+  "entry_words_before": 3187,
+  "entry_words_after": 2237,
+  "package_words_before": 6474,
+  "package_words_after": 6530,
+  "limits": [
+    "No warehouse/dbt run or comment persistence integration executed.",
+    "No actor comparison in this task; coordinator owns matched behavior slices."
+  ]
+}
