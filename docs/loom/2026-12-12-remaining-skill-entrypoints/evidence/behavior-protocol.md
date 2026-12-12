@@ -1,6 +1,6 @@
 # Paired workflow protocol
 
-Frozen before any behavioral actor starts. This protocol judges changed skills,
+Each paired task packet and rubric is fixed before its corresponding behavioral actors start. This protocol judges changed skills,
 not runtime activation of installed copies. No actor receives candidate rationale,
 expected verdicts, sibling outputs or prior judgments. Original and candidate
 receive byte-identical source inputs. One fresh actor per package/skill executes
@@ -53,8 +53,7 @@ reconfirmed the same seven-skill scope. Baseline bytes, Ship original actor and
 all earlier failures remain retained. Original actor evidence remains only
 preparation observations on the unchanged frozen original package, not proof
 of new module independence. Candidate outputs and modular criteria must be
-executed against the final responsibility layout. Six actors have not run:
-only the original Ship actor r01 completed before renewal, with controller
+executed against the final responsibility layout. At renewal, only the original Ship actor r01 had completed, with controller
 clarifications supplying named input paths and one unchanged support file.
 No actor retry or formal review episode was reset. The initial plan review
 remains historical; the revised responsibility layout receives its own
@@ -65,3 +64,13 @@ portable copies rather than cross-plugin internal imports. Word counts are
 accounting only; modular edit isolation and correct rule ownership are the
 primary result. Report consolidation owns report rules but does not claim
 that explore mode became independently removable.
+
+## Original Build ownership fix
+
+After the initial fourteen actors completed, a bounded ownership scan found
+the SQL-wide comment-closure MUST inside the header-only owner. This was a
+module-boundary defect, not an observed calculation or validator regression.
+The exact rule is moved to shared SQL comments; only the affected dbt
+candidate is rerun against unchanged paired inputs. The first candidate r06
+is retained as historical, not relabeled as final or erased. No actor,
+implementation retry or review episode is reset.

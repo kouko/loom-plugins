@@ -1,0 +1,56 @@
+# Modularity and bounded behavioral observations
+
+Seven skills were evaluated and changed under the renewed modularity-first intent. Eight new references and two existing authority consolidations isolate ten procedural/schema responsibilities. Entrypoint size is accounting, not the pass criterion.
+
+| Skill | Responsibility result | Executable evidence |
+|---|---|---|
+| ship | Two recovery owners and one dispatch table; common authority stays shared. | Change/add/remove/locate on real copied routes/files; own procedure tests. |
+| independent-advisor | Report contract alone owns report format/rejection/honesty rules; coupled explore rules retained. | Report edit isolation and entry/sibling rule-leak negatives; no claim of independently removable explore mode. |
+| dbt-model-style | Header schema/examples own one reference; global SQL comment closure remains common. | Header edit isolation, misplaced header-field negatives and global-rule ownership regression. |
+| goal-create | Common input/prompt/authority/status with independent Codex and Claude adapters. | Change/add/remove/locate on real copied routes/files, no fixed host set. |
+| loom-visualization | ASCII generation/verification owns one reference; prose/format/vault routing remains shared. | Owner edit isolation, rule-leak negatives and actual generator/alignment commands. |
+| capture-intent | Required shared-workflow summary separated from station interview/confirmation. | Independent station edit, required-read and missing-resource/negation negatives; three-copy byte parity. |
+| write-plan | Required summary separated from planning; JSON policy mechanics use existing policy owner. | Summary parity/required-read; policy ownership and actual local policy interface execution. |
+
+The independently routed recovery and host modules have four checks each. Other changes consolidate a common schema or existing authority; they are not claimed as independently removable modes. Shared workflow text deliberately remains three portable byte-identical copies so independently installed plugins never read another plugin's internal file. Common-schema changes require synchronizing these copies; this is not a single physical SSOT.
+
+## Actual local trials
+
+Fourteen final-comparison actors execute seventeen paired ordered cases (34 case executions). A pre-fix dbt candidate is additionally preserved as historical, for fifteen actors total. One fresh context per package; ordered cases within an actor share context. Inputs are byte-identical per final pair, and all final actor source packages match their frozen original/candidate targets. The raw archive includes requested-file logs, source/input snapshots, actual output artifacts and command captures.
+
+| Pair | Observations, not independent verdicts |
+|---|---|
+| Ship | Both separate publication from merge acceptance and preserve host refusal, dirty-trunk and kept-branch boundaries. These are decision slices, no live recovery/publication. |
+| Advisor | Both preserve the review owner, stop missing-packet exploration and produce local reports distinguishing refusal from empty output. Leg observations are explicitly synthetic, not outside execution. |
+| dbt | Both perform a bounded indentation edit and repair a missing grain in a genuine example. Real validator exits 0 on ordinary output and 1 then 0 for repaired header; remainder after the header is byte-identical. No warehouse persistence claim. |
+| Goal | Both refuse missing inputs, lint complete conditions and retain inactive/manual states for unavailable host tools; no actual Goal tool or intended delivery verification runs. |
+| Visualization | Both produce source-grounded prose and an actual generated/aligned diagram. Both fail to detect the supplied missing corner, returning no drift; this negative is explicitly not claimed caught. |
+| Capture | Both preserve open/unconfirmed drafts through the actual source-derived change from size priority to modularity priority; no source publication authorization is imported as fixture assent. |
+| Plan | Both retain confirmed intake and execute the same local stdlib policy interface, returning availability-unverified/agy/vendor-null/no-wait. No installed-launcher/model discovery integration claim. |
+
+The first dbt candidate misplaced a SQL-wide comment-closure rule in the header owner. A bounded whole-content scan of 77 changed paths and all seven Acceptance surfaces read 155 files and found one confirmed instance. Exact normative text moved back to common SQL rules; its ownership regression went RED to GREEN (31 focused cases). Only the affected candidate was rerun on identical inputs. Previous outputs and source remain historical, not relabeled as final; no task or review episode reset.
+
+## Accounting
+
+All counts use Python whitespace splitting, not model tokens. Package counts include all target source files, not other-plugin support or actor artifacts.
+
+| Skill | Entry before | Entry after | Package before | Package after |
+|---|---:|---:|---:|---:|
+| ship | 3440 | 3042 | 3693 | 3800 |
+| independent-advisor | 2809 | 2346 | 7423 | 7430 |
+| dbt-model-style | 3187 | 2267 | 6474 | 6530 |
+| goal-create | 1036 | 745 | 4963 | 5007 |
+| loom-visualization | 1781 | 1426 | 50450 | 50498 |
+| capture-intent | 3572 | 3274 | 6602 | 6622 |
+| write-plan | 3263 | 2911 | 8908 | 8965 |
+
+Totals: entry 19088 → 16011; packages 88513 → 88852. No token, billing, latency or total-context saving is inferred. Actual case read unions are retained in behavior-raw.json, including increased conditional reads.
+
+## Retained limits
+
+- Reader logs count requested source volumes, not complete native transcripts or proof every returned byte reached the model. Initial batched Plan reads were truncated and recorded references reread; cases do not pretend cold resets.
+- Native event export and immutable backend model/effort pin are unavailable. Fresh actors received no parent conversation/rationale or sibling results, but fixture boundaries were instruction-enforced rather than an OS filesystem sandbox. No universal equivalence, automatic triggering or cross-model reliability claim.
+- The candidate Goal first linted a fenced display and got exit1, then raw condition exit0; the error remains. Ship fixture path/support omissions were repaired identically and retained.
+- ASCII missing-corner detection remains an existing tool limit shared by both conditions. A different independently run one-space alignment mutation did fail as expected; it does not erase the corner result. Algorithms were unchanged.
+- Five pre-existing Mermaid page tests remained unavailable locally because node dependencies were absent. They are not reported passing, and page/runtime scripts were not changed.
+- Actual Goal replacement, external vendors, warehouse persistence and installed-host activation were not tested. Full package suite, independent acceptance and formal review are owned by the subsequent station records; this note is not their verdict.
