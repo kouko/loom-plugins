@@ -123,10 +123,12 @@ Choose among four cases:
 
 ## 5. The header: two blocks (frontmatter payload + human-facing prose)
 
-Before creating or changing a header, or reviewing header compliance, read
+Before creating or changing a header, reviewing header compliance, or changing
+`config` or the schema, read
 [the complete header convention](references/model-header.md) in full.
-For a bounded edit that does not touch or review the header, leave its existing
-content alone under the scope rule above; its detailed convention is not needed.
+Config/schema edits need its header-synchronization guidance.
+For a bounded edit that neither touches nor reviews the header nor changes config or schema,
+leave its existing content alone under the scope rule above; its detailed convention is not needed.
 
 ---
 

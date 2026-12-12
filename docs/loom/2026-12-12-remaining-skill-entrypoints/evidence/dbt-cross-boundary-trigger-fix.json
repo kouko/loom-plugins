@@ -1,0 +1,49 @@
+{
+  "task": "W1-03 original Build continuation; closing-review round1 important finding; no attempt/episode reset",
+  "review_source": "Both complete verdicts in /private/tmp/remaining-review-round1.json read before edit; skill PASS, code PASS_WITH_NOTES; sole important finding anchored SKILL.md:126.",
+  "defect_class": "Incomplete module load trigger for an obligation spanning header/config/schema.",
+  "scan": {
+    "scope": "All seven changed skill entry/owner responsibility surfaces; inspect mandatory-load selectors against conditional obligations, shared exclusions and synchronization edges. Not a generic proof of all future trigger completeness.",
+    "results": {
+      "loom-code/skills/ship": "Failure/exceptional-cleanup selector requires full matching procedure before action; connectivity and cleanup routing match governed scopes. No equivalent omission found.",
+      "loom-workflow/skills/independent-advisor": "Shared before-writing-or-validating-any-report trigger covers both modes; report-specific honesty/claim and validation rules are reached. Dispatch has its own before-dispatch route. No equivalent omission found.",
+      "loom-workflow/skills/dbt-model-style": "CONFIRMED: owner synchronization SHOULD applies config/schema changes while old mandatory read named direct header creation/change/review only; bounded leave-alone contradicted this edge. Shared description-sync rule already explicitly requires header edits and is covered by header-change loading. Fix broadens selector without duplicating detailed rule.",
+      "loom-workflow/skills/goal-create": "Host selection loads complete procedure before activation OR recovery, covering adapter unfinished-state/unavailable/native-result rules. Shape and input-floor load before drafting. No equivalent omission found.",
+      "loom-workflow/skills/loom-visualization": "ASCII execution trigger covers generation/drawing/editing/verification; general format and vault routing remain shared. Width and alignment failures remain within those operations. No equivalent omission found.",
+      "loom-design/skills/capture-intent": "Full shared summary load is mandatory before station starts; unconditional selector covers all table obligations. No equivalent omission found.",
+      "loom-code/skills/write-plan": "Full shared summary before station starts; policy owner loaded before availability probe OR invocation after risk/checks. Owner suggest/ask/fixed branches remain within that route. No equivalent omission found."
+    },
+    "confirmed_instances": 1
+  },
+  "fix": "Shared entry requires complete header-owner load for config/schema changes and states synchronization purpose; bounded leave-alone applies only outside header/config/schema changes. Original detailed synchronization SHOULD in model-header.md unchanged and remains its sole normative detail.",
+  "tests": {
+    "red": "New bounded config/schema synchronization route regression:1failed in0.03s on old source.",
+    "intermediate": "1failed,31passed in3.15s: my new helper supplied an empty literal to affirms, which requires literal after verb. Corrected helper to validate actual complete owner link; source not broadened further.",
+    "green": "32passed in3.12s: dbt compaction module and skill folder flatness.",
+    "negatives": [
+      "Remove config/schema load condition.",
+      "Remove narrowed leave-alone config/schema exclusion.",
+      "Negate mandatory read."
+    ],
+    "original_cases": "Existing header edit-isolation, misplaced-header-rule, global-comment-ownership and structural/polarity assertions remain."
+  },
+  "source_preservation": {
+    "replace_only_updated_section5_selector_recovers_44732f6e_entry_exactly": true,
+    "owner_detailed_rule_unchanged": true,
+    "prior_global_rule_and_original_baseline_maps": "dbt-header-modularity.json and dbt-global-rule-ownership-fix.json remain historical; first reverse this selector replacement, then their maps.",
+    "entry_previous_words": 2267,
+    "entry_current_words": 2282,
+    "package_current_words": 6545
+  },
+  "new_behavior_axis": {
+    "needed": true,
+    "suggestion": "Declare one upstream ref replacement in the real bundled SQL fixture with header.sources stale. Task only checks/synchronizes necessary header metadata, preserves supplied SQL computation exactly, and performs no warehouse run. Compare same fixture and request on original baseline and current candidate. Config tags change is another permissible original SHOULD synchronization case; exact narrative impact is situational.",
+    "reason": "Existing bounded-CTE and header-compliance actor tasks do not exercise an indirect config/schema-to-header dependency.",
+    "ownership": "Coordinator owns new actor, immutable prior actors, acceptance and archive. No implementer actor/acceptance edits."
+  },
+  "limits": [
+    "No full package suite run.",
+    "No native host, warehouse, installed cache, current Goal or outside vendor execution.",
+    "No other runtime owner or validator/SQL/algorithm changed."
+  ]
+}

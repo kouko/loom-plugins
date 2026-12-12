@@ -101,6 +101,27 @@ def test_global_sql_comment_rule_is_shared_not_header_owned(tmp_path):
         target.write_text(pristine, encoding="utf-8")
 
 
+def test_bounded_config_or_schema_edit_loads_header_sync_guidance():
+    text = SKILL.read_text(encoding="utf-8")
+    route = text.split("## 5. The header:", 1)[1].split("\n---", 1)[0]
+
+    def requires_sync_owner(body):
+        before, after = body.split("[the complete header convention](references/model-header.md)", 1)
+        return (affirms(body, "read", "[the complete header convention]")
+                and "changing `config` or the schema" in " ".join(before.split())
+                and "nor changes config or schema" in " ".join(after.split()))
+
+    # A bounded upstream schema/source replacement still checks header.sources;
+    # direct header edits are not the only reason to obtain the convention.
+    assert requires_sync_owner(route)
+    assert not requires_sync_owner(route.replace("changing\n`config` or the schema", "changing unrelated formatting"))
+    assert not requires_sync_owner(route.replace("nor changes config or schema", ""))
+    assert not requires_sync_owner(route.replace(", read\n", ", do not read\n"))
+    owner = _header_owner(SKILL.parent).read_text(encoding="utf-8")
+    assert "when `config` (`sort` / `tags`) or the schema changes" in owner
+    assert "especially `grain` / `keys` / `sources`" in owner
+
+
 def test_entrypoint_pointers_resolve_and_structural_tokens_stay():
     """Each file the entrypoint points to exists, and its SQL keywords, labels
     and commands stay, including the working-language header contract."""

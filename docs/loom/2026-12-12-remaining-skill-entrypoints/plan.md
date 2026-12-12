@@ -24,8 +24,8 @@ charter: 1.1
 
 **W1-03 Extract dbt header detail** after: W1-02 acceptance: 1, 2, 3, 4
 - Files: loom-workflow/skills/dbt-model-style/, loom-workflow/tests/scripts/test_dbt_model_style_compaction.py, docs/loom/2026-12-12-remaining-skill-entrypoints/evidence/
-- Test: A1 positive: header-ownership; boundary: unrelated-sql-rule. A2 positive: bounded-cte; negative: header-compliance. A3 positive: unchanged-logic; negative: final-renaming. A4 positive: direct-resource; boundary: current-tests.
-- Risk: agent-decided — relocate existing header examples/field detail, retaining mandatory header/validation and zero-logic boundaries. Preserve test_dbt_model_style_compaction.py coverage; use genuine existing SQL snippets, never execute warehouse changes.
+- Test: A1 positive: header-ownership; boundary: unrelated-sql-rule. A2 positive: bounded-cte and bounded-config/schema-header-sync; negative: header-compliance and missed-sync-trigger. A3 positive: unchanged-logic; negative: final-renaming. A4 positive: direct-resource; boundary: current-tests.
+- Risk: agent-decided — relocate existing header examples/field detail, retaining mandatory header/validation and zero-logic boundaries. Config/schema changes must also obtain the header owner's synchronization guidance; unrelated bounded edits retain their leave-alone boundary. Closing-review round 1 identified this incomplete cross-boundary trigger within the original task; retain its prior attempts and add a genuinely new same-input config/schema behavior axis. Preserve test_dbt_model_style_compaction.py coverage; use genuine existing SQL snippets, never execute warehouse changes.
 
 **W1-04 Separate Goal host activation** after: W1-03 acceptance: 1, 2, 3, 4
 - Files: loom-workflow/skills/goal-create/, loom-workflow/tests/goal-create/, docs/loom/2026-12-12-remaining-skill-entrypoints/evidence/
