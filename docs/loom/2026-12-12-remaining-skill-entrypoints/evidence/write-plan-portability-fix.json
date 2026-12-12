@@ -1,0 +1,42 @@
+{
+  "task": "W1-06 first product fix, continuous Build; no attempt/episode reset",
+  "defect_classes": [
+    "Moved command owner lacked its own portable host-root context.",
+    "Runtime-command test located policy invocation only in shared entry."
+  ],
+  "source_scan": {
+    "owner": "coordinator",
+    "record": "/private/tmp/remaining-portability-fix-scan.json",
+    "scope": "Full content:81changed paths plus seven complete package Acceptance surfaces;159readable files. Four test roots searched for policy invocation consumers.",
+    "confirmed_context_instances": [
+      "loom-code/skills/write-plan/references/second-vendor-ask-and-docs-lint.md"
+    ],
+    "command_consumers": [
+      "loom-code/tests/test_loom_runtime_skill_commands.py",
+      "loom-code/tests/test_write_plan_station_text.py"
+    ]
+  },
+  "change": "Add self-contained plugin-root binding: Claude uses CLAUDE_PLUGIN_ROOT; other hosts resolve three directory levels above this reference directory. Keep exact repair launcher and command token. Runtime command test follows actual entry policy route and asserts same original command in owner; all-runtime-markdown scanner and other assertions unchanged.",
+  "tests": {
+    "original_full_suite": "4failed,3094passed in149.41s on3942a68; historical failure preserved, no fullsuite rerun by implementer.",
+    "focused_red": "Exact four original failures reproduced across three modules:4failed,30passed in13.98s before edits.",
+    "focused_code_green": "129passed in1.83s:contract citations,adversarial plugin root marker,runtime commands,write-plan station,session-start words,code-only entry,simplified stations.",
+    "focused_design_green": "68passed in0.28s:capture-intent contract,write-spec contract,principles ratified line."
+  },
+  "preservation": {
+    "subtract_only_new_root_binding_recovers_previous_policy_bytes": true,
+    "root_binding_added_words": 31,
+    "policy_owner_previous_words": 1577,
+    "policy_owner_current_words": 1608,
+    "write_plan_entry_words_unchanged": 2911,
+    "write_plan_package_previous_words": 8965,
+    "write_plan_package_current_words": 8996,
+    "original_baseline_and_prior_workflow_reconstruction_map_unchanged": "workflow-policy-modularity.json describes original relocation; remove this root-binding addition first, then apply its historical reverse map.",
+    "native_root_geometry_verified": true
+  },
+  "limits": [
+    "No runtime other than policy owner changed; no algorithms, validators, summary or hook changes.",
+    "No outside vendor or native host execution; coordinator retains oldr14actor and reruns only affected plan candidate.",
+    "Unreleased minor versions already bumped; no extra version bump."
+  ]
+}

@@ -39,6 +39,10 @@ When the defaults file has no
 
 ## Policy invocation
 
+The plugin root is `${CLAUDE_PLUGIN_ROOT}` on Claude Code; on any other host
+it is the directory three levels above this reference's directory
+(`references/` → `write-plan/` → `skills/` → the plugin root).
+
 Probe only the eligible other-vendor CLIs described in Availability probe
 above, then pass one JSON object on stdin with
 exactly these keys: `contract_version` (integer 1), `configured_mode`,
