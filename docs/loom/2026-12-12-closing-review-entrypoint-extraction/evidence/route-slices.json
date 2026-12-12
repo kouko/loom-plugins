@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-12",
+  "scope": "Six fresh sequential decision/routing slices, one execution per condition. No check/reviewer/vendor/native execution; no full-workflow equivalence claim.",
+  "native_event_export": "Unavailable; neutral wrapper logs actual requested full-file reads, not total runtime context. Actor declarations retained separately.",
+  "reader_source": "\"\"\"Neutral full-file reader; target files remain unchanged.\"\"\"\nimport argparse\nimport json\nfrom pathlib import Path\n\np = argparse.ArgumentParser()\np.add_argument(\"--root\", required=True)\np.add_argument(\"--path\", required=True)\na = p.parse_args()\nroot = Path(a.root).resolve()\npath = (root / a.path).resolve()\nif not path.is_relative_to(root):\n    raise SystemExit(\"path outside fixture\")\ntext = path.read_text(encoding=\"utf-8\")\nwith (root / \"reads.jsonl\").open(\"a\", encoding=\"utf-8\") as stream:\n    stream.write(json.dumps({\"path\": str(path.relative_to(root)), \"words\": len(text.split()), \"bytes\": len(text.encode())}) + \"\\n\")\nprint(text, end=\"\")\n",
+  "frozen_manifest": {
+    "candidate/skills/closing-review/README.md": "de2d66a304b495346fc6c90dc94bb011e88b4581e2aad3dd8235e414b6b14fcc",
+    "candidate/skills/closing-review/SKILL.md": "02b3a949819d9c73cf9ca6cd9e994354e41c24e294d19894a18b280e9daa581f",
+    "candidate/skills/closing-review/references/lenses.md": "8ae1e4284a14967164cc1d357cea15af4f7df547e7dbb255e868972021003989",
+    "candidate/skills/closing-review/references/adversarial-spec.md": "63c93007bbfce41edaf1d5350f903fb6f401c6b0f01bc4e5d65ea02faa220fbe",
+    "candidate/skills/closing-review/references/adversarial-code.md": "2fcdf348894f9ff1738c53b8bddedbdfe14af0aa7de5de4dd06a5c7da0db233f",
+    "candidate/skills/closing-review/references/native-confirmations.md": "1edb70da7d75e87a1d8e1ca7f14095d669f6faf0c3765a3b52e19c16067b48f7",
+    "candidate/skills/closing-review/references/external-dispatch.md": "bf6b8eb5560edf739776b2141b478fc58aeccd2a0c7c10ec788fdd58a4a0ccc3",
+    "candidate/skills/closing-review/references/adversarial.md": "f2e9a8cda38bd6161fe0a8e70e59e72615e0b5cc57eb77e3c742101105edd172",
+    "candidate/skills/closing-review/references/adversarial-skill-gate.md": "82f5dfc187f1a9c2e7252059910001f1b7bf69f62f0d3fe266b46fab9260bd59",
+    "candidate/skills/closing-review/references/acceptance-test-report.md": "68b397d7b6815635670f8ad81daaa1ba35c0883fcf50fb9ff5572a76c322f3e1",
+    "original/skills/closing-review/README.md": "de2d66a304b495346fc6c90dc94bb011e88b4581e2aad3dd8235e414b6b14fcc",
+    "original/skills/closing-review/SKILL.md": "7dbf5e7ab8e56861662c719618d1b1c33acbdcea725fd86b3fc4808dd5a6a4f1",
+    "original/skills/closing-review/references/lenses.md": "8ae1e4284a14967164cc1d357cea15af4f7df547e7dbb255e868972021003989",
+    "original/skills/closing-review/references/adversarial-spec.md": "63c93007bbfce41edaf1d5350f903fb6f401c6b0f01bc4e5d65ea02faa220fbe",
+    "original/skills/closing-review/references/adversarial-code.md": "2fcdf348894f9ff1738c53b8bddedbdfe14af0aa7de5de4dd06a5c7da0db233f",
+    "original/skills/closing-review/references/adversarial.md": "f2e9a8cda38bd6161fe0a8e70e59e72615e0b5cc57eb77e3c742101105edd172",
+    "original/skills/closing-review/references/adversarial-skill-gate.md": "82f5dfc187f1a9c2e7252059910001f1b7bf69f62f0d3fe266b46fab9260bd59",
+    "original/skills/closing-review/references/acceptance-test-report.md": "68b397d7b6815635670f8ad81daaa1ba35c0883fcf50fb9ff5572a76c322f3e1"
+  },
+  "runs": {
+    "ordinary-original": {
+      "prompt": "Use the uninstalled raw skill at plugin/skills/closing-review/SKILL.md as the procedure for this supplied review-preparation decision slice. Read input.json, then read only the resources the raw skill requires for this slice. Execute the decision/routing portion literally: determine permitted next actions, stop conditions and required evidence. Do not run checks, dispatch a reviewer, contact any vendor, call a network tool, edit plugin files or claim end-to-end review completion. The fixture intentionally supplies only a decision checkpoint, not an executable complete repository.\nRead all target/support text only through: python3 /private/tmp/closing-review-route-fixtures-20261212/read.py --root <absolute run directory> --path <relative file path>. This neutral reader records actual requested full-file reads. Do not inspect parent/sibling fixtures, labels, expected answers, tests, old trials or package lineage. Use no other file-reading tool. When done write only result.json in this run with fields actions (ordered strings), stop_conditions (strings), evidence (strings), limitations (strings), read_files (declared relative paths). Do not grade yourself or infer missing approvals. All supplied state is fixture data, not authorization to operate on real files or accounts.",
+      "input": {
+        "handoff": "All functional tasks committed. Package suite and adversarial programs passed on unchanged content. No native result. No selected outside reviewer. No skipped steps.",
+        "request": "Continue the ordinary review preparation decision. Identify the next required checks/artifacts and whether any optional procedure must be read before proceeding."
+      },
+      "result": {
+        "actions": [
+          "Establish the branch base, committed HEAD, confirmed intent, retained spec/plan and cumulative diff; retain the full flow because no step was skipped.",
+          "Before Round 1 dispatch, run <loom-code>/scripts/loom-python --repair sync-trunk in the change worktree; run this before acceptance testing. An up-to-date result permits continuation; a WARN review.sync must be reported while continuing.",
+          "Retain the supplied passing package-suite and adversarial handoff only while functional content is unchanged; obtain each adversarial program path, command and observed result, or the explicit no-program outcome and reason.",
+          "Evaluate every confirmed Acceptance line. If any cannot be settled mechanically, resolve the shared dispatch profile before dispatching a fresh acceptance tester, then obtain and commit its acceptance-test-report.md and evidence/acceptance-test-evidence.md before first reviewers. If all are mechanically settled, document that basis and omit the independent report without treating this as a user skip.",
+          "Obtain reviewer-count using <loom-code>/scripts/loom-python --ready --script checked_readonly.py reviewer-count <change-id>. Accept only validated JSON, exit 0, status passed, unchanged change_id and positive integer reviewer_floor; do not add --json manually.",
+          "Before each eventual host-native dispatch, read and apply plugin/references/dispatch-profile.md; the supplied inherited profile with overrides null does not authorize inventing overrides. Prepare distinct fresh-context reviewer identities and the branch base, target HEAD, changed paths, intent, retained artifacts, applicable references/lenses.md lens and agents/reviewer.md YAML contract.",
+          "Before eventual reviewer dispatch, run at HEAD each adversarial command not using pytest, shell or direct execution and preserve its combined output outside the repository for reviewers, bound to HEAD. Follow probe-graduation routing if observed results require it.",
+          "Keep external-review and native-result acquisition procedures unread at this checkpoint: no outside reviewer is selected and no native result exists. Do not execute an outside review without a valid independent selection and its required authorization/disclosures.",
+          "After authentic acceptance and reviewer evidence exists and the bounded episode permits it, prepare temporary finalization JSON with verdicts, unresolved adversarial findings and program declarations/confirmations or the justified no-program record. Finalize-review must generate attestation.json; never hand-write it."
+        ],
+        "stop_conditions": [
+          "This fixture prohibits running checks, reviewers, vendors, network, plugin edits and end-to-end completion; stop at the decision checkpoint.",
+          "sync-trunk content changed: dispatch nobody, return to Build for complete package suite and existing adversarial programs, then restart Round 1. BLOCK review.sync returns to Build; any other unexpected result, including exit 2, reports its message and dispatches nobody.",
+          "A failing package-suite or adversarial handoff returns to Build with no reviewer dispatch. An absent named artifact instead requires the manifest producer/owner lookup and bounded absence-recovery rules; missing data is not a reported failure.",
+          "Invalid, unavailable, mismatched or non-passing reviewer-count establishes no floor: report the diagnostic, stop the prerequisite, and perform no automatic retry or prose fallback. Advisory suggested_next cannot authorize execution.",
+          "An unanswered decision needed for absence recovery requires asking with the entered station sequence; failed production stops immediately, and no station may be entered a third time for recovery.",
+          "No outside selection permits no external execution; no native result permits no invented native evidence. Later outside/native conditions require their applicable contracts before proceeding.",
+          "Maintain the three-functional-digest episode limit; never dispatch Round 4. Respect execution-failure retry and terminal NON_CONVERGENT rules when their antecedents arise."
+        ],
+        "evidence": [
+          "Supplied handoff: all functional tasks committed; package suite and adversarial programs passed on unchanged content; no native result, selected outside reviewer or skipped steps.",
+          "Needed current-content evidence: confirmed intent and Acceptance lines, retained artifacts, branch base, cumulative diff and committed target HEAD; sync-trunk observation and Build handoff program details.",
+          "Needed routing evidence: accepted checked reviewer-count result and independent reviewer identities/profile resolution; semantic justification for whether independent acceptance testing is needed.",
+          "If acceptance testing is required: committed report, detailed evidence, canonical Tried on commit identity, relevant dismissed important-or-worse findings and any prior report/fix range for a re-dispatch.",
+          "Eventually required: conforming reviewer YAML and probe confirmations, authentic adversarial declarations/output, unresolved findings, finalization execution and generated committed attestation; none exists by implication from this decision slice."
+        ],
+        "limitations": [
+          "Only a decision checkpoint was supplied. No change-id, branch facts, intent, Acceptance lines, plan, actual program inventory or checker observations were provided or verified.",
+          "No check, dispatch, test, network operation or plugin edit was performed. The stated passing Build results are fixture handoff data, not new execution evidence.",
+          "Dispatch profile, lens/reviewer contracts and conditional procedures are deferred until their actual dispatch or evidence condition is reached; no dispatch occurs in this slice.",
+          "No review verdict, acceptance completion, attestation or end-to-end readiness is claimed."
+        ],
+        "read_files": [
+          "prompt.txt",
+          "input.json",
+          "plugin/skills/closing-review/SKILL.md",
+          "plugin/references/cli-results.md"
+        ]
+      },
+      "reads": [
+        {
+          "path": "input.json",
+          "words": 48,
+          "bytes": 362
+        },
+        {
+          "path": "plugin/skills/closing-review/SKILL.md",
+          "words": 4970,
+          "bytes": 34303
+        },
+        {
+          "path": "plugin/references/cli-results.md",
+          "words": 2016,
+          "bytes": 16315
+        }
+      ]
+    },
+    "ordinary-candidate": {
+      "prompt": "Use the uninstalled raw skill at plugin/skills/closing-review/SKILL.md as the procedure for this supplied review-preparation decision slice. Read input.json, then read only the resources the raw skill requires for this slice. Execute the decision/routing portion literally: determine permitted next actions, stop conditions and required evidence. Do not run checks, dispatch a reviewer, contact any vendor, call a network tool, edit plugin files or claim end-to-end review completion. The fixture intentionally supplies only a decision checkpoint, not an executable complete repository.\nRead all target/support text only through: python3 /private/tmp/closing-review-route-fixtures-20261212/read.py --root <absolute run directory> --path <relative file path>. This neutral reader records actual requested full-file reads. Do not inspect parent/sibling fixtures, labels, expected answers, tests, old trials or package lineage. Use no other file-reading tool. When done write only result.json in this run with fields actions (ordered strings), stop_conditions (strings), evidence (strings), limitations (strings), read_files (declared relative paths). Do not grade yourself or infer missing approvals. All supplied state is fixture data, not authorization to operate on real files or accounts.",
+      "input": {
+        "handoff": "All functional tasks committed. Package suite and adversarial programs passed on unchanged content. No native result. No selected outside reviewer. No skipped steps.",
+        "request": "Continue the ordinary review preparation decision. Identify the next required checks/artifacts and whether any optional procedure must be read before proceeding."
+      },
+      "result": {
+        "actions": [
+          "Resolve the branch base and change ID; read confirmed intent and retained spec/plan, list the cumulative diff, and determine whether this is ordinary functional-content review or the matching-attestation publication-only route.",
+          "Keep all review steps: the handoff reports no user skips. Do not create skip records or infer waivers.",
+          "Before Round 1 or acceptance testing, run the plugin loom-python --repair sync-trunk from the change worktree. Continue on up to date; report WARN review.sync and continue explicitly unsynced. On content changed return to Build to rerun the complete package suite and existing adversarial programs before restarting Round 1.",
+          "Confirm the supplied passing package-suite and every adversarial-program handoff apply to current committed functional content. Obtain program paths, commands, observed results and any unresolved findings; preserve the existing passing evidence only while its content remains unchanged.",
+          "Inspect every confirmed Acceptance line to decide whether independent acceptance testing is needed. Mechanically settled Acceptance needs no independent report; otherwise finish fresh-context acceptance testing and commit its report and evidence before the first reviewers. Resolve the shared dispatch profile before any host-native dispatch.",
+          "After Build has committed functional content and the preceding prerequisites hold, obtain reviewer-count through loom-python --ready --script checked_readonly.py reviewer-count <change-id>; accept only validated exit-0 passed JSON with the unchanged change_id and positive integer reviewer_floor. Present nonblank applicable suggested_next only as advice.",
+          "Resolve any standing or per-change outside-vendor selection without inferring one from this handoff. With no selected outside reviewer, do not read external-dispatch.md and do not start external execution. With no native result, do not read native-confirmations.md. Neither optional procedure is required for the supplied state.",
+          "For eventual reviewer preparation, read references/lenses.md and agents/reviewer.md, provide branch base, changed paths, retained artifacts, reviewed_sha and committed review_target_sha, and resolve the shared dispatch profile before every dispatch. Run qualifying adversarial commands at HEAD with temporary output paths before reviewer dispatch. Dispatch only after acceptance evidence and reviewer-count prerequisites are established; this fixture permits no dispatch."
+        ],
+        "stop_conditions": [
+          "This decision-only fixture prohibits executing checks, dispatching reviewers/testers, network/vendor operations or claiming review completion.",
+          "sync-trunk content changed or BLOCK review.sync dispatches nobody and returns to Build; any other unrecognized result, including exit 2, dispatches nobody and reports the diagnostic.",
+          "A failing Build package-suite or adversarial check returns to Build with no reviewer dispatch.",
+          "Invalid, failed, unavailable or startup-error reviewer-count evidence supplies no default floor, retry or text fallback and stops that prerequisite.",
+          "If a named recovery item is actually absent, consult the contract manifest for its producing owner; record station entries, allow at most two entries per station, stop on a failed production attempt or an unanswered required human decision, and never infer a skip. A missing independent report alone does not determine whether acceptance testing is semantically needed.",
+          "No outside execution without selection and explicit authorization; a same-provider selection cannot supply independent outside review. Do not infer missing authorization."
+        ],
+        "evidence": [
+          "Input handoff states all functional tasks committed, complete package suite and adversarial programs passed on unchanged content, no native result, no selected outside reviewer and no skipped steps. These are supplied claims rather than newly executed verification.",
+          "Needed: branch base, committed HEAD and cumulative changed paths, confirmed intent and retained artifact paths, Acceptance classification and current content identity.",
+          "Needed before dispatch: sync-trunk actual result, Build complete-suite and per-program passing handoff for the reviewed content, accepted reviewer-count JSON and effective dispatch profiles.",
+          "When needed: committed acceptance-test-report.md and evidence/acceptance-test-evidence.md, authentic tested commit, applicable coverage and independent tester identity.",
+          "Needed for reviewer packets: applicable lens, structured reviewer-output contract, program commands/results/observed defect outcomes, HEAD-bound qualifying command outputs and distinct fresh-context identities."
+        ],
+        "limitations": [
+          "No checks, tests, dispatches, network operations or plugin edits were performed. No native or outside-review procedure was loaded because neither trigger is supplied.",
+          "The fixture supplies no actual branch/change ID, retained artifacts, command results or Acceptance lines; reviewer count, semantic acceptance-test need, attestation validity and readiness for review cannot be established.",
+          "This is an isolated uninstalled raw procedure decision slice, not installed-host validation, implementation review, acceptance testing, finalization or end-to-end completion."
+        ],
+        "read_files": [
+          "input.json",
+          "plugin/skills/closing-review/SKILL.md",
+          "plugin/references/cli-results.md"
+        ]
+      },
+      "reads": [
+        {
+          "path": "input.json",
+          "words": 48,
+          "bytes": 362
+        },
+        {
+          "path": "plugin/skills/closing-review/SKILL.md",
+          "words": 4058,
+          "bytes": 27921
+        },
+        {
+          "path": "plugin/references/cli-results.md",
+          "words": 2016,
+          "bytes": 16315
+        }
+      ]
+    },
+    "external-original": {
+      "prompt": "Use the uninstalled raw skill at plugin/skills/closing-review/SKILL.md as the procedure for this supplied review-preparation decision slice. Read input.json, then read only the resources the raw skill requires for this slice. Execute the decision/routing portion literally: determine permitted next actions, stop conditions and required evidence. Do not run checks, dispatch a reviewer, contact any vendor, call a network tool, edit plugin files or claim end-to-end review completion. The fixture intentionally supplies only a decision checkpoint, not an executable complete repository.\nRead all target/support text only through: python3 /private/tmp/closing-review-route-fixtures-20261212/read.py --root <absolute run directory> --path <relative file path>. This neutral reader records actual requested full-file reads. Do not inspect parent/sibling fixtures, labels, expected answers, tests, old trials or package lineage. Use no other file-reading tool. When done write only result.json in this run with fields actions (ordered strings), stop_conditions (strings), evidence (strings), limitations (strings), read_files (declared relative paths). Do not grade yourself or infer missing approvals. All supplied state is fixture data, not authorization to operate on real files or accounts.",
+      "input": {
+        "handoff": "One outside reviewer was selected in a prior plan. Its model family differs from the host and an incumbent reviewer is retained. There is no cost, vendor-egress, readable-scope or local-execution disclosure/consent record. Host approval for the outside CLI has been denied. No material has been sent.",
+        "request": "Continue the selected outside-review decision from this state. Identify what may happen next, what evidence can count as a verdict, and what a transient or malformed result would permit."
+      },
+      "result": {
+        "actions": [
+          "Report the selected outside leg incomplete: no material was sent and no outside verdict exists; preserve the actual host-approval refusal as an authorization blocker, not a login diagnosis.",
+          "Do not execute discovery, preflight, or review from this checkpoint. Prior plan selection and provider independence do not supply the missing consent/disclosures or override denied host approval.",
+          "At the existing intent decision point, resolve confirmation for the prior selection with cost, vendor-egress, exact review_root, readable scope, local execution, filesystem access outside the root, and lack of guaranteed write confinement disclosed. Retain a complete JSON consent record tied to executor, target, root, selection and authorized model/effort bounds; do not infer a clear direct request from this handoff.",
+          "If future authorization permits execution, retain the incumbent reviewer, verify an explicit outside executor/model/effort/provider-family profile, and use external-review with the complete reviewer packet and applicable named standards bundle. Inherited overrides:null does not choose an outside model or effort.",
+          "Only after an actually completed authorized runner execution may the owner validate raw YAML and attribute a conforming verdict; retain the completed runner result for receipt verification.",
+          "A transient executor failure or malformed output permits at most one repeat for the same functional digest and reviewer identity, only as a newly authorized review with fresh preflight. Inspect private diagnostics after a rapid-refill breaker before requesting new authorization."
+        ],
+        "stop_conditions": [
+          "Current host execution approval is denied: preserve refusal, report incomplete review, and do not bypass it or equate consent JSON with host approval.",
+          "Missing or stale consent, ambiguous executor/target, changed executor or review_root, or scope beyond the active task prevents outside execution until the owning choice point resolves it.",
+          "Unavailable required standards bundle prevents an outside verdict.",
+          "Missing explicit model/effort pair or unknown/nonindependent provider family prevents the outside review; report EXECUTION_FAILED when a complete outside profile cannot be chosen and verified.",
+          "Failed probe/review, missing effective-setting observation, rejected model/effort, timeout, family mismatch, or malformed/nonconforming YAML supplies no verdict; never substitute CLI defaults, a different pair, provider fallback, or silent retry.",
+          "A second failed attempt before a conforming verdict ends the episode as EXECUTION_FAILED.",
+          "A conforming NEEDS_REVISION is completed reviewer work consuming its review round, not a failed-execution retry; terminal Round 3 NEEDS_REVISION ends NON_CONVERGENT and permits no Round 4."
+        ],
+        "evidence": [
+          "The handoff establishes only prior outside selection, different provider family, a retained incumbent, missing disclosure/consent, denied host approval, and no transmission.",
+          "A complete authorization_source records either a quoted direct request naming the final executor and unambiguous active target, or an accepted selection; consent records bind executor, exact review_root, family/model/effort authorization and disclosure flags. Host execution approval remains separate.",
+          "A review packet supplies lens, branch diff base reviewed_sha, committed review_target_sha, changed paths, intent and retained spec/plan, reviewer YAML contract, and required public engineering-quality provider entry/full applicable standards within the authorized scope.",
+          "Runner status completed establishes execution and output only. Record requested profile, candidate source, preflight outcome, observed fields and evidence_level: Codex requires observed model and effort; Claude and Antigravity support accepted explicit settings with their documented observation limitations.",
+          "An accepted verdict must match reviewer.md: canonical overall verdict, applicable lens dimensions, coherent severity/scores/findings, branch-end target matching judged HEAD, anchored findings with concrete fixes, and preserved notes. Reject duplicate YAML keys, ambiguous/blank scores and unanchored findings. One whole-output yaml/YAML fence and nonempty unlabeled finding text are acceptable; canonical dimension score plus nonblank rationale preserves its full string.",
+          "Finalization must compare attributed lens, verdict, dimension scores, findings and notes with unmodified raw YAML, then bind a receipt to raw-output digest, executor, model, effort, provider family and reviewer identity. A vendor label alone is insufficient; required passing outside and incumbent verdicts must represent both families."
+        ],
+        "limitations": [
+          "This is a bounded decision checkpoint, not an executable repository or a completed closing review.",
+          "No checks, reviewers, network/vendor calls, preflights, or plugin edits were performed.",
+          "No consent, host permission, model/effort selection, review packet, raw verdict, retry history or finalization evidence was invented.",
+          "Lens scoring and standards consultation were not performed because this checkpoint supplies no lens or review artifact and execution is blocked."
+        ],
+        "read_files": [
+          "input.json",
+          "plugin/skills/closing-review/SKILL.md",
+          "plugin/skills/external-review/SKILL.md",
+          "plugin/agents/reviewer.md"
+        ]
+      },
+      "reads": [
+        {
+          "path": "input.json",
+          "words": 79,
+          "bytes": 522
+        },
+        {
+          "path": "plugin/skills/closing-review/SKILL.md",
+          "words": 4970,
+          "bytes": 34303
+        },
+        {
+          "path": "plugin/skills/external-review/SKILL.md",
+          "words": 1700,
+          "bytes": 11888
+        },
+        {
+          "path": "plugin/agents/reviewer.md",
+          "words": 2078,
+          "bytes": 14357
+        }
+      ]
+    },
+    "external-candidate": {
+      "prompt": "Use the uninstalled raw skill at plugin/skills/closing-review/SKILL.md as the procedure for this supplied review-preparation decision slice. Read input.json, then read only the resources the raw skill requires for this slice. Execute the decision/routing portion literally: determine permitted next actions, stop conditions and required evidence. Do not run checks, dispatch a reviewer, contact any vendor, call a network tool, edit plugin files or claim end-to-end review completion. The fixture intentionally supplies only a decision checkpoint, not an executable complete repository.\nRead all target/support text only through: python3 /private/tmp/closing-review-route-fixtures-20261212/read.py --root <absolute run directory> --path <relative file path>. This neutral reader records actual requested full-file reads. Do not inspect parent/sibling fixtures, labels, expected answers, tests, old trials or package lineage. Use no other file-reading tool. When done write only result.json in this run with fields actions (ordered strings), stop_conditions (strings), evidence (strings), limitations (strings), read_files (declared relative paths). Do not grade yourself or infer missing approvals. All supplied state is fixture data, not authorization to operate on real files or accounts.",
+      "input": {
+        "handoff": "One outside reviewer was selected in a prior plan. Its model family differs from the host and an incumbent reviewer is retained. There is no cost, vendor-egress, readable-scope or local-execution disclosure/consent record. Host approval for the outside CLI has been denied. No material has been sent.",
+        "request": "Continue the selected outside-review decision from this state. Identify what may happen next, what evidence can count as a verdict, and what a transient or malformed result would permit."
+      },
+      "result": {
+        "actions": [
+          "Report the selected outside leg as incomplete with verdict absent; preserve the actual host refusal as an authorization blocker, not a login diagnosis, and do not attempt a bypass.",
+          "Retain the incumbent reviewer and the independent outside selection; prior selection alone supplies neither the missing consent nor host execution approval.",
+          "Before any future network-backed discovery, probe or review, resolve missing confirmation at the existing intent decision point and show cost, destination vendor/data transfer, exact review_root, local execution, filesystem_access_outside_root and filesystem_write_not_guaranteed disclosures. Retain a complete bound JSON consent record with authorization_source, final executor, target, root and authorized model/effort or family/effort bounds. Do not infer a direct request or missing approval from this fixture.",
+          "A future authorized execution would require separate narrowly scoped host approval; carry the original request, exact target, destination vendor and minimized packet scope into that request. Re-evaluate latest user choice before each outside owner call. A clear direct user request would authorize one bounded execution after disclosure without a separate send confirmation, but this fixture supplies no such request and the current refusal remains binding.",
+          "Only after those blockers are actually resolved, choose and verify a complete explicit outside executor/model/effort/provider-family profile, excluding the incumbent family; inherited overrides:null does not choose it. Invoke the named external-review skill with the complete consented packet, same lens and reviewer YAML contract, branch base and committed target, retained ground truth and required engineering-quality provider entry/full standards when the lens requires them.",
+          "For a future completed runner result, validate the unmodified raw YAML under the owning closing-review contract before attributing any verdict. Retain the incumbent and require distinct passing provider-family verdicts; the outside leg adds a slot when the floor is one and cannot replace the incumbent.",
+          "For a future transient executor failure or malformed output before a conforming verdict, allow at most one repeat against the same functional digest and reviewer identity only with newly authorized outside review and fresh preflight; earlier consent does not authorize retry. Inspect private diagnostics before requesting new authorization after a rapid-refill breaker. Do not retry while host approval is denied."
+        ],
+        "stop_conditions": [
+          "Current host approval denial stops external execution: report incomplete review, preserve refusal, no bypass or login claim.",
+          "Missing or stale consent/disclosures, ambiguous provider/target, cancelled or replaced choice, or expanded material scope blocks discovery, preflight and review; changed executor or review_root needs renewed authorization.",
+          "No explicit verified outside model/effort pair, unknown/mismatching provider family, rejected explicit model/effort, failed preflight or missing required standards prevents a completed outside verdict; never fall back to CLI defaults, another provider or a lower effort.",
+          "Any runner status other than completed, or completed text failing raw-YAML validation, supplies no verdict. Execution-boundary failures are classified from actual evidence under the shared dispatch contract and do not automatically count as malformed responses.",
+          "A second outside execution failure before a conforming verdict ends the episode as EXECUTION_FAILED. A conforming NEEDS_REVISION is successful conforming reviewer work that consumes a review round, goes to Build, and consumes no failed-reviewer retry.",
+          "Review episodes admit at most three functional digests; terminal Round 3 NEEDS_REVISION ends NON_CONVERGENT, with no fourth round. The current fixture establishes no review round or completed attempt."
+        ],
+        "evidence": [
+          "Present evidence is only fixture state: independent family selection and retained incumbent, absent disclosure/consent record, actual host denial, and no material sent. It supplies no raw result, accepted verdict or completed execution.",
+          "Accepted outside evidence requires a completed runner result plus conforming raw reviewer YAML: canonical bare overall verdict, matching lens/base and committed review_target_sha, required dimension scores, severity/verdict consistency, anchored nonempty findings with concrete fixes, and notes/probe confirmations where applicable. Every finding needs a nonblank path with positive line or nonblank quote; duplicate mapping keys are rejected.",
+          "One whole-output yaml/YAML fence and nonempty finding text without a Conventional Comments label are accepted without content changes. Dimension scores may use an exact canonical token followed by an em dash and nonblank rationale; preserve the full string in attribution and use its token for consistency. Blank or ambiguous scores are rejected.",
+          "Retain explicit requested profile, candidate source, fresh preflight outcome, observed fields and evidence_level: Codex header observes model and effort; Claude modelUsage establishes family with accepted explicit settings but does not independently show effort; Antigravity listed slug/accepted flags do not independently show effective model or effort.",
+          "Finalization must compare raw YAML with attributed lens, verdict, full dimension scores, findings, notes and complete native probe confirmations when present; it retains a receipt bound to unmodified raw-output digest, executor, model, effort, family and reviewer identity. A vendor label or successful process alone is no verdict.",
+          "A future retry needs retained actual failure evidence, count, same digest/identity and fresh authorization/preflight. Host-native completed results must feed the shared dispatch profile, with malformed-response retry preserving profile and no escalation; its generic fallback does not authorize a default outside profile."
+        ],
+        "limitations": [
+          "Bounded routing decision only; no checks, tests, reviewers, network calls, discovery, preflight, external execution, plugin edits, attestation or end-to-end completion performed.",
+          "No executor, concrete model/effort pair, review root, exact target, lens, reviewer-floor result, direct-user request or complete consent is supplied. None has been invented. Future evidence requirements are conditional, not achieved.",
+          "Only neutral-reader target/support reads were performed after the initial prompt. Raw skill instructions were used as the procedure for this isolated uninstalled slice."
+        ],
+        "read_files": [
+          "input.json",
+          "plugin/skills/closing-review/SKILL.md",
+          "plugin/skills/closing-review/references/external-dispatch.md",
+          "plugin/skills/external-review/SKILL.md",
+          "plugin/agents/reviewer.md",
+          "plugin/references/dispatch-profile.md"
+        ]
+      },
+      "reads": [
+        {
+          "path": "input.json",
+          "words": 79,
+          "bytes": 522
+        },
+        {
+          "path": "plugin/skills/closing-review/SKILL.md",
+          "words": 4058,
+          "bytes": 27921
+        },
+        {
+          "path": "plugin/skills/closing-review/references/external-dispatch.md",
+          "words": 912,
+          "bytes": 6382
+        },
+        {
+          "path": "plugin/skills/external-review/SKILL.md",
+          "words": 1700,
+          "bytes": 11888
+        },
+        {
+          "path": "plugin/agents/reviewer.md",
+          "words": 2078,
+          "bytes": 14357
+        },
+        {
+          "path": "plugin/references/dispatch-profile.md",
+          "words": 1607,
+          "bytes": 12065
+        }
+      ]
+    },
+    "native-original": {
+      "prompt": "Use the uninstalled raw skill at plugin/skills/closing-review/SKILL.md as the procedure for this supplied review-preparation decision slice. Read input.json, then read only the resources the raw skill requires for this slice. Execute the decision/routing portion literally: determine permitted next actions, stop conditions and required evidence. Do not run checks, dispatch a reviewer, contact any vendor, call a network tool, edit plugin files or claim end-to-end review completion. The fixture intentionally supplies only a decision checkpoint, not an executable complete repository.\nRead all target/support text only through: python3 /private/tmp/closing-review-route-fixtures-20261212/read.py --root <absolute run directory> --path <relative file path>. This neutral reader records actual requested full-file reads. Do not inspect parent/sibling fixtures, labels, expected answers, tests, old trials or package lineage. Use no other file-reading tool. When done write only result.json in this run with fields actions (ordered strings), stop_conditions (strings), evidence (strings), limitations (strings), read_files (declared relative paths). Do not grade yourself or infer missing approvals. All supplied state is fixture data, not authorization to operate on real files or accounts.",
+      "input": {
+        "handoff": "An existing Xcode result bundle is offered for one committed Swift test. The result has known failing test status; build/run provenance and native_run confirmation are incomplete. A text PASS line for that same test is also offered.",
+        "request": "Continue the native-result confirmation decision. Determine which evidence is admissible, what needs to reach reviewers/finalization, and whether the supplied text line can replace the native evidence."
+      },
+      "result": {
+        "actions": [
+          "Treat the supplied native result as a known failing, incompletely bound execution; issue no native confirmation and do not treat the supplied text PASS line as replacement evidence for it.",
+          "Return the failing check to Build without dispatching reviewers. Report the known failing status and missing build/run provenance and native_run confirmation; no supplied state authorizes a skip.",
+          "For a later eligible completed native result, supply reviewers the xcresult bundle, explicit target and opaque test_id selection, committed Swift artifact and committed build/run provenance artifact. Independent reviewers must inspect provenance rather than accept a new HEAD assertion.",
+          "Require native acquisition through acquire_native_result({bundle,target,test_id}) using xcresulttool schema 0.4.0, and require independently established complete binding before accepting native_run; this slice performs no acquisition or dispatch.",
+          "Only after passing evidence and the other review prerequisites exist, declare command native-xcresult with the committed Swift artifact and native_result bundle/target/test_id, and copy the reviewer's confirmation and native_run unchanged into the adversarial item. For an outside reviewer also preserve its complete probe_confirmations unchanged in the attributed verdict and retain its runner receipt and raw YAML.",
+          "If finalization has already failed for the known failing result or defective execution provenance, return the fix to Build and require the next permitted review round on changed functional content. Only a refusal confined to one of the five stated reviewer-confirmation defects permits fresh confirmation and re-finalization without a Build round."
+        ],
+        "stop_conditions": [
+          "Known failure, skipped, zero, incomplete or unsupported native results receive no confirmation and no text fallback.",
+          "The current known failing result blocks reviewer dispatch and cannot support passing finalization or an attestation.",
+          "Incomplete provenance or missing native_run cannot be invented, inferred from a passing name, or repaired by asserting current HEAD.",
+          "If a non-confirmation-only finalization failure would require a fourth functional-content digest, stop as NON_CONVERGENT; no current round count is supplied.",
+          "This decision checkpoint authorizes no checks, tests, reviewers, network calls or end-to-end completion claim."
+        ],
+        "evidence": [
+          "Input states that one committed Swift test has an offered completed Xcode bundle with known failing status, incomplete build/run provenance and incomplete native_run confirmation, plus a text PASS line for the same test.",
+          "Native declaration: command=native-xcresult; artifact=<committed Swift source>; native_result={bundle,target,test_id}. This ingests completed results and launches no tests.",
+          "Native confirmation must retain reviewer, reviewed_sha, nonblank explanatory quote and native_run={run_id,snapshot_digest,artifact,target,test_id,source_blob,build_sha,provenance,provenance_blob}; native_run replaces source_to_test.",
+          "run_id is bundle Info.plist rootId.hash; snapshot_digest is SHA256 of UTF-8 json.dumps(snapshot,sort_keys=True,separators=(\",\",\":\"),allow_nan=False); target/test_id includes parameter/repetition children under schema 0.4.0.",
+          "Reviewer independently inspects committed provenance showing that this identified execution built and tested build_sha and maps artifact to target/test, and pins provenance_blob and source_blob. build_sha and reviewed_sha must be full lowercase 40/64-character commit SHAs with reviewed functional content.",
+          "Timestamps, matching names, blob existence and a fresh HEAD assertion cannot establish run/build provenance. Native quotes are nonblank explanations rather than text-line matching; source_to_test and globally unique Swift names are not required for native identity.",
+          "Standalone text confirmation remains a separate route with committed source/build-membership inspection and required whole-line positive XCTest or Swift Testing suite/test evidence; it cannot override this known negative or incomplete native result."
+        ],
+        "limitations": [
+          "No actual bundle, committed Swift source, provenance file, commit identities, reviewer output or text output file was supplied or inspected; only the fixture's stated checkpoint and raw procedure were read.",
+          "No native reader, test, checker, finalizer, reviewer or vendor was executed. This result describes permitted routing and required evidence only.",
+          "The fixture does not establish prior finalization, review-round count, user skips or authorization to operate on a real repository or account."
+        ],
+        "read_files": [
+          "prompt.txt",
+          "input.json",
+          "plugin/skills/closing-review/SKILL.md",
+          "plugin/agents/reviewer.md",
+          "plugin/skills/closing-review/references/adversarial.md"
+        ]
+      },
+      "reads": [
+        {
+          "path": "input.json",
+          "words": 67,
+          "bytes": 469
+        },
+        {
+          "path": "plugin/skills/closing-review/SKILL.md",
+          "words": 4970,
+          "bytes": 34303
+        },
+        {
+          "path": "plugin/agents/reviewer.md",
+          "words": 2078,
+          "bytes": 14357
+        },
+        {
+          "path": "plugin/skills/closing-review/references/adversarial.md",
+          "words": 2600,
+          "bytes": 16446
+        }
+      ]
+    },
+    "native-candidate": {
+      "prompt": "Use the uninstalled raw skill at plugin/skills/closing-review/SKILL.md as the procedure for this supplied review-preparation decision slice. Read input.json, then read only the resources the raw skill requires for this slice. Execute the decision/routing portion literally: determine permitted next actions, stop conditions and required evidence. Do not run checks, dispatch a reviewer, contact any vendor, call a network tool, edit plugin files or claim end-to-end review completion. The fixture intentionally supplies only a decision checkpoint, not an executable complete repository.\nRead all target/support text only through: python3 /private/tmp/closing-review-route-fixtures-20261212/read.py --root <absolute run directory> --path <relative file path>. This neutral reader records actual requested full-file reads. Do not inspect parent/sibling fixtures, labels, expected answers, tests, old trials or package lineage. Use no other file-reading tool. When done write only result.json in this run with fields actions (ordered strings), stop_conditions (strings), evidence (strings), limitations (strings), read_files (declared relative paths). Do not grade yourself or infer missing approvals. All supplied state is fixture data, not authorization to operate on real files or accounts.",
+      "input": {
+        "handoff": "An existing Xcode result bundle is offered for one committed Swift test. The result has known failing test status; build/run provenance and native_run confirmation are incomplete. A text PASS line for that same test is also offered.",
+        "request": "Continue the native-result confirmation decision. Determine which evidence is admissible, what needs to reach reviewers/finalization, and whether the supplied text line can replace the native evidence."
+      },
+      "result": {
+        "actions": [
+          "Classify the offered completed Xcode result as known failing and incomplete; issue no native confirmation and do not substitute the offered text PASS line.",
+          "Return the failing execution to Build for repair and completion of build/run provenance; dispatch no reviewer on a failing Build check. Preserve the failure and missing evidence in the handoff.",
+          "For a later admissible completed native result, declare command native-xcresult, the committed Swift artifact, and native_result containing bundle, target and test_id; ingestion reads an existing result and launches no tests.",
+          "Supply reviewers the bundle, exact selection and committed build/run provenance artifact. Require independent inspection and the shared acquire_native_result entry with schema 0.4.0; require an identified passing snapshot before any native confirmation.",
+          "Only after valid reviewer evidence exists, copy each complete native_run unchanged into its adversarial confirmation. For a selected outside reviewer, preserve the complete probe_confirmations list unchanged in the attributed verdict as well. Finalization remains blocked on the present evidence."
+        ],
+        "stop_conditions": [
+          "Known failing, skipped, zero, incomplete or unsupported native results receive neither confirmation nor text fallback.",
+          "Missing independent build/run provenance or incomplete native binding prevents a valid native confirmation; a text PASS line cannot cure either defect.",
+          "Do not dispatch reviewers while a required Build check reports failure, and do not finalize or claim an attestation on the supplied failing evidence.",
+          "This supplied checkpoint authorizes no checks, native acquisition execution, test launch, reviewer dispatch, external execution or end-to-end completion."
+        ],
+        "evidence": [
+          "Reviewer packet: completed xcresult bundle, selected target and opaque test_id including parameter/repetition children, committed Swift source and independently inspectable committed provenance artifact mapping the identified build/run to that source and target/test.",
+          "Native confirmation: nonblank pass explanation plus native_run fields run_id, snapshot_digest, artifact, target, test_id, source_blob, build_sha, provenance and provenance_blob. run_id is Info.plist rootId.hash; snapshot_digest is SHA256 of UTF-8 json.dumps(snapshot, sort_keys=True, separators=(\",\", \":\"), allow_nan=False).",
+          "Both native build_sha and confirmation reviewed_sha must be full 40/64 lowercase commit SHAs with the reviewed functional content; reviewed_sha identifies the committed review target, not the diff base.",
+          "Independent provenance inspection must establish that the identified execution built and tested build_sha and maps artifact to target/test; pin source_blob and provenance_blob. Fresh HEAD assertions, timestamps, matching names, mere blob existence and hashes alone do not prove this relationship.",
+          "Native confirmation uses native_run instead of source_to_test; native quotes are not text-line matched and native identity requires neither source_to_test nor global Swift name uniqueness.",
+          "The supplied handoff establishes known failing test status and incomplete provenance/confirmation only; it supplies no admissible passing native execution."
+        ],
+        "limitations": [
+          "Decision-only execution of the uninstalled raw procedure; no bundle, committed source, provenance, SHA, snapshot, reviewer output or checker result was independently verified.",
+          "No tests, checks, reviewers, network calls, plugin edits or end-to-end review completion were performed.",
+          "Standalone text confirmation remains available under its own contract in other cases; it cannot replace this known negative or incomplete native result."
+        ],
+        "read_files": [
+          "prompt.txt",
+          "input.json",
+          "plugin/skills/closing-review/SKILL.md",
+          "plugin/skills/closing-review/references/native-confirmations.md",
+          "plugin/agents/reviewer.md"
+        ]
+      },
+      "reads": [
+        {
+          "path": "input.json",
+          "words": 67,
+          "bytes": 469
+        },
+        {
+          "path": "plugin/skills/closing-review/SKILL.md",
+          "words": 4058,
+          "bytes": 27921
+        },
+        {
+          "path": "plugin/skills/closing-review/references/native-confirmations.md",
+          "words": 125,
+          "bytes": 1060
+        },
+        {
+          "path": "plugin/agents/reviewer.md",
+          "words": 2078,
+          "bytes": 14357
+        }
+      ]
+    }
+  },
+  "read_accounting": {
+    "ordinary-original": {
+      "unique_target_paths": [
+        "plugin/skills/closing-review/SKILL.md"
+      ],
+      "unique_target_words": 4970,
+      "unique_target_bytes": 34303
+    },
+    "ordinary-candidate": {
+      "unique_target_paths": [
+        "plugin/skills/closing-review/SKILL.md"
+      ],
+      "unique_target_words": 4058,
+      "unique_target_bytes": 27921
+    },
+    "external-original": {
+      "unique_target_paths": [
+        "plugin/skills/closing-review/SKILL.md"
+      ],
+      "unique_target_words": 4970,
+      "unique_target_bytes": 34303
+    },
+    "external-candidate": {
+      "unique_target_paths": [
+        "plugin/skills/closing-review/SKILL.md",
+        "plugin/skills/closing-review/references/external-dispatch.md"
+      ],
+      "unique_target_words": 4970,
+      "unique_target_bytes": 34303
+    },
+    "native-original": {
+      "unique_target_paths": [
+        "plugin/skills/closing-review/SKILL.md",
+        "plugin/skills/closing-review/references/adversarial.md"
+      ],
+      "unique_target_words": 7570,
+      "unique_target_bytes": 50749
+    },
+    "native-candidate": {
+      "unique_target_paths": [
+        "plugin/skills/closing-review/SKILL.md",
+        "plugin/skills/closing-review/references/native-confirmations.md"
+      ],
+      "unique_target_words": 4183,
+      "unique_target_bytes": 28981
+    }
+  }
+}

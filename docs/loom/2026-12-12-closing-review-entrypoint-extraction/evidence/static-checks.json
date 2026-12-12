@@ -1,0 +1,23 @@
+{
+  "original_revision": "5b2fdcb7ab1238f20872e5a97f00e10c01fafbfb",
+  "external_body_preserved_after_path_rebase": true,
+  "native_body_preserved_after_path_rebase": true,
+  "whole_entry_reconstructed_byte_for_byte": true,
+  "other_original_package_files_unchanged": true,
+  "gate_identities_unchanged": [
+    "review.absence-recovery",
+    "review.external-dispatch",
+    "review.probe-graduation",
+    "review.bounded-episode"
+  ],
+  "direct_reference_links_resolve": true,
+  "entry_words": [
+    4970,
+    4058
+  ],
+  "package_words": [
+    11188,
+    11313
+  ],
+  "population": "UTF-8 files; whitespace-separated words, not tokens or runtime context"
+}

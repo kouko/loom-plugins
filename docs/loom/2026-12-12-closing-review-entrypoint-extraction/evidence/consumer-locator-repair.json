@@ -1,0 +1,94 @@
+{
+  "defect_class": "entrypoint-only test locators lose directly extracted obligations",
+  "search_roots": [
+    "tests/",
+    "loom-code/tests/",
+    "loom-design/tests/",
+    "loom-workflow/tests/"
+  ],
+  "search_command": [
+    "rg",
+    "-l",
+    "closing-review.*SKILL|CLOSING_REVIEW",
+    "tests/",
+    "loom-code/tests/",
+    "loom-design/tests/",
+    "loom-workflow/tests/"
+  ],
+  "matched_modules": [
+    "loom-code/tests/test_acceptance_test_report_shape.py",
+    "loom-code/tests/test_adversarial_ship_memory_timing.py",
+    "loom-code/tests/test_agent_model_frontmatter.py",
+    "loom-code/tests/test_closing_review_recovery_rules.py",
+    "loom-code/tests/test_contract_manifest.py",
+    "loom-code/tests/test_dispatch_profile_contract.py",
+    "loom-code/tests/test_loom_attestation.py",
+    "loom-code/tests/test_loom_checker_cli.py",
+    "loom-code/tests/test_loom_runtime_skill_commands.py",
+    "loom-code/tests/test_matching_attestation_reentry_hands_to_ship.py",
+    "loom-code/tests/test_probes_language_policy.py",
+    "loom-code/tests/test_readme_review_order.py",
+    "loom-code/tests/test_review_convergence_contract.py",
+    "loom-code/tests/test_simplified_station_text.py",
+    "loom-code/tests/test_sync_before_review_text.py",
+    "loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py"
+  ],
+  "instances_requiring_fix": [
+    "loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py::test_named_direct_request_authorizes_one_review_without_repeat_confirmation",
+    "loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py::test_outside_authorization_is_refreshed_at_each_external_boundary",
+    "loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py::test_named_review_continues_after_disclosure_and_respects_host_refusal"
+  ],
+  "existing_already_adapted": [
+    "loom-code/tests/test_closing_review_recovery_rules.py::test_outside_retry_requires_new_authorization_in_both_owner_clauses"
+  ],
+  "focused_red": {
+    "failed": 3,
+    "passed": 10,
+    "seconds": 0.03
+  },
+  "all_matching_modules_green": {
+    "passed": 263,
+    "seconds": 32.27,
+    "command": [
+      "uv",
+      "run",
+      "--offline",
+      "--isolated",
+      "--with-requirements",
+      "requirements-package-tests.lock",
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "loom-code/tests/test_acceptance_test_report_shape.py",
+      "loom-code/tests/test_adversarial_ship_memory_timing.py",
+      "loom-code/tests/test_agent_model_frontmatter.py",
+      "loom-code/tests/test_closing_review_recovery_rules.py",
+      "loom-code/tests/test_contract_manifest.py",
+      "loom-code/tests/test_dispatch_profile_contract.py",
+      "loom-code/tests/test_loom_attestation.py",
+      "loom-code/tests/test_loom_checker_cli.py",
+      "loom-code/tests/test_loom_runtime_skill_commands.py",
+      "loom-code/tests/test_matching_attestation_reentry_hands_to_ship.py",
+      "loom-code/tests/test_probes_language_policy.py",
+      "loom-code/tests/test_readme_review_order.py",
+      "loom-code/tests/test_review_convergence_contract.py",
+      "loom-code/tests/test_simplified_station_text.py",
+      "loom-code/tests/test_sync_before_review_text.py",
+      "loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py"
+    ],
+    "environment": {
+      "UV_CACHE_DIR": "/private/tmp/loom-closing-review-uv"
+    }
+  },
+  "release_green": {
+    "passed": 58,
+    "seconds": 0.16,
+    "files": [
+      "loom-workflow/tests/scripts/test_release_metadata.py",
+      "loom-code/tests/test_write_plan_station_text.py"
+    ]
+  },
+  "gate_registration": "review.external-dispatch stays unique inline, its existing executable eval registration unchanged",
+  "scope": "Existing tests retain all original assertions and affirmative/negated synthetic checks; only the directly routed procedure locator changes. Runtime text unchanged."
+}

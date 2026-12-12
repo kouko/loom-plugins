@@ -29,6 +29,16 @@ CLOSING_REVIEW = SKILL_DIR.parents[2] / "loom-code/skills/closing-review/SKILL.m
 sys.path.insert(0, str(SKILL_DIR.parents[2] / "loom-code/scripts"))
 from prose_pin import affirms  # noqa: E402
 
+
+def _closing_review_contract():
+    """Follow the owner's direct gate route instead of assuming its file location."""
+    entry = CLOSING_REVIEW.read_text(encoding="utf-8")
+    gate = entry.split("<!-- gate: review.external-dispatch -->", 1)[1].split("<!-- /gate -->", 1)[0]
+    route = re.search(r"\]\((references/[^)]+)\)", gate)
+    assert route is not None, "closing-review must directly route the outside procedure"
+    return entry + "\n" + (CLOSING_REVIEW.parent / route.group(1)).read_text(encoding="utf-8")
+
+
 READMES = [
     (README_EN, "README.md (EN)"),
     (README_JA, "README.ja.md (JA)"),
@@ -187,7 +197,7 @@ def test_named_direct_request_authorizes_one_review_without_repeat_confirmation(
     skill = SKILL.read_text(encoding="utf-8")
     handoff = DETECTION.read_text(encoding="utf-8")
     external = EXTERNAL_REVIEW.read_text(encoding="utf-8")
-    closing = CLOSING_REVIEW.read_text(encoding="utf-8")
+    closing = _closing_review_contract()
     for text in (skill, handoff, external, closing):
         assert "authorization_source" in text
         assert "direct user request" in text
@@ -202,7 +212,7 @@ def test_outside_authorization_is_refreshed_at_each_external_boundary():
     surfaces = {
         "advisor": SKILL.read_text(encoding="utf-8"),
         "external": EXTERNAL_REVIEW.read_text(encoding="utf-8"),
-        "closing": CLOSING_REVIEW.read_text(encoding="utf-8"),
+        "closing": _closing_review_contract(),
     }
     pins = (
         ("re-evaluate", "all conversation turns", "Immediately before each owner call"),
@@ -237,7 +247,8 @@ def test_named_review_continues_after_disclosure_and_respects_host_refusal():
             ("Carry", "original user request", "target", "destination", "packet scope", "host execution request"),
             ("Report", "second user answer", "failed uninterrupted-execution acceptance"))
     for path in (SKILL, DETECTION, EXTERNAL_REVIEW, CLOSING_REVIEW):
-        prose = " ".join(path.read_text(encoding="utf-8").split())
+        body = _closing_review_contract() if path == CLOSING_REVIEW else path.read_text(encoding="utf-8")
+        prose = " ".join(body.split())
         for verb, *literals in pins:
             assert affirms(prose, verb, *literals), (path, literals)
     for verb, *literals in pins:

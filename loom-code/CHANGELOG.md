@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.101.0] — 2026-12-12 — Load conditional closing-review procedures
+
+- Move external-dispatch and native-confirmation details into directly routed references, preserving consent and result-validation boundaries.
+- Keep ordinary review instructions inline and preserve existing external retry test coverage through the new resource location.
+
 ## [3.100.1] — 2026-12-12 — Follow bundled station summary in contract tests
 
 - Test-only: cross-station contract checks read the directly routed write-spec summary while retaining all assertions. Runtime guidance and checker behavior are unchanged.
