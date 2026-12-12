@@ -123,6 +123,8 @@ def test_points_at_the_entry_station_instead_of_inlining_the_table(empty_repo):
     context = _context(_run(empty_repo))
     assert "SKILL.md" in context
     assert "capture-intent" in context and "write-plan" in context
+    assert "follow its mandatory Station summary reference" in context
+    assert "read it in full before starting" in context
     # the summary table itself must NOT be inlined
     assert "|---" not in context
 

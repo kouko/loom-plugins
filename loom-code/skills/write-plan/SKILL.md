@@ -9,6 +9,8 @@ version: 1.0.1
 
 Relative paths in this document are relative to this skill's own directory.
 
+Before starting this station, read its Station summary reference in full.
+
 Turn one intent into `docs/loom/<change-id>/plan.md`: waved tasks with files,
 Acceptance ownership, positive and negative or boundary cases, and risk. Do **not**
 implement or ask the user to approve task splitting; decide and record why.
@@ -87,15 +89,7 @@ questions in intent; never create a substitute plan.
 
 ## Station summary
 
-| station | artifact | who decides | checker | checkpoint |
-|---|---|---|---|---|
-| capture-intent | intent — `docs/loom/intent/<change-id>.md`; `PRINCIPLES.md` and `DESIGN.md` at the repo root are side outputs of the tools it calls | user — decision point ① | `intent.schema`, `intent.product-no-identifiers`, `intent.needs-design-reason`, `intent.needs-design-recompute` | N/A |
-| write-spec | spec — `docs/loom/<change-id>/spec.md` | user — decision point ②, product only; agent declares pre-build risk | `intake.confirmed`, `standing.product-principles-reject` | `required`: one independent `spec+adversarial` reviewer, no independent acceptance testing; `not-required`: none |
-| write-plan | plan — `docs/loom/<change-id>/plan.md` | agent-decided (runs ① itself when loom-design is absent) | `intake.confirmed`, `intake.confirmed-behavior`, `intake.spec-ready`, `intake.test-case-pair` | a fresh `plan`-lens reviewer checks for a simpler shape before Build; invokes the required spec review only when it authored the spec |
-| build | diff — commits on the change branch | agent-decided | task and integration tests; at the end of Build, an independent adversary's committed adversarial programs and the complete package suite, which must pass before hand-off | no formal review during Build; one closing review follows completed functional work |
-| closing-review | generated `docs/loom/<change-id>/attestation.json`, plus an acceptance test report when needed | fresh-context reviewers; reviewer count comes from the installed Review policy | reviewers see only content that passed Build's checks; `finalize-review` reuses Build's suite run if content unchanged, reruns adversarial programs | branch end, or again only after functional content changes |
-| ship | diff / PR — the pushed change branch and its pull request | automatic for canonical intent authorization; one user decision for a legacy intent; merge is separate | `push.contextual-body` and `publish.preconditions`; the verification status is disclosed, not a refusal; no functional replay | before push; publication-only fixes reuse matching evidence |
-| maintain | intent — a fresh `docs/loom/intent/<change-id>.md` | agent (dedupe is mechanical) | `intent.schema`, `intent.needs-design-reason`, `intent.needs-design-recompute`, `intent.product-no-identifiers` on a new intent | before hand-off to write-plan |
+Read `references/station-summary.md` for the station summary.
 
 ## What you will be asked, in plain words
 
@@ -362,22 +356,11 @@ Apply the same exit-code and text interpretation from the intake check above.
 
 ### Resolve `second-vendor: suggest`
 
-Run this after the plan's Risk lines exist and both checks pass. Load
-`references/second-vendor-ask-and-docs-lint.md`. Probe only the eligible
-other-vendor CLIs described there, then pass one JSON object on stdin with
-exactly these keys: `contract_version` (integer 1), `configured_mode`,
-`host_vendor`, `usable_vendors`, `risk_evidence` (anchored risk evidence),
-`response` (`pending` | `decline` | `accept`), `response_vendor` (only with
-`accept`), `review_started` (whether Closing Review has started), and
-`fixed_vendor` (only in fixed mode), to:
-
-```
-"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair --script second_vendor_policy.py
-```
-
-Treat the JSON result as the decision: render its `notice_kind`,
-`notice_vendor`, and `recommendation_reasons`; do not repeat risk mapping.
-The reference owns notice timing and the no-listener boundary.
+Run this after the plan's Risk lines exist and both checks pass. Read
+[the complete second-vendor policy](references/second-vendor-ask-and-docs-lint.md)
+in full before the availability probe or policy invocation, then follow its
+input and result procedure. A suggestion grants no execution authorization;
+continue without waiting for an answer.
 
 **Forks you decided yourself.** Every one gets a one-line reason on its
 task: what you chose and why. Check existing decisions, project evidence,

@@ -148,12 +148,40 @@ def _policy_accepted_fields() -> set[str]:
     raise AssertionError("allowed set not found in second_vendor_policy.py")
 
 
-def test_suggest_station_names_every_policy_input_key() -> None:
+def _suggest_policy_owner(entry):
     section = _section(
-        SKILL.read_text(encoding="utf-8"), "### Resolve `second-vendor: suggest`"
+        entry.read_text(encoding="utf-8"), "### Resolve `second-vendor: suggest`"
     )
+    route = re.search(r"\]\((references/[^)]+)\)", section)
+    assert route, "suggest procedure must route directly to its policy authority"
+    assert "`contract_version`" not in section, "policy payload rules belong to policy owner"
+    return entry.parent / route.group(1)
+
+
+def test_suggest_station_names_every_policy_input_key(tmp_path) -> None:
+    import shutil
+
+    owner = _suggest_policy_owner(SKILL)
+    section = _section(SKILL.read_text(encoding="utf-8"), "### Resolve `second-vendor: suggest`")
+    section += owner.read_text(encoding="utf-8")
     named = set(re.findall(r"`([a-z_]+)`", section))
     assert _policy_accepted_fields() <= named
+    copied = tmp_path / "write-plan"
+    shutil.copytree(SKILL.parent, copied)
+    entry = copied / "SKILL.md"
+    owner = _suggest_policy_owner(entry)
+    before = {p.relative_to(copied): p.read_bytes() for p in copied.rglob("*") if p.is_file()}
+    with owner.open("a", encoding="utf-8") as stream:
+        stream.write("\nKeep policy payload diagnostics attributable to the actual invocation.\n")
+    assert {p.relative_to(copied) for p in copied.rglob("*") if p.is_file()
+            and p.read_bytes() != before[p.relative_to(copied)]} == {owner.relative_to(copied)}
+    text = entry.read_text(encoding="utf-8")
+    heading = "### Resolve `second-vendor: suggest`"
+    assert text.count(heading) == 1
+    entry.write_text(text.replace(heading, heading + "\n\nRequire `contract_version` here.", 1), encoding="utf-8")
+    assert entry.read_text(encoding="utf-8") != text
+    with pytest.raises(AssertionError):
+        _suggest_policy_owner(entry)
 
 
 def test_reference_has_no_none_mode_or_per_change_none_answer() -> None:
