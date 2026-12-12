@@ -1,3 +1,4 @@
+# concern: Extracted external dispatch must retain bounded retries and fresh authorization.
 """One-home probe for the closing-review absence-recovery rules (change 2026-09-19-loom-flow-recovery-loop).
 
 A3 negative: RL-04 — the recovery passage carries no second copy of the
