@@ -1,5 +1,5 @@
 # Conditional write-spec instructions — plan
-intent: 2026-12-05-write-spec-entrypoint-extraction@c3006bdd0
+intent: 2026-12-05-write-spec-entrypoint-extraction@f84e6a749bb3f0f86b04d589cf47487a2b1ff55f
 charter: 1.1
 
 ## Current State Evidence
@@ -84,3 +84,5 @@ charter: 1.1
 18. agent-decided — Parent's first complete package suite failed: 5 failed/3,089 passed in 141 seconds. One cross-station reader still assumed inline summary rows; four recipe-removal checks found historical recipe names in the December 9 raw archive outside the established change-record store. W1-08 addresses both integration classes without altering frozen runtime, historical trial results or retry counts. The adversary's committed program and concern remain unchanged.
 
 19. agent-decided — W1-08 focused observation: the two originally failing modules returned 4 failed/71 passed/1 warning in 107.18 seconds. Edits began while their nested copies were still executing, so this is not an immutable pristine-tree replay and does not replace the parent’s five-failure full-suite record. After the fix those same two modules returned 75 passed in 107.46 seconds; station and release-pin modules separately returned 78 passed. Archive bytes match the original Git blob exactly; frozen runtime, manifest synchronization and plan checks pass. No complete-suite rerun or independent verdict is claimed here.
+
+20. agent-decided — Finalization after Round 1’s two PASS reviews exposed canonical confirmation bookkeeping: intake.intent-version selects the exact subject “docs(loom): intent <change-id> confirmed”, so the later differently titled confirmation was ignored in favor of an older content identity. The user’s existing 2026-12-12 “合併吧” authorization supports the unchanged approved intent; canonical commit f84e6a749bb3f0f86b04d589cf47487a2b1ff55f changes only its status date. Content identity and intent_confirmed_sha remain ff53a112f87bb7284839edf47b4355d089098b99. This header now pins that canonical commit. No new user answer, requirement, Acceptance, Constraint or runtime change is introduced; the review episode and all earlier failure/retry records continue unchanged. Parent owns renewed Build/acceptance checks and same-reviewer Round 2.
