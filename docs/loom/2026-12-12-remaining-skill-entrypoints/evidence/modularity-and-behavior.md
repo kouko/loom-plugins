@@ -1,6 +1,6 @@
 # Modularity and bounded behavioral observations
 
-Seven skills were evaluated and changed under the renewed modularity-first intent. Eight new references and two existing authority consolidations isolate ten procedural/schema responsibilities. Entrypoint size is accounting, not the pass criterion.
+Seven skills were evaluated and changed under the renewed modularity-first intent. Eight new references and two existing authority consolidations provide ten owner files in this change, including two portable copies of the same shared-workflow schema. Entrypoint size is accounting, not the pass criterion.
 
 | Skill | Responsibility result | Executable evidence |
 |---|---|---|
