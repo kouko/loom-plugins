@@ -36,29 +36,62 @@ def _routes(skill):
     return routes
 
 
-def _sample(procedure):
-    # Probe the first substantive instruction, not a heading or table label.
-    # Later boilerplate (e.g. common privacy steps) can legitimately coincide.
-    return next(line.strip() for line in procedure.splitlines()
-                if len(line.strip()) >= 35 and not line.strip().startswith(("#", ">", "|")))
+def _normalize(text):
+    return re.sub(r"\s*\|\s*", "|", " ".join(text.split()))
+
+
+def _rules(procedure):
+    # Compare whole paragraphs and list items across different line wrapping.
+    # Even short data rows carry executable choices. Headers and dividers do not.
+    body = re.sub(r"^#+ .*?$|^\|[^\n]+\n\|[-: |]+$|^```\w*$", "", procedure, flags=re.M)
+    # Retain the original single-line probe even for a long opening paragraph.
+    rules = [line.strip() for line in body.splitlines()
+             if len(line.strip()) >= 35 and not line.strip().startswith(("#", ">", "|"))][:1]
+    for block in re.split(r"\n\s*\n|\n(?=[ \t]*(?:[-*] |\d+\. |\|))", body):
+        rule = block.strip()
+        if rule.startswith("|") or len(_normalize(rule)) >= 35:
+            rules.append(rule)
+    return rules
+
+
+# Sibling procedures share comment obligations and publication safeguards.
+# These exceptions never apply to the entry or a shared reference.
+SHARED_ITEMS = (
+    "- **MAY** — inline comments at important flow nodes",
+    "- **FORBIDDEN** — change-narration comments",
+    "- **MUST** — document parameters and return value",
+    "1. **Layer 1 — deterministic scan.**",
+    "2. **Layer 2 — conditional semantic judge.**",
+    "4. **Audited false-positive path.**",
+    "5. **Fail-closed (explicit).**",
+)
 
 
 def _check(skill):
     routes = _routes(skill)
     texts = _runtime(skill)
     assert routes, skill
-    assert len({path for _, path in routes.values()}) == len(routes)
+    owners = {path for _, path in routes.values()}
+    assert len(owners) == len(routes)
     for line, path in routes.values():
         assert line.endswith(f"]({path.relative_to(skill)}) |"), line
         assert texts.get(path, "").strip(), line
-        sample = " ".join(_sample(texts[path]).split())
+        rules = [_normalize(rule) for rule in _rules(texts[path])]
+        assert rules, path
         for source, text in texts.items():
             if source == skill / "SKILL.md":
                 text = text.replace(line, "", 1)
             assert path.name not in text, (source, path.name)
             if source != path:
-                assert sample not in " ".join(text.split()), ("duplicate rule", path, source)
+                _check_absent(rules, _normalize(text), source in owners, path, source)
     return {key: texts[path] for key, (_, path) in routes.items()}
+
+
+def _check_absent(rules, text, sibling, owner, source):
+    for rule in rules:
+        if sibling and rule.startswith(SHARED_ITEMS):
+            continue
+        assert rule not in text, ("duplicate rule", owner, source, rule)
 
 
 def _check_links(skill):
@@ -132,12 +165,14 @@ def test_capability_change_add_remove_and_locate(tmp_path, directory, key):
     routes = _routes(skill)
     row, owner = routes[key]
     sibling = next((path for _, path in routes.values() if path != owner), entry)
-    rule = _sample(before[key])
+    rules = [rule for rule in _rules(before[key]) if not rule.startswith(SHARED_ITEMS)]
+    rule = rules[0]
 
     # Leak an actual rule into each wrong location with its original still present.
-    for wrong in (entry, sibling):
+    later = next((item for item in rules if item.startswith("|")), rules[-1])
+    for wrong, leak in ((entry, rule), (sibling, rule), (entry, later), (sibling, later)):
         original = wrong.read_text()
-        wrong.write_text(original + "\n" + rule + "\n")
+        wrong.write_text(original + "\n" + "  ".join(leak.split()) + "\n")
         assert wrong.read_text() != original
         with pytest.raises(AssertionError, match="duplicate rule"):
             _check(skill)
@@ -164,8 +199,11 @@ def test_capability_change_add_remove_and_locate(tmp_path, directory, key):
     del expected[key]
     assert _check(skill) == expected
     _check_links(skill)
+    retired = {_normalize(item) for item in _rules(before[key]) + _rules(revised)}
+    siblings = {path for _, path in _routes(skill).values()}
     for path, text in _runtime(skill).items():
-        assert owner.name not in text and rule not in text and _sample(revised) not in text, path
+        assert owner.name not in text, path
+        _check_absent(retired, _normalize(text), path in siblings, owner, path)
     with sibling.open("a") as stream:
         stream.write(f"\n[retired]({owner.relative_to(skill)})\n")
     assert owner.name in sibling.read_text()
