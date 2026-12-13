@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.102.0] — 2026-12-12 — Isolate recovery and planning responsibilities
+
+- Route Ship recovery procedures to dedicated owners while retaining shared authorization boundaries.
+- Load the portable station summary before planning and keep second-vendor policy mechanics in their existing reference.
+
 ## [3.101.0] — 2026-12-12 — Load conditional closing-review procedures
 
 - Move external-dispatch and native-confirmation details into directly routed references, preserving consent and result-validation boundaries.

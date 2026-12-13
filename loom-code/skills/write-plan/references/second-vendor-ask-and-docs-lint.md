@@ -37,6 +37,28 @@ When the defaults file has no
 `second-vendor:` line, create it from the template if needed and record
 `- second-vendor: suggest — default non-blocking visibility (<date>)`.
 
+## Policy invocation
+
+The plugin root is `${CLAUDE_PLUGIN_ROOT}` on Claude Code; on any other host
+it is the directory three levels above this reference's directory
+(`references/` → `write-plan/` → `skills/` → the plugin root).
+
+Probe only the eligible other-vendor CLIs described in Availability probe
+above, then pass one JSON object on stdin with
+exactly these keys: `contract_version` (integer 1), `configured_mode`,
+`host_vendor`, `usable_vendors`, `risk_evidence` (anchored risk evidence),
+`response` (`pending` | `decline` | `accept`), `response_vendor` (only with
+`accept`), `review_started` (whether Closing Review has started), and
+`fixed_vendor` (only in fixed mode), to:
+
+```
+"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair --script second_vendor_policy.py
+```
+
+Treat the JSON result as the decision: render its `notice_kind`,
+`notice_vendor`, and `recommendation_reasons`; do not repeat risk mapping.
+This reference owns notice timing and the no-listener boundary.
+
 ## `second-vendor: suggest`
 
 Run the policy only after the plan's Risk lines exist. The policy owns risk

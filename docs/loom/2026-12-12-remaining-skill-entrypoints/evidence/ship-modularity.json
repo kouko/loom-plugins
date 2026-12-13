@@ -1,0 +1,48 @@
+{
+  "task": "W1-01 resumed after modularity-first confirmation; no task or retry reset",
+  "entry_words_before": 3440,
+  "entry_words_after": 3042,
+  "package_words_before": 3693,
+  "package_words_after": 3800,
+  "ownership": "Single Recovery procedures table owns selection. Connectivity and cleanup rules each live in their own file; shared entry carries common authority only.",
+  "future_edit": "A connection diagnostic or retry change edits connectivity-recovery.md and its own test module, leaving cleanup procedure/tests and shared entry untouched unless selection changes.",
+  "four_checks": [
+    "Change a copied actual registered procedure and verify only it changes.",
+    "Add a new procedure file and one actual table row; all original procedures unchanged.",
+    "Remove registered procedure, row and optional own test; stale runtime link and restored orphan test each fail.",
+    "Frozen original Never substitute raw Git push prohibition has one owner; copying it into shared entry or sibling is confirmed changed and rejected."
+  ],
+  "test_inventory": {
+    "original_tests": 15,
+    "retained": 15,
+    "new_criteria": 4,
+    "total": 19,
+    "changed_original_assertions": [
+      "test_ship_bounds_execution_context_network_recovery"
+    ],
+    "change_reason": "Only connection callsite expectation changed from recovery guidance above to applicable recovery procedure; all original assertion counts and other assertion ASTs preserved."
+  },
+  "preservation": "Original baseline entry reconstructs exactly after reversing documented relocation substitutions (verified before final test-only strengthening). No gate removed.",
+  "transformation_map": [
+    "Replace former duplicated route summaries with a single dispatch table.",
+    "Keep connectivity retry/denial rules in connectivity owner; redirect post-merge state to generic Ship recovery dispatch.",
+    "Cleanup owner retains canonical cleanup and original no-replay/kept/trunk/sweep rules; move lost-worktree fallback there from Handoff.",
+    "Replace cleanup bare section4 reference with direct ../SKILL.md.",
+    "Replace three recovery guidance above callsites with applicable procedure wording."
+  ],
+  "recorded_failures": [
+    "4 new criteria RED while original15 remained GREEN: no dispatch table.",
+    "Mechanical test relocation omitted constants and three original tests. Collection failure and AST inventory detected it, all restored; intermediate16-pass observation is not full-coverage evidence.",
+    "One generated analysis command blocked by dcg argv_unverified before execution; used literal standalone test command instead, no override."
+  ],
+  "focused_result": {
+    "exit_code": 0,
+    "stdout": "........................................................................ [ 69%]\n................................                                         [100%]\n104 passed in 3.35s\n",
+    "command": "UV_CACHE_DIR=/private/tmp/loom-closing-review-uv uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_ship_station_text.py loom-code/tests/test_ship_connectivity_recovery.py loom-code/tests/test_ship_cleanup_recovery.py loom-code/tests/test_simplified_station_text.py loom-code/tests/test_adversarial_ship_memory_timing.py loom-code/tests/test_probes_language_policy.py tests/test_skill_folder_flatness.py -q"
+  },
+  "limits": [
+    "Paired actors, independent acceptance and complete suite belong to coordinator.",
+    "No live network/Goal/Vault/cache/user-data operations.",
+    "Uncommitted Advisor work preserved and excluded."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "task": "W1-02 after modularity-first renewed confirmation c3a656cf; retains earlier draft history",
+  "ownership": "One existing report-contract owns format, rejection, report state/cost, untrusted marking, coverage/packet/provenance/qualified-blindness requirements. Shared entry only requires full reading before report authoring/validation and preserves owning-review contract distinction.",
+  "future_edit": "A report coverage-disclaimer requirement changes the report authority and its own relevant tests; explore/audit routing, packet rules and shared entry remain untouched.",
+  "retained_mode_reason": "Existing explore rules span routing/candidate/execution/roles and are coupled to common packet obligations. Extracting only final roles is incomplete; no new mode framework earns its added contract changes. Existing modes remain in place.",
+  "module_criteria": "No new independent capability module; consolidate an existing common report schema. Executable change isolation and locate/foreign-rule rejection apply; adding/removing a whole consultation mode is outside this consolidation.",
+  "tests": {
+    "new_positive": "Edit actual routed report owner in copied package; only that file changes; route and unrelated files unchanged.",
+    "new_negative": "Frozen original completeness prohibition copied into shared entry or sibling file is confirmed changed and rejected.",
+    "red": "2 failed/4 passed before removing duplicate report-specific summary from shared entry.",
+    "green": {
+      "exit_code": 0,
+      "stdout": "................................................                         [100%]\n48 passed in 3.31s\n",
+      "command": "UV_CACHE_DIR=/private/tmp/loom-closing-review-uv uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-workflow/tests/scripts/test_independent_advisor_compaction.py loom-workflow/tests/independent-advisor/test_independent_advisor_readmes.py loom-workflow/tests/scripts/test_independent_advisor_plugin_readmes.py tests/test_skill_folder_flatness.py -q"
+    }
+  },
+  "preservation": {
+    "entry_exactly_reconstructed_from_frozen_head_load_directive_and_moved_body": true,
+    "original_report_skeleton_rejection_keys_worked_examples_unchanged": true,
+    "remaining_six_original_package_files_unchanged": true,
+    "only_moved_body_correction": "Relative retry reference points to ../SKILL.md instead of described above; reconstructed to baseline for comparison."
+  },
+  "entry_words_before": 2809,
+  "entry_words_after": 2346,
+  "package_words_before": 7423,
+  "package_words_after": 7430,
+  "prior_record": "advisor-implementation.json describes earlier size-first draft (2381 entry words); retained historical evidence, superseded by this current measurement and ownership check.",
+  "limits": [
+    "Shared report remains mandatory for both consultation modes; no runtime-reading saving claim.",
+    "No external execution or paired actor in this task; coordinator owns behavioral comparisons."
+  ]
+}

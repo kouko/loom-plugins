@@ -22,8 +22,13 @@ def test_plugin_script_commands_use_repair_launcher() -> None:
     plan = texts[ROOT / "skills/write-plan/SKILL.md"]
     assert ('"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair '
             '--script checked_readonly.py contract --require 2.1') in plan
+    policy_route = re.findall(
+        r"\[[^\]]+\]\((references/second-vendor-ask-and-docs-lint\.md)\)", plan
+    )
+    assert len(policy_route) == 1
+    policy = texts[ROOT / "skills/write-plan" / policy_route[0]]
     assert ('"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair '
-            '--script second_vendor_policy.py') in plan
+            '--script second_vendor_policy.py') in policy
     assert ('"<loom-code>/scripts/loom-python" --repair '
             '--script external_review.py') in texts[ROOT / "skills/external-review/SKILL.md"]
     assert ('"<loom-code>/scripts/loom-python" --repair '
