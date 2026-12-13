@@ -10,3 +10,4 @@ def test_shell_formatter():
     row = "| shfmt | `shfmt -d` |"
     assert row in formatter.splitlines()
     assert reference.splitlines().count(row) == 1
+    assert "returns or exits with" in " ".join(reference.partition("\n## Formatter\n")[0].split())

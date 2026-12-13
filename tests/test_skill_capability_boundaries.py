@@ -67,12 +67,17 @@ SHARED_ITEMS = (
 )
 
 
-def _check(skill):
+def _check(skill, required=None):
     routes = _routes(skill)
     texts = _runtime(skill)
     assert routes, skill
     owners = {path for _, path in routes.values()}
     assert len(owners) == len(routes)
+    for key, rules in (required or {}).items():
+        owner = routes[key][1]
+        body = _normalize(texts[owner])
+        for rule in rules:
+            assert _normalize(rule) in body, ("missing owner rule", owner, rule)
     for line, path in routes.values():
         assert line.endswith(f"]({path.relative_to(skill)}) |"), line
         assert texts.get(path, "").strip(), line
@@ -168,15 +173,36 @@ def test_capability_change_add_remove_and_locate(tmp_path, directory, key):
     rules = [rule for rule in _rules(before[key]) if not rule.startswith(SHARED_ITEMS)]
     rule = rules[0]
 
-    # Leak an actual rule into each wrong location with its original still present.
+    # Keep the original obligations independent of the damaged copy. Exercise
+    # both duplication and relocation, including a trailing fallback after a table.
+    required = {key: rules}
+    assert _check(skill, required) == before
     later = next((item for item in rules if item.startswith("|")), rules[-1])
-    for wrong, leak in ((entry, rule), (sibling, rule), (entry, later), (sibling, later)):
+    for wrong in (entry, sibling):
         original = wrong.read_text()
-        wrong.write_text(original + "\n" + "  ".join(leak.split()) + "\n")
-        assert wrong.read_text() != original
-        with pytest.raises(AssertionError, match="duplicate rule"):
-            _check(skill)
-        wrong.write_text(original)
+        for leak in dict.fromkeys((rule, later, rules[-1])):
+            wrong.write_text(original + "\n" + "  ".join(leak.split()) + "\n")
+            assert _normalize(leak) not in _normalize(original)
+            assert _normalize(leak) in _normalize(wrong.read_text())
+            with pytest.raises(AssertionError, match="duplicate rule"):
+                _check(skill, required)
+            owner.write_text(before[key].replace(leak, "", 1))
+            assert _normalize(leak) not in _normalize(owner.read_text())
+            with pytest.raises(AssertionError, match="missing owner rule"):
+                _check(skill, required)
+            owner.write_text(before[key])
+            wrong.write_text(original)
+
+    # First delete from the pristine inventory. A trial route could mask
+    # a dependency on having at least two available procedures.
+    original_entry = entry.read_text()
+    entry.write_text(original_entry.replace(row + "\n", "", 1))
+    owner.unlink()
+    assert key not in _routes(skill) and not owner.exists()
+    assert _check(skill) == {name: text for name, text in before.items() if name != key}
+    _check_links(skill)
+    entry.write_text(original_entry)
+    owner.write_text(before[key])
 
     # Substitute a new rule through the same selector, leaving all other
     # observable routes and their entire procedures intact.
@@ -193,6 +219,7 @@ def test_capability_change_add_remove_and_locate(tmp_path, directory, key):
     entry.write_text(entry.read_text().replace(row, row + "\n" + added, 1))
     expected = {**before, key: revised, "Trial": extra.read_text()}
     assert _check(skill) == expected
+    _check_links(skill)
 
     entry.write_text(entry.read_text().replace(row + "\n", "", 1))
     owner.unlink()

@@ -10,3 +10,4 @@ def test_swift_formatter():
     row = "| swift-format | `swift-format lint` |"
     assert row in formatter.splitlines()
     assert reference.splitlines().count(row) == 1
+    assert "`///`" in reference.partition("\n## Formatter\n")[0]

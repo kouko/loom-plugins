@@ -10,3 +10,5 @@ def test_python_formatter():
     row = "| Black | `black --check` |"
     assert row in formatter.splitlines()
     assert reference.splitlines().count(row) == 1
+    assert "`uvx black --check`" in formatter
+    assert "PEP 257" in reference.partition("\n## Formatter\n")[0]

@@ -10,3 +10,4 @@ def test_typescript_formatter():
     row = "| Prettier | `prettier --check` |"
     assert row in formatter.splitlines()
     assert reference.splitlines().count(row) == 1
+    assert "TSDoc / JSDoc" in reference.partition("\n## Formatter\n")[0]
