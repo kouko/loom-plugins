@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.102.1] — 2026-12-12 — coding-style self-check names machine checks
+
+- The coding-style Self-check now lists the formatter check-mode commands and the bundled comment checker before the read-through items; docstring meaning stays a reading judgement.
+
 ## [3.102.0] — 2026-12-12 — Isolate recovery and planning responsibilities
 
 - Route Ship recovery procedures to dedicated owners while retaining shared authorization boundaries.
