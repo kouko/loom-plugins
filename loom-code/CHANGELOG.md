@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.103.0] — 2026-12-13 — coding-style carries the dbt model style
+
+- coding-style now bundles the dbt-model-style rules (`references/dbt-model.md`), its references, self-check checklist and `scripts/validate_header.py`, and routes dbt model work to them; an agent reading only coding-style can write dbt models by the current rules.
+- loom-workflow:dbt-model-style is unchanged and keeps an identical copy during the transition; a repository test (`tests/test_coding_style_dbt_copy_identity.py`) keeps the two copies in step.
+- Plain (non-dbt) SQL is not covered yet.
+
 ## [3.102.1] — 2026-12-12 — coding-style self-check names machine checks
 
 - The coding-style Self-check now lists the formatter check-mode commands and the bundled comment checker before the read-through items; docstring meaning stays a reading judgement.
