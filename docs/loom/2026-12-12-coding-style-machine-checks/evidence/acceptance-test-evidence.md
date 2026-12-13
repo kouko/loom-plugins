@@ -112,3 +112,35 @@ Acceptance lines are re-tested in full; nothing is carried over.
   - Limit: both files were already Black-clean, so the "difference reported, do not
     reformat" branch was not triggered; what is shown is that only check mode was
     invoked.
+
+## Re-run on 2026-12-13, at b8d5024eef211597e81da6b07752483a16765313
+
+Fix range fca54c2ea..b8d5024ee is a trunk sync (origin/main PR #219 merged in) plus
+a loom-code release re-bump to 3.102.1. Checked against the diff:
+`git diff --stat fca54c2ea..b8d5024ee -- loom-code/skills/coding-style 'loom-code/tests/*coding_style*'`
+→ empty; `git diff --name-only fca54c2ea..b8d5024ee | grep -iE 'coding|checker_minimal|python\.md'`
+→ only this change's own report, evidence and attestation. The loom-code files the
+range does touch are release metadata (plugin manifests, CHANGELOG, READMEs), the
+ship and write-plan skills with their tests, and `hooks/session-start` (one wording
+change about the entry station's summary table; it does not mention coding-style).
+None of these is read by an agent following the coding-style skill.
+
+- Setup (re-done): `git worktree add --detach <scratchpad>/at3/clean b8d5024eef211597e81da6b07752483a16765313`
+  → HEAD b8d5024eef211597e81da6b07752483a16765313, clean status (0 lines). From a
+  scratch dir outside the repo, bundled checker by absolute path: `p.py` with
+  `# changed this to return x plus one` → `p.py:2: change-narration comment: changed
+  this to return x plus one`, exit 1; `q.py` with `# add one to x` → no output,
+  exit 0. `which black prettier shfmt swift-format` → none found; `uvx` at
+  `/opt/homebrew/bin/uvx`. In the clean copy,
+  `git diff --quiet fca54c2ea HEAD -- loom-code/skills/coding-style loom-code/tests/test_coding_style_contract.py loom-code/tests/test_coding_style_self_check_cwd.py`
+  → exit 0 (identical); SKILL.md:100-114 reads the same Self-check text quoted in the
+  2026-12-12 re-run above. Covering tests, as a sanity run:
+  `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID python3 -m pytest -q loom-code/tests/test_coding_style_contract.py loom-code/tests/test_coding_style_self_check_cwd.py`
+  → `10 passed in 0.22s`. Full package suite
+  (`python3 scripts/run_package_tests.py --loom-family`) left to finalize-review.
+- 1: carried over — the Self-check text and its covering tests are byte-identical
+  between fca54c2ea and HEAD (diff above), and those tests still pass at HEAD.
+- 2: carried over — what a fresh agent reads (SKILL.md, `references/python.md`) and
+  the checker it runs (`scripts/checker_minimal.py`) are all under
+  `loom-code/skills/coding-style`, unchanged in the fix range; the checker still
+  behaves the same at HEAD (setup above).

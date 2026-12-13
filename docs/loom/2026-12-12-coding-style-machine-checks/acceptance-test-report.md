@@ -1,14 +1,14 @@
 # coding-style：自我檢查寫出要跑的機器檢查 — 我試了什麼、結果如何
 
-Tried on 2026-12-12, in a clean copy of the project at fca54c2ea50dda2279b383cede121075d57b9b84. How I tried
+Tried on 2026-12-13, in a clean copy of the project at b8d5024eef211597e81da6b07752483a16765313. How I tried
 each line and what came back: `docs/loom/2026-12-12-coding-style-machine-checks/evidence/acceptance-test-evidence.md`.
 
 ## What you asked for, one line at a time
 
 | # | What you asked for | Verdict | What happened | Re-run |
 |---|---|---|---|---|
-| 1 | SKILL.md 的 Self-check 段落寫出具體的機器檢查指令：先跑 formatter 的檢查模式，再跑 skill 自帶的註解檢查。 | works | Self-check 現在依序寫出：先跑專案自己的 formatter 的檢查模式（black、prettier、shfmt、swift-format；沒裝就用一次性執行器跑，專案沒用 formatter 就略過並說明，這一步不改檔），再跑註解檢查的完整指令，並要求逐步回報；涵蓋這條的測試全部通過，完整的自動測試套件會在變更被接受前再跑一次，失敗就擋下。 | re-tested |
-| 2 | 一個只讀 SKILL.md、沒有其他提示的全新 agent，寫完一段 Python 後會照 Self-check 實際跑出這兩步，並回報結果。 | works | 我讓兩個全新 agent 只讀這份 skill、各在專案外的資料夾寫一段 Python，都沒被提示：沒有 formatter 設定的專案，agent 略過 formatter 並說明原因、跑了註解檢查（無發現）、逐步回報；有 black 設定的專案，agent 因本機沒裝 black 改用一次性執行器跑 black 的檢查模式（通過）、跑了註解檢查（無發現）、沒有用 black 改檔、逐步回報。 | re-tested |
+| 1 | SKILL.md 的 Self-check 段落寫出具體的機器檢查指令：先跑 formatter 的檢查模式，再跑 skill 自帶的註解檢查。 | works | Self-check 現在依序寫出：先跑專案自己的 formatter 的檢查模式（black、prettier、shfmt、swift-format；沒裝就用一次性執行器跑，專案沒用 formatter 就略過並說明，這一步不改檔），再跑註解檢查的完整指令，並要求逐步回報；涵蓋這條的測試全部通過，完整的自動測試套件會在變更被接受前再跑一次，失敗就擋下。 | carried over — 上次測試之後的修正只是併入主線其他變更和改版號，這份 skill 的說明文字和它的測試一個字都沒變。 |
+| 2 | 一個只讀 SKILL.md、沒有其他提示的全新 agent，寫完一段 Python 後會照 Self-check 實際跑出這兩步，並回報結果。 | works | 我讓兩個全新 agent 只讀這份 skill、各在專案外的資料夾寫一段 Python，都沒被提示：沒有 formatter 設定的專案，agent 略過 formatter 並說明原因、跑了註解檢查（無發現）、逐步回報；有 black 設定的專案，agent 因本機沒裝 black 改用一次性執行器跑 black 的檢查模式（通過）、跑了註解檢查（無發現）、沒有用 black 改檔、逐步回報。 | carried over — 全新 agent 讀到的 skill 說明文字、它連到的參考檔和註解檢查程式，在上次測試之後都沒有變動。 |
 
 ## 對你既有的資料做了什麼 (what this did to data you already had)
 
