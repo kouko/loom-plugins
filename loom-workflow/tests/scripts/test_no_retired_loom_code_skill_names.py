@@ -17,7 +17,8 @@ LOOM_CODE_SKILLS = REPO_ROOT / "loom-code" / "skills"
 
 SCANNED = (
     "loom-workflow/skills/git-memory/protocols/recall.md",
-    "loom-workflow/skills/git-memory/protocols/compose-commit.md",
+    *(path.relative_to(REPO_ROOT).as_posix()
+      for path in REPO_ROOT.glob("loom-workflow/skills/git-memory/protocols/compose-*.md")),
     "loom-workflow/skills/skill-retro/agents/prompt-failure-analysis.md",
     "loom-workflow/skills/skill-retro/agents/prompt-success-analysis.md",
 )
