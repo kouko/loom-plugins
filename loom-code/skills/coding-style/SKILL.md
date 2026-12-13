@@ -1,7 +1,7 @@
 ---
 name: coding-style
 description: |
-  Define cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift; apply to temporary and production code; also use when writing, editing or reviewing dbt SQL models.
+  Define cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift, temporary code included; also use when writing, editing or reviewing dbt SQL models.
 user-invocable: true
 ---
 
