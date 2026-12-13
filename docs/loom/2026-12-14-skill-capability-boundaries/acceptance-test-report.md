@@ -1,6 +1,6 @@
 # 讓七個技能的能力可獨立維護 — 驗收結果
 
-2026-12-14 在乾淨副本 94d88b7b 試用。操作與結果見 `docs/loom/2026-12-14-skill-capability-boundaries/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-14, in a clean copy of the project at 94d88b7b. 操作與結果見 `docs/loom/2026-12-14-skill-capability-boundaries/evidence/acceptance-test-evidence.md`。
 
 ## 逐條驗收
 
