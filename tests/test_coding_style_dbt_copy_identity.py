@@ -1,4 +1,4 @@
-# Guards that coding-style's dbt copy stays identical to loom-workflow's dbt-model-style skill.
+# concern: coding-style's dbt copy can drift from loom-workflow's dbt-model-style (a changed or source-only file) while every other check stays green
 from __future__ import annotations
 
 import shutil
