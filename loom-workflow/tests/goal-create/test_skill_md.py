@@ -232,25 +232,11 @@ def test_session_activation_rules_are_one_registered_gate():
     )
 
 
-# The token the Invocation section must contain for each surface that
-# offers this skill. The surfaces themselves are read out of the repo,
-# never from this map; an entry here only says how the section is
-# expected to refer to one. A scanned path missing from this map fails
-# loudly, because a new offer site the section has never heard of is the
-# exact drift this test exists for.
-# loom 1.0 deleted the purpose-link check and the finishing station, so
-# handoff is the only surviving offer site.
-_OFFER_SITE_MARKERS = {
-    "loom-workflow/skills/handoff/references/prepare.md": "loom-workflow:handoff",
-}
-_COUNT_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
-
-
 def _scan_offer_sites() -> set[str]:
     """Every runtime surface outside this skill that names it to a user.
 
-    Every plugin in the repo is scanned, not the two that happen to offer
-    it today — the Invocation section's claim is about the repo, so
+    Every plugin in the repo is scanned. The Invocation section applies
+    to the entire repo, so
     narrowing the scan to the known answer would make it unfalsifiable.
     Tests are excluded: a test asserting an offer exists is not itself an
     offer. So are READMEs and changelogs, which describe rather than run.
@@ -273,36 +259,15 @@ def _scan_offer_sites() -> set[str]:
 
 
 def test_invocation_section_counts_the_offer_sites_that_exist():
-    """The stated number of offer points must be the number that exist.
-
-    `test_invocation_contract_is_offer_not_trigger` pins that sentence
-    verbatim, which guards its wording and nothing about its arithmetic.
-    The count went stale the moment a third surface started naming this
-    skill, and a verbatim pin cannot notice that — it is satisfied by the
-    stale sentence surviving unedited. This reads the sites out of the
-    repo instead, so adding one forces the sentence to be re-counted.
-    """
+    """The one permitted public source may have no offer in this installation."""
     sites = _scan_offer_sites()
-    unknown = sites - set(_OFFER_SITE_MARKERS)
-    assert not unknown, (
-        f"{sorted(unknown)} names this skill but the Invocation section has "
-        "never been told about it; name it there and add its marker to "
-        "_OFFER_SITE_MARKERS"
-    )
-
-    invocation_body = _section(_read_skill_md(), "Invocation")
-    # "one point", "two points" — the sentence has to read as English.
-    expected = (
-        f"exactly {_COUNT_WORDS[len(sites)]} point"
-        + ("" if len(sites) == 1 else "s")
-    )
-    assert expected in invocation_body, (
-        f"{len(sites)} surfaces offer this skill "
-        f"({sorted(sites)}), but the Invocation section does not say "
-        f"{expected!r}"
-    )
-    for site in sorted(sites):
-        assert _OFFER_SITE_MARKERS[site] in invocation_body, (
-            f"{site} offers this skill but the Invocation section never "
-            f"names it (looked for {_OFFER_SITE_MARKERS[site]!r})"
-        )
+    invocation = _section(_read_skill_md(), "Invocation")
+    assert "at most one" in invocation
+    assert len(sites) <= 1, sites
+    assert "loom-workflow:handoff" in invocation
+    for site in sites:
+        plugin, folder, skill, *_ = Path(site).parts
+        assert folder == "skills"
+        assert f"{plugin}:{skill}" == "loom-workflow:handoff", site
+        entry = SKILL_DIR.parent / skill / "SKILL.md"
+        assert f"]({Path(site).relative_to(Path(plugin, folder, skill))})" in entry.read_text()

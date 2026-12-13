@@ -2,7 +2,7 @@
 name: handoff
 version: 0.3.0
 description: |
-  Save or resume a HANDOFF across sessions. Use for 'wrap up' or 'save state'; in-session re-orientation belongs to recap-state.
+  Check HANDOFF routes for 'wrap up', 'save state' or resuming across sessions. For in-session recap use recap-state.
 user-invocable: true
 ---
 
@@ -14,8 +14,10 @@ complete and precise so another session can recover the user's exact intent
 and verify repository and tool state before acting. `loom-workflow:roadmap`
 owns durable project plans. Handoff owns session restart state.
 
-Read the selected procedure in full and follow it. Both modes require the
-complete [schema](references/handoff-schema.md) before handling an artifact.
+Use only procedures listed below. If none matches, report that the requested
+operation is unavailable. Otherwise read the selected procedure in full and
+follow it. Read the complete [schema](references/handoff-schema.md) before
+handling an artifact.
 
 | Mode | When | Procedure |
 |---|---|---|

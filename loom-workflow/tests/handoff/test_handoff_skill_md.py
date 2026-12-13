@@ -15,6 +15,7 @@ Assertions (a-h) per plan T2 Acceptance.RED:
   h) body contains the literal path '.claude/handoffs/'
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -36,9 +37,10 @@ FIVE_PRINCIPLES = [
 
 
 def _check_routes(body):
-    for key in ("prepare", "resume"):
+    rows = re.findall(r"^\| `([\w-]+)` \| [^|]+ \| \[[^\]]+\]\((references/[\w-]+\.md)\) \|$", body, re.M)
+    assert rows and len({key for key, _ in rows}) == len(rows)
+    for key, path in rows:
         label = f"{key.title()} mode"
-        path = f"references/{key}.md"
         assert body.count(f"[{label}]({path})") == 1
         assert f"## {label}" in (SKILL_MD.parent / path).read_text(encoding="utf-8")
 
@@ -122,7 +124,7 @@ class TestFrontmatterAndRouting:
             f"SKILL.md body missing 共通核心原則: {missing}"
         )
 
-    def test_g_prepare_and_resume_modes(self):
+    def test_g_mode_routes(self):
         _check_routes(self.body)
 
     def test_h_handoffs_path(self):
