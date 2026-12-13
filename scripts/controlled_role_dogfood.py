@@ -36,7 +36,7 @@ CONTRACTS = {
                  ('skills/closing-review/SKILL.md', 'Reviewer independence is a quality requirement', 'Before dispatching the round'),
                  ('agents/reviewer.md', '## Output', '## Traps'),
                  ('skills/write-plan/references/plan-simplicity.md', '# Plan simplicity check', None),
-                 ('skills/write-plan/SKILL.md', '**Simplicity check.** After the draft exists', '### Resolve `second-vendor: suggest`'),
+                 ('skills/write-plan/SKILL.md', '**Simplicity check.** After the draft exists', 'After both checks pass, apply the post-plan instructions'),
                  ('skills/write-plan/SKILL.md', '## Step 6 — Commit and hand off', None)],
     'acceptance': [('skills/closing-review/SKILL.md', '## 3. Run acceptance testing', 'Closing review dispatches no adversary'),
                    ('agents/acceptance-tester.md', '## What you do', '## Traps')],
