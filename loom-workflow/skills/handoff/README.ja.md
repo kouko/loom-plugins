@@ -134,8 +134,7 @@ handoff/
 ├── README.ja.md        <- 本ファイル（日本語）
 ├── README.zh-TW.md     <- 繁體中文 README
 ├── SKILL.md            <- 実行ファイル（Claude 向け）
-└── references/
-    └── handoff-schema.md  <- 10 ブロックテンプレート + 5 共通核心原則
+└── references/         <- モード別の手順と共通の 10 ブロック形式
 ```
 
 ## 関連スキル

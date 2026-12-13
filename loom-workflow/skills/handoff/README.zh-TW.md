@@ -130,8 +130,7 @@ handoff/
 ├── README.ja.md        <- 日本語 README
 ├── README.zh-TW.md     <- 本檔（繁體中文）
 ├── SKILL.md            <- 執行檔（給 Claude）
-└── references/
-    └── handoff-schema.md  <- 10 格式模板 + 5 共通核心原則
+└── references/         <- 各模式的操作步驟與共用的 10 區塊格式
 ```
 
 ## 相關技能

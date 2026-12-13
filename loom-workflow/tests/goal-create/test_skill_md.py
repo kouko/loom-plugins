@@ -241,7 +241,7 @@ def test_session_activation_rules_are_one_registered_gate():
 # loom 1.0 deleted the purpose-link check and the finishing station, so
 # handoff is the only surviving offer site.
 _OFFER_SITE_MARKERS = {
-    "loom-workflow/skills/handoff/SKILL.md": "loom-workflow:handoff",
+    "loom-workflow/skills/handoff/references/prepare.md": "loom-workflow:handoff",
 }
 _COUNT_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
 
