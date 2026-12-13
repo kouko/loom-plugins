@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.103.0] — 2026-12-14 — Separate planning policies, review tools and language conventions
+
+- Bundle planning templates and host guides with `write-plan` and separate cross-model review policy from documentation lint settings.
+- Keep executor instructions in individual `external-review` procedures and formatter checks in each `coding-style` language reference.
+
 ## [3.102.1] — 2026-12-12 — coding-style self-check names machine checks
 
 - The coding-style Self-check now lists the formatter check-mode commands and the bundled comment checker before the read-through items; docstring meaning stays a reading judgement.
