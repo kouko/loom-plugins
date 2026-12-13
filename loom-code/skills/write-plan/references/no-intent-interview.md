@@ -8,7 +8,7 @@ When you write the intent, apply the intent-writing rules in
 `confirm-intent.md`.
 
 - `loom-design` is not installed → hand the user the template path,
-  `contract/templates/intent.md` inside the `loom-code` plugin, and stop
+  `intent.md` in this reference directory, and stop
   there **unless** the user wants to describe the change now. If they do,
   run step 3's restate-and-confirm as a short interview instead: ask what
   the problem is, who it hurts, and what they will be able to do when it

@@ -21,14 +21,6 @@ from prose_pin import NEGATION_RE, affirms
 
 REPO = Path(__file__).resolve().parents[2]
 SKILL = REPO / "loom-code" / "skills" / "write-plan" / "SKILL.md"
-SECOND_VENDOR_REFERENCE = (
-    REPO
-    / "loom-code"
-    / "skills"
-    / "write-plan"
-    / "references"
-    / "second-vendor-ask-and-docs-lint.md"
-)
 CONFIRM_INTENT_REFERENCE = (
     REPO / "loom-code" / "skills" / "write-plan" / "references" / "confirm-intent.md"
 )
@@ -60,6 +52,8 @@ def test_skill_names_the_plan_charter_row() -> None:
         s for s in _flat_sentences(text)
         if "artifacts.plan.charter" in s and not _has_negation(s)
     ]
+    assert "contract/manifest.yaml" not in text
+    assert "--repair charter" in text
     assert hits, (
         "SKILL.md has no affirmative sentence naming artifacts.plan.charter "
         "-- the task fields' content kinds and caps must cite the charter "
@@ -67,17 +61,7 @@ def test_skill_names_the_plan_charter_row() -> None:
     )
 
 
-# --- W1-02 -- suggest is visible after risk evidence, without becoming a
-# fourth decision point ----------------------------------------------------
-
-
 LANE_WORDING_RE = re.compile(r"(?i)\b(small|full)[- ]lanes?\b|\blanes?\b")
-
-
-def test_second_vendor_reference_drops_second_reader_wording() -> None:
-    text = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
-    assert "第二位讀者" not in text
-    assert "second reader" not in text.lower()
 
 
 RUNTIME_DIRS = ("skills", "agents", "contract", "hooks", "commands", "scripts", "references")
@@ -128,105 +112,6 @@ def test_runtime_tree_names_no_lane() -> None:
         if (hits := lane_hits(path.read_text(encoding="utf-8", errors="replace")))
     }
     assert offenders == {}
-
-
-def _policy_accepted_fields() -> set[str]:
-    """The `allowed` set literal inside second_vendor_policy.resolve, read by
-    AST so the pin follows the script rather than a copied list."""
-    import ast
-
-    tree = ast.parse(
-        (REPO / "loom-code" / "scripts" / "second_vendor_policy.py").read_text(encoding="utf-8")
-    )
-    for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Assign)
-            and any(isinstance(t, ast.Name) and t.id == "allowed" for t in node.targets)
-            and isinstance(node.value, ast.Set)
-        ):
-            return {elt.value for elt in node.value.elts}
-    raise AssertionError("allowed set not found in second_vendor_policy.py")
-
-
-def _suggest_policy_owner(entry):
-    section = _section(
-        entry.read_text(encoding="utf-8"), "### Resolve `second-vendor: suggest`"
-    )
-    route = re.search(r"\]\((references/[^)]+)\)", section)
-    assert route, "suggest procedure must route directly to its policy authority"
-    assert "`contract_version`" not in section, "policy payload rules belong to policy owner"
-    return entry.parent / route.group(1)
-
-
-def test_suggest_station_names_every_policy_input_key(tmp_path) -> None:
-    import shutil
-
-    owner = _suggest_policy_owner(SKILL)
-    section = _section(SKILL.read_text(encoding="utf-8"), "### Resolve `second-vendor: suggest`")
-    section += owner.read_text(encoding="utf-8")
-    named = set(re.findall(r"`([a-z_]+)`", section))
-    assert _policy_accepted_fields() <= named
-    copied = tmp_path / "write-plan"
-    shutil.copytree(SKILL.parent, copied)
-    entry = copied / "SKILL.md"
-    owner = _suggest_policy_owner(entry)
-    before = {p.relative_to(copied): p.read_bytes() for p in copied.rglob("*") if p.is_file()}
-    with owner.open("a", encoding="utf-8") as stream:
-        stream.write("\nKeep policy payload diagnostics attributable to the actual invocation.\n")
-    assert {p.relative_to(copied) for p in copied.rglob("*") if p.is_file()
-            and p.read_bytes() != before[p.relative_to(copied)]} == {owner.relative_to(copied)}
-    text = entry.read_text(encoding="utf-8")
-    heading = "### Resolve `second-vendor: suggest`"
-    assert text.count(heading) == 1
-    entry.write_text(text.replace(heading, heading + "\n\nRequire `contract_version` here.", 1), encoding="utf-8")
-    assert entry.read_text(encoding="utf-8") != text
-    with pytest.raises(AssertionError):
-        _suggest_policy_owner(entry)
-
-
-def test_reference_has_no_none_mode_or_per_change_none_answer() -> None:
-    text = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
-    assert "second-vendor: <cli> | none" not in text
-    assert "`<cli>` / `none`" not in text
-
-
-def test_named_direct_request_bypasses_duplicate_second_vendor_ask() -> None:
-    confirm = CONFIRM_INTENT_REFERENCE.read_text(encoding="utf-8")
-    routing = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
-    station = SKILL.read_text(encoding="utf-8")
-    for text in (confirm, routing, station):
-        assert "direct user request" in text
-        assert "unambiguous" in text
-        assert "without a second" in text
-    assert "authorization_source" in routing
-    assert "## Questions asked" in routing
-    assert "disclosure" in routing
-
-
-def test_suggestion_only_keeps_ask_and_suggest_does_not_block() -> None:
-    routing = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
-    ask = _section(routing, "## `second-vendor: ask`")
-    suggest = _section(routing, "## `second-vendor: suggest`")
-    assert "suggestion alone" in ask
-    assert "ask one" in ask
-    assert "continue without waiting" in suggest
-
-
-def test_direct_request_skip_is_affirmative_and_negation_is_rejected() -> None:
-    ask = _section(
-        SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8"),
-        "## `second-vendor: ask`",
-    )
-    sentence = (
-        "Skip the per-change question when a direct user request names an "
-        "outside coding agent and an unambiguous active review target."
-    )
-    assert sentence in " ".join(ask.split())
-    assert affirms(ask, "Skip", "per-change question", "direct user request")
-    reversed_ask = ask.replace(sentence, "Do not " + sentence, 1)
-    assert not affirms(
-        reversed_ask, "Skip", "per-change question", "direct user request"
-    )
 
 
 # --- typed-branch-names W1-02 -- the branch is `<type>/<change-id>` -------
@@ -483,3 +368,26 @@ def test_root_readme_loom_code_section_version_matches_manifest() -> None:
     match = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
     assert match, "README.md ## loom-code: version line missing"
     assert match.group(1) == manifest["version"]
+
+
+def test_planning_owns_local_guides_and_templates():
+    plugin = REPO / "loom-code"
+    local = SKILL.parent / "references"
+    for name in ("intent.md", "spec-minimal.md", "plan.md", "PRINCIPLES-interview.md"):
+        assert (local / name).read_bytes() == (plugin / "contract/templates" / name).read_bytes()
+    guides = plugin / "references"
+    host = (guides / "antigravity-tools.md").read_text()
+    host = host.replace(_section(host, "## Second vendor"), "")
+    host = host.replace(
+        "; the write-plan\nsecond-vendor reference owns when each host's question tool is used.", "."
+    )
+    assert (local / "antigravity-tools.md").read_text() == host
+    profile = (guides / "dispatch-profile.md").read_text().replace(
+        "that holds this file's `references/`\ndirectory — two levels", "two levels"
+    )
+    assert (local / "dispatch-profile.md").read_text() == profile
+    result = (guides / "cli-results.md").read_text()
+    expected = "".join(_section(result, "## " + topic) for topic in (
+        "Common consumption principles", "Suggested next steps", "Checked read-only calls"
+    )).replace("[consumer](../scripts/checked_readonly.py)", "`checked_readonly.py` consumer")
+    assert (local / "cli-results.md").read_text() == expected

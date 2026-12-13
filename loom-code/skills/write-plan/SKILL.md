@@ -39,8 +39,8 @@ Commands below show Claude Code; on any other host substitute `<loom-code>`
 for `${CLAUDE_PLUGIN_ROOT}`.
 `${CLAUDE_PLUGIN_ROOT}` is substituted by Claude Code. `PLUGIN_ROOT` is provided to Codex plugin hook commands; it is not a general skill-shell variable.
 Antigravity CLI, OpenCode: map tool/agent names via
-[`../../references/antigravity-tools.md`](../../references/antigravity-tools.md),
-[`../../references/opencode-tools.md`](../../references/opencode-tools.md).
+[`references/antigravity-tools.md`](references/antigravity-tools.md),
+[`references/opencode-tools.md`](references/opencode-tools.md).
 
 **Branch before the first commit.** Before this station's first commit
 (intent confirmation, `needs-design:` fix, `skipped-by-instruction`
@@ -96,16 +96,23 @@ Read `references/station-summary.md` for the station summary.
 If asked, give this complete decision-point list. Codex's plugin-install
 authorisation (step 0b) permits execution; it is not a work decision.
 
-1. At ①, restate intent; merge unresolved outcome or authorization questions ② skips, any unanswered
-   `second-vendor: ask` choice, and the required principles interview.
-   A direct user request naming an outside agent and unambiguous target
-   runs without a second question; disclose before execution.
+1. At ①, restate intent; merge unresolved outcome or authorization questions ② skips,
+   any applicable questions from Planning policies and the required principles interview.
 2. At ②, only for a product spec you write: confirm visible behaviour,
    carried details, unresolved product outcome or authorization questions not asked at ①. Ask nothing
    about plan structure; record agent decisions with reasons.
 3. At ③, the user accepts or rejects the report per Acceptance line.
 
-`second-vendor: suggest` only emits a non-blocking notice after the plan exists.
+## Planning policies
+
+Read each policy in full before listing decision points or starting intake.
+Follow each at its stated checkpoint, including for absent settings. Apply
+its authorization and recordkeeping rules before acting.
+
+| Setting | Procedure |
+|---|---|
+| second-vendor | [Review policy](references/second-vendor.md) |
+| docs-lint | [Documentation checks](references/docs-lint.md) |
 
 ---
 
@@ -125,7 +132,7 @@ Valid `error.kind: usage|internal` results,
 invalid observations and launcher/startup failures stop this prerequisite with
 their own diagnostics; do not label them version incompatibility, retry
 automatically or fall back to text. See the shared
-[CLI result guide](../../references/cli-results.md) for fields and boundaries.
+[CLI result guide](references/cli-results.md) for fields and boundaries.
 After accepting the core observation, present applicable `suggested_next` only
 when it is a nonblank string, as advisory content; otherwise retain the original
 diagnostic. This optional advice changes neither the prerequisite nor authority
@@ -149,7 +156,7 @@ the user named a change, match the slug.
 - `loom-design` is installed → this is not your station. Tell the user the
   change starts at `capture-intent`, and stop.
 - `loom-design` is not installed → read `references/no-intent-interview.md`
-  and follow it.
+  and follow it with `references/intent.md`.
 
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 **No plan is written without a confirmed intent.** If `status:` is not
@@ -175,7 +182,7 @@ product` in a repo with no ratified `PRINCIPLES.md` (ratified = the file
 carries a `ratified-by: <name> <date>` line and a `## Non-negotiables`
 section with at least three items). Then, if `loom-design` is not
 installed, you run the interview in
-`contract/templates/PRINCIPLES-interview.md` — **inside the same
+`references/PRINCIPLES-interview.md` — **inside the same
 conversation as step 3**, not as a separate stop. Open with the line that
 template gives you, ask its questions until the answers are clear, write
 `PRINCIPLES.md`, and restate it together with the intent in step 3. When
@@ -190,11 +197,14 @@ When `status:` is already `confirmed`, skip confirmation:
 Fix `needs-design:` with one new commit quoting the changed line verbatim
 in its body.
 
-Otherwise read `references/confirm-intent.md` and follow it fully before step 4,
+Otherwise apply Planning policies, read `references/confirm-intent.md` and follow it fully before step 4,
 in the single message it describes, ending with the intent's confirmation
 commit. Step 5 writes the question list kept per that reference.
 
 ## Step 4 — Does this need a spec?
+
+Use `references/spec-minimal.md` for a self-written spec. Before dispatching
+any reviewer, follow `references/dispatch-profile.md`.
 
 Read the intent's `needs-design:` line. It is `yes` when either holds:
 
@@ -252,7 +262,7 @@ waives confirmation, review or acceptance. It checks `intake.confirmed`,
 
 ## Step 5 — Write the plan
 
-Write `docs/loom/<change-id>/plan.md` from `contract/templates/plan.md`.
+Write `docs/loom/<change-id>/plan.md` from `references/plan.md`.
 
 **Task size.** Each task owns coherent Acceptance lines, one module boundary,
 declared dependencies, positive plus negative/boundary cases. Split unrelated
@@ -302,7 +312,7 @@ this when coverage was dropped.
   lines owned by no task are blocked by `intake.test-case-pair`. Files limited to docs/release-classed (low-risk docs outside protected parts, change/evidence stores, or plugin-root release metadata) exempt Test pair requirement; otherwise it applies.
 - Each task carries three one-line fields -- Files, Test and Risk -- whose
   content kinds and word caps are set by the plan row of the artifact
-  charter (`contract/manifest.yaml`, `artifacts.plan.charter`, rendered by
+  charter (`artifacts.plan.charter`, rendered by
   `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair charter`). In Test,
   first locate existing cases and their paths. Reuse sufficient coverage;
   planned case-ids do not require new permanent functions or files. Before
@@ -333,10 +343,7 @@ restatement stays in the user's language.
   there is no spec, this section is also where the answers to outcome or authorization
   questions live: one `user-decided — <what they chose and why>` line each,
   because with no spec there is no `## Design decision` to hold them.
-  If a previously skipped plan's intent Constraints carries
-  `- user-decided — second-vendor selection-confirmed: <vendor>`, copy the
-  unbulleted machine line into Risks before review. Risks is authoritative
-  when it has a selection; otherwise review falls back to intent Constraints.
+  Carry forward applicable records as specified in Planning policies.
 
 **Simplicity check.** After the draft exists, follow
 [`references/plan-simplicity.md`](references/plan-simplicity.md). Planned
@@ -354,13 +361,7 @@ Task DAG and block missing ownership, empty case pairs, or unresolved intent
 questions. A pre-plan intake pass cannot substitute for this readiness run.
 Apply the same exit-code and text interpretation from the intake check above.
 
-### Resolve `second-vendor: suggest`
-
-Run this after the plan's Risk lines exist and both checks pass. Read
-[the complete second-vendor policy](references/second-vendor-ask-and-docs-lint.md)
-in full before the availability probe or policy invocation, then follow its
-input and result procedure. A suggestion grants no execution authorization;
-continue without waiting for an answer.
+After both checks pass, apply the post-plan instructions in Planning policies.
 
 **Forks you decided yourself.** Every one gets a one-line reason on its
 task: what you chose and why. Check existing decisions, project evidence,
