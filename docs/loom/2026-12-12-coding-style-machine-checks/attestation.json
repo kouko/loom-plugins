@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-12-coding-style-machine-checks",
-  "content_digest": "c8155d5f886767d8e28222e12285ff887f98dc94",
+  "content_digest": "71979320666596ecbe97e9a4d580ae71a8d3f0b2",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "fca54c2ea50dda2279b383cede121075d57b9b84",
-        "ran_at": "2026-12-12T09:31:39.699560+00:00",
-        "content_digest": "c8155d5f886767d8e28222e12285ff887f98dc94"
+        "head_sha": "b8d5024eef211597e81da6b07752483a16765313",
+        "ran_at": "2026-12-13T10:32:15.492153+00:00",
+        "content_digest": "71979320666596ecbe97e9a4d580ae71a8d3f0b2"
       }
     },
     {
@@ -25,11 +25,13 @@
   ],
   "verdicts": [
     {
-      "reviewer": "reviewer-skill-ac7bb7a1",
+      "reviewer": "reviewer-skill-a7a9153f",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "skill",
       "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "809fb6cefb37160b36adfaf710f798266e8db3b5",
+      "review_target_sha": "b8d5024eef211597e81da6b07752483a16765313",
       "findings": [
         {
           "severity": "nit",
@@ -39,15 +41,17 @@
       ]
     },
     {
-      "reviewer": "reviewer-code-a2cd7c03",
+      "reviewer": "reviewer-code-a9d070d6",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "code",
       "verdict": "PASS",
+      "reviewed_sha": "809fb6cefb37160b36adfaf710f798266e8db3b5",
+      "review_target_sha": "b8d5024eef211597e81da6b07752483a16765313",
       "findings": [
         {
           "severity": "nit",
-          "anchor": "loom-code/tests/test_coding_style_contract.py:71",
+          "anchor": "loom-code/tests/test_coding_style_contract.py:69",
           "text": "new prose pins are bare substring checks (tests-standard section 5)"
         },
         {
@@ -61,8 +65,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "3e87fe7d2e60ab38724162d9ee7ac462baaacc25",
-  "tested_commit": "fca54c2ea50dda2279b383cede121075d57b9b84",
-  "reviewed_commit": "cfb51a02689e1560472738f9f9a42b4adddf22e1",
+  "tested_commit": "b8d5024eef211597e81da6b07752483a16765313",
+  "reviewed_commit": "7dc0be8fd68fdab8cfdd76a58fa3dd353e721bec",
   "acceptance_status": [
     {
       "acceptance": 1,
