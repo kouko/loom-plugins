@@ -22,6 +22,11 @@ Wave 1 — copy, then route; W1-02 reads W1-01's files.
 - Test: A1 positive: skill_routes_dbt_model_to_bundled_reference_and_validator; negative: skill_no_longer_defers_sql_to_dbt_integration. A2 positive: existing validate_header run on references/example-model.sql exits 0; boundary: existing test_four_canonical_references.
 - Risk: agent-decided — route by reference read plus bundled validator; description gains dbt trigger so both skills may load (accepted with intent option A); existing contract tests preserved, coverage widened.
 
+**W1-03 Graduate copy-completeness probe into the package suite**  after: W1-02  acceptance: 3
+- Files: docs/loom/2026-12-13-merge-dbt-model-style-into-coding-style/evidence/probes/test_copy_identity_new_source_file.py, tests/test_coding_style_dbt_copy_identity.py
+- Test: A3 positive: copies_match_dbt_model_style; negative: identity_check_reports_source_only_file.
+- Risk: agent-decided — probe caught the fixed-list guard missing source-only files; its case moves into the identity test, probe file deleted.
+
 ## Simplicity check
 - Drop a branch-relative "dbt-model-style tree unchanged" test; A4 rests on the existing compaction test, the identity test and the review diff — taken
 - Release metadata as a Build fix-round step instead of a planned task — taken
