@@ -133,9 +133,10 @@ apply the shared privacy gate in SKILL.md to the final message:
 3. **Verdict.** Any layer-1 finding OR a dispatched layer-2 BLOCK → the commit
    message is BLOCKED: surface findings, do not proceed, escalate to
    the human.
-4. **Audited false-positive path.** A semantic BLOCK may proceed only with
-   `Privacy-Bypass-Reason: <specific reason>` in the local publication
-   record. It never bypasses a layer-1 secret finding.
+4. **Audited false-positive path.** Apply `protocols/privacy-judge-spec.md`
+   for an audited semantic false positive only, with
+   `Privacy-Bypass-Reason: <specific reason>` in the exact commit message
+   being scanned. Never bypass a layer-1 secret finding.
 5. **Fail-closed (explicit).** A layer-1 script error, or a required layer-2
    dispatch failure, or a non-conforming judge output → treat as BLOCK
    (never as PASS). This is an explicit branch, not an emergent default.

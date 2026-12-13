@@ -20,7 +20,7 @@ Two decisions must remain separate:
 | Decision | Owner | Rule |
 |---|---|---|
 | Invoke this skill? | Caller | Before `git commit` / `gh pr create` / `gh pr merge`: always yes in an agent session |
-| Add memory content? | This skill | Classify inside the skill; routine commits exit cleanly with no trailers |
+| Add memory content? | This skill | Classify memory on every invocation. Routine changes earn no trailers. |
 
 Never let the caller's pre-judgment replace the classification logic. The gate
 must run even when its result is “no memory needed.” `gh pr merge`, especially
@@ -69,8 +69,8 @@ liveness rules, and examples live in `standards/memory-conventions.md`.
 
 Ask whether the work made a choice future readers could reasonably reopen,
 discovered a constraint they cannot infer from the code, or exposed a named
-failure mode. Apply the selected procedure's full criteria independently at
-each boundary. If none apply, leave memory empty.
+failure mode. Classify each boundary independently. Include the matching
+procedure's full criteria when available. If none apply, leave memory empty.
 
 Do not fill every field as a completeness ritual. One precise `Decision:` is
 better than three vague trailers. A useful entry remains actionable after the
@@ -81,9 +81,14 @@ default.
 
 ## Compose at each git boundary
 
-Read `standards/memory-conventions.md` and follow the selected procedure in
-full before drafting or finalizing. Apply the shared privacy gate even when
-classification yields no memory.
+For authoring, match the requested action to a row below. If the row is
+missing or its procedure is unavailable, report the gap and stop before
+drafting or publishing. Never invent a substitute or infer publication
+consent from classification. When a matching procedure is available, read
+`standards/memory-conventions.md` and follow the procedure in full before
+drafting or finalizing.
+Apply the shared privacy gate to every final text, including routine changes
+with empty memory. For merge verification, use the checks below.
 
 **Secrets or sensitive context** must stay out of repository history. Use an
 ignored note or secret manager instead. Each procedure requires the fail-closed

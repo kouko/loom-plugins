@@ -1,4 +1,8 @@
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "loom-code/scripts"))
+from prose_pin import affirms  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[2] / "skills" / "git-memory"
@@ -9,6 +13,14 @@ def test_pr_composition_contract() -> None:
     assert "](protocols/compose-pr.md)" in (ROOT / "SKILL.md").read_text(encoding="utf-8")
     assert "gh pr create" in MEMORY_PR
     assert "Privacy-Bypass-Reason:" in MEMORY_PR
+    for pin in (("classify", "entire change", "independently of individual commits"),
+                ("Apply", "protocols/privacy-judge-spec.md", "Privacy-Bypass-Reason:",
+                 "exact PR body being scanned")):
+        assert affirms(" ".join(MEMORY_PR.split()), *pin)
+        sample = " ".join(pin) + "."
+        assert affirms(sample, *pin)
+        assert not affirms("Never " + sample, *pin)
+    assert "local publication record" not in " ".join(MEMORY_PR.split())
     for path in ROOT.rglob("*.md"):
         if path.name != "compose-pr.md" and not path.name.startswith("README"):
             assert "Non-Loom placement and anchoring" not in path.read_text(encoding="utf-8")
