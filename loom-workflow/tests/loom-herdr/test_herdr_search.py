@@ -7,6 +7,7 @@ bytecode lands in the skill folder.
 
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -136,6 +137,15 @@ def _live_fixture(tmp_path):
         legacy=[("ses_legacy", "/old/legacy", "legacy deploy part")],
     )
     return env
+
+
+def test_search_route_uses_bundled_script():
+    root = SCRIPT.parents[1]
+    routes = re.findall(r"^\| Search for a keyword \| \[[^\]]+\]\((references/[^)]+\.md)\)",
+                        (root / "SKILL.md").read_text(), re.M)
+    assert len(routes) == 1
+    assert f"python3 <skill-dir>/{SCRIPT.relative_to(root)} <query> [--history] [--json]" in (
+        root / routes[0]).read_text()
 
 
 def test_live_panes_claude_codex_opencode_labelled(tmp_path):
