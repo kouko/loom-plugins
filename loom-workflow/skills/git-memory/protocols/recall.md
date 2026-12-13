@@ -65,7 +65,7 @@ scripts/memory-grep.sh --match='parser' --history
 - **A live decision covers the question** → cite it (`PR #N` / subject),
   don't re-derive it. If you intend to go **against** it, say so
   explicitly to the user and treat it as a candidate for a new
-  `Supersedes:` (see `protocols/compose-commit.md`).
+  `Supersedes:` (see `standards/memory-conventions.md` §Supersession & liveness).
 - **Only superseded decisions match** → the topic was decided *and
   reversed*. Surface both — why it changed — rather than reviving the
   old approach.

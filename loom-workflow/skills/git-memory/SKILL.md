@@ -60,8 +60,8 @@ Use the minimum earned set of structured trailers:
 - `Related:` — an earlier PR whose context this change extends.
 - `Supersedes:` — the earlier live decision this change replaces.
 
-Routine typo, formatting, version-bump, and obvious implementation commits
-produce no trailers. Do not record restatements of the diff, generic advice,
+Routine typos, formatting, version bumps and obvious implementation changes
+earn no memory. Do not record restatements of the diff, generic advice,
 or user preferences unrelated to the repository. The full schema, wrapping,
 liveness rules, and examples live in `standards/memory-conventions.md`.
 
@@ -69,35 +69,32 @@ liveness rules, and examples live in `standards/memory-conventions.md`.
 
 Ask whether the work made a choice future readers could reasonably reopen,
 discovered a constraint they cannot infer from the code, or exposed a named
-failure mode. Any yes makes the change memory-worthy. All no means the correct
-output is empty. This classification happens separately for a commit and its
-PR: a sequence of ordinary commits can still produce a memory-worthy PR when
-their combined architecture or policy matters.
+failure mode. Apply the selected procedure's full criteria independently at
+each boundary. If none apply, leave memory empty.
 
 Do not fill every field as a completeness ritual. One precise `Decision:` is
 better than three vague trailers. A useful entry remains actionable after the
 working context disappears: it names the rejected alternative, the observed
 constraint, or the recognizable trap. `Related:` links supporting context;
 `Supersedes:` declares replacement and lets recall hide the retired decision by
-default. Validate either relationship as required by the commit protocol so an
-immutable pointer does not silently lead to a carrier with no memory.
+default.
 
 ## Compose at each git boundary
 
-### Commit
+Read `standards/memory-conventions.md` and follow the selected procedure in
+full before drafting or finalizing. Apply the shared privacy gate even when
+classification yields no memory.
 
-Before authoring or finalizing a commit, read
-`protocols/compose-commit.md`. It owns the memory-worthiness filters, trailer
-composition, `Related:`/`Supersedes:` validation, diagram venue, confirmation,
-and delegated close-out exception. Compose concise why-focused prose, then the
-minimum useful trailers.
+**Secrets or sensitive context** must stay out of repository history. Use an
+ignored note or secret manager instead. Each procedure requires the fail-closed
+privacy gate below (`scripts/privacy-scan.py` and `protocols/privacy-judge-spec.md`).
 
-### PR create
+| Action | When | Procedure |
+|---|---|---|
+| `commit` | Before `git commit` | [Commit](protocols/compose-commit.md) |
+| `pr` | Before `gh pr create` | [PR](protocols/compose-pr.md) |
 
-Before `gh pr create`, read `protocols/compose-pr.md`. For a memory-worthy PR,
-the caller owns the body schema and publication consent. For Loom, contribute
-earned rationale inside Ship's contextual sections; never add `## Memory`, a
-second footer contract, or another confirmation.
+## Durable Loom lessons
 
 **For Loom, a durable `docs/loom/memory/` entry must land before
 `closing-review`'s `finalize-review` generates the attestation for that
@@ -110,25 +107,7 @@ read. Fold the memory entry into whichever fix round is still open, before
 `finalize-review` runs; a lesson that surfaces only after it has run rides
 the next change's branch instead of reopening this one.
 
-For a non-Loom caller without an owning schema, both generic carriers are
-used:
-
-1. a rendered `## Memory` section after the standard test-plan content and
-   before the generated-attribution footer; and
-2. an unbolded raw `Decision:`/`Learning:`/`Gotcha:` footer as the absolute
-   last authored block.
-
-For a routine non-Loom PR, omit both. Do not alter a caller-owned schema to
-smuggle memory content into it.
-
-For non-Loom callers, the rendered section and raw footer serve different readers. The section can
-explain alternatives, learnings, gotchas, and architecture in readable prose.
-The raw footer keeps short keys available to git retrieval. Memory-worthy means
-both are required; neither substitutes for the other. Place Mermaid diagrams
-in PR prose when architecture, data flow, or state changes justify one. Commit
-messages may use a small ASCII diagram, but routine changes need no diagram.
-
-### Merge and capture verification
+## Merge and capture verification
 
 For a non-Loom PR using the generic carriers, verify capture rather than
 assuming the authoring step worked:
@@ -182,8 +161,8 @@ above.
 
 ## Privacy gate — fail-closed
 
-Git is public-by-default. After composing any commit message or PR body, follow
-the exact two-layer privacy gate in its compose protocol:
+Git is public by default. Apply this gate to the exact final text including
+title or subject, body and trailers. Recheck after edits.
 
 1. Run `scripts/privacy-scan.py --text-file <composed>`.
 2. Layer 2 is conditional: known public identifiers do not dispatch. Only
@@ -195,24 +174,11 @@ the exact two-layer privacy gate in its compose protocol:
 Any deterministic finding, dispatched judge `BLOCK`, script error, required
 dispatch failure, or malformed required judge result makes the carrier
 **BLOCKED**. Surface the findings, stop, and escalate to the human. Delegated
-close-out consent never overrides this stop. The commit protocol's optional
-quality note is advisory only; it cannot turn a privacy failure into a pass.
-
-Run the gate over the exact final text that would be committed or sent to
-GitHub, not an earlier excerpt. Do not manually waive a deterministic match or
-replace the fresh judge with the composing agent's own confidence. When the
-protocol is delegated from an already-authorized close-out, that authorization
-can remove duplicate publication confirmation; it cannot authorize a blocked
-carrier or broaden what sensitive material may leave the machine.
-
-Never write secrets or sensitive context into repository history. Use an
-appropriate ignored note or secret manager instead.
-
-- **Secrets or sensitive context** — the compose protocols enforce a
-  fail-closed privacy gate: `protocols/compose-commit.md` and
-  `protocols/compose-pr.md` always run `scripts/privacy-scan.py` and invoke
-  the judge in `protocols/privacy-judge-spec.md` only for ambiguous
-  private-party text. Any required gate failure stops publication.
+close-out consent never overrides this stop. Never waive a deterministic match or
+replace the fresh judge with the composing agent's own confidence. Prior
+authorization cannot broaden what sensitive material may leave the machine.
+Only an audited semantic false positive qualifies for the exception in
+`protocols/privacy-judge-spec.md`.
 
 ## Recall routing
 
@@ -240,15 +206,11 @@ task; it is not a transcript dump or session-start priming ritual.
 
 ## Resource map
 
-- `protocols/compose-commit.md` — commit classification, composition, privacy,
-  consent, and relation validation.
-- `protocols/compose-pr.md` — PR memory section, footer placement, privacy, and
-  confirmation.
 - `protocols/privacy-judge-spec.md` — fresh-context privacy judge contract.
 - `protocols/recall.md` — scoped pull triggers, commands, liveness, and user
   reporting.
 - `standards/memory-conventions.md` — schema, examples, supersession, line
-  length, diagram venues, and retrieval doctrine.
+  length and retrieval doctrine.
 - `scripts/memory-grep.sh` — scoped recall plus normal, merged, and strict
   capture verification.
 - `scripts/privacy-scan.py` — deterministic first privacy layer.

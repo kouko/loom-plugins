@@ -1,16 +1,15 @@
 # Protocol: Contributing durable memory to a PR body
 
-When you are about to open a PR (`gh pr create`), classify whether the change
-has durable memory. Ship owns the top-level PR body schema for Loom changes;
-git-memory contributes earned Decision, Learning, and Gotcha content; it does not own
-or create a competing top-level schema.
+Before `gh pr create`, classify the entire change independently of individual
+commits. A series of routine commits can still reflect a significant decision.
 
 ## Step 1 — Identify the caller's body schema
 
-For a Loom change, preserve Ship's complete contextual headings and place
-durable material in the corresponding `## Decisions` section. Learning and
-Gotcha material may appear there or in the most relevant contextual section.
-Do not add a second Summary/Test-plan/Memory hierarchy.
+For a memory-worthy PR, the caller owns the body schema and publication consent.
+For Loom, contribute earned rationale inside Ship's contextual sections and
+never add `## Memory`, a second footer contract, or another confirmation.
+Preserve Ship's complete headings. Do not add a competing Summary/Test-plan
+hierarchy.
 
 For a non-Loom caller without an owning schema, use its repository-provided PR
 template. If none exists, a minimal body may use:
@@ -41,14 +40,9 @@ A PR is memory-worthy if **any** of these is true:
 - The PR touches architecture / flow / state in a way a diagram would
   clarify
 
-If any apply, the PR is memory-worthy. For a Loom PR, contribute the material
-to Ship's contextual schema, primarily `## Decisions`; Ship owns the complete
-body and publication boundary. Do not create a `## Memory` top-level section or
-append a second raw-footer contract. For a
-non-Loom PR whose caller has no place for durable rationale, `## Memory` is
-required. A memory-worthy PR that closes with neither contextual memory nor
-memory trailers is the exact failure this protocol exists to prevent: the
-substrate ships empty and the "why" is lost.
+If any apply, use the caller's existing location for rationale. Only a
+non-Loom caller without an owning schema uses the two mandatory carriers
+in Step 4. Neither substitutes for the other.
 
 If none apply, the PR is not memory-worthy. Add neither memory prose nor raw
 memory trailers; the diff speaks for itself.
@@ -58,7 +52,7 @@ memory trailers; the diff speaks for itself.
 For Loom, express the chosen option, alternatives, evidence, trade-offs, and
 outcome under Ship's `## Decisions`; place earned Learning or Gotcha content in
 the most relevant existing section. For a non-Loom body without an owning
-location, use this layout and omit any sub that has nothing to say:
+schema, use this layout and omit any sub that has nothing to say:
 
 ```markdown
 ## Memory
@@ -178,10 +172,10 @@ Learning: Google Auth Console 2025-01 UI relabels scopes
 ## Step 5 — Diagram venue choice
 
 For a Loom change, follow Ship's conditional Mermaid rule exactly. For a
-non-Loom caller, use the decision tree from `standards/memory-conventions.md`:
+non-Loom caller, choose a format the forge renders:
 
 - PR body → **Mermaid** preferred (GitHub renders it natively)
-- Complex diagrams (class / ER / sequence / gantt) → Mermaid only
+- Complex diagrams (class / ER / sequence / gantt / sankey) → Mermaid only
 - For very small diagrams (< 4 nodes, pure flow), ASCII also fine
   — but Mermaid is the default for PR body
 
@@ -244,7 +238,7 @@ Decision: two-layer i18n split — technical EN-native, design trilingual
 Learning: Google Auth Console 2025-01 UI relabels scopes in JP
 ```
 
-## When to skip `## Memory` entirely
+## When to skip `## Memory` in a generic non-Loom body
 
 Skip **only** for non-memory-worthy PRs (the Step-2 filter found none
 of its criteria). For these, `## Memory` is correctly absent:
@@ -260,8 +254,8 @@ memory-worthy PR, skipping is **not** an option — see Step 2.
 
 ## Step 6 — Privacy gate (fail-closed)
 
-**Privacy gate (fail-closed).** After composing the PR body text, run
-the two-layer privacy check before it is used:
+**Privacy gate (fail-closed).** Apply the shared gate in SKILL.md to the
+final PR title and body before publication:
 
 1. **Layer 1 — deterministic scan.** Run
    `scripts/privacy-scan.py --text-file <composed>` (exit 0 = clean;
