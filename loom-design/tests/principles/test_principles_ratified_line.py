@@ -48,7 +48,9 @@ def _text() -> str:
 def _station_summary_table(text: str) -> str:
     start = text.index("## Station summary")
     end = text.index("\n## ", start + len("## Station summary"))
-    return text[start:end].strip()
+    section = text[start:end].strip()
+    route = re.search(r"Read `([^`]+)` for the station summary\.", section)
+    return (CAPTURE_INTENT.parent / route.group(1)).read_text() if route else section
 
 
 # --- 1. ratified-by grammar --------------------------------------------

@@ -384,6 +384,18 @@ def test_reference_cites_no_repository_records():
 
 REFS = SKILL_DIR / "references"
 SKILL = SKILL_DIR / "SKILL.md"
+
+
+def _skill_ascii_contract():
+    """Follow the actual ASCII route; retain legacy skill-relative pin coordinates."""
+    entry = SKILL.read_text(encoding="utf-8")
+    route = re.findall(r"\[[^\]]+\]\((references/ascii-execution\.md)\)", entry)
+    assert len(route) == 1
+    procedure = (SKILL_DIR / route[0]).read_text(encoding="utf-8")
+    procedure = procedure.replace("`box-drawing-palette.md`", "`references/box-drawing-palette.md`")
+    procedure = procedure.replace("`node-structure.md`", "`references/node-structure.md`")
+    procedure = procedure.replace("`../scripts/", "`scripts/")
+    return entry + "\n" + procedure
 DOMAINS = {
     # file stem: (entry prefix, minimum entries = research count + added patterns)
     "tables-software": ("S", 20 + 11),
@@ -645,14 +657,14 @@ def test_node_structure_reference_cites_no_repository_records():
     assert "doc/loom" not in text
 
 
-def test_node_structure_reference_points_at_skill_md():
-    """W2-01: node-structure.md points at SKILL.md (for its width table)."""
-    assert "SKILL.md" in _node_structure_text()
+def test_node_structure_reference_points_at_ascii_width_authority():
+    """Node structure points at the actual ASCII width authority."""
+    assert "ascii-execution.md" in _node_structure_text()
 
 
 def test_skill_md_points_to_node_structure_reference():
     """W2-01 negative: SKILL.md Step 4 points at references/node-structure.md."""
-    text = SKILL.read_text(encoding="utf-8")
+    text = _skill_ascii_contract()
     assert "references/node-structure.md" in text
 
 
@@ -704,7 +716,7 @@ def test_palette_covers_ascii_graph_styles_and_uses():
 
 def test_skill_step4_without_palette_pointer_fails():
     """A5 negative skill_step4_without_palette_pointer_fails, with prose-pin self-tests."""
-    text = SKILL.read_text(encoding="utf-8")
+    text = _skill_ascii_contract()
     assert palette_pointer_errors(text) == []
     head = "## Step 4 — Generate and verify the ASCII\n\n"
     assert palette_pointer_errors(head + "Read `references/box-drawing-palette.md` first.") == []
@@ -734,9 +746,9 @@ def test_step4_lists_ascii_check():
     listed = head + "The checks it runs are the seam and the plain-ASCII connector check (`scripts/checks_ascii.py`)."
     assert step4_pin_errors(listed, *ASCII_CHECK_PIN) == []
     assert step4_pin_errors(listed.replace("are", "are not"), *ASCII_CHECK_PIN) != []
-    assert step4_pin_errors(SKILL.read_text(encoding="utf-8"), *ASCII_CHECK_PIN) == []
+    assert step4_pin_errors(_skill_ascii_contract(), *ASCII_CHECK_PIN) == []
 
 
 def test_step4_states_blank_line_rule():
     """A7 boundary: Step 4 says a table and a diagram are separated by a blank line."""
-    assert step4_pin_errors(SKILL.read_text(encoding="utf-8"), *BLANK_LINE_PIN) == []
+    assert step4_pin_errors(_skill_ascii_contract(), *BLANK_LINE_PIN) == []

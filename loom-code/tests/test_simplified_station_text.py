@@ -10,8 +10,6 @@ REVIEW = (ROOT / "loom-code/skills/closing-review/SKILL.md").read_text(encoding=
 SHIP = (ROOT / "loom-code/skills/ship/SKILL.md").read_text(encoding="utf-8")
 MAINTAIN = (ROOT / "loom-code/skills/maintain/SKILL.md").read_text(encoding="utf-8")
 BUILD = (ROOT / "loom-code/skills/build/SKILL.md").read_text(encoding="utf-8")
-CAPTURE = (ROOT / "loom-design/skills/capture-intent/SKILL.md").read_text(encoding="utf-8")
-PLAN = (ROOT / "loom-code/skills/write-plan/SKILL.md").read_text(encoding="utf-8")
 PRINCIPLES = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
 MEMORY_PR = (
     ROOT / "loom-workflow/skills/git-memory/protocols/compose-pr.md"
@@ -31,13 +29,20 @@ def test_review_uses_one_computed_reviewer_floor_without_prose_allowlist() -> No
     assert "docs only" not in review_prose
 
 
-def _design_skill(name: str) -> str:
-    entry = ROOT / "loom-design/skills" / name / "SKILL.md"
+def _station_skill(entry: Path) -> str:
     text = entry.read_text(encoding="utf-8")
     route = re.search(r"^Read `([^`]+)` for the station summary\.$", text, re.M)
     if route:
         text += (entry.parent / route.group(1)).read_text(encoding="utf-8")
     return text
+
+
+def _design_skill(name: str) -> str:
+    return _station_skill(ROOT / "loom-design/skills" / name / "SKILL.md")
+
+
+CAPTURE = _design_skill("capture-intent")
+PLAN = _station_skill(ROOT / "loom-code/skills/write-plan/SKILL.md")
 
 
 # The station summary table lives in the three stations only; the three

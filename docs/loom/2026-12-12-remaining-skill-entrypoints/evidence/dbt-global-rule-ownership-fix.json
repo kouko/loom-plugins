@@ -1,0 +1,35 @@
+{
+  "task": "W1-03 first product fix, continuous change; no attempt reset",
+  "defect_class": "Capability-specific file contained a globally applicable rule.",
+  "scan_provenance": "Coordinator full-content scan of all 77 changed paths and all seven package Acceptance surfaces (155 readable files); only confirmed instance was this SQL comment-closure rule. Coordinator owns global-rule-ownership-scan.json.",
+  "previous_candidate": "09e13db1 and historical R06 actor remain archived; their results do not attest this candidate.",
+  "change": "Move exact global SQL block-comment closure MUST from model-header.md to common SKILL.md section4; update anti-pattern locator section5 to section4. Header-specific schema and examples remain in model-header.md. No validator, SQL computation or algorithm changes.",
+  "tests": {
+    "red": "New ownership regression:1failed because common entry contained0copies.",
+    "green": "Focused dbt compaction + flatness:31passed in2.76s. Regression rejects both missing common authority and duplicate authority in header owner.",
+    "validator_initial": "Host python lacked PyYAML:exit2. Preserved as an environment limitation; no install.",
+    "validator_dependency_environment": "Same offline locked package-test environment:exit0,1file clean."
+  },
+  "source_conservation": {
+    "whole_original_entry_reconstructed_exactly": true,
+    "reverse_map": [
+      "Remove exact normative bullet plus added blank line from common section4.",
+      "Restore anti-pattern locator section4 to original section5.",
+      "Insert exact normative bullet before header-specific SHOULD in owner section5.3.",
+      "Reverse ../scripts/validate_header.py to scripts/validate_header.py and replace entry section5 routing body with complete restored owner."
+    ],
+    "five_other_original_package_files_byte_unchanged": true
+  },
+  "accounting": {
+    "entry_original": 3187,
+    "entry_previous": 2237,
+    "entry_current": 2267,
+    "package_original": 6474,
+    "package_previous": 6530,
+    "package_current": 6530
+  },
+  "limits": [
+    "No full package suite run by implementer.",
+    "Coordinator will rerun affected dbt candidate actors; prior actor evidence remains historical."
+  ]
+}

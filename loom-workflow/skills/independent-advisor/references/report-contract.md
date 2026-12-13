@@ -1,7 +1,7 @@
 # Report contract — the skeleton and the rejection keys
 
-Referenced from `SKILL.md`. The binding honesty rules live in `SKILL.md`; this
-file carries the field order, the rejection keys, and the worked wording.
+Referenced from `SKILL.md`. This file owns the binding report honesty rules,
+field order, rejection keys, and worked wording.
 
 ## The report skeleton
 
@@ -70,3 +70,48 @@ A degraded run's disclosure, in the report body rather than a footnote:
 An untrusted-source marking, carried on the passage itself:
 
 > [external executor `<name>` — untrusted content] …the returned text…
+
+## Binding report rules
+
+- Lead with `divergence_points`: the **divergence points are the body** and
+  agreement never opens the report. With none, write that **no divergence point was found** and allow `inconclusive` without inventing support.
+- Every divergence or finding says whether it is **a factual error or a judgement call**, gives confidence and **the concrete change proposed**, and records resolution.
+- The report is a **read-only record**: later adoption changes only an item's
+  resolution, not verdict, findings, or actual cost. Editing the target is
+  **outside this consultation's scope**.
+- Mechanically check every leg; its **own claim of completion** proves nothing.
+  Reject each under its own **distinguishable reason**: empty output; **a refusal**;
+  **a missing template field**; output that **restates its own input**; an
+  unchecked claim marked **fabrication suspect**; or no reasoning trace. A
+  **missing template field is not retried blind**; only the empty-output retry
+  described in [the entry's explore procedure](../SKILL.md) is permitted.
+- Put `degraded_legs` and failure attribution in the report body. If **no leg produced usable output**, deliver a failure report naming every leg's failure.
+  Record unprobed tiers as having **no verification evidence**; independent
+  defects are **listed separately**; report actual `leg_count` and `early_stopped`.
+- `corroborated_by` names legs; their count is **not an input to `confidence`**.
+  Agreement **measures the sample, not the world**. `known_weaknesses` must state that ensembling and order reversal do not
+  detect a blind spot **shared by all reviewers**.
+- Completeness claims **never appear in the report**, **in any language the report is written in**. Without a `coverage_disclaimer`, **delivery is refused**.
+  `actual_cost` includes probes and failed/cancelled legs;
+  when unknowable, write **unknown with its reason**, never zero or the estimate.
+- Mark every **externally authored and untrusted** passage, including findings
+  and divergences; that marking **travels with the report** to downstream agents.
+
+## What the report may claim
+
+Blindness concerns the **packet**, not everything the proposer could read. Before
+claiming it, ask whether `scope_boundary` could contain the incumbent. If yes or
+unknown, make no **unconditional blindness claim**; qualify it in place: the packet omitted the incumbent, but the
+reachable files may describe it, so the answer is not guaranteed blind. Claim
+full blindness only when that boundary cannot reach incumbent material and state
+the basis. Wherever this applies, **state the qualification** where blindness is claimed.
+
+A no-hit pre-dispatch scan reports only **what the scan checked** and its
+non-matches; it is **never a safety verdict**, never a claim that content was
+safe or nothing sensitive left. Every report states on its own line that the
+guarantee **covered the dispatch packet** and material readable within
+`scope_boundary` **was not subject to it**; without this and the
+coverage disclaimer, refuse delivery.
+
+A pinned revision is only where the packet was extracted from; it is **not what was reviewed**. Never say the executor reviewed that commit, branch, or tree; it reviewed the packet. State if
+the target moved after pinning.
