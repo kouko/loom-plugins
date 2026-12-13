@@ -95,8 +95,8 @@ engineering-quality's naming rule; this skill repeats none of it.
 
 **coding-style vs dbt-model-style:** coding-style carries the dbt model rules
 in its own `references/`, `checklists/` and `scripts/` folders. During a
-transition, loom-workflow:dbt-model-style keeps an identical copy, and a
-repository test keeps the two copies identical.
+transition, loom-workflow:dbt-model-style keeps the same rules, and a
+repository test keeps the two copies in step.
 
 ## Self-check
 

@@ -45,5 +45,5 @@ coding-style owns comment style and interface documentation. engineering-quality
 Three. For a dbt model, the skill routes to
 [references/dbt-model.md](references/dbt-model.md) and its bundled header
 validator, `scripts/validate_header.py`. During a transition,
-dbt-model-style (loom-workflow) keeps an identical copy of these files, and a
-repository test keeps the two copies identical.
+dbt-model-style (loom-workflow) keeps the same content in these files, and a
+repository test keeps the two copies in step.

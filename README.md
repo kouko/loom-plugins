@@ -129,7 +129,7 @@ the measured environment. See [native evidence guidance](loom-code/agents/review
 | [`external-review`](loom-code/skills/external-review/README.md) | Execute one authorized outside review with an explicit model and effort; the caller keeps its review criteria. |
 | [`engineering-research`](loom-code/skills/engineering-research/README.md) | Resolve consequential evidence gaps and retain question-scoped research records; offer authorized long-term preservation after merge. |
 | [`engineering-quality`](loom-code/skills/engineering-quality/README.md) | Share engineering standards between implementation and independent review; optionally assess existing code and tests without edits or a closing-review verdict. |
-| [`coding-style`](loom-code/skills/coding-style/README.md) | Cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift, including temporary code, plus the dbt model style (identical copy of dbt-model-style during the transition). |
+| [`coding-style`](loom-code/skills/coding-style/README.md) | Cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift, including temporary code, plus the dbt model style (same rules as dbt-model-style during the transition). |
 
 It also ships the `implementer`, `reviewer`, `acceptance-tester` and `adversary`
 agents that the stations dispatch.

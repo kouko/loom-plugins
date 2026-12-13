@@ -18,6 +18,8 @@ SAME_PATH_FILES = (
     "checklists/dbt-model-self-check.md",
     "scripts/validate_header.py",
 )
+# SKILL.md maps to BODY_COPY; README.md describes the source skill and has no copy.
+UNCOPIED_SOURCE_FILES = ("SKILL.md", "README.md")
 
 
 def _skill_body(skill_md: str) -> str:
@@ -33,7 +35,17 @@ def copy_differences(source: Path, copy: Path) -> list[str]:
     expected_body = expected_body.replace(LINK_SOURCE, LINK_COPY)
     if not body_copy.is_file() or body_copy.read_text(encoding="utf-8") != expected_body:
         differing.append(BODY_COPY)
-    for relative in SAME_PATH_FILES:
+    source_files = sorted(
+        path.relative_to(source).as_posix()
+        for path in source.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    )
+    unlisted = [
+        relative
+        for relative in source_files
+        if relative not in UNCOPIED_SOURCE_FILES and relative not in SAME_PATH_FILES
+    ]
+    for relative in (*SAME_PATH_FILES, *unlisted):
         copied = copy / relative
         if not copied.is_file() or copied.read_bytes() != (source / relative).read_bytes():
             differing.append(relative)
@@ -65,3 +77,15 @@ def test_identity_check_reports_differing_file(tmp_path: Path) -> None:
     mutated.write_bytes(bytes(data))
 
     assert copy_differences(source, copy) == ["references/example-model.sql"]
+
+
+def test_identity_check_reports_source_only_file(tmp_path: Path) -> None:
+    source = tmp_path / "source"
+    copy = tmp_path / "copy"
+    shutil.copytree(DBT_SKILL, source)
+    shutil.copytree(CODING_STYLE, copy)
+    (source / "references" / "new-rule.md").write_text(
+        "# New rule\n\nEvery staging model MUST declare a grain.\n", encoding="utf-8"
+    )
+
+    assert copy_differences(source, copy) == ["references/new-rule.md"]

@@ -77,7 +77,7 @@ from this change flow; see their descriptions below.
 | [`external-review`](skills/external-review/README.md) | Run a consented outside review with an explicit model and effort; the calling review skill keeps its criteria and verdict checks. |
 | [`engineering-research`](skills/engineering-research/README.md) | Resolve consequential evidence gaps during Loom tasks or standalone engineering discussions, retain question-scoped research records, and offer post-merge preservation with per-instance Vault authorization. |
 | [`engineering-quality`](skills/engineering-quality/README.md) | Share engineering standards between implementation and independent review; assess existing code and tests without editing or issuing a closing-review verdict. |
-| [`coding-style`](skills/coding-style/README.md) | Cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift, including temporary code, plus the dbt model style (identical copy of dbt-model-style during the transition). |
+| [`coding-style`](skills/coding-style/README.md) | Cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift, including temporary code, plus the dbt model style (same rules as dbt-model-style during the transition). |
 
 ## Agents
 
