@@ -17,6 +17,11 @@ Wave 1 — one task: the checker finding and the rule text that names it change 
 - Test: A1 positive: skill_states_file_opening_rule; negative: rule_excludes_author_date_changelog. A2 positive: skill_states_file_opening_rule; boundary: rule_excludes_author_date_changelog. A3 positive: missing_opening_reported_per_language; negative: opening_present_not_reported_including_shebang. A4 positive: existing narration and restatement checker tests; boundary: existing clean-comment checker test.
 - Risk: agent-decided — opening check inside check_file, check_text untouched; preserves contract.py checker cases, clean fixture gains a docstring; Self-check step 2 wording updated.
 
+**W1-02 Opening check handles a byte-order mark and extensionless scripts; graduate probes**  after: W1-01  acceptance: 3
+- Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/tests/test_coding_style_contract.py, docs/loom/2026-12-14-coding-style-file-opening-description/evidence/probes/test_checker_bom_opening_not_reported.py, docs/loom/2026-12-14-coding-style-file-opening-description/evidence/probes/test_checker_extensionless_script_missing_opening_reported.py
+- Test: A3 positive: extensionless_script_missing_opening_reported; negative: bom_before_opening_not_reported.
+- Risk: agent-decided — adversary probes caught both; strip a leading BOM for the opening check only, so check_text input is unchanged; classify a suffix-less file by its shebang interpreter; probe cases move into the contract test, probe files deleted.
+
 ## Simplicity check
 - Drop planned fresh-agent pytest cases for A2; acceptance testing proves agent behaviour (Risk 1), A2 pairs reuse the A1 text pins — taken
 - Put the new checker cases beside the existing ones in test_coding_style_contract.py instead of a new test file — taken
@@ -33,6 +38,6 @@ Wave 1 — one task: the checker finding and the rule text that names it change 
 ## Risks
 1. A2 is behavioural (a fresh agent follows the new rule); tests prove the rule text and checker, acceptance testing proves an agent applies them.
 2. user-decided — anchor comments for agent-binding rules (AIDEV-NOTE) stay out of this change (kouko, 2026-12-14, option A).
-3. agent-decided — the checker accepts any leading comment for TypeScript, Shell (after a shebang) and Swift, and a module docstring for Python; it does not judge wording, per intent Constraints.
+3. agent-decided — the checker accepts any leading comment for TypeScript, Shell (after a shebang) and Swift, even a bare marker, and requires a non-empty module docstring for Python; it does not judge wording, per intent Constraints.
 4. Agents editing an existing file without an opening will now get a finding and add one line; accepted with the intent's no-exception constraint.
 5. agent-decided — release loom-code 3.105.0 (minor: new rule and checker finding) at Build's last fix round, before finalize-review.
