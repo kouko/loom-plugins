@@ -1,0 +1,108 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-16-build-review-boundaries",
+  "content_digest": "dacae320479b4d1f959131437ee933cc5946785a",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "4074378b6e34edda33adf2b69223b75a07d61c2c",
+        "ran_at": "2026-12-15T21:49:05.029007+00:00",
+        "content_digest": "dacae320479b4d1f959131437ee933cc5946785a"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest tests/test_skill_capability_boundaries.py",
+      "artifact": "tests/test_skill_capability_boundaries.py",
+      "result": "pass",
+      "command_digest": "d65d39712668bbba08151576869deb000c97af4a87db91e0dc9bd043faf33dad"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "/root/brskill",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
+      "review_target_sha": "e57ef8e84e90a7af9874e1a5ff90fed67e76c428",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 1 omission fixed at loom-code/skills/build/SKILL.md:90 before assignment, independent of recovery.",
+        "82 tests passed across both changed test files. Relocation checks sample one obligation per route.",
+        "Build entry rose from 1056 to 1065 words. Entry plus recovery stayed at 1569. Only acceptance metadata changed after the retest at 4074378b."
+      ]
+    },
+    {
+      "reviewer": "/root/brcode",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "code",
+      "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
+      "review_target_sha": "e57ef8e84e90a7af9874e1a5ff90fed67e76c428",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — Test-first chronology for the role runner is not independently verifiable from its combined commit.",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Fixed R1 A3 at tests/test_skill_capability_boundaries.py:177. The pristine control passed. Pre-collection moves to SKILL.md and fixes.md each failed with missing owner rule.",
+        "Both changed test files passed all 82 cases. Build SKILL.md:90 now forbids editing adversarial programs before assignment.",
+        "Acceptance retested all five rows and discloses sampling one obligation per route. The R1 chronology limitation remains."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "6a834bdebd738fe1d83b74ce61ea41e60e1682fb",
+  "tested_commit": "4074378b",
+  "reviewed_commit": "e57ef8e84e90a7af9874e1a5ff90fed67e76c428",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "partly"
+    }
+  ]
+}
