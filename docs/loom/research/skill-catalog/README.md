@@ -2,6 +2,8 @@
 
 2026-12-15 · 研究快照 · [評估口徑](evaluation-criteria.md) · [分類對照](taxonomy.md) · [依工作能力查找](capabilities.md) · [雙用途驗證](findings/routing-check.md) · [重複與缺口](findings/coverage-gaps.md) · [可借用的方法](findings/reusable-knowledge.md) · [簡報拆解實驗](findings/stage-reuse-pilot.md) · [人工選用決策](findings/reuse-decision.md) · [skill-on-demand 設計草案](manual-fallback-design.md) · [外部方法的品質決策](findings/quality-decision.md) · [專業方法與驗收](findings/expertise.md) · [四組實驗](findings/four.md) · [問題、驗收、方法](findings/qual.md) · [按需拆解研究](findings/study.md) · [動態查找與提問測試](findings/discovery.md)
 
+[第二版設計規格（草案）](../../2026-12-15-skill-on-demand-v2/spec.md) · [驗收案例](../../2026-12-15-skill-on-demand-v2/acceptance.md)
+
 24 個領域，98 筆領域對應，95 個不同 repo。先按工作領域開啟子頁，對照用途與限制，再從編號查固定版本原文。各頁按 repo 星數排列。星數反映整個專案的關注度，子套件的使用量需另外查證。
 
 **先看有回報與修正紀錄的五個案例。** [Expo](https://github.com/expo/skills/issues/320) 的預覽網址、[Google](https://github.com/google/skills/issues/235) 的 YAML 解析、[寶玉](https://github.com/JimLiu/baoyu-skills/issues/216) 的內嵌副本、[Obsidian](https://github.com/obsidianmd/obsidian-skills/issues/163) 的宿主設定、[Marketing Skills](https://github.com/coreyhaines31/marketingskills/issues/1171) 的版本欄位。每個案例只支持所述問題曾獲處理。全表均待獨立產物驗收。
