@@ -13,6 +13,7 @@ The selected skill owns its procedure, permissions, and output contract.
 
 | Request | Load |
 |---|---|
+| Compare external skills on request or fill a specific method gap in the current task | [skill-on-demand](../skill-on-demand/SKILL.md) |
 | Judge a proposal, choose what to keep, or assess a simpler implementation | [critique](../critique/SKILL.md) |
 | Write, edit, or review dbt + Redshift model style and structure | [dbt-model-style](../dbt-model-style/SKILL.md) |
 | Create, resume, review or update staged project planning across sessions, including its next-stage decisions | [roadmap](../roadmap/SKILL.md) |
