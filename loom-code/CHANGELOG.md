@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.104.0] — 2026-12-16 — coding-style carries the dbt model style
+
+- coding-style now bundles the dbt-model-style rules (`references/dbt-model.md`), its references, self-check checklist and `scripts/validate_header.py`, and routes dbt model work to them; an agent reading only coding-style can write dbt models by the current rules.
+- loom-workflow:dbt-model-style is unchanged and keeps the same rules during the transition; a repository test (`tests/test_coding_style_dbt_copy_identity.py`) keeps the two copies in step.
+- Plain (non-dbt) SQL is not covered yet.
+
 ## [3.103.0] — 2026-12-14 — Separate planning policies, review tools and language conventions
 
 - Bundle planning templates and host guides with `write-plan` and separate cross-model review policy from documentation lint settings.
