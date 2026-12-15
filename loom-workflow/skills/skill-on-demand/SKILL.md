@@ -1,7 +1,7 @@
 ---
 name: skill-on-demand
 description: |
-  Compare external skills on request or proactively find missing questions, checks or methods for consequential work. Borrow relevant guidance with existing tools. Keep routine tasks and offline requests local.
+  Compare external skills on request or proactively find missing questions, checks or methods for consequential work. Borrow relevant guidance with existing tools. Retest the original constraint. Keep routine tasks and offline requests local.
 user-invocable: true
 ---
 
