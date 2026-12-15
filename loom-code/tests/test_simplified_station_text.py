@@ -11,9 +11,6 @@ SHIP = (ROOT / "loom-code/skills/ship/SKILL.md").read_text(encoding="utf-8")
 MAINTAIN = (ROOT / "loom-code/skills/maintain/SKILL.md").read_text(encoding="utf-8")
 BUILD = (ROOT / "loom-code/skills/build/SKILL.md").read_text(encoding="utf-8")
 PRINCIPLES = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
-MEMORY_PR = (
-    ROOT / "loom-workflow/skills/git-memory/protocols/compose-pr.md"
-).read_text(encoding="utf-8")
 SHIP_PROSE = " ".join(SHIP.split())
 # write-plan's own intent confirmation (step 3) lives in this reference.
 PLAN_CONFIRM = (
@@ -91,25 +88,9 @@ def test_ship_owns_one_self_contained_contextual_pr_body() -> None:
         assert SHIP.count(heading) == 1
 
 
-def test_git_memory_contributes_without_competing_top_level_schema() -> None:
-    assert "Claude Code's standard" not in MEMORY_PR
-    contextual = (
-        "## Context", "## Intended outcome", "## Scope", "## Decisions",
-        "## Implementation", "## Behaviour change", "## Verification",
-        "## Risks and rollback", "## Follow-ups",
-    )
-    assert not all(any(line == heading for line in MEMORY_PR.splitlines())
-                   for heading in contextual)
-
-
 def test_current_surfaces_do_not_restore_legacy_publication_ledgers() -> None:
-    for surface in (SHIP, MEMORY_PR):
-        assert "review.json" not in surface
-        assert "probe ledger" not in surface
-
-
-def test_git_memory_defers_loom_consent_and_schema_to_ship() -> None:
-    assert "loom-code:finishing-a-development-branch" not in MEMORY_PR
+    assert "review.json" not in SHIP
+    assert "probe ledger" not in SHIP
 
 
 def test_host_specific_skill_guidance_uses_each_native_contract() -> None:

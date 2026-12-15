@@ -1,7 +1,7 @@
 ---
 name: external-review
 description: |
-  Execute one consented independent review through Codex, Claude Code, or Antigravity CLI with an explicit model and effort. The calling review skill keeps its own criteria and verdict checks.
+  Execute one consented independent review through an outside coding-agent CLI with an explicit model and effort. The calling review skill keeps its own criteria and verdict checks.
 version: 1.0.0
 ---
 
@@ -18,11 +18,18 @@ is the directory two levels above this SKILL.md.
 
 ## Before discovery
 
-Require a complete consent record for this executor and review root. For Claude,
-restricted mode confines model file tools to that root; put required review
-evidence there or explicitly include it in the packet. Do not grant additional
-directories based on paths mentioned in the packet. For other executors, the
-root is the CLI's starting directory, not a filesystem read boundary. CLI
+Before disclosure or authorization, read the selected executor's procedure
+in full. Use its filesystem limits, selection rules, execution settings,
+diagnostics and evidence requirements throughout the review. If the executor
+is unclear or unlisted, return to the owner for a choice before proceeding.
+
+| Tool | Executor | Instructions |
+|---|---|---|
+| Codex | `codex` | [Procedure](references/codex.md) |
+| Claude Code | `claude` | [Procedure](references/claude.md) |
+| Antigravity | `agy` | [Procedure](references/agy.md) |
+
+Require a complete consent record for this executor and review root. CLI
 startup and caches may write files outside the root even when model tools are
 restricted. The record must identify `authorization_source`: either a quoted
 direct user request with the final selected executor and an unambiguous active
@@ -43,11 +50,11 @@ selection within one provider family and effort bound:
 ```json
 {
   "approved": true,
-  "authorization_source": {"kind": "direct-user-request", "quote": "<verbatim request>", "target": "<active review target>", "selected_executor": "codex"},
-  "executor": "codex",
+  "authorization_source": {"kind": "direct-user-request", "quote": "<verbatim request>", "target": "<active review target>", "selected_executor": "<executor>"},
+  "executor": "<executor>",
   "review_root": "/absolute/review/root",
   "selection_authorized": true,
-  "family": "openai",
+  "family": "<provider-family>",
   "allowed_efforts": ["high"],
   "disclosures": {
     "cost": true,
@@ -105,31 +112,19 @@ an incomplete review and preserve the refusal instead of attempting a bypass.
 Cancellation, ambiguity and material scope expansion still follow the choice
 rules above; this continuation rule grants no additional access or retry.
 
-For Antigravity, the model's provider family may be unknown until the
-consented `agy models` result arrives. A bounded record may replace `family`
-with `"allowed_families": ["anthropic", "google"]`, using only normalized
-`anthropic`, `openai`, and `google` names. The owning review flow excludes the
-incumbent's provider family when recording this set. After discovery, select
-one listed model and pass its concrete family with `--family`. The executor
-rejects an empty set, an unknown family, or a selected family outside the
-recorded set before starting the probe.
-
 After this consent, list candidates with:
 
 ```sh
 "<loom-code>/scripts/loom-python" --repair --script external_review.py --list-candidates \
-  --executor <codex|claude|agy> --scope <absolute-review-root> \
+  --executor <executor> --scope <absolute-review-root> \
   --consent-record <path-to-record>
 ```
 
-Select a candidate model and effort explicitly. Codex candidates come from
-app-server `model/list`; Antigravity candidates from `agy models`; Claude Code
-accepts its documented `opus`, `sonnet`, and `haiku` aliases or an explicit
-Claude model ID. A list is a present observation, not a promise that the
-account has entitlement or quota. The selected model's provider family must
-match the requested independent vendor family. Antigravity is a multi-provider
-CLI, so its CLI name does not establish vendor independence. Unknown model
-families require another explicit choice; do not guess.
+Select a candidate model and effort explicitly. A list is a present
+observation, not a promise that the account has entitlement or quota.
+The selected model's provider family must match the requested independent
+vendor family. Unknown model families require another explicit choice.
+Do not guess.
 
 ## Execute
 
@@ -139,19 +134,12 @@ rubric or output schema.
 
 ```sh
 "<loom-code>/scripts/loom-python" --repair --script external_review.py \
-  --executor <codex|claude|agy> \
+  --executor <executor> \
   --model <selected-model> --effort <selected-effort> \
   --family <openai|anthropic|google> \
   --scope <absolute-review-root> \
   --consent-record <path-to-record> < <review-packet-file>
 ```
-
-For a Claude invocation with an authorized estimated-spend threshold, add
-`--max-budget-usd <positive-amount>` to the entry; the runner applies it
-separately to preflight and review. Before authorization, disclose that Claude
-Code checks its own client-side cost estimate, which may differ from the bill,
-and spend can exceed the threshold. The default invocation has no added budget
-flag.
 
 The script first verifies the consent and explicit selection. It then performs
 bounded discovery, one short preflight, and one bounded review with the same
@@ -169,42 +157,16 @@ command in the background and watch its output — and relay each progress line
 to the user instead of waiting silently. These lines never carry the packet or
 the review text; stdout remains the one JSON result.
 
-For a failed Claude Code execution, relay the bounded `reason` and
-`next_action` to the user. When present, relay only the fixed `diagnostic`
-fields (`stage`, numeric `exit_code`, `stdout_present`, `stderr_present`,
-`stdout_json_parseable`); keep raw CLI output, the prompt, and review text out
-of the user-facing report. For an unknown cause, run
-[`claude doctor`](https://code.claude.com/docs/en/cli-reference) locally
-and inspect any CLI diagnostics privately; the failed review's cause remains
-unknown until local evidence identifies it. Record the failed leg with its
-verdict absent. A retry is a newly authorized review with a fresh preflight;
-prohibit a silent retry or provider fallback. Keep the existing consent scope
-and disclosures for every outside call.
+Record the failed leg with its verdict absent. A retry is a newly authorized
+review with a fresh preflight. Prohibit a silent retry or provider fallback.
+Keep the existing consent scope and disclosures for every outside call.
 
-`probe-rapid-refill-breaker` or `review-rapid-refill-breaker` means the Claude
-CLI stopped after repeated compaction. Report it as an incomplete review and
-ask for a new authorized execution only after private diagnostics are checked.
-
-The execution asks Codex for a read-only command sandbox, Claude Code for safe
-and restricted single-run modes with automatic compaction, no configured MCP
-servers, and only `Read`, `Glob`, and `Grep` model tools, and Antigravity for plan
-mode with its terminal sandbox. For each Antigravity probe and review, the
-script also attaches the absolute review root with `--add-dir`; setting the
-process working directory alone does not attach that workspace in print mode.
-These flags constrain model actions but do not prove host-wide read or write
-confinement. Claude's model file tools are confined to the review root; its CLI
-startup may still access or write outside it. For the other executors, the root
-is only a working directory. The result reports this filesystem limit; the
-owning skill must carry it into the user-facing report.
+Execution flags constrain model actions but do not prove host-wide read or write
+confinement. The result reports this filesystem limit. The owning skill must
+carry it into the user-facing report.
 
 Report the requested profile, candidate source, preflight outcome, observed
-fields, and `evidence_level` alongside the owning skill's verdict. Codex's
-CLI header on stderr must show the requested model and effort, yielding
-`observed-model-and-effort`. Claude Code's JSON `modelUsage` must name a model
-in the selected family, yielding `accepted-explicit-settings`; it does not
-independently reveal effective effort. Antigravity must list the selected slug
-and accept both flags, also yielding `accepted-explicit-settings`; it does not
-independently reveal effective model or effort. A stale candidate, failed
-flag, timeout, missing observation, or family mismatch remains a failure with
-its concrete reason. A later capability change requires a fresh preflight and,
-if the executor or review root changes, fresh consent.
+fields, and `evidence_level` alongside the owning skill's verdict. A stale
+candidate, failed flag, timeout, missing observation, or family mismatch
+remains a failure with its concrete reason. A later capability change requires
+a fresh preflight and, if the executor or review root changes, fresh consent.

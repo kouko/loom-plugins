@@ -77,13 +77,10 @@ successful result, and keep its recoverable reason visible otherwise.
 
 ## Invocation
 
-This skill never fires on its own — the description above makes no
-auto-fire claim. It is named as an available
-option at exactly one point where the need for a goal is already
-visible: `loom-workflow:handoff`'s Prepare mode, when a user closes a
-session without capturing an explicit goal. That surface names this
-skill as an option the user can invoke; it never invokes it. loom 1.0
-deleted the other two offer sites with the skills that carried them.
+This skill never fires on its own. There is at most one offer site.
+When a user closes a session without capturing an explicit goal,
+`loom-workflow:handoff` may name this skill as an option if the selected
+procedure provides that offer. Only the user may invoke it.
 
 When `loom-design:capture-intent` is already running for the same work,
 that station keeps discovery and this skill runs only after its intent

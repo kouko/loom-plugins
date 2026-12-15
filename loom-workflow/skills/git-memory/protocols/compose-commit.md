@@ -21,8 +21,8 @@ trailers. This is the common case (roughly 70–80% of commits).
 ## Step 2 — Draft the body first (the WHY)
 
 Write the body in prose, focused on **why**, not **what**. The diff
-shows what. 72-char wrap. One paragraph is often enough; bullet lists
-are fine for multi-aspect changes.
+shows what. Limit the subject to 72 characters and wrap the body at 72.
+One paragraph is often enough. Bullet lists are fine for multi-aspect changes.
 
 Anti-patterns to avoid in the body:
 
@@ -33,7 +33,9 @@ Anti-patterns to avoid in the body:
 ## Step 3 — Add trailers for the memory-worthy bits
 
 Pick from the three trailer types. Use the minimum that captures the
-signal; do not force all three.
+signal. Put trailers alongside `Co-Authored-By:` in the last paragraph,
+separated from the body by one blank line. Follow the shared trailer schema
+and folding rules in `standards/memory-conventions.md`.
 
 ### `Decision:`
 
@@ -71,6 +73,7 @@ Gotcha: gws flag `-s` is a service filter, not a scope specifier;
 ### `Related:`
 
 Link to an earlier PR when the current commit builds on its context.
+Validate this target just as for `Supersedes:` below. Use a PR number only.
 
 ```
 Related: PR #135
@@ -98,40 +101,11 @@ Supersedes: PR #135
   cannot resolve `PR #135`, so resolve the PR to its merge/squash commit
   SHA first (e.g. `gh pr view 135 --json mergeCommit`) and verify that.
 
-## Step 3.5 — Privacy gate (fail-closed)
-
-**Privacy gate (fail-closed).** After composing the commit message text,
-run the two-layer privacy check before it is used:
-
-1. **Layer 1 — deterministic scan.** Run
-   `scripts/privacy-scan.py --text-file <composed>` (exit 0 = clean;
-   exit 3 = secrets/deny-list findings printed as JSON).
-2. **Layer 2 — conditional semantic judge.** Apply
-   `protocols/privacy-judge-spec.md`: known public identifiers do not
-   dispatch; only ambiguous private-party identifying text does.
-3. **Verdict.** Any layer-1 finding OR a dispatched layer-2 BLOCK → the commit
-   message is BLOCKED: surface findings, do not proceed, escalate to
-   the human.
-4. **Audited false-positive path.** A semantic BLOCK may proceed only with
-   `Privacy-Bypass-Reason: <specific reason>` in the local publication
-   record. It never bypasses a layer-1 secret finding.
-5. **Fail-closed (explicit).** A layer-1 script error, or a required layer-2
-   dispatch failure, or a non-conforming judge output → treat as BLOCK
-   (never as PASS). This is an explicit branch, not an emergent default.
-
-**Quality advisory (non-blocking).** In the commit carrier, the layer-2
-judge also returns the optional `quality_note` defined in
-`protocols/privacy-judge-spec.md` (compose-commit anti-patterns:
-restates the diff / lists files / restates subject / body is
-what-not-why). ADVISORY ONLY — it never blocks and never escalates;
-carry it into the close-out report as a note.
-
 ## Step 4 — Diagram, if change is architectural
 
 If the change alters architecture, data flow, or state transitions,
 consider adding an ASCII diagram to the commit body. Use ASCII, not
-Mermaid, for commit messages (see `standards/memory-conventions.md`
-§Diagram venue).
+Mermaid, for commit messages.
 
 Skip the diagram for trivial changes.
 
@@ -144,6 +118,35 @@ Skip the diagram for trivial changes.
      │  design   │──ZH only────────▶ │  design   │  EN/JP/ZH anchors
      └───────────┘                   └───────────┘
 ```
+
+## Step 4.5 — Privacy gate (fail-closed)
+
+**Privacy gate (fail-closed).** After composing the commit message text,
+apply the shared privacy gate in SKILL.md to the final message:
+
+1. **Layer 1 — deterministic scan.** Run
+   `scripts/privacy-scan.py --text-file <composed>` (exit 0 = clean;
+   exit 3 = secrets/deny-list findings printed as JSON).
+2. **Layer 2 — conditional semantic judge.** Apply
+   `protocols/privacy-judge-spec.md`: known public identifiers do not
+   dispatch; only ambiguous private-party identifying text does.
+3. **Verdict.** Any layer-1 finding OR a dispatched layer-2 BLOCK → the commit
+   message is BLOCKED: surface findings, do not proceed, escalate to
+   the human.
+4. **Audited false-positive path.** Apply `protocols/privacy-judge-spec.md`
+   for an audited semantic false positive only, with
+   `Privacy-Bypass-Reason: <specific reason>` in the exact commit message
+   being scanned. Never bypass a layer-1 secret finding.
+5. **Fail-closed (explicit).** A layer-1 script error, or a required layer-2
+   dispatch failure, or a non-conforming judge output → treat as BLOCK
+   (never as PASS). This is an explicit branch, not an emergent default.
+
+**Quality advisory (non-blocking).** In the commit carrier, the layer-2
+supply the judge with these criteria for the optional `quality_note` defined in
+`protocols/privacy-judge-spec.md` (body anti-patterns:
+restates the diff / lists files / restates subject / body is
+what-not-why). ADVISORY ONLY — it never blocks and never escalates;
+carry it into the close-out report as a note.
 
 ## Step 5 — Determine whether confirmation is needed
 
@@ -182,6 +185,47 @@ Co-Authored-By: Claude <version> <noreply@anthropic.com>
 
 Omit any trailer that doesn't earn its line. A commit with only
 `Decision:` + `Co-Authored-By:` is a valid memory-worthy commit.
+
+### Good examples
+
+```
+refactor(slides-toolkit): i18n — EN-native tech + trilingual design
+
+API surface is natively English, so forcing CJK into technical skills
+hurts LLM readability. Design layer, in contrast, benefits from
+trilingual anchors to align with the user's spoken language.
+
+Decision: Two-layer i18n split — technical EN-native, design trilingual,
+  docs kept in origin language (ZH). The alternative of single-policy
+  (full-EN or full-trilingual) was rejected because the two layers have
+  fundamentally different language needs.
+Learning: Google Auth Platform Console (2025-01 UI refresh) localizes
+  to ブランディング / 対象 / クライアント in JP — keep untranslated
+  in walkthroughs so users see the same strings.
+Gotcha: gws flag `-s` is a service filter, not a scope specifier;
+  use `--scopes=<URL>,<URL>` for scope elevation.
+Related: PR #135
+Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>
+```
+
+### Bad examples
+
+```
+# Bad: what, not why
+Decision: Added new i18n policy.
+
+# Bad: redundant with diff
+Learning: Changed 25 files, 2189 insertions.
+
+# Bad: too vague to be useful later
+Gotcha: Be careful with scopes.
+
+# Bad: ALL CAPS
+MEMORY: Two-layer split adopted.
+
+# Bad: X- prefix
+X-Decision: ...
+```
 
 ## Anti-patterns
 

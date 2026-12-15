@@ -21,14 +21,10 @@ outcome or scope choices. After drafting, make one author pass: **Keep,
 neutralize, defer, reopen, or delete**. Behaviour defers to spec, method to
 plan, and unsupported detail is deleted. This pass creates no field, ID,
 requirement, scenario, product behaviour, or review loop.
-Publication and second-reviewer authorisation never enter Problem, Proposed
-outcome, Acceptance, or Out of scope. Keep publication authorisation in the
-intent's `publication:` frontmatter line. The sole Constraints exception is
-`- user-decided — second-vendor selection-confirmed: <vendor>` when plan is
-skipped; it records the selected family, not the user's quoted request. Keep
-that verbatim quote, target and final `selected_executor` in JSON
-`authorization_source` at dispatch, and preserve only actual questions for
-this plan's `## Questions asked` section.
+Keep publication authorisation out of intent sections and in the intent's
+`publication:` frontmatter line. Follow Planning policies for authorization
+records. Preserve only actual questions for this plan's `## Questions asked`
+section.
 Visible effects with an unknown surface and no spec require
 `needs-design: yes` with a surface-neutral reason; internal files alone do not.
 Complete the code-only altitude pass before confirmation. A material outcome
@@ -90,23 +86,9 @@ twice.
    form inside this same message ("this will rewrite your ___, I am doing it
    the way you said: ___").
 
-3. **The cross-model review question, only for `second-vendor: ask` without
-   a qualifying direct user request.** Load
-   `second-vendor-ask-and-docs-lint.md` before composing this
-   message. A missing line is initialized as `second-vendor: suggest`; it
-   does not add a question. When the user already named an outside coding
-   agent and the review target is explicit or unambiguous from the active
-   task, use that direct user request without a second per-change question.
-   Store its verbatim quote, target and final `selected_executor` in JSON
-   `authorization_source` at dispatch; the selected provider family uses the separate machine line in
-   plan Risks or, when plan is skipped, bulleted intent Constraints. The direct
-   request is not a question and does not enter `## Questions asked`. Otherwise `ask` puts
-   its host-aware question here using the native interface or documented
-   fallback and records the answer. A fixed CLI and `suggest` add no
-   question here. Before outside discovery or execution, show the cost,
-   egress, `review_root` and local-execution disclosure without blocking
-   on another yes/no answer; an ambiguous choice or expanded material scope
-   still needs the missing choice.
+3. **Applicable policy questions.** Follow Planning policies in the entry
+   before composing this message. Include only required questions, using
+   the specified interface or fallback.
 
 4. **The principles interview**, if step 2 demanded it.
 

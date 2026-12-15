@@ -2,9 +2,7 @@
 # test-git-memory-privacy-gate-ref.sh
 #
 # Pins that git-memory SKILL.md's "Secrets or sensitive context" bullet
-# (in the "When not to use" section, ~SKILL.md:208-210) points at the
-# ACTUAL operationalized privacy gate (compose-commit.md / compose-pr.md
-# Step 3.5 privacy gate, backed by scripts/privacy-scan.py + the
+# points at the operational privacy gate (backed by scripts/privacy-scan.py + the
 # privacy-judge-spec.md fresh-context judge, fail-closed) rather than
 # making a bare declarative "the skill refuses to embed secrets" claim
 # with no named enforcement mechanism.
@@ -66,16 +64,14 @@ fi
 
 # -------------------------------------------------------------------------
 # Check 2 — the bullet must not rest on the bare declarative claim alone;
-# it must point at compose-commit.md (or compose-pr.md) as the carrier of
-# the gate, so doc and enforced reality agree.
+# it must point at a real carrier in the adjacent procedure table.
 
-WIN2="$(window_after "Secrets or sensitive context" 6 "$SKILL_MD")"
-if [ -z "$WIN2" ]; then
-  fail "anchor 'Secrets or sensitive context' not found in SKILL.md (check 2)"
-elif ! echo "$WIN2" | grep -qF "compose-commit.md" && ! echo "$WIN2" | grep -qF "compose-pr.md"; then
-  fail "SKILL.md secrets bullet neighborhood does not point at compose-commit.md or compose-pr.md"
-else
+route='\| [^|]+ \| [^|]+ \| \[[^]]+\]\((protocols/[a-zA-Z0-9_-]+\.md)\) \|'
+if [[ "$WIN1" =~ $route ]] &&
+   [[ -f "$DEV_WORKFLOW_DIR/skills/git-memory/${BASH_REMATCH[1]}" ]]; then
   pass "SKILL.md secrets bullet neighborhood points at the compose-protocol privacy gate carrier"
+else
+  fail "SKILL.md secrets bullet neighborhood lacks a live procedure link"
 fi
 
 # -------------------------------------------------------------------------

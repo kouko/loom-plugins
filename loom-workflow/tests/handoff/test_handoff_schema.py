@@ -120,41 +120,6 @@ def test_all_ten_blocks_and_five_principles_present() -> None:
     )
 
 
-def test_resume_launcher_section_has_directive_and_example_headings() -> None:
-    """
-    v0.2.0 gate: the schema documents the Resume Launcher (init prompt) as a
-    prepare-mode output, with a USER DIRECTIVE field, plus good/bad example
-    headings.
-
-    WHY: The launcher is the cross-session entry point. Drift here (dropping the
-    thin / portable / no-stale-embeds constraints, or the USER DIRECTIVE field)
-    would let prepare mode emit a context-re-dump blob that goes stale — the
-    exact failure the bad example warns against.
-    """
-    content = _read_bundle()
-    content_lower = content.lower()
-
-    # --- Resume Launcher section heading present ---
-    assert re.search(_H2_H3_PREFIX + re.escape("resume launcher"),
-                     content_lower, re.MULTILINE), (
-        "Resume Launcher section heading not found.\n"
-        "§6 must document the init prompt prepare mode emits."
-    )
-
-    # --- USER DIRECTIVE field label present (the optional first-task slot) ---
-    assert "USER DIRECTIVE" in content, (
-        "'USER DIRECTIVE' field not found in the Resume Launcher spec.\n"
-        "The launcher must end with a blank USER DIRECTIVE line."
-    )
-
-    # --- both good and bad launcher example headings present ---
-    for kind in ("good", "bad"):
-        assert re.search(r"^###\s+" + kind + r" example — resume launcher\s*$",
-                         content_lower, re.MULTILINE), (
-            f"{kind.title()} Resume Launcher example heading not found."
-        )
-
-
 def test_conversation_language_captured_in_frontmatter() -> None:
     """
     v0.3.0 language-preservation gate: the HANDOFF must capture the session's

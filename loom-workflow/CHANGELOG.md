@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.35.0] — 2026-12-14 — Separate workflow procedures by task
+
+- Give `independent-advisor` separate exploration and audit procedures and `git-memory` separate commit and pull request guidance.
+- Separate handoff preparation from resumption and keep verification rules in the shared schema.
+- Route Herdr inspection, search and multi-turn conversations to distinct procedures with shared permission checks.
+
 ## [5.34.0] — 2026-12-12 — Isolate workflow procedure ownership
 
 - Centralize advisor report rules and dbt header conventions in their complete responsibility owners.

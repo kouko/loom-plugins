@@ -146,8 +146,7 @@ handoff/
 ├── README.ja.md        <- 日本語
 ├── README.zh-TW.md     <- 繁體中文
 ├── SKILL.md            <- operational file (for Claude)
-└── references/
-    └── handoff-schema.md  <- 10-block template + 5 core principles
+└── references/         <- mode procedures and shared 10-block schema
 ```
 
 ## Related skills

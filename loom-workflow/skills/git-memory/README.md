@@ -31,8 +31,6 @@ Use loom-workflow:git-memory to find why we chose the current parser.
 
 ## Further reading
 
-- [Commit protocol](protocols/compose-commit.md)
-- [PR protocol](protocols/compose-pr.md)
 - [Recall protocol](protocols/recall.md)
 
 ## Related skills

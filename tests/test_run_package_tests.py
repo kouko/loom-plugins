@@ -57,7 +57,10 @@ def test_loom_family_preset_covers_every_ci_test_surface() -> None:
     assert "loom-code/scripts" not in code
     assert any("loom-design/tests" in command for command in rendered)
     assert any(command[3:4] == ["loom-workflow/tests"] for command in commands)
-    assert any("loom-workflow/tests/test-privacy-gate-compose-commit.sh" in command for command in rendered)
+    workflow_scripts = list((REPO / "loom-workflow/tests").glob("test-*.sh"))
+    assert workflow_scripts
+    for script in workflow_scripts:
+        assert any(script.relative_to(REPO).as_posix() in command for command in rendered)
 
     expected_skill_dirs = sorted(
         path.relative_to(REPO).as_posix()

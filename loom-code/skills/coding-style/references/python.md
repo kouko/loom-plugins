@@ -1,9 +1,5 @@
 # Python comment and docstring conventions
 
-This file states Python's docstring and comment rules under coding-style.
-Layout rules belong to Black; run Black before review and do not restate
-indentation, line length or blank-line rules here.
-
 ## Docstrings (public interface)
 
 - **MUST** — every public module, class, function, method and exported
@@ -26,24 +22,10 @@ indentation, line length or blank-line rules here.
 - **MAY** — inline comments at important flow nodes and non-obvious logic,
   one line, attached to the node they explain.
 
-## Temporary and throwaway code
-
-One-off scripts, probes and scratch files follow the same four lines above:
-public items documented, in-function comments say why only, no restatement,
-no change narration. Temporary code is not exempt.
-
 ## Formatter
 
-Black owns layout. Black's output outranks a hand-formatted comment: if Black
-moves or reflows a comment, keep the comment attached to its node and accept
-Black's layout. Do not add indentation rules to this skill.
+| Project formatter | Check command |
+|---|---|
+| Black | `black --check` |
 
-## Self-check
-
-After writing or editing Python, confirm:
-
-- Every public item has a docstring saying what it means.
-- No in-function comment repeats code that speaks for itself.
-- No comment records a past change.
-- Every remaining comment explains *why* or non-obvious intent.
-- Black was run and its layout accepted.
+For the one-shot runner option in Self-check, use `uvx black --check`.
