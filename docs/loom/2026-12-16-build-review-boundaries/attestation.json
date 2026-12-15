@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-16-build-review-boundaries",
-  "content_digest": "dacae320479b4d1f959131437ee933cc5946785a",
+  "content_digest": "f0414acb0da29a5b331ab8880f1cc624d9cc9f15",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "4074378b6e34edda33adf2b69223b75a07d61c2c",
-        "ran_at": "2026-12-15T21:49:05.029007+00:00",
-        "content_digest": "dacae320479b4d1f959131437ee933cc5946785a"
+        "head_sha": "bbc0a6c75e16c410a5468db1ec2bc54874bc26d6",
+        "ran_at": "2026-12-15T22:07:01.139348+00:00",
+        "content_digest": "f0414acb0da29a5b331ab8880f1cc624d9cc9f15"
       }
     },
     {
@@ -31,7 +31,7 @@
       "verdict": "PASS",
       "lens": "skill",
       "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
-      "review_target_sha": "e57ef8e84e90a7af9874e1a5ff90fed67e76c428",
+      "review_target_sha": "2798c0b25385e24ff272a9aafd4b507669871303",
       "dimension_scores": {
         "omission": "PASS",
         "ambiguity": "PASS",
@@ -43,9 +43,9 @@
       },
       "findings": [],
       "notes": [
-        "Round 1 omission fixed at loom-code/skills/build/SKILL.md:90 before assignment, independent of recovery.",
-        "82 tests passed across both changed test files. Relocation checks sample one obligation per route.",
-        "Build entry rose from 1056 to 1065 words. Entry plus recovery stayed at 1569. Only acceptance metadata changed after the retest at 4074378b."
+        "Skills and agent contracts match Round 2. The Build safeguard remains fixed.",
+        "52 boundary tests and 21 controlled role tests passed.",
+        "Retest bbc0a6c7 and review target share digest f0414acb0da29a5b331ab8880f1cc624d9cc9f15. The prior attestation requires replacement at finalization."
       ]
     },
     {
@@ -55,7 +55,7 @@
       "verdict": "PASS_WITH_NOTES",
       "lens": "code",
       "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
-      "review_target_sha": "e57ef8e84e90a7af9874e1a5ff90fed67e76c428",
+      "review_target_sha": "2798c0b25385e24ff272a9aafd4b507669871303",
       "dimension_scores": {
         "security": "PASS",
         "architecture": "PASS",
@@ -72,17 +72,17 @@
       },
       "findings": [],
       "notes": [
-        "Fixed R1 A3 at tests/test_skill_capability_boundaries.py:177. The pristine control passed. Pre-collection moves to SKILL.md and fixes.md each failed with missing owner rule.",
-        "Both changed test files passed all 82 cases. Build SKILL.md:90 now forbids editing adversarial programs before assignment.",
-        "Acceptance retested all five rows and discloses sampling one obligation per route. The R1 chronology limitation remains."
+        "R1 A3 remains fixed. R3 changes only the role fixture test and publication metadata.",
+        "All 21 changed-file cases passed. The two-worker rerun with the repository census passed all 22 cases.",
+        "Acceptance commit bbc0a6c75 and the review target share functional digest f0414acb0da29a5b331ab8880f1cc624d9cc9f15. The earlier attestation requires replacement."
       ]
     }
   ],
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "6a834bdebd738fe1d83b74ce61ea41e60e1682fb",
-  "tested_commit": "4074378b",
-  "reviewed_commit": "e57ef8e84e90a7af9874e1a5ff90fed67e76c428",
+  "tested_commit": "bbc0a6c7",
+  "reviewed_commit": "2798c0b25385e24ff272a9aafd4b507669871303",
   "acceptance_status": [
     {
       "acceptance": 1,
