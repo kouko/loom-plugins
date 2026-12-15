@@ -40,7 +40,7 @@ WHATS_NEXT_DESCRIPTION_CHARS = 369
 # Explicit admission for the herdr operator skill; keep the frozen catalog.
 LOOM_HERDR_DESCRIPTION_CHARS = 247
 # Explicit admission for the cross-language comment doctrine skill.
-CODING_STYLE_DESCRIPTION_CHARS = 185
+CODING_STYLE_DESCRIPTION_CHARS = 173
 ROUTER_NAMES = {
     "loom-code": "using-loom-code",
     "loom-design": "using-loom-design",

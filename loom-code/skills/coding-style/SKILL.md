@@ -1,7 +1,7 @@
 ---
 name: coding-style
 description: |
-  Define cross-language comment and interface documentation standards for supported languages in temporary and production code; also use when writing, editing or reviewing dbt SQL models.
+  Define cross-language comment and interface documentation standards for supported languages in temporary and production code. Reserve SQL-specific rules for dbt integration.
 user-invocable: true
 ---
 
@@ -23,14 +23,10 @@ will be deleted later. Temporary code gets the same comment treatment:
 interface items carry doc comments, in-function comments say only *why* or
 non-obvious intent, and no change-narration or restatement comments anywhere.
 
-When you author, edit or review a dbt model, read
-[references/dbt-model.md](references/dbt-model.md) in full and follow it. It
-links its own supporting references,
-[references/model-header.md](references/model-header.md) and
-[references/dotstar-passthrough.md](references/dotstar-passthrough.md). The
-paths it names (`references/...`, `checklists/...`,
-`<skill-dir>/scripts/validate_header.py`) resolve from this skill's folder.
-Plain SQL outside dbt is not covered yet.
+SQL-specific rules (dbt interface comments, final-CTE column selection,
+no-emoji comments, three-places-simultaneously edits) are **not enforced
+here**. They are reserved, marked `待 dbt 整合後補足`, and will be re-adopted
+when coding-style integrates with dbt-model-style (§Boundaries).
 
 ## Generic comment doctrine
 
@@ -96,10 +92,10 @@ abstraction and Rule of Three design-level rules (loom-code:engineering-quality)
 A comment that says what a badly named function does belongs under
 engineering-quality's naming rule; this skill repeats none of it.
 
-**coding-style vs dbt-model-style:** coding-style carries the dbt model rules
-in its own `references/`, `checklists/` and `scripts/` folders. During a
-transition, loom-workflow:dbt-model-style keeps the same rules, and a
-repository test keeps the two copies in step.
+**coding-style vs dbt-model-style:** dbt-model-style (loom-workflow) stays
+separate and unchanged; nothing here duplicates its SQL rules. Any mention of
+dbt rules in this skill is marked `待 dbt 整合後補足` and is not enforced
+until integration. Neither skill edits the other.
 
 ## Self-check
 
@@ -114,9 +110,6 @@ changed file, in order:
    reformat files in this step.
 2. The bundled comment checker: `python3 <skill-dir>/scripts/checker_minimal.py <file>`.
    Fix every finding it reports. It reads only `#` and `//` line comments.
-
-For a dbt model, run the after-writing steps in `references/dbt-model.md`: its
-checklist and `python3 <skill-dir>/scripts/validate_header.py <file-or-dir>`.
 
 Report each step's result: passed, findings fixed, or not run and why.
 

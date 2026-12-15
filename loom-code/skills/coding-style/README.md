@@ -3,9 +3,9 @@
 [Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-code](../../README.md) / coding-style
 
 Cross-language comment and interface documentation standards cover temporary,
-throwaway and production code, plus the dbt model style rules for writing,
-editing or reviewing dbt SQL models. Plain SQL outside dbt is not covered
-yet.
+throwaway and production code. SQL rules reserved for dbt integration
+are marked `待 dbt 整合後補足` and are
+not enforced here.
 
 ## How to use
 
@@ -27,8 +27,5 @@ formatter checks.
 
 coding-style owns comment style and interface documentation. engineering-quality
 (loom-code:engineering-quality) owns naming, abstraction and the Rule of
-Three. For a dbt model, the skill routes to
-[references/dbt-model.md](references/dbt-model.md) and its bundled header
-validator, `scripts/validate_header.py`. During a transition,
-dbt-model-style (loom-workflow) keeps the same content in these files, and a
-repository test keeps the two copies in step.
+Three. dbt-model-style (loom-workflow) stays separate; any SQL rule mentioned
+here is deferred (`待 dbt 整合後補足`) and not enforced.
