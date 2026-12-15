@@ -152,7 +152,8 @@ def test_plugin_without_agents_registers_no_agents_and_its_entry_commands():
         "loom-design": ["loom-design:using-loom-design"],
         "loom-workflow": ["loom-workflow:goal-create", "loom-workflow:handoff",
                           "loom-workflow:loom-herdr", "loom-workflow:project-retro", "loom-workflow:recap-state", "loom-workflow:roadmap",
-                          "loom-workflow:using-loom-workflow", "loom-workflow:whats-next"],
+                          "loom-workflow:skill-on-demand", "loom-workflow:using-loom-workflow",
+                          "loom-workflow:whats-next"],
     }
     for plugin, commands in expected.items():
         seen = _register(plugin)
