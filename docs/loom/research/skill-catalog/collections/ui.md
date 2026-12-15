@@ -1,4 +1,4 @@
-# 12　UI 與產品設計
+# 12　介面與互動設計
 
 [總目錄](../README.md) · [統計口徑](../evaluation-criteria.md) · 2026-12-15
 

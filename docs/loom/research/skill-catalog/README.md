@@ -1,6 +1,6 @@
 # Loom 外部 Skill 集合目錄
 
-2026-12-15 · 研究快照 · [評估口徑](evaluation-criteria.md) · [分類對照](taxonomy.md) · [重複與缺口](findings/coverage-gaps.md) · [可借用的方法](findings/reusable-knowledge.md)
+2026-12-15 · 研究快照 · [評估口徑](evaluation-criteria.md) · [分類對照](taxonomy.md) · [依工作能力查找](capabilities.md) · [雙用途驗證](findings/routing-check.md) · [重複與缺口](findings/coverage-gaps.md) · [可借用的方法](findings/reusable-knowledge.md)
 
 24 個領域，98 筆領域對應，95 個不同 repo。先按工作領域開啟子頁，對照用途與限制，再從編號查固定版本原文。各頁按 repo 星數排列。星數反映整個專案的關注度，子套件的使用量需另外查證。
 
@@ -19,7 +19,7 @@
 | [09 資料分析與商業智慧](collections/analytics.md) | 4 | anthropics/knowledge-work-plugins、openai/plugins、microsoft/skills-for-fabric、nimrodfisher/data-analytics-skills |
 | [10 人工智慧與機器學習](collections/ml.md) | 4 | Orchestra-Research/AI-Research-SKILLs、huggingface/skills、NVIDIA/skills、mlflow/skills |
 | [11 Agent 與自動化](collections/agents.md) | 4 | muratcankoylan/Agent-Skills-for-Context-Engineering、czlonkowski/n8n-skills、langchain-ai/langchain-skills、n8n-io/skills |
-| [12 UI 與產品設計](collections/ui.md) | 3 | nextlevelbuilder/ui-ux-pro-max-skill、google-labs-code/stitch-skills、ibelick/skills |
+| [12 介面與互動設計](collections/ui.md) | 3 | nextlevelbuilder/ui-ux-pro-max-skill、google-labs-code/stitch-skills、ibelick/skills |
 | [13 視覺與平面設計](collections/visual.md) | 4 | JimLiu/baoyu-skills、Owl-Listener/designer-skills、VaneAi888/vane-gpt-image-skills、langchain-ai/design-agent |
 | [14 3D、動畫與影音](collections/media.md) | 4 | heygen-com/hyperframes、remotion-dev/skills、arjun988/blender-skills、elevenlabs/skills |
 | [15 寫作、文件與出版](collections/documents.md) | 4 | anthropics/skills、WenyuChiou/academic-writing-skills、haowjy/creative-writing-skills、bahayonghang/academic-writing-skills |
