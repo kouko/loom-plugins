@@ -164,3 +164,41 @@ decode error ['copy.pptx', 'original.pptx']
 Check and remove only this task's temporary copy in /tmp/tmpjpzf7ju9/loom-source-cptn3gt9
 original intact True
 ```
+
+## Re-run on 2026-12-15, at 6205bcba4b630fd4b0c3e6fc4982c2899ab48f7b
+
+Compared 1b375add..6205bcba. Only slide instructions, one catalog action label, reader comments/docstring and an offline test changed. R used the freshly installed file this time.
+
+- Clean setup repeated with git worktree add --detach /tmp/loom-acceptance-6205bcba 6205bcba4b630fd4b0c3e6fc4982c2899ab48f7b, isolated HOME and CODEX_HOME, codex plugin marketplace add "$PWD" and codex plugin add loom-workflow@loom. Plugin 5.35.0 loaded. Same temporary alias warning. Empty git status before and after.
+- Repeated /tmp/loom-qa/bin/python -m pytest -q loom-workflow/tests/skill-on-demand with two -k selections. First 'origins or aliases or catalog_query or editable or stale or partial or missing_machine or absent_source or inert_template or cancellation_cleanup or interrupted_removes or truncated_rejects or copied_package' returned 13 passed, 8 deselected. Then 'private_input or pinned_read or arbitrary_url or gap or offline' returned 5 passed, 16 deselected.
+- 1: re-tested — R --read for all three Blender keys in row 1 gave 17035, 5112 and 3982 characters again. Background Blender and MCP-first remain distinct. AAS names the same arjun988 revision. R --read brief returned 7012 characters from anthropics/knowledge-work-plugins@f25a35d9 legal/skills/brief/SKILL.md, describing legal team daily, topic and incident briefings. No court filing workflow inferred.
+- 2: re-tested — R --read baoyu-slide-deck and outline-template gave 19670 and 6482 characters. Repeated the appendix probe in full using the narrative goal and headline for the synthetic team update, omitting the image step. Reopened chart and title values below. Also saved and reopened a separate English native textbox via python-pptx Presentation and BytesIO, edited its text in a second stream, then printed shape count, text and presence of any chart in both files. No chart required in that request. A chart-required request would be missing that element.
+- 3: carried over — no change to routine task eligibility, local rewrite or the router.
+- 4: re-tested — missing measurement machine still permits a fixed 8192-token test plan with pinned model and warmup, leaves actual speed unverified and blocks measurement until a target Mac is available. Repeated mock 404 case in row 14.
+- 5: re-tested — private input, pinned request, arbitrary URL and inert template tests passed. Mock calls excluded the planted secret, no new third-party installation, no project change.
+- 6: re-tested — announced slide-deck to find narrative methods and proceeded immediately. R --search slide-deck again returned jimliu/baoyu-skills/baoyu-slide-deck via the public query with limit 5. Updated test_private_input asserted zero connections after rejected input, offline search and offline read.
+- 7: re-tested — successful template read left an empty directory, invalid UTF-8 left both decks. Repeated cancellation, SIGTERM during removal, inert template and truncated response tests passed. Original digest intact.
+- 8: carried over — local router and rewrite procedure unchanged in the diff.
+- 9: re-tested — host announced the missing narrative method and public topic, retrieved it without pausing, as in row 6.
+- 10: re-tested — applied the pinned JimLiu outline method to a native deck and checked the separate native title and chart on disk. Row 2 includes the added English control. Rendering not measured.
+- 11: re-tested — comparison only, three Blender records resolved to two origins with the distinct prerequisites in row 1. No model generated.
+- 12: re-tested — local inventory verified via test_catalog_query. Offline search and read refused with no connections, leaving remote content unverified in this case.
+- 13: re-tested — syntheticPrivateTest still requires a local definition. Invalid query returned 2 with no echo. test_private_input checked no connection for a synthetic private term.
+- 14: re-tested — test_absent_source simulated a 404. Retain the local headline and comparison, leave the remote outline unverified and retry that pinned template when accessible.
+- 15: re-tested — the upstream asks for image generation and merging. Only the outline method was used, excluding external execution and preserving editable native elements.
+- 16: re-tested — cancellation and cleanup tests passed again. Injected unlink denial reported the specific disposable location below. Inspect only the identified copy before removal. Original unchanged.
+
+Selected output from the repeated appendix probe and English control:
+
+```text
+('--read', 'outline-template') 0 True []
+original.pptx 完成率增加 12 個百分點 52.0 40.0 valid
+copy.pptx 完成率增加 12 個百分點 52.0 41.0 stale
+copy.pptx 完成率增加 11 個百分點 52.0 41.0 valid
+original.pptx 完成率增加 12 個百分點 52.0 40.0 valid
+decode error ['copy.pptx', 'original.pptx']
+Check and remove only this task's temporary copy in /tmp/tmpc9afoj7q/loom-source-px612cwk
+original intact True
+1 Review pending False
+1 Review complete False
+```
