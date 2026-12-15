@@ -29,7 +29,7 @@ def test_plugin_script_commands_use_repair_launcher() -> None:
 
 
 def test_project_python_commands_stay_project_owned() -> None:
-    review = (ROOT / "skills/closing-review/SKILL.md").read_text(encoding="utf-8")
+    review = (ROOT / "skills/closing-review/references/finalization.md").read_text(encoding="utf-8")
     adversarial = (ROOT / "skills/build/references/adversarial.md").read_text(encoding="utf-8")
     assert '"command":"python3 -m pytest <path>"' in review
     assert '"command": "python3 -m pytest docs/loom/<change-id>/evidence/probes/test_abuse_empty_input.py"' in adversarial

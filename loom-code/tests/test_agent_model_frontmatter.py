@@ -36,9 +36,8 @@ def test_no_agent_pins_model_or_effort():
 
 
 def test_module_contract_rejects_retired_dispatch_ledger_wording():
-    review_station = (AGENTS_DIR.parent / "skills" / "closing-review" / "SKILL.md").read_text(
-        encoding="utf-8"
-    ).lower()
-
-    assert "review.json" not in review_station
-    assert "dispatch[]" not in review_station
+    station = AGENTS_DIR.parent / "skills/closing-review"
+    for path in (station / "SKILL.md", *station.glob("references/*.md")):
+        text = path.read_text(encoding="utf-8").lower()
+        assert "review.json" not in text, path
+        assert "dispatch[]" not in text, path

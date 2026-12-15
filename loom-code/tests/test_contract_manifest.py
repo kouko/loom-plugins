@@ -295,6 +295,7 @@ def test_finalize_review_command_and_gate_ids_unchanged():
     """Internal ids keep their names: only the station and skill were renamed."""
     checker = (REPO / "loom-code" / "scripts" / "loom_checker.py").read_text(encoding="utf-8")
     assert '"finalize-review": cmd_finalize_review' in checker
-    station = (REPO / "loom-code" / "skills" / "closing-review" / "SKILL.md").read_text(encoding="utf-8")
-    for marker in ("review.external-dispatch", "review.bounded-episode"):
-        assert f"<!-- gate: {marker} -->" in station
+    station = REPO / "loom-code/skills/closing-review"
+    for marker, owner in (("review.external-dispatch", "SKILL.md"),
+                          ("review.bounded-episode", "references/convergence.md")):
+        assert f"<!-- gate: {marker} -->" in (station / owner).read_text(encoding="utf-8")

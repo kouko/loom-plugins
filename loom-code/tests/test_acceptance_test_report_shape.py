@@ -135,7 +135,7 @@ def test_retested_row_has_no_carry_reason():
 # --- plan W1-01: the tester's contract and the station's §3 ------------------
 
 TESTER = REPO_ROOT / "loom-code" / "agents" / "acceptance-tester.md"
-STATION = REPO_ROOT / "loom-code" / "skills" / "closing-review" / "SKILL.md"
+ACCEPTANCE = REPO_ROOT / "loom-code/skills/closing-review/references/acceptance.md"
 
 
 def _tester() -> list[str]:
@@ -143,7 +143,7 @@ def _tester() -> list[str]:
 
 
 def _section3() -> str:
-    text = STATION.read_text(encoding="utf-8")
+    text = ACCEPTANCE.read_text(encoding="utf-8")
     return text.split("## 3. Run acceptance testing", 1)[1].split("\n## 4.", 1)[0]
 
 
@@ -201,7 +201,7 @@ def test_no_new_gate_marker():
     """A4 negative: no gate marker carries these rules."""
     for path in (TESTER, TEMPLATE):
         assert "<!-- gate:" not in path.read_text(encoding="utf-8"), path.name
-    text = STATION.read_text(encoding="utf-8")
+    text = ACCEPTANCE.read_text(encoding="utf-8")
     ungated = re.sub(r"<!-- gate: [\w.-]+ -->.*?<!-- /gate -->", "", text, flags=re.S)
     flat = " ".join(ungated.split())
     assert EVIDENCE_PATH in flat, f"{EVIDENCE_PATH!r} sits inside a gate block"

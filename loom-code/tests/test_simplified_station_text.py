@@ -10,6 +10,11 @@ REVIEW = (ROOT / "loom-code/skills/closing-review/SKILL.md").read_text(encoding=
 SHIP = (ROOT / "loom-code/skills/ship/SKILL.md").read_text(encoding="utf-8")
 MAINTAIN = (ROOT / "loom-code/skills/maintain/SKILL.md").read_text(encoding="utf-8")
 BUILD = (ROOT / "loom-code/skills/build/SKILL.md").read_text(encoding="utf-8")
+BUILD_GUIDES = ROOT / "loom-code/skills/build/references"
+REVIEW_GUIDES = ROOT / "loom-code/skills/closing-review/references"
+IMPLEMENTATION = (BUILD_GUIDES / "implementation.md").read_text(encoding="utf-8")
+DISPATCH = (REVIEW_GUIDES / "reviewer-dispatch.md").read_text(encoding="utf-8")
+CONVERGENCE = " ".join((REVIEW_GUIDES / "convergence.md").read_text(encoding="utf-8").split())
 PRINCIPLES = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
 SHIP_PROSE = " ".join(SHIP.split())
 # write-plan's own intent confirmation (step 3) lives in this reference.
@@ -20,10 +25,11 @@ CONTRACT_MANIFEST = (ROOT / "loom-code/contract/manifest.yaml").read_text(encodi
 
 
 def test_review_uses_one_computed_reviewer_floor_without_prose_allowlist() -> None:
-    review_prose = " ".join(REVIEW.split())
-    assert "Every change: two fresh-context reviewers" not in REVIEW
-    assert "tests only" not in review_prose
-    assert "docs only" not in review_prose
+    for text in (REVIEW, DISPATCH):
+        review_prose = " ".join(text.split())
+        assert "Every change: two fresh-context reviewers" not in review_prose
+        assert "tests only" not in review_prose
+        assert "docs only" not in review_prose
 
 
 def _station_skill(entry: Path) -> str:
@@ -65,6 +71,7 @@ def test_principles_require_the_mechanically_computed_reviewer_floor() -> None:
 
 def test_review_generates_attestation_without_ledger_ceremony() -> None:
     assert "review.json" not in REVIEW
+    assert "review.json" not in (REVIEW_GUIDES / "finalization.md").read_text(encoding="utf-8")
 
 
 def test_ci_failure_continues_without_new_recovery_machinery() -> None:
@@ -99,14 +106,16 @@ def test_host_specific_skill_guidance_uses_each_native_contract() -> None:
 
 def test_build_has_no_evidence_accounting() -> None:
     assert "review.json" not in BUILD
+    for guide in BUILD_GUIDES.glob("*.md"):
+        assert "review.json" not in guide.read_text(encoding="utf-8"), guide
 
 
 def test_build_and_plan_require_implementer_dispatch_without_requiring_parallelism() -> None:
-    for station in (BUILD, PLAN):
+    for station in (BUILD, IMPLEMENTATION, PLAN):
         assert "Parallel work is optional" not in station
     assert "Implementer dispatch is mandatory for every implementation task" not in PLAN
-    build_prose = " ".join(BUILD.split())
-    assert "The main agent must not substitute itself as implementer" not in build_prose
+    for station in (BUILD, IMPLEMENTATION):
+        assert "The main agent must not substitute itself as implementer" not in " ".join(station.split())
 
 
 def test_shared_intent_contract_names_altitude_without_new_schema() -> None:
@@ -116,10 +125,12 @@ def test_shared_intent_contract_names_altitude_without_new_schema() -> None:
 
 def test_build_obligations_yield_to_a_bound_selection() -> None:
     assert "For every behavior change:" not in BUILD
+    assert "For every behavior change:" not in IMPLEMENTATION
 
 
 def test_review_dispatches_nothing_for_skipped_steps() -> None:
     assert "## 3. Run blind and adversarial checks" not in REVIEW
+    assert "## 3. Run blind and adversarial checks" not in (REVIEW_GUIDES / "acceptance.md").read_text()
 
 
 # One shared sentence for the step-list lines Ship builds itself; its example
@@ -165,8 +176,8 @@ def test_station_summary_rows_name_builds_mechanical_checks() -> None:
 
 
 def test_build_runs_the_suite_through_the_checker_and_review_reruns_on_change() -> None:
-    assert "package-tests <change-id>" in BUILD
-    assert "runs the package suite again when functional content" in REVIEW
+    assert "package-tests <change-id>" in (BUILD_GUIDES / "integration.md").read_text(encoding="utf-8")
+    assert "runs the package suite again when functional content" in (REVIEW_GUIDES / "finalization.md").read_text(encoding="utf-8")
 
 
 WRITE_SPEC = (ROOT / "loom-design/skills/write-spec/SKILL.md").read_text(encoding="utf-8")
@@ -229,8 +240,8 @@ def test_each_station_keeps_the_plain_words_skip_rule() -> None:
 
 
 def test_review_floor_mismatch_surfaces_as_stale() -> None:
-    review_prose = " ".join(REVIEW.split())
-    assert "publication validation recompute" not in review_prose
+    for text in (REVIEW, DISPATCH):
+        assert "publication validation recompute" not in " ".join(text.split())
 
 
 def test_attestation_readers_name_the_pr_floor_check() -> None:
@@ -296,12 +307,12 @@ def test_conforming_defect_verdict_completes_review_assignment() -> None:
     assert affirms(sentence, "Treat", "successful review assignment", "current review round")
     assert not affirms(sentence.replace("Treat", "Do not treat"), "treat",
                        "successful review assignment", "current review round")
-    assert affirms(" ".join(REVIEW.split()), "Treat", "successful review assignment",
+    assert affirms(CONVERGENCE, "Treat", "successful review assignment",
                    "conforming `NEEDS_REVISION`", "current review round")
 
 
 def test_excluded_execution_preserves_failure_classification_and_retry_bound() -> None:
-    flat = " ".join(REVIEW.split())
+    flat = CONVERGENCE
     assert "An execution-boundary result remains excluded" in flat
     assert "does not automatically become `malformed-response`" in flat
     assert "That retry is not a review round" in flat
@@ -319,11 +330,11 @@ def test_substantive_reconfirmation_assigns_continuation_to_main_agent() -> None
     assert affirms(flat, "must preserve", "applicable implementation")
     for station in (BUILD, CAPTURE, PLAN_CONFIRM):
         assert "review.bounded-episode" in station
-    assert "Only a substantive requirements change with renewed intent confirmation" in " ".join(REVIEW.split())
+    assert "Only a substantive requirements change with renewed intent confirmation" in CONVERGENCE
 
 
 def test_reconfirmation_keeps_rounds_and_same_failed_task_counts() -> None:
-    flat = " ".join(REVIEW.split())
+    flat = CONVERGENCE
     sentence = "The main agent must retain the retry count for the same failed task."
     assert affirms(sentence, "must retain", "retry count", "same failed task")
     assert not affirms(sentence.replace("must retain", "must never retain"), "retain",

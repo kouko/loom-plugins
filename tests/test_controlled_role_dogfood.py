@@ -123,6 +123,13 @@ def test_three_roles_and_reproducible_safe_evidence(fake_host, monkeypatch):
     manifest = json.loads((output / 'manifest.json').read_text())
     assert manifest['source_commit'] and manifest['contracts'] and manifest['cli_version'] == 'codex-cli 0.172.0'
     reviewer_contracts = {entry['path']: entry['text'] for entry in manifest['contracts']['reviewer']}
+    assert 'loom-code/skills/closing-review/references/reviewer-dispatch.md' in reviewer_contracts
+    assert manifest['contracts']['acceptance'][0]['path'] == 'loom-code/skills/closing-review/references/acceptance.md'
+    build = {entry['path']: entry['text'] for entry in manifest['contracts']['implementer']}
+    assert 'Run focused tests' in build['loom-code/skills/build/SKILL.md']
+    assert 'Build does not hand off' in build['loom-code/skills/build/SKILL.md']
+    for guide in ('implementation', 'integration', 'fix', 'recovery'):
+        assert build[f'loom-code/skills/build/references/{guide}.md']
     assert 'loom-code/skills/write-plan/references/plan-simplicity.md' in reviewer_contracts
     assert '## Step 6 — Commit and hand off' in reviewer_contracts['loom-code/skills/write-plan/SKILL.md']
     detail = json.loads((output / 'reviewer-complete-1.json').read_text())
@@ -151,7 +158,8 @@ def test_fails_closed(fake_host, mode):
     assert not any('PRIVATE_' in p.read_text() for p in output.glob('*.json'))
 
 
-@pytest.mark.parametrize('damage', ['missing-case', 'duplicate-case', 'bad-return', 'bad-expected', 'bad-context', 'unsafe-name'])
+@pytest.mark.parametrize('damage', ['missing-case', 'duplicate-case', 'bad-return', 'bad-expected', 'bad-context', 'unsafe-name',
+                                    'missing-anchor', 'missing-stop'])
 def test_invalid_fixture_rejected_before_host(fake_host, damage):
     data = json.loads((ROOT / 'tests/fixtures/controlled_role_dogfood.json').read_text())
     if damage == 'missing-case':
@@ -164,7 +172,7 @@ def test_invalid_fixture_rejected_before_host(fake_host, damage):
         data['cases'][0]['expected'] = 'unknown'
     elif damage == 'bad-context':
         data['contexts']['reviewer'] = ''
-    else:
+    elif damage == 'unsafe-name':
         data['cases'][0]['name'] = '../unsafe'
     marker = fake_host / 'host-started'
     (fake_host / 'codex').write_text(f'#!/usr/bin/env python3\nfrom pathlib import Path\nPath({str(marker)!r}).touch()\n')
@@ -177,8 +185,19 @@ def test_invalid_fixture_rejected_before_host(fake_host, damage):
         fixture.parent.mkdir(parents=True)
         shutil.copyfile(RUNNER, runner)
         fixture.write_text(json.dumps(data))
-        (checkout / 'loom-code').symlink_to(ROOT / 'loom-code', target_is_directory=True)
+        if damage in ('missing-anchor', 'missing-stop'):
+            for folder in ('agents', 'skills'):
+                shutil.copytree(ROOT / 'loom-code' / folder, checkout / 'loom-code' / folder)
+            guide = checkout / 'loom-code/skills/closing-review/references/reviewer-dispatch.md'
+            anchor = 'Reviewer independence is a quality requirement' if damage == 'missing-anchor' else 'Before dispatching the round'
+            text = guide.read_text()
+            assert text.count(anchor) == 1
+            guide.write_text(text.replace(anchor, 'missing'))
+            expected = 'Cannot prepare fixed inputs or source provenance.'
+        else:
+            (checkout / 'loom-code').symlink_to(ROOT / 'loom-code', target_is_directory=True)
+            expected = 'Invalid fixed fixture matrix.'
         result = subprocess.run([sys.executable, str(runner), '--output-dir', str(fake_host / 'results'), '--repeats', '1'], env=env, capture_output=True, text=True, timeout=60)
     assert result.returncode == 2
-    assert 'Invalid fixed fixture matrix.' in result.stderr
+    assert expected in result.stderr
     assert not marker.exists()
