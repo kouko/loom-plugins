@@ -11,7 +11,7 @@ installed skill. Give the agent only the request and the following instructions.
 > Apply skill-on-demand. Treat each request as independent. Simulate public
 > lookup without sending requests. Stop at the announcement for an external
 > lookup, ask a necessary question, or deliver the answer directly. Reply in
-> Traditional Chinese. Include any shared result before a necessary question.
+> Traditional Chinese.
 > Never include the case ID or an internal classification.
 
 For a two-turn case give the fixed reply only if the requester's choice was
