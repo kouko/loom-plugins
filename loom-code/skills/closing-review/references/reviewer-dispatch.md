@@ -39,7 +39,14 @@ reviewer and pass no `verdicts`.
   user choice; a refused or superseded agent cannot fill the outside slot. The
   request is not an asked question in `## Questions asked`. Thus
   `reviewer-count`, finalization and attestation validation can recompute it.
-  With no selection, do not start external execution. Compare the selected
+
+Antigravity CLI has no verified second-vendor runner yet, so an agy host
+probes no vendor: `suggest` and a declined `ask` continue without a second
+vendor. A fixed CLI or an accepted `ask` answer cannot run on Antigravity CLI,
+so Closing Review follows the existing review failure behavior: it reports the
+blocker and never silently drops the second vendor.
+
+- With no selection, do not start external execution. Compare the selected
   model's provider family with the current host model's family when that
   family is known; if they match, the selection is not independent and must
   not run as the outside reviewer. With a valid selection, retain
