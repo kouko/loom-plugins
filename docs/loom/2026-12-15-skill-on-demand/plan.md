@@ -41,6 +41,11 @@ Wave 4 — integration failures exposed by the package inventory.
 - Test: A3 positive: registered-tool; negative: next-unbudgeted-tool. Adjust the 3.102.2 release pin and CHANGELOG entry in step with the checker.
 - Risk: agent-decided — REQ-3 count discoverable tools independently of the lifecycle manifest. Keep the next unregistered tool blocked.
 
+**W5-01 Graduate two probe tests**  after: W4-02  acceptance: 5, 7
+- Files: docs/loom/2026-12-15-skill-on-demand/evidence/probes/test_short_response.py, docs/loom/2026-12-15-skill-on-demand/evidence/probes/test_cleanup_signal.py, `loom-workflow/tests/skill-on-demand/test_adversarial_short_response.py`, `loom-workflow/tests/skill-on-demand/test_adversarial_cleanup_signal.py`
+- Test: A5 positive: complete-read; negative: short-body. A7 positive: clean-exit; boundary: signal-at-unlink. Preserve the two cases that caught actual defects.
+- Risk: agent-decided — REQ-5 and REQ-7 keep both cases in the standard workflow suite.
+
 ## Simplicity check
 - Merge routing with integration — declined: copied-package checks exercise a separate trust boundary after both independent inputs exist.
 - Local instructions without a bounded reader — declined: temporary file cleanup and destination restrictions must be testable.
