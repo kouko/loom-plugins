@@ -1,11 +1,8 @@
 # concern: cancellation during cleanup silently strands temporary source files.
 import signal
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "loom-workflow/tests/skill-on-demand"))
 from test_reader import connection, invoke
-sys.path.pop(0)
 
 
 def test_reader_interrupted_removes(connection, capsys, monkeypatch, tmp_path):

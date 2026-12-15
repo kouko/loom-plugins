@@ -1,13 +1,9 @@
 # concern: a connection that closes early must not yield a verified document.
-import sys
 from http.client import HTTPResponse
 from io import BytesIO
-from pathlib import Path
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "loom-workflow/tests/skill-on-demand"))
 from test_reader import connection, invoke
-sys.path.pop(0)
 
 
 def test_reader_truncated_rejects(connection, capsys):
