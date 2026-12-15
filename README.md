@@ -16,7 +16,7 @@ Claude Code-only mod, `file-preview`:
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.32.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
 | [`loom-code`](loom-code/README.md) | 3.102.1 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
-| [`loom-workflow`](loom-workflow/README.md) | 5.34.0 | 16 | Tools around the stations: memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
+| [`loom-workflow`](loom-workflow/README.md) | 5.35.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -136,7 +136,7 @@ agents that the stations dispatch.
 
 ## loom-workflow
 
-Version 5.34.0. Workflow tools used around the stations; most work without
+Version 5.35.0. Workflow tools used around the stations; most work without
 `loom-code`. Explicitly requested outside
 code, plan or decision reviews need it. See
 [Where loom-workflow plugs in](#where-loom-workflow-plugs-in) for how they
@@ -153,6 +153,7 @@ attach to the flow.
 | [`whats-next`](loom-workflow/skills/whats-next/README.md) | Next-action judgment on request, changed direction or an impending advice-only stop with authorized work remaining; resume the chosen authorized action in the same turn. Preserve advice-only requests and human decisions. No repeated interruption of viable plans or installed-host triggering guarantee. |
 | [`handoff`](loom-workflow/skills/handoff/README.md) | Save or resume state across sessions. |
 | [`skill-retro`](loom-workflow/skills/skill-retro/README.md) | Mine past Claude Code or Codex sessions for skill improvement proposals. |
+| [`skill-on-demand`](loom-workflow/skills/skill-on-demand/SKILL.md) | Compare external skills or automatically find missing methods using generic search terms. Borrow pinned text and templates with existing tools. Offline requests stay local. |
 | [`project-retro`](loom-workflow/skills/project-retro/README.md) | On request, review the current or one specified coding session for source-backed project development improvements; report possible skill issues separately as candidates without editing files. |
 | [`loom-visualization`](loom-workflow/skills/loom-visualization/README.md) | Write clear, concise and complete prose replies in coding chat; use tables, ASCII or Mermaid when useful for comparisons, flows, decisions, states or reasoning chains, with a reasoning page mode. Not for Obsidian notes or artifact-writing conventions. |
 | [`loom-interactive-diagram`](loom-workflow/skills/loom-interactive-diagram/README.md) | Create and validate editable diagrams for standalone or Loom discussions; ask before editing an external diagram whether to copy it into the project. |

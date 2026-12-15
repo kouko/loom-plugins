@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.35.0] — 2026-12-15 — Borrow external methods on demand
+
+- Add `skill-on-demand` for explicit comparisons and automatic discovery when an existing tool lacks a method. Routine tasks and offline requests stay local.
+- Limit search to public terms and downloads to pinned text. Clean up temporary copies and use existing tools without installing dependencies or running third-party scripts.
+
 ## [5.34.0] — 2026-12-12 — Isolate workflow procedure ownership
 
 - Centralize advisor report rules and dbt header conventions in their complete responsibility owners.
