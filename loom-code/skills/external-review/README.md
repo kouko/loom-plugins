@@ -6,7 +6,7 @@ Run one authorized review through an outside coding-agent CLI while keeping the 
 
 ## When to use
 
-Use this when a review owner needs an independently executed review through Codex, Claude Code or Antigravity CLI. For a user-facing request to get another opinion, independent-advisor handles routing and disclosure.
+Use this when a review owner needs an independently executed review through a supported CLI. For a user-facing request to get another opinion, independent-advisor handles routing and disclosure.
 
 ## What you get
 
@@ -27,7 +27,7 @@ Use loom-code:external-review for this authorized packet, executor and review ro
 - Cost, vendor data transfer, local execution and filesystem limits are disclosed before network-backed discovery or review.
 - After disclosure, a clear named request continues in the same active turn through execution and owner validation, using its existing authorization. A host refusal is reported as incomplete and is never bypassed.
 - The consent record does not grant host execution approval. Any required host request carries the original request, target, receiving vendor and minimized packet scope; requiring a second user answer fails uninterrupted execution.
-- The starting directory is not a general filesystem sandbox. Claude’s restricted model file tools have a narrower boundary; startup and caches can still write elsewhere.
+- Filesystem limits vary by executor. Startup and caches can still write outside the review root.
 - A completed process is not an accepted review verdict. The owner validates the result, and a failed leg is reported separately without a silent retry or provider switch.
 
 ## Related skills

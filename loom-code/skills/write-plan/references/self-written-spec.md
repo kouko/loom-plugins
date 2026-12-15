@@ -5,7 +5,7 @@ itself. Relative paths here are relative to this file's directory; step
 numbers are that SKILL.md's.
 
 When a task's rationale outgrows its Risk line, write
-`docs/loom/<change-id>/spec.md` from `contract/templates/spec-minimal.md` —
+`docs/loom/<change-id>/spec.md` from `spec-minimal.md` —
 Requirements one per Acceptance line, Design decision one line per
 agent-decided fork, Alternatives considered, Current state evidence, UI
 flows (N/A unless a carried detail is visible) — carrying the template's five
@@ -18,7 +18,7 @@ own intake — forces that spec even when every Risk line fits; record each
 item per the `Record each carried detail` bullet below. An empty list forces no spec.
 
 **`yes`, spec missing, `loom-design` not installed** — you write a minimal
-spec yourself, from `contract/templates/spec-minimal.md`:
+spec yourself, from `spec-minimal.md`:
 
 - Set `intent: <change-id>@<confirmation-sha>` and agent-decide
   `pre-build-review: required|not-required — <reason>`; require review for

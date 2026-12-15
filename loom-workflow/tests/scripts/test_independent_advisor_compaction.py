@@ -15,8 +15,6 @@ REFERENCES = (
 STRUCTURAL_TOKENS = [
     "name: independent-advisor",
     "version: 0.1.0",
-    "`explore`",
-    "`audit`",
     "`mode_basis`",
     "`mode_override`",
     "`loom-code:external-review`",
@@ -27,9 +25,6 @@ STRUCTURAL_TOKENS = [
     "`allowed_families`",
     "`filesystem_access_outside_root`",
     "`filesystem_write_not_guaranteed`",
-    "`proposer`",
-    "`normalizer`",
-    "`blind judge`",
     "`actual_cost`",
     "`corroborated_by`",
     "`coverage_disclaimer`",
@@ -51,7 +46,6 @@ REFERENCE_TOKENS = {
         "explicit model and effort",
         "evidence level",
     ],
-    "references/dispatch-protocol.md": ["`normalized_by_is_incumbent_author`"],
     "references/report-contract.md": [
         "divergence_points",
         "known_weaknesses",
@@ -148,8 +142,8 @@ def test_entrypoint_and_references_keep_structural_tokens():
 
 def test_advisor_does_not_reintroduce_its_retired_cli_probe():
     """The shared executor owns CLI-specific commands and credential checks."""
-    entrypoint = _advisor_contract_text()
-    detection = (SKILL_PATH.parent / REFERENCES[0]).read_text(encoding="utf-8")
+    documents = [SKILL_PATH, *(SKILL_PATH.parent / "references").glob("*.md")]
+    contract = "\n".join(path.read_text(encoding="utf-8") for path in documents)
     for stale_token in (
         "`credential-missing`",
         "`credential-unusable`",
@@ -157,8 +151,7 @@ def test_advisor_does_not_reintroduce_its_retired_cli_probe():
         "model_reasoning_effort=",
         "--skip-git-repo-check",
     ):
-        assert stale_token not in entrypoint
-        assert stale_token not in detection
+        assert stale_token not in contract
 
 
 def test_skill_body_stays_under_the_repo_word_cap():

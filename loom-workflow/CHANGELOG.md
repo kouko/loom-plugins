@@ -10,17 +10,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Complete shared work first. Clarify incompatible uses before seeking a method.
 - Match a passage to the operation, version and evidence required. Keep current discovery permissions and offline behavior.
 
-## [5.36.0] — 2026-12-15 — Select questions, checks and methods on demand
+- Add on-demand external skill comparison and selective use of questions, checks and methods. Use existing tools and remove temporary copies after reading.
+- Keep new GitHub entry reads in memory during explicit trials. Default discovery returns leads.
 
-- budget-exception: skill-on-demand — retain one counted discovery skill with a 240-character description limit. Regression eval `loom-workflow/tests/skill-on-demand/test_integration.py`.
-- Check for missing evidence before consequential actions, select useful passages and retest the affected work.
-- Support bounded public GitHub discovery from skills.sh results. Keep dynamic selections in memory and preserve pin-only and offline use.
+## [5.35.0] — 2026-12-14 — Separate workflow procedures by task
 
-## [5.35.0] — 2026-12-15 — Borrow external methods on demand
-
-- budget-exception: skill-on-demand — admit one counted discovery skill and its 240-character description. Regression eval `loom-workflow/tests/skill-on-demand/test_integration.py`.
-- Add `skill-on-demand` for explicit comparisons and automatic discovery when an existing tool lacks a method. Routine tasks and offline requests stay local.
-- Limit search to public terms and downloads to pinned text. Clean up temporary copies and use existing tools without installing dependencies or running third-party scripts.
+- Give `independent-advisor` separate exploration and audit procedures and `git-memory` separate commit and pull request guidance.
+- Separate handoff preparation from resumption and keep verification rules in the shared schema.
+- Route Herdr inspection, search and multi-turn conversations to distinct procedures with shared permission checks.
 
 ## [5.34.0] — 2026-12-12 — Isolate workflow procedure ownership
 

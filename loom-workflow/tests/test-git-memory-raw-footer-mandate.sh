@@ -92,16 +92,17 @@ fi
 # retain their two carriers and capture verification. The removed executable
 # finishing gate must not return.
 
-WIN3="$(window_after "### PR create" 55 "$SKILL_MD")"
+WIN3="$(window_after "## Step 1" 15 "$COMPOSE_PR_MD")"
+MERGE="$(window_after "## Merge and capture verification" 18 "$SKILL_MD")"
 if [ -z "$WIN3" ]; then
-  fail "anchor '### PR create' not found in SKILL.md"
+  fail "anchor '## Step 1' not found in compose-pr.md"
 elif ! echo "$WIN3" | grep -qF "the caller owns the body schema and publication consent"; then
-  fail "SKILL.md does not assign the Loom PR schema and consent to its caller"
+  fail "compose-pr.md does not assign the Loom PR schema and consent to its caller"
 elif ! echo "$WIN3" | grep -qF 'never add `## Memory`, a second footer contract, or another confirmation'; then
-  fail "SKILL.md does not forbid the competing Loom PR memory lifecycle"
-elif ! echo "$WIN3" | grep -qF "For a non-Loom PR using the generic carriers"; then
+  fail "compose-pr.md does not forbid the competing Loom PR memory lifecycle"
+elif ! echo "$MERGE" | grep -qF "For a non-Loom PR using the generic carriers"; then
   fail "SKILL.md no longer preserves generic non-Loom capture verification"
-elif ! echo "$WIN3" | grep -qF "does not create a Loom lifecycle gate"; then
+elif ! echo "$MERGE" | grep -qF "does not create a Loom lifecycle gate"; then
   fail "SKILL.md does not disclaim a Loom capture-verification lifecycle"
 elif grep -qF 'This verification is **enforced as an executable gate by' "$SKILL_MD"; then
   fail "SKILL.md revived the removed executable finishing gate"

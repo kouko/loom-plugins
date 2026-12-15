@@ -1,8 +1,19 @@
 # Changelog
 
-## [3.102.2] — 2026-12-15 — Count on-demand skill discovery
+## [3.104.1] — 2026-12-16 — Count on-demand skill discovery
 
-- budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.35.0. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
+- budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.36.1. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
+
+## [3.104.0] — 2026-12-16 — coding-style carries the dbt model style
+
+- coding-style now bundles the dbt-model-style rules (`references/dbt-model.md`), its references, self-check checklist and `scripts/validate_header.py`, and routes dbt model work to them; an agent reading only coding-style can write dbt models by the current rules.
+- loom-workflow:dbt-model-style is unchanged and keeps the same rules during the transition; a repository test (`tests/test_coding_style_dbt_copy_identity.py`) keeps the two copies in step.
+- Plain (non-dbt) SQL is not covered yet.
+
+## [3.103.0] — 2026-12-14 — Separate planning policies, review tools and language conventions
+
+- Bundle planning templates and host guides with `write-plan` and separate cross-model review policy from documentation lint settings.
+- Keep executor instructions in individual `external-review` procedures and formatter checks in each `coding-style` language reference.
 
 ## [3.102.1] — 2026-12-12 — coding-style self-check names machine checks
 

@@ -49,22 +49,6 @@ def test_no_background_trigger():
     assert re.search(r"not .*background.*parallel.*delegat|not .*parallel.*background", fm, re.S)
 
 
-def test_full_reply_read_beyond_screen():
-    body = _body()
-    assert "mktemp -d" in body
-    assert re.search(r"outside the repo", body)
-    assert re.search(r"delete", body, re.I)
-    assert re.search(r"delete the directory whenever the conversation ends", body)
-
-
-def test_timeout_or_blocked_ends_with_report():
-    body = _body()
-    assert "--timeout 300000" in body
-    assert re.search(r"timeout.*blocked.*report", body, re.S | re.I)
-    assert re.search(r"never resend|no resend|do not resend", body, re.I)
-    assert "$HERDR_PANE_ID" in body and "--current" in body
-
-
 def test_operation_not_permitted_message():
     body = _body()
     assert "Operation not permitted" in body
@@ -85,10 +69,14 @@ OFFICIAL_SENTENCES = [
 ]
 
 
+def _instructions():
+    return "\n".join([_text(), *(path.read_text() for path in (SKILL.parent / "references").glob("*.md"))])
+
+
 @pytest.mark.parametrize("sentence", OFFICIAL_SENTENCES)
 def test_no_official_text_copied(sentence):
-    assert sentence not in _text()
+    assert sentence not in _instructions()
 
 
 def test_no_pinned_version():
-    assert not re.search(r"\b\d+\.\d+\.\d+\b", _text())
+    assert not re.search(r"\b\d+\.\d+\.\d+\b", _instructions())

@@ -1,33 +1,36 @@
 ---
 name: coding-style
 description: |
-  Define cross-language comment and interface documentation standards for Python, TypeScript, Shell and Swift; apply to temporary and production code; SQL-specific rules reserved for dbt integration.
+  Define cross-language comment and interface documentation standards for supported languages in temporary and production code; also use when writing, editing or reviewing dbt SQL models.
 user-invocable: true
 ---
 
 # Cross-language coding style and comment doctrine
 
-This skill defines how to comment and document code written in Python,
-TypeScript, Shell and Swift, plus temporary or throwaway scripts. It covers
-comment style and interface documentation only — naming, abstraction and the
-Rule of Three live in loom-code:engineering-quality (§Boundary below).
+This skill covers comment style and interface documentation for the languages
+listed below. Naming, abstraction and the Rule of Three live in
+loom-code:engineering-quality (§Boundaries below).
 
 `<skill-dir>` is this skill's folder: `${CLAUDE_SKILL_DIR}` on Claude Code;
 on any other host, the directory that holds this SKILL.md.
 
 ## Applicability
 
-This doctrine applies whenever you author, edit or review code in Python,
-TypeScript, Shell or Swift — **including temporary and throwaway code** such
+This doctrine applies whenever you author, edit or review code in a listed
+language — **including temporary and throwaway code** such
 as one-off scripts, probes, probes left in a worktree or scratch files that
 will be deleted later. Temporary code gets the same comment treatment:
 interface items carry doc comments, in-function comments say only *why* or
 non-obvious intent, and no change-narration or restatement comments anywhere.
 
-SQL-specific rules (dbt interface comments, final-CTE column selection,
-no-emoji comments, three-places-simultaneously edits) are **not enforced
-here**. They are reserved, marked `待 dbt 整合後補足`, and will be re-adopted
-when coding-style integrates with dbt-model-style (§Boundaries).
+When you author, edit or review a dbt model, read
+[references/dbt-model.md](references/dbt-model.md) in full and follow it. It
+links its own supporting references,
+[references/model-header.md](references/model-header.md) and
+[references/dotstar-passthrough.md](references/dotstar-passthrough.md). The
+paths it names (`references/...`, `checklists/...`,
+`<skill-dir>/scripts/validate_header.py`) resolve from this skill's folder.
+Plain SQL outside dbt is not covered yet.
 
 ## Generic comment doctrine
 
@@ -67,18 +70,19 @@ that node exists. Keep it one line, at the node it explains.
 block they explain.** When a few lines implement a paper, a spec formula or a
 known-workaround bug, comment the intent once before the block, not per line.
 
-## Formatting
+## Language references
 
-Do not restate indentation, brace or whitespace rules. Each language section
-below points at the project's existing formatter; run it before asking anyone
-to review.
+Read the matching reference for each language before writing or reviewing
+code. Follow its documentation rules and use its check command in Self-check
+when the project uses that formatter. For another configured formatter, use
+its own check mode. Leave layout rules to the formatter.
 
-| Language | Docstring / comment convention | Formatter |
-|---|---|---|
-| Python | [references/python.md](references/python.md) | Black |
-| TypeScript | [references/typescript.md](references/typescript.md) | Prettier |
-| Shell | [references/shell.md](references/shell.md) | shfmt |
-| Swift | [references/swift.md](references/swift.md) | swift-format |
+| Language | Comment conventions and formatter check |
+|---|---|
+| Python | [references/python.md](references/python.md) |
+| TypeScript | [references/typescript.md](references/typescript.md) |
+| Shell | [references/shell.md](references/shell.md) |
+| Swift | [references/swift.md](references/swift.md) |
 
 The formatter owns layout; this skill owns comment content. If formatter
 output collides with an inline comment, prefer the formatter's layout and move
@@ -92,24 +96,27 @@ abstraction and Rule of Three design-level rules (loom-code:engineering-quality)
 A comment that says what a badly named function does belongs under
 engineering-quality's naming rule; this skill repeats none of it.
 
-**coding-style vs dbt-model-style:** dbt-model-style (loom-workflow) stays
-separate and unchanged; nothing here duplicates its SQL rules. Any mention of
-dbt rules in this skill is marked `待 dbt 整合後補足` and is not enforced
-until integration. Neither skill edits the other.
+**coding-style vs dbt-model-style:** coding-style carries the dbt model rules
+in its own `references/`, `checklists/` and `scripts/` folders. During a
+transition, loom-workflow:dbt-model-style keeps the same rules, and a
+repository test keeps the two copies in step.
 
 ## Self-check
 
-After writing or editing code, run these on each changed file, in order:
+After writing or editing code and before requesting review, run these on each
+changed file, in order:
 
-1. The project's own formatter in check mode, only when the project already uses
-   one (its config file is present or its docs name it): `black --check`,
-   `prettier --check`, `shfmt -d` or `swift-format lint`. If it uses one that is
-   not installed, run it through a one-shot runner such as `uvx black --check`,
-   otherwise say it was not run. If the project uses no formatter, skip this
-   step and say so. If the check reports a difference, report it; do not
+1. Run the project's own formatter in check mode using the language reference,
+   only when the project already uses one (its config file is present or its
+   docs name it). If that formatter is missing, use a one-shot runner if
+   available, otherwise report that it was not run. If the project uses no
+   formatter, skip this step and say so. Report any difference and do not
    reformat files in this step.
 2. The bundled comment checker: `python3 <skill-dir>/scripts/checker_minimal.py <file>`.
    Fix every finding it reports. It reads only `#` and `//` line comments.
+
+For a dbt model, run the after-writing steps in `references/dbt-model.md`: its
+checklist and `python3 <skill-dir>/scripts/validate_header.py <file-or-dir>`.
 
 Report each step's result: passed, findings fixed, or not run and why.
 

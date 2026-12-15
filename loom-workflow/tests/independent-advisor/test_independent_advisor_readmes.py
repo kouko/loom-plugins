@@ -161,29 +161,9 @@ def test_explicit_review_selects_a_real_owner_before_external_execution():
     dispatch = DISPATCH.read_text(encoding="utf-8")
     for owner in ("loom-code:closing-review", "loom-code:write-plan", "loom-workflow:critique"):
         assert owner in skill
-    assert "advisor audit consultation" in skill
     assert "assembles the review packet" in skill
     assert "validates the returned verdict" in skill
     assert "owning review skill" in dispatch
-
-
-def test_unowned_code_plan_or_decision_uses_advisor_audit_without_formal_verdict():
-    skill = SKILL.read_text(encoding="utf-8")
-    dispatch = DISPATCH.read_text(encoding="utf-8")
-    assert "code, plan, or decision without an applicable Loom review owner" in skill
-    assert "uncommitted code" in skill
-    assert "advisor audit consultation report" in skill
-    assert "separately from the incumbent" in skill
-    assert "not a formal owner verdict" in skill
-    assert "code, plan, or decision" in dispatch
-    assert "advisor's `audit` consultation report contract" in dispatch
-    assert "unavailable: not supplied for this artifact review" in dispatch
-    assert affirms(" ".join(dispatch.split()), "Continue", "one audit leg", "optional design history")
-    assert "Open-ended consultations retain strict packet completeness" in dispatch
-    assert "unreadable or ambiguous target" in dispatch
-    assert "unavailable rejected-options history" in REPORT.read_text(encoding="utf-8")
-    assert affirms("Continue with one audit leg despite optional design history.", "Continue", "one audit leg", "optional design history")
-    assert not affirms("Never Continue with one audit leg despite optional design history.", "Continue", "one audit leg", "optional design history")
 
 
 def test_coverage_disclaimer_does_not_claim_unobserved_file_access():

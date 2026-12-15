@@ -82,10 +82,8 @@ different HEAD, it surfaces the divergence before proceeding.
 `conversation_language` records the language the agent was replying to the user
 in this session. A cold resume has no warm context for which language the user
 prefers, so it defaults to English and silently drops the user's
-conversation-language preference at the session boundary. Capturing it here (and
-embedding a reply-in-that-language instruction in the §6 Resume Launcher, the
-channel actually pasted into the next session) keeps the resumed session in the
-user's language. **Scope: user-facing replies only** — subagent / tool output is
+conversation-language preference at the session boundary. This field keeps the
+next session in the user's language. **Scope: user-facing replies only** — subagent / tool output is
 data, kept in its source language and localized before surfacing, exactly as in
 a normal session.
 
@@ -237,8 +235,7 @@ Write will itself appear in `git status --short` as a new untracked entry —
 shown as a single `?? .claude/handoffs/` line when that directory is newly
 untracked, or as an individual `?? .claude/handoffs/HANDOFF-….md` line when the
 directory already holds tracked files; either way it is a net +1 line. The
-git-status
-snapshot taken in prepare-mode step 1 was captured BEFORE that Write, so a naive
+git-status snapshot taken before creating the file will omit it, so a naive
 "expected: exactly N untracked lines" assertion is **guaranteed off-by-one** on
 resume. Either (a) re-run `git status --short` AFTER writing the HANDOFF and
 snapshot that, or (b) keep it **[T2]** and annotate the benign drift ("+1 line
@@ -247,8 +244,8 @@ for `.claude/handoffs/` itself"). **Never make a raw git-status line count a
 
 On resume: a **[T1]** mismatch → stop and ask the user. A **[T2]** mismatch →
 report it verbatim, state whether it is the known benign drift, and proceed only
-if benign (surfacing it either way). An untagged command is treated as **[T1]**
-(fail safe).
+for a recorded benign cause. Otherwise ask the user. An untagged command is
+treated as **[T1]** (fail safe).
 
 **WHY** (research v1.1 §Verification Commands, softaworks RESUME MODE step 4):
 HANDOFF is written at time T; the new session runs at time T+N. Anything
@@ -354,7 +351,7 @@ next session deleted the old endpoint on day 3, breaking 6 client integrations.
 
 ### synthesis-check
 
-**Definition**: The resume-mode SKILL.md instruction always ends with a directed
+**Definition**: The receiving session always ends verification with a directed
 question asking the agent to summarize its understanding and wait for user
 confirmation before continuing.
 
@@ -611,104 +608,3 @@ Everything looks good, I'm fairly confident about most things.
 > confidence table. The cold AI cannot identify which sections are ❓-rated
 > and which are ✅. The prose obscures that Block 5 (Recent decisions) was
 > partially reconstructed from memory (warranting ⚠️).
-
----
-
-## 6 — Resume Launcher (prepare-mode output)
-
-The Resume Launcher is the **init prompt** prepare mode emits *after* writing the
-10-block file: a copy-paste entry point that starts the next session. It is **not
-an 11th block of the HANDOFF contract** — it is a prepare-mode output, emitted to
-chat AND appended as a closing `## Resume Launcher` section of the file so it
-survives the session (retrievable via `tail`).
-
-**WHY**: The 10-block file is the cold reader's *map*, but a map is only useful
-once opened. Without a launcher the user must remember a resume trigger phrase
-and trust `ls -t | head -1` to pick the right file. The launcher removes both
-frictions: it names the **exact** file and carries the resume procedure inline.
-This is the same split as the prior art our schema already cites — Don't Sleep On
-AI generates a continuation *document* plus a separate *resume prompt* whose job
-is to "reference and activate" the document, not duplicate it.
-
-**Three load-bearing properties** (a launcher that breaks any of these is wrong):
-
-1. **Thin — points, never re-dumps.** The launcher names the file path and the
-   procedure; it MUST NOT reproduce Block 4 (user messages) or any other block
-   content. The file is the single source of truth; a second copy in the launcher
-   is token bloat and a drift surface (two records that disagree after one edit).
-2. **Portable — degrades gracefully.** Phrase it so it works whether or not the
-   new session has the `loom-workflow:handoff` skill installed, and even in a
-   different tool (Codex / Cursor / a bare LLM). Achieve this by telling the
-   reader to *read the file and follow its instructions* (the procedure lives in
-   the file), with an explicit "if you have the skill this is its resume mode; if
-   not, follow the steps from the file" clause. This honors handoff's L2 mandate:
-   cold AI reader, new session **or new tool**.
-3. **No stale embeds.** The launcher references the [T1]/[T2] verification
-   commands; it MUST NOT embed their *expected outputs* (HEAD SHA, version, test
-   counts). Those live in Block 9 and are checked at resume time — embedding them
-   in the launcher creates a second copy that goes stale the moment state moves.
-4. **Language-preserving — carries the user's conversation language.** The
-   launcher tells the next session to **reply to the user in the
-   `conversation_language` from the frontmatter** (the example below resolves it
-   to the concrete language). This is load-bearing precisely because the launcher
-   is pasted as the new session's *first message*: without an explicit
-   instruction the cold session defaults to English and drops the language the
-   user was conversing in. Unlike #3 this is a *stable preference*, not a drifting
-   state value, so naming the language in the launcher is correct, not a stale
-   embed. Scope is user-facing replies only — subagent / tool output stays in its
-   source language and is localized before surfacing.
-
-It ends with a blank **`USER DIRECTIVE:`** line: if the user writes a task there,
-the next session treats it as the immediate first action; if blank, the agent
-runs verification, proposes the best next step, and waits for confirmation (the
-`synthesis-check` principle).
-
-### Good Example — Resume Launcher
-
-Continues the imaginary ship from §4 (`HANDOFF-007`, `feat/handoff-v0.1`). Note
-the launcher names the **on-disk filename** (`HANDOFF-YYYY-MM-DD-HHMMSS-<slug>`,
-derived from §4's `created` timestamp), not the logical `handoff_id` — `ls -t`
-discovery and the Read both operate on the filename:
-
-```
-Resume my previous session.
-
-Read `.claude/handoffs/HANDOFF-2026-05-28-221500-handoff-v0.1-t2.md` in full,
-then follow its resume procedure:
-1. Run every [T1] verification command in Block 9; report output vs expected.
-   STOP and ask me if any [T1] command mismatches.
-2. Run the [T2] commands; report any drift and whether it is the known benign
-   case — you may proceed past [T2] drift.
-3. Give me a synthesis-check (3–5 bullets: situation, pending work, intended
-   next step) and wait for my confirmation before acting.
-
-If you have the `loom-workflow:handoff` skill this is its resume mode; if not,
-just follow the three steps above from the file.
-
-Reply to me in the conversation language from the HANDOFF frontmatter
-(`conversation_language`: English here) — subagent / tool output is data;
-localize it before surfacing, don't default to English.
-
-USER DIRECTIVE (optional — your immediate first task; leave blank to let the
-agent propose and wait):
-```
-
-### Bad Example — Resume Launcher
-
-```
-Here's everything from last time: we were building the handoff skill, the user
-said work under TDD, the working dir is the worktree, T1 is done at commit
-7b09c92a which should still be HEAD, tests show 1 passed, and next is T2. Pick
-up where we left off and start writing SKILL.md.
-```
-
-> **thin violation**: re-dumps Block 3/4/5 content into the launcher — now there
-> are two copies of the context that drift apart after one edit to the file.
-> **no-stale-embeds violation**: "7b09c92a which should still be HEAD" and "tests
-> show 1 passed" embed expected outputs; if state moved, the launcher now lies,
-> and there is no verification step to catch it.
-> **portable violation**: "Pick up where we left off" assumes warm context the
-> cold/other-tool reader does not have, and never tells it to read the file.
-> **synthesis-check violation**: "start writing SKILL.md" orders immediate action
-> with no verification and no confirmation pause — the exact failure
-> `synthesis-check` exists to prevent.

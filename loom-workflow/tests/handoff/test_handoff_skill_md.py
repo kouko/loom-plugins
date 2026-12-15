@@ -11,7 +11,7 @@ Assertions (a-h) per plan T2 Acceptance.RED:
   d) body relative-path references 'references/handoff-schema.md'
   e) body token count ≤6500 (chars/4 proxy)
   f) body cites all 5 共通核心原則 by name as bold labels (including technical-precision)
-  g) body has BOTH the '## Prepare mode' and '## Resume mode' headings
+  g) each route resolves to its own mode heading
   h) body contains the literal path '.claude/handoffs/'
 """
 
@@ -34,6 +34,15 @@ FIVE_PRINCIPLES = [
     "synthesis-check",
     "technical-precision",
 ]
+
+
+def _check_routes(body):
+    rows = re.findall(r"^\| `([\w-]+)` \| [^|]+ \| \[[^\]]+\]\((references/[\w-]+\.md)\) \|$", body, re.M)
+    assert rows and len({key for key, _ in rows}) == len(rows)
+    for key, path in rows:
+        label = f"{key.title()} mode"
+        assert body.count(f"[{label}]({path})") == 1
+        assert f"## {label}" in (SKILL_MD.parent / path).read_text(encoding="utf-8")
 
 
 def _parse_skill_md():
@@ -98,8 +107,7 @@ class TestFrontmatterAndRouting:
         assert "references/handoff-schema.md" in self.body, (
             "SKILL.md body must reference 'references/handoff-schema.md'"
         )
-        targets = re.findall(r"\]\(([^)]+)\)", self.body)
-        assert "../roadmap/SKILL.md" in targets
+        assert "loom-workflow:roadmap" in self.body
         assert (SKILL_MD.parent / "../roadmap/SKILL.md").is_file()
 
     def test_e_token_budget(self):
@@ -116,14 +124,8 @@ class TestFrontmatterAndRouting:
             f"SKILL.md body missing 共通核心原則: {missing}"
         )
 
-    def test_g_prepare_and_resume_modes(self):
-        """(g) body has BOTH the Prepare mode and Resume mode headings."""
-        assert "## Prepare mode" in self.body, (
-            "SKILL.md body must have the '## Prepare mode' heading"
-        )
-        assert "## Resume mode" in self.body, (
-            "SKILL.md body must have the '## Resume mode' heading"
-        )
+    def test_g_mode_routes(self):
+        _check_routes(self.body)
 
     def test_h_handoffs_path(self):
         """(h) body contains literal path '.claude/handoffs/'."""
@@ -164,8 +166,7 @@ def test_frontmatter_and_routing():
     assert not missing, f"Missing principles: {missing}"
 
     # (g)
-    assert "## Prepare mode" in body
-    assert "## Resume mode" in body
+    _check_routes(body)
 
     # (h)
     assert ".claude/handoffs/" in body, "Missing literal path '.claude/handoffs/'"

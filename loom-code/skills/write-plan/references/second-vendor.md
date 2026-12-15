@@ -1,7 +1,19 @@
-# Second-vendor modes and `docs-lint:`
+# Second-vendor modes
 
-This file owns local CLI availability checks and the user-facing behavior for
-`second-vendor: suggest`, `second-vendor: ask`, and a fixed provider choice.
+Read this entire policy before probing or invoking the resolver. When listing
+decision points or composing ①, include only an unanswered `ask` choice that
+meets the conditions below. A fixed choice and `suggest` add no selection
+question. Keep review authorization out of intent content except for the
+skipped-plan Constraints record below. Keep the user's verbatim request in
+the dispatch record, outside that machine line.
+
+## Second vendor
+
+Antigravity CLI has no verified second-vendor runner yet, so an agy host
+probes no vendor: `suggest` and a declined `ask` continue without a second
+vendor. A fixed CLI or an accepted `ask` answer cannot run on Antigravity CLI,
+so Closing Review follows the existing review failure behavior: it reports the
+blocker and never silently drops the second vendor.
 
 ## Availability probe
 
@@ -33,8 +45,9 @@ known, do not guess from CLI branding. The policy
 chooses canonical family order, then executor and model order. Its
 `notice_executor`/`notice_model` or `effective_executor`/`effective_model`
 fields identify the actual candidate. Do not install or authenticate CLIs.
-When the defaults file has no
-`second-vendor:` line, create it from the template if needed and record
+When `docs/loom/KICKOFF-DEFAULTS.md` lacks a `second-vendor:` line, initialize
+it without a question. For a missing file use the template below, replacing
+its example selection so the file has just one line for this key. Record
 `- second-vendor: suggest — default non-blocking visibility (<date>)`.
 
 ## Policy invocation
@@ -61,7 +74,8 @@ This reference owns notice timing and the no-listener boundary.
 
 ## `second-vendor: suggest`
 
-Run the policy only after the plan's Risk lines exist. The policy owns risk
+Run the policy only after the plan's Risk lines exist and both Step 5 checks
+pass. A suggestion grants no execution authorization. The policy owns risk
 classification and vendor choice; the station supplies grounded risk items
 as `{signal, anchors}`; do not reclassify risk or synthesize a reason
 the returned JSON did not contain.
@@ -186,13 +200,23 @@ choice without recorded cost, vendor-egress, readable-scope and local-execution
 consent must be confirmed at the existing intent decision point before any
 network-backed discovery or review.
 
-## `docs-lint: <command> | none — <why>`
+## Defaults template
 
-`docs/loom/KICKOFF-DEFAULTS.md` may also carry this line — a repo declaring
-its own prose linter, so the closing-review station's reviewer contract can
-trust it instead of raising style findings itself (declared → no style findings;
-`none` → style findings capped at `nit`).
+```markdown
+# Kickoff Defaults
 
-This station never installs a docs linter and never asks about one on first
-contact with a repo. When the line is absent, treat it as `none` — there is
-no detection step for it the way there is for `package-tests:`.
+> Minted from loom-code's contract package. From that moment it is
+> THIS repo's own file — it never syncs back to the plugin; edit it
+> freely.
+
+<!-- One line per key, grammar `- <key>: <value> — <reason> (<date>)`.
+Keys are declared in the `kickoff_defaults` list of loom-code's contract
+manifest; loom-code's checker reads this file. Absent key = default. -->
+
+- second-vendor: suggest — report another available model vendor without blocking; provider use remains opt-in (<date>)
+- package-tests: <command> — the command a checkpoint's package-test probe must record; `none — <why>` when this repo has no suite (<date>)
+- standing-docs: waived — <why> (<date>)          # silences the three-line WARN only; never the product PRINCIPLES rejection
+- session-start-baseline: <sha> <words> — measured by running loom-code's `hooks/session-start` script with `</dev/null` and counting words with `python3 -c 'import sys;print(len(sys.stdin.read().split()))'` in an empty git repo (Python str.split — wc disagrees between macOS and GNU) (<date>)
+- interface-surfaces: **/cli/**, **/api/**, **/commands/**, **/*.tsx, **/templates/** — <why> (<date>)   # this is the default; edit to match the repo
+- artifact-types: <glob>=<type> — <why> (<date>)
+```
