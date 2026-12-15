@@ -39,10 +39,8 @@ are read from; this file does not restate it.
 
 ## Invocation
 
-This skill never fires on its own. It is named as an available option at
-one point where the need for a goal is already visible:
-`loom-workflow:handoff`'s Prepare mode. Naming it there does not invoke it;
-the user invokes the skill by name.
+This skill never fires on its own. When closing a session,
+`loom-workflow:handoff` may offer this option. Only the user can invoke it.
 
 ---
 

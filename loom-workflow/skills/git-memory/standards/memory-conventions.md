@@ -1,10 +1,9 @@
 # Memory Conventions
 
-Format spec for commit trailers, non-Loom PR body `## Memory` section, and
-diagram venue. This is the source of truth that protocols and scripts
-reference.
+Shared schema for writing and retrieving memory trailers. The selected
+procedure governs placement and diagram format.
 
-## Commit trailers
+## Memory trailers
 
 ### Schema (three core + two link trailers)
 
@@ -34,13 +33,6 @@ the target's PR number (from a `(#N)` in the subject) or by SHA prefix.
 the log and, by default, **shows live records only**; pass `--history`
 to include superseded ones (tagged `[SUPERSEDED by …]`).
 
-- **Prefer `PR #<N>` over a SHA.** SHAs get rewritten by rebase/squash;
-  PR numbers are stable (same rule as `Related:`).
-- **Validate the target at authoring time.** Before committing a
-  `Supersedes:`, confirm the referenced PR/SHA exists and actually
-  carries a `Decision:`/`Learning:`/`Gotcha:` — a pointer to nothing is
-  a silently broken chain, the top operational failure mode of
-  immutable decision logs.
 - **One field, no lifecycle states.** There is deliberately no
   `proposed`/`deprecated` status vocabulary — `Supersedes:` plus
   computed liveness covers the retire-and-replace case without a
@@ -50,9 +42,6 @@ to include superseded ones (tagged `[SUPERSEDED by …]`).
 
 ### Format rules
 
-- **Placement**: trailers go in the **footer** of the commit message —
-  last paragraph, separated from the body by a blank line. Place them
-  alongside `Co-Authored-By:`.
 - **Naming**: `Hyphenated-Title-Case:` (same family as `Signed-off-by:`,
   `Co-Authored-By:`, `Reviewed-by:`). The key is case-insensitive in
   practice; use this form consistently.
@@ -73,9 +62,6 @@ to include superseded ones (tagged `[SUPERSEDED by …]`).
   Learning: gws -s is a service filter, not scope specifier.
   Learning: Google Auth Platform UI localizes to ブランディング in JP.
   ```
-
-- **Anchors**: use `Related: PR #<N>` — do not use commit SHAs, which
-  get rewritten by rebase. PR numbers are stable.
 
 ### Readability guardrails
 
@@ -164,135 +150,12 @@ finding" so a reader who was not in the session can follow it.
 - **Avoid** single-word trailer names that clash with email headers
   (`Subject:`, `From:`).
 
-### Good examples
+## Diagram accessibility
 
-```
-refactor(slides-toolkit): i18n — EN-native tech + trilingual design
-
-API surface is natively English, so forcing CJK into technical skills
-hurts LLM readability. Design layer, in contrast, benefits from
-trilingual anchors to align with the user's spoken language.
-
-Decision: Two-layer i18n split — technical EN-native, design trilingual,
-  docs kept in origin language (ZH). The alternative of single-policy
-  (full-EN or full-trilingual) was rejected because the two layers have
-  fundamentally different language needs.
-Learning: Google Auth Platform Console (2025-01 UI refresh) localizes
-  to ブランディング / 対象 / クライアント in JP — keep untranslated
-  in walkthroughs so users see the same strings.
-Gotcha: gws flag `-s` is a service filter, not a scope specifier;
-  use `--scopes=<URL>,<URL>` for scope elevation.
-Related: PR #135
-Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>
-```
-
-### Bad examples
-
-```
-# Bad: what, not why
-Decision: Added new i18n policy.
-
-# Bad: redundant with diff
-Learning: Changed 25 files, 2189 insertions.
-
-# Bad: too vague to be useful later
-Gotcha: Be careful with scopes.
-
-# Bad: ALL CAPS
-MEMORY: Two-layer split adopted.
-
-# Bad: X- prefix
-X-Decision: ...
-```
-
-## Non-Loom PR body `## Memory` section
-
-When a non-Loom caller has no owning schema, its PR body gains one optional
-section, placed **after its standard sections** (`## Summary`, `## Test plan`) and
-**before the `🤖 Generated with` footer**.
-
-### Layout
-
-```markdown
-## Summary                              ← CC standard, untouched
-<1-3 bullets>
-
-## Test plan                            ← CC standard, untouched
-- [ ] ...
-
-## Memory                               ← git-memory addition, optional
-### Decision
-<core decision + rationale — may reference rejected alternatives inline>
-
-### Learnings
-- <surprise or insight worth keeping>
-
-### Gotchas
-- <trap future readers should avoid>
-
-### Architecture                        ← only when arch/flow/state changes
-```mermaid
-flowchart LR
-    ...
-```
-
-🤖 Generated with [Claude Code]...      ← CC standard, untouched
-```
-
-### Anchor rule
-
-When inserting `## Memory`, locate the line starting with
-`🤖 Generated with` and insert one blank line + the Memory section
-immediately before it. If that footer is absent (user has disabled
-`attribution.pr`), append `## Memory` to the end of the body.
-
-### When to skip
-
-Omit `## Memory` entirely for PRs where the diff is self-explanatory:
-dependency bumps, typo fixes, formatting, routine tests-only PRs.
-A missing `## Memory` is the correct signal that nothing was memory-worthy.
-
-## Diagram venue
-
-Diagrams reinforce memory of architecture, flow, and state transitions.
-Choose the form based on where it will be read.
-
-| Venue | Form | Rationale |
-|---|---|---|
-| Commit message body | **ASCII only** | GitHub commit view does not render Mermaid; terminal (`git log`, `gh pr view`) shows raw text. ASCII works everywhere. |
-| Non-Loom PR body `## Memory → ### Architecture` | **Mermaid preferred** | GitHub renders Mermaid natively (since 2022-02). Fallback to ASCII for very small diagrams (< 4 nodes). Loom follows Ship's conditional Mermaid rule. |
-| Repo docs (`README.md`, `TECH-SPEC.md`, ADRs) | **Mermaid** | Long-lived, rendered by GitHub; exportable to SVG/PNG for docs sites |
-| Complex diagrams (class / ER / sequence / gantt / sankey) | **Mermaid only** | ASCII cannot express these cleanly |
-| Non-GitHub forge (sourcehut, self-hosted Gitea) | **ASCII** | Mermaid not rendered; ASCII degrades gracefully |
-
-### Decision tree
-
-```
-Is this a routine change (typo, bump, format)?
-├─ Yes → no diagram
-└─ No  → Does the change touch architecture / flow / state?
-          ├─ No  → no diagram
-          └─ Yes → Where will the diagram live?
-                    ├─ Commit body        → ASCII
-                    ├─ PR body            → Mermaid
-                    └─ Repo docs          → Mermaid
-```
-
-### Rule of thumb
-
-- Put the diagram **where its reader will see it rendered**. Commit
-  message readers see raw text; PR body readers see rendered markdown.
-- For non-Loom callers, when unsure, ASCII is safer because it reads correctly
-  everywhere. Loom PR bodies follow Ship's mutually exclusive Mermaid rule.
-- Prefix any diagram with a one-sentence prose description for
-  accessibility (screen readers cannot parse either form well).
-
-## Line-length philosophy
-
-Commit subject stays at 72 chars (Tim Pope rule). Body wraps at 72
-for readability in `git log`. Trailer values can go to 100 chars
-(URLs and prose sentences often exceed 72 naturally). Hard cap 250
-so `git log --oneline` does not explode.
+Skip diagrams for routine changes. For architecture, flow or state changes,
+prefix any diagram with one sentence explaining it for screen readers.
+Use Mermaid in rendered repository docs. On forges without Mermaid rendering,
+use ASCII where the caller permits it.
 
 ## Retrieval expectations
 

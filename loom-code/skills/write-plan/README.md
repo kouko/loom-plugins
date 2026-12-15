@@ -30,7 +30,7 @@ Use loom-code:write-plan to plan this bug fix; loom-design is not installed.
 
 ## Further reading
 
-- [Plan template](../../contract/templates/plan.md)
+- [Plan template](references/plan.md)
 
 ## Related skills
 

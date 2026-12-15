@@ -28,19 +28,13 @@ Write the fields in this order. Divergence comes before anything summarising.
 7. `known_weaknesses` — the standing note below.
 8. `coverage_disclaimer` — what was consulted, in the words below.
 
-For an explicit unowned artifact review, disclose unavailable rejected-options history
-under `known_weaknesses`, using the factual marker retained in the dispatch packet.
-This limits conclusions about prior design choices; it does not invalidate an
-otherwise usable audit of the inspected target. Keep the existing audit report
-fields and output-validation requirements.
-
 ## The six rejection keys
 
 Record exactly one key per rejected leg output:
 
 - `empty-output` — nothing came back.
 - `refusal` — the executor declined the task.
-- `missing-field` — one of the shared card's fields is absent.
+- `missing-field` — a required template field is absent.
 - `restates-input` — the output reproduces its input and adds nothing.
 - `unbacked-claim` — a claim cites a path or fact that does not check out;
   list each such claim on its own line.
@@ -64,7 +58,7 @@ Record exactly one key per rejected leg output:
 
 A degraded run's disclosure, in the report body rather than a footnote:
 
-> This report rests on 2 of the 3 planned legs. The `blind judge` leg is listed
+> This report rests on 2 of the 3 planned legs. The failed leg is listed
 > in `degraded_legs` with its failure attribution.
 
 An untrusted-source marking, carried on the passage itself:
@@ -83,8 +77,8 @@ An untrusted-source marking, carried on the passage itself:
   Reject each under its own **distinguishable reason**: empty output; **a refusal**;
   **a missing template field**; output that **restates its own input**; an
   unchecked claim marked **fabrication suspect**; or no reasoning trace. A
-  **missing template field is not retried blind**; only the empty-output retry
-  described in [the entry's explore procedure](../SKILL.md) is permitted.
+  **missing template field is not retried blind**; permit a retry only for
+  empty output when explicitly allowed by the selected procedure.
 - Put `degraded_legs` and failure attribution in the report body. If **no leg produced usable output**, deliver a failure report naming every leg's failure.
   Record unprobed tiers as having **no verification evidence**; independent
   defects are **listed separately**; report actual `leg_count` and `early_stopped`.
@@ -98,13 +92,6 @@ An untrusted-source marking, carried on the passage itself:
   and divergences; that marking **travels with the report** to downstream agents.
 
 ## What the report may claim
-
-Blindness concerns the **packet**, not everything the proposer could read. Before
-claiming it, ask whether `scope_boundary` could contain the incumbent. If yes or
-unknown, make no **unconditional blindness claim**; qualify it in place: the packet omitted the incumbent, but the
-reachable files may describe it, so the answer is not guaranteed blind. Claim
-full blindness only when that boundary cannot reach incumbent material and state
-the basis. Wherever this applies, **state the qualification** where blindness is claimed.
 
 A no-hit pre-dispatch scan reports only **what the scan checked** and its
 non-matches; it is **never a safety verdict**, never a claim that content was

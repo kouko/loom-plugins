@@ -4,15 +4,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SKILL = REPO_ROOT / "loom-workflow/skills/git-memory/SKILL.md"
 POINTERS = (
-    "protocols/compose-commit.md",
-    "protocols/compose-pr.md",
     "protocols/recall.md",
     "standards/memory-conventions.md",
 )
 STRUCTURAL_TOKENS = ("BLOCKED", "`git log --grep`", "memory-grep.sh --verify <ref>")
 PROTOCOL_TOKENS = {
-    "protocols/compose-commit.md": ["Privacy-Bypass-Reason:"],
-    "protocols/compose-pr.md": ["gh pr create"],
     "protocols/recall.md": ["--history", "--path", "--match", "--top"],
     "standards/memory-conventions.md": [
         "Decision:",

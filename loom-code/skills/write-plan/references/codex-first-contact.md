@@ -32,7 +32,7 @@ At the start of a change:
    or its consumer can be outdated. After accepting the core result, present
    applicable nonblank string `suggested_next` as advice only; otherwise retain
    the original diagnostic. Advice grants no execution or host-trust authority.
-   The [CLI result guide](../../../references/cli-results.md) owns the shared
+   The [CLI result guide](cli-results.md) owns the shared
    optional-advice rules.
 2. Confirm `"<plugin-root>/scripts/loom-python" --repair --list-rules`
    includes `push.contextual-body`.

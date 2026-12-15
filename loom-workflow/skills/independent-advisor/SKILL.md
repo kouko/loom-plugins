@@ -29,24 +29,13 @@ or decision, identify the review owner before invoking
 - A proposal or complexity decision: `loom-workflow:critique` owns the
   applicable `proposal` or `complexity` criteria.
 
-For code, plan, or decision without an applicable Loom review owner (including
-file-level or uncommitted code review outside branch closing review), use the
-advisor audit consultation report contract. Assemble its full-context packet,
-run the outside leg after authorization and disclosure, and report it
-separately from the incumbent.
-This is not a formal owner verdict; do not invent an owning skill or claim its
-formal review checks ran.
-For this explicit unowned artifact review, follow the bounded packet derivation
-and unavailable-history rule in `references/dispatch-protocol.md`: retain the
-rejected-options section with its factual unavailable marker, disclose the
-limitation and continue with one audit leg. Optional design history alone does
-not require a question or hold; unreadable or ambiguous targets and incomplete
-authorization still block execution.
+For an explicit review without an applicable owner, use the corresponding
+consultation route below before preparing the packet or seeking authorization.
 
 When an owner exists, it assembles the review packet with its requirements and
 validates the returned verdict against its own format and checks. Keep the
 incumbent reviewer and its result separately attributable. The advisor does
-not substitute its `explore`/`audit` comparison verdict or report template for
+not substitute its consultation verdict or report template for
 the owning review skill's contract. A failed or unverified outside execution
 is a separately attributed failure, never a completed independent review.
 
@@ -76,7 +65,7 @@ The named skill owns candidate selection, explicit model and effort in the
 pre-review execution and review, CLI invocation and execution evidence.
 Do not read or run a `loom-code` file from this plugin at runtime. Accept only
 the named skill's JSON evidence/status and then apply the owning review skill's
-checks to any owner-governed review output, or the advisor audit report checks
+checks to any owner-governed review output, or the advisor report checks
 to an unowned consultation. A changed executor or `review_root`, or a
 model, effort or provider family outside the recorded bounds, voids that
 authorization. If the provider or target is ambiguous, or material scope expands
@@ -84,30 +73,27 @@ beyond the active task, ask for the missing choice before dispatch. An
 unsolicited second-vendor notice remains a suggestion; it never starts
 discovery, probe or dispatch without a request or accepted selection.
 
-For open-ended second-opinion consultations, continue with the `explore` and
-`audit` modes below and their existing packet and report rules.
-
 ## Consultation mode routing
 
-This section applies to open-ended consultations and explicit reviews without
-an applicable owner. An owner-governed outside review uses that skill's task
-type and verdict contract instead.
+For open-ended consultations and explicit reviews without an applicable owner,
+read the selected procedure in full before candidate selection or authorization.
+Apply it through packet preparation, execution and reporting. An owner-governed
+outside review uses that skill's task type and verdict contract instead.
 
-- `explore`: the solution space is open; run proposer, normalizer, and blind judge roles.
-- `audit`: an incumbent exists; **a single leg with full context runs**, with
-  **no `proposer` leg**.
+| Mode | When to use | Instructions |
+|---|---|---|
+| `explore` | An open-ended consultation has an open solution space, e.g. an approved brief without an implementing commit. | [Procedure](references/explore.md) |
+| `audit` | An incumbent exists, e.g. an implementing commit, or an explicit artifact review has no applicable owner. | [Procedure](references/audit.md) |
 
 Determine the mode from a verbatim, citable fact: a target-branch commit, PR
 number and state, approval line, or the user's wording. Record that quotation as
-`mode_basis`: **Record the verbatim fact you looked up**, then record `mode`. An implementing commit supports `audit`; an
-approved brief without one supports `explore`. Never infer a stage or paraphrase
+`mode_basis`: **Record the verbatim fact you looked up**, then record `mode`. Never infer a stage or paraphrase
 a basis. With no citable fact, ask the user which mode to run and record the
 answer. **Do not synthesise a basis**. With conflicting facts, **record both facts** and **surface the conflict at the user checkpoint**. A user
 override records `mode_override` as true but must **never erase the original `mode_basis`**.
 
-No incumbent yet is valid in `explore` and **distinct from an incomplete packet**: record it as **not yet existing**, then
-run a single blind proposal or state that this consultation shape does not apply.
-An incumbent that exists but was not supplied is instead a missing packet section.
+Before any spending path, read and apply [the packet requirements](references/dispatch-protocol.md)
+in full. Apply the selected procedure's packet exceptions only where specified.
 
 ## Candidate selection
 
@@ -121,13 +107,11 @@ verified capability.
 The candidate set must support a genuinely independent opinion. No permitted
 outside provider family means stop and report the failed precondition. A
 same-family option cannot be counted as independent; ask for a different
-provider if the user still wants an independent review, never silently swap. In
-`explore`, one eligible candidate cannot serve as both proposer and judge;
-surface the degraded choices at the checkpoint.
+provider if the user still wants an independent review, never silently swap.
 
 ## Authorization and the single checkpoint
 
-For a qualifying direct user request, give this disclosure without asking the
+For a qualifying direct user request, disclose the following without asking the
 user to confirm the same review again. The direct request is the authorization
 source for one leg and the active task target; it does not approve a different
 provider, new target or broader material scope. For an ambiguous request or
@@ -195,7 +179,7 @@ or local execution. Before dispatch, say plainly:
    read it first. CLI startup, plugins and caches may write files even when
    model tools are restricted. If a pinned executor's setup is unknown,
    **state that it cannot be enumerated in advance**.
-4. If the audit record retains **material verbatim rather than references and summaries**, **state its location at this checkpoint** and give it the **same restrictions as the dispatch packet**.
+4. If the execution record retains **material verbatim rather than references and summaries**, **state its location at this checkpoint** and give it the **same restrictions as the dispatch packet**.
 
 Record `filesystem_access_outside_root` and `filesystem_write_not_guaranteed`
 as disclosures shown. A named direct request needs no second confirmation;
@@ -212,49 +196,8 @@ never turn an unavailable, mismatched, timed-out or unverified result into a
 completed leg. A materially different profile needs renewed authorization and
 disclosure. A frontier request cannot silently downgrade.
 
-The blind judge and proposer must differ, and both opposite-order judge runs
-use identical accepted executor, model and effort settings. Each run uses a
-fresh process and is verified separately.
-
-## Three roles and blind judging
-
-In `explore`, use three distinct roles:
-
-- `proposer`: sees the problem, constraints, and rejected options with reasons,
-  but never the incumbent;
-- `normalizer`: compresses both answers into matching cards without changing either claim; and
-- `blind judge`: compares the anonymized cards without origin labels.
-
-The exact packet sections and shared-card template live in
-`references/dispatch-protocol.md`; load and follow it before dispatch, including
-its explicit unowned artifact-review exception for unavailable history.
-For open-ended consultations, **hold the request until every required section is present**, naming each missing section
-rather than filling it in. An unreadable evidence path **counts as a missing section**; never infer or silently drop it. Mark genuinely empty sections. If
-the material cannot exist, the run **ends before any spending path** and retains
-the partial packet.
-
-Normalisation **compresses; it never rewrites**: it **may not change what** either
-proposal claims. Reject and redraft a card that adds a source claim. When the
-normalizer authored the incumbent, that is **disclosed in the report unsoftened**.
-
-The proposer **never sees the incumbent solution** in its packet—not quoted,
-summarized, or paraphrased. Any leak means **that leg is void**. Retry an empty
-output with the same blind packet, incumbent-free and with **no prior challenger output**.
-
-### Both bias controls are mandatory
-
-- **Anonymisation** treats identity bias: remove direct origin labels and
-  indirect tells such as register, length, and first person.
-- **Order counterbalancing** treats position bias: judge the same pair in **two runs in opposite presentation orders**, each in a **fresh executor process** with no shared transcript, session, or
-  cache, and record that isolation.
-
-These are **two separate controls** and **either one alone is insufficient**.
-Neither substitutes for the other or for the second run: **a prompt reminder is not a substitute for a second run**. **Reusing one session for both orders** invalidates the pair. Reject a pair **anonymised but judged in a single order**; one **judged in both orders with the origins visible**; one where **only the forward run carries a verdict**; or a judge learning the incumbent, which **voids every verdict from that leg**. De-anonymize **only after every scheduled swap run has a verdict**. Opposite verdicts are **recorded as inconclusive rather than averaged**.
-
-After normalisation, if both cards make substantially the same claim, **degrade to a single leg**, skip blind judging, and disclose that result. This is available **never before normalisation**.
-
 ## The report
 
-Before writing or validating any consultation report in either mode, read
+Before writing or validating any consultation report in any mode, read
 [the complete report contract](references/report-contract.md) in full.
 Owner-governed reviews retain their owner's verdict contract.

@@ -1,8 +1,8 @@
 """W2-04 -- one Antigravity CLI (agy) tool-and-dispatch mapping reference.
 
 Positive (stations-reference-agy-tool-mapping): the relative link from
-build, closing-review and write-plan to
-``loom-code/references/antigravity-tools.md`` resolves, and the reference
+build, closing-review and write-plan to their packaged mappings
+resolves, and the reference
 dispatches every loom-code role as the ``self`` subagent reading its
 contract.
 
@@ -67,8 +67,11 @@ def _claude_only_violations(text: str) -> list[str]:
 def test_each_station_points_to_the_reference_and_link_resolves() -> None:
     for station in STATIONS:
         skill = PLUGIN / "skills" / station / "SKILL.md"
-        assert (skill.parent / LINK).resolve() == REFERENCE.resolve()
-        assert REFERENCE.is_file()
+        link = LINK.removeprefix("../../") if station == "write-plan" else LINK
+        assert link in skill.read_text(), station
+        assert (skill.parent / link).is_file()
+        if station != "write-plan":
+            assert (skill.parent / link).resolve() == REFERENCE.resolve()
 
 
 def test_reference_names_no_claude_only_tool_for_agy() -> None:
@@ -163,8 +166,12 @@ OPENCODE_LINK = "../../references/opencode-tools.md"
 def test_stations_link_opencode_reference() -> None:
     for station in STATIONS:
         skill = PLUGIN / "skills" / station / "SKILL.md"
-        assert OPENCODE_LINK in skill.read_text(encoding="utf-8"), station
-        assert (skill.parent / OPENCODE_LINK).resolve() == OPENCODE.resolve()
+        link = OPENCODE_LINK.removeprefix("../../") if station == "write-plan" else OPENCODE_LINK
+        assert link in skill.read_text(), station
+        target = (skill.parent / link).resolve()
+        if station != "write-plan":
+            assert target == OPENCODE.resolve()
+        assert target.read_bytes() == OPENCODE.read_bytes()
 
 
 def test_opencode_reference_maps_subagent_agent_ids() -> None:

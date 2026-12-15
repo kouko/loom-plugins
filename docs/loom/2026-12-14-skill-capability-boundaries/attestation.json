@@ -1,0 +1,108 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-14-skill-capability-boundaries",
+  "content_digest": "ceb5572e59cd0ad15c80b862eff545d824deedea",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "94d88b7bec07a7bfc30feecced4b1e775629accc",
+        "ran_at": "2026-12-13T18:25:22.536012+00:00",
+        "content_digest": "ceb5572e59cd0ad15c80b862eff545d824deedea"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest docs/loom/2026-12-14-skill-capability-boundaries/evidence/probes/test_retired_handoff.py",
+      "artifact": "docs/loom/2026-12-14-skill-capability-boundaries/evidence/probes/test_retired_handoff.py",
+      "result": "pass",
+      "command_digest": "603208c2832429ccfb2bcb60f290c1f0665b5e0213bbe521c0855df7909d47fd"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "/root/review_skill",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "2f26540f9e2ef45e697f0c767db238cddc0a08d1",
+      "review_target_sha": "26baa4c98c5ae3341103349598c0d7a5d981559d",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Fixed omission at tests/test_skill_capability_boundaries.py:79. Relocation mutations exercise all 18 routes. The Python owner test independently requires the one-shot command. Acceptance confirmed both previously missed moves now fail.",
+        "Fixed inconsistency at compose-commit.md:137. Both composition procedures require the exception reason in the exact scanned carrier, consistent with privacy-judge-spec.md.",
+        "Independently ran the changed test files. All 40 tests passed. The relocation checks sample operational rules and do not establish detection of arbitrary semantic rewrites."
+      ]
+    },
+    {
+      "reviewer": "/root/review_code",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "2f26540f9e2ef45e697f0c767db238cddc0a08d1",
+      "review_target_sha": "26baa4c98c5ae3341103349598c0d7a5d981559d",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "principles-conformance": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "external-surface-grounding": "N/A — No new external executable calls or flags in the code delta.",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md."
+      },
+      "findings": [],
+      "notes": [
+        "Correctness fixed. The Python owner test independently requires the uvx fallback in the formatter section. The recorded acceptance rerun rejected both destinations. Independent expectations cover sampled obligations, with no claim of arbitrary semantic detection.",
+        "Tests fixed. The mutation loop now removes a rule from its owner, confirms the edit, checks both destinations and restores the source. All 40 tests in the changed files passed with no skips. Disabling pytest caching produced one configuration warning.",
+        "Architecture fixed. Direct deletion now precedes trial addition, surviving routes are checked, and git-memory retains shared classification while explicitly stopping unavailable authoring requests before drafting or publishing."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "3a8ecc9b14b754fc6301804c310034c8ab6da564",
+  "tested_commit": "94d88b7b",
+  "reviewed_commit": "26baa4c98c5ae3341103349598c0d7a5d981559d",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "partly"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

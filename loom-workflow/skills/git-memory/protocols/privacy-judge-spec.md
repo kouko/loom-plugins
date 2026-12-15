@@ -1,11 +1,7 @@
 # Privacy judge spec — layer-2 fresh-context rubric (SSOT)
 
-This is the single source of truth for the layer-2 privacy judge invoked
-by both `compose-commit.md` and `compose-pr.md`. Both protocols dispatch
-this judge the same way and interpret its output the same way — this
-file defines the dispatch, the categories, the output schema, the
-advisory `quality_note` field, and the fail-closed contract. Neither
-protocol duplicates this rubric; each links here instead.
+Use this shared layer-2 contract for every publication carrier. It defines
+dispatch, categories, verdicts and the fail-closed response.
 
 Layer 1 (the deterministic `scripts/privacy-scan.*` regex) always runs first
 and covers secrets/credentials. Layer 2 is conditional: public repository,
@@ -94,10 +90,8 @@ and MUST be empty when `verdict` is `PASS`.
 dispatch, that is **COMMIT-carrier only** (never populated when judging
 PR text) and **strictly non-blocking**.
 
-It flags compose-commit anti-patterns already named in
-`compose-commit.md`'s own Anti-patterns section: restating the diff,
-listing changed files, restating the subject in longer form, or a body
-that describes *what* changed instead of *why*.
+Use only the advisory criteria supplied with the dispatch. They never
+modify the privacy rubric.
 
 `quality_note` **never blocks** and **never escalates to a human** —
 it is independent of `verdict`. A `BLOCK` verdict with no `quality_note`
@@ -128,5 +122,5 @@ because prose-only enforcement dies on weak executors (see
 docs/loom/memory/prose-only-enforcement-dies-on-weak-executors.md): a
 caller that merely "expects" a well-formed verdict and silently treats
 anything else as PASS reintroduces the exact unmechanized gap this
-spec exists to close. Callers (compose-commit.md, compose-pr.md) MUST
+spec exists to close. Callers MUST
 check for both failure modes explicitly before trusting a `PASS`.
