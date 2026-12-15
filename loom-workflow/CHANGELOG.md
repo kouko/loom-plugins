@@ -6,6 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [5.35.0] — 2026-12-15 — Borrow external methods on demand
 
+- budget-exception: skill-on-demand — admit one counted discovery skill and its 240-character description. Regression eval `loom-workflow/tests/skill-on-demand/test_integration.py`.
 - Add `skill-on-demand` for explicit comparisons and automatic discovery when an existing tool lacks a method. Routine tasks and offline requests stay local.
 - Limit search to public terms and downloads to pinned text. Clean up temporary copies and use existing tools without installing dependencies or running third-party scripts.
 

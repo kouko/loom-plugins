@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.102.2] — 2026-12-15 — Count on-demand skill discovery
+
+- budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.35.0. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
+
 ## [3.102.1] — 2026-12-12 — coding-style self-check names machine checks
 
 - The coding-style Self-check now lists the formatter check-mode commands and the bundled comment checker before the read-through items; docstring meaning stays a reading judgement.
