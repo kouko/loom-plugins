@@ -36,7 +36,12 @@ charter: 1.1
 - Test: A1 positive: handoff; negative: crossed-owner. A2 positive: parity; negative: drift. A3 positive: edit-add-delete; negative: misplaced-rule. A4 positive: word-count; boundary: recovery-cost. A5 positive: preserved-output; negative: unauthorized-skip. Extend boundary tests for station-specific isolation.
 - Risk: agent-decided — Reuse existing mutation checks where compatible, preserve test_dispatch_profile_contract.py obligations. Count selected procedures and entries to expose hidden cost.
 
-**W3-02 Publish synchronized loom-code metadata** after: W3-01 acceptance: 5
+**W3-03 Follow routed sections in joint consumers** after: W2-01, W2-02 acceptance: 1, 5
+- Files: scripts/controlled_role_dogfood.py (entry: role contract extraction), tests/test_controlled_role_dogfood.py, loom-code/tests/, affected cross-station consumers
+- Test: A1 positive: loaded-contract; negative: missing-anchor. A5 positive: both-stations; negative: missing-stop. Reuse test_controlled_role_dogfood.py and existing cross-station cases.
+- Risk: agent-decided — Existing excerpts read both entries by section. Follow the new owners while preserving test_controlled_role_dogfood.py and test_simplified_station_text.py coverage.
+
+**W3-02 Publish synchronized loom-code metadata** after: W3-01, W3-03 acceptance: 5
 - Files: loom-code/.claude-plugin/plugin.json, generated manifests, loom-code/CHANGELOG.md, loom-code/README*, README.md, loom-code/tests/test_write_plan_station_text.py
 - Test: A5 positive: synchronized-release; negative: stale-pin. Reuse test_current_release_metadata_is_synchronized.
 - Risk: agent-decided — Minor bump for station guidance. Preserve test_write_plan_station_text.py release coverage.
