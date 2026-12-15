@@ -81,12 +81,17 @@ lookup rules. Inspect the headings and fill them locally.
 Skip any step requiring upstream execution. Verify the
 requested result and report the method and evidence with the deliverable.
 
-For an editable deck, borrow the narrative outline and omit full-slide raster
-rendering. Edit Traditional Chinese text and native chart data independently in a copy.
-Keep the original intact. In a synthetic check, compare 52% with 40%, then
+For editable decks, preserve the requested language and content. In a copy,
+test only the editable elements present and recheck claims that depend on
+changed values. Report missing required elements. A raster-only deck fails.
+Report failed or unavailable checks accurately.
+
+**Synthetic example** — Borrow the narrative outline for an editable
+Traditional Chinese deck and omit full-slide raster rendering.
+Edit Traditional Chinese text and native chart data independently in a copy.
+Keep the original intact. Compare 52% with 40%, then
 change 40% to 41% and inspect all dependent conclusions.
 Flag the stale 12-point claim and verify the corrected 11-point difference.
-A raster-only deck fails. Report failed or unavailable checks accurately.
 
 Separate completed work, unverified results and blocked steps with their missing prerequisites.
 If nothing fits or a service fails, finish independent work and name the

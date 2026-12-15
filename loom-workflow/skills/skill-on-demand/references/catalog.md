@@ -29,7 +29,7 @@ These citations grant neither network access nor permission to operate a service
 | 20 Marketing | Draft ad copy | [ads](https://github.com/coreyhaines31/marketingskills/blob/913b9028f33948979784d5fe012f604d42eb9b7c/skills/ads/SKILL.md) |
 | 21 Finance | Organize investment evidence | [ic-memo](https://github.com/anthropics/financial-services/blob/18162e3e891fc005e5e44523e392e73a1a202da8/plugins/agent-plugins/valuation-reviewer/skills/ic-memo/SKILL.md) |
 | 22 Operations | Plan employee onboarding | [onboarding](https://github.com/anthropics/knowledge-work-plugins/blob/f25a35d97b8f776bae5361a19172c4d23b7694d6/human-resources/skills/onboarding/SKILL.md) |
-| 23 Professional services | Prepare a legal brief | [brief](https://github.com/anthropics/knowledge-work-plugins/blob/f25a35d97b8f776bae5361a19172c4d23b7694d6/legal/skills/brief/SKILL.md) |
+| 23 Professional services | Prepare a legal team briefing | [brief](https://github.com/anthropics/knowledge-work-plugins/blob/f25a35d97b8f776bae5361a19172c4d23b7694d6/legal/skills/brief/SKILL.md) |
 | 24 Personal productivity | Summarize an agenda | [gws-calendar-agenda](https://github.com/googleworkspace/cli/blob/8e945eed02a8230af122ec6247cc218d28c1f1ce/skills/gws-calendar-agenda/SKILL.md) |
 
 ## Distinctions that change the choice
