@@ -18,9 +18,9 @@ Wave 1 — one task: the checker finding and the rule text that names it change 
 - Risk: agent-decided — opening check inside check_file, check_text untouched; preserves contract.py checker cases, clean fixture gains a docstring; Self-check step 2 wording updated.
 
 **W1-02 Opening check handles a byte-order mark and extensionless scripts; graduate probes**  after: W1-01  acceptance: 3
-- Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/tests/test_coding_style_contract.py, docs/loom/2026-12-14-coding-style-file-opening-description/evidence/probes/test_checker_bom_opening_not_reported.py, docs/loom/2026-12-14-coding-style-file-opening-description/evidence/probes/test_checker_extensionless_script_missing_opening_reported.py
+- Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/tests/test_coding_style_file_opening_edges.py, docs/loom/2026-12-14-coding-style-file-opening-description/evidence/probes/test_checker_bom_opening_not_reported.py, docs/loom/2026-12-14-coding-style-file-opening-description/evidence/probes/test_checker_extensionless_script_missing_opening_reported.py
 - Test: A3 positive: extensionless_script_missing_opening_reported; negative: bom_before_opening_not_reported.
-- Risk: agent-decided — adversary probes caught both; strip a leading BOM for the opening check only, so check_text input is unchanged; classify a suffix-less file by its shebang interpreter; probe cases move into the contract test, probe files deleted.
+- Risk: agent-decided — adversary probes caught both; strip a leading BOM for the opening check only, so check_text input is unchanged; classify a suffix-less file by its shebang interpreter; probes graduate into one suite file, probe files deleted.
 
 ## Simplicity check
 - Drop planned fresh-agent pytest cases for A2; acceptance testing proves agent behaviour (Risk 1), A2 pairs reuse the A1 text pins — taken
