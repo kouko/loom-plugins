@@ -3,14 +3,14 @@
 Both entry files shrank. The smaller change in total reading reflects
 the procedures still needed to execute the work. Counts are whitespace
 words (`str.split()`), including Markdown and front matter, at
-`767da12e3` and `45b731f3b`. They estimate required reading for the
+`767da12e3` and the candidate `HEAD`. They estimate required reading for the
 selected paths. They do not measure host tokens or actual file opens.
 
 | File or path | Coordinator before | After | Including roles before | After |
 |---|---:|---:|---:|---:|
-| Build entry alone | 1911 | 1056 | — | — |
+| Build entry alone | 1911 | 1065 | — | — |
 | Closing Review entry alone | 4058 | 1234 | — | — |
-| Build normal | 7186 | 6805 | 16860 | 16493 |
+| Build normal | 7186 | 6814 | 16860 | 16502 |
 | Build recovery | 4975 | 3458 | 9804 | 8301 |
 | Review normal | 10562 | 9124 | 20244 | 18806 |
 | Review recovery | 10562 | 9525 | 20244 | 19207 |

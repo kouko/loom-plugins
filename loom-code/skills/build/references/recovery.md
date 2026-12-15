@@ -47,7 +47,7 @@ Build decides which case
 applies from the program's failure and the widened scope, and fixes a product
 defect in the product under §2. Give the adversary the integration step 2 inputs plus the
 widened changed paths, or the trunk paths the sync brought in, and the
-failing program's output. The adversary updates only its own programs. Implementers and the orchestrator never edit an
-adversarial program. After the update, Build repeats the end-of-Build checks.
+failing program's output. The adversary updates only its own programs.
+After the update, Build repeats the end-of-Build checks.
 
 <!-- /gate -->

@@ -87,6 +87,7 @@ skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
 Report an incomplete consultation and stop rather than claiming Build passed.
 
+Implementers and the orchestrator never edit an adversarial program.
 Follow the implementation procedure for each task. If required implementer
 dispatch is unavailable, stop and report the blocker. Run focused tests after each task.
 

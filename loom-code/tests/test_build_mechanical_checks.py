@@ -62,7 +62,13 @@ def test_other_role_program_edit_helper_synthetic() -> None:
 
 
 def test_no_other_role_edits_adversarial_program() -> None:
-    for text in (VERIFY, ADVERSARY_PROSE, ADVERSARIAL_REF):
+    before_assignment = BUILD.split("## 2. Implement test first", 1)[1].split(
+        "Follow the implementation procedure", 1
+    )[0]
+    rule = "Implementers and the orchestrator never edit an adversarial program."
+    assert pins_exact_sentence(" ".join(before_assignment.split()), rule)
+    assert not pins_exact_sentence(rule.replace("never", "may"), rule)
+    for text in (PROSE, ADVERSARY_PROSE, ADVERSARIAL_REF):
         assert _other_role_program_edit_sentences(text) == []
 
 
