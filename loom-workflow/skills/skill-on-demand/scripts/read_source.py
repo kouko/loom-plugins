@@ -5,6 +5,7 @@ import json
 import os
 import signal
 import tempfile
+from contextlib import contextmanager
 from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -97,6 +98,9 @@ def _fetch(url, media_type):
         data = response.read(LIMIT + 1)
         if not data or len(data) > LIMIT or b"\0" in data:
             raise ValueError("invalid document")
+        # HTTPResponse.read(amount) can return a short body without an exception.
+        if "Content-Length" in response.headers and int(response.headers["Content-Length"]) != len(data):
+            raise ValueError("incomplete document")
         if media_type == "application/json":
             json.loads(data.decode("utf-8"))
         return data
@@ -104,6 +108,29 @@ def _fetch(url, media_type):
         connection.close()
 
 
+@contextmanager
+def _defer_cancellation():
+    # The CLI is single-threaded. Keep network I/O interruptible, but let the
+    # bounded local copy finish cleanup before reporting either signal.
+    cancelled = False
+
+    def defer(signum, frame):
+        nonlocal cancelled
+        cancelled = True
+
+    previous = {}
+    try:
+        for event in (signal.SIGINT, signal.SIGTERM):
+            previous[event] = signal.signal(event, defer)
+        yield
+    finally:
+        for event, handler in previous.items():
+            signal.signal(event, handler)
+    if cancelled:
+        raise KeyboardInterrupt
+
+
+@_defer_cancellation()
 def _read_temporary(data):
     directory = Path(tempfile.mkdtemp(prefix="loom-source-"))
     copy = directory / "source.txt"
