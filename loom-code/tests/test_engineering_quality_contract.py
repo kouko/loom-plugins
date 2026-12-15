@@ -31,7 +31,7 @@ CALLERS = (
     "skills/build/SKILL.md",
     "skills/write-plan/SKILL.md",
     "skills/closing-review/references/lenses.md",
-    "skills/closing-review/references/adversarial.md",
+    "skills/build/references/adversarial.md",
 )
 
 

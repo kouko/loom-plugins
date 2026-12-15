@@ -90,14 +90,14 @@ from prose_pin import split_sentences
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
+REFERENCES = ROOT / "loom-code/skills/build/references"
 PROTOCOL = REFERENCES / "adversarial.md"
 CONTRACT = ROOT / "loom-code/agents/adversary.md"
 MANIFEST = ROOT / "loom-code/contract/manifest.yaml"
 
 # The path form the adversary contract already uses, unchanged by this
 # change: a backtick-quoted path from the repository root.
-CONTRACT_PROTOCOL_PATH = "`loom-code/skills/closing-review/references/adversarial.md`"
+CONTRACT_PROTOCOL_PATH = "`loom-code/skills/build/references/adversarial.md`"
 ROUTING_HEADING = "## Which recipe to read"
 # What a row says when the kind has no recipe today.
 NO_RECIPE = "none"
@@ -367,6 +367,22 @@ def test_contract_routes_through_the_protocol_to_each_recipe() -> None:
     contract = " ".join(CONTRACT.read_text(encoding="utf-8").split())
     assert CONTRACT_PROTOCOL_PATH in contract, contract
     assert PROTOCOL.is_file(), PROTOCOL
+    assert PROTOCOL.parent.parent.name == "build"
+    review = ROOT / "loom-code/skills/closing-review"
+    assert not list(review.rglob("adversarial*.md"))
+    for path in [*review.rglob("*.md"), CONTRACT.with_name("reviewer.md")]:
+        assert PROTOCOL.name not in path.read_text(encoding="utf-8"), path
+
+
+def test_review_uses_the_same_runner_and_swift_evidence_contract() -> None:
+    review = ROOT / "loom-code/skills/closing-review/references"
+    evidence = review / "probe-evidence.md"
+    protocol = PROTOCOL.read_text(encoding="utf-8")
+    shared = protocol.split("## Probe evidence\n", 1)[1].split("\n## ", 1)[0].strip()
+    assert shared and shared == evidence.read_text(encoding="utf-8").strip()
+    native = (review / "native-confirmations.md").read_text(encoding="utf-8")
+    declaration = re.search(r'`\{"command":"native-xcresult",[^`]+`', protocol)
+    assert declaration and declaration.group() in native
 
 
 def test_protocol_plus_the_matching_recipe_is_the_whole_procedure() -> None:
@@ -605,12 +621,12 @@ def _add_kind_to_copy(root: Path, kind: str) -> tuple[str, str]:
         f"## {kind.capitalize()}\n\n"
         f"Attack the {kind} artifact until it fails.\n"
     )
-    _add_kind(root / "loom-code/skills/closing-review/references", kind, recipe, body)
+    _add_kind(root / "loom-code/skills/build/references", kind, recipe, body)
     test_body = (
         f'"""The {kind} recipe\'s own rules."""\n'
         "from pathlib import Path\n\n\n"
         "ROOT = Path(__file__).resolve().parents[2]\n"
-        f'RECIPE = ROOT / "loom-code/skills/closing-review/references/{recipe}"\n'
+        f'RECIPE = ROOT / "loom-code/skills/build/references/{recipe}"\n'
         'ADVERSARY = ROOT / "loom-code/agents/adversary.md"\n'
         f'RULE = "Attack the {kind} artifact"\n\n\n'
         "def test_recipe_states_its_own_rule() -> None:\n"
@@ -631,11 +647,11 @@ def _remove_kind_from_copy(
     removal that was done wrong.
     """
     if drop_recipe:
-        (root / "loom-code/skills/closing-review/references" / _recipe_file(kind)).unlink()
+        (root / "loom-code/skills/build/references" / _recipe_file(kind)).unlink()
     if drop_own_test:
         (root / _own_test_file(kind)).unlink()
     if restore_row:
-        protocol = root / "loom-code/skills/closing-review/references/adversarial.md"
+        protocol = root / "loom-code/skills/build/references/adversarial.md"
         text = protocol.read_text(encoding="utf-8")
         recipe = _recipe_file(kind)
         row = f"| `{kind}` | [`{recipe}`]({recipe}) |"
@@ -1021,7 +1037,7 @@ def test_reword_plants_when_prose_pin_exists_synthetic(tmp_path: Path) -> None:
     pin on a shorter sentence is outside what the guard or this test checks.
     """
     # Create a synthetic references folder structure
-    refs = tmp_path / "loom-code/skills/closing-review/references"
+    refs = tmp_path / "loom-code/skills/build/references"
     refs.mkdir(parents=True)
 
     # Fake recipe with a sentence we'll pin and reword
@@ -1041,7 +1057,7 @@ def test_reword_plants_when_prose_pin_exists_synthetic(tmp_path: Path) -> None:
     test_body = (
         '"""The synthetic-pin recipe\'s own rules."""\n'
         "from pathlib import Path\n\n\n"
-        f'RECIPE = Path(__file__).resolve().parents[2] / "loom-code/skills/closing-review/references/{recipe_name}"\n'
+        f'RECIPE = Path(__file__).resolve().parents[2] / "loom-code/skills/build/references/{recipe_name}"\n'
         f'PINNED = "{pinned_sentence}"\n\n\n'
         "def test_recipe_contains_pinned_sentence() -> None:\n"
         '    assert PINNED in RECIPE.read_text(encoding="utf-8")\n'

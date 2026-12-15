@@ -140,7 +140,7 @@ mechanical checks, in this order:
    artifact types; never pass an implementer's explanation of its own code. The adversary writes and commits its
    adversarial programs, or records a no-program outcome and its reason when
    nothing earned a program. It works from the recipes in
-   [`adversarial.md`](../closing-review/references/adversarial.md).
+   [`adversarial.md`](references/adversarial.md).
 3. Commit, then run the repository's complete package suite on the clean tree
    with `"<loom-code>/scripts/loom-python" --repair package-tests <change-id>`,
    which records a passing run; then run each committed adversarial program.

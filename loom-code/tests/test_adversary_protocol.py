@@ -17,7 +17,7 @@ from prose_pin import affirms, flat_prose as _flat
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
+REFERENCES = ROOT / "loom-code/skills/build/references"
 PROTOCOL = REFERENCES / "adversarial.md"
 ADVERSARY = ROOT / "loom-code/agents/adversary.md"
 

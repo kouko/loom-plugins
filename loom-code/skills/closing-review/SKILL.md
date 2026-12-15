@@ -196,6 +196,8 @@ the outside review's raw YAML and attributed verdict. Finalization requires it
 to equal HEAD; later attestation validation allows publication-only commits
 after that target while requiring the target to be an ancestor with the same
 functional content digest.
+For text probes, read [the runner and Swift evidence requirements](references/probe-evidence.md)
+before preparing reviewer packets.
 Before dispatching the round's reviewers, run once at HEAD each adversarial
 program whose command is not pytest, shell or direct execution, writing its
 combined output to a temporary directory outside the repository. Hand the
@@ -417,7 +419,7 @@ Copy each returned `probe_confirmations` entry into that probe's `adversarial` i
 Preserve its optional `source_to_test` or `native_run` mapping unchanged; obtain it from the
 reviewer, never invent it. The text route requires `source_to_test` for reused Swift
 outside the change's store, and uses other confirmations for unlisted runners
-or unreadable results (see `references/adversarial.md`).
+or unreadable results.
 
 When the handoff includes an existing completed Xcode result, read
 [the complete native-confirmation procedure](references/native-confirmations.md)
