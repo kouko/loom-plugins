@@ -35,8 +35,9 @@ evidence and applicable local guidance first.
   without asking again. If you lack the expertise to frame the question,
   seek a prompt within the existing lookup limits.
 - **Shared work.** Complete a reversible step that serves both uses before
-  asking about the rest. Skip clarification when the use is known or the
-  shared step completes the request. Disagreement alone does not justify a lookup.
+  asking about the rest. Skip purpose clarification when the use is known or the
+  shared step completes the request. Ask only about unresolved requirements
+  that change delivery. Disagreement alone does not justify a lookup.
   A bounded summary can preserve both sides without deciding why they differ.
   Resolve the purpose before choosing between incompatible analyses.
 - **Evidence.** Public methods cannot supply missing private facts, actual

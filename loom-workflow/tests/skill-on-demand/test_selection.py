@@ -72,6 +72,9 @@ def test_decision_precedes_automatic_discovery():
     assert requires(before, "Disagreement alone does not justify a lookup.")
     assert requires(before, "Do not invent a forced choice.")
     assert requires(before, "Complete a reversible step that serves both uses before asking about the rest.")
+    assert requires(before, "Use the answer without asking again.")
+    assert requires(before, "Ask only about unresolved requirements that change delivery.")
+    assert requires(before, "If plausible uses require incompatible evidence, conclusions or formats and only the requester can choose, ask one open question about the intended use.")
     assert requires(after, "Reject guidance for a different operation.")
 
 
