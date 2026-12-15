@@ -127,8 +127,9 @@ def _check_links(skill):
             if re.fullmatch(r"(?:(?:<loom-code>|\$\{CLAUDE_PLUGIN_ROOT\})/|(?:\.\./)+)scripts/[\w-]+\.(?:py|sh)", ref):
                 continue
             ref = ref.removeprefix("<skill-dir>/")
+            # target/ is the adopting dbt project's build output (target/manifest.json).
             if ref.startswith(("docs/", ".claude/", "config/", "tests/", "loom-workflow/tests/",
-                               "hooks/", "loom-workflow/.claude-plugin/")) and ".." not in ref:
+                               "hooks/", "loom-workflow/.claude-plugin/", "target/")) and ".." not in ref:
                 continue  # adopting project paths or worked examples
             if ref.startswith("../"):
                 base = source.parent
