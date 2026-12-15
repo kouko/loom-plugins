@@ -54,3 +54,29 @@ I ran `git worktree add --detach /private/tmp/braccept-8d2de09e 8d2de09e` and ch
 
 - Evidence: test_failed_required_checks_still_block_review, test_outside_retry_requires_new_authorization_in_both_owner_clauses, test_failed_finalization_keeps_its_existing_routes, test_earlier_verdicts_not_reused and test_dispatch_preserves_antigravity_second_vendor_stop passed. Both entries default to full checks, require plain user instruction for each waiver and record it before dependent checks. The Build handoff still names probes and Review still requires execution evidence.
 - Limits: these were procedure walkthroughs and executable contract tests. No live multi-host or external model replay. The station reported a passing Build suite. I did not repeat the full suite (`uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`). Finalization checks the suite and runs probes before acceptance, blocking on failure. The adversarial boundary test above was exercised directly. Independent reviewer verdicts and finalization follow this report and were unavailable here.
+
+## Re-run on 2026-12-16, at 4074378b
+
+I checked `git diff 1f2f0187..4074378b` and re-tested all five rows. The changed default Build path affects ordinary fixes and reading costs. The independent patterns cover all twelve procedure routes. I used `git worktree add --detach /private/tmp/braccept-4074378b 4074378b`, verified empty `git status --short`, and repeated README discovery and the checked reviewer-count command above. They returned the usage line and a passing floor of two.
+
+1. **Re-tested** — Followed Build's integration, fix and implementation routes and Review's probe evidence, acceptance, dispatch, convergence and refusal routes as in §1. Repeated the isolation and capability tests in §1. All 52 tests passed, including the twelve new ownership cases. Independent substitutions preserved the other procedures. The public handoff continues to carry paths, commands and outcomes.
+2. **Re-tested** — Both isolated entries resolved their guides and rejected the injected private references. Repeated both independent drift injections in §2 on fresh copies. Both raised AssertionError after pristine controls passed. The same public contract and host infrastructure assumptions apply.
+3. **Re-tested** — The change, addition, deletion and relocation cases in §3 passed. In two separate temporary copies I first ran `python3 -m pytest -q 'tests/test_skill_capability_boundaries.py::test_station_rule_in_its_owner[graduation]'` unmodified. Then I moved “Probe programs committed for earlier changes stay where they are.” from references/graduation.md to the Review SKILL.md or references/fixes.md **before** launching a new pytest process. Both controls returned 0 with one pass. Both relocations returned 1 with `missing owner rule` at tests/test_skill_capability_boundaries.py:177. The independent fixtures sample one obligation per route. They do not prove coverage of arbitrary rewordings or every rule.
+4. **Re-tested** — Recomputed the §4 sets with git show and whitespace splitting at 767da12e3 and 4074378b. Ordinary paths omit inactive fixes, recovery and other hosts. The nine-word editing restriction moved from recovery to the Build entry. Recovery reads both and stays unchanged.
+
+| Reading | Base | Re-tested |
+|---|---:|---:|
+| Build entry | 1911 | 1065 |
+| Review entry | 4058 | 1234 |
+| Build normal | 7186 / 16860 | 6814 / 16502 |
+| Build recovery | 4975 / 9804 | 3458 / 8301 |
+| Review normal | 10562 / 20244 | 9124 / 18806 |
+| Review recovery | 10562 / 20244 | 9525 / 19207 |
+| Review pytest | 10562 / 20244 | 10121 / 19803 |
+
+Adversary reading remains 4829 → 4843. Review recovery and pytest retain the 401 and 997 word surcharges relative to normal. The single-reviewer comparison and its limitations remain unchanged.
+
+5. **Re-tested** — Replayed all five §5 inputs at the procedure level. Passing work proceeds to independent review after required checks and acceptance. Product failures block handoff and trigger a scoped fix and reruns. Missing items still follow their owner with a two-entry limit. Execution failure and revision limits still stop at two attempts and three rounds respectively. Confirmation-only refusal on unchanged content requests fresh confirmation. Other refusals require a fix and new review within the limit. Each user-authorized skip waives its own check only. I rechecked reviewer separation, program path and command requirements and the ban on reusing earlier verdicts after changes.
+   - For ordinary fixes I joined only Build's entry, fix, implementation, integration and dispatch profile (the base used its inline entry). After whitespace normalization I searched for the full sentence barring implementers and the orchestrator from editing adversarial programs. Results at 767da12e3 / 8d2de09e / 4074378b were **present / absent / present**. This corrects a gap in the first walkthrough. Scope search and program rerun were present in all three. The updated test_no_other_role_edits_adversarial_program also checks placement before assignment.
+   - I repeated the §3 focused command including dispatch_profile_contract. 134 passed in 144.19s. During the first acceptance run I removed the temporary directory while a redundant subset was still running, causing FileNotFoundError in that duplicate only. The station reports a later 134-test pass. The fresh run here includes that entire subset.
+   - The station reports the full suite and adversarial check passed on the fixed revision. I did not repeat the full suite or run external models. The independent review and finalization of this revision follow this report. The §5 limits still apply.
