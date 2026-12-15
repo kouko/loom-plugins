@@ -75,6 +75,9 @@ def test_decision_precedes_automatic_discovery():
     assert requires(before, "Use the answer without asking again.")
     assert requires(before, "Ask only about unresolved requirements that change delivery.")
     assert requires(before, "If plausible uses require incompatible evidence, conclusions or formats and only the requester can choose, ask one open question about the intended use.")
+    assert requires(before, "Keep group counts at group level.")
+    assert requires(before, "Never invent individual records.")
+    assert requires(before, "When evidence cannot prove a capability, name one observable check and the result that would confirm it.")
     assert requires(after, "Reject guidance for a different operation.")
 
 

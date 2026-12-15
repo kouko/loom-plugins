@@ -32,7 +32,8 @@ evidence and applicable local guidance first.
   or formats and only the requester can choose, ask one open question about
   the intended use. If the requester already supplied the alternatives, you
   can ask which one they want. Do not invent a forced choice. Use the answer
-  without asking again. If you lack the expertise to frame the question,
+  without asking again. Follow the clarified scope, including any narrower
+  request. Keep group counts at group level. Never invent individual records. If you lack the expertise to frame the question,
   seek a prompt within the existing lookup limits.
 - **Shared work.** Complete a reversible step that serves both uses before
   asking about the rest. Skip purpose clarification when the use is known or the
@@ -43,7 +44,9 @@ evidence and applicable local guidance first.
 - **Evidence.** Public methods cannot supply missing private facts, actual
   measurements or rules for an unverified version. Identify the missing
   evidence or access, finish independent work and keep unsupported claims
-  unverified. Look up only a separable professional gap.
+  unverified. When evidence cannot prove a capability, name one observable
+  check and the result that would confirm it. Respect limits on testing.
+  Look up only a separable professional gap.
 - **Repair.** Keep the failing example and repair directly if possible.
   Seek missing general repair knowledge when local repair falls short.
 
