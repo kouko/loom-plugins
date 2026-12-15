@@ -9,12 +9,15 @@ ENTRY = SKILLS / "skill-on-demand/SKILL.md"
 
 
 def requires(text, instruction):
-    return instruction in re.split(r"(?<=[.!?])\s+", " ".join(text.split()))
+    # A labeled list item or table cell can also start a sentence.
+    text = re.sub(r"^- \*\*[^*]+\.\*\* ", "| ", text, flags=re.M)
+    return instruction in re.split(r"(?<=[.!?|])\s+", " ".join(text.split()))
 
 
 def test_affirmative_only():
     assert requires("Compare origins.", "Compare origins.")
     assert not requires("Do not compare origins.", "Compare origins.")
+    assert not requires("| Boundary | Never compare origins. |", "Compare origins.")
 
 
 def test_origins():
@@ -61,3 +64,19 @@ def test_gap():
 
 def test_offline():
     assert requires(ENTRY.read_text(), "Make zero external requests for offline work or when a safe query is unavailable.")
+
+
+def test_decision_precedes_automatic_discovery():
+    entry = ENTRY.read_text()
+    before, after = entry.split("## Find and verify")
+    assert requires(before, "Disagreement alone does not justify a lookup.")
+    assert requires(before, "Do not invent a forced choice.")
+    assert requires(before, "Complete a reversible step that serves both uses before asking about the rest.")
+    assert requires(after, "Reject guidance for a different operation.")
+
+
+def test_version_and_evidence_limits_are_in_the_bundled_guide():
+    guide = (ENTRY.parent / "references/decisions.md").read_text()
+    assert requires(guide, "Keep a different version as a lead until compatibility is verified.")
+    assert requires(guide, "A correct edge can omit both properties.")
+    assert requires(guide, "A screenshot alone cannot prove editability.")

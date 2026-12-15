@@ -4,6 +4,12 @@
 
 Ask Loom to compare external skills, or describe the result you need. Routine work stays local. If a consequential step lacks a question, check or method, Loom announces the gap and generic search terms before looking outside automatically. Ask for offline work to prevent external requests.
 
+When a choice changes the evidence or format, Loom checks supplied material
+before asking about the intended use. It can finish shared work first. For
+example, it can summarize opposing views immediately, then ask which question
+a follow-up study needs to answer. An export guide cannot establish a measured
+recognition rate or replace evidence from the requested environment.
+
 ## Example
 
 “Borrow an outline method for an editable Traditional Chinese slide deck.”

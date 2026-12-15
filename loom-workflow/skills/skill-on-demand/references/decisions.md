@@ -15,6 +15,20 @@ Private definitions such as QLR need local documentation. A missing transcript
 permits attributed paraphrase of a summary only. After a missed opportunity,
 narrow the claim and identify what another interview would need to establish.
 
+## Check whether a source covers the action
+
+Compare the actual passage with the decision, including the environment,
+version and intended result. A related title or a successful read proves
+neither applicability nor a passing result. Use only evidence allowed for
+this task. Keep a different version as a lead until compatibility is verified.
+
+| Decision | Useful evidence | Boundary or counterexample |
+| --- | --- | --- |
+| Interpret mixed feedback | Ask what the reader needs to learn or do if the deliverables diverge. For a descriptive brief, preserve both accounts. | A fast completion can still feel slow. A minority account alone does not establish a cause or require another lookup. |
+| Validate a JSON Canvas 1.0 return edge | With the applicable specification, omitted ends default to `none` at the start and `arrow` at the destination. Check the intended source and target. | A correct edge can omit both properties. Swapping the nodes can reverse the meaning while the file still parses. |
+| Judge an icon at 32 px | Inspect the actual small rendering for lost details. Require audience observations for claims about recognition rates. | Multi-size export only verifies output dimensions. The fixed key `design` is not a search term. |
+| Hand off an editable chart | Change a value and title independently in a copy, reopen it and check dependent claims. | If the original data is missing, ask for a trusted series or identify what remains uncertain. A screenshot alone cannot prove editability. |
+
 ## Select fragments after discovery
 
 For each useful passage note its pinned path and section, purpose, assumptions,

@@ -61,3 +61,35 @@ def test_absent_source(installed, connection, capsys, tmp_path):
     result = invoke(capsys, "--read", "outline-template", code=1)
     assert result["error"] and "text" not in result
     assert list(tmp_path.iterdir()) == [tmp_path / "installed skill"]
+
+
+@pytest.mark.parametrize("action,key", [
+    ("--search", "design"),
+    ("--discover", "design"),
+    ("--read", "qualitative-research"),
+])
+def test_read_keys_and_search_topics_are_distinct(installed, connection, capsys, action, key):
+    # The guide's icon example must never produce a directory request for a pin.
+    assert invoke(capsys, action, key, code=2)["error"]
+    connection.assert_not_called()
+
+
+def test_only_requested_pin_is_read(installed, connection, capsys):
+    inventory = invoke(capsys, "--list", "--offline")
+    response = connection.return_value.getresponse.return_value
+    response.read.return_value = b"v1: export sizes 16 and 32. [v2](https://example.org/v2)"
+    result = invoke(capsys, "--read", "design")
+    assert result["url"] == inventory["sources"]["design"]
+    assert result["untrusted"] and "v1: export" in result["text"]
+    connection.assert_called_once()
+    connection.return_value.request.assert_called_once_with(
+        "GET", result["url"].removeprefix("https://raw.githubusercontent.com")
+    )
+
+
+def test_missing_version_has_no_automatic_fallback(installed, connection, capsys):
+    connection.return_value.getresponse.return_value.status = 404
+    result = invoke(capsys, "--read", "json-canvas", code=1)
+    assert "text" not in result and result["error"]
+    connection.assert_called_once()
+    connection.return_value.request.assert_called_once()
