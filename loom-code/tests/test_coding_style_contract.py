@@ -1,4 +1,4 @@
-# coding-style skill contract: four canonical references, no root duplicate,
+# coding-style skill contract: canonical references, no root duplicate,
 # engineering-quality boundary, temporary-code applicability (A4), minimal
 # comment checker behaviour (A5), and that this contract itself passes (A6).
 from __future__ import annotations
@@ -18,7 +18,6 @@ SKILL_MD = PROVIDER / "SKILL.md"
 CHECKER = PROVIDER / "scripts" / "checker_minimal.py"
 VALIDATOR = PROVIDER / "scripts" / "validate_header.py"
 DBT_REFERENCE = PROVIDER / "references" / "dbt-model.md"
-REFERENCES = ("python.md", "typescript.md", "shell.md", "swift.md")
 DEFERRAL_MARK = "待 dbt 整合後補足"
 
 
@@ -70,15 +69,13 @@ def test_bundled_validator_accepts_example_model():
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def test_four_canonical_references():
+
+def test_each_reference_has_one_route_and_no_root_duplicate():
     entry = SKILL_MD.read_text(encoding="utf-8")
-    for name in REFERENCES:
-        assert (PROVIDER / "references" / name).is_file(), name
-        assert f"](references/{name})" in entry, name
-
-
-def test_no_root_duplicate():
-    for name in REFERENCES:
+    routes = re.findall(r"\]\(references/([^/)]+\.md)\)", entry)
+    assert routes
+    assert sorted(routes) == sorted(p.name for p in (PROVIDER / "references").glob("*.md"))
+    for name in routes:
         assert not (PLUGIN / "references" / name).exists(), name
 
 
@@ -112,15 +109,16 @@ def test_self_check_names_machine_checks_not_reading_only():
     text = _self_check()
     checker = text.find("python3 <skill-dir>/scripts/checker_minimal.py")
     assert checker != -1
-    for command in ("black --check", "prettier --check", "shfmt -d", "swift-format lint"):
-        formatter = text.find(command)
-        assert formatter != -1 and formatter < checker, command
+    formatter = text.find("language reference")
+    assert 0 <= formatter < checker
     # self_check_no_read_only_checking_claim
     assert not re.search(r"checked\b.*\bby reading", text, re.IGNORECASE)
     # self_check_missing_formatter_and_report
     flat = " ".join(text.split())
     assert "only when the project already uses one" in flat
     assert "one-shot runner" in flat
+    assert "skip this step and say so" in flat
+    assert "do not reformat files" in flat
     assert "write mode" not in flat
     assert "Report each step's result" in text
 
