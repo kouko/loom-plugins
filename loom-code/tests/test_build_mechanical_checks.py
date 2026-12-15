@@ -19,9 +19,13 @@ from test_adversary_routing import recipe_kind, routed_recipe_files
 
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = (ROOT / "loom-code/skills/build/SKILL.md").read_text(encoding="utf-8")
-PROSE = " ".join(BUILD.split())
+ENTRY = ROOT / "loom-code/skills/build/SKILL.md"
+BUILD = ENTRY.read_text(encoding="utf-8")
+REFERENCES = ENTRY.parent / "references"
+CHECKS = " ".join(_flat(REFERENCES / name) for name in ("integration.md", "fix.md", "recovery.md"))
+PROSE = " ".join(BUILD.split()) + " " + _flat(REFERENCES / "implementation.md") + " " + CHECKS
 VERIFY = " ".join(BUILD.split("## 3. Verify integration", 1)[1].split("## 4.", 1)[0].split())
+VERIFY += " " + CHECKS
 ADVERSARY = ROOT / "loom-code/agents/adversary.md"
 
 
@@ -100,7 +104,6 @@ ADVERSARY_PROSE = _flat(ADVERSARY)
 # is the scans that run across the build station's text, the adversary
 # contract and every one of those documents at once; a scan below names the
 # document it reads as `ref` the protocol and `ref-<kind>` that kind's recipe.
-REFERENCES = ROOT / "loom-code/skills/build/references"
 ADVERSARIAL_REF = _flat(REFERENCES / "adversarial.md")
 # Which recipe files there are is read from the routing table, not listed
 # here: a kind given a recipe is scanned without an edit to this file, and a
