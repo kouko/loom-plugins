@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.105.0] — 2026-12-16 — coding-style requires a file-opening description
+
+- coding-style now requires every Python, TypeScript, Shell and Swift file, temporary files included, to open with a one-sentence purpose in the language's native doc comment, with no author, date or changelog lines; each language reference says where the opening goes.
+- The bundled comment checker reports a file that lacks the opening, including an extensionless script identified by its shebang, and ignores a leading byte-order mark; its two existing checks are unchanged.
+
 ## [3.104.0] — 2026-12-16 — coding-style carries the dbt model style
 
 - coding-style now bundles the dbt-model-style rules (`references/dbt-model.md`), its references, self-check checklist and `scripts/validate_header.py`, and routes dbt model work to them; an agent reading only coding-style can write dbt models by the current rules.
