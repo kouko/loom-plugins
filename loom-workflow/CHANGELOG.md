@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.36.0] — 2026-12-15 — Select questions, checks and methods on demand
+
+- budget-exception: skill-on-demand — retain one counted discovery skill with a 240-character description limit. Regression eval `loom-workflow/tests/skill-on-demand/test_integration.py`.
+- Check for missing evidence before consequential actions, select useful passages and retest the affected work.
+- Support bounded public GitHub discovery from skills.sh results. Keep dynamic selections in memory and preserve pin-only and offline use.
+
 ## [5.35.0] — 2026-12-15 — Borrow external methods on demand
 
 - budget-exception: skill-on-demand — admit one counted discovery skill and its 240-character description. Regression eval `loom-workflow/tests/skill-on-demand/test_integration.py`.

@@ -1,6 +1,10 @@
 """Read one public resource as untrusted text without installing anything."""
 
 import argparse
+import hashlib
+import re
+import secrets
+import sys
 import json
 import os
 import signal
@@ -12,7 +16,7 @@ from urllib.parse import urlsplit
 
 QUERIES = (
     "pptx", "dbt", "blender", "json-canvas", "mlx", "icon-composer",
-    "slide-deck", "llm-evaluation", "redshift",
+    "slide-deck", "llm-evaluation", "redshift", "interview-script", "qualitative-research",
 )
 RAW = "https://raw.githubusercontent.com/"
 BAOYU = RAW + "JimLiu/baoyu-skills/bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c/skills/baoyu-slide-deck/"
@@ -81,7 +85,7 @@ SOURCES = {
 LIMIT = 256 * 1024
 
 
-def _fetch(url, media_type):
+def _fetch(url, media_type, limit=LIMIT):
     parts = urlsplit(url)
     # CONNECT carries no credentials. TLS still verifies the fixed origin.
     proxy = urlsplit(os.getenv("https_proxy", os.getenv("HTTPS_PROXY", "")))
@@ -91,12 +95,16 @@ def _fetch(url, media_type):
     else:
         connection = HTTPSConnection(parts.hostname, timeout=10)
     try:
-        connection.request("GET", parts.path + ("?" + parts.query if parts.query else ""))
+        target = parts.path + ("?" + parts.query if parts.query else "")
+        if parts.hostname == "api.github.com":
+            connection.request("GET", target, headers={"User-Agent": "loom-skill-on-demand"})
+        else:
+            connection.request("GET", target)
         response = connection.getresponse()
         if response.status != 200 or response.headers.get_content_type() != media_type:
             raise ValueError("unexpected response")
-        data = response.read(LIMIT + 1)
-        if not data or len(data) > LIMIT or b"\0" in data:
+        data = response.read(limit + 1)
+        if not data or len(data) > limit or b"\0" in data:
             raise ValueError("invalid document")
         # HTTPResponse.read(amount) can return a short body without an exception.
         if "Content-Length" in response.headers and int(response.headers["Content-Length"]) != len(data):
@@ -147,6 +155,156 @@ def _read_temporary(data):
             raise RuntimeError(f"Check and remove only this task's temporary copy in {directory}") from error
 
 
+API = "https://api.github.com/repos/"
+TREE_LIMIT = 2 * 1024 * 1024
+REPOSITORY = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,99}")
+SKILL_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+REVISION = re.compile(r"[0-9a-f]{40}")
+PUBLIC_ERRORS = (HTTPException, OSError, ValueError, TypeError, KeyError,
+                 IndexError, AttributeError, RecursionError)
+REFERENCE = re.compile(r"(?:\]\(|`)(?:\./)?((?:references|assets)/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:md|txt))(?:#[\w-]+)?(?:\)|`)")
+
+
+def _search_url(term):
+    return f"https://skills.sh/api/search?q={term}&limit=5"
+
+
+def _candidates(term):
+    result = json.loads(_fetch(_search_url(term), "application/json"))
+    if result.get("query") != term or not isinstance(result.get("skills"), list):
+        raise ValueError("unmatched search")
+    choices = {}
+    unique = set()
+    for item in result["skills"][:5]:
+        if not isinstance(item, dict):
+            continue
+        repo, name = item.get("source"), item.get("skillId")
+        if (not isinstance(repo, str) or not REPOSITORY.fullmatch(repo)
+                or not isinstance(name, str) or len(name) > 64 or not SKILL_ID.fullmatch(name)):
+            continue
+        if item.get("id", f"{repo}/{name}") != f"{repo}/{name}":
+            continue
+        if (repo.lower(), name) in unique:
+            continue
+        unique.add((repo.lower(), name))
+        choices[secrets.token_hex(8)] = (repo, name)
+    return choices
+
+
+def _snapshot(repo):
+    base = API + repo
+    meta = json.loads(_fetch(base, "application/json"))
+    if meta["full_name"].lower() != repo.lower() or meta["private"] is not False:
+        raise ValueError("repository mismatch")
+    latest = json.loads(_fetch(base + "/commits?per_page=1", "application/json"))[0]
+    revision = latest["sha"]
+    tree_id = latest["commit"]["tree"]["sha"]
+    if not REVISION.fullmatch(revision) or not REVISION.fullmatch(tree_id):
+        raise ValueError("invalid revision")
+    data = _fetch(base + "/git/trees/" + tree_id + "?recursive=1", "application/json", TREE_LIMIT)
+    tree = json.loads(data)
+    if tree["sha"] != tree_id or tree["truncated"] is not False:
+        raise ValueError("incomplete tree")
+    files = {entry["path"]: entry for entry in tree["tree"]}
+    if len(files) != len(tree["tree"]):
+        raise ValueError("ambiguous tree")
+    license_id = (meta.get("license") or {}).get("spdx_id")
+    return {"repo": repo, "revision": revision, "repository_license_hint": license_id}, files
+
+
+def _regular(entry):
+    return (entry.get("mode") == "100644" and entry.get("type") == "blob"
+            and 0 < entry["size"] <= LIMIT and REVISION.fullmatch(entry["sha"]))
+
+
+def _document(origin, entry):
+    path = entry["path"]
+    if not _regular(entry) or not all(
+        part not in ("", ".", "..") and re.fullmatch(r"[A-Za-z0-9_.-]+", part)
+        for part in path.split("/")
+    ):
+        raise ValueError("not a regular document")
+    url = RAW + origin["repo"] + "/" + origin["revision"] + "/" + path
+    raw = _fetch(url, "text/plain")
+    # Verify Git's blob identifier before decoding. It identifies bytes, not trust.
+    git_blob = b"blob %d\0" % len(raw) + raw
+    if len(raw) != entry["size"] or hashlib.sha1(git_blob).hexdigest() != entry["sha"]:
+        raise ValueError("blob mismatch")
+    return dict(origin, path=path, url=url, sha256=hashlib.sha256(raw).hexdigest(),
+                untrusted=True, text=raw.decode("utf-8-sig"))
+
+
+def _locate(repo, name):
+    origin, files = _snapshot(repo)
+    matches = [e for path, e in files.items()
+               if path == name + "/SKILL.md" or path.endswith("/" + name + "/SKILL.md")]
+    if not matches or any(not _regular(e) for e in matches):
+        raise ValueError("unresolved entry")
+    if len({e["sha"] for e in matches}) != 1:
+        raise ValueError("conflicting copies")
+    doc = _document(origin, matches[0])
+    header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)", doc["text"], re.S)
+    names = re.findall(r"^name:[ \t]*([^\r\n]*)", header[1], re.M) if header else []
+    if len(names) != 1 or names[0].strip() not in (name, f'"{name}"', f"'{name}'"):
+        raise ValueError("unmatched name")
+    doc["copies"] = [e["path"] for e in matches[1:]]
+    refs = {}
+    for match in matches:
+        parent = match["path"].rsplit("/", 1)[0]
+        for relative in sorted(set(REFERENCE.findall(doc["text"]))):
+            entry = files.get(parent + "/" + relative)
+            if entry and _regular(entry):
+                refs[secrets.token_hex(8)] = (origin, entry)
+    doc["references"] = {key: item["path"] for key, (_, item) in refs.items()}
+    return doc, refs
+
+
+def _emit(**record):
+    print(json.dumps(record, ensure_ascii=True), flush=True)
+
+
+def _discover(term):
+    """Single-process dialogue. Only handles issued here can select documents."""
+    choices = _candidates(term)
+    _emit(event="candidates", untrusted=True, candidates={
+        key: {"repo": repo, "name": name} for key, (repo, name) in choices.items()
+    })
+    if not choices:
+        return 0
+    seen = set()
+    references = {}
+    while True:
+        line = sys.stdin.readline(96)
+        if not line or line.strip() == "done":
+            return 0
+        command, _, handle = line.strip().partition(" ")
+        if command == "open" and handle in choices:
+            repo, name = choices.pop(handle)
+            if len(seen) >= 2 or repo.lower() in seen:
+                _emit(event="refused", reason="repository already tried or limit reached")
+                continue
+            seen.add(repo.lower())
+            try:
+                doc, refs = _locate(repo, name)
+            except PUBLIC_ERRORS:
+                _emit(event="unverified", repo=repo, name=name, untrusted=True)
+                continue
+            references.update(refs)
+            _emit(event="located", **doc)
+        elif command == "reference" and handle in references:
+            origin, entry = references[handle]
+            references = {k: pair for k, pair in references.items() if pair[0] != origin}
+            try:
+                doc = _document(origin, entry)
+            except PUBLIC_ERRORS:
+                _emit(event="unverified", reason="reference unavailable")
+                continue
+            _emit(event="reference", **doc)
+        else:
+            _emit(event="refused", reason="unknown action or expired handle")
+            return 2
+
+
 class _PublicArguments(argparse.ArgumentParser):
     def error(self, message):
         # argparse normally echoes the rejected input, which could be private.
@@ -164,6 +322,7 @@ def main():
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--list", action="store_true")
     action.add_argument("--search", choices=QUERIES)
+    action.add_argument("--discover", choices=QUERIES)
     action.add_argument("--read", choices=SOURCES)
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
@@ -174,25 +333,27 @@ def main():
         print(json.dumps({"error": "Offline. No request made."}))
         return 1
 
-    if args.search:
+    if args.search or args.discover:
         # Verified with --search pptx at https://skills.sh/api/search?q=pptx&limit=5
         # GET returned 200 application/json with query and a skills array of
         # records containing source and skillId. Treat the whole body as data.
-        url = f"https://skills.sh/api/search?q={args.search}&limit=5"
+        url = _search_url(args.search or args.discover)
         media_type = "application/json"
     else:
         url = SOURCES[args.read]
         media_type = "text/plain"
     try:
+        if args.discover:
+            return _discover(args.discover)
         result = _read_temporary(_fetch(url, media_type))
     except KeyboardInterrupt:
         print(json.dumps({"error": "Cancelled"}))
         return 130
+    except PUBLIC_ERRORS:
+        print(json.dumps({"error": "Source unavailable or invalid", "url": url}))
+        return 1
     except RuntimeError as error:
         print(json.dumps({"error": str(error)}))
-        return 1
-    except (HTTPException, OSError, ValueError):
-        print(json.dumps({"error": "Source unavailable or invalid", "url": url}))
         return 1
     print(json.dumps({"url": url, **result}))
     return 0

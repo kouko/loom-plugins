@@ -8,7 +8,7 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 
 > Claude Code と Codex 向けの、Loom の station を取り巻く workflow ツール群：任意の段階的なプロジェクト計画、git memory、repository memory、critique、recap、handoff、1 回のプロジェクト振り返りと複数 session の skill 振り返り、必要な内容を保つ明快な文章、役に立つ chat の図表と推論ページ、second opinion。
 
-**Version**：5.35.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：5.36.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 名前の移行
 
@@ -83,7 +83,7 @@ gate し、plugin にすでにある utility skill はそのまま残ります�
 | [`recap-state`](skills/recap-state/README.ja.md) | 作業が今どこにあるかを session 内で recap し、確認のために一度止まる。組み込みの `/recap`（away-summary）とは別物。 |
 | [`whats-next`](skills/whats-next/README.ja.md) | 根拠のある次の行動を 1 つ勧め、必要な代替案を示す。現在の作業の承認範囲を保つ。 |
 | [`loom-memory`](skills/loom-memory/README.md) | commit された memory store 内の、リポジトリの永続的な教訓を参照・記録・照合・廃止する。 |
-| [`skill-on-demand`](skills/skill-on-demand/README.md) | 手法が不足すると、Loom はあらかじめ定めた一般的な語句だけで自動検索できます。オフラインを指定すると外部に接続しません。付属の Python 3 リーダーは版を固定した文書と静的テンプレートを一時保存し、読み取り後に削除します。パッケージのインストールや外部コードの実行は行わず、既存のツールを使います。 |
+| [`skill-on-demand`](skills/skill-on-demand/README.md) | 重要な作業で質問、評価基準、手法が不足すると、Loom は所定の一般語で skills.sh を自動検索し、選んだ GitHub の公開文書をメモリ上で読み取れます。オフラインを指定すると外部に接続しません。付属の Python 3 リーダーは版を固定した文書と静的テンプレートを一時保存し、読み取り後に削除します。パッケージのインストールや外部コードの実行は行わず、既存のツールを使います。 |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | dbt model を書く・編集する・review する時に、dbt + Redshift の style と structure（CTE の役割、zero-logic な final CTE、命名、comment）を適用する。計算ロジックは対象外。 |
 | [`git-memory`](skills/git-memory/README.md) | 毎回の `git commit`・`gh pr create`・`gh pr merge` の前に Decision・Learning・Gotcha の memory を分類する。過去の Git 上の決定の理由も呼び出せる。 |
 | [`handoff`](skills/handoff/README.ja.md) | session 状態を `.claude/handoffs/` の HANDOFF ファイルに保存し、あるいは新しい session でそこから再開する。 |

@@ -2,7 +2,7 @@
 
 [Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.md) / skill-on-demand
 
-Ask Loom to compare external skills, or describe the result you need. Routine work stays local. If a method is missing, Loom announces the gap and generic search terms before looking outside automatically. Ask for offline work to prevent external requests.
+Ask Loom to compare external skills, or describe the result you need. Routine work stays local. If a consequential step lacks a question, check or method, Loom announces the gap and generic search terms before looking outside automatically. Ask for offline work to prevent external requests.
 
 ## Example
 
@@ -12,6 +12,8 @@ Loom can use the outline while keeping text and charts editable with existing to
 
 ## Limits
 
-The Python 3 reader supports preset public search terms and pinned text documents and templates. Search results outside that list remain unverified. Temporary copies are removed after reading. Loom installs no dependencies and runs no third-party scripts.
+The Python 3 reader supports preset public search terms and pinned text documents and templates. With directory access, Loom can select new public GitHub entries in memory via skills.sh. Ask for pinned sources only to disable directory access. Fixed document copies are removed after reading. Loom installs no dependencies and runs no third-party scripts.
 
 [Domain catalog](references/catalog.md) · [Runtime instructions](SKILL.md)
+
+[Decision guide](references/decisions.md) · [Discovery limits](references/discovery.md)

@@ -8,7 +8,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 
 > Workflow tools around the Loom stations for Claude Code and Codex: optional staged project roadmaps, git memory, repository memory, critique, recap, handoff, single-session retro, recurring skill retrospective, clear and complete prose replies, useful chat visualizations and reasoning pages, and second opinions.
 
-**Version**: 5.35.0 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
+**Version**: 5.36.0 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
 
 ## Name migration
 
@@ -52,7 +52,7 @@ These tools are selected by need; the rows are not steps to execute in order.
 | You lose track during a session | `recap-state` | Explain the current position and wait for your confirmation. |
 | You need advice on what is worth doing next | `whats-next` | Recommend a concrete first choice and necessary alternatives from current evidence. |
 | A prior lesson matters, or a new one should be kept | `loom-memory` | Recall on demand; record durable lessons before the branch closes, on request or by agent judgment. No station calls it. |
-| Compare external skills or fill a gap in your current tools | `skill-on-demand` | Borrow a method and continue the task. |
+| Compare external skills or fill a gap in your current tools | `skill-on-demand` | Borrow relevant questions, checks or methods and continue the task. |
 | You write, edit or review a dbt model | `dbt-model-style` | Apply model style and structure; calculation logic stays out of scope. |
 | You commit, create a PR or merge | `git-memory` | Classify memory before every commit at any station, at PR creation and before merge. |
 | You end a session or resume in another | `handoff` | Save state to a file or verify it before resuming. |
@@ -83,7 +83,7 @@ Seventeen skills: sixteen tools and one optional router.
 | [`recap-state`](skills/recap-state/README.md) | In-session recap of where the work stands, then a pause for confirmation. Not the built-in `/recap` away-summary. |
 | [`whats-next`](skills/whats-next/README.md) | Recommend one grounded next action plus necessary alternatives; preserve the current task's authorization. |
 | [`loom-memory`](skills/loom-memory/README.md) | Recall, record, reconcile or retire durable repository lessons in the committed memory store. |
-| [`skill-on-demand`](skills/skill-on-demand/README.md) | When a method is missing, Loom can search automatically using only preset public terms. Request offline work to prevent external requests. The bundled Python 3 reader temporarily copies pinned text and static templates, then removes those copies. Existing tools apply the method without installing packages or running third-party code. |
+| [`skill-on-demand`](skills/skill-on-demand/README.md) | When a consequential step lacks a question, check or method, Loom can search skills.sh automatically using preset public terms and inspect selected GitHub text in memory. Request offline work to prevent external requests. The bundled Python 3 reader temporarily copies pinned text and static templates, then removes those copies. Existing tools apply the method without installing packages or running third-party code. |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | Apply dbt + Redshift model style and structure (CTE roles, a zero-logic final CTE, naming, comments) when writing, editing or reviewing a model; calculation logic is out of scope. |
 | [`git-memory`](skills/git-memory/README.md) | Classify Decision, Learning and Gotcha memory before every `git commit`, `gh pr create` and `gh pr merge`; recall why a past Git decision was made. |
 | [`handoff`](skills/handoff/README.md) | Save session state to a HANDOFF file under `.claude/handoffs/`, or resume from one in a new session. |
