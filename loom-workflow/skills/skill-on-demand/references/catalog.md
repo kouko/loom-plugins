@@ -1,7 +1,8 @@
 # Find a method by action
 
 Match a stage and its inputs before filtering by final output. Each pin is
-a lead for that action. Check the reader's local inventory for availability.
+a lead for that action. Check each link label against the reader's local
+inventory before using it as a key for `--read`.
 These citations grant neither network access nor permission to operate a service.
 
 | Domain | Action | Example entry |
@@ -33,18 +34,18 @@ These citations grant neither network access nor permission to operate a service
 
 ## Distinctions that change the choice
 
-- **Authoring vs packaging.** [calebrisc](https://github.com/calebrisc/blender-modeler/blob/c8f245982108e2627972768d4311cbe172b58137/SKILL.md) describes background Blender
+- **Authoring vs packaging.** [blender-modeler](https://github.com/calebrisc/blender-modeler/blob/c8f245982108e2627972768d4311cbe172b58137/SKILL.md) describes background Blender
   work. Verify a movable inset in the retained editable scene and inspect
-  recognizability at 32 px. [roble3](https://github.com/roble3/cc-blender-skill/blob/a2634b588e80265e796aa53f8ab178d75105c2af/plugin/skills/blender-modeling/SKILL.md) involves Blender MCP.
-  [al1h3n](https://github.com/al1h3n/apple-skills/blob/fd891f302d01b2a70ff4a238a0c6857135f9ba80/skills/icon-composer/SKILL.md) covers layered Icon Composer handoff.
+  recognizability at 32 px. [blender-modeling](https://github.com/roble3/cc-blender-skill/blob/a2634b588e80265e796aa53f8ab178d75105c2af/plugin/skills/blender-modeling/SKILL.md) involves Blender MCP.
+  [icon-composer](https://github.com/al1h3n/apple-skills/blob/fd891f302d01b2a70ff4a238a0c6857135f9ba80/skills/icon-composer/SKILL.md) covers layered Icon Composer handoff.
   Native packaging still needs a compatible Mac and Xcode.
-- **Tests vs definitions.** [dbt-labs](https://github.com/dbt-labs/dbt-agent-skills/blob/b8facde20b7a92c40ce3e6b86b71c4b92aa44040/skills/dbt/skills/adding-dbt-unit-test/SKILL.md) offers unit-test design.
+- **Tests vs definitions.** [adding-dbt-unit-test](https://github.com/dbt-labs/dbt-agent-skills/blob/b8facde20b7a92c40ce3e6b86b71c4b92aa44040/skills/dbt/skills/adding-dbt-unit-test/SKILL.md) offers unit-test design.
   Use synthetic rows to exercise a proposed rule. Establish Redshift column
   meaning from local models, contracts and owner evidence.
-- **Outline vs file.** Combine the visual outline in 13 with an existing
+- **Outline vs file.** Combine the [outline-template](https://github.com/JimLiu/baoyu-skills/blob/bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c/skills/baoyu-slide-deck/references/outline-template.md) in 13 with an existing
   native slide editor in 15. Check Traditional Chinese fonts and rendering.
   For 16, check node IDs and edge endpoints in the editable Canvas file.
-- **Evaluation vs measurement.** [itsmostafa](https://github.com/itsmostafa/llm-engineering-skills/blob/c364a15d5138e3240a360b919a757249ab3e5cd9/skills/mlx/SKILL.md) covers MLX tooling.
+- **Evaluation vs measurement.** [mlx](https://github.com/itsmostafa/llm-engineering-skills/blob/c364a15d5138e3240a360b919a757249ab3e5cd9/skills/mlx/SKILL.md) covers MLX tooling.
   Plan field accuracy and invalid JSON checks against fixed answers.
   Actual 8K latency and peak memory need the target Mac, pinned model and
   quantization, 8192 tokenized input tokens, output cap, warmup and repeats.
@@ -52,7 +53,7 @@ These citations grant neither network access nor permission to operate a service
 ## Discovery leads
 
 Use skills.sh results or locally available VoltAgent listings to find names.
-For broader collections, trace the [AAS blender-modeler](https://github.com/sickn33/agentic-awesome-skills/blob/0a7264cf3e0d3adf01210c0d9ce42031a9a67cf4/skills/blender-modeler/SKILL.md) entry to
-[arjun988](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/blender-modeler/SKILL.md). Its name also appears under calebrisc, a distinct
-project. Group [Composio pptx](https://github.com/ComposioHQ/awesome-claude-skills/blob/be2a406907dbc61b73e6827ded415c96139d13a2/document-skills/pptx/SKILL.md) with the Anthropic family in 15
+For broader collections, trace the [aas-blender-modeler](https://github.com/sickn33/agentic-awesome-skills/blob/0a7264cf3e0d3adf01210c0d9ce42031a9a67cf4/skills/blender-modeler/SKILL.md) entry to
+[arjun988-blender-modeler](https://github.com/arjun988/blender-skills/blob/7b6c2b12b00c9774d4e504f785db32ce9761f250/.claude/skills/blender-modeler/SKILL.md). The skill name `blender-modeler` also appears under calebrisc, a distinct
+project. Group [composio-pptx](https://github.com/ComposioHQ/awesome-claude-skills/blob/be2a406907dbc61b73e6827ded415c96139d13a2/document-skills/pptx/SKILL.md) with the Anthropic family in 15
 while checking dependency differences per revision.

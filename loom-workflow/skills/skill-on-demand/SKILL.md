@@ -73,8 +73,10 @@ and establish neither quality nor performance.
 
 Apply compatible methods immediately with existing authorized tools.
 Return the borrowed step, pinned source, assumptions, omitted steps and checks to the original task.
-For a static outline, use inspected headings as a structure and fill them
-locally. Skip any step requiring upstream execution. Verify the
+When the selected method needs a static outline, use
+`python3 -I scripts/read_source.py --read outline-template` under the same
+lookup rules. Inspect the headings and fill them locally.
+Skip any step requiring upstream execution. Verify the
 requested result and report the method and evidence with the deliverable.
 
 For an editable deck, borrow the narrative outline and omit full-slide raster
