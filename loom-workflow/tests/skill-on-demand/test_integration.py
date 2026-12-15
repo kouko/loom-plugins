@@ -2,7 +2,6 @@
 
 import re
 import shutil
-from pathlib import Path
 
 import pytest
 
@@ -12,9 +11,9 @@ from test_reader import connection, invoke
 
 @pytest.fixture
 def installed(tmp_path, monkeypatch):
-    root = shutil.copytree(test_reader.SCRIPT.parents[1], tmp_path / "installed")
-    monkeypatch.chdir(root)
-    monkeypatch.setattr(test_reader, "SCRIPT", Path("scripts/read_source.py"))
+    root = shutil.copytree(test_reader.SCRIPT.parents[1], tmp_path / "installed skill")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(test_reader, "SCRIPT", root / "scripts/read_source.py")
     return (root / "SKILL.md").read_text(), (root / "references/catalog.md").read_text()
 
 
@@ -28,7 +27,7 @@ def test_catalog_query(installed, connection, capsys):
     response = connection.return_value.getresponse.return_value
     response.headers.get_content_type.return_value = "application/json"
     response.read.return_value = b'{"skills":[]}'
-    terms = re.findall(r"`python3 -I scripts/read_source.py --search ([^`]+)`", entry)
+    terms = re.findall(r'`python3 -I "<skill-dir>/scripts/read_source\.py" --search ([^`]+)`', entry)
     assert terms
     for term in terms:
         assert term in inventory["queries"]
@@ -44,17 +43,17 @@ def test_private_input(installed, connection, capsys):
 
 def test_copied_package(installed, connection, capsys, tmp_path):
     entry, catalog = installed
-    keys = re.findall(r"`python3 -I scripts/read_source.py --read ([^`]+)`", entry)
+    keys = re.findall(r'`python3 -I "<skill-dir>/scripts/read_source\.py" --read ([^`]+)`', entry)
     assert {"baoyu-slide-deck", "outline-template"} <= set(keys)
     for key in keys:
         assert f"[{key}](" in catalog
         result = invoke(capsys, "--read", key)
         assert result["untrusted"] and result["text"] == "document"
-    assert list(tmp_path.iterdir()) == [Path.cwd()]
+    assert list(tmp_path.iterdir()) == [tmp_path / "installed skill"]
 
 
 def test_absent_source(installed, connection, capsys, tmp_path):
     connection.return_value.getresponse.return_value.status = 404
     result = invoke(capsys, "--read", "outline-template", code=1)
     assert result["error"] and "text" not in result
-    assert list(tmp_path.iterdir()) == [Path.cwd()]
+    assert list(tmp_path.iterdir()) == [tmp_path / "installed skill"]
