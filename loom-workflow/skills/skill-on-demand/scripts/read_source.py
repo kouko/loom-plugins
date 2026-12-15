@@ -1,13 +1,13 @@
-"""Read one public resource as untrusted text without installing anything."""
+"""Read pinned text or select public documents in one bounded dialogue."""
 
 import argparse
 import hashlib
-import re
-import secrets
-import sys
 import json
 import os
+import re
+import secrets
 import signal
+import sys
 import tempfile
 from contextlib import contextmanager
 from http.client import HTTPException, HTTPSConnection
@@ -209,7 +209,7 @@ def _snapshot(repo):
     if len(files) != len(tree["tree"]):
         raise ValueError("ambiguous tree")
     license_id = (meta.get("license") or {}).get("spdx_id")
-    return {"repo": repo, "revision": revision, "repository_license_hint": license_id}, files
+    return {"repo": repo, "revision": revision, "repository_license_hint": license_id}, files, meta.get("description") or ""
 
 
 def _regular(entry):
@@ -234,10 +234,15 @@ def _document(origin, entry):
                 untrusted=True, text=raw.decode("utf-8-sig"))
 
 
-def _locate(repo, name):
-    origin, files = _snapshot(repo)
+def _locate(name, snapshot):
+    origin, files, description = snapshot
     matches = [e for path, e in files.items()
                if path == name + "/SKILL.md" or path.endswith("/" + name + "/SKILL.md")]
+    # Require an explicit public root publication hint in addition to the
+    # pinned document name. A directory hit by itself is insufficient.
+    if ("SKILL.md" in files and re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w.-])", description)
+            and re.search(r"(?:^|\s)/SKILL\.md(?:$|\s)", description)):
+        matches.append(files["SKILL.md"])
     if not matches or any(not _regular(e) for e in matches):
         raise ValueError("unresolved entry")
     if len({e["sha"] for e in matches}) != 1:
@@ -250,12 +255,12 @@ def _locate(repo, name):
     doc["copies"] = [e["path"] for e in matches[1:]]
     refs = {}
     for match in matches:
-        parent = match["path"].rsplit("/", 1)[0]
+        parent = match["path"][:-len("SKILL.md")]
         for relative in sorted(set(REFERENCE.findall(doc["text"]))):
-            entry = files.get(parent + "/" + relative)
+            entry = files.get(parent + relative)
             if entry and _regular(entry):
-                refs[secrets.token_hex(8)] = (origin, entry)
-    doc["references"] = {key: item["path"] for key, (_, item) in refs.items()}
+                refs[secrets.token_hex(8)] = (origin, entry, name)
+    doc["references"] = {key: item["path"] for key, (_, item, _) in refs.items()}
     return doc, refs
 
 
@@ -263,7 +268,7 @@ def _emit(**record):
     print(json.dumps(record, ensure_ascii=True), flush=True)
 
 
-def _discover(term):
+def _discover(term, compare=False):
     """Single-process dialogue. Only handles issued here can select documents."""
     choices = _candidates(term)
     _emit(event="candidates", untrusted=True, candidates={
@@ -271,7 +276,7 @@ def _discover(term):
     })
     if not choices:
         return 0
-    seen = set()
+    snapshots = {}
     references = {}
     while True:
         line = sys.stdin.readline(96)
@@ -280,20 +285,25 @@ def _discover(term):
         command, _, handle = line.strip().partition(" ")
         if command == "open" and handle in choices:
             repo, name = choices.pop(handle)
-            if len(seen) >= 2 or repo.lower() in seen:
+            key = repo.lower()
+            if not compare and (len(snapshots) >= 2 or key in snapshots):
                 _emit(event="refused", reason="repository already tried or limit reached")
                 continue
-            seen.add(repo.lower())
             try:
-                doc, refs = _locate(repo, name)
+                if key not in snapshots:
+                    snapshots[key] = None  # Failed attempts consume the budget.
+                    snapshots[key] = _snapshot(repo)
+                if snapshots[key] is None:
+                    raise ValueError("unavailable snapshot")
+                doc, refs = _locate(name, snapshots[key])
             except PUBLIC_ERRORS:
                 _emit(event="unverified", repo=repo, name=name, untrusted=True)
                 continue
             references.update(refs)
             _emit(event="located", **doc)
         elif command == "reference" and handle in references:
-            origin, entry = references[handle]
-            references = {k: pair for k, pair in references.items() if pair[0] != origin}
+            origin, entry, name = references[handle]
+            references = {k: pair for k, pair in references.items() if (pair[0], pair[2]) != (origin, name)}
             try:
                 doc = _document(origin, entry)
             except PUBLIC_ERRORS:
@@ -325,7 +335,10 @@ def main():
     action.add_argument("--discover", choices=QUERIES)
     action.add_argument("--read", choices=SOURCES)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--compare", action="store_true")
     args = parser.parse_args()
+    if args.compare and not args.discover:
+        parser.error("comparison requires discovery")
     if args.list:
         print(json.dumps({"queries": QUERIES, "sources": SOURCES}))
         return 0
@@ -344,7 +357,7 @@ def main():
         media_type = "text/plain"
     try:
         if args.discover:
-            return _discover(args.discover)
+            return _discover(args.discover, args.compare)
         result = _read_temporary(_fetch(url, media_type))
     except KeyboardInterrupt:
         print(json.dumps({"error": "Cancelled"}))

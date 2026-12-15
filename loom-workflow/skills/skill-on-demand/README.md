@@ -12,7 +12,7 @@ Loom can use the outline while keeping text and charts editable with existing to
 
 ## Limits
 
-The Python 3 reader supports preset public search terms and pinned text documents and templates. With directory access, Loom can select new public GitHub entries in memory via skills.sh. Ask for pinned sources only to disable directory access. Fixed document copies are removed after reading. Loom installs no dependencies and runs no third-party scripts.
+The Python 3 reader supports preset public search terms and pinned text documents and templates. By default skills.sh results are leads. Request a dynamic reading trial to inspect selected public GitHub entries in memory. Ask for manual-only lookup to disable automatic requests. Ask for pinned sources only to disable directory access. Fixed document copies are removed after reading. Loom installs no dependencies and runs no third-party scripts.
 
 [Domain catalog](references/catalog.md) · [Runtime instructions](SKILL.md)
 

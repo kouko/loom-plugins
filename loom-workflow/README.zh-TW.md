@@ -77,7 +77,7 @@ plugin 用到並不算數。這條規則只 gate
 | [`recap-state`](skills/recap-state/README.zh-TW.md) | 在 session 內 recap 工作目前的位置，然後停下來等確認。不是內建的 `/recap`（away-summary）。 |
 | [`whats-next`](skills/whats-next/README.zh-TW.md) | 推薦有依據的下一步首選與必要替代方案，保留目前工作的授權範圍。 |
 | [`loom-memory`](skills/loom-memory/README.md) | 查詢、記錄、核對或淘汰 commit 進 memory store 的持久 repository 教訓。 |
-| [`skill-on-demand`](skills/skill-on-demand/README.md) | 關鍵步驟缺少提問、驗收依據或方法時，Loom 可自動以預設通用詞查詢 skills.sh，在記憶體選讀公開 GitHub 文件。要求離線作業即可停用外查。隨附的 Python 3 讀取器會暫存固定版本的文字文件與靜態範本，讀取後清除副本。沿用現有工具，不安裝套件或執行第三方程式。 |
+| [`skill-on-demand`](skills/skill-on-demand/README.md) | 關鍵步驟缺少提問、驗收依據或方法時，Loom 可自動以預設通用詞查詢 skills.sh。預設只列出新線索，明確要求試用動態讀取才會在記憶體選讀公開 GitHub 文件。要求離線作業即可停用外查。隨附的 Python 3 讀取器會暫存固定版本的文字文件與靜態範本，讀取後清除副本。沿用現有工具，不安裝套件或執行第三方程式。 |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | 撰寫、編輯或 review dbt model 時，套用 dbt + Redshift 的 style 與 structure（CTE 角色、zero-logic 的 final CTE、命名、註解）；計算邏輯不在範圍內。 |
 | [`git-memory`](skills/git-memory/README.md) | 在每次 `git commit`、`gh pr create`、`gh pr merge` 之前分類 Decision、Learning、Gotcha memory；也能找回過去某個 Git 決策的理由。 |
 | [`handoff`](skills/handoff/README.zh-TW.md) | 把 session 狀態存成 `.claude/handoffs/` 下的 HANDOFF 檔，或在新 session 中從它接續。 |

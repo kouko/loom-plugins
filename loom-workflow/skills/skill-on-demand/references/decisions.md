@@ -28,7 +28,10 @@ entire project by one use. Skip all fragments if none help.
   “Last time, how long did you work actively and how long did you wait?” in
   the interview guide for the participant. Avoid asking the sponsor to guess.
 - **Check** — Preserve user requirements. Distinguish binding constraints,
-  professional judgment and optional taste. Tie each claim to evidence,
+  professional judgment and optional taste. Separate user requirements,
+  governing specifications, reviewed checks and external advice. If they
+  conflict, verify environment and version first. Explain incompatible hard
+  requirements and refer the decision to the person with authority. Tie each claim to evidence,
   observation and a counterexample. Try a valid alternative and a known
   failure. JSON parsing alone misses reversed Canvas edges and wrong labels.
   Immediate recognition and deliberate exploration need different criteria.

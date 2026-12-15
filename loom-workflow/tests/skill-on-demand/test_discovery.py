@@ -37,14 +37,14 @@ def responses():
             ENTRY, b"Guide"]
 
 
-def replay(connection, capsys, data, commands, code=0):
+def replay(connection, capsys, data, commands, code=0, compare=False):
     response = connection.return_value.getresponse.return_value
     response.headers.get_content_type.side_effect = [
         "text/plain" if isinstance(v, bytes) else "application/json" for v in data]
     response.read.side_effect = [
         json.dumps(v).encode() if isinstance(v, (dict, list)) else v for v in data]
     with patch.object(sys, "stdin", io.StringIO(commands)), \
-            patch.object(sys, "argv", [str(SCRIPT), "--discover", TERM]), \
+            patch.object(sys, "argv", [str(SCRIPT), "--discover", TERM] + (["--compare"] if compare else [])), \
             patch("secrets.token_hex", side_effect=list("abcdefghijk")):
         assert runpy.run_path(str(SCRIPT))["main"]() == code
     return [json.loads(line) for line in capsys.readouterr().out.splitlines()]
@@ -125,3 +125,29 @@ def test_copies_distinct_references(connection, capsys):
     assert events[1]["copies"] == ["study/SKILL.md"]
     assert events[2]["path"] == "study/references/a.md"
     assert events[2]["text"] == "Other"
+
+
+def test_published_root(connection, capsys):
+    data = responses()
+    data[1]["description"] = "study at /SKILL.md"
+    data[3]["tree"][0]["path"] = "SKILL.md"
+    event = replay(connection, capsys, data, "open a\ndone\n")[-1]
+    assert event["event"] == "located" and event["path"] == "SKILL.md"
+    assert not event["references"]
+
+
+def test_compare_reuses_revision(connection, capsys):
+    data = responses()
+    data[0]["skills"].append(dict(source="org/project0", skillId="other"))
+    data[-1] = ENTRY.replace(b"study", b"other")
+    data[3]["tree"].append(blob("other/SKILL.md", data[-1]))
+    events = replay(connection, capsys, data, "open a\nopen b\ndone\n", compare=True)
+    assert [e["revision"] for e in events[1:]] == [REV, REV]
+    assert connection.call_count == 6
+
+
+def test_explicit_comparison_can_cover_three_projects(connection, capsys):
+    data = [directory(3), TimeoutError(), TimeoutError(), TimeoutError()]
+    events = replay(connection, capsys, data, "open a\nopen b\nopen c\n", compare=True)
+    assert [e["event"] for e in events[1:]] == ["unverified"] * 3
+    assert connection.call_count == 4
