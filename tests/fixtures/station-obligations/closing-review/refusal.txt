@@ -1,0 +1,1 @@
+\b(?:obtain|get|request)\b.*\bfresh confirmation\b.*\b(?:re-run|rerun)\b.*\bfinalize-review\b

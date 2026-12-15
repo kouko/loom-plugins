@@ -156,6 +156,29 @@ def _check_links(skill):
             assert target.is_relative_to(skill) and target.is_file(), (source, ref)
 
 
+# A fixture belongs to its route, independently of the candidate's wording.
+# New routes can opt in by adding their own action and object pattern.
+@pytest.mark.parametrize("fixture", sorted((ROOT / "tests/fixtures/station-obligations").glob("*/*.txt")),
+                         ids=lambda path: path.stem)
+def test_station_rule_in_its_owner(fixture, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "loom-code/scripts"))
+    from prose_pin import has_negation, rule_prose, split_sentences
+
+    skill = ROOT / "loom-code/skills" / fixture.parent.name
+    _, owner = _routes(skill)[fixture.stem]
+    pattern = fixture.read_text().strip()
+    assert pattern
+
+    def matches(sentence):
+        return re.search(pattern, sentence, re.I) and not has_negation(sentence)
+
+    sentences = split_sentences(rule_prose(owner))
+    hits = [sentence for sentence in sentences if matches(sentence)]
+    assert hits, ("missing owner rule", owner, pattern)
+    assert matches("Always " + hits[0])
+    assert not matches("Never " + hits[0])
+
+
 def test_station_copies_and_distinct_procedures():
     skills = ROOT / "loom-code/skills"
     build, review = skills / "build", skills / "closing-review"

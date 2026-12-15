@@ -1,0 +1,1 @@
+\b(?:retain|keep|preserve)\b.*\bretry count\b.*\bsame failed task\b

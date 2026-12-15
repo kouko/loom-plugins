@@ -1,0 +1,1 @@
+\b(?:updates|changes|modifies)\b.*\bonly\b.*\bown programs\b
