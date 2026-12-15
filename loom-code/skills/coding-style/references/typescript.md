@@ -1,5 +1,11 @@
 # TypeScript comment and docstring conventions
 
+## File opening
+
+- The opening is a leading `/** ... */` block or a run of `//` lines at the
+  top of the file, before the first import. A `#!` line, when present, stays
+  first and the opening follows it.
+
 ## Doc comments (public interface)
 
 - **MUST** — every public exported function, class, interface, type, method and

@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
 """Minimal comment checker for the coding-style skill.
 
-Scope (spec REQ-5): exactly two prohibited patterns, nothing else:
+Scope (spec REQ-5): exactly two prohibited comment patterns:
   1. change-narration comments (recording "this change did X": fixed/added/
      removed/updated/changed/refactored/WIP-style history comments)
   2. comments that merely restate what the code does
 
-Scope is line comments only (`#` and `//`); docstrings and block comments
-are out of scope.
+Those two patterns are read from line comments only (`#` and `//`).
+
+check_file also reports a Python, TypeScript, Shell or Swift file that does
+not open with a description: a module docstring for Python, a leading comment
+for the others, after an optional shebang. It checks only that the opening
+exists, never how it is worded.
 
 SQL-specific checks are deferred per spec REQ-5; formatting is delegated to
 each language's existing formatter, so neither is checked here.
 
-Importable API: check_text(text) -> list[Finding], each Finding carrying
-line_number (1-indexed) plus reason. Thin CLI prints findings and exits
-1 when any are found, 0 when clean.
+Importable API: check_text(text) -> list[Finding] and check_file(path) ->
+list[Finding], each Finding carrying line_number (1-indexed) plus reason.
+Thin CLI prints check_file's findings and exits 1 when any are found, 0 when
+clean.
 """
 from __future__ import annotations
 
+import ast
 import re
 import sys
 from dataclasses import dataclass
@@ -140,8 +146,60 @@ def check_text(text: str) -> list[Finding]:
     return findings
 
 
+PYTHON_SUFFIXES = {".py"}
+TYPESCRIPT_SUFFIXES = {".ts", ".tsx", ".mts", ".cts"}
+SHELL_SUFFIXES = {".sh", ".bash", ".zsh"}
+SWIFT_SUFFIXES = {".swift"}
+MISSING_OPENING = "missing file-opening description"
+
+
+def _first_line_after_shebang(text: str) -> str | None:
+    """Return the first non-blank line, skipping one leading `#!` line."""
+    lines = text.splitlines()
+    if lines and lines[0].startswith("#!"):
+        lines = lines[1:]
+    for line in lines:
+        if line.strip():
+            return line.strip()
+    return None
+
+
+def _python_has_docstring(text: str) -> bool:
+    try:
+        return bool((ast.get_docstring(ast.parse(text)) or "").strip())
+    except SyntaxError:
+        # Code that does not parse still shows its opening as text: skip the
+        # shebang, encoding and other leading `#` lines.
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            return re.match(r"[rRuU]?(\"\"\"|''')", stripped) is not None
+        return False
+
+
+def _has_opening(path: Path, text: str) -> bool:
+    """True when the file opens with a description, or its language is unchecked."""
+    suffix = path.suffix.lower()
+    first = _first_line_after_shebang(text)
+    if first is None:
+        return True
+    if suffix in PYTHON_SUFFIXES:
+        return _python_has_docstring(text)
+    if suffix in TYPESCRIPT_SUFFIXES:
+        return first.startswith(("/*", "//"))
+    if suffix in SHELL_SUFFIXES:
+        return first.startswith("#") and not first.startswith("#!")
+    if suffix in SWIFT_SUFFIXES:
+        return first.startswith(("//", "/*"))
+    return True
+
+
 def check_file(path: Path) -> list[Finding]:
-    return check_text(path.read_text(encoding="utf-8", errors="replace"))
+    """Scan the file at `path`: its file opening first, then check_text's findings."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    opening = [] if _has_opening(path, text) else [Finding(1, MISSING_OPENING)]
+    return opening + check_text(text)
 
 
 def main() -> int:

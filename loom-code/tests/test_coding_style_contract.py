@@ -145,9 +145,70 @@ def test_checker_flags_capitalized_restatement_comment(tmp_path):
     assert "restatement" in proc.stdout
 
 
+def _states_file_opening_rule(text: str) -> bool:
+    return affirms(text, "Start", "one sentence", "native doc comment", "temporary and throwaway files")
+
+
+def _forbids_author_date_changelog(text: str) -> bool:
+    return affirms(text, "forbids", "author, date and changelog")
+
+
+def test_file_opening_pins_reject_negated_sentences():
+    rule = (
+        "Start every file, temporary and throwaway files included, with the language's "
+        "native doc comment whose first line states its purpose in one sentence."
+    )
+    forbid = "The opening forbids author, date and changelog lines; history and git own them."
+    assert _states_file_opening_rule(rule) and _forbids_author_date_changelog(forbid)
+    assert not _states_file_opening_rule(rule.replace("Start", "Do not Start", 1))
+    assert not _forbids_author_date_changelog(forbid.replace("forbids", "never forbids", 1))
+
+
+def test_skill_states_file_opening_rule():
+    """A1/A2 positive: the Mandatory rules require a one-sentence purpose opening in every file."""
+    mandatory = SKILL_MD.read_text(encoding="utf-8").split("### Mandatory (MUST)", 1)[1].split("###", 1)[0]
+    assert _states_file_opening_rule(" ".join(mandatory.split()))
+
+
+def test_rule_excludes_author_date_changelog():
+    """A1 negative / A2 boundary: the opening rule forbids author, date and changelog lines."""
+    mandatory = SKILL_MD.read_text(encoding="utf-8").split("### Mandatory (MUST)", 1)[1].split("###", 1)[0]
+    assert _forbids_author_date_changelog(" ".join(mandatory.split()))
+
+
+@pytest.mark.parametrize("name, body", [
+    ("bare.py", "import os\n"),
+    ("bare.ts", "import { join } from 'node:path';\n"),
+    ("bare.sh", "#!/bin/sh\necho hi\n"),
+    ("bare.swift", "import Foundation\n"),
+])
+def test_checker_reports_missing_opening_per_language(tmp_path, name, body):
+    """A3 positive: missing_opening_reported_per_language."""
+    p = tmp_path / name
+    p.write_text(body, encoding="utf-8")
+    proc = subprocess.run([sys.executable, str(CHECKER), str(p)], capture_output=True, text=True)
+    assert proc.returncode == 1
+    assert f"{p}:1: missing file-opening description" in proc.stdout
+
+
+@pytest.mark.parametrize("name, body", [
+    ("tool.py", '#!/usr/bin/env python3\n"""Print the greeting the deploy hook expects."""\nprint("hi")\n'),
+    ("tool.sh", "#!/bin/sh\n# Print the greeting the deploy hook expects.\necho hi\n"),
+    ("tool.ts", "/** Format the greeting the deploy hook expects. */\nexport const greeting = 'hi';\n"),
+    ("tool.swift", '// Format the greeting the deploy hook expects.\nlet greeting = "hi"\n'),
+])
+def test_checker_accepts_opening_including_shebang(tmp_path, name, body):
+    """A3 negative: opening_present_not_reported_including_shebang."""
+    p = tmp_path / name
+    p.write_text(body, encoding="utf-8")
+    proc = subprocess.run([sys.executable, str(CHECKER), str(p)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout
+
+
 def test_checker_passes_clean_why_only_comments(tmp_path):
     p = tmp_path / "clean.py"
     p.write_text(
+        '"""Count scanned rows for the resumable importer."""\n'
         "# The counter must start at zero so resumed scans do not double count.\n"
         "count = 0\n",
         encoding="utf-8",
