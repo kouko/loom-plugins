@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-13-merge-dbt-model-style-into-coding-style",
-  "content_digest": "bc9c6402be8fb60bf2898117a8b8c1c75de8987b",
+  "content_digest": "75dd2f99340686fc953f473f9c3b4958e17e2ab3",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "86482c0a34492c39db8870525a1d2720c44c2cea",
-        "ran_at": "2026-12-13T13:41:36.771204+00:00",
-        "content_digest": "bc9c6402be8fb60bf2898117a8b8c1c75de8987b"
+        "head_sha": "3588fed5a64713975ce93c4c61eb2911cbab2673",
+        "ran_at": "2026-12-15T20:58:02.436122+00:00",
+        "content_digest": "75dd2f99340686fc953f473f9c3b4958e17e2ab3"
       }
     },
     {
@@ -25,49 +25,39 @@
   ],
   "verdicts": [
     {
-      "reviewer": "reviewer-skill-a247cead",
+      "reviewer": "reviewer-skill-r2",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "skill",
-      "verdict": "PASS",
-      "reviewed_sha": "2f26540f9e2ef45e697f0c767db238cddc0a08d1",
-      "review_target_sha": "86482c0a34492c39db8870525a1d2720c44c2cea",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "767da12e3d07f64c087ab4c2135d02839e2db58c",
+      "review_target_sha": "25c5f096e4a2fae2dd89153bdb58fc86e38a423b",
       "findings": [
         {
           "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/SKILL.md:4",
-          "text": "dbt clause sits at the end of the description and is cut off in the host skill listing"
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/using-loom-code/SKILL.md:23",
-          "text": "router row for coding-style does not mention dbt models"
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/SKILL.md",
-          "text": "Self-check does not say whether dbt after-writing steps replace or add to steps 1-2 and the read-through"
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/SKILL.md:35",
-          "text": "MUST/SHOULD/MAY definition still points to loom-workflow:dbt-model-style"
+          "anchor": "loom-code/skills/coding-style/SKILL.md:80-85",
+          "text": "Language reference table has no dbt row; dbt route lives only in Applicability."
         }
       ]
     },
     {
-      "reviewer": "reviewer-code-ad4e9025",
+      "reviewer": "reviewer-code-r2",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "code",
-      "verdict": "PASS",
-      "reviewed_sha": "2f26540f9e2ef45e697f0c767db238cddc0a08d1",
-      "review_target_sha": "86482c0a34492c39db8870525a1d2720c44c2cea",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "767da12e3d07f64c087ab4c2135d02839e2db58c",
+      "review_target_sha": "25c5f096e4a2fae2dd89153bdb58fc86e38a423b",
       "findings": [
         {
           "severity": "nit",
-          "anchor": "loom-code/tests/test_coding_style_contract.py:53",
-          "text": "description pin is a bare containment check; use affirms()"
+          "anchor": "docs/loom/2026-12-13-merge-dbt-model-style-into-coding-style/plan.md:43",
+          "text": "Plan Risk 4 names 3.103.0; delivered 3.104.0."
+        },
+        {
+          "severity": "nit",
+          "anchor": "tests/test_skill_capability_boundaries.py:132",
+          "text": "target/ prefix could be an exact target/manifest.json match."
         }
       ]
     }
@@ -75,8 +65,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "7e60e1d227c2bb4badd90dec8859147c4a19793c",
-  "tested_commit": "86482c0a34492c39db8870525a1d2720c44c2cea",
-  "reviewed_commit": "bd7edb424089224e67f0fafca728e6f81e67c4de",
+  "tested_commit": "3588fed5a64713975ce93c4c61eb2911cbab2673",
+  "reviewed_commit": "25c5f096e4a2fae2dd89153bdb58fc86e38a423b",
   "acceptance_status": [
     {
       "acceptance": 1,
