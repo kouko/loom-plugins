@@ -1,3 +1,4 @@
+# concern: Private cross-station references or drift in recovery limits can break isolated execution.
 """Exercise the published Markdown routes, without running an outside tool."""
 
 import re
