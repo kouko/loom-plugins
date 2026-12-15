@@ -8,7 +8,7 @@ charter: 1.1
 Wave 1 — independent public-source transport and workflow decisions.
 
 **W1-01 Constrained temporary reader**  after: none  acceptance: 5, 7
-- Files: loom-workflow/skills/skill-on-demand/scripts/read_source.py, loom-workflow/tests/skill-on-demand/test_reader.py
+- Files: loom-workflow/skills/skill-on-demand/scripts/read_source.py (CLI entry), loom-workflow/tests/skill-on-demand/test_reader.py
 - Test: A5 positive: pinned-read; negative: arbitrary-url. A7 positive: inert-template; boundary: cancellation-cleanup. Detect leaked credentials and residual files.
 - Risk: agent-decided — REQ-5, REQ-7 local fixed origins only, no redirects or external authority. No free text queries.
 
@@ -28,6 +28,18 @@ Wave 2 — integrate the reader and package.
 - Files: loom-workflow/.claude-plugin/plugin.json, derived manifests via scripts/sync_codex_manifests.py, loom-workflow/CHANGELOG.md, loom-workflow/README.md, loom-workflow/README.ja.md, loom-workflow/README.zh-TW.md, README.md, loom-workflow/tests/scripts/test_release_metadata.py
 - Test: A3 positive: synchronized-release; negative: stale-pin. Rewrite existing pin to 5.35.0 and include CHANGELOG entry.
 - Risk: agent-decided — REQ-3 synchronize release surfaces after final integration.
+
+Wave 4 — integration failures exposed by the package inventory.
+
+**W4-01 Navigation and inventory**  after: W3-01  acceptance: 3
+- Files: loom-workflow/skills/skill-on-demand/README.md, loom-workflow/README*.md, README.md, loom-workflow/tests/scripts/test_skill_count.py, loom-code/tests/test_opencode_loader.py
+- Test: A3 positive: visible-tool; negative: missing-guide. Existing navigation, loader and count checks caught the missing entry.
+- Risk: agent-decided — REQ-3 keep the tool outside lifecycle routing.
+
+**W4-02 Count the shipped skill and release loom-code 3.102.2**  after: W4-01  acceptance: 3
+- Files: docs/loom/evidence/mechanisms.yaml, loom-code/scripts/check_mechanisms.py (entry), loom-code/tests/test_check_mechanisms.py, loom-code/CHANGELOG.md, loom-code/.claude-plugin/plugin.json and generated manifests, loom-code/README*.md, README.md, loom-code/tests/test_write_plan_station_text.py
+- Test: A3 positive: registered-tool; negative: next-unbudgeted-tool. Adjust the 3.102.2 release pin and CHANGELOG entry in step with the checker.
+- Risk: agent-decided — REQ-3 count discoverable tools independently of the lifecycle manifest. Keep the next unregistered tool blocked.
 
 ## Simplicity check
 - Merge routing with integration — declined: copied-package checks exercise a separate trust boundary after both independent inputs exist.
