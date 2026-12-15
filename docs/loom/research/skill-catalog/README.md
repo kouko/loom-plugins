@@ -1,6 +1,6 @@
 # Loom 外部 Skill 集合目錄
 
-2026-12-15 · 研究快照 · [評估口徑](evaluation-criteria.md) · [分類對照](taxonomy.md) · [依工作能力查找](capabilities.md) · [雙用途驗證](findings/routing-check.md) · [重複與缺口](findings/coverage-gaps.md) · [可借用的方法](findings/reusable-knowledge.md) · [簡報拆解實驗](findings/stage-reuse-pilot.md) · [人工選用決策](findings/reuse-decision.md) · [skill-on-demand 設計草案](manual-fallback-design.md) · [外部方法的品質決策](findings/quality-decision.md) · [專業方法與驗收](findings/expertise.md) · [四組實驗](findings/four.md) · [問題、驗收、方法](findings/qual.md) · [按需拆解研究](findings/study.md) · [動態查找與提問測試](findings/discovery.md)
+2026-12-15 · 研究快照 · [評估口徑](evaluation-criteria.md) · [分類對照](taxonomy.md) · [依工作能力查找](capabilities.md) · [雙用途驗證](findings/routing-check.md) · [重複與缺口](findings/coverage-gaps.md) · [可借用的方法](findings/reusable-knowledge.md) · [簡報拆解實驗](findings/stage-reuse-pilot.md) · [人工選用決策](findings/reuse-decision.md) · [skill-on-demand 設計草案](manual-fallback-design.md) · [外部方法的品質決策](findings/quality-decision.md) · [專業方法與驗收](findings/expertise.md) · [四組實驗](findings/four.md) · [問題、驗收、方法](findings/qual.md) · [按需拆解研究](findings/study.md) · [動態查找與提問測試](findings/discovery.md) · [第二版 81 份作答與離線抽測](findings/dogfood-v2/README.md)
 
 [第二版設計規格（草案）](../../2026-12-15-skill-on-demand-v2/spec.md) · [驗收案例](../../2026-12-15-skill-on-demand-v2/acceptance.md)
 
