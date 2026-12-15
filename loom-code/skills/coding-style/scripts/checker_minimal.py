@@ -10,8 +10,9 @@ Those two patterns are read from line comments only (`#` and `//`).
 
 check_file also reports a Python, TypeScript, Shell or Swift file that does
 not open with a description: a module docstring for Python, a leading comment
-for the others, after an optional shebang. It checks only that the opening
-exists, never how it is worded.
+for the others, after an optional shebang. A file without a suffix is
+identified by its shebang interpreter (sh, bash, zsh or python). It checks
+only that the opening exists, never how it is worded.
 
 SQL-specific checks are deferred per spec REQ-5; formatting is delegated to
 each language's existing formatter, so neither is checked here.
@@ -178,9 +179,28 @@ def _python_has_docstring(text: str) -> bool:
         return False
 
 
+def _shebang_suffix(text: str) -> str:
+    """Map a `#!` interpreter to the suffix its rules use, e.g. bash -> .sh; "" if unknown."""
+    lines = text.splitlines()
+    if not lines or not lines[0].startswith("#!"):
+        return ""
+    words = lines[0][2:].split()
+    if words and Path(words[0]).name == "env":
+        words = [w for w in words[1:] if not w.startswith("-")]
+    interpreter = Path(words[0]).name if words else ""
+    if interpreter in ("sh", "bash", "zsh"):
+        return ".sh"
+    if re.fullmatch(r"python[0-9.]*", interpreter):
+        return ".py"
+    return ""
+
+
 def _has_opening(path: Path, text: str) -> bool:
     """True when the file opens with a description, or its language is unchecked."""
-    suffix = path.suffix.lower()
+    # Editors on Windows save a UTF-8 byte-order mark; it precedes the opening
+    # without being part of it.
+    text = text.removeprefix("﻿")
+    suffix = path.suffix.lower() or _shebang_suffix(text)
     first = _first_line_after_shebang(text)
     if first is None:
         return True
