@@ -80,3 +80,21 @@ Adversary reading remains 4829 → 4843. Review recovery and pytest retain the 4
    - For ordinary fixes I joined only Build's entry, fix, implementation, integration and dispatch profile (the base used its inline entry). After whitespace normalization I searched for the full sentence barring implementers and the orchestrator from editing adversarial programs. Results at 767da12e3 / 8d2de09e / 4074378b were **present / absent / present**. This corrects a gap in the first walkthrough. Scope search and program rerun were present in all three. The updated test_no_other_role_edits_adversarial_program also checks placement before assignment.
    - I repeated the §3 focused command including dispatch_profile_contract. 134 passed in 144.19s. During the first acceptance run I removed the temporary directory while a redundant subset was still running, causing FileNotFoundError in that duplicate only. The station reports a later 134-test pass. The fresh run here includes that entire subset.
    - The station reports the full suite and adversarial check passed on the fixed revision. I did not repeat the full suite or run external models. The independent review and finalization of this revision follow this report. The §5 limits still apply.
+
+## Re-run on 2026-12-16, at bbc0a6c7
+
+I inspected `git diff e57ef8e84..bbc0a6c7`. Only the previous attestation and tests/test_controlled_role_dogfood.py changed. In `git worktree add --detach /private/tmp/braccept-bbc0a6c7 bbc0a6c7` the initial status was clean. README discovery returned the reviewer-count usage line and the checked read-only call from §5 passed with a floor of two.
+
+1. carried over — Neither station's procedures nor the public handoff changed.
+2. carried over — Isolated links, guide copies and their checks were untouched.
+3. carried over — Capability routing, sampled ownership fixtures and mutation checks were unchanged.
+4. carried over — Both entries, selected reading sets and role contracts were unchanged.
+5. re-tested — I walked the same five cases in §5. The normal handoff still requires passing checks, independent acceptance before review and distinct reviewers. Product failures stop handoff and require Build fixes and reruns without editing the adversarial program. Missing items still return to their producer with two entries allowed. A second execution failure or third revision verdict stops work. Confirmation-only refusal permits new confirmation on unchanged content, other refusals require a fix and fresh review within the cap. User instructions waive only named checks. I rechecked program paths and commands and the requirement for executed evidence.
+
+Focused runs in zsh, with overlapping coverage:
+
+- `python3 -m pytest -q tests/test_controlled_role_dogfood.py loom-code/tests/test_check_mechanisms.py loom-code/tests/*census*.py` — 99 passed in 23.96s.
+- `python3 -m pytest -q -n 4 --dist loadfile tests/test_controlled_role_dogfood.py tests/test_sync_codex_manifests.py loom-code/tests/test_check_mechanisms.py loom-code/tests/*census*.py loom-code/tests/test_{build*,closing_review*,review_convergence_contract,reviewer_mechanical_evidence,sync_before_review_text,dispatch_profile_contract}.py` — 207 passed in 17.67s.
+- `python3 -m pytest -n 2 --dist loadfile -v tests/test_controlled_role_dogfood.py loom-code/tests/test_adversarial_census_gaming.py::test_census_roots_flag_given_is_accepted` — 22 passed in 15.10s. Worker gw0 passed missing-anchor and missing-stop while gw1 handled the repository census. The fixture asserts its checkout is outside the repository. Both intact controls must record their own Git HEAD before damage. Each damaged case must exit 2 before the fake host starts.
+
+These runs exercise actual parallel workers with a simulated role host. They cannot guarantee every scheduling interleaving or live host behavior. The station reported the full suite and probe passing. I did not rerun the full suite. The prior attestation predates this test change. Fresh independent review and finalization remain pending at report time.
