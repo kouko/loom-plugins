@@ -155,6 +155,11 @@ class _PublicArguments(argparse.ArgumentParser):
 
 
 def main():
+    """Serve one CLI request and print a JSON inventory, untrusted result or error.
+
+    Return 0 on success, 1 on offline refusal or failure, and 130 on cancellation
+    during retrieval. Invalid arguments print a JSON error and exit with code 2.
+    """
     parser = _PublicArguments(allow_abbrev=False)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--list", action="store_true")
@@ -170,6 +175,9 @@ def main():
         return 1
 
     if args.search:
+        # Verified with --search pptx at https://skills.sh/api/search?q=pptx&limit=5
+        # GET returned 200 application/json with query and a skills array of
+        # records containing source and skillId. Treat the whole body as data.
         url = f"https://skills.sh/api/search?q={args.search}&limit=5"
         media_type = "application/json"
     else:

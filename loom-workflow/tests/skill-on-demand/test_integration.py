@@ -39,6 +39,10 @@ def test_catalog_query(installed, connection, capsys):
 def test_private_input(installed, connection, capsys):
     assert invoke(capsys, "--search", "pptx private.invalid", code=2)["error"]
     connection.assert_not_called()
+    for action, key in (("--search", "slide-deck"), ("--read", "pptx")):
+        result = invoke(capsys, action, key, "--offline", code=1)
+        connection.assert_not_called()
+        assert "offline" in result["error"].lower()
 
 
 def test_copied_package(installed, connection, capsys, tmp_path):
