@@ -59,6 +59,8 @@ def test_missing_machine():
 
 
 def test_gap():
+    assert requires(ENTRY.read_text(), "State the missing evidence explicitly in the announcement.")
+    assert requires(ENTRY.read_text(), "For an explicit comparison, state the comparison goal instead of inventing a gap.")
     assert requires(ENTRY.read_text(), "Start discovery automatically for a method gap after announcing the gap and generic terms.")
 
 

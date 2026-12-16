@@ -73,7 +73,12 @@ Treat links as citations. Never substitute a browser, package manager or shell d
 Select fixed public terms and keys from that list that respect the user's source
 limits. Reject any choice that could expose private context beyond the generic topic.
 Never transmit task text, project identifiers, local paths, files or credentials.
-Tell the user which topic will be disclosed and why.
+Before a lookup, name the generic term or public source and explain why.
+State the missing evidence explicitly in the announcement. For an explicit
+comparison, state the comparison goal instead of inventing a gap. Keep
+private details out of the announcement. For example, the available
+evidence lacks a method for checking alternative explanations, so you will
+look up qualitative-research. Respect requests for a plan only.
 Start discovery automatically for a method gap after announcing the gap and generic terms.
 Apply the same rule to gaps in questions and checks. Proceed without waiting
 for a reply. Check each subtask independently. A restriction to one upstream
