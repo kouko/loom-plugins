@@ -52,8 +52,11 @@ evidence and applicable local guidance first.
 
 Before one-shot collection, inference, creative handoff or applying a named
 standard, use the [decision guide](references/decisions.md). Match the action,
-environment and version. Check for an exception that could invalidate the
-result. Name what a source must help you ask, check or do. If that gap remains,
+environment and version. Find one plausible case where the proposed
+question, check or method could fail. Keep the decision and the requirements
+that already hold in view. No second draft is needed. Before collecting
+evidence you cannot recover later, resolve any gap in how to ask or verify.
+Name what a source must help you ask, check or do. If that gap remains,
 look it up proactively within the limits above, even if a tool can produce
 the file. Topic or confidence alone never triggers discovery.
 
@@ -113,9 +116,12 @@ and establish neither quality nor performance.
 ## Resume delivery
 
 Use the [decision guide](references/decisions.md) after reading. Select any
-combination of questions, checks and methods, including none. Preserve the
-affected part, apply compatible guidance with existing authorized tools and
-retest the original failure and constraints. Revert unhelpful changes.
+combination of questions, checks and methods, including none. Save the
+affected part before changing it with existing authorized tools.
+Retest the same case and every affected requirement. Restore any lost
+requirement while keeping independent fixes. Keep the supported original
+when a change adds no demonstrable benefit. If only a citation is missing,
+add it without rewriting supported text.
 Return the borrowed step, pinned source, assumptions, omitted steps and checks to the original task.
 When the selected method needs a static outline, use
 `python3 -I "<skill-dir>/scripts/read_source.py" --read outline-template` under the same

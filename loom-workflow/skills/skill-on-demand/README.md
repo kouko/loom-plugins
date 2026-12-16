@@ -10,6 +10,11 @@ example, it can summarize opposing views immediately, then ask which question
 a follow-up study needs to answer. An export guide cannot establish a measured
 recognition rate or replace evidence from the requested environment.
 
+Before a consequential step, Loom checks a plausible failure and preserves
+what already works. It can add a citation without rewriting the text.
+If a chart and headline must agree, Loom checks both after a data change.
+Automatic updates are tested when required.
+
 ## Example
 
 “Borrow an outline method for an editable Traditional Chinese slide deck.”

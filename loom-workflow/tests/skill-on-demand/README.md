@@ -20,3 +20,8 @@ final response separately. Record skipped follow-ups. Shuffle outputs for
 independent graders who see the request and criteria but no version label.
 Compare to the previous version with the same settings. Record lookup intent
 separately from observed traffic. Use new unseen tasks before general release.
+
+Use gain.json for the same blinded procedure with single-turn cases.
+Give both versions the supplied requests alone. Keep the source restrictions
+in each request. Score each answer against its own criterion before comparing
+versions. Record regressions even when the overall counts match.

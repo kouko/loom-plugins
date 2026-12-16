@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.36.2] — 2026-12-16 — Check what a borrowed step improves
+
+- budget-exception: skill-on-demand — keep the existing description and routing. Regression coverage in `loom-workflow/tests/skill-on-demand/test_selection.py`.
+- Test a plausible failure before collecting evidence. Preserve working parts of the draft and correct unsupported claims.
+- Check the requested result without imposing extra automation. Separate the source's guidance from checks designed for the task.
+
 ## [5.36.1] — 2026-12-15 — Check purpose and evidence before automatic lookup
 
 - budget-exception: skill-on-demand — retain the existing skill and its 240-character description. Regression eval `loom-workflow/tests/skill-on-demand/test_integration.py`.

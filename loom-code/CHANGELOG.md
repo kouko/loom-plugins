@@ -2,7 +2,7 @@
 
 ## [3.105.1] — 2026-12-16 — Count on-demand skill discovery
 
-- budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.36.1. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
+- budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.36.2. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
 
 ## [3.105.0] — 2026-12-16 — Separate Build and Closing Review procedures
 

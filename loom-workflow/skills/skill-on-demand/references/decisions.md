@@ -15,6 +15,28 @@ Private definitions such as QLR need local documentation. A missing transcript
 permits attributed paraphrase of a summary only. After a missed opportunity,
 narrow the claim and identify what another interview would need to establish.
 
+## Test the proposed step
+
+Use a case consistent with the request. Ask what could still go wrong if
+the proposed check passed. Keep this check local when the evidence suffices.
+
+- Before an interview, try answering as someone who did not choose to stop
+  and took no further action. Ask what happened at the last step and what,
+  if anything, followed. Preserve the impact relevant to the decision.
+- For a handoff, distinguish the outcome from the implementation. Require
+  automatic updates only when the task or governing standard requires them.
+  If final consistency is enough, allow manual edits. If automation is
+  required, change only the input and observe the dependent result.
+  Reopen a copy to check persistence when that matters.
+- For research, test an alternative explanation against the same observations.
+  Preserve the counts and limits of the evidence. Correct claims contradicted
+  by applicable evidence. Do not restore a disproved claim to match a draft.
+
+Separate source claims from checks you design. A template may support
+headlines without demonstrating that the resulting chart can be edited.
+If a repair loses a necessary condition, restore that part and test again.
+Leave any unresolved conflict or unavailable test explicit.
+
 ## Check whether a source covers the action
 
 Compare the actual passage with the decision, including the environment,
