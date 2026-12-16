@@ -59,8 +59,7 @@ mechanisms:
   - id: "Stop::loom-python@codex"
     class: hook
     eval: loom-code/tests/test_delivery_stop.py
-  # --- skill (29; 7 stations + 19 non-standalone tools + 3 optional routers;
-  #     the 3 standalone tools are excluded from this population) ---
+  # --- skill (32 counted skills, excluding standalone tools) ---
   - id: using-loom-code
     class: skill
     eval: tests/test_loom_skill_description_catalog.py
@@ -73,6 +72,9 @@ mechanisms:
   - id: using-loom-workflow
     class: skill
     eval: tests/test_loom_skill_description_catalog.py
+  - id: skill-on-demand
+    class: skill
+    eval: loom-workflow/tests/skill-on-demand/test_integration.py
   - id: capture-intent
     class: skill
     eval: "cold-read: docs/loom/2026-09-02-simple-loom-flow/evidence/w2-checkpoint-reviews.md"

@@ -4,6 +4,21 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.36.2] — 2026-12-16 — Check what a borrowed step improves
+
+- budget-exception: skill-on-demand — keep the existing description and routing. Regression coverage in `loom-workflow/tests/skill-on-demand/test_selection.py`.
+- Test a plausible failure before collecting evidence. Preserve working parts of the draft and correct unsupported claims.
+- Check the requested result without imposing extra automation. Separate the source's guidance from checks designed for the task.
+
+## [5.36.1] — 2026-12-15 — Check purpose and evidence before automatic lookup
+
+- budget-exception: skill-on-demand — retain the existing skill and its 240-character description. Regression eval `loom-workflow/tests/skill-on-demand/test_integration.py`.
+- Complete shared work first. Clarify incompatible uses before seeking a method.
+- Match a passage to the operation, version and evidence required. Keep current discovery permissions and offline behavior.
+
+- Add on-demand external skill comparison and selective use of questions, checks and methods. Use existing tools and remove temporary copies after reading.
+- Keep new GitHub entry reads in memory during explicit trials. Default discovery returns leads.
+
 ## [5.35.0] — 2026-12-14 — Separate workflow procedures by task
 
 - Give `independent-advisor` separate exploration and audit procedures and `git-memory` separate commit and pull request guidance.
