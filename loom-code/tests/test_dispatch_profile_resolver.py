@@ -613,6 +613,6 @@ def test_contract_defines_the_executable_json_boundary() -> None:
 @pytest.mark.parametrize("station", ["build", "closing-review"])
 def test_stations_point_to_the_executable_resolver_contract(station: str) -> None:
     text = (PLUGIN / "skills" / station / "SKILL.md").read_text(encoding="utf-8")
-    assert "](../../references/dispatch-profile.md)" in text
+    assert "](references/dispatch-profile.md)" in text
     assert "injected loom-code plugin root" not in text
     assert "scripts/dispatch_profile.py" not in text

@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.105.0] — 2026-12-16 — Separate Build and Closing Review procedures
+
+- Build now carries the adversarial test recipes and repair instructions. Closing Review evaluates the resulting evidence using its own guidance.
+- Both skills use shorter entries that direct agents to the procedures they need, including recovery steps when a check fails.
+
 ## [3.104.0] — 2026-12-16 — coding-style carries the dbt model style
 
 - coding-style now bundles the dbt-model-style rules (`references/dbt-model.md`), its references, self-check checklist and `scripts/validate_header.py`, and routes dbt model work to them; an agent reading only coding-style can write dbt models by the current rules.

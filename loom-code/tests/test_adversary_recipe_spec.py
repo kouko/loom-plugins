@@ -23,7 +23,7 @@ from prose_pin import flat_prose as _flat
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
+REFERENCES = ROOT / "loom-code/skills/build/references"
 RECIPE = REFERENCES / "adversarial-spec.md"
 ADVERSARY = ROOT / "loom-code/agents/adversary.md"
 

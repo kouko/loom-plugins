@@ -45,4 +45,5 @@ def test_detector_consistent_example_accepted() -> None:
 
 def test_graduated_probe_lenses_and_protocol_agree() -> None:
     """lenses.md and adversarial.md give a graduated probe one classification."""
-    assert not _contradicts(_flat(REFS / "lenses.md"), _flat(REFS / "adversarial.md"))
+    protocol = REPO / "loom-code/skills/build/references/adversarial.md"
+    assert not _contradicts(_flat(REFS / "lenses.md"), _flat(protocol))

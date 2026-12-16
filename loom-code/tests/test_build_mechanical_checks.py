@@ -19,9 +19,13 @@ from test_adversary_routing import recipe_kind, routed_recipe_files
 
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILD = (ROOT / "loom-code/skills/build/SKILL.md").read_text(encoding="utf-8")
-PROSE = " ".join(BUILD.split())
+ENTRY = ROOT / "loom-code/skills/build/SKILL.md"
+BUILD = ENTRY.read_text(encoding="utf-8")
+REFERENCES = ENTRY.parent / "references"
+CHECKS = " ".join(_flat(REFERENCES / name) for name in ("integration.md", "fix.md", "recovery.md"))
+PROSE = " ".join(BUILD.split()) + " " + _flat(REFERENCES / "implementation.md") + " " + CHECKS
 VERIFY = " ".join(BUILD.split("## 3. Verify integration", 1)[1].split("## 4.", 1)[0].split())
+VERIFY += " " + CHECKS
 ADVERSARY = ROOT / "loom-code/agents/adversary.md"
 
 
@@ -58,7 +62,13 @@ def test_other_role_program_edit_helper_synthetic() -> None:
 
 
 def test_no_other_role_edits_adversarial_program() -> None:
-    for text in (VERIFY, ADVERSARY_PROSE, ADVERSARIAL_REF):
+    before_assignment = BUILD.split("## 2. Implement test first", 1)[1].split(
+        "Follow the implementation procedure", 1
+    )[0]
+    rule = "Implementers and the orchestrator never edit an adversarial program."
+    assert pins_exact_sentence(" ".join(before_assignment.split()), rule)
+    assert not pins_exact_sentence(rule.replace("never", "may"), rule)
+    for text in (PROSE, ADVERSARY_PROSE, ADVERSARIAL_REF):
         assert _other_role_program_edit_sentences(text) == []
 
 
@@ -100,7 +110,6 @@ ADVERSARY_PROSE = _flat(ADVERSARY)
 # is the scans that run across the build station's text, the adversary
 # contract and every one of those documents at once; a scan below names the
 # document it reads as `ref` the protocol and `ref-<kind>` that kind's recipe.
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
 ADVERSARIAL_REF = _flat(REFERENCES / "adversarial.md")
 # Which recipe files there are is read from the routing table, not listed
 # here: a kind given a recipe is scanned without an edit to this file, and a
@@ -174,7 +183,7 @@ def test_no_added_sentence_overrides_pinned_rules(doc: str) -> None:
 IMPLEMENTER = ROOT / "loom-code/agents/implementer.md"
 ADVERSARIAL_REF_PATH = REFERENCES / "adversarial.md"
 _DEAD_POINTER = re.compile(r"attack[- ]catalogue|\bcatalogue\b|\btrailer\b", re.IGNORECASE)
-BUILD_ADVERSARIAL_LINK = "[`adversarial.md`](../closing-review/references/adversarial.md)"
+BUILD_ADVERSARIAL_LINK = "[`adversarial.md`](references/adversarial.md)"
 
 
 def _dead_pointer_hits(text: str) -> list[str]:
@@ -310,7 +319,7 @@ def test_implementer_skipped_plan_handoff_unchanged() -> None:
 
 def test_build_verify_step_links_adversarial_recipes_in_place() -> None:
     assert BUILD_ADVERSARIAL_LINK in VERIFY, VERIFY
-    target = (ROOT / "loom-code/skills/build" / "../closing-review/references/adversarial.md").resolve()
+    target = (ROOT / "loom-code/skills/build" / "references/adversarial.md").resolve()
     assert target == ADVERSARIAL_REF_PATH and target.is_file()
 
 

@@ -201,7 +201,7 @@ def test_engineeringbaselinemd_codefirstbackfill_present() -> None:
     ):
         assert pins_exact_sentence(text, sentence), sentence
     assert affirms(text, "is", "violation whatever the code's age")
-    build = flat_prose(REPO / "loom-code" / "skills" / "build" / "SKILL.md")
+    build = flat_prose(REPO / "loom-code/skills/build/references/implementation.md")
     assert (
         "Unless `tdd` is skipped by the user's plain-words instruction — a skip "
         "that covers only code written before the flow began "

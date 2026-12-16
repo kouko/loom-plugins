@@ -1,3 +1,4 @@
+# concern: Private cross-station references or drift in recovery limits can break isolated execution.
 """Exercise the published Markdown routes, without running an outside tool."""
 
 import re
@@ -9,6 +10,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = (
+    "loom-code/skills/build",
+    "loom-code/skills/closing-review",
     "loom-code/skills/coding-style",
     "loom-code/skills/external-review",
     "loom-code/skills/write-plan",
@@ -106,6 +109,11 @@ def _check_links(skill):
         text = unquote(text).replace("\\", "/")
         if source.name == "handoff-schema.md":
             text = text.replace("loom-workflow/skills/handoff/", "")
+        # A public entry does not expose its numbered sections or fragments.
+        assert not re.search(
+            r"(?:\bbuild|\bclosing[- ]review|\bloom-[\w-]+:[\w-]+|/SKILL\.md)"
+            r"[`)]*(?:['’]s)?\s*(?:#|(?:§|section\s+)\s*\d)", text, re.I
+        ), source
         links = set(re.findall(r"\]\(\s*([^)#\s]+)", text))
         targets = re.findall(
             r"(?:^|[\s`'\"])([^\s`'\"()\[]+/[\w.-]+\.(?:md|py|sh|ya?ml|json))\b", text, re.M
@@ -121,12 +129,23 @@ def _check_links(skill):
                 continue
             if re.fullmatch(r"(?:\.\./|[\w-]+/skills/)[\w-]+/SKILL\.md", ref):
                 continue
+            if source.parent.name == "references" and ref == "../../external-review/SKILL.md":
+                continue
+            if ref in {"contract/manifest.yaml", "loom-code/contract/manifest.yaml",
+                       "<loom-code>/scripts/loom_checker/probes.py"}:
+                path = ref.removeprefix("loom-code/").removeprefix("<loom-code>/")
+                assert (ROOT / "loom-code" / path).is_file(), (source, ref)
+                continue
             # Host agent contracts and plugin executables are infrastructure.
+            if ref in {"../../../agents/reviewer.md", "agents/reviewer.md"}:
+                continue
             if re.fullmatch(r"<loom-code>/agents/(?:implementer|reviewer|adversary|acceptance-tester)\.md", ref):
                 continue
             if re.fullmatch(r"(?:(?:<loom-code>|\$\{CLAUDE_PLUGIN_ROOT\})/|(?:\.\./)+)scripts/[\w-]+\.(?:py|sh)", ref):
                 continue
             ref = ref.removeprefix("<skill-dir>/")
+            if source.name == "adversarial.md" and ref == "loom-code/tests/test_adversarial_empty_input.py":
+                continue  # worked example of a graduated probe
             # target/ is the adopting dbt project's build output (target/manifest.json).
             if ref.startswith(("docs/", ".claude/", "config/", "tests/", "loom-workflow/tests/",
                                "hooks/", "loom-workflow/.claude-plugin/", "target/")) and ".." not in ref:
@@ -135,6 +154,71 @@ def _check_links(skill):
                 base = source.parent
             target = (base / ref).resolve()
             assert target.is_relative_to(skill) and target.is_file(), (source, ref)
+
+
+# A fixture belongs to its route, independently of the candidate's wording.
+# New routes can opt in by adding their own action and object pattern.
+@pytest.mark.parametrize("fixture", sorted((ROOT / "tests/fixtures/station-obligations").glob("*/*.txt")),
+                         ids=lambda path: path.stem)
+def test_station_rule_in_its_owner(fixture, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "loom-code/scripts"))
+    from prose_pin import has_negation, rule_prose, split_sentences
+
+    skill = ROOT / "loom-code/skills" / fixture.parent.name
+    _, owner = _routes(skill)[fixture.stem]
+    pattern = fixture.read_text().strip()
+    assert pattern
+
+    def matches(sentence):
+        return re.search(pattern, sentence, re.I) and not has_negation(sentence)
+
+    sentences = split_sentences(rule_prose(owner))
+    hits = [sentence for sentence in sentences if matches(sentence)]
+    assert hits, ("missing owner rule", owner, pattern)
+    assert matches("Always " + hits[0])
+    assert not matches("Never " + hits[0])
+
+
+def test_station_copies_and_distinct_procedures():
+    skills = ROOT / "loom-code/skills"
+    build, review = skills / "build", skills / "closing-review"
+    for station in (build, review):
+        guides = ["dispatch-profile", "antigravity-tools", "opencode-tools"]
+        if station == review:
+            guides.append("cli-results")
+        for guide in guides:
+            path = f"references/{guide}.md"
+            assert (station / path).read_bytes() == (skills / "write-plan" / path).read_bytes(), path
+
+    # Compare only the common limit. Production and routing differ by station.
+    limits = []
+    for station, key in ((build, "recovery"), (review, "absence-recovery")):
+        text = _normalize(_routes(station)[key][1].read_text())
+        start = "Keep the stations this run has entered as"
+        end = "second time and do not hand the change on to another station."
+        assert text.count(start) == text.count(end) == 1
+        limits.append(text[text.index(start):text.index(end) + len(end)])
+    assert limits[0] == limits[1] and limits[0]
+
+    # A single instruction can leak even when its paragraph stays local.
+    texts = {**_runtime(build), **_runtime(review)}
+    for station in (build, review):
+        for _, owner in _routes(station).values():
+            rules = [_normalize(r) for r in _rules(texts[owner])]
+            sentences = re.split(r"(?<=[.!?])\s+", _normalize(texts[owner]))
+            rules.extend(sentence for sentence in sentences if len(sentence) >= 35)
+            for source, body in texts.items():
+                if source == owner:
+                    continue
+                text = _normalize(body)
+                if {source.name, owner.name} == {"recovery.md", "absence-recovery.md"}:
+                    text = text.replace(limits[0], "", 1)
+                    # Both stations also identify the same three recoverable items.
+                    text = text.replace(
+                        "This lookup covers only an item this rule names: the adversarial "
+                        "programs, the acceptance test report or the attestation.", "", 1
+                    )
+                _check_absent(rules, text, False, owner, source)
 
 
 @pytest.mark.parametrize("directory", SKILLS)
@@ -156,6 +240,11 @@ def test_runtime_references_in_isolation(tmp_path, directory):
         "[shared](../../contract/templates/plan.md)",
         "`loom-workflow:handoff/references/private.md`",
         "[escaped](..%2Fother%2FSKILL.md%2Fprivate.md)",
+        "See `loom-code:closing-review` §4.",
+        "Follow Build section 3.",
+        "[private](../sibling/SKILL.md#internal)",
+        "`loom-code/contract/private.yaml`",
+        "`<loom-code>/scripts/loom_checker/private.py`",
     ):
         entry.write_text(original + "\n" + injected + "\n")
         assert injected in entry.read_text() and injected not in original

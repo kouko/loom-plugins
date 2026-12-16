@@ -85,7 +85,7 @@ BASELINE_MUTATION_POINTERS = (
     "That failure is evidence once it meets the mutation rule in [`tests-standard.md`](tests-standard.md) §1.",
     "The mutation rule in [`tests-standard.md`](tests-standard.md) §1 decides when that failure counts.",
 )
-ADVERSARIAL = REPO / "loom-code/skills/closing-review/references/adversarial.md"
+ADVERSARIAL = REPO / "loom-code/skills/build/references/adversarial.md"
 ADVERSARIAL_MUTATION_POINTER = (
     "Each mutation must turn the probe RED and is then reverted, and the report gives each one's command, "
     "observed result and how the mutation was confirmed landed, as the consulted `tests` standard "

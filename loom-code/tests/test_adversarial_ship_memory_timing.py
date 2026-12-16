@@ -15,7 +15,7 @@ from pathlib import Path
 
 SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
 CLOSE_REVIEW = (
-    Path(__file__).resolve().parents[1] / "skills" / "closing-review" / "SKILL.md"
+    Path(__file__).resolve().parents[1] / "skills/closing-review/references/convergence.md"
 )
 
 

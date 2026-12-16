@@ -1,0 +1,1 @@
+\b(?:copy|transfer)\b.*\bprobe_confirmations\b.*\badversarial\b

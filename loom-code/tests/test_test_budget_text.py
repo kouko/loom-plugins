@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 IMPLEMENTER = REPO / "loom-code/agents/implementer.md"
-ADVERSARIAL = REPO / "loom-code/skills/closing-review/references/adversarial.md"
+ADVERSARIAL = REPO / "loom-code/skills/build/references/adversarial.md"
 LENSES = REPO / "loom-code/skills/closing-review/references/lenses.md"
 
 

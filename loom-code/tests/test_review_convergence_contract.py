@@ -5,7 +5,13 @@ from prose_pin import affirms, has_negation, split_sentences
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REVIEW = (ROOT / "loom-code/skills/closing-review/SKILL.md").read_text(encoding="utf-8")
+SKILL = ROOT / "loom-code/skills/closing-review"
+ENTRY = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+PROCEDURES = {
+    key: (SKILL / path).read_text(encoding="utf-8")
+    for key, path in re.findall(r"^\| ([\w-]+) \| .*?\]\((references/[^)]+)\) \|$", ENTRY, re.M)
+}
+REVIEW = "\n".join([ENTRY, *PROCEDURES.values()])
 # The attack protocol's own structure is checked in test_adversary_protocol.py
 # (a one-home scan and the return-block keys; its wording is not pinned); this
 # module keeps the station's text.
@@ -14,9 +20,19 @@ REVIEW_WORDS = " ".join(REVIEW.split())
 CONTRACT = " ".join((REVIEW + "\n" + REVIEWER).split())
 
 
+def test_dispatch_preserves_antigravity_second_vendor_stop() -> None:
+    guide = (ROOT / "loom-code/references/antigravity-tools.md").read_text(encoding="utf-8")
+    block = guide.split("## Second vendor\n", 1)[1].split("\n## ", 1)[0].strip()
+    selection = PROCEDURES["dispatch"].split("Unless reviewers are skipped", 1)[1]
+    assert block and block in selection.split("With no selection", 1)[0]
+
+
 def test_review_episode_has_three_distinct_content_rounds_and_no_identity_reset() -> None:
-    assert "<!-- gate: review.bounded-episode -->" in REVIEW
-    assert "<!-- /gate -->" in REVIEW
+    episode = PROCEDURES["convergence"]
+    assert "<!-- gate: review.bounded-episode -->" in episode
+    assert "<!-- /gate -->" in episode
+    assert "NON_CONVERGENT" in episode and "EXECUTION_FAILED" in episode
+    assert "<!-- gate: review.bounded-episode -->" not in ENTRY
 
 
 def test_contract_adds_no_review_round_ledger_or_schema() -> None:
@@ -60,15 +76,14 @@ def test_finalize_before_report_commit_not_instructed() -> None:
 
 
 def _recording_passage() -> str:
-    """The whole passage between the convergence gate's close and Finalize.
+    """The whole passage following the convergence gate, including fix guidance.
 
     Selecting one `\n\n` block was a real gap: the scarcity paragraph sat
     outside it, so a plugin name or a gate marker could be added there with
     every test staying green. Acceptance 5 is a property of the passage.
     """
-    finalize = REVIEW.index("\n## 5. Finalize")
-    closes_episode = REVIEW.rindex("<!-- /gate -->", 0, finalize)
-    return REVIEW[closes_episode + len("<!-- /gate -->") : finalize]
+    episode = PROCEDURES["convergence"]
+    return episode.split("<!-- /gate -->", 1)[1] + "\n" + PROCEDURES["fixes"]
 
 
 def test_recording_passage_invokes_nothing_and_registers_no_mechanism() -> None:
@@ -96,8 +111,8 @@ def test_recording_passage_invokes_nothing_and_registers_no_mechanism() -> None:
 # 2026-09-15-mechanical-checks-before-review — acceptance 3, 6, 7
 # ---------------------------------------------------------------------------
 
-def _flat_section(heading: str) -> str:
-    return " ".join(REVIEW.split(heading, 1)[1].split("\n## ", 1)[0].split())
+def _flat_procedure(*keys: str) -> str:
+    return " ".join("\n".join(PROCEDURES[key] for key in keys).split())
 
 
 _EARLY_DISPATCH = re.compile(
@@ -145,9 +160,8 @@ def test_gate_helpers_synthetic() -> None:
 
 
 def test_reviewers_dispatched_after_build_checks() -> None:
-    depth = _flat_section("## 2. Compute review depth")
     # Neither branch may dispatch a reviewer.
-    for sentence in _sentences(depth):
+    for sentence in _sentences(REVIEW_WORDS):
         if _BRANCH_ANTECEDENT.search(sentence):
             assert not _AFFIRMATIVE_DISPATCH.search(sentence), sentence
 
@@ -218,16 +232,16 @@ def test_finalize_failure_round_requires_no_relook() -> None:
     bullet = _round_three_bullet()
     assert "technical design re-look" not in bullet, bullet
     assert "stop local patching" not in bullet, bullet
-    converge = _flat_section("## 4. Converge within one bounded episode")
+    converge = _flat_procedure("convergence")
     assert _round_three_relook_sentences(converge) == []
-    finalize = _flat_section("## 5. Finalize")
+    finalize = _flat_procedure("finalization", "refusal")
     for sentence in _sentences(finalize):
         if "technical design re-look" in sentence:
             assert has_negation(sentence), sentence
 
 
 def test_ready_review_continues_through_finalize_and_ship() -> None:
-    finalize = _flat_section("## 5. Finalize")
+    finalize = _flat_procedure("finalization")
     assert re.search(
         r"required reviewer verdicts and probe evidence are available.*"
         r"run `finalize-review` in this turn",
@@ -240,12 +254,12 @@ def test_ready_review_continues_through_finalize_and_ship() -> None:
         finalize,
     )
     assert "skip `finalize-review` and leave the change unattested" in finalize
-    converge = _flat_section("## 4. Converge within one bounded episode")
+    converge = _flat_procedure("convergence")
     assert "repeat execution requires a newly authorized review" in converge
 
 
 def test_generated_attestation_is_committed_and_shipped_in_same_turn() -> None:
-    finalize = _flat_section("## 5. Finalize")
+    finalize = _flat_procedure("finalization")
     assert affirms(
         finalize, "commit", "the generated file", "valid attestation",
         "publication metadata", "in this turn",
@@ -262,7 +276,7 @@ def test_generated_attestation_is_committed_and_shipped_in_same_turn() -> None:
 
 
 def test_failed_finalization_keeps_its_existing_routes() -> None:
-    finalize = _flat_section("## 5. Finalize")
+    finalize = _flat_procedure("refusal")
     assert "obtain a fresh confirmation" in finalize
     assert "return the fix to Build" in finalize
     assert "NON_CONVERGENT" in finalize
@@ -278,7 +292,7 @@ def test_reviewer_contract_does_not_tie_relook_to_round3() -> None:
 
 
 def test_dispatch_profile_does_not_tie_relook_to_round3() -> None:
-    profile = (ROOT / "loom-code/references/dispatch-profile.md").read_text(
+    profile = (SKILL / "references/dispatch-profile.md").read_text(
         encoding="utf-8"
     )
     prose = " ".join(re.sub(r"`[^`]*`", "", profile).split())

@@ -29,16 +29,19 @@ TOOLS = [
 # Only contract excerpts used by the established pilot; anchor drift fails visibly.
 CONTRACTS = {
     'implementer': [('agents/implementer.md', '## Output contract', None),
-                    ('skills/build/SKILL.md', 'Unless `tdd` is skipped', 'Before any fix is handed'),
-                    ('skills/build/SKILL.md', '## 3. Verify integration', '## 4. Hand off')],
+                    ('skills/build/references/implementation.md', 'Unless `tdd` is skipped', None),
+                    ('skills/build/SKILL.md', 'Run focused tests after each task', '## 4. Hand off'),
+                    ('skills/build/references/integration.md', '# End-of-Build checks', None),
+                    ('skills/build/references/fix.md', 'Repeat the end-of-Build checks', None),
+                    ('skills/build/references/recovery.md', '## Absent item', None)],
     'reviewer': [('skills/closing-review/references/lenses.md', '## Severity and verdict', '## Engineering standards'),
                  ('skills/closing-review/references/lenses.md', '## Plan lens', None),
-                 ('skills/closing-review/SKILL.md', 'Reviewer independence is a quality requirement', 'Before dispatching the round'),
+                 ('skills/closing-review/references/reviewer-dispatch.md', 'Reviewer independence is a quality requirement', 'Before dispatching the round'),
                  ('agents/reviewer.md', '## Output', '## Traps'),
                  ('skills/write-plan/references/plan-simplicity.md', '# Plan simplicity check', None),
                  ('skills/write-plan/SKILL.md', '**Simplicity check.** After the draft exists', 'After both checks pass, apply the post-plan instructions'),
                  ('skills/write-plan/SKILL.md', '## Step 6 — Commit and hand off', None)],
-    'acceptance': [('skills/closing-review/SKILL.md', '## 3. Run acceptance testing', 'Closing review dispatches no adversary'),
+    'acceptance': [('skills/closing-review/references/acceptance.md', '## 3. Run acceptance testing', None),
                    ('agents/acceptance-tester.md', '## What you do', '## Traps')],
 }
 

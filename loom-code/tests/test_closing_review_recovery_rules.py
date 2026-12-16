@@ -65,8 +65,9 @@ LEGITIMATE_CITATIONS = [
 
 
 def _read():
-    with open(SKILL, "r", encoding="utf-8") as f:
-        return f.read()
+    entry = SKILL.read_text(encoding="utf-8")
+    routes = re.findall(r"^\| [\w-]+ \| .*?\]\((references/[^)]+)\) \|$", entry, re.M)
+    return "\n".join([entry, *((SKILL.parent / path).read_text(encoding="utf-8") for path in routes)])
 
 
 def _normalize(text):
@@ -110,6 +111,7 @@ def _mapping_restatements(text):
 def test_RL_04_no_second_copy_of_the_artifact_station_mapping():
     """No paragraph in the recovery passage restates the mapping, whether by
     naming a station, by artifact nouns alone, or hidden in a code span."""
+    assert GATE_MARKER not in SKILL.read_text(encoding="utf-8")
     if _read().count(GATE_MARKER) != 1:
         print(f"RL-04 FAIL: expected exactly one {GATE_MARKER!r} in {SKILL}")
         sys.exit(1)
