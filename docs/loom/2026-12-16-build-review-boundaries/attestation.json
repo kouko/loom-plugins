@@ -1,0 +1,108 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-16-build-review-boundaries",
+  "content_digest": "f0414acb0da29a5b331ab8880f1cc624d9cc9f15",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "bbc0a6c75e16c410a5468db1ec2bc54874bc26d6",
+        "ran_at": "2026-12-15T22:07:01.139348+00:00",
+        "content_digest": "f0414acb0da29a5b331ab8880f1cc624d9cc9f15"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest tests/test_skill_capability_boundaries.py",
+      "artifact": "tests/test_skill_capability_boundaries.py",
+      "result": "pass",
+      "command_digest": "d65d39712668bbba08151576869deb000c97af4a87db91e0dc9bd043faf33dad"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "/root/brskill",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
+      "review_target_sha": "2798c0b25385e24ff272a9aafd4b507669871303",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Skills and agent contracts match Round 2. The Build safeguard remains fixed.",
+        "52 boundary tests and 21 controlled role tests passed.",
+        "Retest bbc0a6c7 and review target share digest f0414acb0da29a5b331ab8880f1cc624d9cc9f15. The prior attestation requires replacement at finalization."
+      ]
+    },
+    {
+      "reviewer": "/root/brcode",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "verdict": "PASS_WITH_NOTES",
+      "lens": "code",
+      "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
+      "review_target_sha": "2798c0b25385e24ff272a9aafd4b507669871303",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — Test-first chronology for the role runner is not independently verifiable from its combined commit.",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "R1 A3 remains fixed. R3 changes only the role fixture test and publication metadata.",
+        "All 21 changed-file cases passed. The two-worker rerun with the repository census passed all 22 cases.",
+        "Acceptance commit bbc0a6c75 and the review target share functional digest f0414acb0da29a5b331ab8880f1cc624d9cc9f15. The earlier attestation requires replacement."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "6a834bdebd738fe1d83b74ce61ea41e60e1682fb",
+  "tested_commit": "bbc0a6c7",
+  "reviewed_commit": "2798c0b25385e24ff272a9aafd4b507669871303",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "partly"
+    }
+  ]
+}

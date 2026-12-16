@@ -65,12 +65,12 @@ def test_external_dispatch_gate_is_registered_with_executable_eval() -> None:
 
 
 def test_packaged_station_reference_resolves_after_isolated_install(tmp_path: Path) -> None:
-    isolated = tmp_path / "standalone-loom-code"
-    shutil.copytree(PLUGIN, isolated)
-
-    for relative in (Path("skills/build/SKILL.md"), Path("skills/closing-review/SKILL.md")):
-        station = isolated / relative
-        target = (station.parent / "../../references/dispatch-profile.md").resolve()
+    for station in STATIONS:
+        isolated = tmp_path / station.parent.name
+        shutil.copytree(station.parent, isolated, symlinks=True)
+        link = "references/dispatch-profile.md"
+        assert f"]({link})" in (isolated / "SKILL.md").read_text(encoding="utf-8")
+        target = (isolated / link).resolve()
         assert target.is_relative_to(isolated.resolve())
         assert target.is_file()
 

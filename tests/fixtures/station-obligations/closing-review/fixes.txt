@@ -1,0 +1,1 @@
+\b(?:share|have)\b.*\bdefect class\b.*\bBuild\b.*\b(?:one|single) hand-off\b

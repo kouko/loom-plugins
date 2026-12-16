@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CODE = ROOT / "loom-code"
 BUILD_TEXT = (CODE / "skills/build/SKILL.md").read_text(encoding="utf-8")
 SECTION_2 = BUILD_TEXT.split("## 2. Implement test first", 1)[1].split("## 3.", 1)[0]
+SECTION_2 += (CODE / "skills/build/references/fix.md").read_text(encoding="utf-8")
+SECTION_2 += (CODE / "skills/build/references/implementation.md").read_text(encoding="utf-8")
 
 
 TREES = ("loom-code", "loom-design", "loom-workflow")

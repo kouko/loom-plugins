@@ -24,7 +24,7 @@ from pathlib import Path
 from prose_pin import flat_prose as _flat
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
+REFERENCES = ROOT / "loom-code/skills/build/references"
 RECIPE = REFERENCES / "adversarial-code.md"
 ADVERSARY = ROOT / "loom-code/agents/adversary.md"
 
@@ -93,7 +93,7 @@ def test_procedure_sentence_in_both_files_rejected() -> None:
 def test_case_class_check_recipe_row_dropped_goes_red(tmp_path: Path) -> None:
     """Dropping a case class row from the code recipe must redden the test named for it."""
     shutil.copytree(ROOT / "loom-code", tmp_path / "loom-code", ignore=shutil.ignore_patterns("__pycache__"))
-    recipe = tmp_path / "loom-code/skills/closing-review/references/adversarial-code.md"
+    recipe = tmp_path / "loom-code/skills/build/references/adversarial-code.md"
     text = recipe.read_text(encoding="utf-8")
     # Bounded by pipes rather than by line: the routing suite's reword guard
     # can fold this table onto one line, and the row must still be findable.

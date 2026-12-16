@@ -1,8 +1,13 @@
 # Changelog
 
-## [3.104.1] — 2026-12-16 — Count on-demand skill discovery
+## [3.105.1] — 2026-12-16 — Count on-demand skill discovery
 
 - budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.36.1. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
+
+## [3.105.0] — 2026-12-16 — Separate Build and Closing Review procedures
+
+- Build now carries the adversarial test recipes and repair instructions. Closing Review evaluates the resulting evidence using its own guidance.
+- Both skills use shorter entries that direct agents to the procedures they need, including recovery steps when a check fails.
 
 ## [3.104.0] — 2026-12-16 — coding-style carries the dbt model style
 

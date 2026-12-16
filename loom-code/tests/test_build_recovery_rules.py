@@ -20,9 +20,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from prose_pin import split_sentences  # noqa: E402
+from prose_pin import affirms, split_sentences  # noqa: E402
 
 SKILL = "loom-code/skills/build/SKILL.md"
+REFERENCES = Path(SKILL).parent / "references"
 
 GATE_MARKER = "<!-- gate: build.absence-recovery -->"
 GATE_END = "<!-- /gate -->"
@@ -84,19 +85,31 @@ def _normalize(text):
     return " ".join(text.split())
 
 
+def test_recovery_bound_is_available_before_reentry():
+    entry = _read()
+    assert "](references/recovery.md)" in entry
+    assert "../closing-review" not in entry
+    passage = _recovery_passage()
+    rule = ("A second entry", "is the last one allowed")
+    assert affirms("A second entry is the last one allowed.", *rule)
+    assert not affirms("A second entry is never the last one allowed.", *rule)
+    assert affirms(passage, *rule)
+
+
 def _early_sections():
     """Return §1 and §2 — everything a no-task run reads before it would exit."""
     content = _read()
     start = content.index(SCOPE_HEADING)
     end = content.index(VERIFY_HEADING)
-    return _normalize(content[start:end])
+    return _normalize(content[start:end] + "\n" + (REFERENCES / "implementation.md").read_text()
+                      + "\n" + (REFERENCES / "fix.md").read_text())
 
 
 def _recovery_passage():
     """The `build.absence-recovery` gate block: the rule and the paragraphs
     that continue it. A second copy of the mapping one paragraph over
     (ADV-01) is still inside this block."""
-    content = _read()
+    content = (REFERENCES / "recovery.md").read_text()
     start = content.index(GATE_MARKER)
     end = content.index(GATE_END, start)
     return _normalize(content[start + len(GATE_MARKER):end])
@@ -147,7 +160,7 @@ def test_RL_02_no_second_copy_of_the_artifact_station_mapping():
 def test_RL_12_the_pointer_is_not_a_second_copy_of_the_rule():
     """The early pointer points; it does not restate §3's absence rule, and §3
     states that rule exactly once, nor does it name another station."""
-    content = _read()
+    content = _read() + "".join(path.read_text() for path in REFERENCES.glob("*.md"))
     early = _early_sections()
 
     if content.count(GATE_MARKER) != 1:
@@ -160,7 +173,7 @@ def test_RL_12_the_pointer_is_not_a_second_copy_of_the_rule():
     operative = [
         "distinct antecedent",
         "re-run, never re-dispatched",
-        "runs this section from step 1",
+        "runs the integration procedure from step 1",
         "loom-code/contract/manifest.yaml",
         "stations[].produces",
         "actions[].owner",
