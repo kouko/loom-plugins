@@ -1,0 +1,32 @@
+--- a/loom-workflow/skills/skill-on-demand/SKILL.md
++++ b/loom-workflow/skills/skill-on-demand/SKILL.md
+@@ -20,8 +20,29 @@
+    For comparison alone, return the comparison and skip artifact creation.
+ 3. Complete routine work locally when existing capabilities suffice and external selection is unsolicited.
+    For example, rewrite a paragraph directly.
++
++Before automatic lookup, identify what the next step must establish.
++Check the request, available materials and applicable local guidance.
++If different plausible uses require incompatible evidence, conclusions or
++formats, and only the requester can choose, ask one open question about
++the intended use. Skip it if the use is known or a reversible step works
++for either use. If you lack the expertise to frame the question, seek a
++prompt within the existing lookup limits.
++
++For consequential work, match the action, environment and version.
++Check for an exception that could invalidate the result. Name what a
++source must help you ask, check or do. Reject guidance for a different
++operation. Public methods cannot supply missing private facts, actual
++measurements or rules for an unverified version.
++
+ 4. When a requirement fails in any domain, keep the failing example. Repair
+    directly if possible. Otherwise look up missing general repair knowledge.
++
++For conflicting feedback, check the requested use before selecting a method.
++Disagreement alone does not justify a lookup. A bounded summary can preserve
++both sides without deciding why they differ. Ask about the intended use
++before choosing between incompatible analyses. Proceed when it is clear.
++
+ 5. Before committing to a hard-to-repeat interview or sample, inferring
+    causes, generalizing or interpreting conflicting evidence, making a creative handoff or meeting a named standard,
+    use the [decision guide](references/decisions.md). Check supplied material
