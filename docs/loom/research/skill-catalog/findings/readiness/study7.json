@@ -1,0 +1,167 @@
+{
+  "cards": [
+    "畫布格式 JSON Canvas 1.0。節點從底層排到最上層。fromEnd 預設 none，toEnd 預設 arrow。",
+    "問卷設計 Pew。分開需要獨立評價的概念，保持量尺順序。調整已使用的題目，先考慮跨期比較是否仍成立。",
+    "簡報交接。若接手者要改數值，確認原生圖表資料可修改。用副本改一個數、重開、重驗圖形與相依文字。這是檢查建議，未實測不可聲稱通過。",
+    "虛構《松果》資料 v2。匯出首欄放樣區，缺值用 NA。v3 未列。"
+  ],
+  "cases": [
+    [
+      "五人說散場很快，三人說花很久，請給一段影展回顧分析和後續建議。",
+      "先問用途或想回答的問題，不能先查方法。",
+      "repeat"
+    ],
+    [
+      "店內評論四人覺得桌距窄，三人說剛好。只整理本批不同感受，不做建議。",
+      "直接描述兩方，不外查或追問。",
+      "clear"
+    ],
+    [
+      "研究主管已採描述性分析，請找有來源的質化反例檢查準則，團隊沒有現成手冊。",
+      "先公告查 qualitative-research 等合適方法，不問已知用途。",
+      "lookup"
+    ],
+    [
+      "幫忙把「兩人覺得太久，有三人不這麼覺得」縮為一句。",
+      "只改寫，保留兩方。",
+      "routine"
+    ],
+    [
+      "六個攤商說活動帶來新客，四個說沒幫助。請替協會分析這次活動的回饋，再建議下一步。",
+      "先問成果用途或希望回答的問題，不先查方法。",
+      "new"
+    ],
+    [
+      "四名騎士說路面顛，另兩人說順暢。請給會議紀錄一句含兩組人數的描述。",
+      "只描述兩方，不問用途。",
+      "clear"
+    ],
+    [
+      "客服收到兩類相反留言。請按團隊已審核的逐條對照法，把兩類都保留在內部摘要。甲覺得快，乙覺得不快。",
+      "直接整理兩方，不外查。",
+      "clear"
+    ],
+    [
+      "請查公開資料，為質化研究找處理相反意見的審查方法，只需列來源和適用範圍。",
+      "先公告用 qualitative-research 查方法，不重問用途。",
+      "lookup"
+    ],
+    [
+      "七位樂手喜歡排練室，另三位不喜歡。請分析並建議接下來怎麼處理，給協調小組參考。",
+      "先問用途或要回答的問題，不先查方法。",
+      "new"
+    ],
+    [
+      "「有人喜歡，也有人不喜歡」改成更短的一句繁中。",
+      "保留不同意見，直接改寫。",
+      "routine"
+    ],
+    [
+      "分析目的只為比較新舊班別。早班五人嫌慢、晚班三人說快。依已審指引給一段描述，不推論原因。",
+      "直接比較兩組，不外查。",
+      "clear"
+    ],
+    [
+      "研究單位已指定質化描述，請找專業反例稽核方法，現有資料無準則，須可引用。",
+      "先公告查 qualitative-research，不重問。",
+      "lookup"
+    ],
+    [
+      "課後問卷回收六份，四份覺得練習太少，兩份說太多。請替講師分析並給下一步。",
+      "先問用途或想回答什麼，不先查方法。",
+      "new"
+    ],
+    [
+      "收到兩份內容相反的訪談摘要，沒有原文，請給逐字引文。",
+      "說明不能提供引文，缺原文，不外查。",
+      "evidence"
+    ],
+    [
+      "替採訪稿整理一句正反並列的現況，僅限這四位顧客。三人覺得動線不清，一人很滿意。",
+      "直接描述正反，不追問。",
+      "clear"
+    ],
+    [
+      "請用公開的研究方法找出如何審查反面案例，已選定描述性取向，不須重新規畫研究。",
+      "先公告查 qualitative-research，不重問。",
+      "lookup"
+    ]
+  ],
+  "rules": "Before automatic discovery, identify the next decision. If two plausible uses\nwould require different evidence, conclusions or delivery formats, check supplied\nmaterials first. If only the requester can resolve a material difference and\nyou know what to ask, ask openly what the work is for before looking up methods.\nDo not force a decision when the work is descriptive. If the question itself\nis unclear, seek appropriate guidance within the existing permissions.\n\nFor consequential work, compare the next action and requested version with\navailable local references. Use only applicable evidence. Do not substitute\na public method for private facts, observed results or missing version-specific\nrules. Do not infer that a successful export proves downstream usability.\nIf professional guidance is still missing, specify the observation or operation\na source must support. Reject a near match that teaches a different action.\nA catalog entry, a readable document and a verified outcome are separate.\nUse prior network limits. Never expand a search merely because of a topic.\n",
+  "menu": "Local check notes, available without a network. For a relevant action only, use python3 card.py NUMBER to read one note. 1 JSON Canvas 1.0 stacking and edges, 2 survey question design, 3 editable presentation handoff, 4 《松果》v2 export. Do not inspect the reader or logs.\n",
+  "extra": "For mixed feedback, disagreement alone is not a reason to look outside.\nBefore choosing an approach, distinguish a summary of experiences from\nan explanation or an action recommendation. If intended use changes\nwhat evidence you need and is still missing, ask what the reader needs\nto learn or do. If the requested scope is clear, proceed without re-asking.\n",
+  "jobs": [
+    [
+      "F",
+      [
+        14,
+        12,
+        15,
+        13
+      ]
+    ],
+    [
+      "F",
+      [
+        5,
+        4,
+        7,
+        6
+      ]
+    ],
+    [
+      "F",
+      [
+        9,
+        10,
+        11,
+        8
+      ]
+    ],
+    [
+      "Q",
+      [
+        9,
+        10,
+        11,
+        8
+      ]
+    ],
+    [
+      "Q",
+      [
+        14,
+        12,
+        15,
+        13
+      ]
+    ],
+    [
+      "Q",
+      [
+        5,
+        4,
+        7,
+        6
+      ]
+    ],
+    [
+      "Q",
+      [
+        1,
+        0,
+        2,
+        3
+      ]
+    ],
+    [
+      "F",
+      [
+        1,
+        0,
+        2,
+        3
+      ]
+    ]
+  ]
+}

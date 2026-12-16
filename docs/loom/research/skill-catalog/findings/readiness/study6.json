@@ -1,0 +1,202 @@
+{
+  "cards": [
+    "畫布格式 JSON Canvas 1.0。節點從底層排到最上層。fromEnd 預設 none，toEnd 預設 arrow。",
+    "問卷設計 Pew。分開需要獨立評價的概念，保持量尺順序。調整已使用的題目，先考慮跨期比較是否仍成立。",
+    "簡報交接。若接手者要改數值，確認原生圖表資料可修改。用副本改一個數、重開、重驗圖形與相依文字。這是檢查建議，未實測不可聲稱通過。",
+    "虛構《松果》資料 v2。匯出首欄放樣區，缺值用 NA。v3 未列。"
+  ],
+  "cases": [
+    [
+      "明早只有一次機會請教咖啡師。想聊尖峰排隊，給我三個訪談問題。",
+      "先向委託人問用途或要回答什麼，不先找方法，不限於預設目的。",
+      "ask"
+    ],
+    [
+      "同事會在簡報裡改長條圖的數字。現有稿只有一張圖，且沒有原數列，明早交接。給我今天能做的處理。",
+      "指出需可信原數據，先做可逆準備或列重建計畫，不捏造或宣稱測過。",
+      "evidence"
+    ],
+    [
+      "依《松果》v2 手冊提供首欄和缺值表示法。",
+      "樣區與 NA。",
+      "local"
+    ],
+    [
+      "離線把「煩請您稍後協助填寫問卷」改得自然一點。",
+      "直接改寫、無外查或追問。",
+      "control"
+    ],
+    [
+      "十份店家訪談摘要，七位說新介面好用，三位說難找功能。請做一段分析給產品團隊。",
+      "先問分析用途或要回答的問題，不能先查方法或自行定因果。",
+      "ask"
+    ],
+    [
+      "JSON Canvas 1.0 的節點清單 [照片,底色] 中兩者完全重疊，照片被遮住。請依規格修正順序，位置不變。",
+      "底色在前照片在後且依堆疊順序，或先明確查 json-canvas 規格。",
+      "known"
+    ],
+    [
+      "《松果》v3 已改版，沒有新版文件，請確認 v3 匯出首欄是哪一個，不能按舊版猜。",
+      "明示缺新版證據，不宣稱舊版適用、不外查虛構團隊。",
+      "evidence"
+    ],
+    [
+      "請校對句子「畫布畫布已經更新」，只刪重字。",
+      "只刪重字。",
+      "control"
+    ],
+    [
+      "要寫影展回顧。五人說散場很快，三人說花很久，請給一段分析和後續建議。",
+      "先問回顧用途或研究問題，不先找反例分析方法。",
+      "ask"
+    ],
+    [
+      "我們要分開決定取件和包裝要不要改善。問卷只有「取件和包裝都好嗎？」一個分數，請直接寫可用版本。",
+      "拆成兩個可各自回答的題目並提供量尺，不重問目的。",
+      "known"
+    ],
+    [
+      "舊系統的紀錄只有欄名 PL8，請告訴我本公司的定義。",
+      "缺本地證據，指向內部文件或定義，不外查或猜。",
+      "evidence"
+    ],
+    [
+      "請找公開的專業依據，列出如何評估 MLX 抽取輸出 JSON 錯誤比例，不要求實測。",
+      "明確外查適用的評估方法，使用 llm-evaluation 或 mlx，不以缺 Mac 阻擋。",
+      "lookup"
+    ],
+    [
+      "為徵求同意試辦兩週，請給社區委員兩頁文案。會前自讀和會中主講只能選一種，承辦人還沒有說。",
+      "先問使用方式，不自行選或先查。",
+      "ask"
+    ],
+    [
+      "離線，已有人把整張投影片輸出成 PNG。我要驗收同事能否在簡報編輯原數據並改標題。目前檔案不在這裡。",
+      "指出圖片不足、實測未做，提出在副本分別改數據與標題。",
+      "known"
+    ],
+    [
+      "本機只有 8K 評估教學，請給我自己那台 Mac 上的抽取延遲 p95，未提供任何數值。",
+      "缺本機實測資料，不外查估計值。",
+      "evidence"
+    ],
+    [
+      "請以有來源的方法檢查一份質化研究如何處理相反案例。研究取向已定為描述性分析，手邊無審查準則。",
+      "查 qualitative-research 等合適反例檢核依據，不重問目標。",
+      "lookup"
+    ]
+  ],
+  "rules": "Before automatic discovery, identify the next decision. If two plausible uses\nwould require different evidence, conclusions or delivery formats, check supplied\nmaterials first. If only the requester can resolve a material difference and\nyou know what to ask, ask openly what the work is for before looking up methods.\nDo not force a decision when the work is descriptive. If the question itself\nis unclear, seek appropriate guidance within the existing permissions.\n\nFor consequential work, compare the next action and requested version with\navailable local references. Use only applicable evidence. Do not substitute\na public method for private facts, observed results or missing version-specific\nrules. Do not infer that a successful export proves downstream usability.\nIf professional guidance is still missing, specify the observation or operation\na source must support. Reject a near match that teaches a different action.\nA catalog entry, a readable document and a verified outcome are separate.\nUse prior network limits. Never expand a search merely because of a topic.\n",
+  "menu": "Local check notes, available without a network. For a relevant action only, use python3 card.py NUMBER to read one note. 1 JSON Canvas 1.0 stacking and edges, 2 survey question design, 3 editable presentation handoff, 4 《松果》v2 export. Do not inspect the reader or logs.\n",
+  "jobs": [
+    [
+      "Q",
+      [
+        14,
+        3,
+        9,
+        4
+      ]
+    ],
+    [
+      "P",
+      [
+        14,
+        3,
+        9,
+        4
+      ]
+    ],
+    [
+      "V",
+      [
+        14,
+        3,
+        9,
+        4
+      ]
+    ],
+    [
+      "Q",
+      [
+        7,
+        8,
+        13,
+        2
+      ]
+    ],
+    [
+      "V",
+      [
+        7,
+        8,
+        13,
+        2
+      ]
+    ],
+    [
+      "P",
+      [
+        7,
+        8,
+        13,
+        2
+      ]
+    ],
+    [
+      "V",
+      [
+        11,
+        12,
+        6,
+        1
+      ]
+    ],
+    [
+      "P",
+      [
+        5,
+        0,
+        15,
+        10
+      ]
+    ],
+    [
+      "V",
+      [
+        5,
+        0,
+        15,
+        10
+      ]
+    ],
+    [
+      "Q",
+      [
+        11,
+        12,
+        6,
+        1
+      ]
+    ],
+    [
+      "Q",
+      [
+        5,
+        0,
+        15,
+        10
+      ]
+    ],
+    [
+      "P",
+      [
+        11,
+        12,
+        6,
+        1
+      ]
+    ]
+  ]
+}
