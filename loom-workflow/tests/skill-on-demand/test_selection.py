@@ -89,15 +89,27 @@ def test_version_and_evidence_limits_are_in_the_bundled_guide():
 
 
 def test_counterexample_before_lookup_and_selective_repair():
-    before, delivery = ENTRY.read_text().split("## Resume delivery")
+    before, discovery = ENTRY.read_text().split("## Find and verify")
+    _, delivery = discovery.split("## Resume delivery")
     assert requires(before, "Find one plausible case where the proposed question, check or method could fail.")
     assert requires(delivery, "Retest the same case and every affected requirement.")
     assert requires(delivery, "Restore any lost requirement while keeping independent fixes.")
+    assert requires(delivery, "Keep the supported original when a change adds no demonstrable benefit.")
     assert requires(delivery, "If only a citation is missing, add it without rewriting supported text.")
 
 
 def test_preserve_scope_and_correct_false_content():
     guide = (ENTRY.parent / "references/decisions.md").read_text()
+    assert requires(guide, "Preserve the impact relevant to the decision.")
+    assert requires(guide, "Do not restore a disproved claim to match a draft.")
     assert requires(guide, "Correct claims contradicted by applicable evidence.")
     assert requires(guide, "Require automatic updates only when the task or governing standard requires them.")
     assert requires(guide, "Separate source claims from checks you design.")
+
+
+def test_handoff_preserves_requested_update_method():
+    guide = (ENTRY.parent / "references/decisions.md").read_text()
+    assert requires(guide, "If final consistency is enough, allow manual edits.")
+    assert requires(guide, "If manual updates are required, test the manual workflow.")
+    assert requires(guide, "If automation is required, change only the input and observe the dependent result.")
+    assert requires(guide, "Test independent title editing separately only when required and allowed.")

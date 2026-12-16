@@ -20,13 +20,16 @@ narrow the claim and identify what another interview would need to establish.
 Use a case consistent with the request. Ask what could still go wrong if
 the proposed check passed. Keep this check local when the evidence suffices.
 
-- Before an interview, try answering as someone who did not choose to stop
-  and took no further action. Ask what happened at the last step and what,
-  if anything, followed. Preserve the impact relevant to the decision.
+- Before an interview, try an answer that challenges your assumption while
+  fitting the participant's experience. For example, in a study of interrupted
+  tasks, someone may have stopped involuntarily and taken no further action.
+  Ask what happened at the last step and what, if anything, followed.
+  Preserve the impact relevant to the decision.
 - For a handoff, distinguish the outcome from the implementation. Require
   automatic updates only when the task or governing standard requires them.
-  If final consistency is enough, allow manual edits. If automation is
-  required, change only the input and observe the dependent result.
+  If final consistency is enough, allow manual edits. If manual updates
+  are required, test the manual workflow. If automation is required,
+  change only the input and observe the dependent result.
   Reopen a copy to check persistence when that matters.
 - For research, test an alternative explanation against the same observations.
   Preserve the counts and limits of the evidence. Correct claims contradicted
@@ -49,7 +52,7 @@ this task. Keep a different version as a lead until compatibility is verified.
 | Interpret mixed feedback | Ask what the reader needs to learn or do if the deliverables diverge. For a descriptive brief, preserve both accounts. | A fast completion can still feel slow. A minority account alone does not establish a cause or require another lookup. |
 | Validate a JSON Canvas 1.0 return edge | With the applicable specification, omitted ends default to `none` at the start and `arrow` at the destination. Check the intended source and target. | A correct edge can omit both properties. Swapping the nodes can reverse the meaning while the file still parses. |
 | Judge an icon at 32 px | Inspect the actual small rendering for lost details. Require audience observations for claims about recognition rates. | Multi-size export only verifies output dimensions. The fixed key `design` is not a search term. |
-| Hand off an editable chart | Change a value and title independently in a copy, reopen it and check dependent claims. | If the original data is missing, ask for a trusted series or identify what remains uncertain. A screenshot alone cannot prove editability. |
+| Hand off an editable chart | Use a copy and follow the requested update method. Reopen it and check dependent claims. Test independent title editing separately only when required and allowed. | If the original data is missing, ask for a trusted series or identify what remains uncertain. A screenshot alone cannot prove editability. |
 
 ## Select fragments after discovery
 
