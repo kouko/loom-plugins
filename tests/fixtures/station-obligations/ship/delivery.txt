@@ -1,0 +1,1 @@
+\buse\b.*--goal merged\b.*\bretained feature branch\b

@@ -14,6 +14,7 @@ SKILLS = (
     "loom-code/skills/closing-review",
     "loom-code/skills/coding-style",
     "loom-code/skills/external-review",
+    "loom-code/skills/ship",
     "loom-code/skills/write-plan",
     "loom-workflow/skills/independent-advisor",
     "loom-workflow/skills/git-memory",
@@ -111,7 +112,7 @@ def _check_links(skill):
             text = text.replace("loom-workflow/skills/handoff/", "")
         # A public entry does not expose its numbered sections or fragments.
         assert not re.search(
-            r"(?:\bbuild|\bclosing[- ]review|\bloom-[\w-]+:[\w-]+|/SKILL\.md)"
+            r"(?:\bbuild|\bwrite[- ]plan|\bclosing[- ]review|\bloom-[\w-]+:[\w-]+|/SKILL\.md)"
             r"[`)]*(?:['’]s)?\s*(?:#|(?:§|section\s+)\s*\d)", text, re.I
         ), source
         links = set(re.findall(r"\]\(\s*([^)#\s]+)", text))
@@ -242,6 +243,7 @@ def test_runtime_references_in_isolation(tmp_path, directory):
         "[escaped](..%2Fother%2FSKILL.md%2Fprivate.md)",
         "See `loom-code:closing-review` §4.",
         "Follow Build section 3.",
+        "Follow Write-Plan section 3.",
         "[private](../sibling/SKILL.md#internal)",
         "`loom-code/contract/private.yaml`",
         "`<loom-code>/scripts/loom_checker/private.py`",
