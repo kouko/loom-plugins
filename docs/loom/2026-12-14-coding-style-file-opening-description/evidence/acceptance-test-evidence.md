@@ -1,6 +1,26 @@
 # coding-style file-opening description rule — acceptance test evidence
 
-Tried on 2026-12-16, in a clean copy of the project at f709d236b (full sha f709d236bbe2367cb42074683a9d48ad07c09f86).
+Tried on 2026-12-17, in a clean copy of the project at 2351496afd8fcae60f140a3cdf79875fd7ec7aea.
+
+## Re-run after fix (8a954a0d0..2351496af), 2026-12-17
+
+- Setup: `git worktree add --detach <scratch>/at-rerun 2351496afd8fcae60f140a3cdf79875fd7ec7aea`; `git rev-parse HEAD` = 2351496afd8fcae60f140a3cdf79875fd7ec7aea, `git status --short` empty. Skill used straight from the clean copy as before (setup check passed).
+- Fix range: 223 files changed (merge of origin/main 13b0f9c5c bringing #222, #224, #225, #226, plus release re-bump). `git diff --name-only 8a954a0d0 HEAD | grep -E '^loom-code/(skills/coding-style|scripts/checker)'` -> no output; `grep -i -E 'coding-style|coding_style|dbt'` over the same list -> no output.
+- Byte identity vs the earlier tested commit: `git diff --stat f709d236b HEAD -- loom-code/skills/coding-style 'loom-code/tests/test_coding_style*' loom-workflow/skills/dbt-model-style loom-workflow/tests/scripts/test_dbt_model_style_compaction.py tests/test_coding_style_dbt_copy_identity.py` -> empty.
+- Release re-bump 2351496af: loom-code 3.105.0 -> 3.106.0 (trunk is at 3.105.1); CHANGELOG gains `## [3.106.0] — 2026-12-17 — coding-style requires a file-opening description`. `pytest loom-code/tests/test_write_plan_station_text.py -k release_metadata` -> 1 passed.
+- Targeted tests at HEAD (same commands as the run below): coding-style set -> 38 passed in 0.90s; dbt set -> 8 passed in 0.23s.
+- Checker spot check (`python3 loom-code/skills/coding-style/scripts/checker_minimal.py <file>`):
+  ```
+  miss.py    -> miss.py:1: missing file-opening description    exit=1
+  miss.sh    -> miss.sh:1: missing file-opening description    exit=1   (shebang, no comment)
+  miss.ts    -> miss.ts:1: missing file-opening description    exit=1
+  miss.swift -> miss.swift:1: missing file-opening description exit=1
+  ok_shebang.py, ok_shebang.sh, ok.ts, ok.swift -> no output, exit=0
+  validate_header.py references/example-model.sql -> "✓ 1 file(s) clean." exit=0
+  ```
+- Rows 1-4: carried over. The fix diff touches no file of the coding-style skill, its checker, its tests, or the dbt model style; the rows below are the earlier run at f709d236bbe2367cb42074683a9d48ad07c09f86, and the checks above reproduce their results at HEAD.
+
+## Earlier run at f709d236bbe2367cb42074683a9d48ad07c09f86, 2026-12-16
 
 Setup: `git worktree add --detach <scratch>/at-head f709d236bbe2367cb42074683a9d48ad07c09f86` and, for the before/after comparison, `git worktree add --detach <scratch>/at-base aa2f941bf`. The README installs the plugin from the marketplace, which serves the published release, not this commit; the skill is a folder of text plus two Python 3 scripts, so it was used straight from the clean copy (`python3` 3.x, no extra packages). The checker ran in the clean copy without any install step (setup check passed).
 
