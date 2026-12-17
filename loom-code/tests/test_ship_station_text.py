@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from prose_pin import has_negation, split_sentences
+from prose_pin import affirms, has_negation, split_sentences
 
 SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
 
@@ -40,6 +40,17 @@ def test_ship_routes_operations_separately():
     assert len({path for _, path in routes.values()}) == len(routes)
     for key in ("ci", "land"):
         assert "## Risks and rollback" not in _procedure(key)
+    ci = " ".join(_procedure("ci").split())
+    for verb, literal, context in (
+        ("use", "read-only `delivery`", "standalone CI lookup"),
+        ("Limit", "continuous polling", "active PR-opening process"),
+    ):
+        sample = f"{verb} {literal} {context}."
+        assert affirms(sample, verb, literal, context)
+        assert not affirms(f"Never {sample}", verb, literal, context)
+        assert affirms(ci, verb, literal, context)
+    assert "Observation belongs only to the active PR-opening process" not in ci
+    assert "--repair delivery --goal published" in _procedure("delivery")
 
 
 def _validate_recovery_layout(skill, tests=None):

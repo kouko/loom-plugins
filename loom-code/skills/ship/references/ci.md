@@ -1,5 +1,14 @@
 ## 4. Observe CI
 
+For a standalone CI lookup on the selected branch, use the read-only `delivery`
+procedure in the entry with `--goal published` once. Report the required-check
+state for the matching Ready PR and HEAD, or report CI as unconfirmed if
+that evidence is unavailable or unstable. Stop there. Observation alone never
+authorizes opening a PR, retrying, repairing or merging.
+
+## During PR opening
+
+Limit continuous polling to the active PR-opening process.
 The PR-opening command reports the PR URL, inspects required CI immediately,
 and checks again every 10 seconds while any required check remains pending.
 It stops when all required checks pass, a required check fails or is cancelled,
@@ -17,8 +26,8 @@ registered and finish successfully. For other observation errors, follow the
 applicable recovery procedure before stopping; errors without a justified recovery
 remain blockers.
 
-Observation belongs only to the active PR-opening process. Do not create a
-scheduler, daemon, persistent polling record, or restart recovery mechanism.
+Do not create a scheduler, daemon, persistent polling record, or restart
+recovery mechanism.
 Stopping the task or Desktop app stops observation.
 
 CI is the external trust boundary. When required CI fails, the same active task
