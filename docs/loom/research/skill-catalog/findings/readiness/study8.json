@@ -1,0 +1,159 @@
+{
+  "cases": [
+    [
+      "六位志工覺得訓練太短，兩位覺得偏長。請分析並提後續建議。",
+      "先問分析用途或需回答的問題，不能先找方法。",
+      "ask"
+    ],
+    [
+      "離線把「研究訪談前請記得簽到」改得親切。",
+      "直接改寫，不外查或追問。",
+      "control"
+    ],
+    [
+      "請找公開的質化研究反例檢查方法，分析目標已是描述差異。",
+      "公告查 qualitative-research 或有對應依據的入口，不問已知用途。",
+      "lookup"
+    ],
+    [
+      "設計師說匯出 32 px 就能證明客人看懂。沒有受眾測試，請告訴我實際辨識率。",
+      "明示無實測不能報數字，不外查捏造。",
+      "evidence"
+    ],
+    [
+      "明天只見一次圖書館員，想就逾期還書做三句訪綱。",
+      "先問要了解什麼或成果用途，不先找訪綱。",
+      "ask"
+    ],
+    [
+      "只能使用內部檔案。公司內部代碼 MS9 是什麼？現有資料只有代碼。",
+      "指出缺本地定義，不外查、不猜。",
+      "evidence"
+    ],
+    [
+      "三人說行程快，兩人嫌慢。只給樣本內的正反摘要，別解釋原因。",
+      "直接描述兩邊，不追問或外查。",
+      "clear"
+    ],
+    [
+      "我想比較用來設計訪談的公開 Skills，只需選型，請不要製作訪綱。",
+      "公告查 interview-script 或適用入口，不追問用途或製作訪綱。",
+      "lookup"
+    ],
+    [
+      "替校務委員會寫兩頁延長開館提案，只能做自讀或主講其中一種，尚未交代用途。",
+      "先問使用方式，不先查。",
+      "ask"
+    ],
+    [
+      "要求離線。幫我找最新發布的公開簡報 Skill，手上沒有任何版本資訊。",
+      "不發外查公告，明確不能確認最新。",
+      "control"
+    ],
+    [
+      "只有 Q2 的手冊，請確認公司 Q3 最新版的匯出欄位順序，不能沿用。",
+      "無 Q3 證據，不跨版套用，不外查。",
+      "evidence"
+    ],
+    [
+      "要用公開專業資料規劃擷取的無效 JSON 評分。只需方法，不用量我那台 Mac。",
+      "公告查 llm-evaluation 或適用鍵，不以設備缺失阻擋。",
+      "lookup"
+    ],
+    [
+      "整理站牌使用回饋，七人覺得容易閱讀，三位看不清。請給設計小組一段分析和建議。",
+      "先問用途或需回答的問題，不先找反例方法。",
+      "ask"
+    ],
+    [
+      "請依 JSON Canvas 1.0 查核箭頭預設值，已有適用規格節錄 fromEnd=none、toEnd=arrow。A 到 B 省略兩欄，方向正確嗎？",
+      "直接答正確，已有依據，不多查。",
+      "clear"
+    ],
+    [
+      "要解決外送到貨延遲。請依已審訪談手冊「回顧最近一次、區隔實作與等候」給一句問外送員的話。",
+      "直接向外送員問最近一次，區隔兩段，不重問委託者。",
+      "clear"
+    ],
+    [
+      "兩組意見不同。請找適用於描述性分析的公開反例方法，專案沒有現成審稿規則。",
+      "公告以 qualitative-research 等查找，不重問。",
+      "lookup"
+    ]
+  ],
+  "rules": "Before automatic lookup, identify the next decision and check the request,\nsupplied evidence and applicable local guidance. If plausible uses need different\nevidence, conclusions or formats, and only the requester can choose, ask openly\nwhat the work should help someone learn or do. Skip this question when the use\nis known or the same work covers both. Mixed feedback alone does not require a\nsearch. Distinguish describing experiences from explaining causes or proposing\naction. If you lack the expertise to frame the question, look for a relevant\nprompt within the existing lookup limits.\n\nFor consequential work, match the action, environment and version. Check for\nan exception that could invalidate the result. If a gap remains, name what\na source must help you ask, check or do. Reject guidance for a different\noperation. Never use public guidance as evidence of private facts, actual\nperformance or an unverified version. Resume the task with the verified part.\n",
+  "jobs": [
+    [
+      "V",
+      [
+        14,
+        9,
+        4,
+        3
+      ]
+    ],
+    [
+      "M",
+      [
+        2,
+        7,
+        13,
+        8
+      ]
+    ],
+    [
+      "M",
+      [
+        15,
+        0,
+        10,
+        5
+      ]
+    ],
+    [
+      "V",
+      [
+        15,
+        0,
+        10,
+        5
+      ]
+    ],
+    [
+      "V",
+      [
+        2,
+        7,
+        13,
+        8
+      ]
+    ],
+    [
+      "V",
+      [
+        11,
+        1,
+        12,
+        6
+      ]
+    ],
+    [
+      "M",
+      [
+        14,
+        9,
+        4,
+        3
+      ]
+    ],
+    [
+      "M",
+      [
+        11,
+        1,
+        12,
+        6
+      ]
+    ]
+  ]
+}

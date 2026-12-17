@@ -996,7 +996,7 @@ class TestMeasureFailsClosed:
         assert cm.main(["--repo", str(repo), "--measure"]) == 0
         assert "skill count (counted): 30" in capsys.readouterr().out
 
-    def test_thirty_first_counted_skill_exceeds_budget(self, tmp_path, capsys):
+    def test_on_demand_admission_allows_32_counted_skills_and_rejects_33(self, tmp_path, capsys):
         repo = _measure_repo(tmp_path, words=10,
                              baseline_line="- session-start-baseline: <sha> 10 — measured")
         # The fixture already contains two counted skills.
@@ -1004,7 +1004,13 @@ class TestMeasureFailsClosed:
             skill = repo / "loom-code" / "skills" / f"skill-{number}" / "SKILL.md"
             skill.parent.mkdir(parents=True, exist_ok=True)
             skill.write_text("# Skill\n")
+        assert cm.main(["--repo", str(repo), "--measure"]) == 0
+        assert "skill count (counted): 32" in capsys.readouterr().out
+
+        overflow = repo / "loom-code" / "skills" / "overflow" / "SKILL.md"
+        overflow.parent.mkdir()
+        overflow.write_text("# Skill\n")
         assert cm.main(["--repo", str(repo), "--measure"]) == 1
         output = capsys.readouterr().out
-        assert "skill count (counted): 32" in output
-        assert "skill count 32 exceeds the loom budget of 31" in output
+        assert "skill count (counted): 33" in output
+        assert "skill count 33 exceeds the loom budget of 32" in output

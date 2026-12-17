@@ -17,7 +17,7 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[1]
 REFERENCE = PLUGIN / "references" / "antigravity-tools.md"
-LINK = "../../references/antigravity-tools.md"
+LINK = "references/antigravity-tools.md"
 STATIONS = ("build", "closing-review", "write-plan")
 AGENTS = ("implementer", "reviewer", "adversary", "acceptance-tester")
 CLAUDE_ONLY = ("Agent", "Task", "AskUserQuestion", "Bash", "Read", "Edit", "Write", "Skill")
@@ -67,11 +67,15 @@ def _claude_only_violations(text: str) -> list[str]:
 def test_each_station_points_to_the_reference_and_link_resolves() -> None:
     for station in STATIONS:
         skill = PLUGIN / "skills" / station / "SKILL.md"
-        link = LINK.removeprefix("../../") if station == "write-plan" else LINK
-        assert link in skill.read_text(), station
-        assert (skill.parent / link).is_file()
-        if station != "write-plan":
-            assert (skill.parent / link).resolve() == REFERENCE.resolve()
+        assert f"]({LINK})" in skill.read_text(), station
+        target = (skill.parent / LINK).resolve()
+        assert target.is_relative_to(skill.parent)
+        text = target.read_text(encoding="utf-8")
+        assert _claude_only_violations(text) == []
+        assert _plugin_agent_typenames(text) == []
+        assert SELF_TYPENAME in text
+        for role in AGENTS:
+            assert _role_dispatch_ok(text, role), (station, role)
 
 
 def test_reference_names_no_claude_only_tool_for_agy() -> None:
@@ -160,17 +164,15 @@ def test_role_dispatch_checks_accept_self_and_reject_plugin_typename() -> None:
 # OpenCode v2 mapping reference (W1-02).
 
 OPENCODE = PLUGIN / "references" / "opencode-tools.md"
-OPENCODE_LINK = "../../references/opencode-tools.md"
+OPENCODE_LINK = "references/opencode-tools.md"
 
 
 def test_stations_link_opencode_reference() -> None:
     for station in STATIONS:
         skill = PLUGIN / "skills" / station / "SKILL.md"
-        link = OPENCODE_LINK.removeprefix("../../") if station == "write-plan" else OPENCODE_LINK
-        assert link in skill.read_text(), station
-        target = (skill.parent / link).resolve()
-        if station != "write-plan":
-            assert target == OPENCODE.resolve()
+        assert f"]({OPENCODE_LINK})" in skill.read_text(), station
+        target = (skill.parent / OPENCODE_LINK).resolve()
+        assert target.is_relative_to(skill.parent)
         assert target.read_bytes() == OPENCODE.read_bytes()
 
 

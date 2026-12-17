@@ -44,7 +44,7 @@ from test_adversary_routing import recipe_kind, routed_recipe_files
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
+REFERENCES = ROOT / "loom-code/skills/build/references"
 PROTOCOL = REFERENCES / "adversarial.md"
 # Which recipe files exist is read from the routing table, never hand-listed:
 # the table is the one place a kind is given a recipe or has it taken away, so
@@ -301,7 +301,7 @@ def test_recipe_files_sit_beside_the_protocol() -> None:
     for kind, path in RECIPES.items():
         assert path.is_file(), (kind, path)
         assert path.parent == PROTOCOL.parent, (kind, path)
-    assert PROTOCOL.parent.parent.name == "closing-review", PROTOCOL
+    assert PROTOCOL.parent.parent.name == "build", PROTOCOL
     assert [p.name for p in REFERENCES.iterdir() if p.is_dir()] == [], (
         "the repository forbids a subfolder inside a skill subfolder"
     )

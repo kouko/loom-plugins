@@ -17,7 +17,7 @@ from prose_pin import affirms, flat_prose as _flat
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
+REFERENCES = ROOT / "loom-code/skills/build/references"
 PROTOCOL = REFERENCES / "adversarial.md"
 ADVERSARY = ROOT / "loom-code/agents/adversary.md"
 
@@ -390,7 +390,8 @@ ASK_TO_SKIP = re.compile(r"\bask(?:s)?\b[^.]{0,60}\bwhether to skip\b", re.I)
 def test_no_program_is_recorded_not_asked_about() -> None:
     """A1: no program yields a recorded outcome, never a question to the user."""
     for name, prose in (("adversary.md", ADVERSARY_PROSE), ("adversarial.md", ADVERSARIAL_REF),
-                        ("build/SKILL.md", BUILD_PROSE)):
+                        ("build/SKILL.md", BUILD_PROSE),
+                        ("integration.md", _flat(BUILD.parent / "references/integration.md"))):
         assert not ASK_TO_SKIP.search(prose), (name, ASK_TO_SKIP.search(prose))
     # The user's own plain-words skip stays.
     assert affirms(BUILD_PROSE, "The default is the full flow",

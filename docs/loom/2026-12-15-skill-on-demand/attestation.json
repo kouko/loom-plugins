@@ -1,0 +1,90 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-15-skill-on-demand",
+  "content_digest": "10189d378af4ac956fee8a6017ca48414e8803b1",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "6205bcba4b630fd4b0c3e6fc4982c2899ab48f7b",
+        "ran_at": "2026-12-15T11:45:22.977241+00:00",
+        "content_digest": "10189d378af4ac956fee8a6017ca48414e8803b1"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest -v loom-workflow/tests/skill-on-demand/test_adversarial_short_response.py",
+      "artifact": "loom-workflow/tests/skill-on-demand/test_adversarial_short_response.py",
+      "result": "pass",
+      "command_digest": "da7f0377029cf39bf81cd15059f95c48374432bc4f522c59ddee073bb3b59f5a"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest -v loom-workflow/tests/skill-on-demand/test_adversarial_cleanup_signal.py",
+      "artifact": "loom-workflow/tests/skill-on-demand/test_adversarial_cleanup_signal.py",
+      "result": "pass",
+      "command_digest": "aec379458d416cd14344568da84580b59ade3aa667256dbd139e726dd8dc0c49"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "review_code",
+      "vendor": "openai",
+      "model": "GPT-6 (inherited)",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "2f26540f9e2ef45e697f0c767db238cddc0a08d1",
+      "review_target_sha": "f6371f87d4c808aa515a7a472f8ec1279241728e",
+      "findings": []
+    },
+    {
+      "reviewer": "review_skill",
+      "vendor": "openai",
+      "model": "GPT-6 (inherited)",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "2f26540f9e2ef45e697f0c767db238cddc0a08d1",
+      "review_target_sha": "f6371f87d4c808aa515a7a472f8ec1279241728e",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "c7dcaea56786ab02468a06495506eb8b7de9cfc7",
+  "tested_commit": "6205bcba4b630fd4b0c3e6fc4982c2899ab48f7b",
+  "reviewed_commit": "f6371f87d4c808aa515a7a472f8ec1279241728e",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}

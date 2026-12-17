@@ -162,6 +162,9 @@ and observed result in the generated attestation:
 
 The first entry is a probe still in this change's store; the second is the
 same probe after graduation, named where the selected commit holds it.
+
+## Probe evidence
+
 A pytest probe's command names only its artifact: `finalize-review` refuses a
 run whose pytest summary shows deselected tests, no passed test, or no
 summary at all (for example `-q` stacked with a config file's `-q` into `-qq`).
@@ -228,8 +231,12 @@ An unsupported collector is unknown, while supported collection errors and
 confirmed non-membership still refuse the artifact. A zero-test summary
 from another framework does not override these positive result lines.
 
-For completed Xcode bundles, use the native-result declaration and reviewer
-`native_run` contract in `../SKILL.md` and `../../../agents/reviewer.md`.
+## Native evidence and hand-off
+
+For completed Xcode bundles, hand off the native-result declaration
+`{"command":"native-xcresult","artifact":"<committed Swift source>",
+"native_result":{"bundle":"<xcresult path>","target":"<target>","test_id":"<nodeIdentifier>"}}`
+and committed build/run provenance for independent `native_run` confirmation.
 This route checks pinned structured outcomes and target-qualified identity;
 it needs no source_to_test or global method-name uniqueness. The reviewer
 independently inspects committed build/run provenance. Native known negatives,

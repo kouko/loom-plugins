@@ -178,7 +178,7 @@ stem. For reused Swift outside the change's store, inspect committed source
 and build membership and instead return `source_to_test: {suite, test}` with
 the whole lines showing that XCTest case passing, or both that Swift Testing
 test and suite passing, as defined in
-[`adversarial.md`](../skills/closing-review/references/adversarial.md).
+[`probe-evidence.md`](../skills/closing-review/references/probe-evidence.md).
 The mapping identifies source and execution independently
 of the filename; never infer it from a passing name alone. Output that does not
 show the required pass gets no entry. The quote is later

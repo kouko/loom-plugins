@@ -1,0 +1,104 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-17-herdr-codex-sandbox-recovery",
+  "content_digest": "55ace7379bb2e392d582869bb770f140cfaec2ec",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "c06479ae88046691ae8d341356274dbe137db512",
+        "ran_at": "2026-12-17T02:33:23.611917+00:00",
+        "content_digest": "55ace7379bb2e392d582869bb770f140cfaec2ec"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/loom-herdr/test_herdr_permissions.py",
+      "artifact": "loom-workflow/tests/loom-herdr/test_herdr_permissions.py",
+      "result": "pass",
+      "command_digest": "3413404bf01f8c1fa59cabfb3a4ad77256c18f298a991476b0afa4967ffe8a3d"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "/root/review_skill",
+      "vendor": "codex",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "c04e2bf5988050958eb08e4c696cae109bcf3b66",
+      "review_target_sha": "2fba695b0d8f06d15eea4de8ae75534f0eeba7f4",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — Read the three primary vendor references; did not independently verify every secondary settings reference or local installed-version observation in the host investigation.",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2 reviewed only the fix delta; prior findings were empty. Affirmative and negation controls use the existing shared matcher correctly; no new finding.",
+        "Independently reran changed test_skill_md.py: 14 passed. No full suite or live Herdr operation was run by this reviewer.",
+        "Refreshed acceptance evidence explicitly carries prior live observations over because runtime instructions were unchanged. Acceptance 2 remains partial; other-host live recovery and schemas remain unverified. Round 1 secondary-source verification limitation remains."
+      ]
+    },
+    {
+      "reviewer": "/root/review_code",
+      "vendor": "codex",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "c04e2bf5988050958eb08e4c696cae109bcf3b66",
+      "review_target_sha": "2fba695b0d8f06d15eea4de8ae75534f0eeba7f4",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ARCHITECTURE.md present",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2: prior important tests finding fixed. Shared affirms requires Request, original-operation retry and escalation in the same affirmative sentence; positive and rejected-negation controls are present. Adjacent global-settings pin has matching controls.",
+        "Independently inspected fix delta and ran changed test_skill_md.py: 14 passed in 0.01s. No repository edits or full suite; review bounded to the fix.",
+        "Prior evidence limits remain: A2 terminal branches partly verified and other-host recovery unverified live. Prose tests do not establish live host behavior."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "6bccc00863276dfae79466abf7b573a25d247b96",
+  "tested_commit": "c06479ae88046691ae8d341356274dbe137db512",
+  "reviewed_commit": "2fba695b0d8f06d15eea4de8ae75534f0eeba7f4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "partly"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}

@@ -1,8 +1,13 @@
 """Text contract for loom-herdr SKILL.md; live behaviour needs acceptance testing."""
 from pathlib import Path
 import re
+import sys
 
 import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "loom-code/scripts"))
+from prose_pin import affirms
 
 SKILL = Path(__file__).resolve().parents[2] / "skills" / "loom-herdr" / "SKILL.md"
 
@@ -50,14 +55,23 @@ def test_no_background_trigger():
 
 
 def test_operation_not_permitted_message():
-    body = _body()
+    body = " ".join(_body().split())
     assert "Operation not permitted" in body
-    assert "network_access=true" in body
+    assert "network_access=true" not in body
+    assert affirms("Keep global settings unchanged.", "Keep", "global settings unchanged")
+    assert not affirms("Do not Keep global settings unchanged.", "Keep", "global settings unchanged")
+    assert affirms(body, "Keep", "global settings unchanged")
 
 
-def test_no_retry():
-    section = _body().split("Operation not permitted", 1)[1][:600]
-    assert "not retry" in section.lower()
+def test_native_retry_replaces_unconditional_stop():
+    body = " ".join(_body().split())
+    section = body.split("### Host permission recovery", 1)[1]
+    literal = "one retry of the original operation"
+    escalation = '`sandbox_permissions: "require_escalated"`'
+    affirmative = f"Request {literal} with {escalation}."
+    assert affirms(affirmative, "Request", literal, escalation)
+    assert not affirms(f"Do not {affirmative}", "Request", literal, escalation)
+    assert affirms(section, "Request", literal, escalation)
 
 
 OFFICIAL_SENTENCES = [

@@ -27,7 +27,7 @@ fields carry facts to attack (a plan's Files and Current State Evidence),
 which carry the implementer's dispatch text as scope (Test and Risk), and
 which belong to the spec. The change id, `HEAD`, the changed paths and
 their artifact types, and
-`loom-code/skills/closing-review/references/adversarial.md` — read it first,
+`loom-code/skills/build/references/adversarial.md` — read it first,
 because it holds the whole attack procedure: reuse first, updates to your own
 programs, the routing table and the recorded probe shape. Then read the recipe
 file its routing table names for every artifact type among the changed paths;

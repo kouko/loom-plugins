@@ -97,7 +97,7 @@ from test_adversary_layout import _at_split
 
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "loom-code/skills/closing-review/references"
+REFERENCES = ROOT / "loom-code/skills/build/references"
 PROTOCOL_NAME = "adversarial.md"
 ROUTING_HEADING = "## Which recipe to read"
 
