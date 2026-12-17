@@ -20,7 +20,7 @@ Wave 1 — rule text and checker edge fixes touch disjoint files and share no sy
 **W1-02 Checker survives NUL bytes and accepts single-quoted docstrings on parse failure**  after: none  acceptance: 4, 5
 - Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/tests/test_coding_style_file_opening_edges.py
 - Test: A4 positive: nul_byte_python_file_does_not_crash; negative: unparseable_single_quoted_docstring_not_reported. A5 positive: existing contract.py checker cases; boundary: existing edges.py BOM and extensionless cases.
-- Risk: agent-decided — catch ValueError beside SyntaxError; NUL RED forced by patching ast.parse to raise ValueError because CI Python 3.11 already raises SyntaxError; BOM literal becomes "﻿"; preserves edges.py cases.
+- Risk: agent-decided — catch ValueError beside SyntaxError; NUL RED forced by patching ast.parse to raise ValueError because CI Python 3.11 already raises SyntaxError; BOM literal becomes "\ufeff"; preserves edges.py cases.
 
 **W1-03 Parse-failure fallback accepts only a real docstring; graduate probe**  after: W1-02, W1-01  acceptance: 3, 4, 5
 - Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/skills/coding-style/SKILL.md, loom-code/tests/test_coding_style_file_opening_edges.py, docs/loom/2026-12-17-coding-style-file-opening-followups/evidence/probes/test_unparseable_string_opening.py
