@@ -22,6 +22,11 @@ Wave 1 — rule text and checker edge fixes touch disjoint files and share no sy
 - Test: A4 positive: nul_byte_python_file_does_not_crash; negative: unparseable_single_quoted_docstring_not_reported. A5 positive: existing contract.py checker cases; boundary: existing edges.py BOM and extensionless cases.
 - Risk: agent-decided — catch ValueError beside SyntaxError; NUL RED forced by patching ast.parse to raise ValueError because CI Python 3.11 already raises SyntaxError; BOM literal becomes "﻿"; preserves edges.py cases.
 
+**W1-03 Parse-failure fallback accepts only a real docstring; graduate probe**  after: W1-02, W1-01  acceptance: 3, 4, 5
+- Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/skills/coding-style/SKILL.md, loom-code/tests/test_coding_style_file_opening_edges.py, docs/loom/2026-12-17-coding-style-file-opening-followups/evidence/probes/test_unparseable_string_opening.py
+- Test: A5 positive: unparseable_empty_or_expression_string_reported; negative: unparseable_single_quoted_docstring_not_reported. A4 positive: deep_expression_does_not_crash; boundary: nul_byte_python_file_does_not_crash. A3 positive: rule_names_blank_and_shebang_only_files; boundary: empty_file_not_reported.
+- Risk: agent-decided — adversary probe caught the fallback accepting '' and "".join(); accept only a closed non-empty string literal ending the statement; also catch RecursionError; probe graduates into edges.py.
+
 ## Simplicity check
 - Release metadata as a Build fix-round step instead of a planned task — taken
 - No line-length check in the checker; intent Constraints exclude it — taken
