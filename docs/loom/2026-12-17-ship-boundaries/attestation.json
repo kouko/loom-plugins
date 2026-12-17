@@ -1,0 +1,108 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-17-ship-boundaries",
+  "content_digest": "cb9d966c88030596c0de7725664e4d16505a9642",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "d31fedc00c329a72a5018535855971b3704353da",
+        "ran_at": "2026-12-17T15:53:05.832028+00:00",
+        "content_digest": "cb9d966c88030596c0de7725664e4d16505a9642"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3.13 -m pytest loom-code/tests/test_ship_worktree_merge.py",
+      "artifact": "loom-code/tests/test_ship_worktree_merge.py",
+      "result": "pass",
+      "command_digest": "76c317d786994ce22648a7173c3cacb510b0385bbd40cc74b3c50bcac3521e33"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "/root/shskill",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "e74ddfd2e81409230c363ba02b9473ede6de34c9",
+      "review_target_sha": "7f2767163eb0dac3c57fc81495ed99e735fa45db",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Fixed Round 1 omission at references/ci.md:3-12. Standalone lookup uses delivery once and continuous polling remains limited to opening.",
+        "Recomputed CI-only reading at 1627 words including delivery and all guides plus entry at 4530. All 109 focused tests passed.",
+        "Local delegation now selects the eight linked guides. It returned 4 passes and 5 documented legacy failures. No live publication or merge."
+      ]
+    },
+    {
+      "reviewer": "/root/shcode",
+      "vendor": "codex",
+      "model": "host-default/unverified",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "e74ddfd2e81409230c363ba02b9473ede6de34c9",
+      "review_target_sha": "7f2767163eb0dac3c57fc81495ed99e735fa45db",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md in the repository.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 1 nit fixed at loom-code/tests/local/test-git-memory-delegation.sh:38. Only linked guides are read.",
+        "Standalone CI uses one read-only delivery lookup. Recomputed 1627 words for this path and 4530 for all guides. 109 focused tests passed.",
+        "Local script reported 4 passed, 5 pre-existing failures and 0 skipped. Live delegation remains unverified."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "dbd859a9059bb33c2f62476af9c4157fc322a40f",
+  "tested_commit": "d31fedc0",
+  "reviewed_commit": "7f2767163eb0dac3c57fc81495ed99e735fa45db",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

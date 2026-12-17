@@ -1,3 +1,4 @@
+# concern: Following the extracted land route could merge from the task checkout instead of the accepted worktree.
 """Regression coverage for Codex Desktop worktree-aware direct merges."""
 
 from __future__ import annotations
@@ -8,13 +9,11 @@ from pathlib import Path
 
 from loom_checker.command_handlers import land
 from loom_checker.command_handlers import push as loom_checker
-
-
-SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
+from test_ship_station_text import _procedure
 
 
 def test_ship_accepted_land_renders_absolute_worktree_in_command() -> None:
-    text = SHIP.read_text(encoding="utf-8")
+    text = _procedure("land")
 
     assert "cd '<absolute worktree root>' && \"<loom-code>/scripts/loom-python\" --repair land --accepted-by <name>" in text
 

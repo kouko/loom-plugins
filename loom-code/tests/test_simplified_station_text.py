@@ -3,11 +3,12 @@ from pathlib import Path
 import re
 
 from prose_pin import affirms
+from test_ship_station_text import _ship_text
 
 
 ROOT = Path(__file__).resolve().parents[2]
 REVIEW = (ROOT / "loom-code/skills/closing-review/SKILL.md").read_text(encoding="utf-8")
-SHIP = (ROOT / "loom-code/skills/ship/SKILL.md").read_text(encoding="utf-8")
+SHIP = _ship_text()
 MAINTAIN = (ROOT / "loom-code/skills/maintain/SKILL.md").read_text(encoding="utf-8")
 BUILD = (ROOT / "loom-code/skills/build/SKILL.md").read_text(encoding="utf-8")
 BUILD_GUIDES = ROOT / "loom-code/skills/build/references"

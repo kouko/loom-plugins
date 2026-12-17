@@ -1,4 +1,4 @@
-# concern: memory-write-timing rule absent, weakened, or reintroducing sibling-plugin internal citations in ship/SKILL.md
+# concern: memory-write-timing rule absent, weakened, or reintroducing sibling-plugin internal citations in Ship
 """Adversarial regression pins for the rewritten ship memory-write-timing paragraph (HEAD 48b3161a).
 
 The paragraph was rewritten to cite only public skill names
@@ -13,7 +13,8 @@ closing-review's Convergence passage introduced.
 
 from pathlib import Path
 
-SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
+from test_ship_station_text import _ship_text
+
 CLOSE_REVIEW = (
     Path(__file__).resolve().parents[1] / "skills/closing-review/references/convergence.md"
 )
@@ -25,10 +26,6 @@ def _norm(text: str) -> str:
 
 def _ship_norm() -> str:
     return _norm(_ship_text())
-
-
-def _ship_text() -> str:
-    return SHIP.read_text(encoding="utf-8")
 
 
 def test_ship_memory_write_timing_paragraph_present():

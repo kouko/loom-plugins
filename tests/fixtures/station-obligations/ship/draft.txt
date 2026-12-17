@@ -1,0 +1,1 @@
+\brun\b.*\bdeterministic secrets scan\b

@@ -1,0 +1,1 @@
+\binvoke\b.*\bloom-workflow:git-memory\b.*\bmerge checkpoint\b

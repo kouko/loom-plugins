@@ -6,7 +6,7 @@
 
 | Script | What it tests | Prereqs (auto-detected) |
 |---|---|---|
-| `test-git-memory-delegation.sh` | `ship` SKILL.md invokes `loom-workflow:git-memory` and names both memory carriers (commit trailer + PR body footer) | loom-workflow plugin installed |
+| `test-git-memory-delegation.sh` | Ship delegation to `loom-workflow:git-memory` and legacy carrier checks (commit trailer + PR body footer) | loom-workflow plugin installed |
 | `test-code-team-coexistence.sh` | loom-code + domain-teams:code-team coexist — both installable, no skill-name collision with the five stations | domain-teams plugin installed |
 | `test-superpowers-mode-on.sh` | Default mode (LOOM_CODE_MODE unset or =on) → both plugins fire | obra/superpowers (optional; some checks offline-only) |
 | `test-superpowers-mode-off.sh` | LOOM_CODE_MODE=off escape hatch → loom-code hook silenced; superpowers fires alone | obra/superpowers (optional) |
@@ -43,7 +43,7 @@ The **manual verification handoff** is the actual integration test — offline c
 
 | Test | Offline scope | Manual scope |
 |---|---|---|
-| git-memory delegation | ship/SKILL.md names git-memory, `memory-grep.sh --verify`, and both PR carriers; loom-workflow installed | Live: "ship it" → the memory step dispatches git-memory before push |
+| git-memory delegation | Checks the Ship entry and guides for git-memory, `memory-grep.sh --verify`, and both PR carriers; loom-workflow installed | Live: "ship it" → the memory step dispatches git-memory before push |
 | code-team coexistence | No skill-name collisions; both plugins discoverable | Live: hybrid prompt invoking both plugins in same session without conflict |
 | superpowers ON | Hook emits >1000 char context when var unset or =on; superpowers installation check | Live: both plugins' SessionStart hooks fire; skill lists discoverable |
 | superpowers OFF | Hook emits valid JSON with EMPTY context when LOOM_CODE_MODE=off; hookEventName + 3 portable keys still present; sanity check unset mode | Live: LOOM_CODE_MODE=off → only superpowers active; unset → both active |

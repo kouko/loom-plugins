@@ -1,3 +1,4 @@
+Run the land commands below through `"<loom-code>/scripts/loom-python" --repair`.
 If land prints `Merged PR` and then a BLOCK, do not rerun `--accepted-by`;
 resolve the named state. When the land that printed the BLOCK carried
 `--keep-worktree`, keep the worktree for a later `land --cleanup <branch>` once

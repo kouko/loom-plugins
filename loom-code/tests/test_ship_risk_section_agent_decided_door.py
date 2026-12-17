@@ -10,10 +10,8 @@ PR call such a change a two-way door.
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SHIP = ROOT / "loom-code" / "skills" / "ship" / "SKILL.md"
+from test_ship_station_text import SHIP, _procedure
 
 AFFIRMATIVE = re.compile(r"\b(cit(e|es|ing)|nam(e|es|ing)|includ(e|es|ing)|stat(e|es|ing)|list(s|ing)?)\b", re.I)
 NEGATION = re.compile(r"\b(not|never|no|without|except|exclud\w*|omit\w*|drop\w*|skip\w*|ignor\w*)\b|n't", re.I)
@@ -21,7 +19,7 @@ NEGATION = re.compile(r"\b(not|never|no|without|except|exclud\w*|omit\w*|drop\w*
 
 def _risk_placeholder(text: str) -> str:
     match = re.search(r"^## Risks and rollback\n(.*?)^## ", text, re.M | re.S)
-    assert match, "ship SKILL.md has no `## Risks and rollback` block"
+    assert match, "Ship's PR guide has no `## Risks and rollback` block"
     return match.group(1)
 
 
@@ -49,6 +47,13 @@ def test_affirms_selftest_negated_example_rejected() -> None:
 def test_ship_risk_placeholder_cites_agent_decided_doors() -> None:
     """The PR risk placeholder affirmatively cites agent-decided door answers
     and names the one-way-door classes that pick the one-way ones out."""
-    block = _risk_placeholder(SHIP.read_text(encoding="utf-8"))
+    block = _risk_placeholder(_procedure("draft"))
     assert _affirms(block, "agent-decided"), block
     assert _affirms(block, "one-way-door.md"), block
+    assert "../" not in block
+
+
+def test_ship_bundles_current_risk_guidance():
+    path = "references/one-way-door.md"
+    assert f"]({path})" in SHIP.read_text(encoding="utf-8")
+    assert (SHIP.parent / path).read_bytes() == (SHIP.parents[1] / "write-plan" / path).read_bytes()

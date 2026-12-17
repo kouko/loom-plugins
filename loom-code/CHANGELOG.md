@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.107.0] — 2026-12-17 — Load Ship procedures by operation
+
+- Ship can check CI or merge an accepted PR without loading the PR drafting instructions.
+- Ship now bundles the criteria for identifying hard-to-reverse decisions when describing PR risks.
+
 ## [3.106.0] — 2026-12-17 — coding-style requires a file-opening description
 
 - coding-style now requires every Python, TypeScript, Shell and Swift file, temporary files included, to open with a one-sentence purpose in the language's native doc comment, with no author, date or changelog lines; each language reference says where the opening goes.
