@@ -1,12 +1,15 @@
 # concern: the coding-style file-opening check misreports a BOM-prefixed opening as missing, or lets an extensionless script with a shebang escape the check
 """File-opening edge cases for the coding-style checker, run through its CLI:
-a UTF-8 byte-order mark before a real opening, and scripts named without an
-extension that are identified by their shebang."""
+a UTF-8 byte-order mark before a real opening, scripts named without an
+extension that are identified by their shebang, and Python that does not parse
+(a NUL byte, or a syntax error after a single-quoted docstring)."""
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -56,3 +59,35 @@ def test_extensionless_file_without_known_shebang_not_reported(tmp_path):
     p.write_text("Install with make.\n", encoding="utf-8")
     proc = _run(p)
     assert proc.returncode == 0, proc.stdout
+
+
+def test_nul_byte_python_file_does_not_crash(tmp_path, monkeypatch):
+    """Older Pythons (3.9) raise ValueError, not SyntaxError, for a NUL byte; the
+    opening is then read as text. ast.parse is patched so any interpreter shows it."""
+    spec = importlib.util.spec_from_file_location("checker_minimal", CHECKER)
+    checker = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, "checker_minimal", checker)
+    spec.loader.exec_module(checker)
+
+    def parse_as_python_3_11(*_args):
+        raise ValueError("source code string cannot contain null bytes")
+
+    # Swap the checker's own `ast` name; patching the shared module would also
+    # break pytest's failure reporting, which parses source with it.
+    monkeypatch.setattr(checker, "ast", SimpleNamespace(parse=parse_as_python_3_11, get_docstring=None))
+    p = tmp_path / "tool.py"
+    p.write_bytes(b'"""Print the greeting the deploy hook expects."""\nx = 1\x00\n')
+    assert all(f.reason != MISSING for f in checker.check_file(p))
+
+
+@pytest.mark.parametrize("opening, reported", [
+    ("'Print the greeting the deploy hook expects.'", False),
+    ('r"Print the greeting the deploy hook expects."', False),
+    ("x = 1", True),
+])
+def test_unparseable_single_quoted_docstring_not_reported(tmp_path, opening, reported):
+    """A file that fails to parse still opens with a docstring when its first
+    statement is a single-quoted string, as ast.get_docstring would accept."""
+    p = tmp_path / "tool.py"
+    p.write_text(f"{opening}\ndef broken(:\n", encoding="utf-8")
+    assert (MISSING in _run(p).stdout) is reported

@@ -168,14 +168,15 @@ def _first_line_after_shebang(text: str) -> str | None:
 def _python_has_docstring(text: str) -> bool:
     try:
         return bool((ast.get_docstring(ast.parse(text)) or "").strip())
-    except SyntaxError:
+    except (SyntaxError, ValueError):
         # Code that does not parse still shows its opening as text: skip the
-        # shebang, encoding and other leading `#` lines.
+        # shebang, encoding and other leading `#` lines. Older Pythons (3.9)
+        # raise ValueError, not SyntaxError, for a NUL byte.
         for line in text.splitlines():
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
-            return re.match(r"[rRuU]?(\"\"\"|''')", stripped) is not None
+            return re.match(r"[rRuU]?[\"']", stripped) is not None
         return False
 
 
@@ -199,7 +200,7 @@ def _has_opening(path: Path, text: str) -> bool:
     """True when the file opens with a description, or its language is unchecked."""
     # Editors on Windows save a UTF-8 byte-order mark; it precedes the opening
     # without being part of it.
-    text = text.removeprefix("﻿")
+    text = text.removeprefix("\ufeff")
     suffix = path.suffix.lower() or _shebang_suffix(text)
     first = _first_line_after_shebang(text)
     if first is None:
