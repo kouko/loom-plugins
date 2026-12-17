@@ -1,5 +1,10 @@
 # Shell comment conventions
 
+## File opening
+
+- The opening is a block of `#` comment lines on the line right after the
+  shebang (`#!/usr/bin/env bash`), before `set` options or any command.
+
 ## Comments
 
 - **MUST** — every non-trivial public function (a function sourced or called by

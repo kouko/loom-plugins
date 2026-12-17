@@ -1,5 +1,10 @@
 # Swift comment conventions
 
+## File opening
+
+- The opening is a leading `//` or `///` comment block at the top of the
+  file, before the first `import` statement.
+
 ## Doc comments (public interface)
 
 - **MUST** — every public or open type, function, method, property and
