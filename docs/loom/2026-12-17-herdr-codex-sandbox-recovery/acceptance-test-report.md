@@ -1,17 +1,17 @@
 # Herdr 權限恢復 — 驗收結果
 
-Tried on 2026-12-17, in a clean copy of the project at adf76d54e3e40f899f867e49d4c2058182bac870. How I tried each line and what came back: `docs/loom/2026-12-17-herdr-codex-sandbox-recovery/evidence/acceptance-test-evidence.md`.
+Tried on 2026-12-17, in a clean copy of the project at c06479ae88046691ae8d341356274dbe137db512. How I tried each line and what came back: `docs/loom/2026-12-17-herdr-codex-sandbox-recovery/evidence/acceptance-test-evidence.md`.
 
 ## 逐條驗收
 
 | # | 你要求的結果 | Verdict | 實際結果 | Re-run |
 |---|---|---|---|---|
-| 1 | Herdr 指令遭 Codex 沙箱以 `Operation not permitted` 拒絕時，agent 會自動申請在沙箱外重試原本已授權的操作，無須使用者另行提醒。 | works | 確實遇到拒絕，隨即申請同一唯讀操作重試，成功讀到八個工作區。 | — |
-| 2 | 沙箱外執行仍受宿主權限審核與原操作授權範圍限制；審核拒絕、無法申請或重試失敗時，agent 會如實回報阻礙。 | partly | 實際通過宿主審核且維持唯讀範圍；拒絕、無法申請及重試失敗僅完成指引推演與針對性測試，未實際誘發。 | — |
-| 3 | agent 不再把永久開啟沙箱網路或重新啟動 Codex 當作恢復工作的必要條件。 | works | 同一工作階段直接恢復成功，沒有修改設定或重新啟動；針對性測試通過。 | — |
-| 4 | Claude Code、OpenCode、Antigravity 的類似權限風險與可用處理方式有可追溯的查核結果，清楚區分文件依據、實測與未確認部分。 | works | 查核紀錄列出官方來源、已觀察結果與未確認事項，沒有宣稱其他宿主已實測恢復。 | — |
+| 1 | Herdr 指令遭 Codex 沙箱以 `Operation not permitted` 拒絕時，agent 會自動申請在沙箱外重試原本已授權的操作，無須使用者另行提醒。 | works | 確實遇到拒絕，隨即申請同一唯讀操作重試，成功讀到八個工作區。 | carried over — 測試修正未改動現場重試行為 |
+| 2 | 沙箱外執行仍受宿主權限審核與原操作授權範圍限制；審核拒絕、無法申請或重試失敗時，agent 會如實回報阻礙。 | partly | 實際通過宿主審核且維持唯讀範圍；拒絕、無法申請及重試失敗僅完成指引推演與針對性測試，未實際誘發。 | carried over — 權限界線與未實測分支均未改動 |
+| 3 | agent 不再把永久開啟沙箱網路或重新啟動 Codex 當作恢復工作的必要條件。 | works | 同一工作階段直接恢復成功，沒有修改設定或重新啟動；針對性測試通過。 | carried over — 恢復指引及既有成功觀察未改動 |
+| 4 | Claude Code、OpenCode、Antigravity 的類似權限風險與可用處理方式有可追溯的查核結果，清楚區分文件依據、實測與未確認部分。 | works | 查核紀錄列出官方來源、已觀察結果與未確認事項，沒有宣稱其他宿主已實測恢復。 | carried over — 查核來源與宿主指引未改動 |
 
-針對性自動測試全部通過；完整自動測試套件會在接受變更前執行，失敗會阻擋接受。
+本次修正只強化測試，逐項比對後沿用既有現場觀察；針對性自動測試重新執行全部通過。完整自動測試套件會在接受變更前執行，失敗會阻擋接受。
 
 ## 對你既有的資料做了什麼
 
