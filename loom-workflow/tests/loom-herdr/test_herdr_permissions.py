@@ -1,4 +1,5 @@
 """Permission recovery contract; prose checks do not reproduce host execution."""
+# concern: Permission recovery must retain denial, scope, and mutation-state safeguards.
 import sys
 from pathlib import Path
 
