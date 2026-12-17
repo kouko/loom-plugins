@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.106.0] — 2026-12-17 — Load Ship procedures by operation
+
+- Ship can check CI or merge an accepted PR without loading the PR drafting instructions.
+- Ship now bundles the criteria for identifying hard-to-reverse decisions when describing PR risks.
+
 ## [3.105.1] — 2026-12-16 — Count on-demand skill discovery
 
 - budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.36.2. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
