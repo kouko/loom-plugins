@@ -212,7 +212,7 @@ def test_probe_ship_station_carries_no_gate_marker_at_all() -> None:
     """Attack: the negative assertion is vacuous today -- record that, so a
     later edit that introduces any gate marker into the ship station has to
     confront the weakness F4 describes."""
-    assert "<!-- gate:" not in ship_text.SHIP.read_text(encoding="utf-8")
+    assert "<!-- gate:" not in ship_text._ship_text()
 
 
 def test_probe_gate_open_marker_grammar_is_narrow() -> None:
@@ -397,7 +397,7 @@ def test_probe_land_always_reports_a_countable_attestation_count(tmp_path) -> No
 
 SHIP_RULE_SENTENCE = re.search(
     r"[^.]*" + re.escape(ship_text.NO_HANDOVER) + r"[^.]*\.",
-    " ".join(ship_text.SHIP.read_text(encoding="utf-8").split()),
+    " ".join(ship_text._procedure("open").split()),
 )
 
 

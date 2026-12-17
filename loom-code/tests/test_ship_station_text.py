@@ -19,17 +19,31 @@ from prose_pin import has_negation, split_sentences
 SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
 
 
-def _recovery_routes(skill):
+def _routes(skill, heading="Recovery procedures"):
     entry = (skill / "SKILL.md").read_text(encoding="utf-8")
-    section = entry.split("## Recovery procedures\n", 1)[1].split("\n## ", 1)[0]
-    rows = re.findall(r"^\| `([\w-]+)` \| ([^|]+) \| \[[^\]]+\]\((references/[^)]+)\) \|$",
+    assert f"## {heading}\n" in entry
+    section = entry.split(f"## {heading}\n", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"^\| ([\w-]+) \| ([^|]+) \| \[[^\]]+\]\((references/[^)]+)\) \|$",
                       section, re.M)
-    assert len({key for key, _, _ in rows}) == len(rows), "duplicate recovery key"
+    assert len({key for key, _, _ in rows}) == len(rows), "duplicate procedure key"
     return {key: (trigger.strip(), path) for key, trigger, path in rows}
 
 
+def _procedure(key):
+    _, path = _routes(SHIP.parent, "Ship procedures")[key]
+    return (SHIP.parent / path).read_text(encoding="utf-8")
+
+
+def test_ship_routes_operations_separately():
+    routes = _routes(SHIP.parent, "Ship procedures")
+    assert {"draft", "open", "ci", "land", "delivery"} <= routes.keys()
+    assert len({path for _, path in routes.values()}) == len(routes)
+    for key in ("ci", "land"):
+        assert "## Risks and rollback" not in _procedure(key)
+
+
 def _validate_recovery_layout(skill, tests=None):
-    routes = _recovery_routes(skill)
+    routes = _routes(skill)
     assert routes, "recovery procedures need direct routes"
     paths = {path for _, path in routes.values()}
     assert len(paths) == len(routes), "each recovery owns its procedure"
@@ -80,7 +94,7 @@ def test_ship_recovery_add_is_one_file_and_one_route(tmp_path):
     entry = skill / "SKILL.md"
     text = entry.read_text(encoding="utf-8")
     boundary = text.index("\n## ", text.index("## Recovery procedures\n") + 1)
-    row = "| `interruption` | An interrupted observation | [Procedure](references/interruption-recovery.md) |\n"
+    row = "| interruption | An interrupted observation | [Procedure](references/interruption-recovery.md) |\n"
     entry.write_text(text[:boundary].rstrip() + "\n" + row + "\n" + text[boundary:], encoding="utf-8")
     routes = _validate_recovery_layout(skill)
     assert routes["interruption"][1] == "references/interruption-recovery.md"
@@ -103,7 +117,7 @@ def test_ship_recovery_remove_leaves_no_live_reference(tmp_path):
     (skill / path).unlink()
     entry = skill / "SKILL.md"
     entry.write_text("".join(line for line in entry.read_text(encoding="utf-8").splitlines(True)
-                             if not line.startswith(f"| `{key}` |")), encoding="utf-8")
+                             if not line.startswith(f"| {key} |")), encoding="utf-8")
     _validate_recovery_layout(skill, tests)
     for document in skill.rglob("*.md"):
         assert Path(path).name not in document.read_text(encoding="utf-8")
@@ -139,14 +153,13 @@ def test_ship_recovery_rules_stay_with_their_owner(tmp_path):
 
 
 def _recovery_text(skill, key):
-    return (skill / _recovery_routes(skill)[key][1]).read_text(encoding="utf-8")
+    return (skill / _routes(skill)[key][1]).read_text(encoding="utf-8")
 
 
 def _ship_text() -> str:
     text = SHIP.read_text(encoding="utf-8")
-    for _, path in _recovery_routes(SHIP.parent).values():
-        text = text.replace(f"]({path})", "] " + (SHIP.parent / path).read_text(encoding="utf-8"))
-    return text
+    return "\n".join([text] + [(SHIP.parent / path).read_text(encoding="utf-8")
+                              for path in re.findall(r"\]\((references/[^)]+)\)", text)])
 
 
 # ship-text-calls-open-pr (A5 positive) / no-station-text-runs-publish-subcommand (A5 negative)

@@ -35,7 +35,8 @@ if [ ! -f "${SHIP_SKILL}" ]; then
   exit 1
 fi
 
-if grep -q "loom-workflow:git-memory" "${SHIP_SKILL}"; then
+SHIP_TEXT=("${SHIP_SKILL}" "${SHIP_SKILL%/*}"/references/*.md)
+if grep -q "loom-workflow:git-memory" "${SHIP_TEXT[@]}"; then
   pass "ship references loom-workflow:git-memory"
 else
   fail "ship does NOT reference loom-workflow:git-memory"
@@ -45,9 +46,9 @@ fi
 # Check 2 — offline: ship routes a qualifying durable repository lesson to
 # loom-workflow:loom-memory beside the git-memory classification.
 
-if grep -q "^[[:space:]]*Use \`loom-workflow:loom-memory\`" "${SHIP_SKILL}" \
-   && ! grep -q "^[[:space:]]*Never use \`loom-workflow:loom-memory\`" "${SHIP_SKILL}" \
-   && grep -q "durable repository lesson" "${SHIP_SKILL}"; then
+if grep -q "^[[:space:]]*Use \`loom-workflow:loom-memory\`" "${SHIP_TEXT[@]}" \
+   && ! grep -q "^[[:space:]]*Never use \`loom-workflow:loom-memory\`" "${SHIP_TEXT[@]}" \
+   && grep -q "durable repository lesson" "${SHIP_TEXT[@]}"; then
   pass "ship routes a qualifying durable repository lesson to loom-workflow:loom-memory"
 else
   fail "ship does NOT route a qualifying durable repository lesson to loom-workflow:loom-memory"
@@ -58,7 +59,7 @@ fi
 # After the close-out commit, finishing must run memory-grep.sh --verify HEAD
 # and STOP a memory-worthy branch whose commit carrier is empty (exit 4).
 
-if grep -- '--verify' "${SHIP_SKILL}" >/dev/null; then
+if grep -- '--verify' "${SHIP_TEXT[@]}" >/dev/null; then
   pass "ship names the --verify commit-carrier gate (F4)"
 else
   fail "ship does NOT name the --verify commit-carrier gate — memory-worthy branch can ship with an empty commit carrier (#445 leak)"
@@ -67,7 +68,7 @@ fi
 # The station may NOT reach into loom-workflow's file tree (the plugins
 # install independently), so it carries its own post-merge carrier check
 # and names the sibling skill for installs that have it.
-if grep -qE "git log -1 --format=%B[^|]*\\| *grep -E '\\^\\(Decision" "${SHIP_SKILL}"; then
+if grep -qE "git log -1 --format=%B[^|]*\\| *grep -E '\\^\\(Decision" "${SHIP_TEXT[@]}"; then
   pass "ship carries its own inline post-merge carrier grep"
 else
   fail "ship has NO inline carrier check — a loom-code-only install would verify nothing"
@@ -78,7 +79,7 @@ fi
 # At PR creation, finishing must confirm the PR body carries a ## Memory section
 # for a memory-worthy branch.
 
-if grep -- '## Memory' "${SHIP_SKILL}" >/dev/null; then
+if grep -- '## Memory' "${SHIP_TEXT[@]}" >/dev/null; then
   pass "ship names the PR ## Memory carrier check (F4)"
 else
   fail "ship does NOT name the PR ## Memory carrier check — PR-carrier half of both-carrier policy missing"
@@ -89,7 +90,7 @@ fi
 # A PR can pass the `## Memory`-only check while dropping the raw trailer
 # footer that the post-merge grep actually reads (the #575 failure class).
 
-if grep -qi 'raw trailer footer' "${SHIP_SKILL}"; then
+if grep -qi 'raw trailer footer' "${SHIP_TEXT[@]}"; then
   pass "ship names the raw trailer footer as the PR body's last block"
 else
   fail "ship does NOT name the raw trailer footer — a PR can pass with ## Memory present but the footer missing/broken (the #575 failure class)"
@@ -103,7 +104,7 @@ fi
 # never states the shape (the #576 finding). "single such line qualifies"
 # is the minimal pinned phrase for the fix.
 
-if grep -qi 'single such line qualifies' "${SHIP_SKILL}"; then
+if grep -qi 'single such line qualifies' "${SHIP_TEXT[@]}"; then
   pass "PR-carrier check names the inline raw-trailer-block discriminator"
 else
   fail "PR-carrier check does NOT define what a raw trailer block looks like inline — a context-blind executor must guess (the #576 failure class)"
