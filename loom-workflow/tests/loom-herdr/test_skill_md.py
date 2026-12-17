@@ -50,14 +50,17 @@ def test_no_background_trigger():
 
 
 def test_operation_not_permitted_message():
-    body = _body()
+    body = " ".join(_body().split())
     assert "Operation not permitted" in body
-    assert "network_access=true" in body
+    assert "network_access=true" not in body
+    assert "Permanent network access and restarting Codex are not prerequisites." in body
 
 
-def test_no_retry():
-    section = _body().split("Operation not permitted", 1)[1][:600]
-    assert "not retry" in section.lower()
+def test_native_retry_replaces_unconditional_stop():
+    body = " ".join(_body().split())
+    section = body.split("### Host permission recovery", 1)[1]
+    assert "Request one retry of the original operation" in section
+    assert '`sandbox_permissions: "require_escalated"`' in section
 
 
 OFFICIAL_SENTENCES = [

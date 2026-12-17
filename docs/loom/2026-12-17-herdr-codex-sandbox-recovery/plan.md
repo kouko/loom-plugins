@@ -14,9 +14,10 @@ charter: 1.1
 ### Wave 1
 
 **W1-01 Correct permission recovery guidance and host notes** acceptance: 1, 2, 3, 4
-- Files: `loom-workflow/skills/loom-herdr/SKILL.md`, `loom-workflow/skills/loom-herdr/README.md`, `loom-workflow/tests/loom-herdr/test_herdr_permissions.py`, `docs/loom/2026-12-17-herdr-codex-sandbox-recovery/evidence/host-permissions.md`
+- Files: `loom-workflow/skills/loom-herdr/SKILL.md`, `loom-workflow/skills/loom-herdr/README.md`, `loom-workflow/tests/loom-herdr/test_herdr_permissions.py`, `loom-workflow/tests/loom-herdr/test_skill_md.py`, `docs/loom/2026-12-17-herdr-codex-sandbox-recovery/evidence/host-permissions.md`
 - Test: A1 positive: codex-native-retry; boundary: already-escalated. A2 positive: preserve-authority; negative: policy-denial-and-ambiguous-mutation. A3 positive: per-command-recovery; negative: mandatory-global-network. A4 positive: sourced-host-notes; boundary: unverified-live-schemas.
-- Risk: agent-decided — keep recovery in the existing skill section; no wrapper or new runtime module. New focused contract cases cover escalation, explicit denial, ambiguous mutation, and host-specific limits absent from existing inspection/search tests.
+- Test maintenance: replace legacy `test_skill_md.py` stop/network-setting requirements with recognizable-error and native-retry expectations; preserve environment and installed-instruction coverage. Run the full Herdr test folder, including adversarial bounded-stop checks.
+- Risk: agent-decided — keep recovery in the existing skill section; no wrapper or new runtime module. New focused contract cases cover escalation, explicit denial, ambiguous mutation, and host-specific limits absent from existing inspection/search tests. Build's full-package run exposed RED in `test_operation_not_permitted_message` and `test_no_retry`: these legacy pins still encoded the intentionally reversed stop/network contract. A scoped search covered the Herdr skill, its tests and this change's docs; only these two assertions retained those requirements.
 
 ### Wave 2
 
