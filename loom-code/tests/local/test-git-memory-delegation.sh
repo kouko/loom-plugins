@@ -35,7 +35,16 @@ if [ ! -f "${SHIP_SKILL}" ]; then
   exit 1
 fi
 
-SHIP_TEXT=("${SHIP_SKILL}" "${SHIP_SKILL%/*}"/references/*.md)
+# Only the entry and guides it links can establish delegation.
+SHIP_TEXT=("${SHIP_SKILL}")
+while IFS= read -r target; do
+  guide="${SHIP_SKILL%/*}/$target"
+  if [ ! -f "$guide" ]; then
+    fail "missing Ship guide: $guide"
+    exit 1
+  fi
+  SHIP_TEXT+=("$guide")
+done < <(grep -oE '\]\(references/[[:alnum:]_-]+\.md\)' "${SHIP_SKILL}" | tr -d ']()')
 if grep -q "loom-workflow:git-memory" "${SHIP_TEXT[@]}"; then
   pass "ship references loom-workflow:git-memory"
 else
