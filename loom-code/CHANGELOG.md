@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.106.0] — 2026-12-17 — coding-style requires a file-opening description
+
+- coding-style now requires every Python, TypeScript, Shell and Swift file, temporary files included, to open with a one-sentence purpose in the language's native doc comment, with no author, date or changelog lines; each language reference says where the opening goes.
+- The bundled comment checker reports a file that lacks the opening, including an extensionless script identified by its shebang, and ignores a leading byte-order mark; its two existing checks are unchanged.
+
 ## [3.105.1] — 2026-12-16 — Count on-demand skill discovery
 
 - budget-exception: skill-on-demand — admit one discovery skill in loom-workflow 5.36.2. The checker accepts 32 counted skills and rejects 33. Regression coverage lives in `loom-workflow/tests/skill-on-demand/test_integration.py` and `loom-code/tests/test_check_mechanisms.py`.
