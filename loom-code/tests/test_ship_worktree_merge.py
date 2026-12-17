@@ -1,3 +1,4 @@
+# concern: Following the extracted land route could merge from the task checkout instead of the accepted worktree.
 """Regression coverage for Codex Desktop worktree-aware direct merges."""
 
 from __future__ import annotations
