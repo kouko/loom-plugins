@@ -146,7 +146,11 @@ def test_checker_flags_capitalized_restatement_comment(tmp_path):
 
 
 def _states_file_opening_rule(text: str) -> bool:
-    return affirms(text, "Start", "one sentence", "native leading comment", "temporary and throwaway files", "non-empty")
+    return affirms(text, "Start", "one sentence", "native leading comment", "temporary and throwaway files")
+
+
+def _names_blank_and_shebang_only_files(text: str) -> bool:
+    return affirms(text, "Start", "holds content beyond blank lines and a shebang", "native leading comment")
 
 
 def _keeps_first_line_unwrapped(text: str) -> bool:
@@ -170,12 +174,15 @@ def _forbids_author_date_changelog(text: str) -> bool:
 
 def test_file_opening_pins_reject_negated_sentences():
     rule = (
-        "Start every non-empty file, temporary and throwaway files included, with the language's "
-        "native leading comment whose first line states its purpose in one sentence."
+        "Start every file that holds content beyond blank lines and a shebang, temporary and throwaway "
+        "files included, with the language's native leading comment whose first line states its purpose "
+        "in one sentence."
     )
     forbid = "The opening forbids author, date and changelog lines; history and git own them."
     assert _states_file_opening_rule(rule) and _forbids_author_date_changelog(forbid)
+    assert _names_blank_and_shebang_only_files(rule)
     assert not _states_file_opening_rule(rule.replace("Start", "Do not Start", 1))
+    assert not _names_blank_and_shebang_only_files(rule.replace("Start", "Do not Start", 1))
     assert not _forbids_author_date_changelog(forbid.replace("forbids", "never forbids", 1))
 
 
@@ -183,6 +190,12 @@ def test_skill_states_file_opening_rule():
     """A1/A2 positive: the Mandatory rules require a one-sentence purpose opening in every file."""
     mandatory = SKILL_MD.read_text(encoding="utf-8").split("### Mandatory (MUST)", 1)[1].split("###", 1)[0]
     assert _states_file_opening_rule(" ".join(mandatory.split()))
+
+
+def test_rule_names_blank_and_shebang_only_files():
+    """A3 positive: the rule says which files it exempts, matching the checker that skips blank and shebang-only files."""
+    mandatory = SKILL_MD.read_text(encoding="utf-8").split("### Mandatory (MUST)", 1)[1].split("###", 1)[0]
+    assert _names_blank_and_shebang_only_files(" ".join(mandatory.split()))
 
 
 def test_rule_excludes_author_date_changelog():

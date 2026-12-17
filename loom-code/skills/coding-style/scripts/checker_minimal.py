@@ -27,6 +27,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
+from ast import literal_eval
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -165,18 +166,37 @@ def _first_line_after_shebang(text: str) -> str | None:
     return None
 
 
+def _opens_with_string_literal(lines: list[str]) -> bool:
+    """True when `lines` start with a closed, non-blank str literal and nothing but a comment follows it."""
+    if re.match(r"[rRuU]?[\"']", lines[0].strip()) is None:
+        return False
+    # Grow the candidate a line at a time so a triple-quoted docstring spanning
+    # lines is read whole; only an unclosed literal keeps it growing.
+    for end in range(1, len(lines) + 1):
+        try:
+            value = literal_eval("\n".join(lines[:end]).strip())
+        except SyntaxError:
+            continue
+        except (ValueError, TypeError, RecursionError):
+            return False
+        return isinstance(value, str) and bool(value.strip())
+    return False
+
+
 def _python_has_docstring(text: str) -> bool:
     try:
         return bool((ast.get_docstring(ast.parse(text)) or "").strip())
-    except (SyntaxError, ValueError):
+    except (SyntaxError, ValueError, RecursionError):
         # Code that does not parse still shows its opening as text: skip the
         # shebang, encoding and other leading `#` lines. Older Pythons (3.9)
-        # raise ValueError, not SyntaxError, for a NUL byte.
-        for line in text.splitlines():
+        # raise ValueError, not SyntaxError, for a NUL byte; a very deep
+        # expression raises RecursionError.
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
-            return re.match(r"[rRuU]?[\"']", stripped) is not None
+            return _opens_with_string_literal(lines[i:])
         return False
 
 

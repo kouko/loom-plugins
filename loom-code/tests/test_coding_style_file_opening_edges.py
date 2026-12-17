@@ -91,3 +91,20 @@ def test_unparseable_single_quoted_docstring_not_reported(tmp_path, opening, rep
     p = tmp_path / "tool.py"
     p.write_text(f"{opening}\ndef broken(:\n", encoding="utf-8")
     assert (MISSING in _run(p).stdout) is reported
+
+
+@pytest.mark.parametrize("opening", ["''", '"".join(parts)'])
+def test_unparseable_empty_or_expression_string_reported(tmp_path, opening):
+    """An empty string or a string expression is no docstring, whether the file parses or not."""
+    p = tmp_path / "tool.py"
+    p.write_text(f"{opening}\ndef broken(:\n", encoding="utf-8")
+    assert MISSING in _run(p).stdout
+
+
+def test_deep_expression_does_not_crash(tmp_path):
+    """ast.parse raises RecursionError on a very deep expression; the opening is then read as text."""
+    p = tmp_path / "tool.py"
+    p.write_text('"""Sum the deploy counters."""\nx = ' + "+".join(["1"] * 200000) + "\n", encoding="utf-8")
+    proc = _run(p)
+    assert "Traceback" not in proc.stderr, proc.stderr[-300:]
+    assert MISSING not in proc.stdout
