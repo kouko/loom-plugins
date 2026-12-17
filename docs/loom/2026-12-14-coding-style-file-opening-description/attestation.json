@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-14-coding-style-file-opening-description",
-  "content_digest": "f1eacb5b8060fbe71a6a8877530df750f4589ca9",
+  "content_digest": "c7433f77f20c8dffe75fcf63bd83f63cc52f1256",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "f709d236bbe2367cb42074683a9d48ad07c09f86",
-        "ran_at": "2026-12-15T21:25:59.414582+00:00",
-        "content_digest": "f1eacb5b8060fbe71a6a8877530df750f4589ca9"
+        "head_sha": "2351496afd8fcae60f140a3cdf79875fd7ec7aea",
+        "ran_at": "2026-12-17T15:22:39.462216+00:00",
+        "content_digest": "c7433f77f20c8dffe75fcf63bd83f63cc52f1256"
       }
     },
     {
@@ -25,68 +25,31 @@
   ],
   "verdicts": [
     {
-      "reviewer": "reviewer-skill-r1",
+      "reviewer": "reviewer-skill-r2",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "skill",
       "verdict": "PASS",
-      "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
-      "review_target_sha": "b225848d3bf0b278b27826e35473900a9cb64ddf",
-      "findings": [
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/SKILL.md:50",
-          "text": "'first line ... one sentence' admits two readings; agents wrapped the sentence in TS/Swift."
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/SKILL.md:50",
-          "text": "'native doc comment' vs references accepting plain // and # comments."
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/references/swift.md:5",
-          "text": "Swift reference does not say a #! line stays first."
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/SKILL.md:125",
-          "text": "Empty files are not reported though the MUST says every file."
-        }
-      ]
+      "reviewed_sha": "13b0f9c5cbcb6fcbf6d578456ecde9f6f00c534b",
+      "review_target_sha": "d16194e7a57356d1e46a672aee20fd44b14495a5",
+      "findings": []
     },
     {
-      "reviewer": "reviewer-code-r1",
+      "reviewer": "reviewer-code-r2",
       "vendor": "anthropic",
       "model": "claude-opus-5-5",
       "lens": "code",
       "verdict": "PASS",
-      "reviewed_sha": "aa2f941bf0d6b1012b13cbbf51ba16e8b40551f0",
-      "review_target_sha": "b225848d3bf0b278b27826e35473900a9cb64ddf",
-      "findings": [
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:171",
-          "text": "ValueError from ast.parse on NUL bytes (Python <3.12) not caught."
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:178",
-          "text": "Fallback accepts only triple-quoted docstrings."
-        },
-        {
-          "severity": "nit",
-          "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:202",
-          "text": "BOM written as invisible literal instead of \\ufeff escape."
-        }
-      ]
+      "reviewed_sha": "13b0f9c5cbcb6fcbf6d578456ecde9f6f00c534b",
+      "review_target_sha": "d16194e7a57356d1e46a672aee20fd44b14495a5",
+      "findings": []
     }
   ],
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "6d037afeade83784d6543327fa942d7ee43e1989",
-  "tested_commit": "f709d236bbe2367cb42074683a9d48ad07c09f86",
-  "reviewed_commit": "b225848d3bf0b278b27826e35473900a9cb64ddf",
+  "tested_commit": "2351496afd8fcae60f140a3cdf79875fd7ec7aea",
+  "reviewed_commit": "d16194e7a57356d1e46a672aee20fd44b14495a5",
   "acceptance_status": [
     {
       "acceptance": 1,
