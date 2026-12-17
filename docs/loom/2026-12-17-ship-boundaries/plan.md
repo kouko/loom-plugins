@@ -26,7 +26,7 @@ charter: 1.1
 
 ### Wave 3 — Release
 
-**W3-01 Synchronize loom-code 3.106.0** after: W2-01 acceptance: 5
+**W3-01 Synchronize loom-code 3.107.0** after: W2-01 acceptance: 5
 - Files: loom-code/.claude-plugin/plugin.json, generated manifests, loom-code/CHANGELOG.md, loom-code/README*, README.md, loom-code/tests/test_write_plan_station_text.py
 - Test: A5 positive: synchronized-release; negative: stale-pin. Reuse test_current_release_metadata_is_synchronized.
 - Risk: agent-decided — Minor bump for station guidance. Update CHANGELOG and release pin in test_write_plan_station_text.py together with generated manifests.
@@ -40,3 +40,4 @@ charter: 1.1
 ## Risks
 1. agent-decided — Keep executable tools and public handoffs stable. Separate publication consent from merge approval to avoid unintended delivery.
 2. agent-decided — Check local copies against their source to bound drift without runtime coupling.
+3. agent-decided — Main released coding-style as 3.106.0 in #223 during Build. Move Ship to 3.107.0 to avoid reusing that version. Keep 13b0f9c5c as the measurement baseline.

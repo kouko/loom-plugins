@@ -1,5 +1,11 @@
 # Python comment and docstring conventions
 
+## File opening
+
+- The opening is the module docstring: a PEP 257 summary line, then an
+  optional blank line and short paragraph. When the file has a shebang or an
+  encoding line, the docstring comes right after them, before any import.
+
 ## Docstrings (public interface)
 
 - **MUST** — every public module, class, function, method and exported

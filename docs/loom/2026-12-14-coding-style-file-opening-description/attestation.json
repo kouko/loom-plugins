@@ -1,0 +1,71 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-14-coding-style-file-opening-description",
+  "content_digest": "c7433f77f20c8dffe75fcf63bd83f63cc52f1256",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "2351496afd8fcae60f140a3cdf79875fd7ec7aea",
+        "ran_at": "2026-12-17T15:22:39.462216+00:00",
+        "content_digest": "c7433f77f20c8dffe75fcf63bd83f63cc52f1256"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_coding_style_file_opening_edges.py",
+      "artifact": "loom-code/tests/test_coding_style_file_opening_edges.py",
+      "result": "pass",
+      "command_digest": "5b379f318b36942a251987c7be33755c6671ca50984786fd1c974275fef49eba"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill-r2",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-5",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "13b0f9c5cbcb6fcbf6d578456ecde9f6f00c534b",
+      "review_target_sha": "d16194e7a57356d1e46a672aee20fd44b14495a5",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-code-r2",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-5",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "13b0f9c5cbcb6fcbf6d578456ecde9f6f00c534b",
+      "review_target_sha": "d16194e7a57356d1e46a672aee20fd44b14495a5",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "6d037afeade83784d6543327fa942d7ee43e1989",
+  "tested_commit": "2351496afd8fcae60f140a3cdf79875fd7ec7aea",
+  "reviewed_commit": "d16194e7a57356d1e46a672aee20fd44b14495a5",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
