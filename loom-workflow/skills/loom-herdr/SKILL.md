@@ -43,8 +43,37 @@ For other requests, use the official instructions.
 | Search for a keyword | [Procedure](references/search.md) |
 | Lead a multi-turn conversation | [Procedure](references/conversation.md) |
 
-### Codex sandbox
+### Host permission recovery
 
-If a herdr command fails with `Operation not permitted`, tell the user
-herdr needs network permission in Codex's sandbox (for example
-`sandbox_workspace_write.network_access=true`). Do not retry.
+For a Codex herdr command blocked by the sandbox with `Operation not
+permitted`, use the host's native approval flow when the live tool supports
+it and policy permits requesting escalation (an approval policy of `never`
+disables this path).
+Request one retry of the original operation with
+`sandbox_permissions: "require_escalated"` and a concrete justification.
+Stop after an already-escalated failure or a failed retry.
+Preserve the original user-authorized scope and the `HERDR_ENV` guard.
+Report explicit denial, unavailable escalation, or retry failure as the blocker.
+Inspect current state through authorized read-only operations after an
+ambiguous mutation failure before considering replay; retry only when that
+inspection establishes the mutation was unapplied.
+Keep global settings unchanged; per-command recovery is the default.
+Permanent network access and restarting Codex are not prerequisites.
+The error alone does not establish a network restriction.
+
+Consult the live tool schema for Claude Code's Bash or Antigravity CLI's
+run_command native unsandboxed request, subject to effective host policy.
+Their documented recovery paths are described in the official
+[Claude sandbox reference](https://code.claude.com/docs/en/sandbox-reference)
+and [Antigravity CLI sandbox reference](https://antigravity.google/docs/sandbox/#antigravity-cli).
+Use OpenCode's native permission flow for command and external-directory
+access, following its running version's
+[permissions reference](https://opencode.ai/docs/permissions/).
+An outer launcher or container restriction requires that outer host's
+approval mechanism; OpenCode permission approval does not lift OS containment.
+Never invent an escape parameter or change persistent permission rules.
+Apply the same scope, denial, bounded-retry and mutation-state safeguards
+to these hosts.
+Treat Claude Code, OpenCode and Antigravity recovery as unverified in live
+Herdr execution here; their exact live request schemas and effective settings
+must be checked in the running host.

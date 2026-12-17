@@ -14,7 +14,9 @@ It adds:
   Read-only; snippets enter the searching agent's context.
 - **Led conversations** between this agent and an agent in another pane,
   with a round cap, timeouts and a report at the end.
-- **Codex sandbox help** when herdr is blocked by `Operation not permitted`.
+- **Native permission recovery** through a bounded host approval request when
+  Codex blocks herdr with `Operation not permitted`, plus documented permission
+  guidance for Claude Code, OpenCode and Antigravity.
 
 It is selected only when you mention herdr, and works only inside a herdr
 pane (`HERDR_ENV=1`). Ask naturally, e.g. "use herdr to search my open

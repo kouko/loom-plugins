@@ -31,6 +31,13 @@ Bash tool's documented per-command unsandboxed request when available; never
 assume Codex's parameter names apply. No Claude agent was launched for this
 investigation, and no Claude-to-Herdr failure or recovery was reproduced.
 
+The official [settings reference](https://code.claude.com/docs/en/settings-reference#sandbox-network-allowunixsockets)
+also states that macOS sandboxing blocks Unix sockets by default unless
+allowed, strengthening the potential local Herdr risk. Its
+[unsandboxed-command setting](https://code.claude.com/docs/en/settings-reference#sandbox-allowunsandboxedcommands)
+documents the per-command `dangerouslyDisableSandbox` request and that policy
+can disable it; consult the live tool schema rather than assuming availability.
+
 ## OpenCode: permission gate differs from OS containment
 
 Local executable version: v2.5.1. `opencode --version` itself failed in the
