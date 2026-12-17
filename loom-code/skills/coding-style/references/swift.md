@@ -3,7 +3,8 @@
 ## File opening
 
 - The opening is a leading `//` or `///` comment block at the top of the
-  file, before the first `import` statement.
+  file, before the first `import` statement. A `#!` line, when present, stays
+  first and the opening follows it.
 
 ## Doc comments (public interface)
 

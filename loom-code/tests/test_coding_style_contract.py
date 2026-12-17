@@ -146,7 +146,22 @@ def test_checker_flags_capitalized_restatement_comment(tmp_path):
 
 
 def _states_file_opening_rule(text: str) -> bool:
-    return affirms(text, "Start", "one sentence", "native doc comment", "temporary and throwaway files")
+    return affirms(text, "Start", "one sentence", "native leading comment", "temporary and throwaway files", "non-empty")
+
+
+def _keeps_first_line_unwrapped(text: str) -> bool:
+    return affirms(text, "Shorten", "rather than wrap it onto a second line", "longer sentence")
+
+
+def _states_line_length(text: str) -> bool:
+    return affirms(
+        text, "Keep", "first line", "whole sentence", "configured line length",
+        "PEP 8's 72 characters as a reference",
+    )
+
+
+def _keeps_shebang_first(text: str) -> bool:
+    return affirms(text, "stays first", "the opening follows it", "A `#!` line")
 
 
 def _forbids_author_date_changelog(text: str) -> bool:
@@ -155,8 +170,8 @@ def _forbids_author_date_changelog(text: str) -> bool:
 
 def test_file_opening_pins_reject_negated_sentences():
     rule = (
-        "Start every file, temporary and throwaway files included, with the language's "
-        "native doc comment whose first line states its purpose in one sentence."
+        "Start every non-empty file, temporary and throwaway files included, with the language's "
+        "native leading comment whose first line states its purpose in one sentence."
     )
     forbid = "The opening forbids author, date and changelog lines; history and git own them."
     assert _states_file_opening_rule(rule) and _forbids_author_date_changelog(forbid)
@@ -174,6 +189,41 @@ def test_rule_excludes_author_date_changelog():
     """A1 negative / A2 boundary: the opening rule forbids author, date and changelog lines."""
     mandatory = SKILL_MD.read_text(encoding="utf-8").split("### Mandatory (MUST)", 1)[1].split("###", 1)[0]
     assert _forbids_author_date_changelog(" ".join(mandatory.split()))
+
+
+def test_line_length_pin_rejects_negation():
+    """A1 negative / A2 boundary: the first-line, line-length and shebang pins reject negated sentences."""
+    wrap = "Shorten a longer sentence rather than wrap it onto a second line."
+    length = (
+        "Keep that whole sentence on the first line, within the project's configured line "
+        "length, or PEP 8's 72 characters as a reference when the project configures none."
+    )
+    shebang = "A `#!` line, when present, stays first and the opening follows it."
+    assert _keeps_first_line_unwrapped(wrap) and _states_line_length(length) and _keeps_shebang_first(shebang)
+    assert not _keeps_first_line_unwrapped(wrap.replace("Shorten", "Never Shorten", 1))
+    assert not _states_line_length(length.replace("Keep", "Do not Keep", 1))
+    assert not _keeps_shebang_first(shebang.replace("stays", "never stays", 1))
+
+
+def test_rule_states_first_line_one_sentence_no_wrap():
+    """A1/A2 positive: the first line holds the whole sentence, within the line length, unwrapped."""
+    mandatory = SKILL_MD.read_text(encoding="utf-8").split("### Mandatory (MUST)", 1)[1].split("###", 1)[0]
+    flat = " ".join(mandatory.split())
+    assert _keeps_first_line_unwrapped(flat) and _states_line_length(flat)
+
+
+def test_swift_reference_keeps_shebang_first():
+    """A3 positive: the Swift reference keeps a `#!` line ahead of the opening."""
+    swift = PROVIDER / "references" / "swift.md"
+    assert _keeps_shebang_first(" ".join(swift.read_text(encoding="utf-8").split()))
+
+
+def test_empty_file_not_reported(tmp_path):
+    """A3 boundary: an empty file carries no opening and the checker reports nothing."""
+    p = tmp_path / "__init__.py"
+    p.write_text("", encoding="utf-8")
+    proc = subprocess.run([sys.executable, str(CHECKER), str(p)], capture_output=True, text=True)
+    assert proc.returncode == 0 and proc.stdout == "", proc.stdout
 
 
 @pytest.mark.parametrize("name, body", [

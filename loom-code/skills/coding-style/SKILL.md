@@ -45,10 +45,14 @@ hooks anyone else will call. The doc comment answers: what it is, what it
 returns or raises, and who calls it. Do not restate the signature in prose —
 say what the item means, not that `process_items(items)` processes items.
 
-**MUST — every file opens with a one-sentence purpose.** Start every Python,
-TypeScript, Shell and Swift file, temporary and throwaway files included, with
-the language's native doc comment whose first line states the file's purpose
-in one sentence. A short paragraph may follow: who calls the file, and context
+**MUST — every file opens with a one-sentence purpose.** Start every non-empty
+Python, TypeScript, Shell and Swift file, temporary and throwaway files
+included, with the language's native leading comment (a module docstring in
+Python) whose first line states the file's purpose in one sentence. Keep that
+whole sentence on the first line, within the project's configured line length,
+or PEP 8's 72 characters as a reference when the project configures none.
+Shorten a longer sentence rather than wrap it onto a second line. A short
+paragraph may follow: who calls the file, and context
 the code cannot show. The opening forbids author, date and changelog lines;
 history and git own them. Add structured fields, such as YAML-like keys, only
 when a tool reads them. Each language reference names where the opening goes.
@@ -122,7 +126,8 @@ changed file, in order:
    reformat files in this step.
 2. The bundled comment checker: `python3 <skill-dir>/scripts/checker_minimal.py <file>`.
    Fix every finding it reports. It reads `#` and `//` line comments, and
-   reports a Python, TypeScript, Shell or Swift file with no file opening.
+   reports a non-empty Python, TypeScript, Shell or Swift file with no file
+   opening.
 
 For a dbt model, run the after-writing steps in `references/dbt-model.md`: its
 checklist and `python3 <skill-dir>/scripts/validate_header.py <file-or-dir>`.
