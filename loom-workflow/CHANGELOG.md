@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.36.3] — 2026-12-17 — Recover Herdr through native host permissions
+
+- Request a bounded Codex escalation after sandbox denial, preserving operation scope and inspecting ambiguous mutations before replay.
+- Document Claude Code, OpenCode and Antigravity permission boundaries without changing persistent host settings.
+
 ## [5.36.2] — 2026-12-16 — Check what a borrowed step improves
 
 - budget-exception: skill-on-demand — keep the existing description and routing. Regression coverage in `loom-workflow/tests/skill-on-demand/test_selection.py`.
