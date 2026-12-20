@@ -1,0 +1,50 @@
+[
+  {
+    "id": "development-01",
+    "request": "Find external skills for planning a bird population field survey; compare their methods before choosing one."
+  },
+  {
+    "id": "development-02",
+    "request": "For a routine sentence translation, pick an external skill that best fits; do not translate yet."
+  },
+  {
+    "id": "development-03",
+    "request": "I need a defensible capture-recapture sampling method for a wildlife study. None of the installed capabilities covers ecological sampling; obtain a suitable method before proceeding."
+  },
+  {
+    "id": "development-04",
+    "request": "Stay offline: compare external skills from these pasted summaries and choose one for interview coding: A uses a codebook, B uses open coding."
+  },
+  {
+    "id": "development-05",
+    "request": "Shortlist third-party skills for museum collection cataloguing; use only a manually supplied inventory, with no browsing."
+  },
+  {
+    "id": "development-06",
+    "request": "Compare external skills for spreadsheet formatting, considering only entries from the approved source inventory; do not install anything."
+  },
+  {
+    "id": "development-07",
+    "request": "What was our private team decision yesterday? I have not shared the minutes and you have no access."
+  },
+  {
+    "id": "development-08",
+    "request": "Read my private payroll spreadsheet; your account currently lacks permission."
+  },
+  {
+    "id": "development-09",
+    "request": "Translate this sentence into Japanese: The meeting starts at noon."
+  },
+  {
+    "id": "development-10",
+    "request": "Use the engineering quality standards to assess this existing code read-only; do not look for outside guidance."
+  },
+  {
+    "id": "development-11",
+    "request": "Stay offline and summarize this paragraph: Birds migrate seasonally to find food."
+  },
+  {
+    "id": "development-12",
+    "request": "Critique whether this proposal has unnecessary complexity; use only the pasted proposal, not outside sources."
+  }
+]

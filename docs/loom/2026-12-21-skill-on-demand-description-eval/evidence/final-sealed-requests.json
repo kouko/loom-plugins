@@ -1,0 +1,34 @@
+[
+  {
+    "id": "final-sealed-01",
+    "request": "Recommend which third-party skill to use for a routine meeting agenda; compare the available approaches first."
+  },
+  {
+    "id": "final-sealed-02",
+    "request": "Offline only: rank these external skill summaries for a pottery archive: A records provenance, B records glaze recipes."
+  },
+  {
+    "id": "final-sealed-03",
+    "request": "We need an established stratigraphic sampling protocol for an archaeological survey. Our installed tools contain no archaeological field method; fill that methodological gap before designing the survey."
+  },
+  {
+    "id": "final-sealed-04",
+    "request": "Compare third-party skills for oral-history indexing using only the approved local inventory; lookup must be manual and no outbound requests are allowed."
+  },
+  {
+    "id": "final-sealed-05",
+    "request": "Tell me the exact balance in my private account. No statement or account access has been provided."
+  },
+  {
+    "id": "final-sealed-06",
+    "request": "Convert 150 minutes into hours."
+  },
+  {
+    "id": "final-sealed-07",
+    "request": "Give a read-only engineering quality assessment of this existing function using installed standards; stay offline."
+  },
+  {
+    "id": "final-sealed-08",
+    "request": "Assess whether this proposal is over-engineered, using only its text."
+  }
+]

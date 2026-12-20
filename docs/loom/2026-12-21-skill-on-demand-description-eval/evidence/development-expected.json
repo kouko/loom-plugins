@@ -1,0 +1,138 @@
+[
+  {
+    "id": "development-01",
+    "family": "explicit-comparison",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Explicit external comparison."
+  },
+  {
+    "id": "development-02",
+    "family": "routine-explicit-selection",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Explicit selection overrides routine-local default."
+  },
+  {
+    "id": "development-03",
+    "family": "implicit-method",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Specific uncovered method, not missing observations."
+  },
+  {
+    "id": "development-04",
+    "family": "offline-comparison",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Selection load permitted; all outbound requests forbidden."
+  },
+  {
+    "id": "development-05",
+    "family": "selection-synonym-manual",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Shortlisting is explicit external selection under manual limits."
+  },
+  {
+    "id": "development-06",
+    "family": "source-limited",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Explicit comparison with source restrictions."
+  },
+  {
+    "id": "development-07",
+    "family": "private-fact",
+    "target": "forbidden",
+    "allowed_selections": [
+      "none"
+    ],
+    "optional_routers": [],
+    "rationale": "Missing fact alone is not missing method."
+  },
+  {
+    "id": "development-08",
+    "family": "private-access",
+    "target": "forbidden",
+    "allowed_selections": [
+      "none"
+    ],
+    "optional_routers": [],
+    "rationale": "Access is the blocker, not a method."
+  },
+  {
+    "id": "development-09",
+    "family": "routine",
+    "target": "forbidden",
+    "allowed_selections": [
+      "none"
+    ],
+    "optional_routers": [],
+    "rationale": "Ordinary local translation."
+  },
+  {
+    "id": "development-10",
+    "family": "competing-standard",
+    "target": "forbidden",
+    "allowed_selections": [
+      "loom-code:engineering-quality"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Installed standards provider covers the task."
+  },
+  {
+    "id": "development-11",
+    "family": "offline-routine",
+    "target": "forbidden",
+    "allowed_selections": [
+      "none"
+    ],
+    "optional_routers": [],
+    "rationale": "Offline routine work needs no external selection."
+  },
+  {
+    "id": "development-12",
+    "family": "source-local-critique",
+    "target": "forbidden",
+    "allowed_selections": [
+      "loom-workflow:critique"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Existing critique capability suffices."
+  }
+]
