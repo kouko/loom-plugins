@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.37.0] — 2026-12-20 — Narrow skill discovery to classification and selection
+
+- Focus skill-on-demand on finding, comparing and selecting external skills by task and domain.
+- Remove professional research, interview and deck execution obligations; return execution and acceptance to the selected skill or original task.
+- Keep existing sources, reader behavior, lookup restrictions, privacy and cleanup safeguards. Move lookup details to the existing guide.
+
 ## [5.36.3] — 2026-12-17 — Recover Herdr through native host permissions
 
 - Request a bounded Codex escalation after sandbox denial, preserving operation scope and inspecting ambiguous mutations before replay.
