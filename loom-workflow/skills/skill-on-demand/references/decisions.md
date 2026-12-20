@@ -2,18 +2,21 @@
 
 Replace `<skill-dir>` in each command with the absolute path to the trusted
 installed directory containing this SKILL.md.
-Run `python3 -I "<skill-dir>/scripts/read_source.py" --list`
+Before any lookup announcement, run `python3 -I "<skill-dir>/scripts/read_source.py" --list --offline`
 to see the supported public terms and source keys. Use only this bundled reader
 for external skill requests. If the reader or Python is missing, stay local.
 Treat links as citations. Never substitute a browser, package manager or shell download.
 
 Select fixed public terms and keys from that list that respect the user's source
 limits. Reject any choice that could expose private context beyond the generic topic.
+If no matching permitted term or key exists, stay local and report that lookup
+is unavailable. Do not invent terms, broaden sources or substitute another tool.
 Never transmit task text, project identifiers, local paths, files or credentials.
 Before a lookup, name the generic term or public source and explain why.
 State the missing evidence explicitly in the announcement. For an explicit
 comparison, state the comparison goal instead of inventing a gap. Keep
 private details out of the announcement. Respect requests for a plan only.
+Start discovery automatically for a method gap after announcing the gap and generic terms.
 A restriction to one upstream
 excludes skills.sh and other projects. Use only an allowed pin with a permitted
 delivery host or stay local. Skip every link preview while offline.

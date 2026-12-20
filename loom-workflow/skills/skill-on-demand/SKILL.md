@@ -23,9 +23,11 @@ skip artifact creation. Mark leads unverified when access is unavailable.
 
 Otherwise inspect applicable local guidance and existing capabilities. Look up
 only a specific remaining capability gap; topic or confidence alone never
-triggers discovery. State the missing evidence explicitly in the announcement.
-For an explicit comparison, state the comparison goal instead of inventing a gap.
-Start discovery automatically for a method gap after announcing the gap and generic terms.
+triggers discovery. Before announcing any lookup, select a matching permitted
+term or source key from the bundled reader's local inventory using the
+[lookup guide](references/decisions.md). If none fits, stay local and report
+the unavailable lookup; never invent a term or substitute a browser.
+For a method gap, follow the guide to announce and start discovery automatically.
 Apply the same rule to gaps in questions and checks, within the limits above.
 Proceed without waiting for a reply. Keep local work and necessary clarification available.
 
