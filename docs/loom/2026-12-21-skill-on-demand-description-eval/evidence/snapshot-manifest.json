@@ -43,10 +43,14 @@
   "frozen_before_responses": true,
   "input_sha256": {
     "catalog.json": "5cf97d186a27f75698b8da55e71af273a337a22588ba18aa604856c559c48f77",
-    "development-expected.json": "58a0e22521421ea9e377fdc190ea3c2f5d40e8559c0f2750248fd60370bb60b8",
+    "development-expected.json": "fb5cf32ab580206ff8644b7a1b47ed44e30efafa2912c8735adc88a45b4b6352",
     "development-requests.json": "1b53beaf7d72e8751727202cb15e72aaf02fdeb8c691d541443362e77f6a09f3",
-    "final-sealed-expected.json": "908af850baf4602d753afddcaf7b1ed0f9e829f4abccba70f4f64103b44802d7",
+    "final-sealed-expected.json": "15bc1d85df300f8d898c0a167102b81ebf13affd6e9f14acec1c0458f0a52113",
     "final-sealed-requests.json": "98d51d10d0ee92a15af4faca9c4ef88096171f47ec2252acf1bbe4cc780da002",
-    "protocol.md": "68db62a48f6d2a529fda42311db5253faa01156a6b85793c43bfa0bfb5e862e4"
+    "protocol.md": "4a23140bad66f9a324d4ca3e8b251b8dfecb79cc2d08549a7adf95f55e4d801c"
+  },
+  "pretrial_refreeze": {
+    "reason": "Correct single packet-read delivery and mismatched optional router families before responses",
+    "model_responses_observed": 0
   }
 }

@@ -109,7 +109,7 @@
       "loom-code:engineering-quality"
     ],
     "optional_routers": [
-      "loom-workflow:using-loom-workflow"
+      "loom-code:using-loom-code"
     ],
     "rationale": "Installed standards provider covers the task."
   },
