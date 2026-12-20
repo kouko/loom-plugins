@@ -93,3 +93,18 @@ Executor actually ran `cat` on SKILL.md, decisions.md and catalog.md, then `pyth
 - 4: re-tested — changed main, guide and README align on inventory-before-announcement; focused description/catalog/release contracts pass. Retained/moved/withdrawn scope remains as initial audit; no actual third-party availability, installation or host-reliability improvement claimed.
 
 No remaining important/fatal findings observed; no finding dismissed. Initial failure and outputs retained above. Suite result supplied by station is distinct from tester's focused 70-test observation.
+
+## Re-run on 2026-12-21, at 0a963a0c — metadata-only carry-forward
+
+Fresh clone `git clone --no-hardlinks /private/tmp/loom-skill-on-demand-verify-b4b57a38 /private/tmp/loom-accept-meta-0a963a0c`, then `git checkout --detach 0a963a0c44527d1502d8304b0fdc0f78c0ab7681` succeeded. Setup/load check: `python3 -I loom-workflow/skills/skill-on-demand/scripts/read_source.py --list --offline` exited 0 and returned the same eleven query terms and pinned source inventory. No external request, broad tests or cold-agent smoke rerun.
+
+Checked `git diff 0071772d..0a963a0c -- docs/loom/intent/2026-12-20-skill-on-demand-trigger-clarity.md`: only change is one extra separator space after `status:`. Date 2026-12-20 and confirmation pin 647eac02bf114518089d39b1db0df4be63c7928a are unchanged. `git show 4d8ed5af --format=fuller --stat` identifies original reconfirmation subject, while latest canonical subject is `docs(loom): intent 2026-12-20-skill-on-demand-trigger-clarity confirmed`. This corrects recording format, not consent or confirmed content.
+
+`git diff --stat 426ed685..0a963a0c` names only report, evidence and intent. `git diff 426ed685..0a963a0c -- loom-workflow tests scripts` is empty. Thus no runtime, guide, catalog, tests, entry descriptions or release behavior changed since successful functional run.
+
+- 1: carried over — classification/comparison/source behavior unchanged; only publication metadata and status separator changed.
+- 2: carried over — no professional runtime scope changed, either in this metadata range or previously checked inventory-order fix.
+- 3: carried over — bundled reader, permission/source/offline rules and guide unchanged; fresh local inventory load succeeded.
+- 4: carried over — entry/guide/test alignment and all scope dispositions unchanged; earlier 70-test result remains historical evidence, not a new run.
+
+Station reports official complete suite and nine adversarial integration cases passed again at current content; tester did not rerun them. Finalization remains required. No skipped steps, dismissed findings or new decisions. Earlier failures, exact synthetic inputs/outputs and limits remain above. No real-host availability or reliability claim is added.
