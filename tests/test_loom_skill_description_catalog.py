@@ -42,7 +42,7 @@ LOOM_HERDR_DESCRIPTION_CHARS = 247
 # Explicit admission for the cross-language comment doctrine skill.
 CODING_STYLE_DESCRIPTION_CHARS = 185
 # Explicit admission for external skill comparison and method discovery.
-SKILL_ON_DEMAND_DESCRIPTION_CHARS = 240
+SKILL_ON_DEMAND_DESCRIPTION_CHARS = 196
 ROUTER_NAMES = {
     "loom-code": "using-loom-code",
     "loom-design": "using-loom-design",

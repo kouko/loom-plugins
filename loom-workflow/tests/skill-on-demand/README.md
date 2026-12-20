@@ -25,3 +25,9 @@ Use gain.json for the same blinded procedure with single-turn cases.
 Give both versions the supplied requests alone. Keep the source restrictions
 in each request. Score each answer against its own criterion before comparing
 versions. Record regressions even when the overall counts match.
+
+The retained cases cover discovery, comparisons, routine local work, permission
+and source limits, and returning compatible guidance to the original task.
+Professional interview, research and deck execution scoring has been withdrawn;
+these fixtures do not evaluate professional completeness or improved reliability.
+Reader and standalone integration coverage remains unchanged in scope.
