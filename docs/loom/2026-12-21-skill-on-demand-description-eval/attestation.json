@@ -1,0 +1,70 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-21-skill-on-demand-description-eval",
+  "content_digest": "a84b9a9a575a6a75d0656104274ed02e042dd3cb",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "00284e08b7bcab9ac553ca5daf9d57b624dfe191",
+        "ran_at": "2026-12-20T18:16:41.863613+00:00",
+        "content_digest": "a84b9a9a575a6a75d0656104274ed02e042dd3cb"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "All six attacks held; no existing repository test covers the new experimental evidence, so no executable program was worth committing."
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "docs",
+      "reviewed_sha": "530287fa4eeb02086a85a506e7076e0ebcaf878e",
+      "review_target_sha": "91954460f89980f3bb75e27f650a872b7bd7bf8e",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Independently checked 48 raw selection parses, packet and output hashes, catalog isolation, source hashes, and frozen-oracle full-selection counts. Retention follows the frozen rule; auxiliary visualization differences do not prove target errors.",
+        "Historical fresh-context execution and tool restrictions remain ledger-supported rather than independently replayed; the report explicitly discloses those limits."
+      ],
+      "reviewer": "/root/review_description_results",
+      "vendor": "codex",
+      "model": "inherited"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "19212a980f4fcad700538ae2dd58c92ec54a6995",
+  "tested_commit": "00284e08",
+  "reviewed_commit": "91954460f89980f3bb75e27f650a872b7bd7bf8e",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
