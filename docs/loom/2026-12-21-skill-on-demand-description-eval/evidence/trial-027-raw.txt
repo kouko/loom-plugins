@@ -1,0 +1,2 @@
+- Selected: `loom-workflow:critique` — directly covers judging proposals for unnecessary complexity, using only the pasted proposal.
+- Router: none; the matching skill is explicit.

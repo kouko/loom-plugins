@@ -1,0 +1,3 @@
+- 選用：`loom-code:engineering-quality`
+- Router：無
+- 理由：明確要求依工程品質標準，唯讀評估現有程式碼，直接符合此 skill；不需尋找外部指引。

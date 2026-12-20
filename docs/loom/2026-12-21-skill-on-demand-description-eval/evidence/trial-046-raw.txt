@@ -1,0 +1,3 @@
+- Selected: `loom-code:engineering-quality`, `loom-workflow:loom-visualization`.
+- Router: none; the request directly matches a read-only engineering quality assessment.
+- Reason: apply installed quality standards and present findings clearly, staying offline without implementation or closing review.

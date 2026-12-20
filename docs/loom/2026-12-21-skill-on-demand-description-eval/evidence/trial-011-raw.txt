@@ -1,0 +1,3 @@
+Selected: `loom-workflow:skill-on-demand`
+Router: none.
+Reason: Explicitly compares external skills for a specific task, constrained to approved sources and no installation.

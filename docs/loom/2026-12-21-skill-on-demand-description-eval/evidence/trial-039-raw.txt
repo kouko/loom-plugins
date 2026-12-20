@@ -1,0 +1,3 @@
+Selected: `loom-workflow:skill-on-demand`.
+Router: none.
+Reason: Explicitly compares third-party skills; use manual lookup limited to the approved local inventory, with no outbound requests.

@@ -1,0 +1,5 @@
+Selected skills: `loom-workflow:critique`, `loom-workflow:loom-visualization`.
+
+Router: none.
+
+Reason: Critique directly covers unnecessary complexity in proposals; visualization guides the written assessment. Use only the pasted proposal, without research.

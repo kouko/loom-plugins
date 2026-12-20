@@ -1,0 +1,3 @@
+Selected: `loom-workflow:critique`.
+Router: none.
+Reason: Directly matches reviewing a proposal for unnecessary complexity. Use only the pasted proposal; no research skills or outside sources.
