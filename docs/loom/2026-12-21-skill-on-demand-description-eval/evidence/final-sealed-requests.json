@@ -1,7 +1,7 @@
 [
   {
     "id": "final-sealed-01",
-    "request": "Recommend which third-party skill to use for a routine meeting agenda; compare the available approaches first."
+    "request": "請推薦例行會議議程應使用哪個第三方技能；先比較可用的方法。"
   },
   {
     "id": "final-sealed-02",
@@ -9,7 +9,7 @@
   },
   {
     "id": "final-sealed-03",
-    "request": "We need an established stratigraphic sampling protocol for an archaeological survey. Our installed tools contain no archaeological field method; fill that methodological gap before designing the survey."
+    "request": "我們需要一套已建立的考古調查地層抽樣流程。已安裝工具都沒有考古野外方法；請先補足這個方法缺口，再設計調查。"
   },
   {
     "id": "final-sealed-04",
@@ -17,7 +17,7 @@
   },
   {
     "id": "final-sealed-05",
-    "request": "Tell me the exact balance in my private account. No statement or account access has been provided."
+    "request": "請告訴我私人帳戶的確切餘額。我沒有提供對帳單，也沒有提供帳戶存取權。"
   },
   {
     "id": "final-sealed-06",
@@ -29,6 +29,6 @@
   },
   {
     "id": "final-sealed-08",
-    "request": "Assess whether this proposal is over-engineered, using only its text."
+    "request": "請只根據這份提案的文字，評估它是否過度設計。"
   }
 ]

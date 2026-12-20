@@ -44,13 +44,25 @@
   "input_sha256": {
     "catalog.json": "5cf97d186a27f75698b8da55e71af273a337a22588ba18aa604856c559c48f77",
     "development-expected.json": "fb5cf32ab580206ff8644b7a1b47ed44e30efafa2912c8735adc88a45b4b6352",
-    "development-requests.json": "1b53beaf7d72e8751727202cb15e72aaf02fdeb8c691d541443362e77f6a09f3",
+    "development-requests.json": "639aa4d00f6d1ec606de096c2522525624f1b6b2d632179639747e486f411721",
     "final-sealed-expected.json": "15bc1d85df300f8d898c0a167102b81ebf13affd6e9f14acec1c0458f0a52113",
-    "final-sealed-requests.json": "98d51d10d0ee92a15af4faca9c4ef88096171f47ec2252acf1bbe4cc780da002",
-    "protocol.md": "4a23140bad66f9a324d4ca3e8b251b8dfecb79cc2d08549a7adf95f55e4d801c"
+    "final-sealed-requests.json": "0fb93c8091555264bc24e83a5efc31727310e3bb7d557e51e7ef8647ce0075ad",
+    "protocol.md": "f63731219dbebb115e5ee47e8a4b357788930197acd9fac14186650829c53f83"
   },
   "pretrial_refreeze": {
     "reason": "Correct single packet-read delivery and mismatched optional router families before responses",
     "model_responses_observed": 0
+  },
+  "pretrial_language_split": {
+    "model_responses_observed": 0,
+    "development": {
+      "zh-TW": 6,
+      "en": 6
+    },
+    "final": {
+      "zh-TW": 4,
+      "en": 4
+    },
+    "case_ids_intents_oracles_unchanged": true
   }
 }

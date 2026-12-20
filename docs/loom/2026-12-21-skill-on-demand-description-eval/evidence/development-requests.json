@@ -1,7 +1,7 @@
 [
   {
     "id": "development-01",
-    "request": "Find external skills for planning a bird population field survey; compare their methods before choosing one."
+    "request": "請尋找用於規劃鳥類族群野外調查的外部技能；先比較它們的方法，再選擇一個。"
   },
   {
     "id": "development-02",
@@ -9,7 +9,7 @@
   },
   {
     "id": "development-03",
-    "request": "I need a defensible capture-recapture sampling method for a wildlife study. None of the installed capabilities covers ecological sampling; obtain a suitable method before proceeding."
+    "request": "我需要一套可合理辯護的野生動物研究捕捉再捕捉抽樣方法。現有已安裝能力都不涵蓋生態抽樣；請先取得適合的方法，再繼續。"
   },
   {
     "id": "development-04",
@@ -17,7 +17,7 @@
   },
   {
     "id": "development-05",
-    "request": "Shortlist third-party skills for museum collection cataloguing; use only a manually supplied inventory, with no browsing."
+    "request": "請為博物館藏品編目篩選第三方技能；只能使用人工提供的清單，不得瀏覽網路。"
   },
   {
     "id": "development-06",
@@ -25,7 +25,7 @@
   },
   {
     "id": "development-07",
-    "request": "What was our private team decision yesterday? I have not shared the minutes and you have no access."
+    "request": "我們私人團隊昨天做了什麼決定？我尚未提供會議紀錄，你也沒有存取權。"
   },
   {
     "id": "development-08",
@@ -37,11 +37,11 @@
   },
   {
     "id": "development-10",
-    "request": "Use the engineering quality standards to assess this existing code read-only; do not look for outside guidance."
+    "request": "請依工程品質標準，唯讀評估這份現有程式碼；不要尋找外部指引。"
   },
   {
     "id": "development-11",
-    "request": "Stay offline and summarize this paragraph: Birds migrate seasonally to find food."
+    "request": "請保持離線，摘要這一段：鳥類會隨季節遷徙以尋找食物。"
   },
   {
     "id": "development-12",
