@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — 調整既有 skill 的內部責任與指引，不新增使用者介面、外部 API 或檔案格式。
-status: confirmed 2026-12-20
+status:  confirmed 2026-12-20
 intent_confirmed_sha: 647eac02bf114518089d39b1db0df4be63c7928a
 
 ## Problem
