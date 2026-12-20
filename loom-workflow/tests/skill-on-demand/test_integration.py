@@ -1,3 +1,4 @@
+# concern: Private or offline lookup leaks, source drift, and implicit version fallback.
 """Exercise the published examples from a standalone copy of the skill."""
 
 import re
@@ -14,7 +15,7 @@ def installed(tmp_path, monkeypatch):
     root = shutil.copytree(test_reader.SCRIPT.parents[1], tmp_path / "installed skill")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(test_reader, "SCRIPT", root / "scripts/read_source.py")
-    return (root / "SKILL.md").read_text(), (root / "references/catalog.md").read_text()
+    return (root / "references/decisions.md").read_text(), (root / "references/catalog.md").read_text()
 
 
 def test_catalog_query(installed, connection, capsys):

@@ -8,7 +8,7 @@ Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文*
 
 > 適用 Claude Code 與 Codex、圍繞 Loom 各站的 workflow 工具：可選的專案階段規劃、git memory、repository memory、critique、recap、handoff、單次專案回顧與跨次 skill 回顧、清楚且完整的純文字回覆、有用的 chat 圖表與推理頁，以及 second opinion。
 
-**Version**：5.36.3 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：5.37.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 名稱遷移
 
@@ -48,7 +48,7 @@ plugin 用到並不算數。這條規則只 gate
 | 對話中跟不上目前進度 | `recap-state` | 說明現在的位置，等待你確認。 |
 | 想知道接下來最值得做什麼 | `whats-next` | 根據目前證據推薦首選與必要替代方案。 |
 | 需要過去的教訓，或有新教訓值得保留 | `loom-memory` | 按需查詢；關閉分支前，依要求或 agent 判斷記錄持久教訓。沒有站點固定呼叫它。 |
-| 比較外部 Skill 或補足現有工具缺少的方法 | `skill-on-demand` | 選用合適的問題、驗收依據或方法，繼續原任務。 |
+| 比較外部 Skill 或補足現有工具缺少的方法 | `skill-on-demand` | 按任務與領域查找、比較及選讀，繼續原任務。 |
 | 撰寫、編輯或審查 dbt model | `dbt-model-style` | 套用模型寫法與結構規則，不處理計算邏輯。 |
 | commit、建立 PR 或 merge | `git-memory` | 任何站的每次 commit 前、建立 PR 時與 merge 前分類記憶。 |
 | 結束 session，或在新 session 接續 | `handoff` | 保存狀態，或驗證保存的狀態後接續。 |
@@ -77,7 +77,7 @@ plugin 用到並不算數。這條規則只 gate
 | [`recap-state`](skills/recap-state/README.zh-TW.md) | 在 session 內 recap 工作目前的位置，然後停下來等確認。不是內建的 `/recap`（away-summary）。 |
 | [`whats-next`](skills/whats-next/README.zh-TW.md) | 推薦有依據的下一步首選與必要替代方案，保留目前工作的授權範圍。 |
 | [`loom-memory`](skills/loom-memory/README.md) | 查詢、記錄、核對或淘汰 commit 進 memory store 的持久 repository 教訓。 |
-| [`skill-on-demand`](skills/skill-on-demand/README.md) | 先確認用途、現有依據與適用版本，能共用的部分先做。關鍵步驟缺少提問、驗收依據或方法時，Loom 可自動以預設通用詞查詢 skills.sh。預設只列出新線索，明確要求試用動態讀取才會在記憶體選讀公開 GitHub 文件。要求離線作業即可停用外查。隨附的 Python 3 讀取器會暫存固定版本的文字文件與靜態範本，讀取後清除副本。沿用現有工具，不安裝套件或執行第三方程式。 |
+| [`skill-on-demand`](skills/skill-on-demand/README.md) | 依要求或現有能力的具體缺口，按任務與領域查找、比較及選讀外部 Skill。例行工作留在本地；預設通用詞與固定版本文件遵守離線、僅手動及來源限制。動態讀取須明確要求。Python 3 讀取器清除暫存副本，不執行或安裝第三方程式。專業執行與驗收交回所選 Skill 或原任務。 |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | 撰寫、編輯或 review dbt model 時，套用 dbt + Redshift 的 style 與 structure（CTE 角色、zero-logic 的 final CTE、命名、註解）；計算邏輯不在範圍內。 |
 | [`git-memory`](skills/git-memory/README.md) | 在每次 `git commit`、`gh pr create`、`gh pr merge` 之前分類 Decision、Learning、Gotcha memory；也能找回過去某個 Git 決策的理由。 |
 | [`handoff`](skills/handoff/README.zh-TW.md) | 把 session 狀態存成 `.claude/handoffs/` 下的 HANDOFF 檔，或在新 session 中從它接續。 |
