@@ -1,0 +1,104 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-20-skill-on-demand-trigger-clarity",
+  "content_digest": "b475b553ed06312dd9c8acdd8d3331c49383b099",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "0a963a0c44527d1502d8304b0fdc0f78c0ab7681",
+        "ran_at": "2026-12-20T16:20:49.415271+00:00",
+        "content_digest": "b475b553ed06312dd9c8acdd8d3331c49383b099"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --with-requirements requirements-package-tests.lock python -m pytest loom-workflow/tests/skill-on-demand/test_integration.py",
+      "artifact": "loom-workflow/tests/skill-on-demand/test_integration.py",
+      "result": "pass",
+      "command_digest": "a482ec1830edb0a537cefae3524e42de89b8e78d0f00d26b66c6467474536766"
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "5bf8b7889d1ebc98d59d145eac63a9e654638baf",
+      "review_target_sha": "bcab98243ac5d785268c9a6374e1e1dbbcfca9c8",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2 inspected only 0071772d..bcab9824 and canonical confirmation commit 0a963a0c; no prior findings. Confirmed scope, date and full pin remain unchanged; only status separator whitespace and acceptance records changed.",
+        "Acceptance carry-forward explicitly distinguishes fresh offline load check from historical synthetic execution and focused tests. Runtime and test files are unchanged; no full suite or adversarial program rerun by reviewer.",
+        "Existing limitation remains: shared-context synthetic smoke tests establish neither real external availability nor improved host reliability."
+      ],
+      "reviewer": "/root/review_discovery_skill",
+      "vendor": "codex",
+      "model": "inherited"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "5bf8b7889d1ebc98d59d145eac63a9e654638baf",
+      "review_target_sha": "bcab98243ac5d785268c9a6374e1e1dbbcfca9c8",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 2 inspected only 0071772d..bcab9824: status separator whitespace and acceptance carry-forward documentation; runtime, tests and release metadata unchanged.",
+        "Prior 43 changed-test passes and manifest generation check remain applicable; no redundant broad tests run.",
+        "No prior findings; corrected canonical confirmation records existing consent and preserves date, pin, Acceptance and scope."
+      ],
+      "reviewer": "/root/review_discovery_code",
+      "vendor": "codex",
+      "model": "inherited"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "647eac02bf114518089d39b1db0df4be63c7928a",
+  "tested_commit": "0a963a0c",
+  "reviewed_commit": "bcab98243ac5d785268c9a6374e1e1dbbcfca9c8",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
