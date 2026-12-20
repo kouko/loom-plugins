@@ -1,3 +1,4 @@
+# concern: Private or offline lookup leaks, source drift, and implicit version fallback.
 """Exercise the published examples from a standalone copy of the skill."""
 
 import re
