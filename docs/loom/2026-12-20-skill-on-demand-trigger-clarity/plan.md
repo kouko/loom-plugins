@@ -22,7 +22,7 @@ charter: 1.1
 ### Wave 2 — Align documentation and release metadata
 
 **W2-01 Document the smaller capability and synchronize its release** after: W1-01 acceptance: 4
-- Files: `loom-workflow/README*.md`, `README.md`, `loom-workflow/.claude-plugin/plugin.json`, `loom-workflow/CHANGELOG.md`, `loom-workflow/tests/scripts/test_release_metadata.py`, generated manifests via `scripts/sync_codex_manifests.py --all`
+- Files: `loom-workflow/skills/skill-on-demand/README.md`, `loom-workflow/README*.md`, `README.md`, `loom-workflow/.claude-plugin/plugin.json`, `loom-workflow/CHANGELOG.md`, `loom-workflow/tests/scripts/test_release_metadata.py`, generated manifests via `scripts/sync_codex_manifests.py --all`
 - Test: A4 positive: synchronized-release; negative: stale-capability-description. Run release metadata tests, manifest sync check and affected documentation contracts; independent acceptance reads all entry descriptions.
 - Risk: agent-decided — station guidance changes require minor 5.37.0; include CHANGELOG entry, release pin rewrite and all README version strings. Derive other manifests from Claude SSOT. Keep historical changelog and development records intact.
 
