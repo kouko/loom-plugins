@@ -47,18 +47,37 @@ def _assert_pinned(text: str, sample: str, pin: tuple[str, ...]) -> None:
 
 # A1 positive
 def test_land_treats_close_out_request_as_acceptance() -> None:
+    land = _land()
     _assert_pinned(
-        _land(),
-        "Treat a close-out request as the maintainer's acceptance: "
-        "run land and skip the acceptance question.",
+        land,
+        "Treat a close-out request as the maintainer's acceptance and skip the "
+        "acceptance question: hand the request to the `close-out` procedure.",
         ("Treat", "close-out request", "maintainer's acceptance",
-         "run land", "skip the acceptance question"),
+         "skip the acceptance question", "hand the request", "`close-out` procedure"),
     )
+    # The land procedure names no merge condition of its own for a close-out
+    # request, so the close-out gate cannot be skipped by reading land alone.
+    bypass = ("Treat a close-out request as the maintainer's acceptance: once all "
+              "checks pass, run land and skip the acceptance question.")
+    [rule] = [s for s in split_sentences(land) if "Treat a close-out request" in s]
+    for own_condition in ("run land", "checks pass"):
+        assert own_condition in bypass and own_condition not in rule, rule
     _assert_pinned(
         " ".join(SHIP.read_text(encoding="utf-8").split()),
         "Wait for the maintainer's acceptance, as the land procedure defines it, "
         "before merging.",
         ("Wait", "maintainer's acceptance", "land procedure defines", "before merging"),
+    )
+
+
+# A1 boundary
+def test_close_out_request_is_the_pr_opening_decision() -> None:
+    _assert_pinned(
+        _close_out(),
+        "For a legacy intent, take the close-out request as the one decision to "
+        "open the PR and acknowledge it in the `open` procedure's form.",
+        ("take the close-out request", "one decision to open the PR",
+         "legacy intent", "acknowledge", "`open` procedure"),
     )
 
 

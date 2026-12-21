@@ -17,7 +17,10 @@ between them, and note the observed result of each step as it ends.
    is absent, obtain them through `loom-code:closing-review` before any merge,
    then observe again.
 3. **Publish.** Push and open or reuse the PR through the entry's `draft` and
-   `open` procedures.
+   `open` procedures. For a legacy intent, one that lacks the recorded
+   `publication:` authorization, take the close-out request as the one
+   decision to open the PR and acknowledge it in the `open` procedure's
+   legacy form; ask no separate question for it.
 4. **Check.** Observe the required checks through the entry's `ci` procedure.
 5. **Merge and clean up.** Apply the gate below, then land through the land
    procedure, which merges, removes the remote and local branch, and returns
