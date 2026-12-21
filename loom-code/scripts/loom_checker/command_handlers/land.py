@@ -1049,6 +1049,8 @@ def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
 
 ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
 SETEXT_UNDERLINE = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
+# The start of an HTML tag, comment, declaration or processing instruction.
+RAW_HTML = re.compile(r"<[A-Za-z!/?]")
 
 
 def _rows_headings(text: str) -> int:
@@ -1095,6 +1097,11 @@ def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> st
                 or _report_not_required_recorded(repo, change_id, head)):
             return None
         return "acceptance test report absent"
+    # Raw HTML renders rows, sections and hidden text no Markdown reading
+    # here can be certain of, so it refuses wherever it sits, code included.
+    marked = next((line for line in text.splitlines() if RAW_HTML.search(line)), None)
+    if marked is not None:
+        return f"acceptance test report line {marked.strip()!r} holds raw HTML"
     headed = _rows_headings(text)
     if headed > 1:
         return f"acceptance test report has {headed} sections headed {REPORT_ROWS_HEADING!r}"

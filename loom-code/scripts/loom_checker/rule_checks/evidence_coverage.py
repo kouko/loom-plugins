@@ -79,9 +79,6 @@ DELIMITER_CELL = re.compile(r"^:?-+:?$")
 # The header cell naming the Verdict column, compared case-insensitively.
 VERDICT_HEADER = "verdict"
 
-# HTML table markup renders rows no pipe-table reader sees.
-HTML_TABLE = re.compile(r"<\s*(?:table|tr|td)\b", re.IGNORECASE)
-
 
 def visible_text(text: str) -> str:
     """`text` as a reader sees it, for comparison: NFKC-normalised, Unicode
@@ -122,11 +119,9 @@ def verdict_rows(
     else. A table is a header row followed by a separator row with as many
     cells; outer pipes are optional, and its one header cell reading
     `Verdict` names the Verdict column. It ends at a blank line, and every
-    data row carries the header's cell count. HTML table markup, a backslash
-    directly before a pipe, a pipe line outside such a table, or a table line
-    that breaks these rules, is the reason."""
-    if HTML_TABLE.search(section_text):
-        return [], "holds an HTML table"
+    data row carries the header's cell count. A backslash directly before a
+    pipe, a pipe line outside such a table, or a table line that breaks these
+    rules, is the reason. Raw HTML is the caller's to refuse."""
     lines = section_text.splitlines()
     for line in lines:
         # GitHub keeps any pipe with a backslash directly before it in its

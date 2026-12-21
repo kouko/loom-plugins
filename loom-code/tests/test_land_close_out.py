@@ -201,6 +201,21 @@ def test_land_close_out_refuses_failing_verdict_table_in_other_section(
                          "acceptance test report row UI-1 reads fails, not works")
 
 
+# A6 negative: raw HTML anywhere in the report refuses, wherever it renders
+@pytest.mark.parametrize(("name", "edit"), [
+    ("html-verdict-table-in-ui-flows", lambda text: text + (
+        "\n## UI flows\n\n<table><tr><th>#</th><th>Verdict</th></tr>"
+        "<tr><td>UI-1</td><td>fails</td></tr></table>\n")),
+    ("details-hiding-a-decision", lambda text: text.replace(
+        "Nothing — every choice was either yours or forced.",
+        "<details><summary>Nothing — every choice was either yours or forced."
+        "</summary>I rewrote your settings file.</details>")),
+])
+def test_land_close_out_refuses_raw_html(tmp_path: Path, monkeypatch, name, edit) -> None:
+    refused_before_merge(*close_out(tmp_path, monkeypatch, text=edit(report()))[:4],
+                         "acceptance test report line '<")
+
+
 # A6 boundary: a heading that only looks different still counts as the Verdict heading
 @pytest.mark.parametrize("spacing", [",\u00a0one", ",\u200b one"])
 def test_land_close_out_refuses_lookalike_verdict_heading(
