@@ -111,7 +111,10 @@ End with a final report that states the observed result of each step: commit,
 verification, push, PR, checks, merge, removal of the remote branch, removal
 of the local branch, and the return to a trunk that contains the merge. Take
 each result from what that step printed or from the `delivery` procedure's
-observation. Attach the acceptance test report when one exists, repeat every
+observation. The return to the trunk is established only by your own switch
+and containment check above, even when land prints `Trunk <trunk>
+fast-forwarded` or a `next:` line; neither line stands in for that check.
+Report that step as unconfirmed until your own check confirms it. Attach the acceptance test report when one exists, repeat every
 important finding the review dismissed, which the report's `I decided for
 you` section lists, and disclose each skipped or waived step. Report the
 close-out as complete only when every step is finished and confirmed;

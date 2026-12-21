@@ -463,3 +463,17 @@ def test_close_out_never_reports_unfinished_as_done() -> None:
         "Report it as incomplete and name each unfinished or unconfirmed step.",
         ("eport it as incomplete", "name each unfinished or unconfirmed step"),
     )
+    # Land's own trunk-sync or `next:` line is never the return to the trunk.
+    _assert_pinned(
+        text,
+        "The return to the trunk is established only by your own switch and containment "
+        "check above, even when land prints `Trunk <trunk> fast-forwarded` or a `next:` line.",
+        ("The return to the trunk is established only by", "your own switch and containment check",
+         "even when land prints `Trunk <trunk> fast-forwarded`", "`next:` line"),
+    )
+    _assert_pinned(
+        text,
+        "Report that step as unconfirmed until your own check confirms it.",
+        ("Report", "that step as unconfirmed", "until your own check confirms it"),
+    )
+    assert _always_negated(text, "stands in for that check")

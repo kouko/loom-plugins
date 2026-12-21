@@ -138,6 +138,17 @@ def test_startup_states_close_out_is_acceptance(empty_repo):
     assert affirms(final_point, *pin), final_point
 
 
+def test_startup_return_to_trunk_needs_own_check(empty_repo):
+    """A4: land's full result never stands in for the return to the trunk."""
+    pin = ("A return to the trunk is confirmed only by", "your own switch to it",
+           "a check that it contains the merge")
+    sample = ("A return to the trunk is confirmed only by your own switch to it and a check "
+              "that it contains the merge.")
+    assert affirms(sample, *pin)
+    assert not affirms(f"Never {sample[0].lower()}{sample[1:]}", *pin)
+    assert affirms(_context(_run(empty_repo)), *pin)
+
+
 def test_points_at_the_entry_station_instead_of_inlining_the_table(empty_repo):
     context = _context(_run(empty_repo))
     assert "SKILL.md" in context
