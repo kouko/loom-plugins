@@ -1,6 +1,8 @@
 # whats-next 在宣稱完成前提供各類成品的最低檢查 — 我試了什麼、結果如何
 
-2026-12-21 在專案的乾淨副本上試，版本 7a5e0f65。每一條怎麼試、回來什麼：`docs/loom/2026-12-21-whats-next-pre-completion-checks/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-21, in a clean copy of the project at 7a5e0f65.
+
+（2026-12-21 在專案的乾淨副本上試，版本 7a5e0f65。）每一條怎麼試、回來什麼：`docs/loom/2026-12-21-whats-next-pre-completion-checks/evidence/acceptance-test-evidence.md`。
 
 這是修正之後的重跑。上一輪試的是 59bb95ef；之後唯一改到行為的地方是檢查表裡「提示、Skill 與規則文字」那一列：原本要找一個沒參與撰寫的讀者來執行，現在改成 Agent 自己照寫下來的文字拿一個真實案例執行一次，並在回報裡說明沒有獨立讀者執行過。所以第 2、3 條整條重試，其餘四條沿用上一輪結果，理由寫在最右欄。
 
