@@ -22,28 +22,29 @@ from loom_checker.helpers import load_manifest
 from test_land_merge import git, invoke, no_merge
 
 
-def report(verdicts, head: str) -> str:
-    """The template's report, one row per verdict, tried on `head`."""
+def report(verdicts, head: str, table=None) -> str:
+    """The template's report, one row per verdict, tried on `head`; `table`
+    replaces its Verdict table."""
     rows = "\n".join(f"| {n} | Line {n} | {v} | It did what line {n} asks. | — |"
                      for n, v in enumerate(verdicts, start=1))
     return (
         "# Change — what I tried and what happened\n\n"
         f"Tried on 2026-12-21, in a clean copy of the project at {head}.\n\n"
         "## What you asked for, one line at a time\n\n"
-        "| # | What you asked for | Verdict | What happened | Re-run |\n"
-        "|---|---|---|---|---|\n"
-        f"{rows}\n"
+        + (table or "| # | What you asked for | Verdict | What happened | Re-run |\n"
+                    f"|---|---|---|---|---|\n{rows}\n")
     )
 
 
-def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, valid=True):
+def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, valid=True,
+            table=None):
     """A committed change. With `verdicts`, the intent carries one Acceptance
-    line per verdict and a report records them; a production file (so the
-    delta is not narrow) unless `code` is False; plan Risks lines; a spec
-    whose UI flows section holds `spec`; and an attestation file when given.
-    With `valid`, a real complete v2 attestation of the committed content,
-    its package command declared on the trunk, recording the report's
-    statuses, as finalize writes it."""
+    line per verdict and a report records them, in `table` when given; a
+    production file (so the delta is not narrow) unless `code` is False;
+    plan Risks lines; a spec whose UI flows section holds `spec`; and an
+    attestation file when given. With `valid`, a real complete v2
+    attestation of the committed content, its package command declared on
+    the trunk, recording `verdicts` as the statuses."""
     def write(repo: Path) -> None:
         store = repo / "docs" / "loom" / "change"
         if valid:
@@ -66,7 +67,8 @@ def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, 
         if attestation is None and valid:
             head = verification_fixtures.commit(repo, "reviewed work")
         if verdicts is not None:
-            (store / "acceptance-test-report.md").write_text(report(verdicts, head), encoding="utf-8")
+            (store / "acceptance-test-report.md").write_text(report(verdicts, head, table),
+                                                             encoding="utf-8")
         if attestation is not None:
             (store / "attestation.json").write_text(attestation, encoding="utf-8")
         elif valid:
@@ -143,6 +145,14 @@ def test_land_close_out_refuses_recorded_non_works_status(tmp_path: Path, monkey
         refused_before_merge(*close_out(tmp_path / name, monkeypatch, verdicts=verdicts)[:4],
                              reason, name)
         monkeypatch.undo()
+    # An added column puts `fails` under Verdict one cell later than the
+    # template; an attestation recording `works` from the shifted cell is stale.
+    shifted = ("| # | What you asked for | Previous verdict | Verdict | What happened | Re-run |\n"
+               "|---|---|---|---|---|---|\n"
+               "| 1 | Line 1 | works | works | ok | — |\n| 2 | Line 2 | works | fails | x | — |\n")
+    refused_before_merge(*close_out(tmp_path / "added-column", monkeypatch,
+                                    verdicts=("works", "works"), table=shifted)[:4],
+                         "verification stale (", "added-column")
 
 
 # A6 boundary: land_close_out_refuses_spec_with_ui_flow
