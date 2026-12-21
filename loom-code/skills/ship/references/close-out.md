@@ -99,8 +99,11 @@ name it in the incomplete report.
 ### Final report
 
 After land, when it prints a `next:` line, use the checkout that line names;
-otherwise use the checkout land ran in. Switch that checkout to the trunk
-only when its status is clean; any change there belongs to other work. Then
+otherwise use the checkout land ran in. A worktree kept with
+`--keep-worktree` stays on its branch: the final report names it as kept
+until `land --cleanup <branch>`, in place of the return to the trunk. Switch
+any other checkout to the trunk only when its status is clean; any change
+there belongs to other work. Then
 confirm that the trunk's HEAD there contains the merge commit. Otherwise
 report the return to the trunk as unfinished and name what blocks it.
 

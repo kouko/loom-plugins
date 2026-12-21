@@ -826,15 +826,15 @@ def _normalized(text: str) -> str:
     return " ".join(text.split())
 
 
-def _acceptance_line(repo: Path, change_id: str, accepted_by: str) -> str:
+def _acceptance_line(repo: Path, change_id: str, accepted_by: str, head: str) -> str:
     """`Accepted-by: <name> <date>`, citing the acceptance test report blob when one
-    is committed at HEAD."""
+    is committed at the candidate `head`."""
     line = f"Accepted-by: {accepted_by} {date.today().isoformat()}"
     if change_id:
         report_rel = artifact_path(
             load_manifest(), "acceptance-test-report", change_id, repo
         ).relative_to(repo)
-        blob = git_maybe(repo, "rev-parse", "--verify", "--quiet", f"HEAD:{report_rel}")
+        blob = git_maybe(repo, "rev-parse", "--verify", "--quiet", f"{head}:{report_rel}")
         if blob:
             line += f" (acceptance-test-report {blob[:7]})"
     return line
@@ -896,7 +896,7 @@ def _squash_merge(
         _block(f"HEAD or branch changed after land selected {target.head[:7]} on "
                f"{target.branch}; run land again", err)
         return None
-    acceptance = _acceptance_line(target.repo, target.change_id, accepted_by)
+    acceptance = _acceptance_line(target.repo, target.change_id, accepted_by, target.head)
     message = f"{body.rstrip()}\n\n{acceptance}\n"
 
     with tempfile.TemporaryDirectory(prefix="loom-land-") as message_dir:
@@ -969,14 +969,14 @@ def _verify_merge(
     return 0
 
 
-def _accepted_names(repo: Path, change_id: str) -> tuple[set[str], str | None]:
-    """Names that may accept: the committed intent's originator and the
-    authorizer in its `publication:` line."""
+def _accepted_names(repo: Path, change_id: str, head: str) -> tuple[set[str], str | None]:
+    """Names that may accept: the originator of the intent committed at the
+    candidate `head`, and the authorizer in its `publication:` line."""
     intent_rel = artifact_path(load_manifest(), "intent", change_id, repo).relative_to(repo)
     try:
-        committed = git_text(repo, "show", f"HEAD:{intent_rel}")
+        committed = git_text(repo, "show", f"{head}:{intent_rel}")
     except UsageError:
-        return set(), "the change's intent is not committed at HEAD"
+        return set(), f"the change's intent is not committed at {head[:7]}"
     front, _sections = parse_document(committed)
     names = set()
     if front.get("originator", "").strip():
@@ -1080,23 +1080,26 @@ def _merge_preconditions(
     except UsageError as exc:
         return _block(str(exc), err)
 
+    # The one candidate: every later read names this commit and branch, and
+    # the merge call carries --match-head-commit for it.
+    head = git_maybe(repo, "rev-parse", "HEAD")
+    branch = current_branch(repo)
+    if not head or not branch or not git_ok(repo, "check-ref-format", "--branch", branch):
+        return _block("land requires a safe current symbolic branch and HEAD", err)
+
     # (1) the change, from the branch name or its one intent; no attestation needed
-    change_id, identify_error = identify_change(repo)
+    change_id, identify_error = identify_change(repo, head=head, branch=branch)
     if identify_error:
         # Identification errors already include their precise rename/commit remedy.
         return report([("land.merge", identify_error)], err)
 
     # (2) acceptance
-    names, intent_error = _accepted_names(repo, change_id)
+    names, intent_error = _accepted_names(repo, change_id, head)
     if intent_error:
         return _block(intent_error, err)
     if accepted_by not in names:
         return _block(ACCEPTANCE_NOT_RECORDED, err)
 
-    head = git_maybe(repo, "rev-parse", "HEAD")
-    branch = current_branch(repo)
-    if not head or not branch or not git_ok(repo, "check-ref-format", "--branch", branch):
-        return _block("land requires a safe current symbolic branch and HEAD", err)
     _origin_url, origin_error = _publish_origin_state(repo, branch)
     if origin_error:
         return _block(origin_error, err)

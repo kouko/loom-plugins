@@ -332,12 +332,13 @@ def test_close_out_blocks_merge_on_unpassed_line() -> None:
     land = _land()
     _assert_pinned(
         land,
-        "When land's close-out mode refuses the merge for a reason other than "
-        "verification, or a close-out stops before the merge while every required "
-        "check passes, the request is spent for the current content: ask the "
-        "acceptance question about what blocked.",
+        "When land's close-out mode refuses the merge with a recorded-result reason, a "
+        "`close-out refused:` diagnostic other than a verification one, or a close-out "
+        "stops before the merge while every required check passes, the request is spent "
+        "for the current content: ask the acceptance question about what blocked.",
         ("When land's close-out mode refuses the merge",
-         "ask the acceptance question about what blocked", "for a reason other than verification",
+         "ask the acceptance question about what blocked", "with a recorded-result reason",
+         "`close-out refused:` diagnostic other than a verification one",
          "while every required check passes", "request is spent for the current content"),
     )
     assert _always_negated(land, "absent or stale verification")
@@ -430,9 +431,16 @@ def test_close_out_reports_each_step() -> None:
     )
     _assert_pinned(
         text,
-        "Switch that checkout to the trunk only when its status is clean; otherwise "
+        "Switch any other checkout to the trunk only when its status is clean; otherwise "
         "report the return to the trunk as unfinished and name what blocks it.",
-        ("Switch that checkout to the trunk only when", "status is clean"),
+        ("Switch any other checkout to the trunk only when", "status is clean"),
+    )
+    _assert_pinned(
+        text,
+        "A worktree kept with `--keep-worktree` stays on its branch: the final report "
+        "names it as kept until `land --cleanup <branch>`, in place of the return to the trunk.",
+        ("A worktree kept with `--keep-worktree`", "stays on its branch",
+         "names it as kept until `land --cleanup <branch>`"),
     )
     _assert_pinned(
         text,

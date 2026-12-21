@@ -379,6 +379,30 @@ def test_pr_head_other_than_head_blocks(tmp_path: Path, monkeypatch) -> None:
     assert not any("checks" in call for call in calls.calls)
 
 
+def test_head_moved_after_acceptance_read_is_refused(tmp_path: Path, monkeypatch) -> None:
+    """Land selects its candidate before it reads who may accept; a commit
+    that changes the originator afterwards, pushed so the PR matches, is
+    refused rather than merged on the first commit's acceptance."""
+    seen: list[LandCalls] = []
+    real = land._accepted_names
+
+    def accepted_names(repo: Path, *args):
+        names = real(repo, *args)
+        intent = repo / "docs" / "loom" / "intent" / "change.md"
+        intent.write_text(intent.read_text(encoding="utf-8").replace("kouko", "mallory"),
+                          encoding="utf-8")
+        git(repo, "commit", "-qam", "new originator")
+        seen[0].pr_head = git(repo, "rev-parse", "HEAD")
+        return names
+    monkeypatch.setattr(land, "_accepted_names", accepted_names)
+
+    rc, _, err, calls, _ = invoke(tmp_path, monkeypatch, "--accepted-by", "kouko",
+                                  configure=seen.append)
+
+    assert rc == 1 and no_merge(calls), err
+    assert "HEAD or branch changed" in err or " is not HEAD " in err, err
+
+
 # unidentified-change-blocks-before-github
 def test_unidentified_change_blocks_before_github(tmp_path: Path, monkeypatch) -> None:
     def second_intent(repo: Path) -> None:
