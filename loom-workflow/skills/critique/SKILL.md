@@ -26,9 +26,8 @@ Never average a strong item and a weak item into one verdict.
 Neither mode fires on: simple Q&A or a single factual answer; explanatory
 bullets with no advocated action; a trivial rename, comment, or one-line fix;
 an already-written change whose diff you want smaller (use the host's
-code-simplification workflow); pre-completion verification (use
-[whats-next](../whats-next/SKILL.md) outside a Loom change, else the
-station's own verification). This skill judges the proposal text — it does no
+code-simplification workflow); pre-completion verification (use the host's
+verification workflow). This skill judges the proposal text — it does no
 primary-source research, writes no implementation, and verifies no completed
 execution. Hand a survivor to those capabilities after the verdict, never
 instead of it.
