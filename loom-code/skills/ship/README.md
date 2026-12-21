@@ -10,7 +10,7 @@ Use this after closing review, normally with a matching committed attestation. O
 
 ## What you get
 
-A pushed branch, an opened or reused PR, a disclosure of locally computed verification status, and the observed CI result. At acceptance, the user sees the result and the acceptance test report when one exists.
+A pushed branch, an opened or reused PR, a disclosure of locally computed verification status, and the observed CI result. At acceptance, the user sees the result and the acceptance test report when one exists. Opening the PR never merges it; Ship merges through the land command only after the maintainer accepts, or after a close-out request whose verification the land command found passed, and then removes the branch and reports each step.
 
 ## How to use
 
@@ -25,7 +25,7 @@ Use loom-code:ship to correct this PR body without changing committed content.
 ## Boundaries
 
 - Ship does not rerun functional tests or adversarial programs. Absent or stale verification is disclosed rather than invented.
-- Opening the PR never authorizes merge; merge stays a separate user decision. Only after explicit maintainer acceptance may the flow use the separate land command; it never substitutes a direct gh pr merge. A request the maintainer types to close out the branch counts as that acceptance: the flow obtains missing or stale verification first, merges only when it passed, and reports each step at the end.
+- Opening the PR never authorizes merge; merge stays a separate user decision. Only after explicit maintainer acceptance may the flow use the separate land command; it never substitutes a direct gh pr merge. A request the maintainer types to close out the branch counts as that acceptance: the flow obtains missing or stale verification first, and the land command's close-out mode refuses the merge unless it passed.
 - Functional or test fixes return to Build and the same bounded review episode. PR-text-only fixes can reuse matching evidence.
 - GitHub protection changes and destructive cleanup need their own applicable authorization.
 

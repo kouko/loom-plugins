@@ -63,8 +63,10 @@ flowchart TD
   evidence becomes an attestation bound to the reviewed content.
 - **③ Acceptance** — `ship` pushes the branch, opens the PR and verifies
   checks; you accept the change, through the acceptance test report when one was
-  required. Asking to close out the branch counts as that acceptance in
-  advance: the flow verifies first, then merges and cleans up.
+  required. Opening the PR never merges it; `ship` merges through land only
+  after that acceptance. Asking to close out the branch counts as that
+  acceptance in advance: the flow verifies first, and land merges and cleans
+  up only when the verification passed.
 - **Maintain** — `maintain` attaches an incident to a matching open intent, or
   creates one, and hands it to `write-plan`.
 
@@ -76,7 +78,7 @@ points or run on demand.
 | Tool | When it is used in the flow | What it does |
 | --- | --- | --- |
 | [`roadmap`](loom-workflow/skills/roadmap/README.md) | On demand for staged project work | Owns optional ordinary project planning and its evidence-backed current summary. |
-| [`git-memory`](loom-workflow/skills/git-memory/README.md) | Before every commit at any station (intent, plan, build, attestation); at [`ship`](loom-code/skills/ship/README.md) when the PR is created; and before the PR is merged, which happens after [`ship`](loom-code/skills/ship/README.md) | Classifies decision, learning and gotcha memory for commits and the PR body. |
+| [`git-memory`](loom-workflow/skills/git-memory/README.md) | Before every commit at any station (intent, plan, build, attestation); at [`ship`](loom-code/skills/ship/README.md) when the PR is created; and before [`ship`](loom-code/skills/ship/README.md) merges the PR through land, after your acceptance or a close-out request | Classifies decision, learning and gotcha memory for commits and the PR body. |
 | [`loom-memory`](loom-workflow/skills/loom-memory/README.md) | Before the branch closes, when a lesson is worth keeping (on request or by agent judgment; no station calls it) | Records a durable lesson the branch taught in the repository memory store. |
 | [`independent-advisor`](loom-workflow/skills/independent-advisor/README.md), [`handoff`](loom-workflow/skills/handoff/README.md), [`recap-state`](loom-workflow/skills/recap-state/README.md) | On demand, not tied to a station | Second opinions, cross-session handoff and in-session recaps. |
 | [`project-retro`](loom-workflow/skills/project-retro/README.md), [`skill-retro`](loom-workflow/skills/skill-retro/README.md) | On demand, not tied to a station | [`project-retro`](loom-workflow/skills/project-retro/README.md) reviews one coding session for project development improvements; [`skill-retro`](loom-workflow/skills/skill-retro/README.md) mines multiple sessions for skill improvement proposals. |

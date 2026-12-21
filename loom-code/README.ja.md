@@ -58,9 +58,10 @@ flowchart TD
   指摘を `build` に戻し、合格した証拠は、レビューされた機能内容に結び付く
   attestation として生成されます。
 - **Ship** — ブランチを push し、PR を開き、必須チェックを確認します（③）。
-  Ship はマージしません。マージは、あなた自身の明示的な許可が要る別の手順です。
-  ブランチを締めくくるよう依頼すると、それがその許可になります。足りない検証を
-  先に済ませ、改めて確認せずにマージと後片付けまで進めます。
+  PR を開いただけではマージされません。Ship が land コマンドでマージするのは、
+  あなたが結果を受理したとき、またはブランチを締めくくるよう依頼し、land
+  コマンドが検証の合格を確かめたときだけです。締めくくりの依頼では、足りない
+  検証を先に済ませ、改めて確認せずにマージと後片付けまで進めます。
 - **Maintain** — 進行中の未マージ変更の外で起き、ユーザーからのバグ修正依頼
   ではないアラート・CI やリグレッションの失敗・障害を、一致する open な
   intent に結び付けるか新しい intent を作り、`write-plan` に渡します。
@@ -73,7 +74,7 @@ flowchart TD
 | [`write-plan`](skills/write-plan/README.md) | 確認済みの intent を `docs/loom/<change-id>/plan.md` に変える：ファイル、担当する Acceptance 行、テストケース、リスクを持つ wave 分けされたタスク。`loom-design` がなければ ① を自分で行う。 |
 | [`build`](skills/build/README.md) | タスクごとに implementer を 1 つ割り当て、テストファーストで plan を実装し、最後に adversary と package テスト一式を走らせる。これらが通るまで引き渡さない。 |
 | [`closing-review`](skills/closing-review/README.md) | Build の確認を通った内容にクロージングレビュー（レビュアー、必要に応じて acceptance testing）を行い、`docs/loom/<change-id>/attestation.json` を生成する。 |
-| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。マージはしない。 |
+| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理または検証済みの締めくくり依頼の後に land でマージする。 |
 | [`maintain`](skills/maintain/README.md) | 進行中の未マージ変更の外で起きた障害を再現し、一致する open な intent に結び付けるか新しく作り、`write-plan` に渡す。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 一般的な Loom の依頼に合うステーションを選ぶ任意のルーター。各ステーションは引き続き直接呼び出せる。 |
 | [`external-review`](skills/external-review/README.md) | 同意を得た外部レビューを明示的なモデルと effort で実行する。呼び出し元の review skill が基準と verdict の検証を保つ。 |
