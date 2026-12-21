@@ -1106,8 +1106,9 @@ def _merge_preconditions(
         return _block(str(exc), err)
 
     # The candidate commit and branch, read once. The change is identified,
-    # and its attestation found, in the committed delta from `fork` to that
-    # commit; the intent, attestation, report and spec are read from its tree.
+    # and its attestation found and validated, in the committed delta from
+    # `fork` to that commit; the intent, attestation, report and spec are
+    # read from its tree.
     # The merge call carries --match-head-commit for it.
     head = git_maybe(repo, "rev-parse", "HEAD")
     branch = current_branch(repo)

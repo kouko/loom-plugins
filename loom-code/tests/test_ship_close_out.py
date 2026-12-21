@@ -477,3 +477,11 @@ def test_close_out_never_reports_unfinished_as_done() -> None:
         ("Report", "that step as unconfirmed", "until your own check confirms it"),
     )
     assert _always_negated(text, "stands in for that check")
+    # The delivery procedure, which reuses land's full result, keeps the same exception.
+    _assert_pinned(
+        " ".join(_procedure("delivery").split()),
+        "A return to the trunk is confirmed only by your own switch to it and a check "
+        "that it contains the merge.",
+        ("A return to the trunk is confirmed only by", "your own switch to it",
+         "a check that it contains the merge"),
+    )

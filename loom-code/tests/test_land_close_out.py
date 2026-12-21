@@ -39,7 +39,7 @@ def report(verdicts, head: str, table=None) -> str:
 
 
 def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, attestation=None,
-            valid=True, table=None, hold=False):
+            valid=True, table=None, hold=False, probed=True):
     """A committed change. With `verdicts`, the intent carries one Acceptance
     line per verdict and a report records them, in `table` when given; a
     production file (so the delta is not narrow) unless `code` is False;
@@ -47,7 +47,8 @@ def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, at
     holds `spec`; and an attestation file when given. With `valid`, a real
     complete v2 attestation of the committed content, its package command
     declared on the trunk, recording `verdicts` as the statuses; `hold`
-    leaves it beside the repository, uncommitted, at `HELD`."""
+    leaves it beside the repository, uncommitted, at `HELD`; without
+    `probed` it records no adversarial execution for the production file."""
     def write(repo: Path) -> None:
         store = repo / "docs" / "loom" / "change"
         intent = repo / "docs" / "loom" / "intent" / "change.md"
@@ -81,7 +82,7 @@ def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, at
             payload = verification_fixtures.attestation(repo)
             [package, adversarial] = payload["executions"]
             payload["executions"] = [package]  # a narrow delta runs no program
-            if code:
+            if code and probed:
                 command = "python3 tool.py"
                 payload["executions"].append(dict(
                     adversarial, command=command, artifact="tool.py",
@@ -224,6 +225,30 @@ def test_land_close_out_refuses_head_moved_after_candidate(tmp_path: Path, monke
     rc, out, err, calls, _ = close_out(tmp_path / "moved", monkeypatch, code=False)
     assert rc == 1 and no_merge(calls), out
     assert "HEAD or branch changed" in err, err
+
+
+# A7 negative: land_close_out_verification_ignores_checkout_on_unrelated_history
+def test_land_close_out_verification_ignores_checkout_on_unrelated_history(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """The checkout sits on history unrelated to the trunk while land verifies
+    and returns before the movement guard: the attestation, which records no
+    adversarial execution for a production change, still reads stale."""
+    real = land.verification_status
+
+    def status(repo: Path, *args, **kwargs):
+        git(repo, "switch", "-q", "--orphan", "unrelated")
+        verification_fixtures.write(repo, "elsewhere.txt", "unrelated\n")
+        git(repo, "add", "elsewhere.txt")
+        git(repo, "commit", "-qm", "unrelated history")
+        try:
+            return real(repo, *args, **kwargs)
+        finally:
+            git(repo, "switch", "-q", "feature")
+    monkeypatch.setattr(land, "verification_status", status)
+    refused_before_merge(*close_out(tmp_path, monkeypatch, verdicts=("works",),
+                                    probed=False)[:4],
+                         "verification stale (")
 
 
 def unreadable_delta(monkeypatch, readable_reads: int) -> None:

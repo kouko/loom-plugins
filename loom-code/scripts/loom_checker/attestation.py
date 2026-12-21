@@ -240,13 +240,17 @@ def check_attestation_evidence(
 
 def validate_attestation(
     repo: Path, head_sha: str, change_id: str, attestation: object,
-    manifest: dict | None = None,
+    manifest: dict | None = None, *, base_sha: str | None = None,
 ) -> list[tuple[str, str]]:
     """Validate generated evidence without executing the recorded programs.
 
     A v2 attestation keeps its `selection` key, and the key must be null: no
     typed confirmation can waive a step any more, so a recorded selection
-    matches nothing. Only the automatic narrow-change simplification skips."""
+    matches nothing. Only the automatic narrow-change simplification skips.
+
+    `base_sha`, when given, is the fork point the caller resolved for
+    `head_sha`: every branch delta below is read from it, and a delta that
+    cannot be read then skips nothing."""
     rule = "push.attestation"
     if not isinstance(attestation, dict):
         return [(rule, "attestation has an unknown or incomplete schema")]
@@ -278,7 +282,7 @@ def validate_attestation(
 
     if schema == ATTESTATION_SCHEMA and attestation.get("selection") is not None:
         return [(rule, "attestation records a step selection, which nothing can bind")]
-    skip = auto_skipped_steps(repo, change_id, head_sha)
+    skip = auto_skipped_steps(repo, change_id, head_sha, base_sha=base_sha)
 
     executions = attestation.get("executions")
     if not isinstance(executions, list) or (
@@ -359,7 +363,7 @@ def validate_attestation(
         return [(rule, "attestation must record exactly one package-tests execution")]
     missing = missing_adversarial_execution(
         adversarial_runs, skip, no_program,
-        stored_probe_programs(repo, head_sha, change_id) if no_program else 0,
+        stored_probe_programs(repo, head_sha, change_id, base_sha=base_sha) if no_program else 0,
     )
     if missing:
         return [(rule, missing)]
@@ -369,7 +373,8 @@ def validate_attestation(
         return [(rule, "attestation records no reviewer verdict")]
     reviewers = {str(v.get("reviewer", "")).strip() for v in verdicts if isinstance(v, dict)}
     reviewers.discard("")
-    reviewer_floor = 0 if "reviewers" in skip else required_reviewer_count(repo, change_id, head_sha)
+    reviewer_floor = 0 if "reviewers" in skip else required_reviewer_count(
+        repo, change_id, head_sha, base_sha=base_sha)
     if len(reviewers) < reviewer_floor:
         needed = "two" if reviewer_floor == 2 else "one"
         return [(rule, f"attestation needs {needed} distinct reviewers")]

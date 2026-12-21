@@ -451,7 +451,9 @@ def _carries_concern(repo: Path, head_sha: str, path: str) -> bool:
     return CONCERN_LINE.search(head) is not None
 
 
-def _moved_paths(repo: Path, head_sha: str, removed: set[str]) -> set[str]:
+def _moved_paths(
+    repo: Path, head_sha: str, removed: set[str], base_sha: str | None = None
+) -> set[str]:
     """Added paths git pairs as a rename of a path this branch removed.
 
     The shared branch delta reads with `--no-renames`, and the other rules
@@ -468,10 +470,11 @@ def _moved_paths(repo: Path, head_sha: str, removed: set[str]) -> set[str]:
     https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--lltnumgt),
     so a local `diff.renameLimit` cannot turn moves into new files and the
     count is the same on every machine. When the pairing cannot be read,
-    nothing is excluded -- the cap fails closed.
+    nothing is excluded -- the cap fails closed. `base_sha`, when given, is
+    the fork point the caller resolved for `head_sha`.
     """
     try:
-        base = branch_base(repo)
+        base = base_sha or branch_base(repo)
     except UsageError:
         return set()
     status = git_maybe(repo, "diff", "--name-status", "-M", "-l0", base, head_sha) or ""
@@ -488,7 +491,9 @@ def _moved_paths(repo: Path, head_sha: str, removed: set[str]) -> set[str]:
     return moved
 
 
-def graduated_probe_programs(repo: Path, head_sha: str, change_id: str) -> list[str]:
+def graduated_probe_programs(
+    repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
+) -> list[str]:
     """Probe programs this branch adds straight into the package suite.
 
     A probe that earned its place graduates: it leaves the change's store for
@@ -514,11 +519,11 @@ def graduated_probe_programs(repo: Path, head_sha: str, change_id: str) -> list[
     prerequisite here. Explicitly supplied executions remain counted by the
     caller's union, independently of this automatic discovery.
     """
-    delta = committed_branch_delta(repo, change_id, head_sha)
+    delta = committed_branch_delta(repo, change_id, head_sha, base_sha=base_sha)
     if delta is None:
         return []
     _paths, removed, added = delta
-    moved = _moved_paths(repo, head_sha, removed)
+    moved = _moved_paths(repo, head_sha, removed, base_sha)
     candidates = {
         path for path in added
         if path not in moved
@@ -583,11 +588,13 @@ def check_adversarial_proportionate(
     return []
 
 
-def stored_probe_programs(repo: Path, head_sha: str, change_id: str) -> int:
+def stored_probe_programs(
+    repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
+) -> int:
     """How many adversarial programs the change holds outside its records:
     committed under its probe store, or graduated into the package suite."""
     return len(set(committed_probe_programs(repo, head_sha, change_id))
-               | set(graduated_probe_programs(repo, head_sha, change_id)))
+               | set(graduated_probe_programs(repo, head_sha, change_id, base_sha=base_sha)))
 
 
 def missing_adversarial_execution(

@@ -499,7 +499,7 @@ def committed_branch_paths(
 
 
 def auto_skipped_steps(
-    repo: Path, change_id: str, head_sha: str | None = None
+    repo: Path, change_id: str, head_sha: str | None = None, *, base_sha: str | None = None,
 ) -> set[str]:
     """Steps the committed delta skips with no typed confirmation.
 
@@ -522,10 +522,13 @@ def auto_skipped_steps(
     it ever reaches this function: there, "cannot tell" read as "everything
     is skipped" let a change touching production code finalize with no
     adversarial execution at all.
+
+    A caller that supplies ``base_sha`` has resolved the fork point for a
+    merge decision (land), where "cannot tell" must skip nothing.
     """
-    delta = committed_branch_delta(repo, change_id, head_sha)
+    delta = committed_branch_delta(repo, change_id, head_sha, base_sha=base_sha)
     if delta is None:
-        return set(_NARROW_AUTO_SKIP_STEPS)
+        return set() if base_sha else set(_NARROW_AUTO_SKIP_STEPS)
     paths, removed, _added = delta
     selected = head_sha or git_maybe(repo, "rev-parse", "HEAD") or ""
     executable = tree_programs(repo, selected, paths) if selected else set()
@@ -534,7 +537,7 @@ def auto_skipped_steps(
 
 
 def required_reviewer_count(
-    repo: Path, change_id: str, head_sha: str | None = None
+    repo: Path, change_id: str, head_sha: str | None = None, *, base_sha: str | None = None,
 ) -> int:
     """Compute the reviewer floor from the selected branch delta, failing closed.
 
@@ -542,7 +545,7 @@ def required_reviewer_count(
     the reviewer count is checked against verdicts the attestation itself
     records, so demanding two costs an honest change nothing.
     """
-    delta = committed_branch_delta(repo, change_id, head_sha)
+    delta = committed_branch_delta(repo, change_id, head_sha, base_sha=base_sha)
     if delta is None:
         return 2
     paths, removed, _added = delta
