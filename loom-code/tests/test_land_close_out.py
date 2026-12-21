@@ -213,7 +213,7 @@ def test_land_close_out_refuses_head_moved_after_candidate(tmp_path: Path, monke
     before_verification(monkeypatch, attest)
     refused_before_merge(*invoke(tmp_path / "attested-later", monkeypatch, "--accepted-by",
                                  "kouko", "--close-out", prepare=prepare(code=False, hold=True))[:4],
-                         "verification stale (attestation is not committed", "attested-later")
+                         "verification absent", "attested-later")
     monkeypatch.undo()
 
     def evidence() -> None:  # verified content, then a commit the merge would not carry

@@ -12,6 +12,9 @@ from loom_checker.command_handlers.publish import _publish_env
 from loom_checker.command_handlers.publish import _publish_origin_state
 from loom_checker.command_handlers.publish import classify_checks
 from loom_checker.command_handlers.publish import resolve_publish_executable
+from loom_checker.helpers import ON_A_BRANCH
+from loom_checker.helpers import REOPEN_TRUNK_CANDIDATES
+from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
 from loom_checker.helpers import artifact_text
@@ -969,6 +972,25 @@ def _verify_merge(
     return 0
 
 
+def _candidate_fork(repo: Path, head: str, branch: str) -> tuple[str | None, str | None]:
+    """The trunk commit the candidate `head` grew from, or why there is none.
+
+    Resolved from `head` and the trunk refs, never from the checkout's HEAD,
+    so the change's delta is the candidate's committed delta. On the trunk,
+    or where no trunk resolves, the delta is empty or unknown and land refuses
+    as `branch_base` does for every other recomputed rule."""
+    if branch in TRUNK_BRANCH_NAMES:
+        return None, (f"cannot identify the change on the trunk branch {branch!r}: "
+                      f"its branch diff is empty; {ON_A_BRANCH}")
+    for trunk in REOPEN_TRUNK_CANDIDATES:
+        fork = git_maybe(repo, "merge-base", head, trunk)
+        if fork:
+            return fork, None
+    return None, (f"cannot identify the change on branch {branch!r}: no branch base "
+                  f"resolves for {head[:7]} (tried {', '.join(REOPEN_TRUNK_CANDIDATES)}); "
+                  f"{ON_A_BRANCH}")
+
+
 def _accepted_names(repo: Path, change_id: str, head: str) -> tuple[set[str], str | None]:
     """Names that may accept: the originator of the intent committed at the
     candidate `head`, and the authorizer in its `publication:` line."""
@@ -1018,7 +1040,7 @@ ACCEPTANCE_SKIP_LINE = re.compile(
 )
 
 
-def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
+def _acceptance_skip_recorded(repo: Path, change_id: str, head: str, fork: str) -> bool:
     """A committed instruction to skip the acceptance test (plan Risks or
     intent Constraints), or a readable delta the review policy skips it for."""
     manifest = load_manifest()
@@ -1032,23 +1054,26 @@ def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
     # The delta is read once: an unreadable one skips everything for
     # re-reading old evidence (`auto_skipped_steps`), but a merge decision
     # reads it as "cannot tell" and refuses.
-    delta = committed_branch_delta(repo, change_id, head)
+    delta = committed_branch_delta(repo, change_id, head, base_sha=fork)
     if delta is None:
         return False
     paths, removed, _added = delta
     return is_narrow_delta(paths, change_id, removed, tree_programs(repo, head, paths))
 
 
-def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> str | None:
+def _close_out_blocker(
+    repo: Path, change_id: str, head: str, fork: str, status: str
+) -> str | None:
     """Why a close-out may not merge, recomputed from recorded facts in the
-    committed tree at `head`, or None. The report's Markdown is never read here."""
+    committed tree at `head` and its delta from `fork`, or None. The report's
+    Markdown is never read here."""
     if status != "valid":
         return f"verification {status or 'not computed'}"
     manifest = load_manifest()
     if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
         # Nothing recorded tells a report omitted as mechanically settled from
         # a missing one, so only the maintainer can accept either.
-        if not _acceptance_skip_recorded(repo, change_id, head):
+        if not _acceptance_skip_recorded(repo, change_id, head, fork):
             return "no acceptance report and no recorded skip"
     else:
         # A `valid` status means the attestation parsed and its statuses match the report.
@@ -1080,15 +1105,20 @@ def _merge_preconditions(
     except UsageError as exc:
         return _block(str(exc), err)
 
-    # The one candidate: every later read names this commit and branch, and
-    # the merge call carries --match-head-commit for it.
+    # The candidate commit and branch, read once. The change is identified,
+    # and its attestation found, in the committed delta from `fork` to that
+    # commit; the intent, attestation, report and spec are read from its tree.
+    # The merge call carries --match-head-commit for it.
     head = git_maybe(repo, "rev-parse", "HEAD")
     branch = current_branch(repo)
     if not head or not branch or not git_ok(repo, "check-ref-format", "--branch", branch):
         return _block("land requires a safe current symbolic branch and HEAD", err)
+    fork, fork_error = _candidate_fork(repo, head, branch)
+    if fork_error:
+        return report([("land.merge", fork_error)], err)
 
     # (1) the change, from the branch name or its one intent; no attestation needed
-    change_id, identify_error = identify_change(repo, head=head, branch=branch)
+    change_id, identify_error = identify_change(repo, base=fork, head=head, branch=branch)
     if identify_error:
         # Identification errors already include their precise rename/commit remedy.
         return report([("land.merge", identify_error)], err)
@@ -1111,9 +1141,9 @@ def _merge_preconditions(
     # Disclosed after the merge, never refused (spec 'Skipping'), except that
     # a close-out request, which no one has read a report for, refuses it.
     # Verified, and merged with --match-head-commit, at the one candidate commit.
-    status = verification_status(repo, change_id, head=head)
+    status = verification_status(repo, change_id, base=fork, head=head)
     if close_out:
-        blocker = _close_out_blocker(repo, change_id, head, status)
+        blocker = _close_out_blocker(repo, change_id, head, fork, status)
         if blocker:
             return _block(f"close-out refused: {blocker}", err, CLOSE_OUT_NEXT)
 

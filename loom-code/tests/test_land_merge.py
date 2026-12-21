@@ -403,6 +403,42 @@ def test_head_moved_after_acceptance_read_is_refused(tmp_path: Path, monkeypatch
     assert "HEAD or branch changed" in err or " is not HEAD " in err, err
 
 
+def test_checkout_switched_during_identification_cannot_authorize(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """On a branch whose name identifies nothing, a checkout switched to other
+    work while land identifies the change, and back before the guard, cannot
+    make another intent in the candidate tree, and its originator, authorize."""
+    def other_intent(repo: Path) -> None:
+        git(repo, "switch", "-q", "main")
+        other = repo / "docs" / "loom" / "intent" / "other.md"
+        other.write_text("# Other\noriginator: mallory\nstatus: confirmed 2026-09-14\n",
+                         encoding="utf-8")
+        git(repo, "add", str(other))
+        git(repo, "commit", "-qm", "other change")
+        git(repo, "switch", "-qc", "other-work")
+        other.write_text(other.read_text(encoding="utf-8") + "More.\n", encoding="utf-8")
+        git(repo, "commit", "-qam", "other work")
+        git(repo, "switch", "-q", "feature")
+        git(repo, "merge", "-q", "--ff-only", "main")
+
+    real = land.identify_change
+
+    def identify_change(repo: Path, *args, **kwargs):
+        git(repo, "switch", "-q", "other-work")
+        try:
+            return real(repo, *args, **kwargs)
+        finally:
+            git(repo, "switch", "-q", "feature")
+    monkeypatch.setattr(land, "identify_change", identify_change)
+
+    rc, _, err, calls, _ = invoke(tmp_path, monkeypatch, "--accepted-by", "mallory",
+                                  prepare=other_intent)
+
+    assert rc == 1 and no_merge(calls), err
+    assert err.startswith(ACCEPTANCE_BLOCK), err
+
+
 # unidentified-change-blocks-before-github
 def test_unidentified_change_blocks_before_github(tmp_path: Path, monkeypatch) -> None:
     def second_intent(repo: Path) -> None:

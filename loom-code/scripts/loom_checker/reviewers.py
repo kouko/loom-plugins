@@ -437,7 +437,7 @@ def is_narrow_delta(
 
 
 def committed_branch_delta(
-    repo: Path, change_id: str, head_sha: str | None = None
+    repo: Path, change_id: str, head_sha: str | None = None, *, base_sha: str | None = None,
 ) -> tuple[set[str], set[str], set[str]] | None:
     """The committed branch delta as (all paths, removed, added), or None.
 
@@ -456,14 +456,19 @@ def committed_branch_delta(
     empty by construction, which `branch_base` refuses precisely because it
     would pass every recomputed rule; that stays an empty delta here, so the
     rules keep failing closed on it.
+
+    ``base_sha``, when given, is the committed fork point the caller already
+    resolved for ``head_sha``; the checkout's HEAD is then never read.
     """
     try:
         selected = head_sha or git_text(repo, "rev-parse", "HEAD")
-        base = branch_base(repo)
+        base = base_sha or branch_base(repo)
         status = git_text(
             repo, "diff", "--name-status", "--no-renames", base, selected
         )
     except (OSError, UsageError):
+        if base_sha:
+            return None
         current = git_maybe(repo, "rev-parse", "--abbrev-ref", "HEAD") or ""
         if current in TRUNK_BRANCH_NAMES or current == "HEAD":
             return set(), set(), set()
