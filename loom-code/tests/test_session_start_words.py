@@ -124,11 +124,12 @@ def test_states_the_three_decision_points_in_plain_words(empty_repo):
 def test_startup_states_close_out_is_acceptance(empty_repo):
     """A1: the final decision point says a close-out request is the acceptance."""
     pin = ("counts as", "acceptance given in advance", "close out or finish the change's branch",
-           "skip the question", "continue through merge and cleanup", "ship owns the details")
+           "skip the question", "once verification passes", "continue through merge and cleanup",
+           "ship owns the details")
     sample = (
         "A request from the user to close out or finish the change's branch counts as that "
-        "acceptance given in advance, so skip the question and continue through merge and "
-        "cleanup (ship owns the details)."
+        "acceptance given in advance, so skip the question and, once verification passes, "
+        "continue through merge and cleanup (ship owns the details)."
     )
     assert affirms(sample, *pin)
     assert not affirms(f"Never assume a{sample[1:]}", *pin)
