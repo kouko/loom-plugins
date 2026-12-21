@@ -4,8 +4,7 @@ from pathlib import Path
 
 import pytest
 
-REPO = Path(__file__).resolve().parents[5]
-CONTRACT = REPO / "loom-workflow" / "tests" / "whats-next" / "test_contract.py"
+CONTRACT = Path(__file__).resolve().parent / "test_contract.py"
 spec = importlib.util.spec_from_file_location("whats_next_contract", CONTRACT)
 contract = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(contract)
