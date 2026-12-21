@@ -45,15 +45,17 @@ describes, keep the close-out request, and run land again.
 
 An acceptance test the maintainer told the flow to skip, recorded by a
 committed `skipped-by-instruction: acceptance-test` line, and one the review
-policy skips for a narrow change stay skipped and are not invented. Land's
-close-out mode accepts either record in place of the report. Any other absent
-report makes land refuse, and that refusal goes to the acceptance question
-like any other close-out stop. That includes a report closing-review omitted
-because every Acceptance line was settled mechanically, since nothing
-recorded tells that omission apart from a missing report: ask the acceptance
-question once, and say that the report was omitted because every line was
-settled mechanically. The final report discloses each skip. Step 2 re-runs
-only verification that is missing or stale.
+policy skips for a narrow change stay skipped and are not invented. A report
+closing-review omitted because every Acceptance line was settled
+mechanically, which the attestation records as
+`acceptance_report_not_required`, stays skipped too. Land's close-out mode
+accepts any of these records in place of the report. Any other absent report
+makes land refuse, and that refusal goes to the acceptance question like any
+other close-out stop. That includes an attestation written before the
+`acceptance_report_not_required` record existed: ask the acceptance question
+once, and say that the report was omitted because every line was settled
+mechanically. The final report discloses each skip. Step 2 re-runs only
+verification that is missing or stale.
 
 ### Obstacles
 

@@ -274,9 +274,12 @@ def test_mechanical_verification_without_a_report_keeps_evidence_boundaries(
         assert attestation["tested_commit"] == attestation["reviewed_commit"] == head
         assert attestation["acceptance_status"] == []  # no independent test claimed
         assert not report.exists()
+    # Finalize, not its caller, records that no independent report is required.
+    assert attestation["acceptance_report_not_required"] == attestation["content_digest"]
     assert validate(repo, attestation) == []
     claimed = dict(attestation, acceptance_status=[{"acceptance": 1, "status": "works"}])
     assert validate(repo, claimed)
+    assert validate(repo, dict(attestation, acceptance_report_not_required=True))
     if with_intent:
         report.write_text(
             f"Tried on 2026-11-02, in a clean copy of the project at {head}.\n\n"
@@ -338,7 +341,9 @@ def test_finalize_binds_the_report_verdicts_into_acceptance_status(
     assert attestation["reviewed_commit"] == git(repo, "rev-parse", "HEAD")
     assert attestation["intent_confirmed_sha"] is None  # no pin in the fixture intent
     assert attestation["acceptance_status"] == [{"acceptance": 1, "status": "works"}]
+    assert "acceptance_report_not_required" not in attestation
     assert validate(repo, attestation) == []
+    assert validate(repo, dict(attestation, acceptance_report_not_required=attestation["content_digest"]))
 
 
 @pytest.mark.parametrize(("old_pin", "restore"), [

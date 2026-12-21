@@ -9,5 +9,6 @@
   "intent_confirmed_sha": "<intent-confirmed-sha>",
   "tested_commit": "<tested-commit>",
   "reviewed_commit": "<reviewed-commit>",
-  "acceptance_status": []
+  "acceptance_status": [],
+  "acceptance_report_not_required": "<functional-content-digest>"
 }

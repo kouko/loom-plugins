@@ -45,11 +45,14 @@ def report(verdicts=("works", "works"), *, ui=None, data=NOTHING_DATA, questions
     )
 
 
-def prepare(*, text=None, code=True, risks="", attestation=None, valid=True):
+def prepare(*, text=None, code=True, risks="", attestation=None, valid=True, record=None):
     """A committed change: a report when `text` is given, a production file
     (so the delta is not narrow) unless `code` is False, plan Risks lines,
     and an attestation file when given; with `valid`, a real attestation of
-    the committed content, its package command declared on the trunk."""
+    the committed content, its package command declared on the trunk. A
+    `record` makes it the complete v2 record finalize writes without a
+    report: `omitted` carries the not-required record, `forged` a hand-edited
+    one, `old` none, as before the record existed."""
     def write(repo: Path) -> None:
         store = repo / "docs" / "loom" / "change"
         if valid:
@@ -81,6 +84,15 @@ def prepare(*, text=None, code=True, risks="", attestation=None, valid=True):
                 payload["executions"].append(dict(
                     adversarial, command=command, artifact="tool.py",
                     command_digest=hashlib.sha256(command.encode()).hexdigest()))
+            if record is not None:
+                payload.update(
+                    schema="loom-attestation/v2", selection=None, intent_confirmed_sha=None,
+                    tested_commit=head, reviewed_commit=head, acceptance_status=[],
+                    content_digest=digest.functional_content_digest(
+                        repo, head, "change", load_manifest()))
+                if record != "old":
+                    payload["acceptance_report_not_required"] = (
+                        payload["content_digest"] if record == "omitted" else "0" * 64)
             (store / "attestation.json").write_text(json.dumps(payload), encoding="utf-8")
     return write
 
@@ -173,3 +185,25 @@ def test_land_close_out_refuses_row_after_table_break(tmp_path: Path, monkeypatc
     text = report().replace("\n| 2 |", "\n\n| 2 |")
     refused_before_merge(*close_out(tmp_path, monkeypatch, text=text)[:4],
                          "acceptance test report line '| 2 | Line 2 | works")
+
+
+# A7 positive: land_close_out_merges_policy_omitted_report
+def test_land_close_out_merges_policy_omitted_report(tmp_path: Path, monkeypatch) -> None:
+    rc, out, err, calls, _ = close_out(tmp_path, monkeypatch, record="omitted")
+
+    assert rc == 0, err
+    assert len(calls.merge_calls()) == 1
+    assert "Merged PR #7 as a1b2c3d\n" in out and "merged anyway" not in out
+
+
+# A7 negative: land_close_out_refuses_missing_required_report
+def test_land_close_out_refuses_missing_required_report(tmp_path: Path, monkeypatch) -> None:
+    # A hand-edited record does not stand in for the report it waives.
+    refused_before_merge(*close_out(tmp_path, monkeypatch, record="forged")[:4],
+                         "verification stale (attestation acceptance_report_not_required")
+
+
+# A7 boundary: land_close_out_refuses_record_from_old_attestation
+def test_land_close_out_refuses_record_from_old_attestation(tmp_path: Path, monkeypatch) -> None:
+    refused_before_merge(*close_out(tmp_path, monkeypatch, record="old")[:4],
+                         "acceptance test report absent")

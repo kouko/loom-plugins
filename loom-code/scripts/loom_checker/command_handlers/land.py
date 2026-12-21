@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from loom_checker.attestation import REPORT_NOT_REQUIRED
 from loom_checker.cli_advice import write_suggestion
 from loom_checker.command_handlers.publish import PUBLISH_CI_PENDING_WAITS
 from loom_checker.command_handlers.publish import PUBLISH_CI_POLL_SECONDS
@@ -1043,13 +1044,26 @@ def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
             and "acceptance-test" in auto_skipped_steps(repo, change_id, head))
 
 
+def _report_not_required_recorded(repo: Path, change_id: str, head: str) -> bool:
+    """The committed attestation records that finalize required no report.
+    Its validation, which passed for a `valid` status, binds the record to
+    the content; an attestation written before the record existed has none."""
+    text = artifact_text(load_manifest(), "attestation", change_id, repo, commit=head)
+    try:
+        payload = json.loads(text or "")
+    except json.JSONDecodeError:
+        return False
+    return isinstance(payload, dict) and REPORT_NOT_REQUIRED in payload
+
+
 def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> str | None:
     """Why a close-out may not merge, recomputed from the committed tree, or None."""
     if status != "valid":
         return f"verification {status or 'not computed'}"
     text = artifact_text(load_manifest(), "acceptance-test-report", change_id, repo, commit=head)
     if text is None:
-        if _acceptance_skip_recorded(repo, change_id, head):
+        if (_acceptance_skip_recorded(repo, change_id, head)
+                or _report_not_required_recorded(repo, change_id, head)):
             return None
         return "acceptance test report absent"
     _front, sections = parse_document(text)

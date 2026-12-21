@@ -242,6 +242,7 @@ def test_manifest_declares_generated_attestation(manifest):
     assert names == [
         "schema", "change_id", "content_digest", "executions", "verdicts", "findings", "selection",
         "intent_confirmed_sha", "tested_commit", "reviewed_commit", "acceptance_status",
+        "acceptance_report_not_required",
     ]
     assert "review" not in manifest["artifacts"]
 

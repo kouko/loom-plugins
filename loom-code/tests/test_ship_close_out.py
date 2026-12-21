@@ -242,12 +242,12 @@ def test_close_out_runs_missing_verification_first() -> None:
         "Run the land command the land procedure shows, with `--close-out` added.",
         ("Run the land command", "`--close-out`", "land procedure shows"),
     )
-    # A skip recorded in the committed tree stands in for the report; any
-    # other absent report is a stop like the rest.
+    # A skip or omission recorded in the committed tree stands in for the
+    # report; any other absent report is a stop like the rest.
     _assert_pinned(
         text,
-        "Land's close-out mode accepts either record in place of the report.",
-        ("accepts either record", "in place of the report"),
+        "Land's close-out mode accepts any of these records in place of the report.",
+        ("accepts any of these records", "in place of the report"),
     )
     _assert_pinned(
         text,
@@ -255,14 +255,22 @@ def test_close_out_runs_missing_verification_first() -> None:
         "acceptance question like any other close-out stop.",
         ("makes land refuse", "goes to the acceptance question"),
     )
-    # Nothing recorded tells a mechanically settled omission from a missing
-    # report: land refuses it, and the station asks once, saying why.
+    # The attestation records a mechanically settled omission; one written
+    # before that record existed cannot tell it from a missing report, so land
+    # refuses it and the station asks once, saying why.
     _assert_pinned(
         text,
-        "That includes a report closing-review omitted because every Acceptance line "
-        "was settled mechanically: ask the acceptance question once, and say that the "
-        "report was omitted because every line was settled mechanically.",
-        ("includes a report closing-review omitted", "ask the acceptance question once",
+        "A report closing-review omitted because every Acceptance line was settled "
+        "mechanically, which the attestation records as `acceptance_report_not_required`, "
+        "stays skipped too.",
+        ("closing-review omitted", "attestation records as `acceptance_report_not_required`"),
+    )
+    _assert_pinned(
+        text,
+        "That includes an attestation written before the `acceptance_report_not_required` "
+        "record existed: ask the acceptance question once, and say that the report was "
+        "omitted because every line was settled mechanically.",
+        ("includes an attestation written before", "ask the acceptance question once",
          "say that the report was omitted because every line was settled mechanically"),
     )
 

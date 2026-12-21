@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from loom_checker.attestation import ATTESTATION_SCHEMA
+from loom_checker.attestation import REPORT_NOT_REQUIRED
 from loom_checker.attestation import _command_digest
 from loom_checker.attestation import adversarial_route
 from loom_checker.attestation import artifact_path_form_failure
@@ -495,6 +496,9 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         attestation["acceptance_status"] = acceptance_coverage(intent_sections, report_text)
     else:
         attestation["tested_commit"] = head_sha
+        # Finalizing without a report is the station's decision that no
+        # independent report is required; land's close-out mode reads this.
+        attestation[REPORT_NOT_REQUIRED] = digest
 
     failures = check_attestation_evidence(repo, head_sha, change_id, attestation, manifest)
     if failures:
