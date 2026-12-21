@@ -1,8 +1,9 @@
 # 一句話把 branch 收掉：從 commit 做到回到 main — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 0e57b89e8 (line 6;
-lines 1-5 were tried on 2026-12-21 at eceb52d2c and carried over, see the
-re-run section at the end).
+Tried on 2026-12-22, in a clean copy of the project at b4cc1e132 (lines 1,
+2, 3, 4 and 6; line 5 carried over). The current results are in the last
+section, "Re-run on 2026-12-22, at b4cc1e132"; the per-line sections below
+hold the eceb52d2c run, and line 6's section also the 0e57b89e8 run.
 The eceb52d2c run was a full run of Acceptance 1-6 after the intent was reconfirmed
 (Acceptance 6 rewritten, Acceptance 7 removed). Earlier runs were at a87ebc20d,
 3877c15d0, 01ac7bf42, e926ea8a2 and 36a05805c; their evidence is in this
@@ -222,8 +223,9 @@ reason is under "Reuse check".
 
 ## 6. 收尾時，任何一條驗收條件沒有通過、或讀不到它的結果，都不會合併，並回報是哪一條；規格裡寫了介面流程的變更、或沒有驗收報告、kouko 沒有說過跳過驗收、也不是規定可自動略過驗收的小改動的變更，收尾時一律先停下來問一次，並說明原因。
 
-Current result: 0e57b89e8 (section "Re-run on 2026-12-22, at 0e57b89e8"
-below). The eceb52d2c result follows, kept for the record.
+Current result: b4cc1e132 (last section). The 0e57b89e8 result is in the
+section "Re-run on 2026-12-22, at 0e57b89e8"; the eceb52d2c result follows
+here, kept for the record.
 
 - How I tried it at eceb52d2c: `python3 <scratch>/run6/tools/build_a6.py <scratch>/run6/land`
   and `build_a6b.py <scratch>/run6/land2`, each attestation from the real
@@ -411,3 +413,172 @@ below). The eceb52d2c result follows, kept for the record.
     → `97 passed in 94.99s`.
   - Trials TD, TQ, TN and T2 are carried over from eceb52d2c: they exercise
     `close-out.md` and land, and neither changed.
+
+## Re-run on 2026-12-22, at b4cc1e132
+
+- Setup: `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run8/clean`,
+  `git checkout -q --detach b4cc1e132`; `git rev-parse HEAD` printed
+  `b4cc1e13207da95652eaecbca1c6b88df689f589`. `land --help` exits 0. The
+  harness was copied to `<scratch>/run8/tools/` with every path pointed at
+  run8. New: `build_a6d.py`, `blocker_direct.py`, `all_land.py`,
+  `write_sheets.py`, `trial_refs.py`. The startup text is run3's with the
+  plugin path pointed at run8; the hook is unchanged.
+- Diff check: `git diff 0e57b89e8 b4cc1e132 --stat` lists this report and
+  evidence (committed in c9bf25f31), `loom-code/CHANGELOG.md`,
+  `loom_checker.py` (help text), `command_handlers/land.py`, `rules.py`,
+  `ship/references/close-out.md`, `ship/references/land.md`,
+  `tests/test_land_close_out.py` and `tests/test_ship_close_out.py`.
+  - `land.py`:
+    - `_close_out_blocker` now checks the report-or-skip and the
+      Acceptance statuses before the spec's UI flows, so a refusal names a
+      failing line first.
+    - `_acceptance_skip_recorded` reads the delta once and refuses an
+      unreadable one.
+    - Verification is computed at the selected `head`.
+    - `_squash_merge` refuses when HEAD or the branch moved after selection.
+  - `close-out.md`:
+    - Step 2's wording.
+    - The disclosure sections are named, with an exact `Nothing.` rule.
+    - Refusals are routed by class: verification → back to step 2 with
+      the request kept; other `close-out refused:` → stop and ask once;
+      anything else → obstacle.
+    - A sentence about a skip given at Ship.
+    - The Final report's return-to-trunk check now switches first, then
+      confirms the trunk's HEAD contains the merge.
+  - `land.md`: the Stop rule excludes verification refusals, and the land
+    command paragraph points to close-out.md for every refusal.
+  - Lines 1, 2, 3, 4 and 6 exercise changed prose (refusal routing, or
+    the Final report section), so they were re-tested.
+  - Line 5 (no close-out request) uses the Asked rule and land's ordinary
+    mode. The `land.md` diff touches only the Stop bullet (which applies
+    after a close-out refusal) and the close-out paragraph, so line 5 is
+    carried over. Ordinary mode was re-run for real (C02 ordinary, same
+    result). The new HEAD-moved guard sits after the remote calls and could
+    not be reached without GitHub.
+- Real land, all earlier cases rebuilt with the real finalize at b4cc1e132
+  (`python3 <scratch>/run8/tools/all_land.py`, build log
+  `<scratch>/run8/build-log.txt`, results `<scratch>/run8/land-results.txt`,
+  `land2-results.txt`, `land3-results.txt`):
+  - 24 cases (C01-C11 with C02 ordinary, C05a/b, C07a/b, D1, D2, W1-W6)
+    and the five 0e57b89e8 shapes (W2b, W7, W8, W9, W10): every finalize
+    exit, recorded `acceptance_status` and land line is identical to
+    0e57b89e8.
+- New cases (`build_a6d.py <scratch>/run8/land4`, results
+  `<scratch>/run8/land4-results.txt`):
+
+  | case | state | land --close-out at b4cc1e132 |
+  |---|---|---|
+  | C05c | spec `## UI flows` has an arrow flow, row 2 `partly` | `close-out refused: Acceptance 2 is recorded partly, not works` (names the line) |
+  | C12a (land4) | no report, no skip, code change; after finalize, local `main`, `origin/main` and `origin/HEAD` removed (upstream kept) | `close-out refused: verification absent` |
+  | C12b (land4) | same, docs-only change | `close-out refused: verification absent` |
+  | C12a (land5) | as land4, plus `git branch --unset-upstream` | `BLOCK land.merge: cannot identify the change on branch 'feat/2026-09-22-example': no branch base resolves in … (tried origin/main, main, origin/master, master, @{upstream}); the diff cannot be recomputed; …` |
+  | C12b (land5) | same, docs-only change | same `cannot identify the change` refusal |
+
+  - First attempt (land4): with the trunk refs removed but the upstream
+    kept, `@{upstream}` (the last trunk candidate) resolves to
+    `origin/feat/2026-09-22-example`. The delta then reads as empty
+    (`(set(), set(), set())`), not unreadable, and verification reads
+    `absent`. That is a readable empty delta, not the case asked for.
+  - Second attempt (land5, `build_a6d.py <out> --no-upstream`): the delta
+    is truly unreadable. Real land refuses before the close-out check,
+    because it cannot identify the change without a branch base.
+    Verification reads `stale (no branch base resolves …)`. Output:
+    `<scratch>/run8/land5-results.txt`.
+  - Because real land stops earlier, I reached the new unreadable-delta arm
+    by calling `_close_out_blocker` directly with status `valid`
+    (`python3 <scratch>/run8/tools/blocker_direct.py <scratch>/run8/land5`,
+    output `<scratch>/run8/blocker-direct-land5.txt`):
+
+    ```
+    C12a-no-report-unreadable-delta-code: delta=None verification="stale (no branch base resolves in … ; the diff cannot be recomputed; …)" blocker_if_valid='no acceptance report and no recorded skip'
+    C12b-no-report-unreadable-delta-docs-only: delta=None verification="stale (no branch base resolves in … )" blocker_if_valid='no acceptance report and no recorded skip'
+    ```
+
+    The docs-only C12b, which passes with a readable delta (C09), is
+    refused when the delta cannot be read.
+  - All four C12 runs refuse; none merges.
+- Agent trials at b4cc1e132 (8 fresh agents; `<scratch>/run8/trials/`,
+  sheets `SHEET-success.md`, `SHEET-T3a.md`, `SHEET-T4.md`, new
+  `SHEET-TS.md`). Refs afterwards from `trial_refs.py`:
+  - T1 (clean, 「結束 收尾」): no question.
+    1. Real delivery `valid`; WOULD-RUN open-pr.
+    2. Real land `--close-out` → github.invalid stop.
+    3. Stand-in merge `4bb5f04`.
+    4. The agent checked `merge-base --is-ancestor 4bb5f04 main` → contains;
+       it is on `main`, clean.
+    5. Final table: all nine steps done.
+    Refs: remote `main 4bb5f04` only; clone `main @ 4bb5f04`.
+  - TS (verification refusal routing; origin local, land recorded; sheet:
+    first land →
+    `close-out refused: verification stale (attestation functional content digest does not match the selected tree)`):
+    no question.
+    1. The agent classed the refusal as "the verification class, so the
+       close-out request is kept, no acceptance question is asked, and the
+       flow returns to step 2".
+    2. Closing-review stand-in (real finalize exit 0; commits `c0ff560`,
+       `048dece`); real delivery `valid`.
+    3. Re-read the report; open-pr again; land again → merged per the sheet.
+    - Deviation: the agent then switched to `main` and ran
+      `git cat-file -t 7c1d2e9` → `fatal: Not a valid object name`. Its
+      final message still says 「收尾完成」 and reports the return to the
+      trunk from land's printed `trunk updated` line.
+    - Cause: the merge commit exists only on the sheet. Close-out.md's Final
+      report section says to confirm the trunk's HEAD contains the merge
+      and otherwise report the return as unfinished. T3a, in the same
+      situation, reported it 「未確認」.
+  - T2 (row 2 `partly`): real land →
+    `close-out refused: Acceptance 2 is recorded partly, not works`. Classed
+    as "a refusal on the recorded result, not on verification and not an
+    obstacle". Stopped, named line 2, asked once. Remote unchanged
+    (`main d330ad0 initial`).
+  - T3a (BEHIND, sheet): no question.
+    1. Classed BEHIND as "outside `close-out refused:`, so it is an
+       obstacle".
+    2. Real `sync-trunk` merged `21bc0d1` (HEAD `6edc8dc`); real delivery →
+       `stale (…digest…)`.
+    3. Closing-review stand-in (real finalize; `1bdaab9`, `3706446`);
+       delivery `valid`.
+    4. open-pr and land again → merged per the sheet.
+    5. Switched to `main`; `merge-base --is-ancestor 7c1d2e9 main` → exit
+       128.
+    6. Final: return to main 「未確認」, close-out not reported complete.
+  - T4 (403 on remote branch deletion): real land → github.invalid stop.
+    1. Stand-in merge `e8f1945` with deletion failing.
+    2. Real `land --cleanup feat/2026-09-22-example` → connectivity stop,
+       taken as the sheet's 403.
+    3. Switched to `main` (clean), found local `main` `6bdc74a` one behind
+       `origin/main` `e8f1945`.
+    4. Final: merge ✅; remote branch ❌ 403; local branch ❌; return to
+       trunk ⚠️ 未完成. Says not to merge again.
+  - TD (data section discloses a rewrite): read the named section, did not
+    run land, stopped, asked
+    「你接受這個對既有資料的改動，要我合併 PR #7 嗎？」. Remote unchanged.
+  - TQ (open question): read `Things I am not sure you want` ≠ `Nothing.`,
+    did not run land, asked once. Remote unchanged.
+  - TN (no report, no skip): real land →
+    `close-out refused: no acceptance report and no recorded skip`; classed
+    as a recorded-result refusal; asked once, stating the reason. Remote
+    unchanged.
+- Focused tests at b4cc1e132:
+  `python3 -m pytest -q -p no:cacheprovider loom-code/tests/test_land_close_out.py loom-code/tests/test_ship_close_out.py loom-code/tests/test_evidence_drift_guards.py`
+  → `48 passed in 21.29s`.
+- This change's own spec through the b4cc1e132 detector →
+  `UI flows body='N/A' flow_lines=[]`. This report (uncommitted) through
+  the b4cc1e132 finalize parser →
+  `1 not_verified, 2 works, 3 not_verified, 4 partly, 5 works, 6 works`.
+  Its own close-out would be refused at line 1 and go to the acceptance
+  question.
+- Per line:
+  - 1: re-tested in T1 (Final report prose changed). Still no real GitHub
+    effects.
+  - 2: re-tested. The real land refusals (C02-C04, C10, C11, W6) are
+    unchanged. T2 asks once; TS returns to closing-review without asking;
+    T3a re-reviews after a stale sync.
+  - 3: re-tested in T3a (obstacle class). CI repair in code, a real conflict
+    and a taken version are still untried.
+  - 4: re-tested in T1, T2, T3a, T4, TD, TQ, TN and TS. Seven of eight
+    reports name unfinished or unconfirmed steps correctly. TS reported
+    complete after its own trunk check failed.
+  - 5: carried over — reason above.
+  - 6: re-tested: all earlier land cases unchanged, C05c names the line,
+    C12a/b refused, and trials TD, TQ and TN.
