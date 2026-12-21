@@ -1,0 +1,43 @@
+# Close out a branch in one request — plan
+intent: 2026-12-21-close-out-branch-in-one-request@804eb259
+spec: docs/loom/2026-12-21-close-out-branch-in-one-request/spec.md@45395a27
+charter: 1.1
+
+## Task DAG
+One wave. W1-01 changes the rule that owns merge consent; W1-02 and W1-03
+state the same rule's consequences elsewhere, so they follow it.
+
+**W1-01 Close-out request counts as merge acceptance in the land procedure**  after: none  acceptance: 1, 5
+- Files: loom-code/skills/ship/references/land.md, loom-code/skills/ship/SKILL.md, loom-code/tests/test_ship_close_out.py
+- Test: A1 positive: land_treats_close_out_request_as_acceptance; negative: land_rejects_non_maintainer_text_as_request. A5 positive: land_asks_when_no_close_out_request; negative: pr_opening_alone_is_not_acceptance.
+- Risk: agent-decided — rewrites the always-ask sentence per REQ-1 and REQ-5; existing `loom-code/tests/test_ship_station_text.py` cases stay untouched and must still pass; the entry's wait-for-acceptance line is amended to match, with no second copy of the rule.
+
+**W1-02 Close-out procedure: verification first, repair obstacles, final report**  after: W1-01  acceptance: 2, 3, 4
+- Files: loom-code/skills/ship/references/close-out.md, loom-code/skills/ship/SKILL.md, loom-code/tests/test_ship_close_out.py, docs/loom/evidence/mechanisms.yaml, loom-code/CHANGELOG.md
+- Test: A2 positive: close_out_runs_missing_verification_first; negative: close_out_blocks_merge_on_unpassed_line. A3 positive: close_out_repairs_ci_conflict_version; boundary: close_out_names_remaining_stops. A4 positive: close_out_reports_each_step; negative: close_out_never_reports_unfinished_as_done.
+- Risk: agent-decided — new procedure file, one routing row, a description trigger; the REQ-2 block is a marked gate registered in the mechanism inventory with its regression eval and a budget-exception line unless a retired mechanism offsets it.
+
+**W1-03 Startup guidance names the close-out request at the final decision point**  after: W1-01  acceptance: 1
+- Files: loom-code/hooks/session-start, loom-code/tests/test_session_start_words.py
+- Test: A1 positive: startup_states_close_out_is_acceptance; boundary: existing word-count cap case.
+- Risk: agent-decided — one clause on the final decision-point line, read through the hook's output; preserves existing `loom-code/tests/test_session_start_words.py` decision-point cases; the sentence exists only in this hook.
+
+## Simplicity check
+- fold W1-02 into the land, CI and delivery procedures, removing the new procedure file, its routing row and test module — declined: spreads one capability over three files that each carry a rule not their own, and the land procedure is read after checks pass, too late to order verification first
+- put W1-01's cases in the close-out test module instead of the ship station text module — taken
+- drop W1-03 or merge it into W1-01 — declined: the spec's design decision requires the startup clause, and merging makes one five-file task across two test modules
+
+## Questions asked
+① — what — 現在 loom 在合併前一定會停一次，給你看驗收報告並等你說接受。你要這一步變成怎樣？
+① — what — 你說「收掉這個 branch」時，如果這個變更的審查或驗收還沒跑、或結果已經對不上目前的程式，你要怎麼處理？
+① — what — 收尾途中遇到障礙（CI 失敗、和 main 衝突、版號被別的 PR 用掉）時，你要怎麼處理？
+① — what — 「收掉這個 branch」要適用在哪些 branch？
+① — consequence — 沒有需求文件的 branch 要一次做完、分兩個變更先做最小版、還是不做？
+① — what — 重述後的需求與後果是否正確？
+
+## Risks
+1. Every Acceptance line is behavioural: text pins prove the wording, while acceptance testing and the adversary's temptation attempts prove a fresh agent follows it.
+2. agent-decided — release loom-code 3.108.0 (minor: station guidance) at Build's last fix round, before finalize-review: plugin.json source of truth, manifest sync script, CHANGELOG entry, pin test rewrite.
+3. agent-decided — the same release round updates version strings in the three plugin READMEs and the root README, and the decision-point line in `AGENTS.md`.
+4. User-decided choices are recorded in the intent's Constraints and the spec's Design decision; the agent-decided stops before merge are the spec's Timing and Strictness decisions.
+5. Other texts that state the final acceptance stop (ship README, the loom-code router, write-plan's confirm-intent reference, loom-design's intake and spec stations) are read in W1-01 and edited only where they contradict the close-out rule.
