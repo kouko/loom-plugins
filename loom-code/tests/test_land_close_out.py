@@ -12,17 +12,24 @@ network call goes through the recorded fake.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
-from loom_checker.command_handlers import land
-from test_land_merge import invoke, no_merge
+import test_verification_status as verification_fixtures
+from loom_checker import digest
+from loom_checker.helpers import load_manifest
+from test_land_merge import git, invoke, no_merge
 
 NOTHING_DATA = "Nothing — it only touched files this change created."
 
 
-def report(verdicts=("works", "works"), *, data=NOTHING_DATA, questions="Nothing."):
+def report(verdicts=("works", "works"), *, ui=None, data=NOTHING_DATA, questions="Nothing."):
+    """The template's report; `ui` adds a UI-flow row with that verdict."""
     rows = "\n".join(f"| {n} | Line {n} | {v} | It did what line {n} asks. | — |"
                      for n, v in enumerate(verdicts, start=1))
+    if ui is not None:
+        rows += f"\n| UI-1 | The settings flow | {ui} | It did what the flow asks. | — |"
     return (
         "# Change — what I tried and what happened\n\n"
         "Tried on 2026-12-21, in a clean copy of the project at abc1234.\n\n"
@@ -38,12 +45,19 @@ def report(verdicts=("works", "works"), *, data=NOTHING_DATA, questions="Nothing
     )
 
 
-def prepare(*, text=None, code=True, risks="", attestation=None):
+def prepare(*, text=None, code=True, risks="", attestation=None, valid=True):
     """A committed change: a report when `text` is given, a production file
     (so the delta is not narrow) unless `code` is False, plan Risks lines,
-    and an attestation file when given."""
+    and an attestation file when given; with `valid`, a real attestation of
+    the committed content, its package command declared on the trunk."""
     def write(repo: Path) -> None:
         store = repo / "docs" / "loom" / "change"
+        if valid:
+            verification_fixtures.write(repo, "docs/loom/KICKOFF-DEFAULTS.md",
+                                        "- package-tests: python3 -m pytest -q — fixture (2026-12-21)\n")
+            git(repo, "add", "docs/loom/KICKOFF-DEFAULTS.md")
+            git(repo, "commit", "-qm", "declare the package command")
+            git(repo, "branch", "-f", "main", "HEAD")
         if text is not None:
             (store / "acceptance-test-report.md").write_text(text, encoding="utf-8")
         if code:
@@ -52,12 +66,27 @@ def prepare(*, text=None, code=True, risks="", attestation=None):
             (store / "plan.md").write_text(f"# Plan\n\n## Risks\n{risks}\n", encoding="utf-8")
         if attestation is not None:
             (store / "attestation.json").write_text(attestation, encoding="utf-8")
+        elif valid:
+            head = verification_fixtures.commit(repo, "reviewed work")
+            payload = verification_fixtures.attestation(repo)
+            # A v1 record counts the report as content (see the historical case
+            # in test_verification_status.py).
+            payload["content_digest"] = digest.functional_content_digest(
+                repo, head, "change", dict(load_manifest(), publication_only_paths=[
+                    "docs/loom/<change-id>/attestation.json"]))
+            [package, adversarial] = payload["executions"]
+            payload["executions"] = [package]  # a narrow delta runs no program
+            if code:
+                command = "python3 tool.py"
+                payload["executions"].append(dict(
+                    adversarial, command=command, artifact="tool.py",
+                    command_digest=hashlib.sha256(command.encode()).hexdigest()))
+            (store / "attestation.json").write_text(json.dumps(payload), encoding="utf-8")
     return write
 
 
-def close_out(tmp_path: Path, monkeypatch, *, valid: bool = True, **change):
-    if valid:
-        monkeypatch.setattr(land, "verification_status", lambda *a, **k: "valid")
+def close_out(tmp_path: Path, monkeypatch, **change):
+    monkeypatch.setattr(verification_fixtures, "CHANGE", "change")
     return invoke(tmp_path, monkeypatch, "--accepted-by", "kouko", "--close-out",
                   prepare=prepare(**change))
 
@@ -86,7 +115,15 @@ def test_land_close_out_refuses_unpassed_row_or_stale_attestation(
          "acceptance test report row 2 reads partly, not works"),
         ("open-question", {"text": report(questions="- Should the old flag stay?")},
          "acceptance test report lists an open question"),
+        ("failing-ui-flow-row", {"text": report(ui="partly")},
+         "acceptance test report row UI-1 reads partly, not works"),
+        ("open-question-begins-nothing",
+         {"text": report(questions="Nothing blocks it, but should the old flag stay?")},
+         "acceptance test report lists an open question"),
         ("data-changed", {"text": report(data="It rewrote your saved settings file.")},
+         "acceptance test report does not state that existing data was left unchanged"),
+        ("data-change-begins-nothing",
+         {"text": report(data="Nothing was deleted, but existing settings were rewritten.")},
          "acceptance test report does not state that existing data was left unchanged"),
         ("absent-attestation", {"text": report(), "valid": False},
          "verification absent"),

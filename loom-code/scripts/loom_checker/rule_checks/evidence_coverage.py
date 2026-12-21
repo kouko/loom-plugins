@@ -37,30 +37,58 @@ def _get_intent_acceptance_numbers(intent_sections: dict[str, str]) -> set[int]:
     }
 
 
+def _verdict_cell(line: str) -> str:
+    """The raw Verdict cell of one table row: the fourth pipe-separated field
+    of the template's `| # | asked | verdict | happened | re-run |` row."""
+    # An odd backslash run escapes a pipe; an even run leaves a separator.
+    cells, start, escaped = [], 0, False
+    for index, character in enumerate(line):
+        if character == "|" and not escaped:
+            cells.append(line[start:index])
+            start = index + 1
+        escaped = character == "\\" and not escaped
+    cells.append(line[start:])
+    return cells[3].strip() if len(cells) > 3 else ""
+
+
 def _report_rows(report_text: str) -> list[tuple[int, str]]:
     """(Acceptance number, raw Verdict cell) for each table data row.
 
-    The Verdict cell is the fourth pipe-separated field of the template's
-    `| # | asked | verdict | happened | re-run |` row -- the position the
-    report template fixes, one shape that does not depend on the report's
-    language. Counting rows rather than collecting them into a set is what
-    lets the check see a duplicated line the set would collapse.
+    The Verdict cell's position is the one the report template fixes, one
+    shape that does not depend on the report's language. Counting rows rather
+    than collecting them into a set is what lets the check see a duplicated
+    line the set would collapse.
     """
-    rows: list[tuple[int, str]] = []
-    for line in report_text.splitlines():
-        match = REPORT_ROW.match(line)
-        if not match:
+    return [
+        (int(match.group(1)), _verdict_cell(line))
+        for line in report_text.splitlines()
+        if (match := REPORT_ROW.match(line))
+    ]
+
+
+# A table's `|---|` separator row: pipes, dashes, colons and spaces only.
+TABLE_SEPARATOR = re.compile(r"^\s*\|[\s|:-]*-[\s|:-]*$")
+
+
+def verdict_rows(section_text: str) -> list[tuple[str, str, str | None]]:
+    """(first cell, raw Verdict cell, attestation status or None when the cell
+    is unreadable) for every data row of every table in `section_text`,
+    whatever its first cell holds: a numbered Acceptance row, a UI-flow row
+    or anything else. A table's first row is its header and is skipped."""
+    rows: list[tuple[str, str, str | None]] = []
+    in_table = False
+    for line in section_text.splitlines():
+        if not line.lstrip().startswith("|"):
+            in_table = False
             continue
-        # An odd backslash run escapes a pipe; an even run leaves a separator.
-        cells, start, escaped = [], 0, False
-        for index, character in enumerate(line):
-            if character == "|" and not escaped:
-                cells.append(line[start:index])
-                start = index + 1
-            escaped = character == "\\" and not escaped
-        cells.append(line[start:])
-        verdict = cells[3].strip() if len(cells) > 3 else ""
-        rows.append((int(match.group(1)), verdict))
+        if not in_table:
+            in_table = True  # the header row
+            continue
+        if TABLE_SEPARATOR.match(line):
+            continue
+        first = line.strip().strip("|").split("|", 1)[0].strip()
+        cell = _verdict_cell(line)
+        rows.append((first, cell, _normalise_verdict(cell)))
     return rows
 
 

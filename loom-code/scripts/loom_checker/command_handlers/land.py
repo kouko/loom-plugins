@@ -25,8 +25,7 @@ from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import committed_branch_delta
-from loom_checker.rule_checks.evidence_coverage import _normalise_verdict
-from loom_checker.rule_checks.evidence_coverage import _report_rows
+from loom_checker.rule_checks.evidence_coverage import verdict_rows
 from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
 from loom_checker.rule_checks.push import github_repo_from_origin
@@ -1010,14 +1009,21 @@ REPORT_ROWS_HEADING = "What you asked for, one line at a time"
 # parse_document keys a heading without its parenthesised gloss.
 REPORT_DATA_HEADING = "對你既有的資料做了什麼"
 REPORT_QUESTIONS_HEADING = "Things I am not sure you want"
+# The report template's exact empty declaration for each section; any other
+# wording, however it begins, is a disclosure the maintainer has to read.
+REPORT_EMPTY_DECLARATIONS = {
+    REPORT_DATA_HEADING: "Nothing — it only touched files this change created.",
+    REPORT_QUESTIONS_HEADING: "Nothing.",
+}
 ACCEPTANCE_SKIP_LINE = re.compile(
     r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$", re.MULTILINE
 )
 
 
-def _says_nothing(body: str | None) -> bool:
-    """A report section whose whole body is the template's one `Nothing` line."""
-    return bool(body) and re.fullmatch(r"Nothing\b[^\n]*", body.strip()) is not None
+def _says_nothing(sections: dict[str, str], heading: str) -> bool:
+    """The section's whole body, whitespace-normalised, is the template's
+    empty declaration for it."""
+    return _normalized(sections.get(heading) or "") == REPORT_EMPTY_DECLARATIONS[heading]
 
 
 def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
@@ -1047,15 +1053,15 @@ def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> st
             return None
         return "acceptance test report absent"
     _front, sections = parse_document(text)
-    rows = _report_rows(sections.get(REPORT_ROWS_HEADING, ""))
+    rows = verdict_rows(sections.get(REPORT_ROWS_HEADING, ""))
     if not rows:
         return "acceptance test report has no Verdict rows"
-    for number, cell in rows:
-        if _normalise_verdict(cell) != "works":
-            return f"acceptance test report row {number} reads {cell or 'nothing'}, not works"
-    if not _says_nothing(sections.get(REPORT_QUESTIONS_HEADING)):
+    for row_id, cell, verdict in rows:
+        if verdict != "works":
+            return f"acceptance test report row {row_id} reads {cell or 'nothing'}, not works"
+    if not _says_nothing(sections, REPORT_QUESTIONS_HEADING):
         return "acceptance test report lists an open question"
-    if not _says_nothing(sections.get(REPORT_DATA_HEADING)):
+    if not _says_nothing(sections, REPORT_DATA_HEADING):
         return "acceptance test report does not state that existing data was left unchanged"
     return None
 
