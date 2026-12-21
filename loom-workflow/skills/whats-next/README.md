@@ -13,6 +13,11 @@ The agent may reconsider direction after a blocker or material new evidence,
 or before ending with advice while authorized feasible work remains. It starts
 the selected authorized action in the same turn through the existing workflow.
 A viable approved plan continues without repeated advice interruptions.
+Before claiming work complete outside a Loom change, it runs a minimum check
+for the artifact type (code, document or report, config or infrastructure,
+data or analysis, prompt, skill or rule text) and reports which checks ran
+and which were skipped or downgraded. Inside an active Loom change, that
+station's own verification decides completion.
 Completed goals may need no further work. Advice preserves existing permissions;
 new scope and required consent stay with the action's original workflow.
 An explicit advice-only request stays advice-only; cancellation ends the work.

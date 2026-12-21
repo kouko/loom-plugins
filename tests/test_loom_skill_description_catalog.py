@@ -34,9 +34,10 @@ DESIGN_RESEARCH_DESCRIPTION_CHARS = 222
 PROTOTYPE_DESCRIPTION_CHARS = 241
 # Explicit admission for the shared standards and advisory assessment provider.
 ENGINEERING_QUALITY_DESCRIPTION_CHARS = 281
-# Explicit admission for next-action judgment and contextual pre-stop selection;
-# keep the frozen catalog and its 60% limit unchanged.
-WHATS_NEXT_DESCRIPTION_CHARS = 369
+# Explicit admission for next-action judgment, contextual pre-stop selection
+# and the pre-completion moment outside a Loom change (369 before that moment
+# was named); keep the frozen catalog and its 60% limit unchanged.
+WHATS_NEXT_DESCRIPTION_CHARS = 422
 # Explicit admission for the herdr operator skill; keep the frozen catalog.
 LOOM_HERDR_DESCRIPTION_CHARS = 247
 # Explicit admission for the cross-language comment doctrine skill.
