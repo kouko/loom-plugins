@@ -28,6 +28,8 @@ from loom_checker.parsing import parse_document
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import committed_branch_delta
 from loom_checker.rule_checks.evidence_coverage import verdict_rows
+from loom_checker.rule_checks.evidence_coverage import verdict_tables
+from loom_checker.rule_checks.evidence_coverage import visible_text
 from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
 from loom_checker.rule_checks.push import github_repo_from_origin
@@ -1052,11 +1054,12 @@ SETEXT_UNDERLINE = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
 def _rows_headings(text: str) -> int:
     """How many headings, of any level and in ATX or setext form, key or
     render as the Verdict section's heading once closing hashes and any
-    annotation are removed. parse_document keeps only the last section of
-    one key, so a second such heading can hide the rows a reader sees."""
+    annotation are removed and the text is compared as a reader sees it.
+    parse_document keeps only the last section of one key, so a second such
+    heading can hide the rows a reader sees."""
     def keys_as_rows(title: str) -> bool:
-        key = HEADING_ANNOTATION.sub("", title).strip()
-        return key.casefold() == REPORT_ROWS_HEADING.casefold()
+        key = visible_text(HEADING_ANNOTATION.sub("", visible_text(title)))
+        return key == visible_text(REPORT_ROWS_HEADING)
 
     lines = text.splitlines()
     count = 0
@@ -1101,7 +1104,11 @@ def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> st
         return f"acceptance test report {unreadable}"
     if not rows:
         return "acceptance test report has no Verdict rows"
-    for row_id, cell, verdict in rows:
+    # A Verdict table under any other heading renders a verdict too.
+    elsewhere, unreadable = verdict_tables(text)
+    if unreadable:
+        return f"acceptance test report {unreadable}"
+    for row_id, cell, verdict in rows + elsewhere:
         if verdict != "works":
             return f"acceptance test report row {row_id} reads {cell or 'nothing'}, not works"
     if not _says_nothing(sections, REPORT_QUESTIONS_HEADING):

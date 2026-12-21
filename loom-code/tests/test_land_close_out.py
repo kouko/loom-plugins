@@ -16,6 +16,7 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
 import test_verification_status as verification_fixtures
 from loom_checker import digest
 from loom_checker.helpers import load_manifest
@@ -185,6 +186,32 @@ def test_land_close_out_refuses_row_after_table_break(tmp_path: Path, monkeypatc
     text = report().replace("\n| 2 |", "\n\n| 2 |")
     refused_before_merge(*close_out(tmp_path, monkeypatch, text=text)[:4],
                          "acceptance test report line '| 2 | Line 2 | works")
+
+
+VERDICT_TABLE = ("| # | What you asked for | Verdict | What happened | Re-run |\n"
+                 "|---|---|---|---|---|\n")
+
+
+# A6 negative: a Verdict table under another heading is read too
+def test_land_close_out_refuses_failing_verdict_table_in_other_section(
+    tmp_path: Path, monkeypatch
+) -> None:
+    text = report() + "\n## UI flows\n\n" + VERDICT_TABLE + "| UI-1 | settings | fails | x | — |\n"
+    refused_before_merge(*close_out(tmp_path, monkeypatch, text=text)[:4],
+                         "acceptance test report row UI-1 reads fails, not works")
+
+
+# A6 boundary: a heading that only looks different still counts as the Verdict heading
+@pytest.mark.parametrize("spacing", [",\u00a0one", ",\u200b one"])
+def test_land_close_out_refuses_lookalike_verdict_heading(
+    tmp_path: Path, monkeypatch, spacing: str
+) -> None:
+    heading = "## What you asked for, one line at a time"
+    lookalike = heading.replace(", one", spacing)
+    text = report().replace(heading, lookalike + "\n\n" + VERDICT_TABLE
+                            + "| 1 | Line 1 | fails | x | — |\n\n" + heading, 1)
+    refused_before_merge(*close_out(tmp_path, monkeypatch, text=text)[:4],
+                         "acceptance test report has 2 sections headed")
 
 
 # A7 positive: land_close_out_merges_policy_omitted_report

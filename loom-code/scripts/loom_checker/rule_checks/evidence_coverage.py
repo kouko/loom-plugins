@@ -3,6 +3,7 @@ from __future__ import annotations
 from loom_checker.helpers import artifact_path, artifact_text
 from pathlib import Path
 import re
+import unicodedata
 
 
 # The intent's Acceptance list: `1. ...`, `2) ...` at line start.
@@ -82,6 +83,15 @@ VERDICT_HEADER = "verdict"
 HTML_TABLE = re.compile(r"<\s*(?:table|tr|td)\b", re.IGNORECASE)
 
 
+def visible_text(text: str) -> str:
+    """`text` as a reader sees it, for comparison: NFKC-normalised, Unicode
+    format characters (category Cf, such as U+200B) removed, whitespace
+    (U+00A0 included) collapsed, and case folded."""
+    text = "".join(ch for ch in unicodedata.normalize("NFKC", text)
+                   if unicodedata.category(ch) != "Cf")
+    return " ".join(text.split()).casefold()
+
+
 def _table_cells(line: str) -> list[str] | None:
     """The stripped cells of a table line, its optional outer pipes removed,
     or None when the line holds no unescaped pipe."""
@@ -143,7 +153,7 @@ def verdict_rows(
                     or len(following) != len(cells)):
                 return rows, (f"line {line.strip()!r} is not in a table with "
                               "a header and separator row")
-            verdicts = [i for i, cell in enumerate(cells) if cell.lower() == VERDICT_HEADER]
+            verdicts = [i for i, cell in enumerate(cells) if visible_text(cell) == VERDICT_HEADER]
             if len(verdicts) != 1:
                 return rows, (f"table headed {line.strip()!r} has {len(verdicts)} "
                               "Verdict columns, not one")
@@ -156,6 +166,28 @@ def verdict_rows(
                           f"where its header has {width}")
         cell = cells[column]
         rows.append((cells[0], cell, _normalise_verdict(cell)))
+    return rows, None
+
+
+def verdict_tables(
+    report_text: str,
+) -> tuple[list[tuple[str, str, str | None]], str | None]:
+    """`verdict_rows` over every table anywhere in `report_text` whose header
+    row has a Verdict cell, each read from its header to the next blank
+    line; tables without one, and other pipe lines, are left alone."""
+    lines = report_text.splitlines()
+    rows: list[tuple[str, str, str | None]] = []
+    for index, line in enumerate(lines[:-1]):
+        header, separator = _table_cells(line), _table_cells(lines[index + 1])
+        if (header is None or _is_separator(header) or not _is_separator(separator)
+                or len(separator) != len(header)
+                or VERDICT_HEADER not in map(visible_text, header)):
+            continue
+        end = next((i for i in range(index, len(lines)) if not lines[i].strip()), len(lines))
+        found, unreadable = verdict_rows("\n".join(lines[index:end]))
+        rows += found
+        if unreadable:
+            return rows, unreadable
     return rows, None
 
 
