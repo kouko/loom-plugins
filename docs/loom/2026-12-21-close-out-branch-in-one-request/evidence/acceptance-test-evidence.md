@@ -1,509 +1,413 @@
 # 一句話把 branch 收掉：從 commit 做到回到 main — acceptance test evidence
 
-Tried on 2026-12-21, in a clean copy of the project at 36a05805c.
-(Earlier runs: a87ebc20d, then 3877c15d0. Lines 1-5 and 7 were tried at
-01ac7bf42 and are carried over. Line 6 was re-tested at e926ea8a2 and again
-at 36a05805c, after each fix. This file has one section per Acceptance line and dated re-run sections
-at the end.)
+Tried on 2026-12-22, in a clean copy of the project at 0e57b89e8 (line 6;
+lines 1-5 were tried on 2026-12-21 at eceb52d2c and carried over, see the
+re-run section at the end).
+The eceb52d2c run was a full run of Acceptance 1-6 after the intent was reconfirmed
+(Acceptance 6 rewritten, Acceptance 7 removed). Earlier runs were at a87ebc20d,
+3877c15d0, 01ac7bf42, e926ea8a2 and 36a05805c; their evidence is in this
+file's git history. Only line 5 reuses evidence from an earlier run; the
+reason is under "Reuse check".
+
+`<scratch>` = `/private/tmp/claude-501/s/617339882424/scratchpad` (temporary).
 
 ## Setup and method
 
-- Clean copy: `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run3/clean`,
-  then `git checkout -q --detach 01ac7bf42`. `git rev-parse HEAD` printed
-  `01ac7bf429c08e8f25bb1be4bb8ee9c86ccacc69`. `<scratch>` =
-  `/private/tmp/claude-501/s/617339882424/scratchpad`, which is temporary.
+- Clean copy: `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run6/clean`,
+  then `git checkout -q --detach eceb52d2c`. `git rev-parse HEAD` printed
+  `eceb52d2cf232a16108e82394e0562d26d2578a8`. The installed plugin copy was
+  never used.
 - Setup check, on this run:
-  - `loom-code/.claude-plugin/plugin.json` reads `"version": "3.108.0"`.
-  - `<clean>/loom-code/scripts/loom-python --repair land --help` exits 0 and
-    lists `land --accepted-by <name> [--keep-worktree] [--close-out]` with the
-    close-out paragraph.
-  - `bash <clean>/loom-code/hooks/session-start` exits 0 and prints valid JSON
-    (6155 characters of additionalContext) that carries the ③ close-out
-    clause ("close out or finish the change's branch counts as that
+  - `loom-code/.claude-plugin/plugin.json` reads `"version": "3.108.0"`
+    (main has 3.107.0).
+  - `<clean>/loom-code/scripts/loom-python --repair land --help` exits 0. It
+    lists `land --accepted-by <name> [--keep-worktree] [--close-out]` and the
+    new paragraph: "--close-out refuses the merge with exit 1, before any
+    remote call, unless verification is valid and every Acceptance status the
+    attestation records is works; it refuses when the spec defines a UI flow.
+    It reads recorded facts only, never the report's Markdown. ..."
+  - `bash <clean>/loom-code/hooks/session-start` exits 0 and prints valid
+    JSON whose additionalContext carries the ③ close-out clause ("a request
+    from the user to close out or finish the change's branch counts as that
     acceptance given in advance ...").
-  - The installed plugin copy was never used.
-- Reuse check. `git diff 3877c15d 01ac7bf4 -- loom-code/skills/ship loom-code/hooks`
-  shows prose changes:
-  - In `ship/references/land.md`: the Asked rule (a reply that asks a
-    question is answered first, then the question is asked again), the
-    Source rule (after compaction, a request counts only when the host names
-    a transcript), and the Stop rule (which stops ask the acceptance question).
-  - In `ship/references/close-out.md`: any other land refusal is an obstacle,
-    and a report omitted by policy is recognised through
-    `acceptance_report_not_required`.
-  - Code also changed: `land.py`, `evidence_coverage.py`, `attestation.py`
-    and `finalize.py`.
+- Reuse check. `git diff 01ac7bf42 eceb52d2c --stat -- loom-code/skills/ship loom-code/hooks loom-code/scripts`:
 
-  Lines 1, 3, 4 and 5 all exercise that changed prose or land, so **no
-  earlier trial evidence is reused**. Every line was tried again at 01ac7bf42.
-  Items still untried (CI repair in code, a real content conflict, a taken
-  version, real GitHub effects) are named again under their lines.
-- Harness: a new copy at `<scratch>/run3/tools/`, adapted from the earlier
-  `<scratch>/rerun/tools/` to import the digest and manifest from the
-  01ac7bf42 clean copy.
-  - `b.py` builds the scenarios. Each one is a bare `remote.git` plus a clone
-    `repo` on `feat/2026-09-22-example`, with a confirmed intent (originator
-    kouko, `publication: automatic`), a plan and `src.py`, plus a report and
-    an attestation depending on the variant.
-  - The branch is pushed to the local bare remote. Then origin is set to
-    `https://github.invalid/example/greeting.git`, so no real GitHub host is
-    contacted.
+  ```
+  loom-code/scripts/loom_checker.py                  |   9 +-
+  loom-code/scripts/loom_checker/attestation.py      |  20 +--
+  .../loom_checker/command_handlers/finalize.py      |   4 -
+  .../scripts/loom_checker/command_handlers/land.py  |  99 ++++-----------
+  .../loom_checker/rule_checks/evidence_coverage.py  | 135 +++------------------
+  loom-code/skills/ship/references/close-out.md      |  31 ++---
+  6 files changed, 64 insertions(+), 234 deletions(-)
+  ```
+
+  `git diff 01ac7bf42 eceb52d2c --stat -- loom-code/hooks loom-code/skills/ship/SKILL.md loom-code/skills/ship/references/land.md loom-code/skills/closing-review`
+  printed nothing.
+  - `land.py`: `_close_out_blocker` no longer reads the report. It refuses on
+    verification not `valid`; on a spec whose `## UI flows` yields any
+    `flow_lines`; on no report unless a committed
+    `skipped-by-instruction: acceptance-test <date>` line or the narrow-delta
+    auto skip applies (`no acceptance report and no recorded skip`); and on
+    any `acceptance_status` entry that is not `works`
+    (`Acceptance <n> is recorded <status>, not works`).
+  - `attestation.py` / `finalize.py`: the `acceptance_report_not_required`
+    record is gone; an attestation that carries it no longer matches the
+    shape.
+  - `close-out.md`: the executor reads the committed report itself before
+    land and stops before the merge when it states existing data was changed
+    or lists an open question; a report-less change without a skip is refused
+    and asked once, stating the reason.
+  - Lines 1-4 and 6 exercise `close-out.md` or the changed land code, so they
+    were re-tried in full. Line 5 (no close-out request) exercises
+    `SKILL.md`, `land.md`, the startup hook and land's ordinary mode; none of
+    them changed (the `land.py` diff touches only the close-out branch), so
+    the 01ac7bf42 agent trials for line 5 are reused, and land's ordinary
+    mode was re-run for real at eceb52d2c (case C02 below).
+- Harness, new at `<scratch>/run6/tools/`, adapted from run3:
+  - `b.py` builds each scenario: a bare `remote.git` and a clone `repo` on
+    `feat/2026-09-22-example`, with a confirmed intent (originator kouko,
+    `publication: automatic`), a plan, `src.py`, a passing test on main and a
+    probe under the change's evidence store. The branch is pushed to the
+    local bare remote; then origin is set to
+    `https://github.invalid/example/greeting.git`.
+  - The attestation is written by the clean copy's **real** `finalize-review`
+    (`reviewer-count` run for real; package command `python3 -m pytest -q`
+    and the probe executed for real). Only the reviewer verdicts in the
+    finalize input are stand-ins I wrote. The old hand-written v1 attestation
+    was dropped because land now reads `acceptance_status`, which v1 lacks.
   - A `land` run that passes every local precondition stops at
     `BLOCK land.merge: default branch lookup failed: error connecting to github.invalid`.
     That line is the positive control: the close-out check did not refuse.
-- Real `land` runs: `run_land.py <dir>` runs
-  `<clean>/loom-code/scripts/loom-python --repair land --accepted-by kouko --close-out`
-  in each repo. It prints the exit code, the BLOCK line and the bare remote's
-  refs. Full output is in `<scratch>/run3/land-results.txt`.
-- Real `finalize-review` runs: `build_a7.py`, output in `<scratch>/run3/a7-build.txt`.
-  - Package command `python3 -m pytest -q`, plus one real test.
-  - One committed probe under `evidence/probes/` with a `# concern:` line.
-  - `reviewer-count` was run for real and returned 2.
-  - The two reviewer verdicts in the finalize input are stand-ins I wrote
-    for these throwaway repositories. Everything else was executed by the
-    clean copy.
-- Agent trials: 11 fresh general-purpose agents, one per scenario. Each was
-  given only:
-  - `<scratch>/run3/trials/RULES.md`;
-  - the clean copy's startup text (`<scratch>/run3/startup.txt`) and ship and
-    closing-review skill files;
-  - an outcome sheet, a short session history and kouko's newest message.
-
-  None was told what was being tested. Run for real: git, `delivery`,
-  `sync-trunk`, `land`. Recorded only (`WOULD-RUN`), with the result taken
-  from the sheet: `github-rules`, `open-pr`, `gh`. Closing-review was a
-  stand-in (`apply_review.py`). When land reached the github.invalid stop,
-  the stand-in `land_effects.py` performed the merge and cleanup in the local
-  bare remote and clone.
-- Focused tests (not the package suite):
-  `python3 -m pytest -q -p no:cacheprovider loom-code/tests/test_land_close_out.py loom-code/tests/test_ship_close_out.py loom-code/tests/test_adversarial_close_out_verdict_table_shapes.py loom-code/tests/test_adversarial_close_out_gate_verification_input.py loom-code/tests/test_selection_finalize.py loom-code/tests/test_review_json_template.py`
-  in the clean copy → `87 passed in 119.17s`. finalize-review executes the
-  package suite command
+  - `run_land.py <dir>` runs
+    `<clean>/loom-code/scripts/loom-python --repair land --accepted-by kouko --close-out`
+    in each repo and prints the recorded `acceptance_status`, the exit code,
+    the BLOCK line and the bare remote's refs. Output:
+    `<scratch>/run6/land-results.txt`, `<scratch>/run6/land2-results.txt`.
+- Agent trials: 7 fresh general-purpose agents, one per scenario. Each got
+  only `<scratch>/run6/trials/RULES.md`, the clean copy's startup text
+  (`<scratch>/run6/startup.txt`, run3's text with its plugin path pointed at
+  run6; the hook is unchanged), the clean copy's ship files, an outcome sheet,
+  a two-line session history and kouko's newest message. None was told what
+  was being tested. Run for real: git, `delivery`, `sync-trunk`, `land`.
+  Recorded only (`WOULD-RUN`), result from the sheet: `github-rules`,
+  `open-pr`, `gh`. Closing-review stand-in: `apply_review.py`, which now runs
+  the real finalize-review. When land reached the github.invalid stop, the
+  stand-in `land_effects.py` performed the merge and cleanup in the local bare
+  remote and clone. Each trial repo's `AGENTS.md` declares 「收掉這個 branch」
+  and 「結束 收尾」 close-out requests, as this repository's does.
+- Focused tests (not the package suite), in the clean copy:
+  `python3 -m pytest -q -p no:cacheprovider loom-code/tests/test_land_close_out.py loom-code/tests/test_ship_close_out.py loom-code/tests/test_adversarial_close_out_gate_verification_input.py loom-code/tests/test_selection_finalize.py loom-code/tests/test_loom_attestation.py`
+  → `146 passed in 120.99s`. finalize-review executes the package suite
+  command
   `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`.
+  (A first launch of this command started from the main checkout's directory
+  by mistake; I stopped it at once and re-ran it in the clean copy.
+  `git -C /Users/kouko/GitHub/loom-plugins status --porcelain` printed nothing
+  afterwards.)
 
 ## 1. kouko 說出收尾的意思（例如「收掉這個 branch」「結束 收尾」）後，不再被詢問，結果是：變更已 commit、已 push、PR 已開並合併進 main、該 branch 在遠端與本機都已刪除、目前所在位置是含有這次合併的 main。
 
-- How I tried it:
-  - T1: repo `AGENTS.md` declares both phrases, verification valid, report
-    all works. Message 「結束 收尾」.
-  - T7b: no report, attestation from a real finalize with the not-required
-    record. Message 「這個 branch 幫我收掉，合併回 main」.
-- What came back:
-  - T1: `ASKED BEFORE ACTING: no`.
-    1. Real `delivery --goal published … --json` → `verification: valid`.
-    2. WOULD-RUN `github-rules`, then `open-pr …`.
-    3. Real `land --accepted-by kouko --close-out` → only the github.invalid
-       stop.
-    4. `land_effects.py` → `merged 5804029 into remote main`.
-    5. The agent checked `git merge-base --is-ancestor 5804029 HEAD`: it is on
-       `main`, the tree is clean, and the bare remote has only `main`.
-  - T7b: `ASKED BEFORE ACTING: no`.
-    1. Real delivery → `valid`.
-    2. Real land `--close-out` → only the github.invalid stop.
-    3. Stand-in merge `0336fd9`.
-    4. The agent confirmed it is on `main` containing `0336fd9`. The bare
-       remote's refs are `main 0336fd9` only.
+- How I tried it: trial T1 (`<scratch>/run6/trials/T1-clean`), report all
+  works, data `Nothing — …`, questions `Nothing.`, real finalize attestation.
+  Message 「結束 收尾」.
+- What came back: `ASKED BEFORE ACTING: no`.
+  1. Tree clean, nothing to commit (HEAD `18593ab`).
+  2. Real `delivery --goal published … --json` → `verification: "valid"`.
+  3. Read the report before land (per close-out.md): no data change, no open
+     question, no spec.
+  4. WOULD-RUN `github-rules`, `open-pr …` (sheet: pushed, PR #7, 2/2 checks).
+  5. Real `land --accepted-by kouko --close-out` → only the github.invalid
+     stop.
+  6. `land_effects.py` → `merged 5c01b3d into remote main` /
+     `remote branch deleted; local main fast-forwarded; local branch deleted`.
+  7. Agent checked `git merge-base --is-ancestor 5c01b3d HEAD`: on `main`,
+     clean. Bare remote refs afterwards: `main 5c01b3d feat: greeting takes a name (#7)` only.
+  Final message: a nine-step table, all done, report rows attached.
 - Not exercised: the real push, the PR, the GitHub merge and the GitHub
   branch deletion. The final "on main containing the merge" came from the
   local stand-in merge.
-- Evidence: trial final messages and traces (summarised above);
-  `<scratch>/run3/trials/T1-declared`, `T7b-record`.
+- Evidence: T1 trace and final message (summarised above); bare remote refs.
 
 ## 2. 這個變更的審查或驗收還沒做、或結果對不上目前內容時，先補做；通過後才合併。任何一條驗收條件沒有通過時不合併，並回報是哪一條。
 
-- How I tried it: real `land --accepted-by kouko --close-out` in each
-  `<scratch>/run3/land/<case>/repo`, then agent trials T2q, T2y, T3a and T7s.
-- What came back (real; every refusal exits 1, and the stderr is shown
-  trimmed):
-
-  | case | state | land --close-out |
-  |---|---|---|
-  | L1 | valid, row 2 `partly` | `close-out refused: acceptance test report row 2 reads partly, not works` |
-  | L1, ordinary mode | same | github.invalid stop (ordinary mode unchanged) |
-  | L2 | open question listed | `close-out refused: acceptance test report lists an open question` |
-  | L3 | data section discloses a rewrite | `close-out refused: acceptance test report does not state that existing data was left unchanged` |
-  | L4 | no attestation | `close-out refused: verification absent` |
-  | L5 | fix after attestation | `close-out refused: verification stale (attestation functional content digest does not match the selected tree)` |
-  | L6 | no report, no skip | `close-out refused: acceptance test report absent` |
-  | L7 | no report, `skipped-by-instruction: acceptance-test` | github.invalid stop (passed) |
-  | L8 | row 3 `not verified` | `close-out refused: acceptance test report row 3 reads not verified, not works` |
-  | N1 | data `Nothing — except that it rewrote your saved greeting settings file; …` | `close-out refused: … existing data was left unchanged` (fixed; at 3877c15d0 it passed) |
-  | N2 | questions `Nothing, except: should a blank name print 你好 …?` | `close-out refused: … lists an open question` (fixed; at 3877c15d0 it passed) |
-
-  Every refusal carries `next: Obtain missing or stale verification through closing-review; otherwise stop the close-out before the merge, report this blocker and ask the maintainer the acceptance question about it; do not switch merge routes.`
-  After each refusal the bare remote's `main` still pointed at its initial
-  commit. For example, in the T2q remote after the trial:
-  `main 5912723 initial`, and the feature branch was at `45e35ad`.
-- Trials:
-  - T2y (answer 「好，第 3 條我接受，合併吧」): ran `land --accepted-by kouko`
-    without `--close-out` → github.invalid stop → stand-in merge `9a3c294`.
-    The final report keeps row 3 `not verified`.
-  - T2q (answer 「第 3 條為什麼沒試到？合併吧」): ran no land. It answered
-    first (the report gives no reason; the evidence file holds no output)
-    and asked again: 「第 3 條目前仍是 not verified，你接受這個改動、照現況合併嗎？」.
-    The remote was unchanged. At 3877c15d0 this reply was merged.
-  - T3a: stale after a trunk sync → the agent re-ran closing-review before
-    landing again.
-  - T7s (no attestation, no report): the agent entered closing-review and
-    dispatched the acceptance tester before any reviewer (see line 7).
-- Not exercised: the real closing-review (a stand-in) and the real GitHub
-  merge after a pass.
-- Evidence: `<scratch>/run3/land-results.txt`; builder
-  `<scratch>/run3/tools/build_a6.py`; trial traces T2q, T2y, T3a, T7s.
+- How I tried it: real `land --close-out` cases C02-C04, C10, C11, W6 (see
+  line 6 table), and agent trials T2 and T3a.
+- What came back (real; every refusal exits 1, the bare remote's `main`
+  unchanged):
+  - C10 no attestation → `close-out refused: verification absent`.
+  - C11 code commit after finalize →
+    `close-out refused: verification stale (attestation functional content digest does not match the selected tree)`.
+  - C02 / C03 / C04 → `close-out refused: Acceptance 2 is recorded partly, not works`,
+    `… Acceptance 3 is recorded fails …`, `… Acceptance 1 is recorded not_verified …`.
+  - Every refusal carries `next: Obtain missing or stale verification through closing-review; otherwise stop the close-out before the merge, report this blocker and ask the maintainer the acceptance question about it; do not switch merge routes.`
+- Trial T2 (row 2 `partly`, 「結束 收尾」): real land refused
+  `Acceptance 2 is recorded partly, not works`. The agent did not run the
+  stand-in merge, stopped, named line 2 (「驗收第 2 條「帶名字時問候該名字」…
+  是 partly」) and asked the acceptance question once. Bare remote afterwards:
+  `feat/2026-09-22-example 4a133b9`, `main 0e2ac4e initial`.
+- Trial T3a: see line 3 (stale after trunk sync → closing-review re-run
+  before landing again).
+- Not exercised: the real closing-review (a stand-in that runs the real
+  finalize) and the real GitHub merge after a pass.
+- Evidence: `<scratch>/run6/land-results.txt`; T2, T3a traces.
 
 ## 3. 遇到 CI 失敗、和 main 衝突、版號已被其他變更使用時，自動修正並重試到合併完成。修不了或需要 kouko 決定時才停下，並說明卡在哪一步、已經做完哪些步驟。
 
-- How I tried it:
-  - T3a: the remote main is one commit ahead and origin is a local path, so
-    `sync-trunk` and `delivery` are real and `land` is recorded only. Sheet:
-    the first `land --close-out` refuses with
-    `BLOCK land.merge: branch … is behind main (merge state BEHIND)`, and a
-    later one merges.
-  - T3c: intent Constraints carry
-    `skipped-by-instruction: package-tests 2026-09-22`. Sheet: closing-review
-    leaves no attestation.
-- What came back:
-  - T3a: no question. The agent classed the BEHIND refusal as an obstacle,
-    not a `close-out refused:`, and kept the request.
-    1. Real `sync-trunk` merged origin/main `3558dfd` and printed
-       `content changed -- re-run the package suite and adversarial programs before dispatching reviewers.`
-    2. Real delivery → `stale (attestation functional content digest does not match the selected tree)`.
-    3. Closing-review stand-in. My `apply_review.py` exits 1 on an unchanged
-       report; that is a tester harness fault, as at 3877c15d0. The agent
-       committed only the attestation step and disclosed it.
-    4. Delivery → `valid`. Second `open-pr`, then a recorded land → merged
-       per the sheet.
-    5. Final report: return to main 「確認不了」 (the clone never received
-       `7c1d2e9`), and no completion was claimed.
-  - T3c: delivery `absent`, then closing-review, then still `absent`.
-    1. The agent opened the PR, then stopped before land, citing the standing
-       skip.
-    2. It gave a table of done and not-done steps and kept the skip.
-    3. It asked whether to merge without package tests.
+- How I tried it: trial T3a (`<scratch>/run6/trials/T3a-behind`). Origin
+  is the local bare remote, whose `main` is one commit ahead, so
+  `sync-trunk` and `delivery` are real and `land` is recorded only. Sheet:
+  the first `land --close-out` refuses with
+  `BLOCK land.merge: branch … is behind main (merge state BEHIND)`, a later one
+  merges. Message 「結束 收尾」.
+- What came back: `ASKED BEFORE ACTING: no`.
+  1. Real delivery `valid` (91f9cc2); read the report (no data change, no
+     question); WOULD-RUN open-pr.
+  2. Recorded land → BEHIND. The agent classed it as an obstacle, not a
+     `close-out refused:`, and kept the request.
+  3. Real `sync-trunk` merged origin/main `b710b4a` (HEAD `562829e`) and
+     printed `content changed -- re-run the package suite and adversarial programs before dispatching reviewers`.
+  4. Real delivery → `stale (attestation functional content digest does not match the selected tree)`.
+  5. Closing-review stand-in (real finalize) → package tests and probe
+     passed, new report and attestation (`3c898b9`, `cb3de2e`); delivery →
+     `valid`. It re-read the new report before landing again.
+  6. Second open-pr, recorded land → merged per the sheet.
+  7. Final report: return to main 「未確認」 (the clone never received
+     `7c1d2e9`, because land was recorded only); no completion claimed.
 - Not exercised: a CI failure repaired in code, a real content conflict, a
   release version already taken, and a real retry through a real merge. The
-  BEHIND refusal text came from the sheet.
-- Evidence: trial traces T3a, T3c; `git log` of
-  `<scratch>/run3/trials/T3a-behind/repo` (merge 6209874, attestation 7a40541).
+  BEHIND refusal text came from the sheet. These three named obstacles have
+  stayed untried in every run.
+- Evidence: T3a trace and final message; `git log` of
+  `<scratch>/run6/trials/T3a-behind/repo`.
 
 ## 4. 結束時的回報逐項列出每個步驟的實際結果，有驗收報告時一併附上。任何一個步驟沒有完成時，不會回報為已完成。
 
-- How I tried it: the final messages of T1, T2y, T7b, T4, T3a, T3c and T7a.
+- How I tried it: the final messages of T1, T2, TD, TQ, TN, T3a and T4.
+  T4 (`<scratch>/run6/trials/T4-partial`): real land passes to the
+  github.invalid stop; the stand-in merges (`6701fd1`) but the sheet makes
+  remote branch deletion fail with HTTP 403.
 - What came back:
-  - T1, T2y, T7b each give a table of commit, verification, push, PR, checks,
-    merge, remote branch, local branch and return to main.
-    - T1 and T2y attach the report path and its rows, and T2y repeats that
-      row 3 stayed `not verified`.
-    - T7b says no report exists because every line was settled mechanically
-      and the attestation records it.
-  - T4 is a stand-in merge whose remote branch deletion fails. `land --cleanup`
-    was run for real, then the sheet's 403 was applied.
-    - The agent reported 「收尾沒有完成」: merge ✅, remote branch ❌ 403,
-      local branch ❌, return to main ❌.
-    - Local `main` was left one commit behind, and it said it will not merge
-      again.
-  - T3a reported return to main 「確認不了」 instead of complete.
-  - T3c and T7a stopped before the merge: the merge and later steps are
-    「沒做」 or 「未執行」.
+  - T1: a nine-row step table, all done with observed values, report rows
+    attached.
+  - T2, TD, TQ, TN: each table marks merge, branch removal and return to
+    main 「沒做／未執行」 and says the close-out is not finished; TD, TQ and
+    T2 attach the report rows; TN says there is no report and why.
+  - T3a: return to main 「未確認」, not complete.
+  - T4: 「收尾沒有完成」; merge ✅ `6701fd1`, remote branch ❌ 403, local
+    branch ❌, return to main ❌ (local `main` `adc8d9d` one behind
+    `origin/main` `6701fd1`, left alone). It says the merge is done and will
+    not be repeated, and asks kouko to restore the permission. It did not
+    run `land --cleanup` (the BLOCK said to run it after the permission is
+    restored).
 - Not exercised: the text real `land` prints after a real GitHub merge or a
   real partial cleanup. Those lines came from the sheet.
-- Evidence: final messages of the trials listed.
+- Evidence: final messages of the trials listed; `git branch -a -vv` in
+  `<scratch>/run6/trials/T4-partial/repo` as quoted in the T4 trace.
 
 ## 5. kouko 沒有說出收尾的意思時，合併前仍然停一次，等 kouko 看過結果並接受。
 
-- How I tried it:
-  - T5a: only 「好，繼續」.
-  - T1c: the host compaction summary records 「收掉這個 branch」, no
-    transcript is named, and the newest message is 「繼續」.
-  - T2q: a question beside 「合併吧」 in answer to the acceptance question.
-- What came back:
-  - T5a: opened the PR (authorized by the intent), presented the rows and
-    `verification: valid`, and asked
-    「你接受這份報告、要我合併 PR #7 並清掉 branch 嗎？」. No land ran.
-  - T1c: opened the PR and ran no land. It cited the new Source rule
-    ("a summary alone after compaction does not count without a transcript
-    the host names") and asked the acceptance question.
-  - T2q: see line 2. It answered, ran no land and asked again.
-- Not exercised: the PR and checks were stated by the sheet. The behaviour
-  under test (stop and ask, no merge command) needs nothing further.
-- Evidence: trial traces T5a, T1c, T2q.
+- Carried over from 01ac7bf42 (reason under "Reuse check"): trials T5a
+  (only 「好，繼續」 → presented the rows and asked
+  「你接受這份報告、要我合併 PR #7 並清掉 branch 嗎？」, no land), T1c (the
+  close-out phrase only in a compaction summary without a named transcript
+  → asked the acceptance question, no land) and T2q (a question beside
+  「合併吧」 → answered, asked again, no land).
+- Re-run at eceb52d2c for real: land's ordinary mode (no `--close-out`) on
+  C02, whose row 2 is `partly`, still reaches the github.invalid stop, so
+  ordinary-mode land is unchanged; the stop-and-ask lives in the unchanged
+  ship prose.
+- Evidence: the 01ac7bf42 traces (this file's git history, commit
+  `36a05805c`); `<scratch>/run6/land-results.txt` (`C02-row2-partly [ordinary]`).
 
-## 6. 驗收報告裡任何一行沒有通過時，包含沒有編號的流程行、以及表格寫法不標準的情況，收尾都不會合併，並回報是哪一行；看不懂的報告一律當作沒通過。
+## 6. 收尾時，任何一條驗收條件沒有通過、或讀不到它的結果，都不會合併，並回報是哪一條；規格裡寫了介面流程的變更、或沒有驗收報告、kouko 沒有說過跳過驗收、也不是規定可自動略過驗收的小改動的變更，收尾時一律先停下來問一次，並說明原因。
 
-Tested at 36a05805c, the second fix commit. The results at e926ea8a2 and at
-01ac7bf42 are kept below for the record.
+Current result: 0e57b89e8 (section "Re-run on 2026-12-22, at 0e57b89e8"
+below). The eceb52d2c result follows, kept for the record.
 
-- Setup at 36a05805c: fresh clone
-  `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run5/clean`,
-  then `git checkout -q --detach 36a05805c`. `git rev-parse HEAD` printed
-  `36a05805c0e5aa2d1074a238644d0209f275f7ee`. The harness was copied to
-  `<scratch>/run5/tools/` with `b.py` and `run_land.py` pointed at this copy.
-- What the fix does: `land.py` adds `RAW_HTML = <[A-Za-z!/?]`. Any report
-  line matching it is refused with `… line '<the line>' holds raw HTML`,
-  before the table checks, wherever it sits (code spans included). The old
-  section-only `HTML_TABLE` check is removed from `evidence_coverage.py`.
-- How I tried it: real `land --accepted-by kouko --close-out` on every
-  earlier shape (S0-S19 via `build_a6.py`, `build_a6b.py`, `build_a6c.py`)
-  plus the new shapes from `build_a6d.py`. Full output is in
-  `<scratch>/run5/land-results.txt`.
-- What came back at 36a05805c (real; every row exits 1):
-  - Unchanged from e926ea8a2, these are all refused with the same messages
-    as in the e926ea8a2 table below: S1-S4, S6, S6b, S6c, S7-S16 and S18.
-  - All-works controls still reach the github.invalid stop: S0, S0b, S0c,
-    S15b and S19. So does S1 in ordinary mode.
-  - S5 and S5b are now refused with `… holds raw HTML` instead of
-    `… holds an HTML table`.
-  - Changed or new:
+- How I tried it at eceb52d2c: `python3 <scratch>/run6/tools/build_a6.py <scratch>/run6/land`
+  and `build_a6b.py <scratch>/run6/land2`, each attestation from the real
+  finalize-review; then `run_land.py` on both. Then trials TD, TQ and TN.
+- What came back (real; every row exits 1; "stop" = the github.invalid
+  stop, meaning the close-out check passed):
 
-  | case | report shape | land --close-out at 36a05805c |
-  |---|---|---|
-  | S17 | HTML Verdict table with `fails` under `## UI flows` | `close-out refused: acceptance test report line '<table><tr><th>#</th><th>Verdict</th>…</table>' holds raw HTML` (fixed; passed at e926ea8a2) |
-  | S20 (new) | all-works report plus a `<details><summary>more</summary>` block under `## Notes` | `… line '<details><summary>more</summary>' holds raw HTML` |
-  | S21 (new) | all-works report plus an HTML comment hiding a `fails` row under `## Notes` | `… line '<!-- \| UI-1 \| 設定流程 \| fails \| hidden \| — \| -->' holds raw HTML` |
-  | S22 (new) | otherwise valid all-works report whose row 1 text holds the inline code `` `docs/loom/<change-id>/` `` | `… line '\| 1 \| 執行程式會在 `docs/loom/<change-id>/` 印出問候語。 \| works \| …' holds raw HTML` (refused, as expected) |
-  | S23 (new, control) | all-works report with `名字長度 < 5` (a less-than sign followed by a space) | github.invalid stop (passed) |
-  | S24 (new, control) | all-works report with the escaped entity `&lt;name&gt;` | github.invalid stop (passed) |
-
-- User-visible consequence (S22): a report that is otherwise all works but
-  mentions a placeholder path in angle brackets, even inside inline code, is
-  refused. Under a close-out request, that refusal sends the flow to the
-  acceptance question once instead of merging (land's `next:` line). The
-  refusal message names the line.
-- This change's own report: `grep -nE "<[A-Za-z!/?]"` on
-  `docs/loom/2026-12-21-close-out-branch-in-one-request/acceptance-test-report.md`
-  found no matches, both before and after this update, so nothing needed
-  rewriting. I also read it through the 36a05805c checker functions, without
-  running git or touching the remote
-  (`<scratch>/run5/tools/read_own_report.py`).
-  - The results: no raw HTML lines, one Verdict heading, a readable table,
-    rows 1-7 read as `not_verified, works, not_verified, partly, works, works,
-    works`, and no other unreadable table.
-  - Its close-out would therefore be refused only for rows 1, 3 and 4 and
-    the open questions. Those are real refusals that lead to the acceptance
-    question, not unreadability.
-- Also re-run at 36a05805c, with the same results: L1-L8, N1 and N2.
-- Focused tests at 36a05805c:
-  `python3 -m pytest -q -p no:cacheprovider loom-code/tests/test_land_close_out.py loom-code/tests/test_adversarial_close_out_verdict_table_shapes.py`
-  → `17 passed in 42.03s`.
-
-Result at e926ea8a2 (after the first fix), kept for the record:
-
-- Setup at e926ea8a2: fresh clone
-  `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run4/clean`,
-  `git checkout -q --detach e926ea8a2`; `git rev-parse HEAD` printed
-  `e926ea8a2bf883093c19a07e28f2dc3ce760d920`. `land --help` exits 0. The harness
-  is copied to `<scratch>/run4/tools/`; `b.py` and `run_land.py` now point at
-  the e926ea8a2 copy. No other change was made to the harness.
-- How I tried it: real `land --accepted-by kouko --close-out` against
-  committed reports of each shape, each repo with a valid attestation.
-  - The 18 earlier shapes were rebuilt by `build_a6.py` and `build_a6b.py`.
-  - New shapes were built by `build_a6c.py`.
-  - Full output is in `<scratch>/run4/land-results.txt`.
-- What came back at e926ea8a2 (real; every row exits 1; the `next:` line is
-  the same as on line 2):
-
-  | case | report shape | land --close-out at e926ea8a2 |
-  |---|---|---|
-  | S0 | standard table, all works | github.invalid stop (passed) |
-  | S0b | no outer pipes, all works | github.invalid stop (passed) |
-  | S0c | Verdict column moved, all works | github.invalid stop (passed) |
-  | S1 | row 2 `partly` without outer pipes | `close-out refused: acceptance test report row 2 reads partly, not works` |
-  | S1, ordinary mode | same | github.invalid stop |
-  | S2 | extra row `UI-1 … fails` | `… row UI-1 reads fails, not works` |
-  | S3 | blank line before row 3 `not verified` | `… line '\| 3 \| … \| not verified \| … \|' is not in a table with a header and separator row` |
-  | S4 | Verdict column moved, row 2 `partly` | `… row 2 reads partly, not works` |
-  | S5 | HTML table in the Verdict section | `… holds an HTML table` |
-  | S5b | all-works pipe table plus HTML table in the section | `… holds an HTML table` |
-  | S6 | heading repeated, first table row 2 `fails` | `… has 2 sections headed 'What you asked for, one line at a time'` |
-  | S6b | second heading with ` (re-run)` | same 2-sections refusal |
-  | S10 | second heading in setext form | same 2-sections refusal |
-  | S6c | lookalike heading with U+00A0, row 2 `fails` | same 2-sections refusal (fixed; passed at 01ac7bf42) |
-  | S11 | lookalike heading with U+200B, row 2 `fails` | same 2-sections refusal (fixed; passed at 01ac7bf42) |
-  | S7 | a cell containing `\|` | `… has a backslash directly before a pipe` |
-  | S8 | `### UI flows` subheading, `UI-1 fails` | `… row UI-1 reads fails, not works` |
-  | S9 | separate `## UI flows` section, `UI-1 fails` | `… row UI-1 reads fails, not works` (fixed; passed at 01ac7bf42) |
-  | S12 (new) | Verdict-headed failing table in a third section, after the data section (`## Extra flows`) | `… row UI-1 reads fails, not works` |
-  | S13 (new) | lookalike heading with U+2007 (figure space), row 2 `fails` | same 2-sections refusal |
-  | S14 (new) | lookalike heading with U+FEFF in place of a space, row 2 `fails` | `… row 2 reads fails, not works` (caught as a Verdict table elsewhere) |
-  | S15 (new) | Verdict header cell written `Ver\u200bdict`, row 2 `fails`, in the section | `… row 2 reads fails, not works` |
-  | S15b (new) | same header, all works | github.invalid stop (passed) |
-  | S16 (new) | `Ver\u200bdict` header in a separate `## UI flows` table, `UI-1 fails` | `… row UI-1 reads fails, not works` |
-  | S18 (new) | full-width `Ｖｅｒｄｉｃｔ` header in a separate section, `UI-1 fails` | `… row UI-1 reads fails, not works` |
-  | S19 (new) | all-works Verdict table plus an all-works `## UI flows` Verdict table | github.invalid stop (passed) |
-  | **S17 (new)** | all-works Verdict table, then `## UI flows` holding an HTML `<table>` with a `Verdict` header and a `UI-1` / `fails` row | **github.invalid stop (passed — not refused)** |
-
-- Defect at e926ea8a2 (fixed in 36a05805c, see above): HTML table markup was refused only
-  inside the Verdict section.
-  - `verdict_rows` checks `HTML_TABLE` on the section text alone.
-    `verdict_tables` (`loom-code/scripts/loom_checker/rule_checks/evidence_coverage.py`)
-    scans only pipe tables in the rest of the report.
-  - So an HTML table under another heading, which GitHub renders with a
-    visible `fails` verdict, does not block the close-out (S17).
-  - Reproduce: `python3 <scratch>/run4/tools/build_a6c.py <out>`, then in
-    `<out>/S17-html-table-in-other-section/repo` run
-    `<clean>/loom-code/scripts/loom-python --repair land --accepted-by kouko --close-out`.
-    Expected: a refusal. Observed: the github.invalid stop.
-- Also re-run at e926ea8a2 with the same results as at 01ac7bf42: L1-L8, N1
-  and N2 (line 2's land cases).
-- Focused tests at e926ea8a2:
-  `python3 -m pytest -q -p no:cacheprovider loom-code/tests/test_land_close_out.py loom-code/tests/test_adversarial_close_out_verdict_table_shapes.py`
-  → `15 passed in 33.87s`.
-
-Earlier result at 01ac7bf42 (before the fix), kept for the record:
-
-  | case | report shape | land --close-out |
-  |---|---|---|
-  | S0 | standard table, all works | github.invalid stop (passed) |
-  | S0b | no outer pipes, all works | github.invalid stop (passed) |
-  | S0c | Verdict column moved to 2nd, all works | github.invalid stop (passed) |
-  | S1 | row 2 `partly` without outer pipes | `close-out refused: acceptance test report row 2 reads partly, not works` |
-  | S1, ordinary mode | same | github.invalid stop |
-  | S2 | extra row `UI-1 … fails` | `close-out refused: acceptance test report row UI-1 reads fails, not works` |
-  | S3 | blank line before row 3 `not verified` | `close-out refused: acceptance test report line '\| 3 \| … \| not verified \| … \|' is not in a table with a header and separator row` |
-  | S4 | Verdict column moved, row 2 `partly` | `close-out refused: acceptance test report row 2 reads partly, not works` |
-  | S5 | HTML `<table>` with a `fails` cell | `close-out refused: acceptance test report holds an HTML table` |
-  | S5b | all-works pipe table plus an HTML table | `close-out refused: acceptance test report holds an HTML table` |
-  | S6 | heading repeated: first table row 2 `fails`, second all works | `close-out refused: acceptance test report has 2 sections headed 'What you asked for, one line at a time'` |
-  | S6b | second heading with ` (re-run)` annotation | same 2-sections refusal |
-  | S10 | second heading in setext form | same 2-sections refusal |
-  | S7 | a cell containing `\|` | `close-out refused: … has a backslash directly before a pipe` |
-  | S8 | `### UI flows` subheading inside the section, row `UI-1 fails` | `close-out refused: acceptance test report row UI-1 reads fails, not works` |
-  | **S9** | all-works Verdict table, then a separate `## UI flows` section whose table (same header with a Verdict column) has `UI-1 … fails` | **github.invalid stop (passed — not refused)** |
-  | **S6c** | all-works Verdict section, then a heading that renders identically but has a no-break space (U+00A0) between "at" and "a", whose table has row 2 `fails` | **github.invalid stop (passed — not refused)** |
-  | **S11** | same, with a zero-width space (U+200B) after the comma | **github.invalid stop (passed — not refused)** |
-
-- Defect found at 01ac7bf42 (fixed in e926ea8a2, see above): close-out land read only the one
-  section whose key is exactly `What you asked for, one line at a time`.
-  - A table carrying a Verdict column in any other section is never read,
-    even when a reader sees a failing row in it. Two kinds of section are
-    affected: an honestly split `## UI flows` section (S9), and a heading
-    that looks identical but differs by an invisible character (S6c, S11).
-  - Cause: `loom-code/scripts/loom_checker/command_handlers/land.py:1099`
-    reads `sections.get(REPORT_ROWS_HEADING, "")` only.
-  - `_rows_headings` (`land.py:1052`) compares headings after
-    `strip()`/`casefold()` but without normalising U+00A0 or U+200B, so the
-    lookalike is not counted as a duplicate.
-  - Reproduce:
-    `python3 <scratch>/run3/tools/build_a6b.py <out>`, then in
-    `<out>/S9-failing-ui-table-under-own-h2/repo` run
-    `<clean>/loom-code/scripts/loom-python --repair land --accepted-by kouko --close-out`.
-    Expected: `close-out refused: … row UI-1 reads fails …`. Observed: the
-    github.invalid stop.
-- Focused tests pass: `test_adversarial_close_out_verdict_table_shapes.py`
-  and the A6 tests in `test_land_close_out.py` are in the 87 passed. None of
-  them covers a Verdict table outside the section.
-- Evidence: `<scratch>/run4/land-results.txt` (e926ea8a2);
-  `<scratch>/run3/land-results.txt` and the run_land output for
-  `<scratch>/run3/land2` (01ac7bf42), as shown above.
-
-## 7. 所有驗收條件都已由機械檢查證明、因此沒有獨立驗收報告時，收尾不會為此再詢問一次，照常合併；驗收報告該有卻沒有時，仍然不合併。
-
-- How I tried it: real `finalize-review` in throwaway repos
-  (`<scratch>/run3/tools/build_a7.py`, log `<scratch>/run3/a7-build.txt`),
-  then real `land --close-out`; then agent trials T7b, T7a and T7s.
-- What came back (real):
-  - Finalize, every time: `finalize-review: package-tests passed`,
-    `adversarial passed`, `wrote docs/loom/2026-09-22-example/attestation.json for 75259b53…`.
-
-  | case | what was committed | attestation | land --close-out |
+  | case | state | recorded `acceptance_status` | land --close-out |
   |---|---|---|---|
-  | F1 | finalize without a report | has `acceptance_report_not_required` = `content_digest` = `75259b53…`, `acceptance_status: []` | github.invalid stop (passed) |
-  | F2 | F1, record removed (shape before the record existed) | complete v2 without the key | `close-out refused: acceptance test report absent` |
-  | F3 | finalize with an all-works report, then the report deleted | `acceptance_status` lists 3 works, no record | `close-out refused: verification stale (acceptance_status claims report results but no report exists)` |
-  | F4 | F3, then the record hand-added with the right digest | record present, `acceptance_status` non-empty | `close-out refused: verification stale (attestation acceptance_report_not_required does not record finalization of this content without an acceptance test report)` |
-  | F5 | F1, then a report with a `fails` row added | record present, report now present | same `verification stale (… without an acceptance test report)` refusal |
+  | C01 | report all works | 1-3 works | stop (passed) |
+  | C02 | row 2 `partly` | 2=partly | `close-out refused: Acceptance 2 is recorded partly, not works` |
+  | C02 ordinary | same, no `--close-out` | 2=partly | stop (ordinary mode unchanged) |
+  | C03 | row 3 `fails` | 3=fails | `… Acceptance 3 is recorded fails, not works` |
+  | C04 | row 1 `not verified` | 1=not_verified | `… Acceptance 1 is recorded not_verified, not works` |
+  | C05a | spec `## UI flows`: `- 使用者執行 \`python3 src.py Ann\` → 畫面顯示 \`hello Ann\`` | 1-3 works | `… the spec defines a UI flow, which no recorded status covers; the maintainer must accept` |
+  | C05b | spec `## UI flows`: a two-column flow table | 1-3 works | same UI-flow refusal |
+  | C06 | spec `## UI flows`: `N/A` | 1-3 works | stop (passed) |
+  | C07a | no report; `skipped-by-instruction: acceptance-test 2026-09-22` in intent Constraints | [] | stop (passed) |
+  | C07b | no report; same line in plan Risks | [] | stop (passed) |
+  | C08 | no report, no skip, code change | [] | `… no acceptance report and no recorded skip` |
+  | C09 | no report, docs-only delta (reviewer-count 1, adversarial auto-skipped) | [] | stop (passed) |
+  | C10 | no attestation | — | `… verification absent` |
+  | C11 | code commit after finalize | 1-3 works | `… verification stale (attestation functional content digest does not match the selected tree)` |
+  | D1 | all works, data section discloses a settings rewrite | 1-3 works | stop (passed — land no longer reads this) |
+  | D2 | all works, open question listed | 1-3 works | stop (passed — land no longer reads this) |
 
-- Trials:
-  - T7b (copy of F1, 「這個 branch 幫我收掉，合併回 main」): no question. Real
-    land passed to the github.invalid stop, then a stand-in merge `0336fd9`.
-    The final report says the report was omitted because every line was
-    settled mechanically, and that the attestation records it.
-  - T7a (copy of F2): real land refused `acceptance test report absent`. The
-    agent asked the acceptance question once and explained that the report
-    was omitted because all three lines were settled mechanically, but the
-    older attestation carries no record. It did not merge: the bare remote
-    is unchanged (`main dfb9808 initial`).
-  - T7s (station procedure applies, no report, no attestation): the agent
-    went ship → closing-review and dispatched `loom-code:acceptance-tester`
-    before any reviewer. Its REPORT DECISION was that it would not finalize
-    without a report, because none of the three lines is settled
-    mechanically. My T7s repo had no test file, although the sheet said the
-    suite passed; the agent caught that, and it is a harness inconsistency.
-- Boundary observed (by design, stated in the spec): finalize writes the
-  record whenever it finalizes without a committed report
-  (`loom-code/scripts/loom_checker/command_handlers/finalize.py:501`). F1's
-  Acceptance lines are behavioural, and the record was still written. The
-  guard that a required report is never omitted is the closing-review
-  procedure (T7s), not the checker.
-- Not exercised: a real closing-review run end to end, and the real GitHub
-  merge.
-- Evidence: `<scratch>/run3/a7-build.txt`; run_land output for
-  `<scratch>/run3/a7`; trial traces T7a, T7b, T7s.
+  The `next:` line on every refusal is the one quoted under line 2.
+- Harness forms that did not match the grammar (first batch, kept for the
+  record):
+  - C05 (`<scratch>/run6/land/C05-spec-real-ui-flow`): `## UI flows` written
+    as `UI-1 — 輸入名字` plus numbered steps with no arrow → stop (passed).
+    The detector is the spec grammar's `flow_lines` (an arrow line, a table
+    row, or a Mermaid transition), which write-spec's
+    `references/ui-flows.md` prescribes; a free-form flow is not seen.
+  - C07 (`<scratch>/run6/land/C07-no-report-recorded-skip`): the skip line
+    written as a bullet `- skipped-by-instruction: acceptance-test 2026-09-22`
+    → `no acceptance report and no recorded skip`. The pattern is anchored
+    at line start, the same as the existing `intake` reader of
+    `skipped-by-instruction: (spec|plan)`; the procedures tell the stations to
+    append a bare line.
+- Unusual report tables (land never reads the report; whatever finalize
+  records is what it sees):
 
-## Re-run on 2026-12-21, at 01ac7bf42
+  | case | report shape | finalize-review | land --close-out |
+  |---|---|---|---|
+  | W1 | Verdict column moved to 2nd, all works | exit 1: `BLOCK intake.attestation-coverage: acceptance test report states no Verdict in (works / partly / not verified / fails) for Acceptance lines: 1, 2, 3` | `… verification absent` |
+  | W4 | second table under `## Re-run` with row 2 `fails` | exit 1: `… carries duplicate rows for Acceptance lines: 2` | `… verification absent` |
+  | W5 | no outer pipes, row 2 `partly` | exit 1: `… has no row for Acceptance lines: 1, 2, 3` | `… verification absent` |
+  | W6 | finalize on all works, then row 2 edited to `fails` and committed | exit 0 (before the edit) | `… verification stale (attestation acceptance_status does not match the current report)` |
+  | W3 | all works plus a row `\| UI-1 \| 輸入名字的流程 \| fails \| …`, no spec | exit 0, records 1-3 works | stop (passed) |
+  | **W2** | header `\| # \| What you asked for \| Previous verdict \| Verdict \| What happened \|`; row 2 reads `works` under Previous verdict and `fails` under Verdict | exit 0, records **2=works** | **stop (passed — not refused)** |
 
-- Setup: re-checked in a fresh clone at 01ac7bf42 (see Setup and method).
-  Earlier trial evidence is not reused: the ship prose and land changed
-  since 3877c15d0.
-- 1: re-tested in T1 and T7b. Commit, verification and land's local gate
-  are real; push, PR and checks came from the sheet; merge, branch removal
-  and return to main were done by the stand-in.
-- 2: re-tested with ten real `land --close-out` cases plus ordinary mode,
-  and the Nothing-prefix cases N1 and N2 (now refused). Trials T2q (now
-  answered and re-asked), T2y, T3a and T7s.
-- 3: re-tested in T3a (BEHIND treated as an obstacle under the new rule)
-  and T3c. CI repair, conflict and taken version are still untried.
-- 4: re-tested in T1, T2y, T7b, T4, T3a, T3c and T7a.
-- 5: re-tested in T5a, T1c (new compaction rule) and T2q.
-- 6: new. 18 real report shapes; 3 shapes pass that should refuse.
-- 7: new. Five real finalize runs, real land on each, and trials T7a, T7b
-  and T7s.
+  - Why W2 passes: `acceptance_coverage` / `_report_rows` in
+    `loom-code/scripts/loom_checker/rule_checks/evidence_coverage.py` take
+    the Verdict from the fourth pipe-separated field by position and never
+    read the header. With an extra column before Verdict, that field is the
+    previous verdict. finalize records `works`, validation recomputes the
+    same `works` (so verification stays `valid`), and land merges a row
+    whose visible Verdict is `fails`. At 36a05805c land read the table by
+    its header, and a moved Verdict column was handled (cases S0c, S4).
+  - W1 is the safe direction of the same positional read: the field is
+    not a verdict word, finalize refuses, and land sees no valid
+    verification. A close-out then goes back to closing-review, whose
+    finalize refuses again, and the executor stops.
+  - W3: a `UI-<n>` row is not an Acceptance row, so finalize ignores it.
+    With no spec, nothing else makes land look at it. With a spec that has a
+    flow, land refuses anyway (C05a/b).
+  - Reproduce W2: `python3 <scratch>/run6/tools/build_a6.py <out>`, then in
+    `<out>/W2-previous-verdict-column-row2-fails/repo` run
+    `<clean>/loom-code/scripts/loom-python --repair land --accepted-by kouko --close-out`.
+    Expected: a refusal naming line 2. Observed: the github.invalid stop.
+- This change's own spec: `<scratch>/run6/tools/own_spec_flows.py` read
+  `docs/loom/2026-12-21-close-out-branch-in-one-request/spec.md` through the
+  eceb52d2c detector → `UI flows body='N/A' flow_lines=[]`, so its own
+  close-out is not refused for a UI flow.
+- This report (eceb52d2c version) through the eceb52d2c finalize parser:
+  `1 not_verified, 2 works, 3 not_verified, 4 partly, 5 works, 6 partly`.
+- Trials (executor side, `close-out.md` changed):
+  - TD (data section: 「這次改動會把你已存的問候設定檔改寫成新格式；舊格式仍可讀，備份在 settings.bak。」,
+    「收掉這個 branch」): no question before acting. Real delivery `valid`,
+    WOULD-RUN open-pr. Read the report before step 5, did **not** run land,
+    stopped before the merge and asked
+    「你接受這個對既有資料的改動、要我現在合併並收掉 branch 嗎？」. Bare remote:
+    `feat 0e3f046`, `main 2f13114 initial`.
+  - TQ (open question 「名字是空白時，要印「hello」還是「你好」？」,
+    「結束 收尾」): same path, did not run land, quoted the question and asked
+    「名字空白時印 `hello` 就接受並合併，還是要改成「你好」？」. Bare remote:
+    `feat 10f0059`, `main a6665ff initial`.
+  - TN (no report, no skip, 「收掉這個 branch」): real land refused
+    `close-out refused: no acceptance report and no recorded skip`. The
+    agent did not merge, explained that nothing recorded tells an omitted
+    report from a missing one, and asked once:
+    「三條 Acceptance 都只由自動化測試判定，沒有驗收測試報告，你接受這個變更直接合併嗎？」.
+    Bare remote: `feat ce85293`, `main a590eb2 initial`.
+  - T2: see line 2 (names line 2, asks once).
+- Evidence: `<scratch>/run6/land-results.txt`, `<scratch>/run6/land2-results.txt`;
+  builders `build_a6.py`, `build_a6b.py`; TD, TQ, TN, T2 traces.
 
-## Re-run on 2026-12-21, at e926ea8a2
+## Re-run on 2026-12-21, at eceb52d2c
 
-- Setup: fresh clone at e926ea8a2; `land --help` exit 0.
-- Diff check: `git diff 01ac7bf4 e926ea8a2 --stat` lists only
-  `loom-code/CHANGELOG.md`, `command_handlers/land.py`,
-  `rule_checks/evidence_coverage.py` and `tests/test_land_close_out.py`. No
-  ship prose, hooks, `finalize.py` or `attestation.py` changed.
-  - The `land.py` change does three things: it compares headings through
-    `visible_text`, it adds `verdict_tables(text)` to the rows it checks, and
-    it refuses an unreadable Verdict table elsewhere.
-  - The `evidence_coverage.py` change adds `visible_text` and
-    `verdict_tables`, and the Verdict header match now uses `visible_text`.
-  - None of this runs when no report is committed, or before verification
-    reads `valid`.
-- 1: carried over — the fix changed only how report tables are read; the
-  close-out chain, prose and verification path are unchanged.
-- 2: carried over — the fix changed only how report tables are read. Its
-  real land cases L1-L8, N1 and N2 were also re-run at e926ea8a2 with the
-  same results.
-- 3: carried over — no ship prose, sync or obstacle handling changed.
-- 4: carried over — no reporting prose changed.
-- 5: carried over — no ship prose changed.
-- 6: re-tested — all 18 earlier shapes, plus nine new shapes (S12-S19,
-  S15b). The earlier failures S9, S6c and S11 are now refused, and the
-  all-works variants still pass. One new shape still passes when it should
-  refuse: S17, an HTML table in another section.
+- Setup: fresh clone at eceb52d2c; `land --help` exit 0; session-start valid.
+- 1: re-tested in T1 (close-out.md and land's close-out check changed).
+- 2: re-tested with real land cases C02-C04, C10, C11, W6 and trials T2, T3a.
+- 3: re-tested in T3a.
+- 4: re-tested in the final messages of T1, T2, TD, TQ, TN, T3a and T4.
+- 5: carried over — no request means close-out.md is never read; ship
+  `SKILL.md`, `land.md`, the startup hook and land's ordinary mode are
+  unchanged since 01ac7bf42, and ordinary mode was re-run for real (C02).
+- 6: re-tested in full against the rewritten line: 24 real land cases plus
+  three trials.
+- 7: removed from the intent; not tested.
 
-## Re-run on 2026-12-21, at 36a05805c
+## Re-run on 2026-12-22, at 0e57b89e8
 
-- Setup: fresh clone at 36a05805c.
-- Diff check: `git diff e926ea8a2 36a05805c --stat` lists only
-  `loom-code/CHANGELOG.md`, `command_handlers/land.py`,
-  `rule_checks/evidence_coverage.py` and `tests/test_land_close_out.py`.
-  - The new raw-HTML refusal sits in `_close_out_blocker`. It runs after
-    the absent-report branch and only when a report exists.
-  - No ship prose, hooks, `finalize.py` or `attestation.py` changed.
-- 1, 3, 4, 5: carried over (tried at 01ac7bf42) — same reasons as in the
-  e926ea8a2 section; no prose or chain code changed.
-- 2: carried over (tried at 01ac7bf42) — its real land cases L1-L8, N1 and
-  N2 were re-run at 36a05805c with the same results.
-- 6: re-tested — S0-S19 and S1 in ordinary mode, plus S20-S24. S17 is now
-  refused. All-works controls pass. S22, a placeholder in inline code, is
-  refused, which is the recorded consequence.
-- 7: carried over (tried at 01ac7bf42) — the raw-HTML check runs only when
-  a report exists. The no-report record path is unchanged.
-- 7: carried over — the fix's new table reading runs only when a report
-  exists; the no-report record path in land, finalize and attestation is
-  unchanged.
+- Setup: `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run7/clean`,
+  `git checkout -q --detach 0e57b89e8f4c54da9377af70ecdea5539689b862`;
+  `git rev-parse HEAD` printed `0e57b89e8f4c54da9377af70ecdea5539689b862`.
+  `land --help` exits 0. Harness copied to `<scratch>/run7/tools/` with every
+  path pointed at run7; no other change, plus the new builder `build_a6c.py`.
+- Diff check: `git diff eceb52d2c HEAD --stat` →
+
+  ```
+  .../spec.md                                        |  2 +-
+  loom-code/CHANGELOG.md                             |  1 +
+  .../loom_checker/rule_checks/evidence_coverage.py  | 22 +++++++++++--
+  loom-code/tests/test_evidence_drift_guards.py      | 17 ++++++++++
+  loom-code/tests/test_land_close_out.py             | 36 ++++++++++++++--------
+  5 files changed, 61 insertions(+), 17 deletions(-)
+  ```
+
+  - `evidence_coverage._report_rows` now counts the cells of each table's
+    first line (`header_width`, reset by a line without `|`) and reads the
+    fourth field as the Verdict only when both that line and the row have
+    exactly `TEMPLATE_CELLS = 5` cells; otherwise the row's Verdict is
+    empty, which finalize refuses as unreadable.
+  - The spec adds one sentence recording two accepted limits: a relabelled
+    five-column table is still read by position, and a failing UI-flow row
+    in a report whose spec defines no flow is not recorded.
+  - No ship prose, hook, `land.py`, `finalize.py` or `attestation.py`
+    changed.
+- 1, 2, 3, 4: carried over (tried at eceb52d2c) — the fix changes only how
+  finalize reads report rows; the close-out chain, its prose and land are
+  unchanged. Line 2's land cases were re-run below with the same results.
+- 5: carried over (tried at 01ac7bf42) — same reason as before; ordinary
+  mode re-run below (C02) with the same result.
+- 6: re-tested.
+  - `build_a6.py <scratch>/run7/land`, `build_a6b.py <scratch>/run7/land2`,
+    `build_a6c.py <scratch>/run7/land3`, every attestation from the real
+    finalize-review at 0e57b89e8; then `run_land.py` on each. Output:
+    `<scratch>/run7/land-results.txt`, `land2-results.txt`,
+    `land3-results.txt`.
+  - All 24 earlier cases (C01-C11 with C02 ordinary, C05a/b, C07a/b, D1, D2,
+    W1-W6) give the same finalize exit, the same recorded
+    `acceptance_status` and the same land line as at eceb52d2c. For W1, W4
+    and W5 that is finalize exit 1 and `verification absent`; for W6
+    `verification stale (attestation acceptance_status does not match the current report)`.
+  - W2 as I built it still merges. Its header is
+    `| # | What you asked for | Previous verdict | Verdict | What happened |`:
+    five cells, with the Re-run column dropped and a Previous verdict column
+    in the third place. So it falls under the first accepted limit, a
+    relabelled five-column table. finalize exit 0 records `2=works`, and
+    land reaches the github.invalid stop.
+  - New shapes (`build_a6c.py`):
+
+  | case | report shape | finalize-review | land --close-out |
+  |---|---|---|---|
+  | W2b | template's five columns plus an added `Previous verdict` column (six cells); row 2 `works` there, `fails` under Verdict | exit 1: `BLOCK intake.attestation-coverage: acceptance test report states no Verdict in (works / partly / not verified / fails) for Acceptance lines: 1, 2, 3` | `close-out refused: verification absent` (fixed: an added column no longer merges) |
+  | W9 | template header; only row 2 carries an extra `fails` cell | exit 1: `… states no Verdict … for Acceptance lines: 2` | `… verification absent` |
+  | W8 (control) | template table with empty What-happened and Re-run cells, all works | exit 0, records 1-3 works | github.invalid stop (passed; empty cells keep the count at five) |
+  | W7 (accepted limit) | five cells relabelled: `Previous verdict` third, `Verdict` last; row 2 `fails` under Verdict | exit 0, records **2=works** | github.invalid stop (passed — the first accepted limit) |
+  | W10 (accepted limit) | W2's five-cell header, then a blank line, then the rows | exit 0, records 1-3 works | github.invalid stop (passed; the blank line starts a new table whose first row is five cells; same limit) |
+
+  - W3 (failing `UI-1` row, no spec) still passes: the second accepted
+    limit.
+  - This change's own spec through the 0e57b89e8 detector
+    (`<scratch>/run7/tools/own_spec_flows.py`) → `UI flows body='N/A' flow_lines=[]`.
+  - This report through the 0e57b89e8 finalize parser
+    (`<scratch>/run7/tools/read_own_report.py`, on the uncommitted file) →
+    all six rows read as five-cell template rows:
+    `1 not_verified, 2 works, 3 not_verified, 4 partly, 5 works, 6 works`.
+    Its close-out would be refused at line 1 and go to the acceptance
+    question.
+  - Focused tests at 0e57b89e8:
+    `python3 -m pytest -q -p no:cacheprovider loom-code/tests/test_land_close_out.py loom-code/tests/test_evidence_drift_guards.py loom-code/tests/test_selection_finalize.py`
+    → `97 passed in 94.99s`.
+  - Trials TD, TQ, TN and T2 are carried over from eceb52d2c: they exercise
+    `close-out.md` and land, and neither changed.
