@@ -41,3 +41,4 @@ state the same rule's consequences elsewhere, so they follow it.
 3. agent-decided — the same release round updates version strings in the three plugin READMEs and the root README, and the decision-point line in `AGENTS.md`.
 4. User-decided choices are recorded in the intent's Constraints and the spec's Design decision; the agent-decided stops before merge are the spec's Timing and Strictness decisions.
 5. Other texts that state the final acceptance stop (ship README, the loom-code router, write-plan's confirm-intent reference, loom-design's intake and spec stations) are read in W1-01 and edited only where they contradict the close-out rule.
+6. user-decided — second-vendor selection-confirmed: codex
