@@ -115,6 +115,7 @@ repository's development records under `docs/`.
 ### loom 1.0 flow
 - 七站：capture-intent → write-spec →（write-plan → build → review → ship），maintain 回頭開 intent
 - 三個人類決策點：①覆述並確認 intent（含 engineering 單向門；不寫 spec 的 product 單向門也在此問）②product 的可見行為與單向門確認（spec）③acceptance test report 驗收（使用者說出收掉 branch 的收尾請求，就算在 ③ 預先接受）
+- 本 repo 中，維護者說的「收掉這個 branch」與「結束 收尾」都是收尾請求（close-out request）
 - 入口與完整站序：`docs/loom/README.md`
 
 ### Agent Conventions
