@@ -1,6 +1,6 @@
 # Close out a branch in one request — plan
-intent: 2026-12-21-close-out-branch-in-one-request@804eb259
-spec: docs/loom/2026-12-21-close-out-branch-in-one-request/spec.md@748553d4
+intent: 2026-12-21-close-out-branch-in-one-request@f07bb8dd
+spec: docs/loom/2026-12-21-close-out-branch-in-one-request/spec.md@f07bb8dd
 charter: 1.1
 
 ## Task DAG
@@ -31,6 +31,16 @@ state the same rule's consequences elsewhere, so they follow it.
 - Files: loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/tests/test_land_close_out.py, loom-code/skills/ship/references/close-out.md, loom-code/skills/ship/references/land.md
 - Test: A2 positive: land_close_out_merges_when_verified_and_all_works; negative: land_close_out_refuses_unpassed_row_or_stale_attestation.
 - Risk: user-decided — replaces the prose gate per the spec's REQ-2 enforcement line; land without the close-out mode keeps its existing `loom-code/tests/test_land*.py` behaviour unchanged.
+
+**W4-01 Land reads every Verdict row and refuses a table it cannot read with certainty**  after: W3-01  acceptance: 6
+- Files: loom-code/scripts/loom_checker/rule_checks/evidence_coverage.py, loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/tests/test_land_close_out.py
+- Test: A6 positive: land_close_out_merges_standard_table_all_works; negative: land_close_out_refuses_failing_row_without_outer_pipe; boundary: land_close_out_refuses_row_after_table_break.
+- Risk: user-decided — REQ-6 after the reconfirmation; `verdict_rows` gains header and separator recognition, and existing `loom-code/tests/test_evidence_drift_guards.py` and `test_selection_finalize.py` cases on `_report_rows` are preserved.
+
+**W4-02 The attestation records a report omitted by policy; land accepts it in place of a report**  after: W4-01  acceptance: 7
+- Files: loom-code/scripts/loom_checker/command_handlers/finalize.py, loom-code/scripts/loom_checker/attestation.py, loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/tests/test_land_close_out.py, loom-code/skills/ship/references/close-out.md, loom-code/skills/ship/references/land.md
+- Test: A7 positive: land_close_out_merges_policy_omitted_report; negative: land_close_out_refuses_missing_required_report; boundary: land_close_out_refuses_record_from_old_attestation.
+- Risk: user-decided — REQ-7 adds one attestation field, validated with the content digest; attestations without it stay valid everywhere and read as not recorded; existing `loom-code/tests/test_attestation*.py` and `test_verification_status.py` cases are preserved.
 
 ## Simplicity check
 - fold W1-02 into the land, CI and delivery procedures, removing the new procedure file, its routing row and test module — declined: spreads one capability over three files that each carry a rule not their own, and the land procedure is read after checks pass, too late to order verification first
