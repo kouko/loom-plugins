@@ -139,3 +139,37 @@ def test_land_close_out_refuses_unpassed_row_or_stale_attestation(
         assert calls.calls == [], name
         assert no_merge(calls) and "Merged PR" not in out, name
         monkeypatch.undo()
+
+
+def refused_before_merge(rc, out, err, calls, reason) -> None:
+    assert rc == 1, out
+    assert err.startswith("BLOCK land.merge: close-out refused: " + reason), err
+    assert calls.calls == [] and no_merge(calls) and "Merged PR" not in out
+
+
+# A6 positive: land_close_out_merges_standard_table_all_works
+def test_land_close_out_merges_standard_table_all_works(tmp_path: Path, monkeypatch) -> None:
+    # Outer pipes are optional in a Markdown table; every row still counts.
+    text = "\n".join(line.strip("|").strip() if line.startswith("|") else line
+                     for line in report(ui="works").splitlines())
+    rc, out, err, calls, _ = close_out(tmp_path, monkeypatch, text=text)
+
+    assert rc == 0, err
+    assert len(calls.merge_calls()) == 1
+    assert "Merged PR #7 as a1b2c3d\n" in out
+
+
+# A6 negative: land_close_out_refuses_failing_row_without_outer_pipe
+def test_land_close_out_refuses_failing_row_without_outer_pipe(
+    tmp_path: Path, monkeypatch
+) -> None:
+    text = report(ui="fails").replace("| UI-1 |", "UI-1 |")
+    refused_before_merge(*close_out(tmp_path, monkeypatch, text=text)[:4],
+                         "acceptance test report row UI-1 reads fails, not works")
+
+
+# A6 boundary: land_close_out_refuses_row_after_table_break
+def test_land_close_out_refuses_row_after_table_break(tmp_path: Path, monkeypatch) -> None:
+    text = report().replace("\n| 2 |", "\n\n| 2 |")
+    refused_before_merge(*close_out(tmp_path, monkeypatch, text=text)[:4],
+                         "acceptance test report line '| 2 | Line 2 | works")

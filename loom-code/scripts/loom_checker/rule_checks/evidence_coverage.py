@@ -37,9 +37,8 @@ def _get_intent_acceptance_numbers(intent_sections: dict[str, str]) -> set[int]:
     }
 
 
-def _verdict_cell(line: str) -> str:
-    """The raw Verdict cell of one table row: the fourth pipe-separated field
-    of the template's `| # | asked | verdict | happened | re-run |` row."""
+def _split_pipes(line: str) -> list[str]:
+    """`line` split at every unescaped pipe; the fields are not stripped."""
     # An odd backslash run escapes a pipe; an even run leaves a separator.
     cells, start, escaped = [], 0, False
     for index, character in enumerate(line):
@@ -48,6 +47,13 @@ def _verdict_cell(line: str) -> str:
             start = index + 1
         escaped = character == "\\" and not escaped
     cells.append(line[start:])
+    return cells
+
+
+def _verdict_cell(line: str) -> str:
+    """The raw Verdict cell of one table row: the fourth pipe-separated field
+    of the template's `| # | asked | verdict | happened | re-run |` row."""
+    cells = _split_pipes(line)
     return cells[3].strip() if len(cells) > 3 else ""
 
 
@@ -66,30 +72,74 @@ def _report_rows(report_text: str) -> list[tuple[int, str]]:
     ]
 
 
-# A table's `|---|` separator row: pipes, dashes, colons and spaces only.
-TABLE_SEPARATOR = re.compile(r"^\s*\|[\s|:-]*-[\s|:-]*$")
+# One cell of a table's separator row: dashes, optionally colon-aligned.
+DELIMITER_CELL = re.compile(r"^:?-+:?$")
+
+# The template's `| # | asked | verdict | happened | re-run |` Verdict column.
+VERDICT_COLUMN = 2
 
 
-def verdict_rows(section_text: str) -> list[tuple[str, str, str | None]]:
-    """(first cell, raw Verdict cell, attestation status or None when the cell
-    is unreadable) for every data row of every table in `section_text`,
-    whatever its first cell holds: a numbered Acceptance row, a UI-flow row
-    or anything else. A table's first row is its header and is skipped."""
+def _table_cells(line: str) -> list[str] | None:
+    """The stripped cells of a table line, its optional outer pipes removed,
+    or None when the line holds no unescaped pipe."""
+    text = line.strip()
+    fields = _split_pipes(text)
+    if len(fields) == 1:
+        return None
+    if text.startswith("|"):
+        fields = fields[1:]
+    if fields and fields[-1] == "":
+        fields = fields[:-1]
+    return [field.strip() for field in fields]
+
+
+def _is_separator(cells: list[str] | None) -> bool:
+    return bool(cells) and all(DELIMITER_CELL.match(cell) for cell in cells)
+
+
+def verdict_rows(
+    section_text: str,
+) -> tuple[list[tuple[str, str, str | None]], str | None]:
+    """(rows, None) when every table line of `section_text` reads with
+    certainty, else (rows read so far, the reason naming the line).
+
+    A row is (first cell, raw Verdict cell, attestation status or None when
+    the cell is unreadable), for every data row of every table, whatever its
+    first cell holds: a numbered Acceptance row, a UI-flow row or anything
+    else. A table is a header row followed by a separator row with as many
+    cells; outer pipes are optional. It ends at a blank line, and every data
+    row carries the header's cell count. A pipe line outside such a table,
+    or a table line that breaks these rules, is the reason."""
+    lines = section_text.splitlines()
     rows: list[tuple[str, str, str | None]] = []
-    in_table = False
-    for line in section_text.splitlines():
-        if not line.lstrip().startswith("|"):
-            in_table = False
+    width: int | None = None  # the current table's cell count
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        cells = _table_cells(line)
+        if cells is None:
+            if width is not None and line.strip():
+                return rows, f"line {line.strip()!r} continues a table without cells"
+            width = None
             continue
-        if not in_table:
-            in_table = True  # the header row
+        if width is None:
+            following = _table_cells(lines[index]) if index < len(lines) else None
+            if (_is_separator(cells) or not _is_separator(following)
+                    or len(following) != len(cells)):
+                return rows, (f"line {line.strip()!r} is not in a table with "
+                              "a header and separator row")
+            if len(cells) <= VERDICT_COLUMN:
+                return rows, f"table headed {line.strip()!r} has no Verdict column"
+            width = len(cells)
+            index += 1  # the separator row
             continue
-        if TABLE_SEPARATOR.match(line):
-            continue
-        first = line.strip().strip("|").split("|", 1)[0].strip()
-        cell = _verdict_cell(line)
-        rows.append((first, cell, _normalise_verdict(cell)))
-    return rows
+        if len(cells) != width:
+            return rows, (f"row {line.strip()!r} has {len(cells)} cells "
+                          f"where its header has {width}")
+        cell = cells[VERDICT_COLUMN]
+        rows.append((cells[0], cell, _normalise_verdict(cell)))
+    return rows, None
 
 
 def _normalise_verdict(cell: str) -> str | None:

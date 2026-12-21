@@ -1053,7 +1053,9 @@ def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> st
             return None
         return "acceptance test report absent"
     _front, sections = parse_document(text)
-    rows = verdict_rows(sections.get(REPORT_ROWS_HEADING, ""))
+    rows, unreadable = verdict_rows(sections.get(REPORT_ROWS_HEADING, ""))
+    if unreadable:
+        return f"acceptance test report {unreadable}"
     if not rows:
         return "acceptance test report has no Verdict rows"
     for row_id, cell, verdict in rows:
