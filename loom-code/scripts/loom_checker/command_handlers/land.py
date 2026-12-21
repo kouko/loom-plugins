@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from loom_checker.attestation import REPORT_NOT_REQUIRED
 from loom_checker.cli_advice import write_suggestion
 from loom_checker.command_handlers.publish import PUBLISH_CI_PENDING_WAITS
 from loom_checker.command_handlers.publish import PUBLISH_CI_POLL_SECONDS
@@ -1028,18 +1027,6 @@ def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
             and "acceptance-test" in auto_skipped_steps(repo, change_id, head))
 
 
-def _report_not_required_recorded(repo: Path, change_id: str, head: str) -> bool:
-    """The committed attestation records that finalize required no report.
-    Its validation, which passed for a `valid` status, binds the record to
-    the content; an attestation written before the record existed has none."""
-    text = artifact_text(load_manifest(), "attestation", change_id, repo, commit=head)
-    try:
-        payload = json.loads(text or "")
-    except json.JSONDecodeError:
-        return False
-    return isinstance(payload, dict) and REPORT_NOT_REQUIRED in payload
-
-
 def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> str | None:
     """Why a close-out may not merge, recomputed from recorded facts in the
     committed tree, or None. The report's Markdown is never read here."""
@@ -1051,10 +1038,11 @@ def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> st
     if spec is not None and flow_lines(parse_document(spec)[1].get("UI flows", "")):
         return "the spec defines a UI flow, which no recorded status covers; the maintainer must accept"
     if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
-        if (_acceptance_skip_recorded(repo, change_id, head)
-                or _report_not_required_recorded(repo, change_id, head)):
+        # Nothing recorded tells a report omitted as mechanically settled from
+        # a missing one, so only the maintainer can accept either.
+        if _acceptance_skip_recorded(repo, change_id, head):
             return None
-        return "acceptance test report absent"
+        return "no acceptance report and no recorded skip"
     # A `valid` status means the attestation parsed and its statuses match the report.
     attestation = json.loads(artifact_text(manifest, "attestation", change_id, repo, commit=head))
     statuses = attestation.get("acceptance_status")

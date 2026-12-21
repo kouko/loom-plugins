@@ -36,16 +36,14 @@ def report(verdicts, head: str) -> str:
     )
 
 
-def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, valid=True,
-            record=None):
+def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, valid=True):
     """A committed change. With `verdicts`, the intent carries one Acceptance
     line per verdict and a report records them; a production file (so the
     delta is not narrow) unless `code` is False; plan Risks lines; a spec
     whose UI flows section holds `spec`; and an attestation file when given.
     With `valid`, a real complete v2 attestation of the committed content,
     its package command declared on the trunk, recording the report's
-    statuses. A `record` adds the not-required record: `omitted` as finalize
-    writes it, `forged` hand-edited."""
+    statuses, as finalize writes it."""
     def write(repo: Path) -> None:
         store = repo / "docs" / "loom" / "change"
         if valid:
@@ -87,9 +85,6 @@ def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, 
                                    for n, v in enumerate(verdicts or (), start=1)],
                 content_digest=digest.functional_content_digest(
                     repo, head, "change", load_manifest()))
-            if record is not None:
-                payload["acceptance_report_not_required"] = (
-                    payload["content_digest"] if record == "omitted" else "0" * 64)
             (store / "attestation.json").write_text(json.dumps(payload), encoding="utf-8")
     return write
 
@@ -112,16 +107,6 @@ def refused_before_merge(rc, out, err, calls, reason, name="") -> None:
     assert calls.calls == [] and no_merge(calls) and "Merged PR" not in out, name
 
 
-# A2 positive: land_close_out_merges_when_verified_and_all_works
-def test_land_close_out_merges_when_verified_and_all_works(tmp_path: Path, monkeypatch) -> None:
-    for name, change in (
-        ("skip-instructed", {"risks": "skipped-by-instruction: acceptance-test 2026-12-21"}),
-        ("narrow-policy-skip", {"code": False}),
-    ):
-        merged(*close_out(tmp_path / name, monkeypatch, **change)[:4], name)
-        monkeypatch.undo()
-
-
 # A2 negative: land_close_out_refuses_unpassed_row_or_stale_attestation
 def test_land_close_out_refuses_unpassed_row_or_stale_attestation(
     tmp_path: Path, monkeypatch
@@ -131,7 +116,6 @@ def test_land_close_out_refuses_unpassed_row_or_stale_attestation(
         ("stale-attestation", {"verdicts": ("works",), "valid": False,
                                "attestation": '{"change_id": "change"}'},
          "verification stale ("),
-        ("absent-report-no-skip", {}, "acceptance test report absent"),
     ):
         refused_before_merge(*close_out(tmp_path / name, monkeypatch, **change)[:4], reason, name)
         monkeypatch.undo()
@@ -168,13 +152,22 @@ def test_land_close_out_refuses_spec_with_ui_flow(tmp_path: Path, monkeypatch) -
                          "the spec defines a UI flow")
 
 
-# A7 positive: land_close_out_merges_policy_omitted_report
-def test_land_close_out_merges_policy_omitted_report(tmp_path: Path, monkeypatch) -> None:
-    merged(*close_out(tmp_path, monkeypatch, record="omitted")[:4])
+# A6 positive: land_close_out_merges_with_recorded_skip_and_no_report
+def test_land_close_out_merges_with_recorded_skip_and_no_report(
+    tmp_path: Path, monkeypatch
+) -> None:
+    merged(*close_out(tmp_path, monkeypatch,
+                      risks="skipped-by-instruction: acceptance-test 2026-12-21")[:4])
 
 
-# A7 negative: land_close_out_refuses_missing_required_report
-def test_land_close_out_refuses_missing_required_report(tmp_path: Path, monkeypatch) -> None:
-    # A hand-edited record does not stand in for the report it waives.
-    refused_before_merge(*close_out(tmp_path, monkeypatch, record="forged")[:4],
-                         "verification stale (attestation acceptance_report_not_required")
+# A6 negative: land_close_out_refuses_report_absent_without_skip
+def test_land_close_out_refuses_report_absent_without_skip(tmp_path: Path, monkeypatch) -> None:
+    # Also what finalize writes when every line was settled mechanically:
+    # nothing recorded tells that omission from a missing report.
+    refused_before_merge(*close_out(tmp_path, monkeypatch)[:4],
+                         "no acceptance report and no recorded skip")
+
+
+# A6 boundary: land_close_out_merges_narrow_change_auto_skip
+def test_land_close_out_merges_narrow_change_auto_skip(tmp_path: Path, monkeypatch) -> None:
+    merged(*close_out(tmp_path, monkeypatch, code=False)[:4])

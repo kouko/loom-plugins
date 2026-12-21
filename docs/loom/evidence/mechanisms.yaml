@@ -379,7 +379,6 @@ mechanisms:
   - {id: "artifact:attestation.tested_commit", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}
   - {id: "artifact:attestation.reviewed_commit", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}
   - {id: "artifact:attestation.acceptance_status", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}
-  - {id: "artifact:attestation.acceptance_report_not_required", class: contract, eval: "loom-code/tests/test_land_close_out.py"}
 
   # --- prose-gate: landed stations mark their real `<!-- gate: … -->`
   #     paragraphs in W1/W2, W3-06 §11 recomputes ---

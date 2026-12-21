@@ -43,18 +43,13 @@ ATTESTATION_KEYS_V2_LEGACY = ATTESTATION_KEYS_V1 | {"selection"}
 ATTESTATION_KEYS = ATTESTATION_KEYS_V2_LEGACY | ATTESTATION_BOOKKEEPING
 KEYS_BY_SCHEMA = {ATTESTATION_SCHEMA_V1: ATTESTATION_KEYS_V1, ATTESTATION_SCHEMA: ATTESTATION_KEYS}
 NEW_CONFIRMATION_FIELDS = "a pinned canonical intent confirmation requires the complete v2 bookkeeping fields"
-# Finalize writes it, holding the content digest, only when it finalizes
-# without an acceptance test report: no independent report is required. A
-# complete v2 record without it predates the record and reads as not recorded.
-REPORT_NOT_REQUIRED = "acceptance_report_not_required"
 
 
 def attestation_shape_matches(attestation: object) -> bool:
     """Accept exact v1, historical v2, or complete bookkeeping-v2 shapes.
 
     Historical v2 predates all four bookkeeping fields. A partial extension
-    is neither historical nor complete and stays invalid. A complete record
-    may also carry the report-not-required record.
+    is neither historical nor complete and stays invalid.
     """
     if not isinstance(attestation, dict):
         return False
@@ -63,8 +58,7 @@ def attestation_shape_matches(attestation: object) -> bool:
         return False
     keys = set(attestation)
     return keys == KEYS_BY_SCHEMA[schema] or (
-        schema == ATTESTATION_SCHEMA
-        and keys in (ATTESTATION_KEYS_V2_LEGACY, ATTESTATION_KEYS | {REPORT_NOT_REQUIRED})
+        schema == ATTESTATION_SCHEMA and keys == ATTESTATION_KEYS_V2_LEGACY
     )
 
 
@@ -435,15 +429,5 @@ def validate_attestation(
                         return [(rule, "attestation acceptance_status items must have 'acceptance' and 'status' fields")]
                     if not isinstance(item["status"], str) or item["status"] not in {"works", "partly", "not_verified", "fails"}:
                         return [(rule, f"attestation acceptance_status has invalid status: {item['status']!r}")]
-
-        # The not-required record: what finalize wrote without a report.
-        if REPORT_NOT_REQUIRED in attestation:
-            contract = dict(load_manifest(), **(manifest or {}))
-            if (attestation[REPORT_NOT_REQUIRED] != expected
-                    or attestation.get("acceptance_status") != []
-                    or artifact_text(contract, "acceptance-test-report", change_id, repo,
-                                     commit=head_sha) is not None):
-                return [(rule, f"attestation {REPORT_NOT_REQUIRED} does not record finalization "
-                               "of this content without an acceptance test report")]
 
     return check_attestation_evidence(repo, head_sha, change_id, attestation, manifest)
