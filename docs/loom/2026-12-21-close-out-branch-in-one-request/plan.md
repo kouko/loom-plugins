@@ -22,6 +22,11 @@ state the same rule's consequences elsewhere, so they follow it.
 - Test: A1 positive: startup_states_close_out_is_acceptance; boundary: existing word-count cap case.
 - Risk: agent-decided — one clause on the final decision-point line, read through the hook's output; preserves existing `loom-code/tests/test_session_start_words.py` decision-point cases; the sentence exists only in this hook.
 
+**W2-01 Delivery observation reports verification; the probe that caught its absence graduates**  after: W1-02  acceptance: 2
+- Files: loom-code/scripts/loom_checker/command_handlers/publish.py, loom-code/tests/test_delivery.py, loom-code/tests/test_adversarial_close_out_gate_verification_input.py
+- Test: A2 positive: matching_attestation_reads_valid; negative: delivery_unattested_published_reports_verification.
+- Risk: agent-decided — the gate's input did not exist; the observation gains an evidence key only, and existing `loom-code/tests/test_delivery.py` state and completeness cases are preserved.
+
 ## Simplicity check
 - fold W1-02 into the land, CI and delivery procedures, removing the new procedure file, its routing row and test module — declined: spreads one capability over three files that each carry a rule not their own, and the land procedure is read after checks pass, too late to order verification first
 - put W1-01's cases in the close-out test module instead of the ship station text module — taken
