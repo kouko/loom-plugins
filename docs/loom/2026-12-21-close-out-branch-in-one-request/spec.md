@@ -1,5 +1,5 @@
 # Close out a branch in one request — spec
-intent: 2026-12-21-close-out-branch-in-one-request@9ce58f12
+intent: 2026-12-21-close-out-branch-in-one-request@14f13fc4
 pre-build-review: required — the change redefines what counts as the maintainer's merge consent, a trust boundary whose wording must not be ambiguous
 
 ## Requirements
@@ -13,13 +13,16 @@ REQ-3 — Obstacles are repaired, not handed back
   WHEN a required check fails, the branch conflicts with or is behind the trunk, or its release version is already taken during a close-out, the ship station shall repair and retry until the merge completes (carried: 「自己修到能合併」), and shall stop only for a blocker it cannot repair or a decision that belongs to the maintainer, naming the step it stopped at and the steps already done → Acceptance #3
 
 REQ-4 — Final report states each step
-  WHEN a close-out ends, the ship station shall report the observed result of each step of the chain, attach the acceptance test report when one exists, and shall not report completion while any step is unfinished or unconfirmed → Acceptance #4
+  WHEN a close-out ends, the ship station shall report the observed result of each step of the chain, attach the acceptance test report when one exists, and shall not report completion while any step is unfinished or unconfirmed; the return to the trunk counts only when the executor itself switched the checkout to the trunk and confirmed that the trunk contains the merge, and a line land printed (`Trunk … fast-forwarded`, `next:`) never stands in for that check (carried: 「合併指令印出的訊息不能代替這個確認」) → Acceptance #4
 
 REQ-5 — No request, no change
   WHEN no close-out request was made for the change, the ship station shall still present the result and ask for acceptance before merging → Acceptance #5
 
 REQ-6 — Close-out reads recorded results only
   WHEN land runs in close-out mode, it shall refuse the merge, naming the line, when any intent Acceptance line's status recorded in the valid attestation is not `works` (a line the report did not carry or carried unreadably is recorded `not_verified`), and shall refuse, saying the maintainer must accept, when the change's spec defines a UI flow, or when no report is committed and neither a committed `skipped-by-instruction: acceptance-test` line nor the narrow-change automatic skip applies → Acceptance #6
+
+REQ-7 — Merge facts come from the commit being merged
+  WHEN land decides a merge, it shall identify the change, its branch delta and the names that may accept it from the committed tree of the candidate commit it selected, so a checkout switched or edited while land runs cannot let another change's intent or originator authorize the merge (carried: 「全部取自要合併的那個 commit」) → Acceptance #7
 
 ## Design decision
 - agent-decided — The rule lives where merge consent is already owned: the ship station's land procedure states it, the ship entry routes a close-out request and names it in its description, and the always-loaded startup guidance gets one clause on its final decision point. No new skill or command; the land command receives the maintainer's name as today and gains only the close-out mode the user-decided REQ-2 line below requires.
@@ -42,6 +45,7 @@ REQ-6 — Close-out reads recorded results only
 - user-decided — Changes without a committed intent are out of scope for this change (carried: 「分兩個變更，先做最小版」).
 - user-decided — Opening a PR still never authorizes merge by itself.
 - user-decided — Land's close-out mode checks only recorded facts: the verification status recomputed for the current content, the per-Acceptance statuses finalize already binds into the attestation, the committed skip line or narrow-change automatic skip, and whether the spec defines a UI flow (finalize records no UI-flow rows, so such a change asks once). Land does not parse the report's Markdown. The report's existing-data and open-questions sections are read by the executor under the Strictness rule, which stops before the merge when either discloses something. Chosen on 2026-12-21 after a complexity re-evaluation, replacing the report reader built for the previous REQ-6. Limits accepted with it (agent-decided, disclosed): finalize reads a Verdict only from a table whose header and row have the template's five cells, so an added column makes every line `not_verified`, but a deliberately relabelled five-column table is still read by position; a failing UI-flow row in a report whose spec defines no flow is not recorded.
+- agent-decided — REQ-7: land identifies the change and its delta against a committed trunk base resolved for the selected candidate commit, and passes that base and commit to change identification and verification, so no working-tree or live-HEAD path list feeds the merge decision. A checkout with no resolvable trunk still refuses as before, and the unchanged-HEAD-and-branch guard before the merge call stays.
 
 ## Alternatives considered
 - A separate close-out skill or command — rejected: it would duplicate the ship route and create a second place that defines merge consent.

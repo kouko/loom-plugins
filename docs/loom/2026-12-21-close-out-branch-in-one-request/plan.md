@@ -1,5 +1,5 @@
 # Close out a branch in one request — plan
-intent: 2026-12-21-close-out-branch-in-one-request@9ce58f12
+intent: 2026-12-21-close-out-branch-in-one-request@14f13fc4
 spec: docs/loom/2026-12-21-close-out-branch-in-one-request/spec.md@9ce58f12
 charter: 1.1
 
@@ -42,6 +42,16 @@ state the same rule's consequences elsewhere, so they follow it.
 - Test: A6 positive: land_close_out_merges_with_recorded_skip_and_no_report; negative: land_close_out_refuses_report_absent_without_skip; boundary: land_close_out_merges_narrow_change_auto_skip.
 - Risk: user-decided — third reconfirmation drops the field; the contract, template, finalize and attestation return to their main state, the mechanism entry and budget exception go, and existing `loom-code/tests/test_attestation*.py` and `test_selection_finalize.py` cases are preserved.
 
+**W5-01 Land identifies the change and who may accept from the candidate commit's committed delta**  after: W4-02  acceptance: 7
+- Files: loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/tests/test_land_merge.py, loom-code/CHANGELOG.md
+- Test: A7 positive: head_moved_after_acceptance_read_is_refused; negative: checkout_switched_during_identification_cannot_authorize.
+- Risk: agent-decided — REQ-7 after the fourth reconfirmation; land passes a committed trunk base and the candidate commit to `identify_change` and `verification_status`, keeping the no-trunk refusal and the movement guard; existing `loom-code/tests/test_land*.py` and `test_verification_status.py` cases are preserved.
+
+**W5-02 The return to the trunk is confirmed by the executor, never by land's output**  after: W5-01  acceptance: 4
+- Files: loom-code/skills/ship/references/close-out.md, loom-code/hooks/session-start, loom-code/tests/test_ship_close_out.py, loom-code/tests/test_session_start_words.py, loom-code/CHANGELOG.md
+- Test: A4 positive: close_out_reports_each_step; negative: close_out_never_reports_unfinished_as_done.
+- Risk: agent-decided — REQ-4 after the fourth reconfirmation; session-start is a pinned word-budget surface, so any clause it needs stays within the budget and its existing cases.
+
 ## Simplicity check
 - fold W1-02 into the land, CI and delivery procedures, removing the new procedure file, its routing row and test module — declined: spreads one capability over three files that each carry a rule not their own, and the land procedure is read after checks pass, too late to order verification first
 - put W1-01's cases in the close-out test module instead of the ship station text module — taken
@@ -54,6 +64,7 @@ state the same rule's consequences elsewhere, so they follow it.
 ① — what — 「收掉這個 branch」要適用在哪些 branch？
 ① — consequence — 沒有需求文件的 branch 要一次做完、分兩個變更先做最小版、還是不做？
 ① — what — 重述後的需求與後果是否正確？
+③ — consequence — Codex 第 3 輪判「需要修改」… 接下來怎麼走？（使用者選：A 開新一輪；確認改寫後的需求：對）
 
 ## Risks
 1. Every Acceptance line is behavioural: text pins prove the wording, while acceptance testing and the adversary's temptation attempts prove a fresh agent follows it.
