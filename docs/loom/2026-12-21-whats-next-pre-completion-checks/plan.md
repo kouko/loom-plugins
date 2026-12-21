@@ -20,6 +20,11 @@ charter: 1.1
 - Files: loom-workflow/.claude-plugin/plugin.json, loom-workflow/CHANGELOG.md, loom-workflow/README.md, loom-workflow/README.ja.md, loom-workflow/README.zh-TW.md, README.md, loom-workflow/tests/scripts/test_release_metadata.py, generated manifests
 - Test: A1 positive: release-sync; negative: stale-version-pin.
 - Risk: agent-decided — minor release because skill guidance and its selection moment change; derive manifests with the existing sync script, never by hand; update README rows that describe when whats-next is used.
+### Wave 3
+**W3-01 Graduate the negation-token probe test** after: W2-01 acceptance: 3
+- Files: docs/loom/2026-12-21-whats-next-pre-completion-checks/evidence/probes/test_affirms_negation_tokens.py, loom-workflow/tests/whats-next/test_affirms_negation_tokens.py
+- Test: A3 positive: affirmative-pin; negative: negated-token.
+- Risk: agent-decided — the probe went red on this change, so it moves into `loom-workflow/tests/whats-next/test_affirms_negation_tokens.py` unchanged in what it asserts; only its import path may change.
 
 ## Simplicity check
 - Inline the five-type check table in SKILL.md instead of a new reference file — taken
