@@ -15,7 +15,7 @@ Claude Code-only mod, `file-preview`:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.32.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.107.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-code`](loom-code/README.md) | 3.108.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.37.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
@@ -63,7 +63,8 @@ flowchart TD
   evidence becomes an attestation bound to the reviewed content.
 - **③ Acceptance** — `ship` pushes the branch, opens the PR and verifies
   checks; you accept the change, through the acceptance test report when one was
-  required.
+  required. Asking to close out the branch counts as that acceptance in
+  advance: the flow verifies first, then merges and cleans up.
 - **Maintain** — `maintain` attaches an incident to a matching open intent, or
   creates one, and hands it to `write-plan`.
 
@@ -105,7 +106,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.107.0. Five stations carry one change from plan to PR with
+Version 3.108.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All sixteen CLI commands define optional advisory next steps; five have direct
 JSON modes and two have checked station consumers. Advice changes neither

@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.108.0] — 2026-12-21 — Close out a branch in one request
+
+- A typed request to close out or finish the current change's branch now counts as merge acceptance: Ship continues through commit, push, PR, merge, branch removal and the return to the trunk without asking again. Without such a request, Ship still presents the result and asks before merging.
+- Under a close-out request Ship first obtains missing or stale verification through closing-review, and merges only when the attestation matches the current content and every line of a required acceptance test report reads `works`. Any other verdict, an open question in the report, or changed existing data stops before the merge.
+- CI failures, trunk conflicts and a release version another change has taken are repaired and retried; blockers that need the maintainer still stop, naming the step reached and the steps done. The final report states the observed result of each step and never reports an unfinished step as complete.
+- Startup guidance names the close-out request at the final decision point.
+- budget-exception: ship.close-out-verified-before-merge — one marked prose gate blocks a close-out merge on unpassed verification; it is prose because this change keeps the land command's interface fixed, and it retires no existing mechanism. Regression eval `loom-code/tests/test_ship_close_out.py::test_close_out_blocks_merge_on_unpassed_line`.
+
 ## [3.107.0] — 2026-12-17 — Load Ship procedures by operation
 
 - Ship can check CI or merge an accepted PR without loading the PR drafting instructions.

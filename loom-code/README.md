@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.107.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.108.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -58,7 +58,9 @@ from this change flow; see their descriptions below.
   bound to the reviewed functional content.
 - **Ship** — pushes the branch, opens the PR and verifies required checks
   (③). Ship never merges: merging is a separate step that needs your own
-  explicit authorization.
+  explicit authorization. Asking to close out the branch counts as that
+  authorization; the flow then obtains any missing verification, merges and
+  cleans up without asking again.
 - **Maintain** — outside an active unmerged change, an alert, CI or regression
   failure, or incident that arrives without a user's request to fix a bug is
   attached to a matching open intent, or a new one is created, and handed to

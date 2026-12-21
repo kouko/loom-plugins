@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.107.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.108.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -51,7 +51,8 @@ flowchart TD
   對這份已檢查的內容跑一次收尾審查；`NEEDS_REVISION` 把發現退回 `build`，通過的證據會產生為一份
   綁定受審功能內容的 attestation。
 - **Ship** —— push 分支、開 PR、確認必要的 checks（③）。Ship 從不合併：合併是
-  另一步，需要你另外明確授權。
+  另一步，需要你另外明確授權。你說要收掉這個 branch 就算這個授權：流程會先補做
+  缺少的驗證，不再詢問，直接做到合併與清理完成。
 - **Maintain** —— 在進行中未合併變更之外發生、且不是使用者要求修 bug 的告警、
   CI 或回歸失敗、事故，會掛到相符的 open intent 上，沒有就新建一份，再交給
   `write-plan`。使用者要求修 bug 時從入口站開始。

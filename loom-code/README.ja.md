@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.107.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.108.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -59,6 +59,8 @@ flowchart TD
   attestation として生成されます。
 - **Ship** — ブランチを push し、PR を開き、必須チェックを確認します（③）。
   Ship はマージしません。マージは、あなた自身の明示的な許可が要る別の手順です。
+  ブランチを締めくくるよう依頼すると、それがその許可になります。足りない検証を
+  先に済ませ、改めて確認せずにマージと後片付けまで進めます。
 - **Maintain** — 進行中の未マージ変更の外で起き、ユーザーからのバグ修正依頼
   ではないアラート・CI やリグレッションの失敗・障害を、一致する open な
   intent に結び付けるか新しい intent を作り、`write-plan` に渡します。
