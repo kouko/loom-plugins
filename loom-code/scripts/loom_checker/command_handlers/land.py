@@ -23,6 +23,7 @@ from loom_checker.helpers import git_text
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
+from loom_checker.parsing import _ANNOTATION as HEADING_ANNOTATION
 from loom_checker.parsing import parse_document
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import committed_branch_delta
@@ -1044,6 +1045,31 @@ def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
             and "acceptance-test" in auto_skipped_steps(repo, change_id, head))
 
 
+ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
+SETEXT_UNDERLINE = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
+
+
+def _rows_headings(text: str) -> int:
+    """How many headings, of any level and in ATX or setext form, key or
+    render as the Verdict section's heading once closing hashes and any
+    annotation are removed. parse_document keeps only the last section of
+    one key, so a second such heading can hide the rows a reader sees."""
+    def keys_as_rows(title: str) -> bool:
+        key = HEADING_ANNOTATION.sub("", title).strip()
+        return key.casefold() == REPORT_ROWS_HEADING.casefold()
+
+    lines = text.splitlines()
+    count = 0
+    for index, line in enumerate(lines):
+        match = ATX_HEADING.match(line)
+        if match:
+            count += keys_as_rows(match.group(1) or "")
+        elif (index + 1 < len(lines) and line.strip()
+              and SETEXT_UNDERLINE.match(lines[index + 1])):
+            count += keys_as_rows(line)
+    return count
+
+
 def _report_not_required_recorded(repo: Path, change_id: str, head: str) -> bool:
     """The committed attestation records that finalize required no report.
     Its validation, which passed for a `valid` status, binds the record to
@@ -1066,6 +1092,9 @@ def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> st
                 or _report_not_required_recorded(repo, change_id, head)):
             return None
         return "acceptance test report absent"
+    headed = _rows_headings(text)
+    if headed > 1:
+        return f"acceptance test report has {headed} sections headed {REPORT_ROWS_HEADING!r}"
     _front, sections = parse_document(text)
     rows, unreadable = verdict_rows(sections.get(REPORT_ROWS_HEADING, ""))
     if unreadable:

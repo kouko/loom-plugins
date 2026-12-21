@@ -75,8 +75,11 @@ def _report_rows(report_text: str) -> list[tuple[int, str]]:
 # One cell of a table's separator row: dashes, optionally colon-aligned.
 DELIMITER_CELL = re.compile(r"^:?-+:?$")
 
-# The template's `| # | asked | verdict | happened | re-run |` Verdict column.
-VERDICT_COLUMN = 2
+# The header cell naming the Verdict column, compared case-insensitively.
+VERDICT_HEADER = "verdict"
+
+# HTML table markup renders rows no pipe-table reader sees.
+HTML_TABLE = re.compile(r"<\s*(?:table|tr|td)\b", re.IGNORECASE)
 
 
 def _table_cells(line: str) -> list[str] | None:
@@ -107,12 +110,23 @@ def verdict_rows(
     the cell is unreadable), for every data row of every table, whatever its
     first cell holds: a numbered Acceptance row, a UI-flow row or anything
     else. A table is a header row followed by a separator row with as many
-    cells; outer pipes are optional. It ends at a blank line, and every data
-    row carries the header's cell count. A pipe line outside such a table,
-    or a table line that breaks these rules, is the reason."""
+    cells; outer pipes are optional, and its one header cell reading
+    `Verdict` names the Verdict column. It ends at a blank line, and every
+    data row carries the header's cell count. HTML table markup, a backslash
+    directly before a pipe, a pipe line outside such a table, or a table line
+    that breaks these rules, is the reason."""
+    if HTML_TABLE.search(section_text):
+        return [], "holds an HTML table"
     lines = section_text.splitlines()
+    for line in lines:
+        # GitHub keeps any pipe with a backslash directly before it in its
+        # cell, however long the run; `_split_pipes` splits after an even
+        # run, so such a line cannot be read the way it renders.
+        if "\\|" in line:
+            return [], f"line {line.strip()!r} has a backslash directly before a pipe"
     rows: list[tuple[str, str, str | None]] = []
     width: int | None = None  # the current table's cell count
+    column = 0  # the current table's Verdict column
     index = 0
     while index < len(lines):
         line = lines[index]
@@ -129,15 +143,18 @@ def verdict_rows(
                     or len(following) != len(cells)):
                 return rows, (f"line {line.strip()!r} is not in a table with "
                               "a header and separator row")
-            if len(cells) <= VERDICT_COLUMN:
-                return rows, f"table headed {line.strip()!r} has no Verdict column"
+            verdicts = [i for i, cell in enumerate(cells) if cell.lower() == VERDICT_HEADER]
+            if len(verdicts) != 1:
+                return rows, (f"table headed {line.strip()!r} has {len(verdicts)} "
+                              "Verdict columns, not one")
+            column = verdicts[0]
             width = len(cells)
             index += 1  # the separator row
             continue
         if len(cells) != width:
             return rows, (f"row {line.strip()!r} has {len(cells)} cells "
                           f"where its header has {width}")
-        cell = cells[VERDICT_COLUMN]
+        cell = cells[column]
         rows.append((cells[0], cell, _normalise_verdict(cell)))
     return rows, None
 
