@@ -10,8 +10,16 @@ Each arm was one fresh context that received only one whats-next description
 (baseline: the 369-character text on `main`; candidate: the 422-character
 text in this change) plus a menu of recap-state, roadmap, handoff and "none".
 Both arms read `selection-queries-blind.json`, which carries only `id` and
-`query`. The expected-select metadata was withheld from both arms; the
-previous whats-next comparison exposed it and named that as a cue.
+`query`. The `expected_select` field was withheld from both arms; the
+previous whats-next comparison exposed it and named that as a cue. The
+withholding is partial: the ids keep their `P`/`N` prefixes, which still
+signal the expected answer to both arms. The acceptance tester's re-run with
+shuffled neutral ids reproduced the per-query outcome (see
+`acceptance-test-evidence.md`).
+
+The added queries and the description edit landed in one commit (9e353464),
+so the order "queries first, description second" rests on the implementer's
+report and cannot be confirmed from history.
 
 | Arm | Positives selected | Negatives excluded | Missed positives | False positives |
 |---|---|---|---|---|
