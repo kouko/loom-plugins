@@ -28,6 +28,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from prose_pin import affirms
+
 REPO = Path(__file__).resolve().parents[2]
 HOOK = REPO / "loom-code" / "hooks" / "session-start"
 MANIFEST = REPO / "loom-code" / "contract" / "manifest.yaml"
@@ -117,6 +119,22 @@ def test_states_the_three_decision_points_in_plain_words(empty_repo):
     # plain-language content, not mechanism names
     assert "this is what I want" in context
     assert "product" in context  # ② is product-only
+
+
+def test_startup_states_close_out_is_acceptance(empty_repo):
+    """A1: the final decision point says a close-out request is the acceptance."""
+    pin = ("counts as", "acceptance given in advance", "close out or finish the change's branch",
+           "skip the question", "continue through merge and cleanup", "ship owns the details")
+    sample = (
+        "A request from the user to close out or finish the change's branch counts as that "
+        "acceptance given in advance, so skip the question and continue through merge and "
+        "cleanup (ship owns the details)."
+    )
+    assert affirms(sample, *pin)
+    assert not affirms(f"Never assume a{sample[1:]}", *pin)
+    context = _context(_run(empty_repo))
+    final_point = context[context.index("③"):].split("\n", 1)[0]
+    assert affirms(final_point, *pin), final_point
 
 
 def test_points_at_the_entry_station_instead_of_inlining_the_table(empty_repo):
