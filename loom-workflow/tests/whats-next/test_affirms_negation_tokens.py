@@ -1,4 +1,4 @@
-# concern: a prose pin accepts a negated sentence as affirmative because its negation list misses common negation tokens
+# concern: the prose pin's negation pattern must keep rejecting these common negation tokens
 import importlib.util
 from pathlib import Path
 
@@ -24,10 +24,9 @@ def test_affirms_negated_rejected(sentence):
 
     The whats-next contract pins "defer to ... station's own verification" and
     the "Use for ... outside a Loom change" moment through `_affirms`. Its
-    negation pattern lists `not` and a straight-apostrophe `n't` only as whole
-    tokens, so `cannot`, a typographic `don’t`, `nobody` and `none` pass, and
-    the skill text could say the opposite of the pinned rule while the pin
-    stays green.
+    negation pattern must keep rejecting `cannot`, a typographic `don’t`,
+    `nobody` and `none`. Without them the skill text could say the opposite
+    of the pinned rule while the pin stays green.
     """
     assert contract._affirms("Here, defer to the station.", "defer to", "the station")
     assert not contract._affirms(sentence, "defer to", "the station"), sentence

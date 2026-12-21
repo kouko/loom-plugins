@@ -81,7 +81,7 @@ gate し、plugin にすでにある utility skill はそのまま残ります�
 | [`roadmap`](skills/roadmap/README.md) | 通常の計画文書を作成・再開・更新する。 |
 | [`critique`](skills/critique/README.ja.md) | 作る前に提案を裁く：`mode: proposal` は list や plan を KEEP / DEFER / DROP に振り分け、`mode: complexity` は 1 つの具体的変更を deletion-first で量る。 |
 | [`recap-state`](skills/recap-state/README.ja.md) | 作業が今どこにあるかを session 内で recap し、確認のために一度止まる。組み込みの `/recap`（away-summary）とは別物。 |
-| [`whats-next`](skills/whats-next/README.ja.md) | 根拠のある次の行動を 1 つ勧め、必要な代替案を示す。現在の作業の承認範囲を保つ。 |
+| [`whats-next`](skills/whats-next/README.ja.md) | 根拠のある次の行動を 1 つ勧め、必要な代替案を示す。現在の作業の承認範囲を保つ。Loom の変更の外で作業を完了と伝える前に、最低限の確認を行う。 |
 | [`loom-memory`](skills/loom-memory/README.md) | commit された memory store 内の、リポジトリの永続的な教訓を参照・記録・照合・廃止する。 |
 | [`skill-on-demand`](skills/skill-on-demand/README.md) | 依頼または既存の能力で足りない具体的な作業に対し、タスクと分野から外部スキルを検索・比較・選読します。通常の作業はローカルで進めます。所定の公開語と固定版の文書を使い、オフライン、手動のみ、参照元の制限を守ります。動的読み取りは明示依頼時のみです。Python 3 リーダーは一時コピーを削除し、外部コードの実行やインストールは行いません。専門的な実行と検収は選んだスキルまたは元の作業が担当します。 |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | dbt model を書く・編集する・review する時に、dbt + Redshift の style と structure（CTE の役割、zero-logic な final CTE、命名、comment）を適用する。計算ロジックは対象外。 |

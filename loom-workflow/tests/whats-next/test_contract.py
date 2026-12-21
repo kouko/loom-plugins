@@ -30,7 +30,7 @@ MINIMUM_CHECKS = (
     ("document", "Re-read", "acceptance conditions"),
     ("config", "Run", "consumes the config"),
     ("data", "spot-check", "raw source"),
-    ("prompt", "Have a reader", "execute it"),
+    ("prompt", "Execute it once yourself", "only the written text"),
 )
 
 
@@ -43,9 +43,14 @@ def _added(name):
     return entries[count:]
 
 
+def _sentences(text):
+    """Split on '.' and ';' only, so a lead-in before ':' keeps its negation."""
+    return re.split(r"(?<=[.;])\s+", " ".join(text.split()))
+
+
 def _affirms(text, verb, literal):
     """True when one un-negated sentence states `verb` before `literal`."""
-    for sentence in re.split(r"(?<=[.;:])\s+", " ".join(text.split())):
+    for sentence in _sentences(text):
         before, found, _ = sentence.partition(literal)
         if found and verb in before and not NEGATION.search(sentence):
             return True
@@ -72,11 +77,8 @@ def test_affirmation_check_rejects_a_negated_sentence():
     assert _affirms("Here, defer to the station.", "defer to", "the station")
     for negated in (
         "Here, do not defer to the station.",
-        "Here, you cannot defer to the station.",
-        "Here, don\u2019t defer to the station.",
-        "Here, none may defer to the station.",
-        "Here, nobody may defer to the station.",
         "Here, nowhere defer to the station.",
+        "Do not do the following: defer to the station.",
     ):
         assert not _affirms(negated, "defer to", "the station"), negated
 
@@ -86,7 +88,8 @@ def test_trigger_corpus_adds_pre_completion_queries_after_the_frozen_ones():
     positives = {query["language"] for query in added if query["expected_select"]}
     assert positives == {"en", "zh", "ja"}
     assert sum(not query["expected_select"] for query in added) >= 3
-    ids = [query["id"] for query in added]
+    corpus = json.loads((CASES / "trigger_queries.json").read_text(encoding="utf-8"))
+    ids = [query["id"] for query in corpus["queries"]]
     assert len(ids) == len(set(ids))
 
 
@@ -112,13 +115,13 @@ def test_pre_completion_checks_cover_each_artifact_type_inline():
     assert _affirms(section, "Report as complete only", "state with evidence")
     assert _affirms(section, "are guidance", "agent's own report")
     # Guidance, not a gate: every sentence that mentions blocking negates it.
-    assert "block" in section and not _affirms(section, "", "block")
+    blocking = [s for s in _sentences(section) if re.search(r"\bblocks?\b", s)]
+    assert blocking and all(NEGATION.search(s) for s in blocking), blocking
     assert _affirms(section, "part of an active Loom change, defer to",
                     "station's own verification")
     assert not re.search(r"<!--\s*gate\s*:", text)
-    assert sorted(path.name for path in SKILL.parent.iterdir()) == [
-        "README.ja.md", "README.md", "README.zh-TW.md", "SKILL.md",
-    ]
+    # Inline means no bundled reference folder beside SKILL.md.
+    assert not [path.name for path in SKILL.parent.iterdir() if path.is_dir()]
 
 
 def test_planning_owner_is_linked_from_advice_and_router():

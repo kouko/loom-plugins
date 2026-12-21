@@ -75,7 +75,7 @@ plugin 用到並不算數。這條規則只 gate
 | [`roadmap`](skills/roadmap/README.md) | 建立、接續或更新普通規劃文件。 |
 | [`critique`](skills/critique/README.zh-TW.md) | 在動手做之前裁決提案：`mode: proposal` 把清單或計畫分成 KEEP / DEFER / DROP；`mode: complexity` 用 deletion-first 量一個具體改動。 |
 | [`recap-state`](skills/recap-state/README.zh-TW.md) | 在 session 內 recap 工作目前的位置，然後停下來等確認。不是內建的 `/recap`（away-summary）。 |
-| [`whats-next`](skills/whats-next/README.zh-TW.md) | 推薦有依據的下一步首選與必要替代方案，保留目前工作的授權範圍。 |
+| [`whats-next`](skills/whats-next/README.zh-TW.md) | 推薦有依據的下一步首選與必要替代方案，保留目前工作的授權範圍；不在 Loom 變更裡的工作宣稱完成前先做最低檢查。 |
 | [`loom-memory`](skills/loom-memory/README.md) | 查詢、記錄、核對或淘汰 commit 進 memory store 的持久 repository 教訓。 |
 | [`skill-on-demand`](skills/skill-on-demand/README.md) | 依要求或現有能力的具體缺口，按任務與領域查找、比較及選讀外部 Skill。例行工作留在本地；預設通用詞與固定版本文件遵守離線、僅手動及來源限制。動態讀取須明確要求。Python 3 讀取器清除暫存副本，不執行或安裝第三方程式。專業執行與驗收交回所選 Skill 或原任務。 |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | 撰寫、編輯或 review dbt model 時，套用 dbt + Redshift 的 style 與 structure（CTE 角色、zero-logic 的 final CTE、命名、註解）；計算邏輯不在範圍內。 |

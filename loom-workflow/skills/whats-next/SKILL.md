@@ -105,7 +105,7 @@ state that evidence supports.
 | Document or report | Re-read it against the request's acceptance conditions; recompute or cite every number; leave no placeholder or TODO. |
 | Config or infrastructure | Run the command that consumes the config against the new config; a syntax check alone is too little. |
 | Data or analysis | Check the row counts, spot-check one result against the raw source, and state the query. |
-| Prompt, skill or rule text | Have a reader who was absent while it was written execute it once on one real case: a fresh context when the host allows one; otherwise say that independent execution did not happen. |
+| Prompt, skill or rule text | Execute it once yourself on one real case, following only the written text. Say in the report that no independent reader executed it. |
 
 Check each acceptance condition of the original request against the opened
 artifact, not from memory. For an artifact type the table omits, apply the
