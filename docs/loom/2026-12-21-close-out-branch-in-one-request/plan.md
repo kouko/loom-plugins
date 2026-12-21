@@ -27,6 +27,11 @@ state the same rule's consequences elsewhere, so they follow it.
 - Test: A2 positive: matching_attestation_reads_valid; negative: delivery_unattested_published_reports_verification.
 - Risk: agent-decided — the gate's input did not exist; the observation gains an evidence key only, and existing `loom-code/tests/test_delivery.py` state and completeness cases are preserved.
 
+**W3-01 Land refuses a close-out merge that verification has not passed**  after: W2-01  acceptance: 2
+- Files: loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/tests/test_land_close_out.py, loom-code/skills/ship/references/close-out.md, loom-code/skills/ship/references/land.md
+- Test: A2 positive: land_close_out_merges_when_verified_and_all_works; negative: land_close_out_refuses_unpassed_row_or_stale_attestation.
+- Risk: user-decided — replaces the prose gate per the spec's REQ-2 enforcement line; land without the close-out mode keeps its existing `loom-code/tests/test_land*.py` behaviour unchanged.
+
 ## Simplicity check
 - fold W1-02 into the land, CI and delivery procedures, removing the new procedure file, its routing row and test module — declined: spreads one capability over three files that each carry a rule not their own, and the land procedure is read after checks pass, too late to order verification first
 - put W1-01's cases in the close-out test module instead of the ship station text module — taken

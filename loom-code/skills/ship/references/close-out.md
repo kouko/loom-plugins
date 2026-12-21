@@ -11,43 +11,42 @@ between them, and note the observed result of each step as it ends.
 
 1. **Commit.** Finish the commits the change still owes by the repository's
    existing commit and cleanup rules.
-2. **Verify.** Run the read-only `delivery` observation in the entry for the
-   committed content and read the verification status in its evidence, under
-   the key `verification`: `valid` means an attestation matches the current
-   content, `absent` means the change has none, and `stale (<reason>)` gives
-   the reason one fails to match. When it reads `absent` or `stale`, a missing
-   or stale attestation, or a required acceptance test report is absent,
-   obtain them through `loom-code:closing-review` before any merge, then
-   observe again.
+2. **Verify.** Run the published observation the `delivery` procedure shows,
+   `delivery --goal published --intent <absolute-intent-path> --json`, from
+   the change worktree and read only the `verification` key of its evidence.
+   An incomplete delivery state before the push is expected here. `valid`
+   means an attestation
+   matches the current content, `absent` means the change has none, and
+   `stale (<reason>)` gives the reason one fails to match. When it reads
+   `absent` or `stale`, a missing or stale attestation, or a required
+   acceptance test report is absent, obtain them through
+   `loom-code:closing-review` before any merge, then observe again.
+   Disregard any pass you remember from earlier in the session.
 3. **Publish.** Push and open or reuse the PR through the entry's `draft` and
    `open` procedures. For a legacy intent, one that lacks the recorded
    `publication:` authorization, take the close-out request as the one
    decision to open the PR and acknowledge it in the `open` procedure's
    legacy form; ask no separate question for it.
 4. **Check.** Observe the required checks through the entry's `ci` procedure.
-5. **Merge and clean up.** Apply the gate below, then land through the land
-   procedure, which merges, removes the remote and local branch, and returns
-   to the trunk.
+5. **Merge and clean up.** Run the land command the land procedure shows, with
+   `--close-out` added. It merges, removes the remote and local branch, and
+   points to the trunk checkout on its `next:` line.
 6. **Report.** Give the final report described at the end of this procedure.
 
-<!-- gate: ship.close-out-verified-before-merge -->
-Decide from two recomputed inputs: the verification status the read-only
-`delivery` observation reports as `verification` in its evidence for the
-current content, and the Verdict column of the committed acceptance test
-report. Disregard any pass you remember from earlier in the session. Merge
-only when that status reads `valid`, an attestation matching the current
-content, and, where an acceptance test report is required, every row of its
-Verdict column reads `works`. Stop before the
-merge on any other verdict and name the row that blocked. Stop before the
-merge as well when the report states that existing data was changed, or when
-its last section lists an open question; that section is headed "Things I am
-not sure you want", and either case is the maintainer's decision.
-<!-- /gate -->
+Land's close-out mode decides from the committed tree: it refuses the merge
+unless verification reads `valid` and every row of the Verdict column reads
+`works` in the committed acceptance test report. It also refuses when the
+report lists an open question or states that existing data was changed. When
+land refuses, stop before the merge and report the blocker it names; the land
+procedure says what the maintainer may decide next.
 
-An acceptance test the maintainer told the flow to skip stays skipped, and one
-the review policy does not require is not invented. Neither blocks the merge;
-the final report discloses it. Step 2 re-runs only verification that is
-missing or stale.
+An acceptance test the maintainer told the flow to skip, recorded by a
+committed `skipped-by-instruction: acceptance-test` line, and one the review
+policy skips for a narrow change stay skipped and are not invented. Land's
+close-out mode accepts either record in place of the report. Any other absent
+report makes land refuse, and that refusal goes to the acceptance question
+like any other close-out stop. The final report discloses each skip. Step 2
+re-runs only verification that is missing or stale.
 
 ### Obstacles
 
@@ -64,9 +63,18 @@ Stop for every blocker the `ci` procedure and the recovery procedures already
 report, and for a non-convergent review, a privacy-gate block, a
 repository-protection setup question, and any step that would discard existing
 work. On a stop, name the step you stopped at and the steps already done, and
-say what the maintainer has to decide or supply.
+say what the maintainer has to decide or supply. When a standing instruction
+skips the reviewers, the adversarial programs or the package tests,
+closing-review leaves the change unattested by design, so step 2 would
+return there forever: stop the close-out before the merge, keep the skip, and
+name it in the incomplete report.
 
 ### Final report
+
+After land, read the branch of the checkout land's `next:` line names and
+confirm that its HEAD contains the merge commit. Switch that checkout to the
+trunk only when its status is clean; any change there belongs to other work.
+Otherwise report the return to the trunk as unfinished and name what blocks it.
 
 End with a final report that states the observed result of each step: commit,
 verification, push, PR, checks, merge, removal of the remote branch, removal

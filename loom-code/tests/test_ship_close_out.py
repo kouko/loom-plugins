@@ -5,14 +5,13 @@ The land procedure owns merge consent. These cases pin the sentences that
 let a close-out request stand in for the acceptance question, and the ones
 that keep the question, and the PR-opening boundary, in every other case.
 The close-out procedure owns the chain a request starts: verification before
-merge, repairs, the stops that remain, and the final report.
+merge, repairs, the stops that remain, and the final report. The merge
+refusal itself is land's close-out mode, tested in test_land_close_out.py.
 """
 from __future__ import annotations
 
 from prose_pin import affirms, has_negation, split_sentences
-from test_ship_station_text import GATE_CLOSE, SHIP, _gate_regions, _procedure
-
-GATE_OPEN = "<!-- gate: ship.close-out-verified-before-merge -->"
+from test_ship_station_text import SHIP, _procedure
 
 
 def _land() -> str:
@@ -21,15 +20,6 @@ def _land() -> str:
 
 def _close_out() -> str:
     return " ".join(_procedure("close-out").split())
-
-
-def _close_out_gate() -> str:
-    """The prose inside the close-out procedure's one marked gate."""
-    raw = _procedure("close-out")
-    regions = [raw[start:end] for start, end in _gate_regions(raw)]
-    assert len(regions) == 1 and regions[0].startswith(GATE_OPEN), regions
-    assert regions[0].endswith(GATE_CLOSE)
-    return " ".join(regions[0].removeprefix(GATE_OPEN).removesuffix(GATE_CLOSE).split())
 
 
 def _always_negated(text: str, literal: str) -> bool:
@@ -91,12 +81,18 @@ def test_land_treats_close_out_request_as_acceptance() -> None:
          ("calls off the merge", "withdraws the request")),
         ("Work the maintainer adds to the change after the request needs a new request.",
          ("adds to the change after the request", "needs a new request")),
+        # The maintainer's own idioms live in their instructions, never in the plugin.
+        ("A phrase that the maintainer's own repository instructions or user-level "
+         "instructions declare to be a close-out request counts as one.",
+         ("declare to be a close-out request", "counts as one",
+          "maintainer's own repository instructions", "user-level instructions")),
         ("A close-out request stated as a condition or for later stands and takes "
          "effect when its condition is met, while the remaining work continues.",
          ("stated as a condition or for later", "stands and takes effect",
           "condition is met", "remaining work continues")),
     ):
         _assert_pinned(land, sample, pin)
+    assert "收掉這個 branch" not in land and "結束 收尾" not in land
 
 
 # A1 boundary
@@ -134,16 +130,29 @@ def test_land_rejects_non_maintainer_text_as_request() -> None:
         "One summarised form stands as the maintainer's own message: a request the "
         "maintainer typed earlier in the same conversation, when the host's own "
         "continuation summary of that conversation records it among the "
-        "maintainer's messages.",
+        "maintainer's messages together with the change it named.",
         ("stands", "typed earlier in the same conversation",
-         "host's own continuation summary", "records it among the maintainer's messages"),
+         "host's own continuation summary", "records it among the maintainer's messages",
+         "together with the change it named"),
     )
     _assert_pinned(
         land,
-        "Confirm it in the session transcript when the host names one, and refuse "
-        "every other summarised or relayed restatement.",
-        ("Confirm", "session transcript", "when the host names one",
-         "refuse every other summarised or relayed restatement"),
+        "When the host names a session transcript, confirm the request there and "
+        "read the maintainer's later messages for a withdrawal or added work.",
+        ("confirm the request there", "later messages", "session transcript",
+         "withdrawal or added work"),
+    )
+    _assert_pinned(
+        land,
+        "When the summary leaves that change unclear, or a later withdrawal remains "
+        "possible, ask the acceptance question as usual.",
+        ("leaves that change unclear", "ask the acceptance question as usual",
+         "later withdrawal remains possible"),
+    )
+    _assert_pinned(
+        land,
+        "Refuse every other summarised or relayed restatement.",
+        ("Refuse", "every other summarised or relayed restatement"),
     )
     # Rules that say when a request is absent or does not merge are negative by
     # nature: each stays stated, and stays negated.
@@ -163,15 +172,17 @@ def test_land_asks_when_no_close_out_request() -> None:
         ("ask", "decision point ③", "Absent a close-out request",
          "present the result", "before running land"),
     )
-    # An answer to the question that was asked stays an ordinary acceptance,
-    # even when its words would also read as a close-out request.
+    # Only an affirmative answer to the question that was asked is an ordinary
+    # acceptance, even when its words would also read as a close-out request.
     _assert_pinned(
         land,
-        "Take an answer to that acceptance question as acceptance in the Asked "
-        "way, whatever its wording.",
-        ("Take", "answer to that acceptance question", "acceptance in the Asked way",
-         "whatever its wording"),
+        "Only an unambiguous affirmative answer to the outstanding acceptance "
+        "question is acceptance in the Asked way.",
+        ("Only", "unambiguous affirmative answer", "outstanding acceptance question",
+         "acceptance in the Asked way"),
     )
+    assert "whatever its wording" not in land
+    assert _always_negated(land, "a reply whose condition is unmet")
     _assert_pinned(
         land,
         "The maintainer may then accept a report that carries a row other than `works`.",
@@ -200,47 +211,80 @@ def test_close_out_runs_missing_verification_first() -> None:
          "acceptance test report", "before any merge"),
     )
     _assert_pinned(
-        _close_out_gate(),
-        "Decide from two recomputed inputs: the status the `delivery` observation "
-        "computes for the current content, and the Verdict column of the committed "
-        "acceptance test report.",
-        ("Decide", "recomputed inputs", "`delivery` observation", "current content",
-         "Verdict column", "committed acceptance test report"),
+        text,
+        "Run `delivery --goal published --intent <absolute-intent-path> --json` and "
+        "read only the `verification` key of its evidence.",
+        ("Run", "delivery --goal published --intent <absolute-intent-path> --json",
+         "read only the `verification` key"),
     )
     _assert_pinned(
-        _close_out_gate(),
+        text,
+        "An incomplete delivery state before the push is expected here.",
+        ("incomplete delivery state", "is expected here", "before the push"),
+    )
+    _assert_pinned(
+        text,
         "Disregard any pass you remember from earlier in the session.",
         ("Disregard", "pass you remember", "earlier in the session"),
     )
     _assert_pinned(
         text,
-        "Apply the gate below, then land through the land procedure.",
-        ("Apply the gate below", "then land through the land procedure"),
+        "Run the land command the land procedure shows, with `--close-out` added.",
+        ("Run the land command", "`--close-out`", "land procedure shows"),
+    )
+    # A skip recorded in the committed tree stands in for the report; any
+    # other absent report is a stop like the rest.
+    _assert_pinned(
+        text,
+        "Land's close-out mode accepts either record in place of the report.",
+        ("accepts either record", "in place of the report"),
+    )
+    _assert_pinned(
+        text,
+        "Any other absent report makes land refuse, and that refusal goes to the "
+        "acceptance question like any other close-out stop.",
+        ("makes land refuse", "goes to the acceptance question"),
     )
 
 
 # A2 negative
 def test_close_out_blocks_merge_on_unpassed_line() -> None:
-    gate = _close_out_gate()
+    text = _close_out()
     _assert_pinned(
-        gate,
-        "Merge only when the attestation matches the current content and every "
-        "row of the Verdict column reads `works`.",
-        ("Merge only when", "attestation", "current content", "every row",
+        text,
+        "Land's close-out mode decides from the committed tree: it refuses the merge "
+        "unless verification reads `valid` and every row of the Verdict column "
+        "reads `works`.",
+        ("refuses the merge unless", "`valid`", "committed tree", "every row",
          "Verdict column", "`works`"),
     )
     _assert_pinned(
-        gate,
-        "Stop before the merge on any other verdict and name the row that blocked.",
-        ("Stop before the merge", "any other verdict", "name the row that blocked"),
+        text,
+        "It also refuses when the report lists an open question or states that "
+        "existing data was changed.",
+        ("refuses when", "lists an open question", "existing data was changed"),
     )
     _assert_pinned(
-        gate,
-        "Stop before the merge as well when the report states that existing data "
-        "was changed, or when its last section lists an open question.",
-        ("Stop before the merge", "existing data was changed", "lists an open question"),
+        text,
+        "When land refuses, stop before the merge and report the blocker it names.",
+        ("stop before the merge", "report the blocker it names", "When land refuses"),
     )
-    assert '"Things I am not sure you want"' in gate
+    # A stopped close-out spends the request; the maintainer may still accept.
+    land = _land()
+    _assert_pinned(
+        land,
+        "When a close-out stops before the merge, the request is spent for the "
+        "current content: ask the acceptance question about what blocked.",
+        ("When a close-out stops before the merge", "ask the acceptance question about what blocked",
+         "request is spent for the current content"),
+    )
+    _assert_pinned(
+        land,
+        "An unambiguous affirmative answer to it is acceptance in the Asked way, and "
+        "land then runs in its ordinary mode.",
+        ("affirmative answer", "acceptance in the Asked way", "land then runs in its ordinary mode"),
+    )
+    assert "<!-- gate:" not in _procedure("close-out")
 
 
 # A3 positive
@@ -273,6 +317,15 @@ def test_close_out_names_remaining_stops() -> None:
         "On a stop, name the step you stopped at and the steps already done.",
         ("name", "step you stopped at", "steps already done"),
     )
+    # An instructed skip leaves the change unattested for good: stop, do not loop.
+    _assert_pinned(
+        text,
+        "When a standing instruction skips the reviewers, the adversarial programs "
+        "or the package tests, stop the close-out before the merge, keep the skip, "
+        "and name it in the incomplete report.",
+        ("stop the close-out before the merge", "keep the skip", "standing instruction",
+         "name it in the incomplete report"),
+    )
 
 
 # A4 positive
@@ -292,6 +345,24 @@ def test_close_out_reports_each_step() -> None:
         "finding the review dismissed, and disclose each skipped or waived step.",
         ("Attach", "acceptance test report when one exists",
          "important finding the review dismissed", "skipped or waived step"),
+    )
+    # Land's `next:` checkout may be a primary checkout on another branch.
+    _assert_pinned(
+        text,
+        "After land, read the branch of the checkout land's `next:` line names and "
+        "confirm that its HEAD contains the merge commit.",
+        ("confirm", "HEAD contains the merge commit", "`next:` line", "read the branch"),
+    )
+    _assert_pinned(
+        text,
+        "Switch that checkout to the trunk only when its status is clean; otherwise "
+        "report the return to the trunk as unfinished and name what blocks it.",
+        ("Switch that checkout to the trunk only when", "status is clean"),
+    )
+    _assert_pinned(
+        text,
+        "Otherwise report the return to the trunk as unfinished and name what blocks it.",
+        ("report the return to the trunk as unfinished", "name what blocks it"),
     )
 
 

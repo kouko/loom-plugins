@@ -442,6 +442,3 @@ mechanisms:
   - id: "review.absence-recovery"
     class: prose-gate
     eval: loom-code/tests/test_closing_review_recovery_rules.py::test_RL_04_no_second_copy_of_the_artifact_station_mapping
-  - id: "ship.close-out-verified-before-merge"
-    class: prose-gate
-    eval: loom-code/tests/test_ship_close_out.py::test_close_out_blocks_merge_on_unpassed_line

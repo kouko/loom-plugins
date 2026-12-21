@@ -208,19 +208,11 @@ def test_probe_first_copy_alone_would_still_have_missed_it() -> None:
     ]
 
 
-def test_probe_ship_station_gate_markers_are_the_registered_close_out_gate() -> None:
-    """Re-aimed. The probe recorded that the no-gate assertion was vacuous
-    while the ship station carried no gate marker at all, so that an edit
-    introducing one had to confront the weakness F4 describes. The close-out
-    procedure now marks one paragraph, so that assertion has a real region to
-    miss: pin the station's gate markers to that one registered id, and keep
-    the no-handover rule outside it."""
-    text = ship_text._ship_text()
-    assert text.count("<!-- gate:") == 1
-    assert re.findall(r"<!--\s*gate:\s*([A-Za-z0-9._-]+)\s*-->", text) == [
-        "ship.close-out-verified-before-merge"
-    ]
-    assert ship_text._gate_marked_occurrences(text, ship_text.NO_HANDOVER) == []
+def test_probe_ship_station_carries_no_gate_marker_at_all() -> None:
+    """Attack: the negative assertion is vacuous today -- record that, so a
+    later edit that introduces any gate marker into the ship station has to
+    confront the weakness F4 describes."""
+    assert "<!-- gate:" not in ship_text._ship_text()
 
 
 def test_probe_gate_open_marker_grammar_is_narrow() -> None:

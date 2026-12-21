@@ -1,0 +1,104 @@
+# concern: A close-out could merge a change whose verification never passed, because only prose stood between the request and the merge.
+"""`land --accepted-by <name> --close-out`: the merge a close-out request
+runs refuses, before any remote call, unless the verification status of the
+committed content is `valid` and the committed acceptance test report has
+`works` in every Verdict row, lists no open question and states no change to
+existing data. Without a report, only a committed instruction to skip the
+acceptance test, or a delta narrow enough that the review policy skips it,
+lets the merge go on.
+
+Reuses the land merge fixtures: the repository is real, every git and gh
+network call goes through the recorded fake.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+from loom_checker.command_handlers import land
+from test_land_merge import invoke, no_merge
+
+NOTHING_DATA = "Nothing — it only touched files this change created."
+
+
+def report(verdicts=("works", "works"), *, data=NOTHING_DATA, questions="Nothing."):
+    rows = "\n".join(f"| {n} | Line {n} | {v} | It did what line {n} asks. | — |"
+                     for n, v in enumerate(verdicts, start=1))
+    return (
+        "# Change — what I tried and what happened\n\n"
+        "Tried on 2026-12-21, in a clean copy of the project at abc1234.\n\n"
+        "## What you asked for, one line at a time\n\n"
+        "| # | What you asked for | Verdict | What happened | Re-run |\n"
+        "|---|---|---|---|---|\n"
+        f"{rows}\n\n"
+        "## 對你既有的資料做了什麼 (what this did to data you already had)\n\n"
+        f"{data}\n\n"
+        "## I decided for you\n\nNothing — every choice was either yours or forced.\n\n"
+        "## Steps you told me to skip\n\nNothing — no step was skipped.\n\n"
+        f"## Things I am not sure you want\n\n{questions}\n"
+    )
+
+
+def prepare(*, text=None, code=True, risks="", attestation=None):
+    """A committed change: a report when `text` is given, a production file
+    (so the delta is not narrow) unless `code` is False, plan Risks lines,
+    and an attestation file when given."""
+    def write(repo: Path) -> None:
+        store = repo / "docs" / "loom" / "change"
+        if text is not None:
+            (store / "acceptance-test-report.md").write_text(text, encoding="utf-8")
+        if code:
+            (repo / "tool.py").write_text("print('tool')\n", encoding="utf-8")
+        if risks:
+            (store / "plan.md").write_text(f"# Plan\n\n## Risks\n{risks}\n", encoding="utf-8")
+        if attestation is not None:
+            (store / "attestation.json").write_text(attestation, encoding="utf-8")
+    return write
+
+
+def close_out(tmp_path: Path, monkeypatch, *, valid: bool = True, **change):
+    if valid:
+        monkeypatch.setattr(land, "verification_status", lambda *a, **k: "valid")
+    return invoke(tmp_path, monkeypatch, "--accepted-by", "kouko", "--close-out",
+                  prepare=prepare(**change))
+
+
+# A2 positive: land_close_out_merges_when_verified_and_all_works
+def test_land_close_out_merges_when_verified_and_all_works(tmp_path: Path, monkeypatch) -> None:
+    for name, change in (
+        ("report-all-works", {"text": report()}),
+        ("skip-instructed", {"risks": "skipped-by-instruction: acceptance-test 2026-12-21"}),
+        ("narrow-policy-skip", {"code": False}),
+    ):
+        rc, out, err, calls, _ = close_out(tmp_path / name, monkeypatch, **change)
+
+        assert rc == 0, (name, err)
+        assert len(calls.merge_calls()) == 1, name
+        assert "Merged PR #7 as a1b2c3d\n" in out, name
+        assert "merged anyway" not in out, name
+
+
+# A2 negative: land_close_out_refuses_unpassed_row_or_stale_attestation
+def test_land_close_out_refuses_unpassed_row_or_stale_attestation(
+    tmp_path: Path, monkeypatch
+) -> None:
+    for name, change, reason in (
+        ("partly-row", {"text": report(("works", "partly"))},
+         "acceptance test report row 2 reads partly, not works"),
+        ("open-question", {"text": report(questions="- Should the old flag stay?")},
+         "acceptance test report lists an open question"),
+        ("data-changed", {"text": report(data="It rewrote your saved settings file.")},
+         "acceptance test report does not state that existing data was left unchanged"),
+        ("absent-attestation", {"text": report(), "valid": False},
+         "verification absent"),
+        ("stale-attestation", {"text": report(), "valid": False,
+                               "attestation": '{"change_id": "change"}'},
+         "verification stale ("),
+        ("absent-report-no-skip", {}, "acceptance test report absent"),
+    ):
+        rc, out, err, calls, _ = close_out(tmp_path / name, monkeypatch, **change)
+
+        assert rc == 1, (name, out)
+        assert err.startswith("BLOCK land.merge: close-out refused: " + reason), (name, err)
+        assert calls.calls == [], name
+        assert no_merge(calls) and "Merged PR" not in out, name
+        monkeypatch.undo()

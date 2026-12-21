@@ -19,7 +19,7 @@ Sub-commands (the CLI contract other stations depend on):
     loom_checker.py open-pr --intent <absolute-path> --title <text> --body-file <absolute-path>
     loom_checker.py open-pr --confirm-authorized --title <text> --body-file <absolute-path>
     loom_checker.py delivery [--goal local|published|merged] [--intent <path>] [--json]
-    loom_checker.py land --accepted-by <name> [--keep-worktree]
+    loom_checker.py land --accepted-by <name> [--keep-worktree] [--close-out]
     loom_checker.py land --cleanup <branch>
     loom_checker.py land --sweep [--confirm <token>]
     loom_checker.py sync-trunk
@@ -215,11 +215,11 @@ Native hooks do not intercept fast-forward merges or
 reset/rebase; Git options that skip hooks can bypass applicable native checks.
 """,
     "land": """land — merge an accepted PR or clean up merged changes
-Usage: land --accepted-by <name> [--keep-worktree]
+Usage: land --accepted-by <name> [--keep-worktree] [--close-out]
        land --cleanup <branch>
        land --sweep [--confirm <token>]
-Choose exactly one form; --confirm applies only to sweep and --keep-worktree
-only to the accepted form. Run in the repository
+Choose exactly one form; --confirm applies only to sweep, and --keep-worktree
+and --close-out only to the accepted form. Run in the repository
 with trusted git/gh, eligible change branch/PR and live evidence/checks. A real
 maintainer acceptance must already exist; the name or help supplies no consent.
 The accepted name must match the committed intent originator or automatic
@@ -228,8 +228,14 @@ Exactly one open PR against the default branch must match HEAD, and its live
 body must satisfy the nine-heading validator. Land polls all registered checks,
 including non-required checks, with at most 360 pending 10-second waits; network
 calls and other stages add elapsed time. Failed/cancelled/action-required checks
-refuse the merge. Absent/stale local verification is disclosed after merge,
-not a gate that prevents it; no registered checks is not proof of testing.
+refuse the merge. Without --close-out, absent/stale local verification is
+disclosed after merge, not a gate that prevents it; no registered checks is
+not proof of testing.
+For a close-out request, --close-out refuses the merge with exit 1, before any
+remote call, unless verification is valid and the committed acceptance test
+report has works in every Verdict row, no open question and no changed
+existing data; without a report, only a committed instruction to skip the
+acceptance test, or a delta the review policy skips it for, lets it merge.
 See open-pr --help for the body heading order and content requirements.
 The accepted form may squash merge remotely, verify, sync trunk, then delete
 the change worktree and local/remote branch. With --keep-worktree the accepted
@@ -547,8 +553,12 @@ state and follow its diagnostic; do not blindly repeat a write or switch routes.
 Usage: delivery [--goal local|published|merged] [--intent <path>] [--json]
 Run inside the selected repository on its identified feature branch.
 --goal defaults to published. local checks that attributable paths are committed;
-it does not check finalization, attestation or verification. published checks the
+it does not check finalization or attestation. published checks the
 matching Ready PR and required CI; merged checks merged delivery evidence.
+On an identified change, evidence carries verification: valid, absent or
+stale (<reason>) for the current content, and ordinary text prints the same
+verification: line; it is information only and changes no state, completeness,
+next action or exit status.
 --intent optionally identifies the change's canonical committed intent (a
 relative or absolute path); it does not create or grant authorization.
 Local observation does not claim an open PR. Observation never authorizes
