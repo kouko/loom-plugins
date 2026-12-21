@@ -305,8 +305,9 @@ TWO_COPY_DOC = (
 
 
 def test_gate_marked_locator_sees_a_second_gate_marked_copy() -> None:
-    """The ship station carries no gate marker today, so the assertion above
-    holds under any locator -- including one that inspects a single offset.
+    """The ship station's one gate marker wraps a different rule, so the
+    assertion above holds under any locator -- including one that inspects a
+    single offset.
     Exercise the locator on the document that separates them: the advisory
     sentence in one section, the same rule gate-marked in a later one."""
     assert len(_occurrences(TWO_COPY_DOC, NO_HANDOVER)) == 2
