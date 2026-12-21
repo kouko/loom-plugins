@@ -22,8 +22,9 @@ from loom_checker.helpers import git_text
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
+from loom_checker.helpers import tree_programs
 from loom_checker.parsing import parse_document
-from loom_checker.reviewers import auto_skipped_steps
+from loom_checker.reviewers import is_narrow_delta
 from loom_checker.reviewers import committed_branch_delta
 from loom_checker.rule_checks.intake import flow_lines
 from loom_checker.rule_checks.intake import prose_lines
@@ -888,6 +889,13 @@ def _squash_merge(
     if body != target.body:
         _block("PR body changed after it was checked; run land again", err)
         return None
+    # What was verified is the candidate commit on its branch; a checkout
+    # that moved since then merges content nobody checked.
+    if (git_maybe(target.repo, "rev-parse", "HEAD") != target.head
+            or current_branch(target.repo) != target.branch):
+        _block(f"HEAD or branch changed after land selected {target.head[:7]} on "
+               f"{target.branch}; run land again", err)
+        return None
     acceptance = _acceptance_line(target.repo, target.change_id, accepted_by)
     message = f"{body.rstrip()}\n\n{acceptance}\n"
 
@@ -1021,36 +1029,41 @@ def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
         _front, sections = parse_document("\n".join(prose_lines(text)))
         if ACCEPTANCE_SKIP_LINE.search(sections.get(section, "")):
             return True
-    # An unreadable delta skips everything for re-reading old evidence; a
-    # merge decision reads it as "cannot tell" and refuses.
-    return (committed_branch_delta(repo, change_id, head) is not None
-            and "acceptance-test" in auto_skipped_steps(repo, change_id, head))
+    # The delta is read once: an unreadable one skips everything for
+    # re-reading old evidence (`auto_skipped_steps`), but a merge decision
+    # reads it as "cannot tell" and refuses.
+    delta = committed_branch_delta(repo, change_id, head)
+    if delta is None:
+        return False
+    paths, removed, _added = delta
+    return is_narrow_delta(paths, change_id, removed, tree_programs(repo, head, paths))
 
 
 def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> str | None:
     """Why a close-out may not merge, recomputed from recorded facts in the
-    committed tree, or None. The report's Markdown is never read here."""
+    committed tree at `head`, or None. The report's Markdown is never read here."""
     if status != "valid":
         return f"verification {status or 'not computed'}"
     manifest = load_manifest()
+    if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
+        # Nothing recorded tells a report omitted as mechanically settled from
+        # a missing one, so only the maintainer can accept either.
+        if not _acceptance_skip_recorded(repo, change_id, head):
+            return "no acceptance report and no recorded skip"
+    else:
+        # A `valid` status means the attestation parsed and its statuses match the report.
+        attestation = json.loads(artifact_text(manifest, "attestation", change_id, repo,
+                                               commit=head))
+        statuses = attestation.get("acceptance_status")
+        if not statuses:
+            return "the attestation records no Acceptance status"
+        for row in statuses:
+            if row["status"] != "works":
+                return f"Acceptance {row['acceptance']} is recorded {row['status']}, not works"
     spec = artifact_text(manifest, "spec", change_id, repo, commit=head)
     # Finalize records no status for a UI flow, so only the maintainer can accept one.
     if spec is not None and flow_lines(parse_document(spec)[1].get("UI flows", "")):
         return "the spec defines a UI flow, which no recorded status covers; the maintainer must accept"
-    if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
-        # Nothing recorded tells a report omitted as mechanically settled from
-        # a missing one, so only the maintainer can accept either.
-        if _acceptance_skip_recorded(repo, change_id, head):
-            return None
-        return "no acceptance report and no recorded skip"
-    # A `valid` status means the attestation parsed and its statuses match the report.
-    attestation = json.loads(artifact_text(manifest, "attestation", change_id, repo, commit=head))
-    statuses = attestation.get("acceptance_status")
-    if not statuses:
-        return "the attestation records no Acceptance status"
-    for row in statuses:
-        if row["status"] != "works":
-            return f"Acceptance {row['acceptance']} is recorded {row['status']}, not works"
     return None
 
 
@@ -1094,7 +1107,8 @@ def _merge_preconditions(
 
     # Disclosed after the merge, never refused (spec 'Skipping'), except that
     # a close-out request, which no one has read a report for, refuses it.
-    status = verification_status(repo, change_id)
+    # Verified, and merged with --match-head-commit, at the one candidate commit.
+    status = verification_status(repo, change_id, head=head)
     if close_out:
         blocker = _close_out_blocker(repo, change_id, head, status)
         if blocker:

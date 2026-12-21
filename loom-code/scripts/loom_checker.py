@@ -232,8 +232,10 @@ refuse the merge. Without --close-out, absent/stale local verification is
 disclosed after merge, not a gate that prevents it; no registered checks is
 not proof of testing.
 For a close-out request, --close-out refuses the merge with exit 1, before any
-remote call, unless verification is valid and every Acceptance status the
-attestation records is works; it refuses when the spec defines a UI flow. It
+remote call, unless verification of the HEAD it selected is valid and every
+Acceptance status the attestation records is works; it refuses when the spec
+defines a UI flow. A HEAD or branch that moves before the merge call refuses
+in either form. It
 reads recorded facts only, never the report's Markdown. Without a report, only
 a committed instruction to skip the acceptance test, or a delta the review
 policy skips it for, lets it merge.
@@ -554,7 +556,8 @@ state and follow its diagnostic; do not blindly repeat a write or switch routes.
 Usage: delivery [--goal local|published|merged] [--intent <path>] [--json]
 Run inside the selected repository on its identified feature branch.
 --goal defaults to published. local checks that attributable paths are committed;
-it does not check finalization or attestation. published checks the
+finalization and the attestation never decide its state, though the
+verification it discloses reads the attestation. published checks the
 matching Ready PR and required CI; merged checks merged delivery evidence.
 On an identified change, evidence carries verification: valid, absent or
 stale (<reason>) for the current content, and ordinary text prints the same

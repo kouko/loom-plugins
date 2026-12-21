@@ -59,13 +59,17 @@ in its close-out mode.
 - **Scope.** On the trunk, or on a branch with no committed intent, the
   close-out rule does not apply: report that and do not merge by any other
   route.
-- **Stop.** When land's close-out mode refuses the merge, or a close-out
-  stops before the merge while every required check passes, the request is
-  spent for the current content: ask the acceptance question about what
-  blocked. An unambiguous affirmative answer to it is acceptance in the Asked
-  way, and land then runs in its ordinary mode. A stop while a required check
-  fails or is pending asks no acceptance question; the `close-out` procedure
-  says what to report.
+- **Stop.** When land's close-out mode refuses the merge for a reason other
+  than verification, or a close-out stops before the merge while every
+  required check passes, the request is spent for the current content: ask
+  the acceptance question about what blocked. An unambiguous affirmative
+  answer to it is acceptance in the Asked way, and land then runs in its
+  ordinary mode. A refusal for absent or stale verification is not a stop and
+  never leads to the acceptance question: keep the request and return to the
+  `close-out` procedure's step 2. Any land refusal outside
+  `close-out refused:` is an obstacle the `close-out` procedure repairs with
+  the request kept. A stop while a required check fails or is pending asks no
+  acceptance question; the `close-out` procedure says what to report.
 
 On acceptance in either way, take the root of the change branch's worktree —
 `git rev-parse --show-toplevel` run from that worktree, never the
@@ -77,9 +81,10 @@ cd '<absolute worktree root>' && "<loom-code>/scripts/loom-python" --repair land
 
 `<name>` is the maintainer who accepted; it must match the intent originator or
 the PR-opening authorizer. For a close-out request, add `--close-out` to that
-land command: land then refuses the merge on unpassed verification and names
-the blocker. When the maintainer asks to keep the worktree, add
-`--keep-worktree` to that land command. Always render that absolute `cd`;
+land command: land then refuses the merge unless the recorded verification and
+Acceptance statuses pass, and names the blocker; the `close-out` procedure
+lists every refusal and what follows it. When the maintainer asks to keep the
+worktree, add `--keep-worktree` to that land command. Always render that absolute `cd`;
 never rely on the Bash tool's workdir, because Codex may report the task root
 rather than the executor worktree, and `land` acts on the worktree it runs in.
 Without `--keep-worktree`, `land` removes that worktree, so the agent's next

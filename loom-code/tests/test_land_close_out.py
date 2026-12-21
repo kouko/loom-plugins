@@ -18,6 +18,8 @@ from pathlib import Path
 
 import test_verification_status as verification_fixtures
 from loom_checker import digest
+from loom_checker import reviewers
+from loom_checker.command_handlers import land
 from loom_checker.helpers import load_manifest
 from test_land_merge import git, invoke, no_merge
 
@@ -36,17 +38,19 @@ def report(verdicts, head: str, table=None) -> str:
     )
 
 
-def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, valid=True,
-            table=None):
+def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, attestation=None,
+            valid=True, table=None, hold=False):
     """A committed change. With `verdicts`, the intent carries one Acceptance
     line per verdict and a report records them, in `table` when given; a
     production file (so the delta is not narrow) unless `code` is False;
-    plan Risks lines; a spec whose UI flows section holds `spec`; and an
-    attestation file when given. With `valid`, a real complete v2
-    attestation of the committed content, its package command declared on
-    the trunk, recording `verdicts` as the statuses."""
+    plan Risks and intent Constraints lines; a spec whose UI flows section
+    holds `spec`; and an attestation file when given. With `valid`, a real
+    complete v2 attestation of the committed content, its package command
+    declared on the trunk, recording `verdicts` as the statuses; `hold`
+    leaves it beside the repository, uncommitted, at `HELD`."""
     def write(repo: Path) -> None:
         store = repo / "docs" / "loom" / "change"
+        intent = repo / "docs" / "loom" / "intent" / "change.md"
         if valid:
             verification_fixtures.write(repo, "docs/loom/KICKOFF-DEFAULTS.md",
                                         "- package-tests: python3 -m pytest -q — fixture (2026-12-21)\n")
@@ -54,9 +58,11 @@ def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, 
             git(repo, "commit", "-qm", "declare the package command")
             git(repo, "branch", "-f", "main", "HEAD")
         if verdicts is not None:
-            intent = repo / "docs" / "loom" / "intent" / "change.md"
             intent.write_text(intent.read_text(encoding="utf-8") + "\n## Acceptance\n" + "".join(
                 f"{n}. Line {n} works.\n" for n in range(1, len(verdicts) + 1)), encoding="utf-8")
+        if constraints:
+            intent.write_text(intent.read_text(encoding="utf-8")
+                              + f"\n## Constraints\n{constraints}\n", encoding="utf-8")
         if code:
             (repo / "tool.py").write_text("print('tool')\n", encoding="utf-8")
         if risks:
@@ -87,8 +93,14 @@ def prepare(*, verdicts=None, code=True, risks="", spec=None, attestation=None, 
                                    for n, v in enumerate(verdicts or (), start=1)],
                 content_digest=digest.functional_content_digest(
                     repo, head, "change", load_manifest()))
-            (store / "attestation.json").write_text(json.dumps(payload), encoding="utf-8")
+            held = repo.parent / HELD if hold else store / "attestation.json"
+            held.write_text(json.dumps(payload), encoding="utf-8")
+            if hold:  # the candidate commit still needs a change of its own
+                verification_fixtures.write(repo, "docs/loom/change/evidence/notes.md", "held\n")
     return write
+
+
+HELD = "held-attestation.json"
 
 
 def close_out(tmp_path: Path, monkeypatch, **change):
@@ -158,16 +170,100 @@ def test_land_close_out_refuses_recorded_non_works_status(tmp_path: Path, monkey
 # A6 boundary: land_close_out_refuses_spec_with_ui_flow
 def test_land_close_out_refuses_spec_with_ui_flow(tmp_path: Path, monkeypatch) -> None:
     flow = "- runs `tool` in a terminal → prints the greeting and exits 0"
-    refused_before_merge(*close_out(tmp_path, monkeypatch, verdicts=("works",), spec=flow)[:4],
-                         "the spec defines a UI flow")
+    for name, verdicts, reason in (
+        ("all-works", ("works",), "the spec defines a UI flow"),
+        # A recorded failure is named before the flow the maintainer must accept.
+        ("line-2-fails", ("works", "fails"), "Acceptance 2 is recorded fails, not works"),
+    ):
+        refused_before_merge(*close_out(tmp_path / name, monkeypatch, verdicts=verdicts,
+                                        spec=flow)[:4], reason, name)
+        monkeypatch.undo()
+
+
+def after_verification(monkeypatch, step) -> None:
+    """Run `step` once land has computed the verification status."""
+    real = land.verification_status
+
+    def status(*args, **kwargs):
+        result = real(*args, **kwargs)
+        step()
+        return result
+    monkeypatch.setattr(land, "verification_status", status)
+
+
+def before_verification(monkeypatch, step) -> None:
+    """Run `step` after land has selected its candidate commit, before verifying it."""
+    real = land.verification_status
+
+    def status(*args, **kwargs):
+        step()
+        return real(*args, **kwargs)
+    monkeypatch.setattr(land, "verification_status", status)
+
+
+# A2 negative: land_close_out_refuses_head_moved_after_candidate
+def test_land_close_out_refuses_head_moved_after_candidate(tmp_path: Path, monkeypatch) -> None:
+    def attest() -> None:  # the attestation lands only after the candidate commit
+        repo = Path.cwd()
+        (repo / "docs/loom/change/attestation.json").write_text(
+            (repo.parent / HELD).read_text(encoding="utf-8"), encoding="utf-8")
+        verification_fixtures.commit(repo, "attest later")
+
+    monkeypatch.setattr(verification_fixtures, "CHANGE", "change")
+    before_verification(monkeypatch, attest)
+    refused_before_merge(*invoke(tmp_path / "attested-later", monkeypatch, "--accepted-by",
+                                 "kouko", "--close-out", prepare=prepare(code=False, hold=True))[:4],
+                         "verification stale (attestation is not committed", "attested-later")
+    monkeypatch.undo()
+
+    def evidence() -> None:  # verified content, then a commit the merge would not carry
+        verification_fixtures.write(Path.cwd(), "docs/loom/change/evidence/late.md", "late\n")
+        verification_fixtures.commit(Path.cwd(), "late evidence")
+
+    before_verification(monkeypatch, evidence)
+    rc, out, err, calls, _ = close_out(tmp_path / "moved", monkeypatch, code=False)
+    assert rc == 1 and no_merge(calls), out
+    assert "HEAD or branch changed" in err, err
+
+
+def unreadable_delta(monkeypatch, readable_reads: int) -> None:
+    """After verification, the committed delta reads `readable_reads` more
+    times and is then unavailable, as when the trunk ref disappears."""
+    real = reviewers.committed_branch_delta
+    reads: list[int] = []
+    armed: list[bool] = []
+
+    def delta(*args, **kwargs):
+        if armed:
+            reads.append(1)
+            if len(reads) > readable_reads:
+                return None
+        return real(*args, **kwargs)
+    for module in (land, reviewers):
+        monkeypatch.setattr(module, "committed_branch_delta", delta)
+    after_verification(monkeypatch, lambda: armed.append(True))
+
+
+# A6 negative: land_close_out_refuses_unreadable_delta
+def test_land_close_out_refuses_unreadable_delta(tmp_path: Path, monkeypatch) -> None:
+    for name, change, readable_reads in (
+        ("unreadable-narrow", {"code": False}, 0),
+        ("non-narrow-then-unavailable", {}, 1),
+    ):
+        unreadable_delta(monkeypatch, readable_reads)
+        refused_before_merge(*close_out(tmp_path / name, monkeypatch, **change)[:4],
+                             "no acceptance report and no recorded skip", name)
+        monkeypatch.undo()
 
 
 # A6 positive: land_close_out_merges_with_recorded_skip_and_no_report
 def test_land_close_out_merges_with_recorded_skip_and_no_report(
     tmp_path: Path, monkeypatch
 ) -> None:
-    merged(*close_out(tmp_path, monkeypatch,
-                      risks="skipped-by-instruction: acceptance-test 2026-12-21")[:4])
+    skip = "skipped-by-instruction: acceptance-test 2026-12-21"
+    for name, change in (("plan-risks", {"risks": skip}), ("intent-constraints", {"constraints": skip})):
+        merged(*close_out(tmp_path / name, monkeypatch, **change)[:4], name)
+        monkeypatch.undo()
 
 
 # A6 negative: land_close_out_refuses_report_absent_without_skip

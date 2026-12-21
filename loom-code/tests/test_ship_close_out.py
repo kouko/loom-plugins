@@ -215,10 +215,11 @@ def test_close_out_runs_missing_verification_first() -> None:
     text = _close_out()
     _assert_pinned(
         text,
-        "Obtain a missing or stale attestation or acceptance test report through "
-        "`loom-code:closing-review` before any merge.",
-        ("btain", "`loom-code:closing-review`", "missing or stale", "attestation",
-         "acceptance test report", "before any merge"),
+        "When it reads `absent` or `stale (<reason>)`, obtain verification through "
+        "`loom-code:closing-review` before any merge, then observe again.",
+        ("When it reads `absent` or `stale (<reason>)`",
+         "obtain verification through `loom-code:closing-review`", "before any merge",
+         "then observe again"),
     )
     _assert_pinned(
         text,
@@ -262,6 +263,17 @@ def test_close_out_runs_missing_verification_first() -> None:
         "Then ask the acceptance question once, stating that reason.",
         ("ask the acceptance question once", "stating that reason"),
     )
+    # Only a committed skip line reaches land; a skip given at Ship is in the PR body.
+    _assert_pinned(
+        text,
+        "A skip given before closing-review is committed by that station's skip rule.",
+        ("skip given before closing-review", "committed by that station's skip rule"),
+    )
+    _assert_pinned(
+        text,
+        "A skip given at Ship goes only into the PR body, so the close-out asks once.",
+        ("skip given at Ship", "goes only into the PR body", "close-out asks once"),
+    )
 
 
 # A2 negative
@@ -284,40 +296,51 @@ def test_close_out_blocks_merge_on_unpassed_line() -> None:
     # Land reads no Markdown; the executor reads the two disclosure sections.
     _assert_pinned(
         text,
-        "Read the committed acceptance test report yourself: when it states that "
-        "existing data was changed, or its open-questions section lists anything, "
-        "stop before the merge as a maintainer decision.",
-        ("ead the committed acceptance test report yourself", "existing data was changed",
-         "open-questions section lists anything", "stop before the merge as a maintainer decision"),
+        "Read the committed acceptance test report yourself before step 5 and stop "
+        "before the merge as a maintainer decision when either disclosure section "
+        "discloses something.",
+        ("ead the committed acceptance test report yourself",
+         "stop before the merge as a maintainer decision",
+         "either disclosure section discloses something"),
     )
-    # Only a `close-out refused:` reason stops the chain; every other land
-    # refusal is an obstacle repaired with the request kept.
+    # Three classes of land refusal: verification returns to step 2 with the
+    # request kept; a recorded result spends it; an obstacle is repaired.
     _assert_pinned(
         text,
-        "When land refuses with `close-out refused:`, stop before the merge and "
-        "report the blocker it names.",
-        ("stop before the merge", "report the blocker it names",
-         "When land refuses with `close-out refused:`"),
+        "On `close-out refused: verification absent` or `close-out refused: "
+        "verification stale (<reason>)`, keep the close-out request and return to step 2.",
+        ("keep the close-out request", "return to step 2",
+         "`close-out refused: verification absent`", "verification stale"),
+    )
+    assert _always_negated(text, "A verification refusal")
+    _assert_pinned(
+        text,
+        "On any other `close-out refused:` reason, stop before the merge and report the "
+        "blocker it names.",
+        ("On any other `close-out refused:` reason", "stop before the merge",
+         "report the blocker it names"),
     )
     _assert_pinned(
         text,
-        "Every other land refusal, such as a branch behind or conflicting with the "
-        "trunk or a failed or pending check, is an obstacle: repair it as Obstacles "
-        "describes, keep the close-out request, and run land again.",
-        ("Every other land refusal", "is an obstacle", "behind or conflicting with the trunk",
-         "failed or pending check", "keep the close-out request", "run land again"),
+        "Any land refusal outside `close-out refused:`, such as a branch behind or "
+        "conflicting with the trunk or a failed or pending check, is an obstacle: repair "
+        "it as Obstacles describes, keep the close-out request, and run land again.",
+        ("is an obstacle", "keep the close-out request", "outside `close-out refused:`",
+         "behind or conflicting with the trunk", "failed or pending check", "run land again"),
     )
-    # The request is spent only by a close-out refusal or a stop on green checks.
+    # The request is spent only by a recorded-result refusal or a stop on green checks.
     land = _land()
     _assert_pinned(
         land,
-        "When land's close-out mode refuses the merge, or a close-out stops before "
-        "the merge while every required check passes, the request is spent for the "
-        "current content: ask the acceptance question about what blocked.",
+        "When land's close-out mode refuses the merge for a reason other than "
+        "verification, or a close-out stops before the merge while every required "
+        "check passes, the request is spent for the current content: ask the "
+        "acceptance question about what blocked.",
         ("When land's close-out mode refuses the merge",
-         "ask the acceptance question about what blocked",
+         "ask the acceptance question about what blocked", "for a reason other than verification",
          "while every required check passes", "request is spent for the current content"),
     )
+    assert _always_negated(land, "absent or stale verification")
     assert _always_negated(land, "required check fails or is pending")
     _assert_pinned(
         land,
@@ -383,16 +406,27 @@ def test_close_out_reports_each_step() -> None:
     _assert_pinned(
         text,
         "Attach the acceptance test report when one exists, repeat every important "
-        "finding the review dismissed, and disclose each skipped or waived step.",
+        "finding the review dismissed, which the report's `I decided for you` section "
+        "lists, and disclose each skipped or waived step.",
         ("Attach", "acceptance test report when one exists",
-         "important finding the review dismissed", "skipped or waived step"),
+         "important finding the review dismissed", "`I decided for you` section",
+         "skipped or waived step"),
     )
     # Land's `next:` checkout may be a primary checkout on another branch.
     _assert_pinned(
         text,
-        "After land, read the branch of the checkout land's `next:` line names and "
-        "confirm that its HEAD contains the merge commit.",
-        ("confirm", "HEAD contains the merge commit", "`next:` line", "read the branch"),
+        "After land, when it prints a `next:` line, use the checkout that line names.",
+        ("After land", "use the checkout that line names", "`next:` line"),
+    )
+    _assert_pinned(
+        text,
+        "Otherwise use the checkout land ran in.",
+        ("use", "the checkout land ran in"),
+    )
+    _assert_pinned(
+        text,
+        "Then confirm that the trunk's HEAD there contains the merge commit.",
+        ("confirm", "trunk's HEAD there contains the merge commit"),
     )
     _assert_pinned(
         text,

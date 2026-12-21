@@ -189,7 +189,11 @@ RULES: list[tuple[str, str]] = [
         "originator or publication authorizer, a live PR body with the nine contextual "
         "headings, one open PR whose head is HEAD, every check passed (not only required "
         "ones), and a MERGEABLE state other than BLOCKED, DIRTY, BEHIND, UNSTABLE, or DRAFT. "
-        "No attestation is required; an absent or stale one is printed after the merge.",
+        "In ordinary mode no attestation is required; an absent or stale one is printed after "
+        "the merge. With --close-out, land refuses before any remote call unless verification "
+        "of the candidate commit is valid, every Acceptance status the attestation records is "
+        "works, a report or a recorded acceptance-test skip exists, and the spec defines no UI "
+        "flow. In either mode land refuses if HEAD or the branch moves before the merge call.",
     ),
     (
         "land.verify",
