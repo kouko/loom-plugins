@@ -8,24 +8,9 @@ from pathlib import Path
 import pytest
 
 from loom_checker.command_handlers import publish
-from test_delivery import delivery
+from test_delivery import delivery, reviewed_delivery
 from test_loom_publish import git
 import test_verification_status as verification_fixtures
-
-
-@pytest.fixture
-def reviewed_delivery(delivery, monkeypatch):
-    repo, _, calls, pr, _ = delivery
-    monkeypatch.setattr(verification_fixtures, "CHANGE", "change")
-    verification_fixtures.write(repo, "src.py", "VALUE = 1\n")
-    verification_fixtures.write(repo, "docs/loom/KICKOFF-DEFAULTS.md",
-                                "- package-tests: python3 -m pytest -q — fixture (2026-09-22)\n")
-    verification_fixtures.commit(repo, "reviewed work")
-    verification_fixtures.commit_attestation(repo, verification_fixtures.attestation(repo),
-                                            "docs/loom/change/attestation.json")
-    assert publish.verification_status(repo, "change") == "valid"
-    calls.head = calls.remote_head = pr["head"]["sha"] = git(repo, "rev-parse", "HEAD")
-    return delivery
 
 
 def stop(monkeypatch, repo, host=None, **payload):

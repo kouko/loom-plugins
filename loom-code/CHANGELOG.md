@@ -6,6 +6,7 @@
 - Under a close-out request Ship first obtains missing or stale verification through closing-review, and merges only when the attestation matches the current content and every line of a required acceptance test report reads `works`. Any other verdict, an open question in the report, or changed existing data stops before the merge.
 - CI failures, trunk conflicts and a release version another change has taken are repaired and retried; blockers that need the maintainer still stop, naming the step reached and the steps done. The final report states the observed result of each step and never reports an unfinished step as complete.
 - Startup guidance names the close-out request at the final decision point.
+- The read-only `delivery` observation now reports the verification status of the current content (`valid`, `absent` or `stale (<reason>)`) as `verification` in its evidence and in its text output; its state, completeness and exit status are unchanged.
 - budget-exception: ship.close-out-verified-before-merge — one marked prose gate blocks a close-out merge on unpassed verification; it is prose because this change keeps the land command's interface fixed, and it retires no existing mechanism. Regression eval `loom-code/tests/test_ship_close_out.py::test_close_out_blocks_merge_on_unpassed_line`.
 
 ## [3.107.0] — 2026-12-17 — Load Ship procedures by operation

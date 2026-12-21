@@ -12,10 +12,13 @@ between them, and note the observed result of each step as it ends.
 1. **Commit.** Finish the commits the change still owes by the repository's
    existing commit and cleanup rules.
 2. **Verify.** Run the read-only `delivery` observation in the entry for the
-   committed content and read the verification status it computes. When it
-   shows a missing or stale attestation, or a required acceptance test report
-   is absent, obtain them through `loom-code:closing-review` before any merge,
-   then observe again.
+   committed content and read the verification status in its evidence, under
+   the key `verification`: `valid` means an attestation matches the current
+   content, `absent` means the change has none, and `stale (<reason>)` gives
+   the reason one fails to match. When it reads `absent` or `stale`, a missing
+   or stale attestation, or a required acceptance test report is absent,
+   obtain them through `loom-code:closing-review` before any merge, then
+   observe again.
 3. **Publish.** Push and open or reuse the PR through the entry's `draft` and
    `open` procedures. For a legacy intent, one that lacks the recorded
    `publication:` authorization, take the close-out request as the one
@@ -29,11 +32,12 @@ between them, and note the observed result of each step as it ends.
 
 <!-- gate: ship.close-out-verified-before-merge -->
 Decide from two recomputed inputs: the verification status the read-only
-`delivery` observation computes for the current content, and the Verdict
-column of the committed acceptance test report. Disregard any pass you
-remember from earlier in the session. Merge only when that status shows an
-attestation matching the current content and, where an acceptance test report
-is required, every row of its Verdict column reads `works`. Stop before the
+`delivery` observation reports as `verification` in its evidence for the
+current content, and the Verdict column of the committed acceptance test
+report. Disregard any pass you remember from earlier in the session. Merge
+only when that status reads `valid`, an attestation matching the current
+content, and, where an acceptance test report is required, every row of its
+Verdict column reads `works`. Stop before the
 merge on any other verdict and name the row that blocked. Stop before the
 merge as well when the report states that existing data was changed, or when
 its last section lists an open question; that section is headed "Things I am

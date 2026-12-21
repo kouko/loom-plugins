@@ -345,7 +345,9 @@ def observe_delivery(
                           "Select the identified change's canonical committed intent.")
         head = git_text(repo, "rev-parse", "HEAD")
         branch = current_branch(repo)
-        evidence.update(change_id=change_id, head=head, branch=branch)
+        # Information only: no state, completeness or next action depends on it.
+        evidence.update(change_id=change_id, head=head, branch=branch,
+                        verification=verification_status(repo, change_id, head=head))
         if not branch or not git_ok(repo, "check-ref-format", "--branch", branch):
             return result("unconfirmed", "a safe symbolic feature branch is required",
                           "Preserve the current work on a named feature branch before continuing.")
@@ -651,7 +653,10 @@ def cmd_delivery(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
     if as_json:
         out.write(json.dumps({**asdict(observed), "suggested_next": observed.next}, ensure_ascii=False) + "\n")
     else:
-        out.write(f"Delivery {observed.state}: {observed.reason}\nnext: {observed.next}\n")
+        verification = observed.evidence.get("verification")
+        out.write(f"Delivery {observed.state}: {observed.reason}\n"
+                  + (f"verification: {verification}\n" if verification else "")
+                  + f"next: {observed.next}\n")
         write_suggestion(observed.next, err)
     return 0 if observed.complete else 1
 
