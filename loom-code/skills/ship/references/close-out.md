@@ -37,16 +37,23 @@ Land's close-out mode decides from the committed tree: it refuses the merge
 unless verification reads `valid` and every row of the Verdict column reads
 `works` in the committed acceptance test report. It also refuses when the
 report lists an open question or states that existing data was changed. When
-land refuses, stop before the merge and report the blocker it names; the land
-procedure says what the maintainer may decide next.
+land refuses with `close-out refused:`, stop before the merge and report the
+blocker it names; the land procedure says what the maintainer may decide next.
+Every other land refusal, such as a branch behind or conflicting with the
+trunk or a failed or pending check, is an obstacle: repair it as Obstacles
+describes, keep the close-out request, and run land again.
 
 An acceptance test the maintainer told the flow to skip, recorded by a
 committed `skipped-by-instruction: acceptance-test` line, and one the review
 policy skips for a narrow change stay skipped and are not invented. Land's
 close-out mode accepts either record in place of the report. Any other absent
 report makes land refuse, and that refusal goes to the acceptance question
-like any other close-out stop. The final report discloses each skip. Step 2
-re-runs only verification that is missing or stale.
+like any other close-out stop. That includes a report closing-review omitted
+because every Acceptance line was settled mechanically, since nothing
+recorded tells that omission apart from a missing report: ask the acceptance
+question once, and say that the report was omitted because every line was
+settled mechanically. The final report discloses each skip. Step 2 re-runs
+only verification that is missing or stale.
 
 ### Obstacles
 
