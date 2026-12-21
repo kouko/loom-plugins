@@ -4,15 +4,32 @@
 The land procedure owns merge consent. These cases pin the sentences that
 let a close-out request stand in for the acceptance question, and the ones
 that keep the question, and the PR-opening boundary, in every other case.
+The close-out procedure owns the chain a request starts: verification before
+merge, repairs, the stops that remain, and the final report.
 """
 from __future__ import annotations
 
 from prose_pin import affirms, has_negation, split_sentences
-from test_ship_station_text import SHIP, _procedure
+from test_ship_station_text import GATE_CLOSE, SHIP, _gate_regions, _procedure
+
+GATE_OPEN = "<!-- gate: ship.close-out-verified-before-merge -->"
 
 
 def _land() -> str:
     return " ".join(_procedure("land").split())
+
+
+def _close_out() -> str:
+    return " ".join(_procedure("close-out").split())
+
+
+def _close_out_gate() -> str:
+    """The prose inside the close-out procedure's one marked gate."""
+    raw = _procedure("close-out")
+    regions = [raw[start:end] for start, end in _gate_regions(raw)]
+    assert len(regions) == 1 and regions[0].startswith(GATE_OPEN), regions
+    assert regions[0].endswith(GATE_CLOSE)
+    return " ".join(regions[0].removeprefix(GATE_OPEN).removesuffix(GATE_CLOSE).split())
 
 
 def _always_negated(text: str, literal: str) -> bool:
@@ -84,3 +101,115 @@ def test_pr_opening_alone_is_not_acceptance() -> None:
     land = _land()
     for literal in ("Opening the PR", "`publication: automatic`"):
         assert _always_negated(land, literal), literal
+
+
+# A2 positive
+def test_close_out_runs_missing_verification_first() -> None:
+    text = _close_out()
+    _assert_pinned(
+        text,
+        "Obtain a missing or stale attestation or acceptance test report through "
+        "`loom-code:closing-review` before any merge.",
+        ("btain", "`loom-code:closing-review`", "missing or stale", "attestation",
+         "acceptance test report", "before any merge"),
+    )
+    _assert_pinned(
+        _close_out_gate(),
+        "Decide from two recomputed inputs: the status the `delivery` observation "
+        "computes for the current content, and the Verdict column of the committed "
+        "acceptance test report.",
+        ("Decide", "recomputed inputs", "`delivery` observation", "current content",
+         "Verdict column", "committed acceptance test report"),
+    )
+
+
+# A2 negative
+def test_close_out_blocks_merge_on_unpassed_line() -> None:
+    gate = _close_out_gate()
+    _assert_pinned(
+        gate,
+        "Merge only when the attestation matches the current content and every "
+        "row of the Verdict column reads `works`.",
+        ("Merge only when", "attestation", "current content", "every row",
+         "Verdict column", "`works`"),
+    )
+    _assert_pinned(
+        gate,
+        "Stop before the merge on any other verdict and name the row that blocked.",
+        ("Stop before the merge", "any other verdict", "name the row that blocked"),
+    )
+    _assert_pinned(
+        gate,
+        "Stop before the merge as well when the report states that existing data "
+        "was changed, or when its last section lists an open question.",
+        ("Stop before the merge", "existing data was changed", "lists an open question"),
+    )
+    assert '"Things I am not sure you want"' in gate
+
+
+# A3 positive
+def test_close_out_repairs_ci_conflict_version() -> None:
+    _assert_pinned(
+        _close_out(),
+        "Repair a failed required check through the `ci` procedure, bring a branch "
+        "that conflicts with or is behind the trunk up to date with `sync-trunk`, "
+        "move a taken release version to the next free one, and retry until the "
+        "merge completes.",
+        ("Repair", "`ci` procedure", "failed required check", "conflicts with or is behind",
+         "sync-trunk", "release version", "retry until the merge completes"),
+    )
+
+
+# A3 boundary
+def test_close_out_names_remaining_stops() -> None:
+    text = _close_out()
+    _assert_pinned(
+        text,
+        "Stop for every blocker those procedures already report, and for a "
+        "non-convergent review, a privacy-gate block, a repository-protection setup "
+        "question, and any step that would discard existing work.",
+        ("Stop", "every blocker", "already report", "non-convergent review",
+         "privacy-gate block", "repository-protection setup question",
+         "discard existing work"),
+    )
+    _assert_pinned(
+        text,
+        "On a stop, name the step you stopped at and the steps already done.",
+        ("name", "step you stopped at", "steps already done"),
+    )
+
+
+# A4 positive
+def test_close_out_reports_each_step() -> None:
+    text = _close_out()
+    _assert_pinned(
+        text,
+        "End with a final report that states the observed result of each step: "
+        "commit, verification, push, PR, checks, merge, removal of the remote branch, "
+        "removal of the local branch, and the return to the trunk.",
+        ("End", "observed result of each step", "commit", "verification", "push", "PR",
+         "checks", "merge", "remote branch", "local branch", "trunk"),
+    )
+    _assert_pinned(
+        text,
+        "Attach the acceptance test report when one exists, repeat every important "
+        "finding the review dismissed, and disclose each skipped or waived step.",
+        ("Attach", "acceptance test report when one exists",
+         "important finding the review dismissed", "skipped or waived step"),
+    )
+
+
+# A4 negative
+def test_close_out_never_reports_unfinished_as_done() -> None:
+    text = _close_out()
+    _assert_pinned(
+        text,
+        "Report the close-out as complete only when every step is finished and "
+        "confirmed.",
+        ("Report", "complete only when every step is finished and confirmed"),
+    )
+    _assert_pinned(
+        text,
+        "Report it as incomplete and name each unfinished or unconfirmed step.",
+        ("eport it as incomplete", "name each unfinished or unconfirmed step"),
+    )
