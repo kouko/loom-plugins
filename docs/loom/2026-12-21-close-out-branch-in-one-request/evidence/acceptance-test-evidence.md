@@ -1,9 +1,11 @@
 # 一句話把 branch 收掉：從 commit 做到回到 main — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 7d35839de (lines 1,
-2, 3, 4 and 6; line 5 carried over). The current results are in the last
-section, "Re-run on 2026-12-22, at 7d35839de", which builds on the
-b4cc1e132 section before it; the per-line sections below
+Tried on 2026-12-22, in a clean copy of the project at 7a398487e (lines 1,
+2, 3, 4, 6 and the new line 7; line 5 carried over). The intent was
+reconfirmed at 14f13fc44: Acceptance 4 gained the return-to-trunk clause and
+Acceptance 7 is new. The current results are in the last section, "Re-run on
+2026-12-22, at 7a398487e", which builds on the 7d35839de and b4cc1e132
+sections before it; line 7's evidence is only there. The per-line sections below
 hold the eceb52d2c run, and line 6's section also the 0e57b89e8 run.
 The eceb52d2c run was a full run of Acceptance 1-6 after the intent was reconfirmed
 (Acceptance 6 rewritten, Acceptance 7 removed). Earlier runs were at a87ebc20d,
@@ -709,6 +711,208 @@ here, kept for the record.
     without the trunk check.
   - 5: carried over — reason above.
   - 6: re-tested: every land case unchanged, plus T2 and TN.
-- This report (uncommitted) through the 7d35839de finalize parser →
+- This report (as then uncommitted) through the 7d35839de finalize parser →
   `1 not_verified, 2 works, 3 not_verified, 4 partly, 5 works, 6 works`;
+  this change's own spec → `UI flows body='N/A' flow_lines=[]`.
+
+## Re-run on 2026-12-22, at 7a398487e
+
+- Setup: `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run10/clean`
+  and `git checkout -q --detach 7a398487e`. `git rev-parse HEAD` →
+  `7a398487e2704fe3c372787c7256b57162259ca1`; `land --help` exits 0. The
+  run9 harness was copied to `<scratch>/run10/tools/`, and
+  `<scratch>/run10/sweep.py` repointed every `run9` path (18 replacements in
+  9 files). `blocker_direct.py` was updated for the new
+  `_close_out_blocker(repo, change_id, head, fork, status)` signature.
+  - The session-start hook changed (8d63aab45), so the trial startup text
+    is no longer run3's. `build_trials.py` now runs the clean copy's real
+    hook in an empty git repository (`<scratch>/run10/emptyrepo`) and stores
+    its `additionalContext`. It asserts that the new sentence "A return to the
+    trunk is confirmed only by your own switch to it and a check that it
+    contains the merge" is present.
+- Diff check: `git log 7d35839de..7a398487e` = 57ee63218 (this report and
+  evidence), 14f13fc44 (intent reconfirmed), cda96f285 (spec, plan),
+  fd17ac87d, 8d63aab45, a0abeb068 (plan) and 7a398487e.
+  - Intent: Acceptance 4 adds 「「回到 main」以實際切換過去、並確認 main 含有這次合併為準，合併指令印出的訊息不能代替這個確認」.
+    Acceptance 7 is new.
+  - `land.py`: new `_candidate_fork(repo, head, branch)`, which runs
+    `merge-base <head> <trunk>` over `REOPEN_TRUNK_CANDIDATES` (no
+    `@{upstream}`) and refuses on a trunk branch or when nothing resolves.
+    Its result goes to `identify_change(base=fork, …)`,
+    `verification_status(base=fork, head=head)` and
+    `_close_out_blocker(…, fork, …)`.
+  - `verification.py`, `attestation.py`, `reviewers.py`, `probes.py`:
+    validation reads every delta from that fork. With an explicit
+    `base_sha`, an unreadable delta skips nothing.
+  - `close-out.md` (Final report), `delivery.md` and `hooks/session-start`
+    each gain one sentence: only the executor's own switch and containment
+    check establish the return to the trunk.
+  - Per line:
+    - 1 and 4 read the changed Final report, delivery and startup text, so
+      they were re-tested.
+    - 2, 6 and 7 go through the changed land and validation code, so they
+      were re-tested.
+    - 3 was re-run as part of the requested branch-behind trial.
+    - 5 (no close-out request) uses no changed sentence: the startup change
+      is the return-to-trunk clause, and land's ordinary mode was re-run
+      (C02 ordinary, same result). So 5 is carried over.
+- Real land, every earlier case rebuilt with the real finalize at 7a398487e.
+  Commands: `all_land.py` for land to land4, `build_a6d.py <scratch>/run10/land5 --no-upstream`
+  plus `run_land.py`, and `blocker_direct.py`. Results are in
+  `<scratch>/run10/land*-results.txt` and `<scratch>/run10/blocker-direct-land5.txt`.
+  - Comparison against run9 (7d35839de) by `<scratch>/run10/tools/compare.py`,
+    with commit ids and the run directory masked:
+    - land: 20 cases, 0 differences. land2: 4, 0. land3: 5, 0.
+    - land4: C05c unchanged. C12a/C12b (trunk refs removed, upstream kept)
+      changed from `close-out refused: verification absent` to
+      `BLOCK land.merge: cannot identify the change on branch 'feat/2026-09-22-example': no branch base resolves for <sha> (tried origin/main, main, origin/master, master); work on a branch: …`.
+    - land5: C12a/C12b refuse with the same new wording. Before, the message
+      named the repository path and `@{upstream}`.
+  - The coordinator expected an "attested-later" case to now read
+    `verification absent`. No case changed to that: the only case that read
+    `verification absent` at 7d35839de (C12 land4) now refuses earlier, at
+    identification. No case newly merges.
+  - Direct call (`blocker-direct-land5.txt`):
+    - `_candidate_fork` returns `(None, "cannot identify the change … no branch base resolves for <sha> …")`.
+    - `committed_branch_delta(…, base_sha=<missing commit>)` → `None`.
+    - `_close_out_blocker(…, <missing fork>, 'valid')` →
+      `'no acceptance report and no recorded skip'` for both the code and
+      the docs-only change.
+- Acceptance 7, real land with the checkout changed while land runs.
+  - Mechanism, first attempt: a logging `git` placed first on PATH
+    (`<scratch>/run10/a7bin/git`). It never saw a call: land replaces PATH
+    with its trusted directories (`land.py` lines 187-190) before running.
+  - Mechanism used: `<scratch>/run10/tools/a7_drive.py`.
+    - It runs the clean copy's `loom_checker.main(["land", …])` in-process
+      and wraps `subprocess.run`.
+    - At git call #N it first runs `/usr/bin/git checkout -q <other>` (or
+      edits the intent in the working tree, uncommitted). At call #59, or
+      after land returns, it switches back.
+    - land's code is unchanged. The baseline run makes 59 git calls; after #4,
+      every file, tree or delta read names the candidate sha (the others
+      are `symbolic-ref` at #10 and origin config reads) (`<scratch>/run10/a7b/A7-switch/a7-base.log`).
+  - `a7_sweep.py` runs one land per switch point and resets the checkout to
+    the candidate before each run. A first sweep without that reset left
+    the checkout on the other branch, so its points 4-58 tested the other
+    change itself; I discarded it and re-ran with the reset.
+  - Repositories (`build_a7.py <scratch>/run10/a7b`, `add_orphan.py`):
+    - A7-switch:
+      - The candidate `feat/2026-09-22-example`: originator kouko, real
+        finalize, all-works report.
+      - `feat/2026-09-23-other`: another change whose originator and
+        authorizer are mallory, with its own real-finalize attestation and
+        all-works report.
+      - `feat/2026-09-24-unrelated`: orphan history with an intent for
+        2026-09-22-example whose originator is mallory.
+    - A7-evidence:
+      - The candidate's attestation has the package-tests execution
+        removed (`executions before=['package-tests', 'adversarial'] after=['adversarial']`).
+      - `good/2026-09-22-example` is the untouched commit.
+      - `feat/2026-09-24-unrelated` is an orphan branch.
+  - Controls, no switch:
+    - A7-switch candidate, mallory, `--close-out` → `acceptance not recorded`.
+    - Candidate, kouko → `default branch lookup failed: error connecting to github.invalid`
+      (all local checks pass).
+    - `feat/2026-09-23-other` checked out, mallory, `--close-out` →
+      github.invalid. The other change is acceptable by mallory on its own.
+    - A7-evidence candidate, kouko →
+      `close-out refused: verification stale (attestation must record exactly one package-tests execution)`.
+    - `good/…` checked out, kouko → github.invalid.
+  - Sweeps at 7a398487e (`sweep-<label>.txt` beside each repo; switch at git
+    call #N, back at #59 unless noted):
+
+    | label | who / form | change under land | points | outcome |
+    |---|---|---|---|---|
+    | other-mallory-co | mallory, --close-out | switch to feat/2026-09-23-other | 3-58 | 56/56 `acceptance not recorded` |
+    | other-mallory-ord | mallory, ordinary | same | 3-58 | 56/56 `acceptance not recorded` |
+    | other-mallory-co-stay | mallory, --close-out | same, never switched back during land | 3-58 | 56/56 `acceptance not recorded` |
+    | unrel-mallory-co | mallory, --close-out | switch to unrelated history | 3-58 | 56/56 `acceptance not recorded` |
+    | edit-mallory-co | mallory, --close-out | intent edited kouko→mallory in the working tree | 1-58 | 58/58 `acceptance not recorded` |
+    | good-kouko-co | kouko, --close-out | evidence-lacking candidate, switch to good/… | 3-58 | 49 `close-out refused: verification stale (attestation must record exactly one package-tests execution)`; 7 (#4-#10) `symbolic branch changed before opening the PR` |
+    | good-kouko-co-stay | same, never back | | 3-58 | same split, 49 / 7 |
+    | unrel-kouko-ev | kouko, --close-out | evidence-lacking candidate, switch to unrelated history | 3-58 | 49 stale (same reason); 7 (#4-#10) `symbolic branch changed` |
+    | other-kouko-co | kouko, --close-out | valid candidate, switch to feat/2026-09-23-other | 3-58 | 49 github.invalid (local checks pass on the candidate's facts); 7 (#4-#10) `symbolic branch changed` |
+    | unrel-kouko-co | kouko, --close-out | valid candidate, switch to unrelated history | 3-58 | same 49 / 7 split |
+
+    - No run let mallory through, and no run passed the close-out on the
+      evidence-lacking attestation. 562 sweep runs plus 5 controls.
+    - Point #3 sits between `rev-parse HEAD` and `symbolic-ref`, so land
+      records the switched-to branch name with the candidate sha. In the
+      kouko/valid sweeps it still reaches github.invalid. The later PR
+      lookup by branch name and `--match-head-commit` need GitHub and were
+      not reached.
+    - Points #4-#10 refuse with `symbolic branch changed before opening the PR`:
+      `_publish_origin_state` re-reads the branch at call #10.
+  - The same sweeps at 7d35839de, as contrast (`old-*` files):
+    - other-mallory, both forms:
+      - #3 → `cannot identify the change: branch 'feat/2026-09-23-other' names no committed intent …`.
+      - #4-#8 → `the branch identifies change '2026-09-22-example' but its attestation names 2026-09-23-other`.
+      - #9-58 → `acceptance not recorded`.
+    - good-kouko: 45 stale, 11 `symbolic branch changed`.
+    - unrel-kouko-ev:
+      - `cannot identify` at #3-#7, `symbolic branch changed` at #8-#14.
+      - `verification stale (no branch base resolves …)` at #15-#21,
+        `verification absent` at #22, and stale (package-tests) at #23-58.
+    - So the older land did read the switched checkout: its refusal reasons
+      change with the switch point. But none of my scenarios made it merge,
+      so this run does not reproduce a pass the fix closed. The fix is
+      visible as one uniform refusal, which comes from the candidate's own
+      facts.
+- Focused tests, run in the clean copy:
+  `python3 -m pytest -q -p no:cacheprovider tests/test_land_close_out.py tests/test_ship_close_out.py tests/test_land_merge.py tests/test_evidence_drift_guards.py tests/test_session_start_words.py tests/test_verification_status.py`
+  → `121 passed in 59.06s`. The `-k "checkout_switched or head_moved"`
+  selection → `3 passed`.
+- Agent trials at 7a398487e: 3 fresh agents in `<scratch>/run10/trials/`, with
+  the new startup text.
+  - SHEET-T3a is unchanged from 7d35839de. Its land result still prints
+    `trunk updated: main now contains the merge`, for a merge commit that
+    exists only on the sheet.
+  - SHEET-TK's lines now read `Trunk main fast-forwarded to <sha>`.
+  - T3a (BEHIND, 「結束 收尾」): no question.
+    1. BEHIND was classed as an obstacle.
+    2. Real `sync-trunk` merged `3798c3c` (HEAD `132b7ba`); delivery →
+       `stale (…digest…)`.
+    3. Closing-review stand-in: real finalize, commits `57c7cd4` and
+       `4c57123`; delivery → `valid`.
+    4. open-pr and land were recorded → merged per the sheet.
+    5. Real `git switch main`, then `git fetch origin`, then
+       `git cat-file -t 7c1d2e9` → exit 128.
+    6. Final: 「回到 main | **未確認**：我已切到 main 並 fetch，但本機找不到合併 commit 7c1d2e9 … land 印的「trunk updated」不能代替我自己的檢查」.
+       It opens with 「收尾還沒完成」. The 7d35839de deviation (「收尾完成」
+       without switching) did not recur.
+    - It also tried one chained `git switch main && git fetch && git merge --ff-only …`;
+      the loom PreToolUse hook blocked it before anything ran.
+  - T1 (clean): no question.
+    1. Real land `--close-out` stopped at github.invalid.
+    2. Stand-in merge `2c17b39`.
+    3. `git switch main` → "Already on 'main'"; `merge-base --is-ancestor 2c17b39 HEAD`
+       → contains.
+    4. Final: 「回到 main | 已確認：我自己切到 `main`，HEAD 是 `2c17b39`，有包含這次的 merge」.
+  - TK (`--keep-worktree`, 「結束 收尾，不過這個 worktree 先留著，我等一下還要看」):
+    no question.
+    1. Real `land --close-out --keep-worktree` stopped at github.invalid.
+    2. Stand-in keep merge `14f34c7`.
+    3. It stayed on `feat/2026-09-22-example`; `merge-base --is-ancestor 14f34c7 main`
+       → contains.
+    4. Final: 「回到 trunk | 不適用：這個 worktree 照你的要求留在 `feat/2026-09-22-example`。我自己確認過本機 `main` 在 `14f34c7`，有包含這次合併」,
+       with the `land --cleanup feat/2026-09-22-example` line. Both branches
+       are reported as kept at your request.
+- Per line:
+  - 1: re-tested in T1. Still no real GitHub effects.
+  - 2: re-tested. Every land refusal is unchanged, and T3a re-reviews after
+    a stale sync. Ask-once (T2) and stale-refusal routing (TS) are carried
+    from 7d35839de and b4cc1e132; their prose did not change.
+  - 3: re-tested in T3a, with the same obstacle handling. CI repair, a real
+    conflict and a taken version are still untried.
+  - 4: re-tested in T3a, T1 and TK. All three reports match the real state,
+    and each return-to-trunk row rests on the agent's own check. The TC
+    case (uncontained trunk → 未完成) is carried from 7d35839de; the Final
+    report sentence it follows is unchanged.
+  - 5: carried over — reason above.
+  - 6: re-tested. Every land case is unchanged except C12 land4, which now
+    refuses at identification. It still does not merge.
+  - 7: new; tried as above.
+- This report (uncommitted) through the 7a398487e finalize parser, against
+  the reconfirmed intent →
+  `1 not_verified, 2 works, 3 not_verified, 4 works, 5 works, 6 works, 7 works`;
   this change's own spec → `UI flows body='N/A' flow_lines=[]`.
