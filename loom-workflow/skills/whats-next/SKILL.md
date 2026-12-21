@@ -105,18 +105,20 @@ state that evidence supports.
 | Document or report | Re-read it against the request's acceptance conditions; recompute or cite every number; leave no placeholder or TODO. |
 | Config or infrastructure | Run the command that consumes the config against the new config; a syntax check alone is too little. |
 | Data or analysis | Check the row counts, spot-check one result against the raw source, and state the query. |
-| Prompt, skill or rule text | Have a reader who did not see it being written execute it once on one real case: a fresh context when the host allows one; otherwise say that independent execution did not happen. |
+| Prompt, skill or rule text | Have a reader who was absent while it was written execute it once on one real case: a fresh context when the host allows one; otherwise say that independent execution did not happen. |
 
 Check each acceptance condition of the original request against the opened
 artifact, not from memory. For an artifact type the table omits, apply the
 intent of the nearest row and say which row. In the completion report, state
 which checks ran and which were skipped or downgraded, with the reason for
-each. A state without evidence is not reported as complete; name the state
-actually reached instead. These checks are guidance for the agent's own
-report and block nothing.
+each. Report as complete only a state with evidence behind it; otherwise name
+the state actually reached. These checks are guidance for the agent's own
+report. They block nothing.
 
-Inside an active Loom change, defer to the station's own verification. It
-owns completion there, and this section adds no second check.
+For work that is part of an active Loom change, defer to the station's own
+verification. It owns completion there, and this section adds no second
+check. Work outside that change keeps the checks above, even while the
+change is active.
 
 ## Adjacent requests
 

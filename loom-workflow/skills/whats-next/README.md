@@ -16,8 +16,8 @@ A viable approved plan continues without repeated advice interruptions.
 Before claiming work complete outside a Loom change, it runs a minimum check
 for the artifact type (code, document or report, config or infrastructure,
 data or analysis, prompt, skill or rule text) and reports which checks ran
-and which were skipped or downgraded. Inside an active Loom change, that
-station's own verification decides completion.
+and which were skipped or downgraded. For work that is part of an active Loom
+change, the station's own verification decides completion.
 Completed goals may need no further work. Advice preserves existing permissions;
 new scope and required consent stay with the action's original workflow.
 An explicit advice-only request stays advice-only; cancellation ends the work.

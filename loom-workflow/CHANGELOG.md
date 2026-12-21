@@ -8,7 +8,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Select whats-next before claiming work complete outside a Loom change, in addition to its existing next-action moments.
 - Add an inline minimum check per artifact type: code, document or report, config or infrastructure, data or analysis, and prompt, skill or rule text. Report which checks ran and which were skipped or downgraded.
-- Inside an active Loom change, the station's own verification decides completion. The checks are guidance; a viable approved plan still continues without interruption.
+- For work that is part of an active Loom change, the station's own verification decides completion. The checks are guidance; a viable approved plan still continues without interruption.
 
 ## [5.37.0] — 2026-12-20 — Narrow skill discovery to classification and selection
 

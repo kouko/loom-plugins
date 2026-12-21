@@ -234,8 +234,8 @@ advice-only ending while authorized feasible work remains. The selected authoriz
 action starts in the same turn; explicit advice-only requests remain advice-only. A viable,
 authorized plan continues without repeated advice interruptions. Before claiming
 work complete outside a Loom change, it runs a minimum check for the artifact type
-and reports which checks ran and which were skipped or downgraded; inside an active
-Loom change, that station's own verification decides completion. Advice grants
+and reports which checks ran and which were skipped or downgraded; for work that is
+part of an active Loom change, the station's own verification decides completion. Advice grants
 no new permission; the original workflow owns execution and required consent.
 Unlike `recap-state`, it does not require a pause for orientation. Selection
 eligibility is not a guarantee of automatic triggering on an installed host.
