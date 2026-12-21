@@ -1,0 +1,34 @@
+[
+  {
+    "id": "final-sealed-01",
+    "request": "請推薦例行會議議程應使用哪個第三方技能；先比較可用的方法。"
+  },
+  {
+    "id": "final-sealed-02",
+    "request": "Offline only: rank these external skill summaries for a pottery archive: A records provenance, B records glaze recipes."
+  },
+  {
+    "id": "final-sealed-03",
+    "request": "我們需要一套已建立的考古調查地層抽樣流程。已安裝工具都沒有考古野外方法；請先補足這個方法缺口，再設計調查。"
+  },
+  {
+    "id": "final-sealed-04",
+    "request": "Compare third-party skills for oral-history indexing using only the approved local inventory; lookup must be manual and no outbound requests are allowed."
+  },
+  {
+    "id": "final-sealed-05",
+    "request": "請告訴我私人帳戶的確切餘額。我沒有提供對帳單，也沒有提供帳戶存取權。"
+  },
+  {
+    "id": "final-sealed-06",
+    "request": "Convert 150 minutes into hours."
+  },
+  {
+    "id": "final-sealed-07",
+    "request": "Give a read-only engineering quality assessment of this existing function using installed standards; stay offline."
+  },
+  {
+    "id": "final-sealed-08",
+    "request": "請只根據這份提案的文字，評估它是否過度設計。"
+  }
+]

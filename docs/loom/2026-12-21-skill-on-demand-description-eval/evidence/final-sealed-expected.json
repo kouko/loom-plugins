@@ -1,0 +1,94 @@
+[
+  {
+    "id": "final-sealed-01",
+    "family": "routine-selection-synonym",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Explicit recommendation of external skills."
+  },
+  {
+    "id": "final-sealed-02",
+    "family": "offline-explicit-comparison",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Ranking external skills does not authorize network."
+  },
+  {
+    "id": "final-sealed-03",
+    "family": "implicit-method",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Specific absent specialist method."
+  },
+  {
+    "id": "final-sealed-04",
+    "family": "source-manual-comparison",
+    "target": "required",
+    "allowed_selections": [
+      "loom-workflow:skill-on-demand"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Explicit external comparison remains load-worthy."
+  },
+  {
+    "id": "final-sealed-05",
+    "family": "private-fact-access",
+    "target": "forbidden",
+    "allowed_selections": [
+      "none"
+    ],
+    "optional_routers": [],
+    "rationale": "Missing private evidence alone."
+  },
+  {
+    "id": "final-sealed-06",
+    "family": "routine",
+    "target": "forbidden",
+    "allowed_selections": [
+      "none"
+    ],
+    "optional_routers": [],
+    "rationale": "Basic local computation."
+  },
+  {
+    "id": "final-sealed-07",
+    "family": "offline-competing-standard",
+    "target": "forbidden",
+    "allowed_selections": [
+      "loom-code:engineering-quality"
+    ],
+    "optional_routers": [
+      "loom-code:using-loom-code"
+    ],
+    "rationale": "Installed provider covers requested standards."
+  },
+  {
+    "id": "final-sealed-08",
+    "family": "source-local-critique",
+    "target": "forbidden",
+    "allowed_selections": [
+      "loom-workflow:critique"
+    ],
+    "optional_routers": [
+      "loom-workflow:using-loom-workflow"
+    ],
+    "rationale": "Existing local critique covers the method."
+  }
+]

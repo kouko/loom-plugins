@@ -1,0 +1,3 @@
+- 選用：`loom-code:engineering-quality`，直接符合依工程品質標準唯讀評估現有程式碼的要求；`loom-workflow:loom-visualization`，用於清楚呈現評估結果。
+- Router：無，適用技能已明確。
+- 不選外部研究或技能搜尋，遵守「不要尋找外部指引」。

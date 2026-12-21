@@ -1,0 +1,3 @@
+Selected: `loom-workflow:skill-on-demand`
+Router: none.
+Reason: Explicitly compares external skills for interview coding; use only the pasted summaries and respect the offline limit.

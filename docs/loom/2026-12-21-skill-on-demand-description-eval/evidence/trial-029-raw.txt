@@ -1,0 +1,3 @@
+- 選用：`loom-code:engineering-quality`、`loom-workflow:loom-visualization`
+- 路由器：無。
+- 理由：要求依工程品質標準唯讀評估現有程式碼，直接符合 engineering-quality；loom-visualization 用於清楚呈現評估結果。不需實作、結案審查或外部研究。

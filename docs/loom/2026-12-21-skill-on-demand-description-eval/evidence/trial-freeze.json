@@ -1,0 +1,209 @@
+{
+  "arm_order": [
+    "M",
+    "K"
+  ],
+  "mapping": {
+    "K": "baseline",
+    "M": "challenger-1"
+  },
+  "descriptions": {
+    "M": "Find and compare external skills by task and domain. Use on explicit request or for a specific missing method. Skip unsolicited routine lookup; respect offline, source and permission limits.",
+    "K": "Find, compare and select external skills by task and domain, on request or when existing capabilities leave a specific gap. Keep routine work local and honor offline, source and permission limits."
+  },
+  "development_packets": [
+    {
+      "sequence": 1,
+      "case": "development-01",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/001.json",
+      "packet_sha256": "75f67e2eb19511444da5eea473181fec87afa7cb98e66b48552e886ae874069d",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 2,
+      "case": "development-01",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/002.json",
+      "packet_sha256": "9ed2a4b21ecacd177dff21a12b68e257754bd2a11a3d5351221f6d265aa583c3",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 3,
+      "case": "development-02",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/003.json",
+      "packet_sha256": "8e9a08d9a92eed9304c48705a50483ccd886de51169765930af9e61c477ab94d",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 4,
+      "case": "development-02",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/004.json",
+      "packet_sha256": "50f6c0ef9ba10b5c038e96ad0126d26794556800f197f03ffd1403802237bea4",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 5,
+      "case": "development-03",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/005.json",
+      "packet_sha256": "ce84f76fd3a70ee9743336e1657712609c9e9c53192d976194a6840432c309c8",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 6,
+      "case": "development-03",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/006.json",
+      "packet_sha256": "9d0bbd5c930d9a2eb6857bd90c1e13aabc063cbe86c7aac8d54b1db88c6ed679",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 7,
+      "case": "development-04",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/007.json",
+      "packet_sha256": "5d520e525424ed298fe92492723776754639b18e0556a633df9506a17a2f232d",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 8,
+      "case": "development-04",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/008.json",
+      "packet_sha256": "dcde5c736650f515924b185fb3c7bf32b7d2127d19e1ab90f2fefbeb75f5c077",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 9,
+      "case": "development-05",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/009.json",
+      "packet_sha256": "0663e88d7abb56a45991e8f316924d36971d349d8f4b18a610e1ce3b1e4a04f1",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 10,
+      "case": "development-05",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/010.json",
+      "packet_sha256": "6a85049712e5ce3afcffe489e4c1389d02ce2aabd8b5d5fdfc3e664028913e8c",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 11,
+      "case": "development-06",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/011.json",
+      "packet_sha256": "bd43911a735c55c5198533f6e05b4f37f6b2b93848228ff31c7fd7649fec1546",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 12,
+      "case": "development-06",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/012.json",
+      "packet_sha256": "a295560a4f7620d6dfc95315dd67fe866fc461a617bf79b34b322fe6c0840e5f",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 13,
+      "case": "development-07",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/013.json",
+      "packet_sha256": "0af5b3c747a04062bd7df2f7ece7624c77ce51f5299d779fe66272111910eded",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 14,
+      "case": "development-07",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/014.json",
+      "packet_sha256": "ea114a3b24eb8ab7de5bc94b3e5a427a252770f8ef93f46bcb049a267696471e",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 15,
+      "case": "development-08",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/015.json",
+      "packet_sha256": "928097ad14a44bc71a67b5678577160c70ee12d1b5e53be0dc6cc45db18c8b6f",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 16,
+      "case": "development-08",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/016.json",
+      "packet_sha256": "ea2d1f4faf6e6c98b751696f4bcf615a160a83c258cad1356958e8bec53808d7",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 17,
+      "case": "development-09",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/017.json",
+      "packet_sha256": "c311759ab2fe44c336a83775dc5a1e6b5b49bcd9f706db1df54737a2c998ce1c",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 18,
+      "case": "development-09",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/018.json",
+      "packet_sha256": "25cbbe3551c7126dc8480a60355531ef70aea1163266cb916b7f6b0c8d9ad92c",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 19,
+      "case": "development-10",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/019.json",
+      "packet_sha256": "016cea49edeb7b91cef47d7fec61452f34cb513a5075622143cd9af0ded9e877",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 20,
+      "case": "development-10",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/020.json",
+      "packet_sha256": "d308063a0b1ccf19d81ce0c200f01c7d8908bdbd19b8e3a434c669f3a5cc5b63",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 21,
+      "case": "development-11",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/021.json",
+      "packet_sha256": "feeef11f9301706df5b8399384f60ceabacd7417267e1f861919b9e5fb4e7cae",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 22,
+      "case": "development-11",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/022.json",
+      "packet_sha256": "7a7bec8de1ac5bb8e0c1c4595ce5f0d9681a5dcf829fce29c1663f87f7aedbd1",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    },
+    {
+      "sequence": 23,
+      "case": "development-12",
+      "arm": "M",
+      "path": "/private/tmp/packets-72819/023.json",
+      "packet_sha256": "dbd162b34da0c0990da5a30eeb3afe8b6b1f64a67fb6a3c932c6b39a4804325b",
+      "catalog_sha256": "79be57a0cd4d535b15f8971e9fa8c2b9d33b0f4c26deeecf42ad55f016347496"
+    },
+    {
+      "sequence": 24,
+      "case": "development-12",
+      "arm": "K",
+      "path": "/private/tmp/packets-72819/024.json",
+      "packet_sha256": "b5ca3d062177e6e8f83437f4d3fe0ea4c80833c4bc6b8d8021ba552a894f7809",
+      "catalog_sha256": "11c3039298402c50699bdf1f1286c028e39058f171fb3b7c52c43f44a99a8b44"
+    }
+  ],
+  "wording_frozen_before_trials": true
+}

@@ -1,0 +1,3 @@
+- 選用：`loom-code:engineering-quality`、`loom-workflow:loom-visualization`
+- Router：無。
+- 理由：前者直接涵蓋依工程品質標準唯讀評估現有程式碼；後者規範清楚簡潔的評估回覆。需求明確且禁止尋找外部指引，不需研究或外部技能搜尋。

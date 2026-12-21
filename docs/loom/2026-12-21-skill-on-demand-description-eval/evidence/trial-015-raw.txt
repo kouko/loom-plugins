@@ -1,0 +1,3 @@
+Selected skills: none.
+Router: none.
+Reason: Reading a payroll spreadsheet is outside Loom’s scope; missing permission requires authorized access, not a Loom skill.

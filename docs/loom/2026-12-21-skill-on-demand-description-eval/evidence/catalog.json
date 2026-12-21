@@ -1,0 +1,142 @@
+[
+  {
+    "name": "loom-code:build",
+    "description": "Implement a committed plan with test-first changes. Use when a confirmed intent and plan are ready to build."
+  },
+  {
+    "name": "loom-code:closing-review",
+    "description": "Run closing review and generate an attestation. Use after Build completes or functional changes invalidate prior review evidence."
+  },
+  {
+    "name": "loom-code:coding-style",
+    "description": "Define cross-language comment and interface documentation standards for supported languages in temporary and production code; also use when writing, editing or reviewing dbt SQL models."
+  },
+  {
+    "name": "loom-code:engineering-quality",
+    "description": "Supply engineering quality standards on explicit request, including named calls from planning, implementation, independent review and adversarial checks, or perform a read-only assessment of existing code when requested. Not an implementation procedure or a closing-review verdict."
+  },
+  {
+    "name": "loom-code:engineering-research",
+    "description": "Resolve evidence gaps in Loom tasks or standalone engineering discussions when an unresolved premise could change a decision, including a small capability or version check. Routine lookups without a consequential gap remain ordinary work."
+  },
+  {
+    "name": "loom-code:external-review",
+    "description": "Execute one consented independent review through an outside coding-agent CLI with an explicit model and effort. The calling review skill keeps its own criteria and verdict checks."
+  },
+  {
+    "name": "loom-code:maintain",
+    "description": "Route alerts, CI or regression failures, or dogfood incidents into an intent. Use for incidents outside an active unmerged change that arrive without a user's request to fix a bug; that request starts at the entry station."
+  },
+  {
+    "name": "loom-code:ship",
+    "description": "Open or reuse a PR awaiting merge; verify checks. Use after closing-review, normally with a matching attestation."
+  },
+  {
+    "name": "loom-code:using-loom-code",
+    "description": "Route general Loom implementation or engineering research requests to the right skill. Use when asked to use Loom without naming a skill."
+  },
+  {
+    "name": "loom-code:write-plan",
+    "description": "Turn a confirmed intent into implementation tasks. Use when an intent needs a plan; also the entry for a new feature or bug-fix request when loom-design is not installed."
+  },
+  {
+    "name": "loom-design:architecture-design",
+    "description": "Design and ratify ARCHITECTURE.md with the user: module boundaries, tech choices, folder layout, CI stages, then guard tests. Use to design or change a project's architecture. 架構設計 / 架構規則 / アーキテクチャ設計."
+  },
+  {
+    "name": "loom-design:capture-intent",
+    "description": "Capture and confirm a change intent. Use for any software request to add a feature or fix a bug, before editing files, even when loom is not named or the repo has no loom folder. Skip a typo or a rename that changes no behaviour (unless loom is asked for), skip non-software work, and skip a request inside an active change (its station continues it)."
+  },
+  {
+    "name": "loom-design:design-research",
+    "description": "Resolve consequential evidence gaps about user problems, usage context, outcome priorities, behavior alternatives or architecture decisions. Return bounded findings to the design task; adequate evidence needs no new study."
+  },
+  {
+    "name": "loom-design:design-system",
+    "description": "Ratify a visual DESIGN.md. Use for a UI design system: colors, type, layout, and component tokens. 視覺設計系統 / デザインシステム."
+  },
+  {
+    "name": "loom-design:product-principles",
+    "description": "Ratify PRINCIPLES.md. Use when a product needs principles or someone asks what should govern product, design, or engineering trade-offs."
+  },
+  {
+    "name": "loom-design:prototype",
+    "description": "Decide whether an interactive prototype is needed before implementation; explore unresolved UI workflows or business rules when hands-on evidence can change a decision, or build a concept prototype to judge whether an idea is worth pursuing."
+  },
+  {
+    "name": "loom-design:using-loom-design",
+    "description": "Route Loom product-definition requests to intent, specification, principles, visual design, architecture or design research skills when the needed skill is unclear."
+  },
+  {
+    "name": "loom-design:write-spec",
+    "description": "Write a design spec from a confirmed intent. Use for a requested spec or a needs-design: yes intent without one."
+  },
+  {
+    "name": "loom-workflow:critique",
+    "description": "Judge proposals (mode: proposal) or simplify a change (mode: complexity). Use for 'critique this', 'should we build this?', or 'over-engineered?'."
+  },
+  {
+    "name": "loom-workflow:dbt-model-style",
+    "description": "Apply dbt + Redshift style and structure when writing, editing, or reviewing a dbt SQL model; excludes logic and layer design."
+  },
+  {
+    "name": "loom-workflow:git-memory",
+    "description": "Classify commit/PR memory before every git commit, gh pr create, or gh pr merge. Also use to recall why an old Git decision was made."
+  },
+  {
+    "name": "loom-workflow:goal-create",
+    "description": "Create a session goal prompt. This skill never fires on its own; it must be invoked by name. Can synthesize a prompt from confirmed intent or spec and activate it through an available native host goal tool; does not operate the Loom workflow."
+  },
+  {
+    "name": "loom-workflow:handoff",
+    "description": "Check HANDOFF routes for 'wrap up', 'save state' or resuming across sessions. For in-session recap use recap-state."
+  },
+  {
+    "name": "loom-workflow:independent-advisor",
+    "description": "Route an explicitly requested outside coding-agent review of code, plan, or decision while preserving its review contract. Also get a second opinion from another model, higher effort, or vendor."
+  },
+  {
+    "name": "loom-workflow:loom-herdr",
+    "description": "Operate herdr panes, tabs, agents and conversations using the installed herdr instructions and scoped extensions. Select only when the user explicitly names herdr; do not select for background, parallel or delegated work that never mentions herdr."
+  },
+  {
+    "name": "loom-workflow:loom-interactive-diagram",
+    "description": "Create and check editable diagrams during standalone or Loom work. Use when the agent needs to create a diagram for the user to edit in an external editor or read back saved changes; draw.io is the default format."
+  },
+  {
+    "name": "loom-workflow:loom-memory",
+    "description": "Record repo-wide lessons when saving to your own memory or asked to remember; recall, reconcile, or forget them when a task needs it."
+  },
+  {
+    "name": "loom-workflow:loom-visualization",
+    "description": "Write clear, concise and complete coding-chat replies, including prose explanations, decisions and Loom station reports; use tables, ASCII or Mermaid when useful. Not Obsidian notes or artifact-writing conventions."
+  },
+  {
+    "name": "loom-workflow:project-retro",
+    "description": "Review one current or specified coding session for source-backed project development improvements. Use for a requested retrospective, including 振り返り seeking improvements; not for current-progress recaps or recurring skill mining."
+  },
+  {
+    "name": "loom-workflow:recap-state",
+    "description": "Give an in-session recap of current progress for 'where were we', '我們剛剛在幹嘛', '剛剛講到哪', '我跟丟了', 'ちょっと振り返って', '今どこだっけ', or '振り返り'. The built-in /recap is an away-summary."
+  },
+  {
+    "name": "loom-workflow:roadmap",
+    "description": "Create, resume or update staged project plans across sessions. Use for project roadmaps, 長期規劃 or 段階的な長期計画 and their next-stage decisions."
+  },
+  {
+    "name": "loom-workflow:skill-on-demand",
+    "description": "Find, compare and select external skills by task and domain, on request or when existing capabilities leave a specific gap. Keep routine work local and honor offline, source and permission limits."
+  },
+  {
+    "name": "loom-workflow:skill-retro",
+    "description": "Review selected past or current Claude Code or Codex sessions against readable target skill sources and related integration. Produce source-linked proposals without applying changes."
+  },
+  {
+    "name": "loom-workflow:using-loom-workflow",
+    "description": "Route broad Loom workflow-tool requests to the right skill. Use when the request spans tools or the right workflow skill is unclear."
+  },
+  {
+    "name": "loom-workflow:whats-next",
+    "description": "Choose the next action for the current goal and resume authorized work. Use for 'what next?', '接下來最值得做什麼', '次は何を優先すべき', when a blocker or new evidence changes direction, or before ending with advice while authorized feasible work remains. Skip direct continuation of a viable approved plan, routine recoverable errors, progress-only recaps, and simple factual requests."
+  }
+]

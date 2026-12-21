@@ -1,0 +1,3 @@
+Selected skill: `loom-workflow:skill-on-demand`
+Router: none.
+Reason: The user explicitly requests finding an external skill, even though the underlying translation is routine.

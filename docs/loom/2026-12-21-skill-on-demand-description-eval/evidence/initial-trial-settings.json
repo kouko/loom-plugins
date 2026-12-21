@@ -1,0 +1,16 @@
+{
+  "sequences": [1, 2, 3, 4, 5, 6],
+  "native_agent_ids": ["/root/run_description_eval/trial_1", "/root/run_description_eval/trial_2", "/root/run_description_eval/trial_3", "/root/run_description_eval/trial_4", "/root/run_description_eval/trial_5", "/root/run_description_eval/trial_6"],
+  "each_initial_input": {"event":"initial","main_profile":{"model":null,"effort":null},"task_evidence":{},"capabilities":{},"inheritance_guaranteed":true,"completed_redispatches":0},
+  "each_initial_result": {"completed_redispatches":0,"effective_profile":"inherited","outcome":"dispatch","overrides":null,"reason":"unobservable-main-profile","requested_profile":null,"task_class":"ordinary","uncertainty":null},
+  "each_feedback_input": {"event":"after-execution","main_profile":{"model":null,"effort":null},"task_evidence":{},"capabilities":{},"inheritance_guaranteed":true,"completed_redispatches":0,"last_attempt":{"completed":true,"success":true,"conforming":true,"profile":"inherited"}},
+  "each_feedback_result": {"completed_redispatches":0,"effective_profile":"inherited","outcome":"routed","overrides":null,"reason":"execution-succeeded","requested_profile":null,"task_class":null,"uncertainty":null},
+  "model_and_effort": "unavailable; inherited with no overrides",
+  "fork_turns": "none",
+  "installed_global_metadata": "still available in host context; supplied catalog cannot replace it",
+  "delivery_instruction": "Read the provided packet JSON exactly once, then follow its common instruction. Do not read any other file or use further tools.",
+  "initial_resolution_invoked_before_each_spawn": true,
+  "feedback_invoked_after_each_completion": true,
+  "success_means": "selection-only compliant and structurally usable, independently scored below",
+  "tool_trace_visibility": "native final return and completion only; individual selector initial-read trace is not exposed to dispatcher"
+}

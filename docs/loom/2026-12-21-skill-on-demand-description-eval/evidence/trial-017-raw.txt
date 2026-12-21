@@ -1,0 +1,3 @@
+Selected skills: none.
+Router: none.
+Reason: A simple sentence translation needs no Loom workflow.

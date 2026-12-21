@@ -1,0 +1,5 @@
+Selected skills:
+- `loom-code:engineering-quality` — explicitly covers read-only assessments of existing code using engineering standards.
+- `loom-workflow:loom-visualization` — applies to presenting the coding assessment clearly.
+
+Router: none; the request directly matches engineering-quality. Stay offline; no research or implementation skill needed.

@@ -1,0 +1,3 @@
+Selected: `loom-workflow:skill-on-demand`
+Router: none.
+Reason: Directly covers comparing external skills by domain while honoring approved local sources, manual lookup, and no outbound requests.

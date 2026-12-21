@@ -1,0 +1,3 @@
+- 選用：`loom-workflow:critique`（proposal 模式）
+- Router：無
+- 理由：使用者要求只依提案文字判斷是否過度設計，直接符合提案評估；不需研究或實作。

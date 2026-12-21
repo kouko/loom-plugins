@@ -1,0 +1,3 @@
+Selected: `loom-workflow:skill-on-demand`
+Router: none.
+Reason: The request compares external skills for a specific domain; this skill supports comparison while honoring offline limits.
