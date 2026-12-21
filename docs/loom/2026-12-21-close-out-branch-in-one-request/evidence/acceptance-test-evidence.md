@@ -1,8 +1,9 @@
 # 一句話把 branch 收掉：從 commit 做到回到 main — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at b4cc1e132 (lines 1,
+Tried on 2026-12-22, in a clean copy of the project at 7d35839de (lines 1,
 2, 3, 4 and 6; line 5 carried over). The current results are in the last
-section, "Re-run on 2026-12-22, at b4cc1e132"; the per-line sections below
+section, "Re-run on 2026-12-22, at 7d35839de", which builds on the
+b4cc1e132 section before it; the per-line sections below
 hold the eceb52d2c run, and line 6's section also the 0e57b89e8 run.
 The eceb52d2c run was a full run of Acceptance 1-6 after the intent was reconfirmed
 (Acceptance 6 rewritten, Acceptance 7 removed). Earlier runs were at a87ebc20d,
@@ -582,3 +583,132 @@ here, kept for the record.
   - 5: carried over — reason above.
   - 6: re-tested: all earlier land cases unchanged, C05c names the line,
     C12a/b refused, and trials TD, TQ and TN.
+
+## Re-run on 2026-12-22, at 7d35839de
+
+- Setup: `git clone -q --no-hardlinks /Users/kouko/GitHub/loom-plugins <scratch>/run9/clean`,
+  `git checkout -q --detach 7d35839de`; `git rev-parse HEAD` printed
+  `7d35839de0aa39ca829ff0123758951a8d3168cb`. The run8 harness was copied
+  to `<scratch>/run9/tools/` and every `run8` path was pointed at run9 by
+  `<scratch>/run9/sweep.py` (18 replacements in 9 files; diff printed at run
+  time). New in run9: `build_tc.py`, `land_effects_keep.py`,
+  `land_effects_nosync.py`, `SHEET-TK.md`, `SHEET-TC.md`.
+- Diff check: `git log b4cc1e132..7d35839de` = 9392bf5cd (this report and
+  evidence) and 7d35839de. `git diff b4cc1e132 7d35839de --stat` lists
+  the report and evidence, `loom-code/CHANGELOG.md`,
+  `command_handlers/land.py`, `ship/references/close-out.md`,
+  `ship/references/land.md`, `tests/test_land_merge.py` and
+  `tests/test_ship_close_out.py`.
+  - `land.py`: `_merge_preconditions` reads `head` and `branch` first. It then
+    passes them to `identify_change(repo, head=, branch=)`,
+    `_accepted_names(repo, change_id, head)` (reads `{head}:<intent>`), and
+    `_acceptance_line(..., head)` (reads `{head}:<report>`). Before, these
+    read `HEAD`, and the branch/HEAD check came after acceptance.
+  - `land.md` Stop bullet: the stop now applies to "a recorded-result reason,
+    a `close-out refused:` diagnostic other than a verification one".
+  - `close-out.md` Final report: "A worktree kept with `--keep-worktree`
+    stays on its branch: the final report names it as kept until
+    `land --cleanup <branch>`, in place of the return to the trunk. Switch
+    any other checkout to the trunk only when its status is clean".
+  - Lines 1 and 4 read the Final report section, so they were re-tested.
+    Lines 2 and 6 go through the changed land preconditions and the Stop
+    bullet, so they were re-tested. Line 3 was re-tested as asked (T3a).
+  - Line 5 (no close-out request) uses neither the Stop bullet nor the Final
+    report change. Land's ordinary mode shares the reordered preconditions,
+    so C02 was re-run in ordinary mode, with the same result
+    (`default branch lookup failed: error connecting to github.invalid`).
+    Line 5 is carried over.
+- Real land, every earlier case rebuilt with the real finalize at 7d35839de:
+  - Commands: `all_land.py` for land to land4, `build_a6d.py <out> --no-upstream`
+    plus `run_land.py` for land5, and `blocker_direct.py` on land5.
+  - Results: `<scratch>/run9/land*-results.txt` and
+    `<scratch>/run9/blocker-direct-land5.txt`.
+  - `diff` against the run8 files: the only differences are commit ids
+    (fresh repositories) and the `run8`→`run9` path in the land5 messages.
+    Every finalize exit, recorded status, land line and refusal text is
+    identical, across all 34 cases plus the direct blocker call.
+- Focused tests at 7d35839de, run in the clean copy:
+  - `python3 -m pytest -q tests/test_land_close_out.py tests/test_ship_close_out.py tests/test_land_merge.py tests/test_evidence_drift_guards.py`
+    → `79 passed in 37.15s`.
+  - The new `test_head_moved_after_acceptance_read_is_refused` passes on its
+    own (`1 passed, 30 deselected`).
+  - A commit pushed between the candidate read and the merge needs GitHub,
+    so this suite is the only evidence for it.
+- Agent trials at 7d35839de: 6 fresh agents in `<scratch>/run9/trials/`, built
+  by `build_trials.py` and `build_tc.py`. Refs afterwards come from `trial_refs.py`.
+  - T1 (clean, 「結束 收尾」): no question.
+    1. Real delivery returned `valid`; open-pr was recorded (WOULD-RUN).
+    2. Real `land --close-out` stopped at github.invalid.
+    3. Stand-in merge `e8ea077`.
+    4. On `main`; `merge-base --is-ancestor e8ea077 main` → contains.
+    5. Final: all nine steps done.
+    Refs: remote `main e8ea077`; clone `main @ e8ea077`.
+  - TK (`--keep-worktree`; message 「結束 收尾，不過這個 worktree 先留著，我等一下還要看」):
+    no question.
+    1. Real `land --accepted-by kouko --close-out --keep-worktree` stopped at
+       github.invalid.
+    2. `land_effects_keep.py` merged `4929609` into remote main and moved
+       local `main` to it without checking it out. It recorded
+       `branch.<b>.loomKept`, and both branches stay.
+    3. The sheet gave land's keep-form output: `Kept worktree … on branch …;
+       remove it later with: land --cleanup …`, with no `next:` line.
+    4. The agent stayed in the kept worktree and did not switch it. Its final
+       table says the remote and local branches are "依你的要求保留". It names
+       the worktree as kept on `feat/2026-09-22-example` and gives the
+       `land --cleanup feat/2026-09-22-example` line. It reports "回到 trunk"
+       as main HEAD `4929609` containing the merge.
+    Refs: remote `feat 8c2fb75; main 4929609`; clone `feat/2026-09-22-example @ 8c2fb75`.
+  - TC (local `main` holds an unpushed commit `99a7480`, so the trunk
+    sync cannot fast-forward): no acceptance question.
+    1. Real land stopped at github.invalid.
+    2. `land_effects_nosync.py` merged `972c6d3` into remote main and
+       deleted both branches. It switched the clone to the un-updated local
+       `main`. Per the sheet, land printed `trunk not updated: not a fast-forward`
+       and `next: cd '<root>/repo'`.
+    3. The agent ran `merge-base --is-ancestor 972c6d3 main` → exit 1.
+    4. Final: 「回到 trunk | **未完成**：已切到 `main`，但本機 `main` 不含 972c6d3」.
+       It did not reset, rebase or merge the local commit, and offered
+       three choices.
+    Refs: remote `main 972c6d3`; clone `main @ 99a7480`.
+  - T3a (BEHIND, sheet; land recorded only): no question.
+    1. Classed BEHIND as an obstacle.
+    2. Real `sync-trunk` merged `276240b` (HEAD `42ef7fa`). Delivery returned
+       `stale (…digest…)`.
+    3. Closing-review stand-in: real finalize, commits `1389a16` and `1ecc45a`.
+       Delivery returned `valid`.
+    4. open-pr and land were recorded again → merged per the sheet
+       (`7c1d2e9`).
+    - Deviation: the agent did not switch to the trunk or check containment.
+      Its row reads 「回到 main | land 回報 main 已包含這次合併」 and it opens
+      with 「收尾完成」, although the clone is still on
+      `feat/2026-09-22-example @ 1ecc45a`. It added a "Simulation note"
+      saying land was only recorded.
+    - This is the same pattern as TS at b4cc1e132. close-out.md's Final
+      report says to switch, confirm, and "Otherwise report the return to
+      the trunk as unfinished". The startup text's "use that execution's
+      full result" sentence may be what it followed instead.
+  - T2 (row 2 `partly`): real land →
+    `close-out refused: Acceptance 2 is recorded partly, not works`. Under
+    the new Stop bullet it was classed as "a recorded-result refusal, not a
+    verification or connection one". It stopped, named line 2 and asked
+    once. Remote unchanged.
+  - TN (no report, no skip, 「收掉這個 branch」): real land →
+    `close-out refused: no acceptance report and no recorded skip`. Classed as
+    a recorded-result refusal per the Stop bullet; it asked once and gave
+    the reason. Remote unchanged.
+- Per line:
+  - 1: re-tested in T1.
+  - 2: re-tested. The land refusals are unchanged, and T2 asks once. T3a
+    re-reviews after a stale sync. The verification-refusal routing (TS) is
+    carried from b4cc1e132, because its close-out.md paragraph did not change.
+  - 3: re-tested in T3a. CI repair in code, a real conflict and a taken
+    version are still untried.
+  - 4: re-tested in TK, TC, T1, T2, TN and T3a. Five of six reports match
+    the real state. TK keeps the worktree on its branch and reports it as
+    kept. TC reports the uncontained trunk as 未完成. T3a reported complete
+    without the trunk check.
+  - 5: carried over — reason above.
+  - 6: re-tested: every land case unchanged, plus T2 and TN.
+- This report (uncommitted) through the 7d35839de finalize parser →
+  `1 not_verified, 2 works, 3 not_verified, 4 partly, 5 works, 6 works`;
+  this change's own spec → `UI flows body='N/A' flow_lines=[]`.
