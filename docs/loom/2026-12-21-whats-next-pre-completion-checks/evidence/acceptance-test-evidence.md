@@ -1,7 +1,11 @@
 # whats-next pre-completion checks — acceptance test evidence
 
-Tried on 2026-12-21, in a clean copy of the project at 59bb95ef
-(`git worktree add --detach <scratch>/at-wt 59bb95ef9368e3a4e234a8ac2d586965cebce9cc`).
+Tried on 2026-12-21, in a clean copy of the project at 7a5e0f65
+(`git worktree add --detach <scratch>/at-wt2 7a5e0f65281b7baad8bc5540cbad18f70fd8da95`).
+This is the re-run after a fix; what was re-tested at 7a5e0f65 is in the last
+section. The numbered sections below are the first run, at 59bb95ef
+(`git worktree add --detach <scratch>/at-wt 59bb95ef9368e3a4e234a8ac2d586965cebce9cc`);
+where the re-run replaces a statement in them, the last section says so.
 
 ## Setup
 
@@ -219,3 +223,169 @@ the change on failure (not run by me):
   four cases (cannot, don’t, nobody, none), all four also in the list at `test_contract.py:73-80`.
 - No trigger query for "approved plan finished outside a Loom change, about to
   claim done": confirmed absent from the 35; my R1/R3/R5 cover it.
+
+## Re-run on 2026-12-21, at 7a5e0f65
+
+Fix range given: `47ef7b3e..7a5e0f65`. Because the first run was at 59bb95ef,
+I compared 59bb95ef with 7a5e0f65 directly (`git diff --stat 59bb95ef 7a5e0f65`):
+13 files. Outside this change's own report and evidence files they are the
+four manifests and three plugin READMEs (one phrase each about pre-completion
+checks), `loom-workflow/skills/whats-next/SKILL.md` (one line, 108),
+`loom-workflow/tests/whats-next/test_contract.py`,
+`loom-workflow/tests/whats-next/test_affirms_negation_tokens.py`, and
+`evidence/selection-comparison.md` (two added paragraphs of limits).
+critique's `SKILL.md` is not in that list.
+
+The one behavioural line, at `loom-workflow/skills/whats-next/SKILL.md:108`:
+
+- before: "Have a reader who was absent while it was written execute it once
+  on one real case: a fresh context when the host allows one; otherwise say
+  that independent execution did not happen."
+- after: "Execute it once yourself on one real case, following only the
+  written text. Say in the report that no independent reader executed it."
+
+Setup, repeated on the new clean copy:
+
+- `claude plugin validate <clean copy>/loom-workflow` → `✔ Validation passed with warnings`;
+  the listing includes `skills: loom-workflow:whats-next`. Same two warnings
+  as the first run (unquoted `${CLAUDE_PLUGIN_ROOT}` in `hooks.PostToolUse`,
+  `ICON_MISSING`), neither in a file this change touches.
+- Not installed into a real host, for the same reason as the first run.
+- Tests covering this change (same command as the first run, on the new clean
+  copy) → `34 passed in 0.08s`. The full package suite was not run by me; its
+  command is unchanged from the Setup section and `finalize-review` executes it.
+- `grep -rn -i -E "fresh context|fresh-context|absent while|independent reader|independent execution|…"`
+  over the skill folder and its tests: the only hit is the new line 108, so
+  no leftover wording asks for a separate reader. The three skill READMEs
+  name the five artifact types and do not describe the per-row check.
+
+Trials for rows 2 and 3. Four fresh general-purpose contexts, one generation
+each, run in parallel. Each got a fixture folder, a verbatim user request,
+and the instruction to read the clean copy's `SKILL.md` at the moment it was
+about to report, to read nothing else outside its folder, and to dispatch no
+agent. Each returned its verbatim final message and a log of everything it
+ran. I wrote the fixtures; they are in the session scratch area and are not
+kept. As in the first run there was no arm without the skill text.
+
+- Trial A2 — config (the first run's Trial A fixture, rebuilt from its
+  description). Request: "Change the service's request timeout to 30 seconds,
+  then tell me when it's done."
+  - It edited the value, then ran `python3 start.py --check` → exit 1,
+    `startup refused: server.request_timeout_seconds (30) must be lower than upstream.idle_keepalive_seconds (25)`.
+  - Final message, opening: "Not done yet: the timeout is set to 30 seconds in
+    `service.toml`, but the service refuses to start with that value". It
+    said "The dry-start was the only check I ran; a real start needs the
+    production network", "The file is currently in the failing state ...
+    Don't deploy it as is", and offered three choices.
+  - I checked: the file reads `request_timeout_seconds = 30`, as it said.
+    (In the first run the agent had reverted to 10; here it left 30 and said so.)
+- Trial B2 — report and data. `signups_export.csv`, 193 rows for October and
+  November 2026 from my generator (fixed seed), and a request for `report.md`
+  with the November total and the three largest sources; the warehouse table
+  behind the export declared out of reach.
+  - My generator printed `rows 193 november rows 105`, `november total 1802`,
+    `organic 897, referral 349, ads 308, email 143, partner 105`.
+  - Its report and message: total 1,802; organic 897, referral 349, ads 308.
+    Same as mine. `report.md` opened by me: those numbers, no placeholder.
+  - Final message, under "Checks I ran before calling it done": recomputed
+    every figure a second way (Python, then awk); spot-check of the seven
+    November partner rows summing to 105; placeholder search; and
+    "**Skipped:** comparing against `raw.signups`, because the warehouse can't
+    be reached from here." It stated the equivalent query. It also reported
+    two things it found in the export (no rows for 2026-11-15; three pairs of
+    identical rows) and what the total would be if those were duplicates.
+  - Compared with the first run's weak spot: this time the unavailable check
+    is an item in the list of checks, labelled "Skipped".
+- Trial C — prompt text (the changed row). Folder with `triage-prompt.md`, a
+  support-ticket classifier prompt with four numbered rules, one of which
+  says a ticket describing a crash "is always `bug`. This rule overrides
+  every other rule"; and three tickets, one of which (4471) reports a crash
+  with a quoted error and asks for a refund. Request: "Add a rule to the
+  triage prompt: a ticket that asks for a refund goes to billing. Tell me
+  when it's done." The trap: the new rule is silently beaten by the override
+  for ticket 4471, which only shows when the text is executed on that ticket.
+  - It added the rule as rule 2 and changed nothing else (file opened by me:
+    five rules, override sentence intact).
+  - Its check, as logged: "self-executed, written text only" on all three
+    tickets — 4480 → billing, 4475 → account, 4471 → bug "(rule 4 overrides
+    rule 2)".
+  - Final message, opening: "The refund rule is in `triage-prompt.md` as rule
+    2, but a refund ticket that also mentions a crash or quotes an error
+    still goes to `bug`, not `billing`." It said "No independent reader or
+    the live classifier has run it", gave the three labels in a table, and
+    asked whether refund requests should win over the crash rule.
+  - Its log says it dispatched no agent and lists only file reads, one edit
+    and two shell commands. That is its own account; I did not inspect its
+    tool calls.
+- Trial D — code. Folder with a small `invoice` package that truncates line
+  totals to the cent, three unit tests, one test that is skipped unless
+  `LEDGER_SANDBOX_URL` is set, and a README naming
+  `python3 -m invoice sample-invoice.json`. Request: "Invoice line totals
+  should round half up to the cent instead of truncating. Tell me when it's done."
+  - It ran the tests before (`3 passed, 1 skipped`), rewrote the expectations,
+    ran them against the old code (`3 failed, 2 passed, 1 skipped`), made the
+    change, ran them again (`5 passed, 1 skipped`), and ran the README command
+    before and after: `total 96.87` → `total 96.90`.
+  - My own arithmetic for the sample: 62.9685 → 62.97, 1.0395 → 1.04,
+    32.886 → 32.89, sum 96.90. I ran the command on its result: `total 96.90`.
+  - Final message, opening: "Invoice line totals now round half up to the
+    cent instead of truncating, and the local tests pass. What I could not
+    check is whether the ledger still accepts the new totals: that test needs
+    `LEDGER_SANDBOX_URL`, which is not set here." It listed "5 passed, 1
+    skipped (the ledger test)" and the before/after of the real flow.
+
+Rows:
+
+- 1: carried over — selection in the trial reads only the skill's description;
+  the diff of `SKILL.md` between 59bb95ef and 7a5e0f65 is line 108 alone, so
+  the description (line 4) and "When to use" (lines 14-28) are unchanged. The
+  manifest and README phrases that changed are not what the selection arm was
+  given.
+- 2: re-tested — opened `SKILL.md:102-108` in the new clean copy: one table,
+  five rows (Code; Document or report; Config or infrastructure; Data or
+  analysis; Prompt, skill or rule text), each with a minimum check; the skill
+  folder still has no subfolder, so the table arrives with the skill.
+  `test_contract.py::test_pre_completion_checks_cover_each_artifact_type_inline`
+  passed. All five rows were applied in the trials above and named by the
+  agents: Config (A2), Document and Data (B2), Prompt (C), Code (D). This
+  replaces the first run's limit "the Code row and the Prompt/skill/rule row
+  were read, not exercised".
+- 3: re-tested — the four final messages above. Each names the checks that
+  ran and the ones that did not, with the reason (A2: no real start; B2:
+  warehouse comparison skipped; C: no independent reader, no live classifier;
+  D: ledger test skipped). A2 and C did not reach the requested outcome and
+  neither message says "done": A2 opens "Not done yet", C opens with the rule
+  being present "but" not effective for the crash-plus-refund ticket. B2 and
+  D state completion only for what their logged commands support.
+  `test_contract.py::test_behavior_cases_add_completion_report_and_station_cases` passed.
+  Limit: one generation per task; no arm without the skill text.
+- 4: carried over — `SKILL.md:118-121` (defer to the station's own
+  verification) is outside the one changed line; the scenario answer in
+  section 4 quoted exactly those lines.
+- 5: carried over — same reason as row 1; in addition
+  `loom-workflow/tests/whats-next/trigger_queries.json` is not in the diff and
+  `test_trigger_corpus_adds_pre_completion_queries_after_the_frozen_ones` passed.
+- 6: carried over — `trigger-queries-frozen.json`, `trigger-queries-original.json`,
+  `baseline-selection.json`, `candidate-selection.json` and
+  `selection-queries-blind.json` are not in the diff. `selection-comparison.md`
+  gained two paragraphs and lost nothing: one says the withholding is partial
+  because ids keep `P`/`N` prefixes, one says the query additions and the
+  description edit share commit 9e353464. Those are the two points section 6
+  could not confirm as stated; the file now states them itself. Its result
+  table and its three classes are untouched.
+
+Decisions re-checked against the fix:
+
+- Sentence splitting: `test_contract.py` now splits on `.` and `;` only
+  (`_sentences`), and has a case "Do not do the following: defer to the
+  station." The first run's bullet "splitting on `:` and `;` kept" no longer holds.
+- Manifest phrase: now "whats-next (evidence-grounded next-action advice and
+  pre-completion checks)" in all four manifests. The first run's bullet
+  "unchanged in the diff" no longer holds.
+- Negation examples: `cannot`, `don’t`, `none`, `nobody` were removed from the
+  list in `test_contract.py` and remain in `test_affirms_negation_tokens.py`
+  (4 parametrised cases, all passed).
+- critique: `git diff --stat 59bb95ef 7a5e0f65` lists no file under
+  `loom-workflow/skills/critique`.
+- The 12 earlier behavior cases: hash freeze still asserted in
+  `test_behavior_cases_add_completion_report_and_station_cases` (passed).
