@@ -232,10 +232,11 @@ refuse the merge. Without --close-out, absent/stale local verification is
 disclosed after merge, not a gate that prevents it; no registered checks is
 not proof of testing.
 For a close-out request, --close-out refuses the merge with exit 1, before any
-remote call, unless verification is valid and the committed acceptance test
-report has works in every Verdict row, no open question and no changed
-existing data; without a report, only a committed instruction to skip the
-acceptance test, or a delta the review policy skips it for, lets it merge.
+remote call, unless verification is valid and every Acceptance status the
+attestation records is works; it refuses when the spec defines a UI flow. It
+reads recorded facts only, never the report's Markdown. Without a report, only
+a committed instruction to skip the acceptance test, or a delta the review
+policy skips it for, lets it merge.
 See open-pr --help for the body heading order and content requirements.
 The accepted form may squash merge remotely, verify, sync trunk, then delete
 the change worktree and local/remote branch. With --keep-worktree the accepted

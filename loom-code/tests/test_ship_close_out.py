@@ -280,17 +280,26 @@ def test_close_out_blocks_merge_on_unpassed_line() -> None:
     text = _close_out()
     _assert_pinned(
         text,
-        "Land's close-out mode decides from the committed tree: it refuses the merge "
-        "unless verification reads `valid` and every row of the Verdict column "
-        "reads `works`.",
-        ("refuses the merge unless", "`valid`", "committed tree", "every row",
-         "Verdict column", "`works`"),
+        "Land's close-out mode decides from facts recorded in the committed tree: it "
+        "refuses the merge unless verification reads `valid` and every Acceptance "
+        "status the attestation records reads `works`.",
+        ("refuses the merge unless", "`valid`", "recorded in the committed tree",
+         "every Acceptance status the attestation records", "`works`"),
     )
     _assert_pinned(
         text,
-        "It also refuses when the report lists an open question or states that "
-        "existing data was changed.",
-        ("refuses when", "lists an open question", "existing data was changed"),
+        "It also refuses when the spec defines a UI flow, because the maintainer "
+        "must accept it.",
+        ("refuses when the spec defines a UI flow", "maintainer must accept"),
+    )
+    # Land reads no Markdown; the executor reads the two disclosure sections.
+    _assert_pinned(
+        text,
+        "Read the committed acceptance test report yourself: when it states that "
+        "existing data was changed, or its open-questions section lists anything, "
+        "stop before the merge as a maintainer decision.",
+        ("ead the committed acceptance test report yourself", "existing data was changed",
+         "open-questions section lists anything", "stop before the merge as a maintainer decision"),
     )
     # Only a `close-out refused:` reason stops the chain; every other land
     # refusal is an obstacle repaired with the request kept.

@@ -33,10 +33,14 @@ between them, and note the observed result of each step as it ends.
    points to the trunk checkout on its `next:` line.
 6. **Report.** Give the final report described at the end of this procedure.
 
-Land's close-out mode decides from the committed tree: it refuses the merge
-unless verification reads `valid` and every row of the Verdict column reads
-`works` in the committed acceptance test report. It also refuses when the
-report lists an open question or states that existing data was changed. When
+Land's close-out mode decides from facts recorded in the committed tree: it
+refuses the merge unless verification reads `valid` and every Acceptance
+status the attestation records reads `works`. It also refuses when the spec
+defines a UI flow, because the maintainer must accept it: finalize records
+statuses for Acceptance lines only. Land reads recorded facts only, never the
+report's Markdown. Read the committed acceptance test report yourself before
+step 5: when it states that existing data was changed, or its open-questions
+section lists anything, stop before the merge as a maintainer decision. When
 land refuses with `close-out refused:`, stop before the merge and report the
 blocker it names; the land procedure says what the maintainer may decide next.
 Every other land refusal, such as a branch behind or conflicting with the

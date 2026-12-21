@@ -3,7 +3,6 @@ from __future__ import annotations
 from loom_checker.helpers import artifact_path, artifact_text
 from pathlib import Path
 import re
-import unicodedata
 
 
 # The intent's Acceptance list: `1. ...`, `2) ...` at line start.
@@ -38,152 +37,31 @@ def _get_intent_acceptance_numbers(intent_sections: dict[str, str]) -> set[int]:
     }
 
 
-def _split_pipes(line: str) -> list[str]:
-    """`line` split at every unescaped pipe; the fields are not stripped."""
-    # An odd backslash run escapes a pipe; an even run leaves a separator.
-    cells, start, escaped = [], 0, False
-    for index, character in enumerate(line):
-        if character == "|" and not escaped:
-            cells.append(line[start:index])
-            start = index + 1
-        escaped = character == "\\" and not escaped
-    cells.append(line[start:])
-    return cells
-
-
-def _verdict_cell(line: str) -> str:
-    """The raw Verdict cell of one table row: the fourth pipe-separated field
-    of the template's `| # | asked | verdict | happened | re-run |` row."""
-    cells = _split_pipes(line)
-    return cells[3].strip() if len(cells) > 3 else ""
-
-
 def _report_rows(report_text: str) -> list[tuple[int, str]]:
     """(Acceptance number, raw Verdict cell) for each table data row.
 
-    The Verdict cell's position is the one the report template fixes, one
-    shape that does not depend on the report's language. Counting rows rather
-    than collecting them into a set is what lets the check see a duplicated
-    line the set would collapse.
+    The Verdict cell is the fourth pipe-separated field of the template's
+    `| # | asked | verdict | happened | re-run |` row -- the position the
+    report template fixes, one shape that does not depend on the report's
+    language. Counting rows rather than collecting them into a set is what
+    lets the check see a duplicated line the set would collapse.
     """
-    return [
-        (int(match.group(1)), _verdict_cell(line))
-        for line in report_text.splitlines()
-        if (match := REPORT_ROW.match(line))
-    ]
-
-
-# One cell of a table's separator row: dashes, optionally colon-aligned.
-DELIMITER_CELL = re.compile(r"^:?-+:?$")
-
-# The header cell naming the Verdict column, compared case-insensitively.
-VERDICT_HEADER = "verdict"
-
-
-def visible_text(text: str) -> str:
-    """`text` as a reader sees it, for comparison: NFKC-normalised, Unicode
-    format characters (category Cf, such as U+200B) removed, whitespace
-    (U+00A0 included) collapsed, and case folded."""
-    text = "".join(ch for ch in unicodedata.normalize("NFKC", text)
-                   if unicodedata.category(ch) != "Cf")
-    return " ".join(text.split()).casefold()
-
-
-def _table_cells(line: str) -> list[str] | None:
-    """The stripped cells of a table line, its optional outer pipes removed,
-    or None when the line holds no unescaped pipe."""
-    text = line.strip()
-    fields = _split_pipes(text)
-    if len(fields) == 1:
-        return None
-    if text.startswith("|"):
-        fields = fields[1:]
-    if fields and fields[-1] == "":
-        fields = fields[:-1]
-    return [field.strip() for field in fields]
-
-
-def _is_separator(cells: list[str] | None) -> bool:
-    return bool(cells) and all(DELIMITER_CELL.match(cell) for cell in cells)
-
-
-def verdict_rows(
-    section_text: str,
-) -> tuple[list[tuple[str, str, str | None]], str | None]:
-    """(rows, None) when every table line of `section_text` reads with
-    certainty, else (rows read so far, the reason naming the line).
-
-    A row is (first cell, raw Verdict cell, attestation status or None when
-    the cell is unreadable), for every data row of every table, whatever its
-    first cell holds: a numbered Acceptance row, a UI-flow row or anything
-    else. A table is a header row followed by a separator row with as many
-    cells; outer pipes are optional, and its one header cell reading
-    `Verdict` names the Verdict column. It ends at a blank line, and every
-    data row carries the header's cell count. A backslash directly before a
-    pipe, a pipe line outside such a table, or a table line that breaks these
-    rules, is the reason. Raw HTML is the caller's to refuse."""
-    lines = section_text.splitlines()
-    for line in lines:
-        # GitHub keeps any pipe with a backslash directly before it in its
-        # cell, however long the run; `_split_pipes` splits after an even
-        # run, so such a line cannot be read the way it renders.
-        if "\\|" in line:
-            return [], f"line {line.strip()!r} has a backslash directly before a pipe"
-    rows: list[tuple[str, str, str | None]] = []
-    width: int | None = None  # the current table's cell count
-    column = 0  # the current table's Verdict column
-    index = 0
-    while index < len(lines):
-        line = lines[index]
-        index += 1
-        cells = _table_cells(line)
-        if cells is None:
-            if width is not None and line.strip():
-                return rows, f"line {line.strip()!r} continues a table without cells"
-            width = None
+    rows: list[tuple[int, str]] = []
+    for line in report_text.splitlines():
+        match = REPORT_ROW.match(line)
+        if not match:
             continue
-        if width is None:
-            following = _table_cells(lines[index]) if index < len(lines) else None
-            if (_is_separator(cells) or not _is_separator(following)
-                    or len(following) != len(cells)):
-                return rows, (f"line {line.strip()!r} is not in a table with "
-                              "a header and separator row")
-            verdicts = [i for i, cell in enumerate(cells) if visible_text(cell) == VERDICT_HEADER]
-            if len(verdicts) != 1:
-                return rows, (f"table headed {line.strip()!r} has {len(verdicts)} "
-                              "Verdict columns, not one")
-            column = verdicts[0]
-            width = len(cells)
-            index += 1  # the separator row
-            continue
-        if len(cells) != width:
-            return rows, (f"row {line.strip()!r} has {len(cells)} cells "
-                          f"where its header has {width}")
-        cell = cells[column]
-        rows.append((cells[0], cell, _normalise_verdict(cell)))
-    return rows, None
-
-
-def verdict_tables(
-    report_text: str,
-) -> tuple[list[tuple[str, str, str | None]], str | None]:
-    """`verdict_rows` over every table anywhere in `report_text` whose header
-    row has a Verdict cell, each read from its header to the next blank
-    line; tables without one, and other pipe lines, are left alone."""
-    lines = report_text.splitlines()
-    rows: list[tuple[str, str, str | None]] = []
-    for index, line in enumerate(lines[:-1]):
-        header, separator = _table_cells(line), _table_cells(lines[index + 1])
-        if (header is None or _is_separator(header) or not _is_separator(separator)
-                or len(separator) != len(header)
-                or VERDICT_HEADER not in map(visible_text, header)):
-            continue
-        end = next((i for i in range(index, len(lines)) if not lines[i].strip()), len(lines))
-        found, unreadable = verdict_rows("\n".join(lines[index:end]))
-        rows += found
-        if unreadable:
-            return rows, unreadable
-    return rows, None
+        # An odd backslash run escapes a pipe; an even run leaves a separator.
+        cells, start, escaped = [], 0, False
+        for index, character in enumerate(line):
+            if character == "|" and not escaped:
+                cells.append(line[start:index])
+                start = index + 1
+            escaped = character == "\\" and not escaped
+        cells.append(line[start:])
+        verdict = cells[3].strip() if len(cells) > 3 else ""
+        rows.append((int(match.group(1)), verdict))
+    return rows
 
 
 def _normalise_verdict(cell: str) -> str | None:

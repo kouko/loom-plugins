@@ -23,13 +23,10 @@ from loom_checker.helpers import git_text
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
-from loom_checker.parsing import _ANNOTATION as HEADING_ANNOTATION
 from loom_checker.parsing import parse_document
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import committed_branch_delta
-from loom_checker.rule_checks.evidence_coverage import verdict_rows
-from loom_checker.rule_checks.evidence_coverage import verdict_tables
-from loom_checker.rule_checks.evidence_coverage import visible_text
+from loom_checker.rule_checks.intake import flow_lines
 from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
 from loom_checker.rule_checks.push import github_repo_from_origin
@@ -1009,25 +1006,9 @@ CLOSE_OUT_NEXT = (
     "close-out before the merge, report this blocker and ask the maintainer the "
     "acceptance question about it; do not switch merge routes."
 )
-REPORT_ROWS_HEADING = "What you asked for, one line at a time"
-# parse_document keys a heading without its parenthesised gloss.
-REPORT_DATA_HEADING = "對你既有的資料做了什麼"
-REPORT_QUESTIONS_HEADING = "Things I am not sure you want"
-# The report template's exact empty declaration for each section; any other
-# wording, however it begins, is a disclosure the maintainer has to read.
-REPORT_EMPTY_DECLARATIONS = {
-    REPORT_DATA_HEADING: "Nothing — it only touched files this change created.",
-    REPORT_QUESTIONS_HEADING: "Nothing.",
-}
 ACCEPTANCE_SKIP_LINE = re.compile(
     r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$", re.MULTILINE
 )
-
-
-def _says_nothing(sections: dict[str, str], heading: str) -> bool:
-    """The section's whole body, whitespace-normalised, is the template's
-    empty declaration for it."""
-    return _normalized(sections.get(heading) or "") == REPORT_EMPTY_DECLARATIONS[heading]
 
 
 def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
@@ -1047,34 +1028,6 @@ def _acceptance_skip_recorded(repo: Path, change_id: str, head: str) -> bool:
             and "acceptance-test" in auto_skipped_steps(repo, change_id, head))
 
 
-ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
-SETEXT_UNDERLINE = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
-# The start of an HTML tag, comment, declaration or processing instruction.
-RAW_HTML = re.compile(r"<[A-Za-z!/?]")
-
-
-def _rows_headings(text: str) -> int:
-    """How many headings, of any level and in ATX or setext form, key or
-    render as the Verdict section's heading once closing hashes and any
-    annotation are removed and the text is compared as a reader sees it.
-    parse_document keeps only the last section of one key, so a second such
-    heading can hide the rows a reader sees."""
-    def keys_as_rows(title: str) -> bool:
-        key = visible_text(HEADING_ANNOTATION.sub("", visible_text(title)))
-        return key == visible_text(REPORT_ROWS_HEADING)
-
-    lines = text.splitlines()
-    count = 0
-    for index, line in enumerate(lines):
-        match = ATX_HEADING.match(line)
-        if match:
-            count += keys_as_rows(match.group(1) or "")
-        elif (index + 1 < len(lines) and line.strip()
-              and SETEXT_UNDERLINE.match(lines[index + 1])):
-            count += keys_as_rows(line)
-    return count
-
-
 def _report_not_required_recorded(repo: Path, change_id: str, head: str) -> bool:
     """The committed attestation records that finalize required no report.
     Its validation, which passed for a `valid` status, binds the record to
@@ -1088,40 +1041,28 @@ def _report_not_required_recorded(repo: Path, change_id: str, head: str) -> bool
 
 
 def _close_out_blocker(repo: Path, change_id: str, head: str, status: str) -> str | None:
-    """Why a close-out may not merge, recomputed from the committed tree, or None."""
+    """Why a close-out may not merge, recomputed from recorded facts in the
+    committed tree, or None. The report's Markdown is never read here."""
     if status != "valid":
         return f"verification {status or 'not computed'}"
-    text = artifact_text(load_manifest(), "acceptance-test-report", change_id, repo, commit=head)
-    if text is None:
+    manifest = load_manifest()
+    spec = artifact_text(manifest, "spec", change_id, repo, commit=head)
+    # Finalize records no status for a UI flow, so only the maintainer can accept one.
+    if spec is not None and flow_lines(parse_document(spec)[1].get("UI flows", "")):
+        return "the spec defines a UI flow, which no recorded status covers; the maintainer must accept"
+    if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
         if (_acceptance_skip_recorded(repo, change_id, head)
                 or _report_not_required_recorded(repo, change_id, head)):
             return None
         return "acceptance test report absent"
-    # Raw HTML renders rows, sections and hidden text no Markdown reading
-    # here can be certain of, so it refuses wherever it sits, code included.
-    marked = next((line for line in text.splitlines() if RAW_HTML.search(line)), None)
-    if marked is not None:
-        return f"acceptance test report line {marked.strip()!r} holds raw HTML"
-    headed = _rows_headings(text)
-    if headed > 1:
-        return f"acceptance test report has {headed} sections headed {REPORT_ROWS_HEADING!r}"
-    _front, sections = parse_document(text)
-    rows, unreadable = verdict_rows(sections.get(REPORT_ROWS_HEADING, ""))
-    if unreadable:
-        return f"acceptance test report {unreadable}"
-    if not rows:
-        return "acceptance test report has no Verdict rows"
-    # A Verdict table under any other heading renders a verdict too.
-    elsewhere, unreadable = verdict_tables(text)
-    if unreadable:
-        return f"acceptance test report {unreadable}"
-    for row_id, cell, verdict in rows + elsewhere:
-        if verdict != "works":
-            return f"acceptance test report row {row_id} reads {cell or 'nothing'}, not works"
-    if not _says_nothing(sections, REPORT_QUESTIONS_HEADING):
-        return "acceptance test report lists an open question"
-    if not _says_nothing(sections, REPORT_DATA_HEADING):
-        return "acceptance test report does not state that existing data was left unchanged"
+    # A `valid` status means the attestation parsed and its statuses match the report.
+    attestation = json.loads(artifact_text(manifest, "attestation", change_id, repo, commit=head))
+    statuses = attestation.get("acceptance_status")
+    if not statuses:
+        return "the attestation records no Acceptance status"
+    for row in statuses:
+        if row["status"] != "works":
+            return f"Acceptance {row['acceptance']} is recorded {row['status']}, not works"
     return None
 
 
