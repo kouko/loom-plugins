@@ -267,6 +267,29 @@ def refused_as_recorded_result(result, detail: str, name="") -> None:
     rc, out, err, calls = result[:4]
     refused_before_merge(rc, out, err, calls, f"{UNCOUNTABLE} ({detail})", name)
     assert not err.startswith("BLOCK land.merge: close-out refused: verification"), err
+    assert f"; next: {RECORDED_RESULT_NEXT}" in err and "closing-review" not in err, err
+
+
+RECORDED_RESULT_NEXT = ("Stop the close-out before the merge, report this blocker and ask "
+                        "the maintainer the acceptance question about it; never merge "
+                        "outside land.")
+
+
+# A2 negative: land_close_out_next_hint_follows_the_refusal_class
+def test_land_close_out_next_hint_follows_the_refusal_class(tmp_path: Path, monkeypatch) -> None:
+    """A verification refusal sends the close-out back to closing-review; a
+    recorded result names the stop and the acceptance question instead."""
+    _rc, _out, err, _calls, _ = close_out(tmp_path / "absent", monkeypatch,
+                                          verdicts=("works",), valid=False)
+    assert "; next: Obtain missing or stale verification through closing-review" in err, err
+    monkeypatch.undo()
+    refused_as_recorded_result(close_out(tmp_path / "uncountable", monkeypatch,
+                                         verdicts=("works",), probed=False, no_program=True,
+                                         probe=True), PROBE)
+    monkeypatch.undo()
+    _rc, _out, err, _calls, _ = close_out(tmp_path / "partly", monkeypatch,
+                                          verdicts=("works", "partly"))
+    assert f"; next: {RECORDED_RESULT_NEXT}" in err, err
 
 
 # A7 negative: land_close_out_counts_probes_by_the_candidate_suite

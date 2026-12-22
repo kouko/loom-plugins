@@ -1075,9 +1075,13 @@ def _read(argv: list[str], what: str, *, repo: Path, env: dict[str, str], err,
 
 
 CLOSE_OUT_NEXT = (
-    "Obtain missing or stale verification through closing-review; otherwise stop the "
-    "close-out before the merge, report this blocker and ask the maintainer the "
-    "acceptance question about it; never merge outside land."
+    "Obtain missing or stale verification through closing-review, then run land "
+    "again; never merge outside land."
+)
+# A recorded result: closing-review again cannot change it (close-out.md's classes).
+RECORDED_RESULT_NEXT = (
+    "Stop the close-out before the merge, report this blocker and ask the maintainer "
+    "the acceptance question about it; never merge outside land."
 )
 ACCEPTANCE_SKIP_LINE = re.compile(
     r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$", re.MULTILINE
@@ -1187,7 +1191,9 @@ def _merge_preconditions(
     if close_out:
         blocker = _close_out_blocker(repo, change_id, head, fork, status)
         if blocker:
-            return _block(f"close-out refused: {blocker}", err, CLOSE_OUT_NEXT)
+            return _block(f"close-out refused: {blocker}", err,
+                          CLOSE_OUT_NEXT if blocker.startswith("verification ")
+                          else RECORDED_RESULT_NEXT)
 
     # (3) exactly one open PR for this branch against the default base
     host, owner, name = identity.split("/", 2)
