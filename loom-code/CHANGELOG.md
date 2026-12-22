@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.107.1] — 2026-12-22 — coding-style file-opening first line stays unwrapped
+
+- coding-style now says the opening's first line is one complete sentence kept on that line, within the project's line length or PEP 8's 72 characters as a reference; a longer sentence is shortened, not wrapped. The rule names the native leading comment each language uses and the files it skips; the Swift reference keeps a `#!` line first.
+- The comment checker no longer crashes on a NUL byte or a very deep expression, accepts a single-quoted module docstring in a file that fails to parse, and still reports an empty string or a string expression there.
+
 ## [3.107.0] — 2026-12-17 — Load Ship procedures by operation
 
 - Ship can check CI or merge an accepted PR without loading the PR drafting instructions.
