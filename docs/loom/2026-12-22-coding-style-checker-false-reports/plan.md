@@ -32,5 +32,5 @@ charter: 1.1
 
 ## Risks
 1. A violation written in the middle of a comment block is no longer found by the script; the intent restatement disclosed this and the reading pass still covers it.
-2. Six word-only or marker false reports stay; step 2 of Self-check tells the agent to judge them.
+2. Five word-only or marker false reports stay (the sixth, `test_adversary_routing.py:1079`, was a wrapped line); step 2 of Self-check tells the agent to judge them.
 3. Findings that must stay: `test_propose.py:712` and `:719`, `classify-test-files.py:1146`, `refs.unit.ts:224`, `test_references.py:659`.
