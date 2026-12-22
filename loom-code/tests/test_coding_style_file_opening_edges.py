@@ -101,6 +101,20 @@ def test_unparseable_empty_or_expression_string_reported(tmp_path, opening):
     assert MISSING in _run(p).stdout
 
 
+@pytest.mark.parametrize("body", [
+    '"""Print the greeting the deploy hook expects.\nx = 1\n',
+    "'''Print the greeting the deploy hook expects.\nx = 1\n",
+    '"""Print the greeting the deploy hook expects.\ndef greet():\n    """Say hi."""\n',
+    '"""Read the config from C:\\Users\\deploy."""\nx = 1\n',
+])
+def test_unclosed_triple_quoted_opening_not_reported(tmp_path, body):
+    """A docstring whose own quotes or escapes break the parse (never closed, closed
+    only by a later docstring's quotes, a bad escape) is still an opening."""
+    p = tmp_path / "tool.py"
+    p.write_text(body, encoding="utf-8")
+    assert MISSING not in _run(p).stdout
+
+
 def test_deep_expression_does_not_crash(tmp_path):
     """ast.parse raises RecursionError on a very deep expression; the opening is then read as text."""
     p = tmp_path / "tool.py"

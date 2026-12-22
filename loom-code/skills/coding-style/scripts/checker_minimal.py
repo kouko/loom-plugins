@@ -166,21 +166,34 @@ def _first_line_after_shebang(text: str) -> str | None:
     return None
 
 
-def _opens_with_string_literal(lines: list[str]) -> bool:
-    """True when `lines` start with a closed, non-blank str literal and nothing but a comment follows it."""
-    if re.match(r"[rRuU]?[\"']", lines[0].strip()) is None:
+# One str literal plus the blanks after it, read in a single pass. `unclosed` is
+# set when a triple-quoted literal runs to the end of the file, or when text
+# touches its closing quotes: those quotes then most likely open a later string.
+STRING_LITERAL_RE = re.compile(
+    r"""[rRuU]?(?:
+        (?P<quote>"{3}|'{3})(?:\\.|[^\\])*?
+        (?:(?P<unclosed>(?P=quote)(?=[\w"'])|\\?\Z)|(?P=quote))
+        |"(?:\\.|[^"\\\n])*"
+        |'(?:\\.|[^'\\\n])*'
+    )(?:[ \t\f]|\\\n)*""",
+    re.DOTALL | re.VERBOSE,
+)
+
+
+def _opens_with_docstring(text: str) -> bool:
+    """True when the first statement of `text` is only a non-blank str literal."""
+    end = 0
+    while literal := STRING_LITERAL_RE.match(text, end):
+        if literal["unclosed"] is not None:
+            return True
+        end = literal.end()
+    if end == 0 or text[end:end + 1] not in ("", "\n", "#", ";"):
         return False
-    # Grow the candidate a line at a time so a triple-quoted docstring spanning
-    # lines is read whole; only an unclosed literal keeps it growing.
-    for end in range(1, len(lines) + 1):
-        try:
-            value = literal_eval("\n".join(lines[:end]).strip())
-        except SyntaxError:
-            continue
-        except (ValueError, TypeError, RecursionError):
-            return False
-        return isinstance(value, str) and bool(value.strip())
-    return False
+    try:
+        return bool(literal_eval(text[:end]).strip())
+    except (SyntaxError, ValueError):
+        # A bad escape or a NUL byte inside the literal: it is not blank.
+        return True
 
 
 def _python_has_docstring(text: str) -> bool:
@@ -191,13 +204,7 @@ def _python_has_docstring(text: str) -> bool:
         # shebang, encoding and other leading `#` lines. Older Pythons (3.9)
         # raise ValueError, not SyntaxError, for a NUL byte; a very deep
         # expression raises RecursionError.
-        lines = text.splitlines()
-        for i, line in enumerate(lines):
-            stripped = line.strip()
-            if not stripped or stripped.startswith("#"):
-                continue
-            return _opens_with_string_literal(lines[i:])
-        return False
+        return _opens_with_docstring(text[re.match(r"(?:\s|#.*)*", text).end():])
 
 
 def _shebang_suffix(text: str) -> str:
