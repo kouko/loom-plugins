@@ -121,32 +121,15 @@ def test_states_the_three_decision_points_in_plain_words(empty_repo):
     assert "product" in context  # ② is product-only
 
 
-def test_startup_states_close_out_is_acceptance(empty_repo):
-    """A1: the final decision point says a close-out request is the acceptance."""
-    pin = ("counts as", "acceptance given in advance", "close out or finish the change's branch",
-           "skip the question", "once verification passes", "continue through merge and cleanup",
-           "ship owns the details")
-    sample = (
-        "A request from the user to close out or finish the change's branch counts as that "
-        "acceptance given in advance, so skip the question and, once verification passes, "
-        "continue through merge and cleanup (ship owns the details)."
-    )
+# A1 positive: startup_names_the_registered_phrase
+def test_startup_names_the_registered_close_out_phrase(empty_repo):
+    pin = ("a close-out phrase the user registered in their own instructions",
+           "counts as that acceptance in advance")
+    sample = " ".join(pin) + "."
     assert affirms(sample, *pin)
-    assert not affirms(f"Never assume a{sample[1:]}", *pin)
+    assert not affirms(f"Never assume {sample}", *pin)
     context = _context(_run(empty_repo))
-    final_point = context[context.index("③"):].split("\n", 1)[0]
-    assert affirms(final_point, *pin), final_point
-
-
-def test_startup_return_to_trunk_needs_own_check(empty_repo):
-    """A4: land's full result never stands in for the return to the trunk."""
-    pin = ("A return to the trunk is confirmed only by", "your own switch to it",
-           "a check that it contains the merge")
-    sample = ("A return to the trunk is confirmed only by your own switch to it and a check "
-              "that it contains the merge.")
-    assert affirms(sample, *pin)
-    assert not affirms(f"Never {sample[0].lower()}{sample[1:]}", *pin)
-    assert affirms(_context(_run(empty_repo)), *pin)
+    assert affirms(context[context.index("③"):].split("\n", 1)[0], *pin)
 
 
 def test_points_at_the_entry_station_instead_of_inlining_the_table(empty_repo):

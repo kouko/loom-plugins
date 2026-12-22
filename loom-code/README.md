@@ -58,10 +58,10 @@ from this change flow; see their descriptions below.
   bound to the reviewed functional content.
 - **Ship** — pushes the branch, opens the PR and verifies required checks
   (③). Opening the PR never merges it: Ship merges, through the land
-  command, only after you accept the result, or after you ask to close out
-  the branch and the land command finds its verification passed. A close-out
-  request first obtains any missing verification, then merges and cleans up
-  without asking again.
+  command, only after you accept the result. A close-out phrase you registered
+  in your own instructions counts as that acceptance in advance: Ship obtains
+  any missing verification, then merges and cleans up; without a registered
+  phrase, nothing changes.
 - **Maintain** — outside an active unmerged change, an alert, CI or regression
   failure, or incident that arrives without a user's request to fix a bug is
   attached to a matching open intent, or a new one is created, and handed to
@@ -74,7 +74,7 @@ from this change flow; see their descriptions below.
 | [`write-plan`](skills/write-plan/README.md) | Turn a confirmed intent into `docs/loom/<change-id>/plan.md`: waved tasks with files, owned Acceptance lines, test cases and risk. Runs ① itself when `loom-design` is absent. |
 | [`build`](skills/build/README.md) | Implement the plan test-first, dispatching one implementer per task, then run the adversary and the complete package suite, which must pass before hand-off. |
 | [`closing-review`](skills/closing-review/README.md) | Run the closing review — reviewers and acceptance testing as needed — on content that passed Build's checks, and generate `docs/loom/<change-id>/attestation.json`. |
-| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or a verified close-out request. |
+| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or a registered close-out phrase. |
 | [`maintain`](skills/maintain/README.md) | Reproduce an incident outside an active unmerged change, attach it to a matching open intent or create one, and hand it to `write-plan`. |
 | [`using-loom-code`](skills/using-loom-code/README.md) | Optional router that picks the station for a general Loom request; every station stays directly callable. |
 | [`external-review`](skills/external-review/README.md) | Run a consented outside review with an explicit model and effort; the calling review skill keeps its criteria and verdict checks. |
