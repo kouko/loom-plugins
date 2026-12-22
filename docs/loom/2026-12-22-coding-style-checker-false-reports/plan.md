@@ -23,8 +23,15 @@ charter: 1.1
 - Test: A4 positive: self-check-confirms-each-finding; negative: fix-every-finding-absent. A6 positive: readme-rows-name-dbt-and-plain-sql; negative: await-dbt-absent.
 - Risk: Widens the contract tests; existing cases stay. agent-decided: patch bump to 3.112.1, because no station, field or rule id changes; manifests derive from `scripts/sync_codex_manifests.py --all`.
 
+### Wave 1
+
+**W1-01 Fix adversary findings; carry their programs into the suite**  after: W0-01, W0-02  acceptance: 2, 5
+- Files: `loom-code/skills/coding-style/scripts/checker_minimal.py`, `loom-code/tests/test_adversarial_wrapped_trailing_comment.py`, `loom-code/tests/test_adversarial_nul_after_indented_block.py`, `loom-code/tests/test_coding_style_comment_blocks.py`, `loom-code/CHANGELOG.md`
+- Test: A2 positive: wrapped-trailing-comment-silent; negative: unaligned-comment-below-reported. A5 positive: nul-after-indented-block-completes; boundary: openings-unchanged.
+- Risk: agent-decided: a line continues the comment above only in the same column, trailing comments included; this one rule also restores comments at another indentation. Existing cases stay.
+
 ## Simplicity check
-- Skip continuation lines instead of comparing markers and indentation, still joining the wrapped text for the restatement check — taken
+- Skip continuation lines instead of comparing markers and indentation, still joining the wrapped text for the restatement check — declined: adopted in W0-01, then replaced in W1-01 by a same-column rule, because it missed comments that begin after code
 - Fold the release task into W0-02 — taken
 
 ## Questions asked
