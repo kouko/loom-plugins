@@ -23,7 +23,7 @@ REQ-6 — Land refuses an unpassed close-out
 
 ## Design decision
 - user-decided — Scope was reduced on 2026-12-22 after three review episodes: the merge-time guarantee against a checkout switched while land runs is dropped, and ordinary land, `pr-floor`, attestation validation, probe counting and the report-table reader return to their state on main. All new behaviour sits behind a registered phrase and `--close-out`.
-- user-decided — Only a registered phrase is a close-out request. The plugin names no phrase itself; the maintainer's two are registered in this repository's AGENTS.md and in their personal settings, outside this repository. A maintainer who registered none sees no change.
+- user-decided — Only a registered phrase is a close-out request. The plugin names no phrase itself; this repository's AGENTS.md registers the maintainer's two, and adding them to their personal settings, outside this repository, follows the release. A maintainer who registered none sees no change.
 - user-decided — The block is enforced by the land command (PRINCIPLES.md "Won't do": prose-only gates), which reads recorded facts only: verification status, recorded Acceptance statuses, the committed skip line, the narrow-change skip and the spec's UI flows. It never reads the report's Markdown. The executor reads the report's existing-data and open-questions sections and stops to ask when either discloses something.
 - user-decided — The attestation format is unchanged, so a report omitted because every line was settled mechanically reads the same as a missing one and the close-out asks once.
 - user-decided — A finding that needs a rare failure to occur is listed for the maintainer, not coded against.
