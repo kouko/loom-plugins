@@ -1,5 +1,5 @@
 # coding-style checker false reports — plan
-intent: 2026-12-22-coding-style-checker-false-reports@42abcdc0a
+intent: 2026-12-22-coding-style-checker-false-reports@ac8941261
 charter: 1.1
 
 ## Current State Evidence
@@ -21,7 +21,7 @@ charter: 1.1
 **W0-02 Confirm findings first; correct README rows; release**  after: none  acceptance: 4, 6
 - Files: `loom-code/skills/coding-style/SKILL.md`, `README.md`, `loom-code/README*.md`, `loom-code/CHANGELOG.md`, `loom-code/.claude-plugin/plugin.json` and derived manifests, `loom-code/tests/test_coding_style_contract.py`, `loom-code/tests/test_write_plan_station_text.py`
 - Test: A4 positive: self-check-confirms-each-finding; negative: fix-every-finding-absent. A6 positive: readme-rows-name-dbt-and-plain-sql; negative: await-dbt-absent.
-- Risk: Widens the contract tests; existing cases stay. agent-decided: patch bump to 3.112.1, because no station, field or rule id changes; manifests derive from `scripts/sync_codex_manifests.py --all`.
+- Risk: Widens the contract tests; existing cases stay. agent-decided: patch bump to 3.113.1, because no station, field or rule id changes; manifests derive from `scripts/sync_codex_manifests.py --all`.
 
 ### Wave 1
 
