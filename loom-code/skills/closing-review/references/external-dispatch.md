@@ -114,9 +114,12 @@ overall-verdict consistency. The overall verdict remains a bare canonical
 token. Blank or ambiguous scores are rejected. Duplicate YAML mapping keys
 at any depth are rejected.
 
-A transient executor failure or malformed outside output may be retried once
+Malformed output, an unavailable executor or another transient failure before
+a conforming verdict may be retried once
 for the same digest and reviewer identity, but every repeat outside execution
-is a newly authorized review with a fresh preflight. For `probe-rapid-refill-breaker` or `review-rapid-refill-breaker`, report
+is a newly authorized review with a fresh preflight, asked of the user. That
+retry is not a review round; a second failure ends the episode as
+`EXECUTION_FAILED`. For `probe-rapid-refill-breaker` or `review-rapid-refill-breaker`, report
 an incomplete review and inspect private diagnostics before requesting that
 new authorization.
 

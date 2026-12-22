@@ -35,17 +35,15 @@ design re-look. The agent owns that re-plan when it preserves requirements,
 visible behavior, and guarantees.
 
 Do not ask the user whether to continue a technical fix or which technical
-repair to choose. Authorization for a repeat outside execution is separate.
+repair to choose.
 Ask only when resolving the blocker would change requirements, visible
 behavior, or guarantees; that change requires a newly confirmed intent rather
 than another round in this episode.
 
 A malformed response, unavailable executor, or other transient failure before
 a conforming verdict exists may retry once against the same functional-content
-digest. For an outside reviewer, that repeat execution requires a newly
-authorized review with a fresh preflight; never retry silently. After
-`probe-rapid-refill-breaker` or `review-rapid-refill-breaker`, inspect private
-diagnostics before requesting authorization. That retry is not a review round.
+digest. For an outside reviewer, follow the external-dispatch procedure
+instead. That retry is not a review round.
 A second failed attempt before a conforming verdict ends the episode as
 `EXECUTION_FAILED`.
 Treat a conforming `NEEDS_REVISION` as a successful review assignment that

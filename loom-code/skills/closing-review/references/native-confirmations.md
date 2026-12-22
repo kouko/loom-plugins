@@ -14,4 +14,4 @@ Native quotes remain nonblank but are not text-line matched; native identity
 does not require source_to_test or global name uniqueness. Known negative,
 incomplete or unsupported native results cannot fall back to text confirmation.
 Standalone text confirmation remains unchanged. GUI and CLI result ingestion
-share the reader; this does not claim successful CLI test initiation.
+share the reader.

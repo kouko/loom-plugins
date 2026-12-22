@@ -110,7 +110,7 @@ while that suite still runs, after every program has passed.
 Commit functional changes normally. Report the branch base, HEAD, the
 `sync-trunk` result with any warning it printed, changed paths, focused test
 results, the complete package suite command and its result or that it is still running,
-each adversarial program's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, the station sequence entered so far when this run recovered from an absent item, and any unresolved risk. Build never writes `attestation.json` and
+each adversarial program's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, and any unresolved risk. Build never writes `attestation.json` and
 never edits it after `closing-review` generates it.
 Once functional changes are committed and the required package suite and
 adversarial programs satisfy §3, call `loom-code:closing-review` in the same
