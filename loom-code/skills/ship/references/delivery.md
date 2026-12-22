@@ -11,8 +11,7 @@ Use `--goal merged` while the merged change remains identifiable on its retained
 feature branch. After land confirms merge and completes cleanup for the same
 change being reported, use that execution's full result, including exit status,
 verification and cleanup outcomes, without rerunning a branch-dependent delivery
-check. A return to the trunk is confirmed only by your own switch to it and a
-check that it contains the merge. Preserve verification failures, partial cleanup and pending work; a
+check. Preserve verification failures, partial cleanup and pending work; a
 `Merged PR` line or `next: cd` hint alone is insufficient to establish completion.
 If the original branch/worktree is gone after partial cleanup, follow the
 applicable recovery procedure from a surviving repository.

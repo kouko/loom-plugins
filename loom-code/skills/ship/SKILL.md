@@ -1,7 +1,7 @@
 ---
 name: ship
 description: |
-  Open or reuse a PR awaiting merge; verify checks. Use after closing-review, normally with a matching attestation, or to close out a branch through merge.
+  Open or reuse a PR awaiting merge; verify checks. Use after closing-review, normally with a matching attestation, or on a registered close-out phrase.
 version: 1.1.0
 ---
 
@@ -69,11 +69,9 @@ Read and follow each applicable procedure in full before its action.
 For publication, prepare and validate the text, open or reuse the PR once,
 then observe CI. Stop on blockers and report unresolved state. To inspect CI
 or merge an existing PR, start at the matching row without redrafting the PR.
-On a close-out request, start at the close-out row; it orders the other rows
-through merge and cleanup.
-Opening a PR never authorizes merge. Wait for the maintainer's acceptance, as
-the land procedure defines it, before merging. Verify delivery before
-claiming success.
+Opening a PR never authorizes merge. Wait for explicit maintainer acceptance
+at decision point ③ before merging, unless a close-out request stands as the
+land procedure defines it. Verify delivery before claiming success.
 
 | Procedure | When to read | Guide |
 |---|---|---|
@@ -82,6 +80,6 @@ claiming success.
 | ci | When observing checks or handling failures | [Observe and repair CI](references/ci.md) |
 | land | After checks pass, before asking for acceptance or acting on it | [Acceptance and merge](references/land.md) |
 | delivery | Before reporting delivery, inspecting partial publication or following up after merge | [Handoff](references/delivery.md) |
-| close-out | When the maintainer asks to close out or finish the change's branch, before any other row | [Close out in one request](references/close-out.md) |
+| close-out | As soon as the maintainer types a registered close-out phrase, before any other row | [Close out in one request](references/close-out.md) |
 
 For PR risk disclosure, read the [one-way door criteria](references/one-way-door.md).
