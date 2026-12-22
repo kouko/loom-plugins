@@ -24,6 +24,7 @@ from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
 from loom_checker.reviewers import auto_skipped_steps
+from loom_checker.rule_checks.intake import HTML_COMMENT
 from loom_checker.rule_checks.intake import flow_lines
 from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
@@ -1038,7 +1039,9 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
             if row["status"] != "works":
                 return f"Acceptance {row['acceptance']} is recorded {row['status']}, not works"
     spec = artifact_text(manifest, "spec", change_id, repo, commit=head) or ""
-    if flow_lines(parse_document(spec)[1].get("UI flows", "")):
+    flows = HTML_COMMENT.sub(" ", parse_document(spec)[1].get("UI flows", "")).strip()
+    # Any wording but `N/A` is a flow; `N/A` above a listed flow is one too.
+    if flows and (not re.match(r"(?:[-*+]\s+)?N/A\b", flows) or flow_lines(flows)):
         return "the spec defines a UI flow, which no recorded status covers"
     return None
 

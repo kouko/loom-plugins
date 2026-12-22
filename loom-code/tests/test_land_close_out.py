@@ -112,6 +112,9 @@ def test_land_close_out_merges_when_recorded_facts_pass(
                  ASK_NEXT, id="nothing-recorded"),
     pytest.param(change(verdicts=("works",), spec="- run `tool` in a terminal → prints a greeting"),
                  "the spec defines a UI flow", ASK_NEXT, id="ui-flow"),
+    pytest.param(change(verdicts=("works",),
+                        spec="N/A\n- run `tool` in a terminal → prints a greeting"),
+                 "the spec defines a UI flow", ASK_NEXT, id="ui-flow-under-na"),
     pytest.param(change(), "no acceptance test report and no recorded skip", ASK_NEXT,
                  id="no-report"),
 ])

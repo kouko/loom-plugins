@@ -10,7 +10,9 @@ stop below applies, and note each step's observed result.
 3. **Publish** through the `draft` and `open` procedures. The request also
    decides opening the PR for an intent without recorded authorization.
    `open-pr` prints the verification status: on `absent` or `stale`, return
-   to step 2, then run `open-pr` again.
+   to step 2, then run `open-pr` again. When `github-rules` reports a missing
+   rule or template, relay it in the final report instead of asking, and
+   continue; setup still needs the user's explicit agreement.
 4. **Check** through the `ci` procedure.
 5. **Read the report.** When an acceptance test report exists, read its
    existing-data section (`對你既有的資料做了什麼`) and its open-questions
@@ -29,10 +31,12 @@ stop below applies, and note each step's observed result.
   return to step 2. Stop when closing-review ends without valid verification,
   or when land repeats this refusal for the same HEAD.
 - **Any other `close-out refused:` reason** spends the request. Ask the
-  acceptance question about the blocker it names. An affirmative answer, a
-  registered phrase included, is ordinary acceptance: run land without
-  `--close-out`.
+  acceptance question about the blocker it names.
 - **Every other refusal** is an obstacle.
+
+After a stop here or at step 5, the maintainer's answer to merge anyway, a
+registered phrase included, is ordinary acceptance: run land without
+`--close-out`.
 
 ### Obstacles
 
