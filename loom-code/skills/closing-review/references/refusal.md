@@ -1,8 +1,8 @@
 # Handle a refusal
 
 While the functional content, committed programs included, is unchanged, a
-refusal with only one of these two causes needs no Build round and no new review
-round:
+refusal whose only causes are among these two needs no Build round and no new
+review round:
 
 - **The reviewer confirmation:** it is missing; it is malformed; its reviewer
   gave no verdict this round; its `reviewed_sha` lacks HEAD's functional content;

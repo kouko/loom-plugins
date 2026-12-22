@@ -75,8 +75,9 @@ twice.
    the user receives, or for missing authorization. A class (e) action
    on the user's existing data needs explicit consent even when there is no
    fork; when the user already authorized it, do **not** ask again, but restate
-   the handling ("this will rewrite your ___, I am doing it the way you said:
-   ___"). Such questions for a product change are asked at decision point ② of
+   the handling in consequence form in this same message ("this will rewrite
+   your ___, I am doing it the way you said: ___"). A product change's
+   unresolved outcome or authorization questions are asked at decision point ② of
    the station writing its spec (`write-spec`, or this station, step 4). They are
    asked in this message instead when no spec will be written; a spec written
    later does not ask them again at ②.

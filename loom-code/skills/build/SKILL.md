@@ -115,7 +115,7 @@ instruction, each skip waiving only its own check.
 Commit functional changes normally. Report the branch base, HEAD, the
 `sync-trunk` result with any warning it printed, changed paths, focused test
 results, the complete package suite command and its result,
-each adversarial program's path and command, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, the station sequence entered so far when this run recovered from an absent item, and any unresolved risk. Call `loom-code:closing-review`
+each adversarial program's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, the station sequence entered so far when this run recovered from an absent item, and any unresolved risk. Call `loom-code:closing-review`
 once over the cumulative branch. Build never writes `attestation.json` and
 never edits it after `closing-review` generates it.
 Once functional changes are committed and the required package suite and

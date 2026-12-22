@@ -74,8 +74,8 @@ reason it did not return.
 
 ## `second-vendor: suggest`
 
-Run the policy only after the plan's Risk lines exist and both Step 5
-checks pass, supplying grounded risk items as `{signal, anchors}`. A
+Run the policy only after the plan's Risk lines exist and both Step 5 checks
+(`plan` and `intake`) pass, supplying grounded risk items as `{signal, anchors}`. A
 suggestion grants no execution authorization.
 
 For `availability`, tell the user that the returned model candidate is
@@ -101,7 +101,7 @@ report the limitation and do not record a reviewer.
 
 Render each initial suggest notice in the user's conversation language as a
 one-column Markdown table, exactly one heading and one descriptive cell, with
-exactly two blank lines before and after it. The heading means `Independent
+exactly two blank lines before and after it, readable as raw Markdown. The heading means `Independent
 review from a different model family` for availability, the same plus
 `recommended` for recommendation, and `Outside model family unverified` for
 availability-unverified. The cell names the vendor, the executor, model and

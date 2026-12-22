@@ -1,7 +1,8 @@
 # Codex first contact
 
 Codex uses the installed `loom-code` plugin's own hooks
-(`hooks/hooks-codex.json`); nothing is scaffolded or copied into the repository.
+(`hooks/hooks-codex.json`). No repository-local scaffold, copied checker, probe
+remote, or firing ledger is created.
 
 <!-- gate: write-plan.codex-installed-hook-trust-boundary -->
 As observed on Codex 0.153.4, creating another worktree does not create another

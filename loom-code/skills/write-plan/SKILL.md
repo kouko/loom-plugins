@@ -304,12 +304,11 @@ restatement stays in the user's language.
 [`references/plan-simplicity.md`](references/plan-simplicity.md). Planned
 filenames cannot establish that the completed change will be narrow.
 
-Then make two checks before committing the plan. First,
-`docs/loom/<change-id>/plan.md` exists, because intake exits 0 without it.
-Second, this intake rerun, which now also checks field caps, test-case pairs
-and open questions, exits 0:
+Then run both commands before committing the plan, reading results as in the intake
+check above; the earlier intake pass cannot substitute for this one:
 
 ```
+"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair plan docs/loom/<change-id>/plan.md
 "${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intake write-plan <change-id>
 ```
 

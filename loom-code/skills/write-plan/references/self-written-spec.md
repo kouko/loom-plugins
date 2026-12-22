@@ -20,8 +20,8 @@ non-empty. An empty list forces no spec. An engineering spec leaves out the
   on the Requirement line of the Acceptance line it serves, never a new REQ;
   only an engineering change may put one on a Design decision line instead.
 
-Print one line for the user: installing `loom-design` gets them a fuller
-spec than this one. For `pre-build-review: required`, dispatch one
+When `loom-design` is not installed, print one line for the user: installing it
+gets them a fuller spec than this one. For `pre-build-review: required`, dispatch one
 fresh-context `loom-code:reviewer` with lens `spec+adversarial`, the spec
 commit's parent (`<spec-commit>^`) as `reviewed_sha`, and the intent and
 spec as ground truth; it must pass before planning, with no acceptance testing, adversary, or

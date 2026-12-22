@@ -12,6 +12,7 @@ implementer and moves no file itself. Re-enter §5 once Build reports the move.
 Name in the review report, and delete from the repository, a program of this
 change that caught no defect. This is reached in two cases and no others: a
 program carried over from an earlier dispatch whose case a later fix removed,
-and a program whose observed result Build's hand-off does not give. Probe
-programs committed for earlier changes stay where they are.
+and a program whose observed result Build's hand-off does not give. Read which
+is which from Build's hand-off, which records each program's observed result.
+Probe programs committed for earlier changes stay where they are.
 <!-- /gate -->

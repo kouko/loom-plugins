@@ -10,7 +10,8 @@ that touched any part of the change. It writes
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. Commit the report
 and its evidence before `finalize-review`, which reads the tested commit from
 the report's `Tried on ... at <sha>` line. Later valid edits to the
-report or non-executable evidence keep the functional digest.
+report or to files directly under the change's `evidence/` keep the functional
+digest; files in its subdirectories, such as probe programs, change it.
 When `acceptance-test` is skipped by the user's plain-words
 instruction, run no acceptance testing.
 When `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,

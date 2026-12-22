@@ -190,9 +190,9 @@ Return `native_run` instead of `source_to_test`. Independently inspect the
 committed `provenance` artifact's content to establish that this execution built
 and tested `build_sha` and maps `artifact` to this target/test. A new HEAD
 assertion, timestamps, matching names or blob existence cannot prove that, and
-hashes only detect mismatches: you own that assurance. Prefer provenance in the
-change's evidence store, where committing it keeps the functional content
-unchanged. Fill `provenance_blob` and `source_blob`, and give `build_sha` and
+hashes only detect mismatches: you own that assurance. Prefer provenance
+directly under `docs/loom/<change-id>/evidence/`, not in a subdirectory, so
+committing it keeps the functional content unchanged. Fill `provenance_blob` and `source_blob`, and give `build_sha` and
 `reviewed_sha` as full commit SHAs. Keep `quote` nonblank, explaining the
 identified pass.
 

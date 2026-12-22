@@ -19,8 +19,8 @@ remain English.
 
 ## 1. Confirm PR-opening authorization
 
-When an unresolved fact could change a PR-opening decision, consider
-`loom-code:engineering-research`; it returns evidence or uncertainty and
+When a factual gap could change a PR-opening decision, use
+`loom-code:engineering-research` as needed; it returns evidence or uncertainty and
 supplies no delivery proof, authorization or user decision. An open PR or check
 success not observed stays unknown.
 

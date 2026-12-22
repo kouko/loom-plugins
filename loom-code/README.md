@@ -209,7 +209,7 @@ runtime nor changes policy, authority or host trust; the outer launcher's
 `--repair` can prepare caches, while `--ready` reuses them. Structural checking
 does not prove computational truth or whole-workflow completion. Existing
 result classifications, required fields and remote-operation reconciliation
-remain. All sixteen checker commands now define advisory behavior, with five
+remain. All checker commands now define advisory behavior, with five
 direct JSON modes and one checked station consumer. Ordinary text uses
 `Suggested next step:` on stderr; GitHub rules' normal report retains stdout.
 Advice-only OSError/UnicodeError does not alter the result or repeat an action.

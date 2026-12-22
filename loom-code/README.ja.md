@@ -203,7 +203,7 @@ checker を 1 回実行します。artifact を書いたり、runtime をイン�
 ポリシー・権限・ホスト信頼を変更したりはしません；外側の launcher の `--repair` は
 必要に応じてキャッシュを準備し、`--ready` がそれを再利用します。構造的検査は計算の真実や
 ワークフロー全体の完了を証明しません。既存の結果分類、必須フィールド、リモート操作の
-調停はそのままです。全 16 checker コマンドが助言的振る舞いを定義し、5 つの直接 JSON
+調停はそのままです。すべての checker コマンドが助言的振る舞いを定義し、5 つの直接 JSON
 モードと 1 つの checked station consumer があります。通常のテキストは stderr で
 `Suggested next step:` を使い、GitHub rules の通常レポートは標準出力を保持します。
 アドバイスのみの OSError/UnicodeError は結果を変更せず、アクションを繰り返しません。

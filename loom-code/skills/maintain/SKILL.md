@@ -11,8 +11,8 @@ Maintenance changes how work enters Loom, not how it is published.
 An active unmerged change's CI failure stays with that change and follows
 Ship's continuation contract instead of entering Maintain.
 
-When conflicting failure reports or an unresolved fact could change incident
-intake, consider `loom-code:engineering-research`; it returns evidence or
+When conflicting failure reports or an unverified premise could change incident
+intake, use `loom-code:engineering-research` as needed; it returns evidence or
 uncertainty, implements no fix, replaces no intent capture and expands no
 authorization.
 

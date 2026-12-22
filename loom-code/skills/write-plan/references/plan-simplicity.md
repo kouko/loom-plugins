@@ -1,7 +1,7 @@
 # Plan simplicity check
 
 **Simplicity check.** Run this step after the draft exists and before
-the final `intake write-plan`, which blocks an empty
+the final `plan` and `intake write-plan` commands, which block an empty
 `## Simplicity check` until this step records it. Planned filenames cannot
 establish a narrow completed change. Resolve the profile as the [shared dispatch profile](dispatch-profile.md)
 defines, then dispatch one fresh-context `loom-code:reviewer` with lens
