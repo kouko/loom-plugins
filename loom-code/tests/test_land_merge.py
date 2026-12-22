@@ -150,6 +150,12 @@ def invoke(tmp_path: Path, monkeypatch, *args: str, publication: str = "",
     calls = LandCalls(git(repo, "rev-parse", "HEAD"))
     if configure:
         configure(calls)
+    # The fetched PR base, the one ref land takes the fork point from.
+    trunk = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet",
+                            f"refs/heads/{calls.default_branch}"],
+                           capture_output=True, text=True).stdout.strip()
+    if trunk:
+        git(repo, "update-ref", f"refs/remotes/origin/{calls.default_branch}", trunk)
     waits: list[float] = []
     monkeypatch.chdir(repo)
     monkeypatch.setattr(land, "run_land_external", calls)
@@ -167,6 +173,11 @@ def invoke(tmp_path: Path, monkeypatch, *args: str, publication: str = "",
 
 def no_merge(calls: LandCalls) -> bool:
     return not calls.merge_calls()
+
+
+def lookup_only(calls: LandCalls) -> bool:
+    """The only remote call made is the default-branch lookup naming the PR base."""
+    return len(calls.calls) == 1 and "repo" in calls.calls[0] and "view" in calls.calls[0]
 
 
 # A3 positive: originator-name-passes
@@ -199,7 +210,7 @@ def test_missing_or_foreign_name_blocks(tmp_path: Path, monkeypatch) -> None:
 
         assert rc == 1, args
         assert err == ACCEPTANCE_BLOCK, args
-        assert calls.calls == [], args
+        assert calls.calls == [] if not args else lookup_only(calls), args
 
 
 # A2 positive: failing-nonrequired-check-blocks
@@ -468,7 +479,7 @@ def test_unidentified_change_blocks_before_github(tmp_path: Path, monkeypatch) -
     assert rc == 1
     assert err.startswith("BLOCK land.merge: cannot identify the change"), err
     assert err.count("\n") == 1 and "rename the branch" in err, err
-    assert calls.calls == []
+    assert lookup_only(calls)  # only the PR base lookup the fork point needs
     assert out == ""
 
 

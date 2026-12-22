@@ -37,7 +37,10 @@ refuses the merge unless verification reads `valid` and every Acceptance
 status the attestation records reads `works`. It also refuses when the spec
 defines a UI flow, because the maintainer must accept it: finalize records
 statuses for Acceptance lines only. Land reads recorded facts only, never the
-report's Markdown. Read the committed acceptance test report yourself before
+report's Markdown, and runs none of the repository's code: it takes the
+change's delta from `origin/<PR base>` alone, and a probe program whose suite
+membership only a test run could settle is a recorded result it refuses on.
+Read the committed acceptance test report yourself before
 step 5 and stop before the merge as a maintainer decision when either
 disclosure section discloses something. Those sections are
 `對你既有的資料做了什麼`, which discloses something when it states that
@@ -54,14 +57,16 @@ Act on a land refusal by its class:
   such as a non-convergent review while every required check passes, follows
   the land procedure's Stop rule.
 - **Recorded result.** On any other `close-out refused:` reason (an
-  Acceptance status other than `works`, a spec that defines a UI flow, or the
+  Acceptance status other than `works`, a spec that defines a UI flow,
+  probe programs that committed data leaves uncounted, or the
   missing-report refusal), stop before the merge and report the blocker it
   names. The request is spent; the land procedure's Stop rule asks the
   acceptance question about what blocked.
 - **Obstacle.** Any land refusal outside `close-out refused:`, such as a
   branch behind or conflicting with the trunk or a failed or pending check,
   is an obstacle: repair it as Obstacles describes, keep the close-out
-  request, and run land again.
+  request, and run land again. A refusal that names `fetch origin/<base>
+  first` is repaired by that fetch.
 
 An acceptance test the maintainer told the flow to skip, recorded by a
 committed `skipped-by-instruction: acceptance-test` line, and one the review

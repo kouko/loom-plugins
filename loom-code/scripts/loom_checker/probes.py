@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from contextlib import contextmanager
 from fnmatch import fnmatch
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import branch_base
@@ -12,7 +11,7 @@ from loom_checker.helpers import kickoff_defaults_text
 from loom_checker.helpers import tree_programs
 from loom_checker.reviewers import committed_branch_delta
 from pathlib import Path
-from typing import Iterable, Iterator
+from typing import Iterable
 from repo_files import repository_files
 import ast
 import importlib.util
@@ -349,21 +348,18 @@ def _go_collects(repo: Path, wanted: str, tokens: list[str]) -> tuple[bool | Non
             and Path(wanted).name in selected), ""
 
 
-@contextmanager
-def committed_tree(repo: Path, revision: str) -> Iterator[Path | None]:
-    """A detached checkout of `revision` alone, or None when git cannot make
-    one, removed on exit. Collection run there reads the commit's runner,
-    configuration and tests, never the working tree's. Hooks are disabled
-    so the checkout runs nothing of the repository's own."""
-    with tempfile.TemporaryDirectory(prefix="loom-committed-tree-") as directory:
-        tree = Path(directory) / "tree"
-        made = git_ok(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--quiet",
-                      "--detach", str(tree), revision)
-        try:
-            yield tree if made else None
-        finally:
-            if made:
-                git_maybe(repo, "worktree", "remove", "--force", str(tree))
+PROBES_UNCOUNTABLE = "probe programs cannot be counted from committed data"
+
+
+class ProbesUncountable(Exception):
+    """A merge decision's probe count that committed data cannot settle.
+
+    `paths` names the programs whose suite membership only running the suite
+    could decide."""
+
+    def __init__(self, paths: list[str]) -> None:
+        self.paths = paths
+        super().__init__(f"{PROBES_UNCOUNTABLE} ({', '.join(paths)})")
 
 
 def suite_collects(repo: Path, artifact: str) -> bool:
@@ -511,7 +507,7 @@ def _moved_paths(
 
 def graduated_probe_programs(
     repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
-) -> list[str] | None:
+) -> list[str]:
     """Probe programs this branch adds straight into the package suite.
 
     A probe that earned its place graduates: it leaves the change's store for
@@ -537,44 +533,40 @@ def graduated_probe_programs(
     prerequisite here. Explicitly supplied executions remain counted by the
     caller's union, independently of this automatic discovery.
 
-    With `base_sha`, the fork point a merge decision resolved for `head_sha`,
-    suite membership is read from a checkout of `head_sha` alone, and None
-    means the programs cannot be counted there: the delta is unreadable, the
-    checkout cannot be made, or the commit's suite cannot say whether it
-    collects a candidate.
+    With `base_sha`, the fork point a merge decision (land, pr-floor) resolved
+    for `head_sha`, the decision is data-only and executes nothing: suite
+    membership needs the suite run, so a program the prerequisite exclusion
+    leaves raises `ProbesUncountable`. Land refuses an unreadable delta
+    before it validates anything.
     """
+    from loom_checker.probe_attribution import prerequisite_probe_programs
     delta = committed_branch_delta(repo, change_id, head_sha, base_sha=base_sha)
     if delta is None:
-        return None if base_sha else []
+        return []
     _paths, removed, added = delta
     moved = _moved_paths(repo, head_sha, removed, base_sha)
-    named = sorted(
+    named = {
         path for path in added
         if path not in moved
         and is_program_path(path)
         and _carries_concern(repo, head_sha, path)
-    )
-    if base_sha and named:
-        with committed_tree(repo, head_sha) as tree:
-            if tree is None:
-                return None
-            collections = {path: suite_collection(tree, path) for path in named}
-        if any(collected is None for collected, _reason in collections.values()):
-            return None
-        candidates = {path for path, (collected, _reason) in collections.items() if collected}
-    else:
-        candidates = {
-            path for path in named
-            if (collection := suite_collection(repo, path))[0] is not False
-            # Unsupported collection admits Swift only; collector errors retain
-            # their existing conservative counting for every language.
-            and (collection != (None, "") or Path(path).suffix == ".swift")
-        }
+    }
+    if base_sha:
+        left = named - prerequisite_probe_programs(repo, head_sha, change_id, named,
+                                                   base_sha=base_sha) if named else set()
+        if left:
+            raise ProbesUncountable(sorted(left))
+        return []
+    candidates = {
+        path for path in named
+        if (collection := suite_collection(repo, path))[0] is not False
+        # Unsupported collection admits Swift only; collector errors retain
+        # their existing conservative counting for every language.
+        and (collection != (None, "") or Path(path).suffix == ".swift")
+    }
     if not candidates:
         return []
-    from loom_checker.probe_attribution import prerequisite_probe_programs
-    return sorted(candidates - prerequisite_probe_programs(
-        repo, head_sha, change_id, candidates, base_sha=base_sha))
+    return sorted(candidates - prerequisite_probe_programs(repo, head_sha, change_id, candidates))
 
 
 def check_adversarial_proportionate(
@@ -627,14 +619,12 @@ def check_adversarial_proportionate(
 
 def stored_probe_programs(
     repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
-) -> int | None:
+) -> int:
     """How many adversarial programs the change holds outside its records:
     committed under its probe store, or graduated into the package suite.
-    None, only with `base_sha`, when the graduated ones cannot be counted."""
-    graduated = graduated_probe_programs(repo, head_sha, change_id, base_sha=base_sha)
-    if graduated is None:
-        return None
-    return len(set(committed_probe_programs(repo, head_sha, change_id)) | set(graduated))
+    With `base_sha`, raises `ProbesUncountable` as `graduated_probe_programs` does."""
+    return len(set(committed_probe_programs(repo, head_sha, change_id))
+               | set(graduated_probe_programs(repo, head_sha, change_id, base_sha=base_sha)))
 
 
 def missing_adversarial_execution(

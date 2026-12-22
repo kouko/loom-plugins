@@ -13,7 +13,6 @@ from loom_checker.command_handlers.publish import _publish_origin_state
 from loom_checker.command_handlers.publish import classify_checks
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.helpers import ON_A_BRANCH
-from loom_checker.helpers import REOPEN_TRUNK_CANDIDATES
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
@@ -26,7 +25,9 @@ from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
+from loom_checker.probes import PROBES_UNCOUNTABLE
 from loom_checker.reviewers import auto_skipped_steps
+from loom_checker.reviewers import committed_branch_delta
 from loom_checker.rule_checks.intake import flow_lines
 from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
@@ -1010,49 +1011,27 @@ def _default_branch(
     return base
 
 
-def _remote_context(
-    repo: Path, branch: str, trusted_git: str, trusted_gh: str, err
-) -> tuple[str, dict[str, str], str] | int:
-    """The origin's identity, environment and default branch, looked up
-    before identification only when no local trunk ref resolves."""
-    origin = _origin_context(repo, branch, trusted_git, trusted_gh, err)
-    if isinstance(origin, int):
-        return origin
-    identity, env = origin
-    base = _default_branch(repo, branch, identity, env, trusted_gh, err)
-    if isinstance(base, int):
-        return base
-    return identity, env, base
+def _candidate_fork(repo: Path, head: str, branch: str, base: str) -> tuple[str | None, str | None]:
+    """The commit the candidate `head` grew from on `origin/<base>`, the PR's
+    base, or why there is none.
 
-
-def _trunk_refs(default: str | None) -> list[str]:
-    """Every trunk ref land knows, most specific first: the origin's default
-    branch once looked up, its local `origin/HEAD` record, then the usual
-    names `branch_base` tries."""
-    named = [f"origin/{default}", default] if default else []
-    return [*named, "origin/HEAD", *REOPEN_TRUNK_CANDIDATES]
-
-
-def _candidate_fork(
-    repo: Path, head: str, branch: str, default: str | None = None
-) -> tuple[str | None, str | None]:
-    """The trunk commit the candidate `head` grew from, or why there is none.
-
-    Resolved from `head` and the trunk refs, never from the checkout's HEAD,
-    so the change's delta is the candidate's committed delta. On the trunk,
-    or where no trunk resolves, the delta is empty or unknown and land refuses
-    as `branch_base` does for every other recomputed rule."""
-    if branch in TRUNK_BRANCH_NAMES or branch == default:
+    That one ref is the only source, so the fork never comes from the
+    checkout's HEAD or from another local ref that may have drifted; the
+    candidate's committed delta from it must also be readable, so nothing
+    later reads an unknown delta."""
+    if branch in TRUNK_BRANCH_NAMES:
         return None, (f"cannot identify the change on the trunk branch {branch!r}: "
                       f"its branch diff is empty; {ON_A_BRANCH}")
-    for trunk in _trunk_refs(default):
-        fork = git_maybe(repo, "merge-base", head, trunk)
-        if fork:
-            return fork, None
-    tried = ", ".join(_trunk_refs(default))
-    return None, (f"cannot identify the change on branch {branch!r}: no trunk ref "
-                  f"({tried}) shares history with {head[:7]}; fetch the origin's "
-                  f"default branch and run land again")
+    remote = f"refs/remotes/origin/{base}"
+    fork = git_maybe(repo, "merge-base", head, remote) if git_ok(
+        repo, "rev-parse", "--verify", "--quiet", remote) else None
+    if not fork:
+        return None, (f"no fork point for {head[:7]} on origin/{base}, the PR base; "
+                      f"fetch origin/{base} first, then run land again")
+    if committed_branch_delta(repo, "", head, base_sha=fork) is None:
+        return None, (f"the committed delta from origin/{base} to {head[:7]} cannot be "
+                      f"read; fetch origin/{base} first, then run land again")
+    return fork, None
 
 
 def _accepted_names(repo: Path, change_id: str, head: str) -> tuple[set[str], str | None]:
@@ -1086,7 +1065,8 @@ def _read(argv: list[str], what: str, *, repo: Path, env: dict[str, str], err,
                "retry land without switching merge routes.", rule=rule)
         return None
     if result.returncode != 0:
-        detail = (result.stderr or result.stdout or f"exit {result.returncode}").strip()
+        # One BLOCK line, whatever gh prints: a multi-line diagnostic is folded.
+        detail = " ".join((result.stderr or result.stdout or f"exit {result.returncode}").split())
         _block(f"{what} failed: {detail}", err,
                "Inspect gh authentication, permissions and diagnostics; "
                "retry land without switching merge routes.", rule=rule)
@@ -1124,6 +1104,10 @@ def _close_out_blocker(
     """Why a close-out may not merge, recomputed from recorded facts in the
     committed tree at `head` and its delta from `fork`, or None. The report's
     Markdown is never read here."""
+    # A count committed data cannot decide is a recorded result, not missing
+    # verification: closing-review again would leave it undecidable.
+    if status.startswith(f"stale ({PROBES_UNCOUNTABLE}"):
+        return status[len("stale ("):-1]
     if status != "valid":
         return f"verification {status or 'not computed'}"
     manifest = load_manifest()
@@ -1155,8 +1139,7 @@ def _merge_preconditions(
 ) -> LandTarget | int:
     """Spec 'Merge preconditions, in order'; every refusal is land.merge.
     With `close_out`, unpassed verification refuses before any remote call
-    other than the default-branch lookup `_candidate_fork` needs when no
-    local trunk ref resolves."""
+    other than the default-branch lookup that names the PR base."""
     if not accepted_by:
         return _block(ACCEPTANCE_NOT_RECORDED, err)
     try:
@@ -1166,21 +1149,21 @@ def _merge_preconditions(
 
     # The candidate commit and branch, read once by one git process. The
     # change is identified, and its attestation found and validated, in the
-    # committed delta from `fork` to that commit; the intent, attestation,
-    # report and spec are read from its tree. The merge call carries
-    # --match-head-commit for it, after the guard re-reads the same pair.
+    # committed delta from `fork`, its merge-base with origin/<PR base>, to
+    # that commit; the intent, attestation, report and spec are read from its
+    # tree. The merge call carries --match-head-commit for it, after the
+    # guard re-reads the same pair.
     head, branch = _head_and_branch(repo)
     if not head or not branch or not git_ok(repo, "check-ref-format", "--branch", branch):
         return _block("land requires a safe current symbolic branch and HEAD", err)
-    fork, fork_error = _candidate_fork(repo, head, branch)
-    remote: tuple[str, dict[str, str], str] | None = None
-    if fork_error:
-        # No local trunk ref: ask the origin for its default branch and retry.
-        looked_up = _remote_context(repo, branch, trusted_git, trusted_gh, err)
-        if isinstance(looked_up, int):
-            return looked_up
-        remote = looked_up
-        fork, fork_error = _candidate_fork(repo, head, branch, remote[2])
+    origin = _origin_context(repo, branch, trusted_git, trusted_gh, err)
+    if isinstance(origin, int):
+        return origin
+    identity, env = origin
+    base = _default_branch(repo, branch, identity, env, trusted_gh, err)
+    if isinstance(base, int):
+        return base
+    fork, fork_error = _candidate_fork(repo, head, branch, base)
     if fork_error:
         return report([("land.merge", fork_error)], err)
 
@@ -1197,14 +1180,6 @@ def _merge_preconditions(
     if accepted_by not in names:
         return _block(ACCEPTANCE_NOT_RECORDED, err)
 
-    if remote is None:
-        origin = _origin_context(repo, branch, trusted_git, trusted_gh, err)
-        if isinstance(origin, int):
-            return origin
-        identity, env = origin
-    else:
-        identity, env, _default = remote
-
     # Disclosed after the merge, never refused (spec 'Skipping'), except that
     # a close-out request, which no one has read a report for, refuses it.
     # Verified, and merged with --match-head-commit, at the one candidate commit.
@@ -1215,12 +1190,6 @@ def _merge_preconditions(
             return _block(f"close-out refused: {blocker}", err, CLOSE_OUT_NEXT)
 
     # (3) exactly one open PR for this branch against the default base
-    if remote is None:
-        base = _default_branch(repo, branch, identity, env, trusted_gh, err)
-        if isinstance(base, int):
-            return base
-    else:
-        base = remote[2]
     host, owner, name = identity.split("/", 2)
     pulls_endpoint = (
         f"repos/{quote(owner, safe='')}/{quote(name, safe='')}/pulls"

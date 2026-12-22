@@ -11,6 +11,7 @@ from loom_checker.probes import command_executes_artifact
 from loom_checker.probes import command_names_artifact
 from loom_checker.probes import declared_test_command
 from loom_checker.probes import missing_adversarial_execution
+from loom_checker.probes import ProbesUncountable
 from loom_checker.probes import stored_probe_programs
 from loom_checker.probes import probe_directory
 from loom_checker.reviewers import auto_skipped_steps
@@ -361,10 +362,10 @@ def validate_attestation(
             return [(rule, "attestation contains an unknown execution kind")]
     if package_runs > 1 or (package_runs == 0 and "package-tests" not in skip):
         return [(rule, "attestation must record exactly one package-tests execution")]
-    stored = stored_probe_programs(repo, head_sha, change_id, base_sha=base_sha) if no_program else 0
-    if stored is None:
-        return [(rule, "the probe programs this change holds cannot be counted at the "
-                       "selected commit, so its no-program outcome cannot be checked")]
+    try:
+        stored = stored_probe_programs(repo, head_sha, change_id, base_sha=base_sha) if no_program else 0
+    except ProbesUncountable as exc:
+        return [(rule, str(exc))]
     missing = missing_adversarial_execution(adversarial_runs, skip, no_program, stored)
     if missing:
         return [(rule, missing)]

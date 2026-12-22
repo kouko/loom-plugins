@@ -80,7 +80,9 @@ cd '<absolute worktree root>' && "<loom-code>/scripts/loom-python" --repair land
 the PR-opening authorizer. For a close-out request, add `--close-out` to that
 land command: land then refuses the merge unless the recorded verification and
 Acceptance statuses pass, and names the blocker; the `close-out` procedure
-lists every refusal and what follows it. When the maintainer asks to keep the
+lists every refusal and what follows it. In either mode land takes the
+change's delta from `origin/<PR base>` alone and refuses, naming the fetch,
+when that ref is missing. When the maintainer asks to keep the
 worktree, add `--keep-worktree` to that land command. Always render that absolute `cd`;
 never rely on the Bash tool's workdir, because Codex may report the task root
 rather than the executor worktree, and `land` acts on the worktree it runs in.

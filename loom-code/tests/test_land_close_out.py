@@ -1,11 +1,14 @@
 # concern: A close-out could merge a change whose verification never passed, because only prose stood between the request and the merge.
 """`land --accepted-by <name> --close-out`: the merge a close-out request
-runs refuses, before any remote call, unless the verification status of the
-committed content is `valid` and every Acceptance status the attestation
+runs refuses, before any remote call other than the default-branch lookup a
+checkout without a local trunk ref needs, unless the verification status of
+the committed content is `valid` and every Acceptance status the attestation
 recorded is `works`. It refuses when the spec defines a UI flow, which no
-recorded status covers. Without a report, only a committed instruction to
-skip the acceptance test, or a delta narrow enough that the review policy
-skips it, lets the merge go on. Land never reads the report's Markdown.
+recorded status covers, when the probe programs cannot be counted from
+committed data, and when the fork it verified against is not the PR base's.
+Without a report, only a committed instruction to skip the acceptance test,
+or a delta narrow enough that the review policy skips it, lets the merge go
+on. Land never reads the report's Markdown and executes no repository code.
 
 Reuses the land merge fixtures: the repository is real, every git and gh
 network call goes through the recorded fake.
@@ -18,11 +21,9 @@ from pathlib import Path
 
 import test_verification_status as verification_fixtures
 from loom_checker import digest
-from loom_checker import probes
-from loom_checker import reviewers
 from loom_checker.command_handlers import land
 from loom_checker.helpers import load_manifest
-from test_land_merge import git, invoke, no_merge
+from test_land_merge import git, invoke, lookup_only, no_merge
 
 
 def report(verdicts, head: str, table=None) -> str:
@@ -129,7 +130,7 @@ def merged(rc, out, err, calls, name="") -> None:
 def refused_before_merge(rc, out, err, calls, reason, name="") -> None:
     assert rc == 1, (name, out)
     assert err.startswith("BLOCK land.merge: close-out refused: " + reason), (name, err)
-    assert calls.calls == [] and no_merge(calls) and "Merged PR" not in out, name
+    assert lookup_only(calls) and "Merged PR" not in out, name
 
 
 # A2 negative: land_close_out_refuses_unpassed_row_or_stale_attestation
@@ -189,17 +190,6 @@ def test_land_close_out_refuses_spec_with_ui_flow(tmp_path: Path, monkeypatch) -
         refused_before_merge(*close_out(tmp_path / name, monkeypatch, verdicts=verdicts,
                                         spec=flow)[:4], reason, name)
         monkeypatch.undo()
-
-
-def after_verification(monkeypatch, step) -> None:
-    """Run `step` once land has computed the verification status."""
-    real = land.verification_status
-
-    def status(*args, **kwargs):
-        result = real(*args, **kwargs)
-        step()
-        return result
-    monkeypatch.setattr(land, "verification_status", status)
 
 
 def before_verification(monkeypatch, step) -> None:
@@ -268,60 +258,100 @@ def test_land_close_out_verification_ignores_checkout_on_unrelated_history(
                          "verification stale (")
 
 
+UNCOUNTABLE = "probe programs cannot be counted from committed data"
+
+
+def refused_as_recorded_result(result, detail: str, name="") -> None:
+    """Refused before the merge in the recorded-result class: re-running
+    closing-review cannot change a count committed data cannot decide."""
+    rc, out, err, calls = result[:4]
+    refused_before_merge(rc, out, err, calls, f"{UNCOUNTABLE} ({detail})", name)
+    assert not err.startswith("BLOCK land.merge: close-out refused: verification"), err
+
+
 # A7 negative: land_close_out_counts_probes_by_the_candidate_suite
 def test_land_close_out_counts_probes_by_the_candidate_suite(tmp_path: Path, monkeypatch) -> None:
-    """The candidate commits a graduated probe its own suite collects; an
-    uncommitted pytest.ini that hides it from the checkout's collection
-    cannot turn the attestation's no-program outcome valid."""
+    """The candidate commits a graduated probe and a no-program outcome.
+    Whether a suite collects it needs the suite run, which land never does, so
+    an uncommitted pytest.ini hiding it changes nothing: land refuses."""
     def hide_probe() -> None:  # the checkout's suite collects a local test instead
         verification_fixtures.write(Path.cwd(), "pytest.ini",
                                     f"[pytest]\naddopts = --ignore={PROBE}\n")
         verification_fixtures.write(Path.cwd(), "tests/test_local.py",
                                     "def test_local() -> None:\n    assert True\n")
     before_verification(monkeypatch, hide_probe)
-    refused_before_merge(*close_out(tmp_path, monkeypatch, verdicts=("works",), probed=False,
-                                    no_program=True, probe=True)[:4],
-                         "verification stale (a no-program outcome contradicts")
+    refused_as_recorded_result(close_out(tmp_path, monkeypatch, verdicts=("works",),
+                                         probed=False, no_program=True, probe=True), PROBE)
 
 
-# A7 negative: land_close_out_refuses_uncountable_probe_delta
-def test_land_close_out_refuses_uncountable_probe_delta(tmp_path: Path, monkeypatch) -> None:
-    """With land's fork point, a probe delta that cannot be read fails the
-    attestation's no-program outcome rather than counting zero programs."""
-    monkeypatch.setattr(probes, "committed_branch_delta", lambda *args, **kwargs: None)
-    refused_before_merge(*close_out(tmp_path, monkeypatch, verdicts=("works",), probed=False,
-                                    no_program=True)[:4],
-                         "verification stale (the probe programs this change holds cannot be counted")
+# A7 negative: land_close_out_never_collects_the_suite
+def test_land_close_out_never_collects_the_suite(tmp_path: Path, monkeypatch) -> None:
+    """PYTEST_ADDOPTS that would hide the committed probe from any collection
+    leaves the refusal unchanged, because land decides from committed data."""
+    def write(repo: Path) -> None:
+        verification_fixtures.write(repo, "tests/test_local.py",
+                                    "def test_local() -> None:\n    assert True\n")
+        prepare(verdicts=("works",), probed=False, no_program=True, probe=True)(repo)
+    monkeypatch.setenv("PYTEST_ADDOPTS", f"--ignore={PROBE}")
+    monkeypatch.setattr(verification_fixtures, "CHANGE", "change")
+    refused_as_recorded_result(
+        invoke(tmp_path, monkeypatch, "--accepted-by", "kouko", "--close-out", prepare=write),
+        PROBE)
 
 
-def unreadable_delta(monkeypatch, readable_reads: int) -> None:
-    """After verification, the committed delta reads `readable_reads` more
-    times and is then unavailable, as when the trunk ref disappears."""
-    real = reviewers.committed_branch_delta
-    reads: list[int] = []
-    armed: list[bool] = []
+# A7 negative: land_close_out_forks_from_the_pr_base_only
+def test_land_close_out_forks_from_the_pr_base_only(tmp_path: Path, monkeypatch) -> None:
+    """A stale origin/HEAD names a ref that already holds the production
+    commit, so the delta from it would look narrow; land forks from
+    origin/main, the PR base, where the production commit is in the delta and
+    the attestation, which records no adversarial run, is stale."""
+    def write(repo: Path) -> None:
+        prepare(code=False)(repo)
+        # The production commit sits below the reviewed work; rebuild the
+        # branch so it is first, and point the stale remote ref at it.
+        attestation = repo / "docs/loom/change/attestation.json"
+        payload = json.loads(attestation.read_text())
+        attestation.unlink()
+        reviewed = git(repo, "rev-parse", "HEAD")
+        git(repo, "reset", "-q", "--hard", "main")
+        verification_fixtures.write(repo, "tool.py", "print('tool')\n")
+        production = verification_fixtures.commit(repo, "production")
+        git(repo, "update-ref", "refs/remotes/origin/develop", production)
+        git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/develop")
+        git(repo, "cherry-pick", "--allow-empty", reviewed)
+        # The attestation names the content it reviewed, now with tool.py.
+        head = git(repo, "rev-parse", "HEAD")
+        payload.update(tested_commit=head, reviewed_commit=head,
+                       content_digest=digest.functional_content_digest(
+                           repo, head, "change", load_manifest()))
+        attestation.write_text(json.dumps(payload))
 
-    def delta(*args, **kwargs):
-        if armed:
-            reads.append(1)
-            if len(reads) > readable_reads:
-                return None
-        return real(*args, **kwargs)
-    # Land reads the delta through the review policy's own auto-skip answer.
-    monkeypatch.setattr(reviewers, "committed_branch_delta", delta)
-    after_verification(monkeypatch, lambda: armed.append(True))
+    monkeypatch.setattr(verification_fixtures, "CHANGE", "change")
+    refused_before_merge(*invoke(tmp_path, monkeypatch, "--accepted-by", "kouko",
+                                 "--close-out", prepare=write)[:4], "verification stale (")
 
 
-# A6 negative: land_close_out_refuses_unreadable_delta
-def test_land_close_out_refuses_unreadable_delta(tmp_path: Path, monkeypatch) -> None:
-    for name, change, readable_reads in (
-        ("unreadable-narrow", {"code": False}, 0),
-        ("non-narrow-then-unavailable", {}, 1),
-    ):
-        unreadable_delta(monkeypatch, readable_reads)
-        refused_before_merge(*close_out(tmp_path / name, monkeypatch, **change)[:4],
-                             "no acceptance report and no recorded skip", name)
-        monkeypatch.undo()
+# A7 negative: land_refuses_without_the_fetched_pr_base
+def test_land_refuses_without_the_fetched_pr_base(tmp_path: Path, monkeypatch) -> None:
+    """Without origin/<PR base>, or with a committed delta from it that
+    cannot be read, land refuses at the top, naming the fetch."""
+    real = land._candidate_fork
+
+    def missing(repo: Path, *args):
+        git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+        return real(repo, *args)
+
+    def unreadable(*args):
+        monkeypatch.setattr(land, "committed_branch_delta", lambda *a, **k: None)
+        return real(*args)
+    for name, fork in (("missing", missing), ("unreadable", unreadable)):
+        for mode in ((), ("--close-out",)):
+            monkeypatch.setattr(land, "_candidate_fork", fork)
+            rc, out, err, calls, _ = invoke(tmp_path / name / str(len(mode)), monkeypatch,
+                                            "--accepted-by", "kouko", *mode)
+            assert rc == 1 and "fetch origin/main first" in err, (name, mode, err)
+            assert lookup_only(calls) and "Merged PR" not in out, (name, mode, calls.calls)
+            monkeypatch.undo()
 
 
 # A6 positive: land_close_out_merges_with_recorded_skip_and_no_report

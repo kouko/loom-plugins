@@ -127,6 +127,32 @@ def test_unparseable_recorded_command_passes_as_stale(tmp_path: Path, monkeypatc
     assert "does not fail the PR body floor" in err
 
 
+def test_probe_count_executes_nothing_from_the_pr(tmp_path: Path, monkeypatch) -> None:
+    """A no-program outcome beside a committed probe is decided from committed
+    data only: no collector, runner or other process from probe counting runs,
+    and the uncountable probe reaches the notice."""
+    import subprocess
+    import types
+    from loom_checker import probes
+
+    calls: list[object] = []
+    monkeypatch.setattr(probes, "suite_collection", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr(probes, "subprocess", types.SimpleNamespace(
+        run=lambda *a, **k: calls.append(a), TimeoutExpired=subprocess.TimeoutExpired))
+    repo = identified_repo(tmp_path)
+    (repo / "tests").mkdir()
+    (repo / "tests/test_probe.py").write_text("# concern: src stops importing\n"
+                                              "def test_src() -> None:\n    assert True\n")
+    commit(repo, "graduated probe")
+    payload = attestation(repo)
+    payload["executions"][1] = {"kind": "adversarial", "no_program": "nothing worth committing"}
+    commit_attestation(repo, payload)
+    code, out, _err, _summary = run(repo, body(), monkeypatch, tmp_path)
+    assert code == 0 and calls == []
+    assert ("::notice title=verification::stale (probe programs cannot be counted from "
+            "committed data (tests/test_probe.py))") in out
+
+
 def test_body_status_text_ignored(tmp_path: Path, monkeypatch) -> None:
     repo = identified_repo(tmp_path)
     claim = "\n\nVerification status: valid\n"

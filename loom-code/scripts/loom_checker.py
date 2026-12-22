@@ -231,14 +231,18 @@ calls and other stages add elapsed time. Failed/cancelled/action-required checks
 refuse the merge. Without --close-out, absent/stale local verification is
 disclosed after merge, not a gate that prevents it; no registered checks is
 not proof of testing.
+Land first looks up the PR base (the default branch) and takes the change's
+fork from origin/<base> alone; a missing ref or an unreadable delta from it
+refuses, naming the fetch.
 For a close-out request, --close-out refuses the merge with exit 1, before any
-remote call, unless verification of the HEAD it selected is valid and every
-Acceptance status the attestation records is works; it refuses when the spec
-defines a UI flow. A HEAD or branch that moves before the merge call refuses
-in either form. It
-reads recorded facts only, never the report's Markdown. Without a report, only
-a committed instruction to skip the acceptance test, or a delta the review
-policy skips it for, lets it merge.
+remote call other than that default-branch lookup, unless verification of the
+HEAD it selected is valid and every Acceptance status the attestation records
+is works; it refuses when the spec defines a UI flow, and when a probe program's suite membership cannot be counted from
+committed data. A HEAD or branch that moves before the merge call refuses
+in either form. It reads recorded facts only, never the report's Markdown, and
+executes no repository code. Without a report, only a committed instruction to
+skip the acceptance test, or a delta the review policy skips it for, lets it
+merge.
 See open-pr --help for the body heading order and content requirements.
 The accepted form may squash merge remotely, verify, sync trunk, then delete
 the change worktree and local/remote branch. With --keep-worktree the accepted

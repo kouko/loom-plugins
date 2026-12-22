@@ -62,14 +62,12 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 CHECKER = SCRIPTS / "loom_checker.py"
 SESSION = "adversarial-blocked-publish-routes"
 
-# `land` no longer counts attestations: on these fixtures (branch `feature`, no
-# intent in the delta) it refuses because the change is unidentified, whatever
-# the attestation count. The text is identify_change's, restated here.
-LAND_UNIDENTIFIED = (
-    "cannot identify the change: branch 'feature' names no committed intent and "
-    "the branch delta carries 0 intent files; rename the branch to "
-    "<type>/<change-id> or commit the intent docs/loom/intent/<change-id>.md"
-)
+# `land` no longer counts attestations, and it looks up the PR base before it
+# identifies the change, since the fork point comes from origin/<PR base>. With
+# an unauthenticated gh (`_land`) every fixture here refuses at that lookup,
+# whatever the attestation count; the unidentified-change refusal that follows
+# it is covered in-process by test_land_merge.
+LAND_LOOKUP = "default branch lookup failed: "
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -87,6 +85,17 @@ def _env() -> dict[str, str]:
 def _checker(repo: Path, argv: list[str], stdin: str = "") -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(CHECKER), *argv], cwd=str(repo),
                           capture_output=True, text=True, env=_env(), input=stdin)
+
+
+def _land(repo: Path) -> subprocess.CompletedProcess:
+    """`land --accepted-by kouko` with a gh that has no login, so its first
+    remote call fails on this machine, offline and the same everywhere."""
+    env = {key: value for key, value in _env().items()
+           if key not in {"GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN",
+                          "GITHUB_ENTERPRISE_TOKEN"}}
+    env["GH_CONFIG_DIR"] = str(repo.parent / f"{repo.name}-gh-config")
+    return subprocess.run([sys.executable, str(CHECKER), "land", "--accepted-by", "kouko"],
+                          cwd=str(repo), capture_output=True, text=True, env=env)
 
 
 def _repo(root: Path, name: str, change_ids: tuple[str, ...] = ()) -> Path:
@@ -134,22 +143,22 @@ def _blocks(stderr: str, *, advice: bool = False) -> list[tuple[str, str]]:
 @pytest.mark.parametrize("count", [0, 2])
 def test_probe_land_refusal_keeps_rule_exit_and_reason_prefix(tmp_path, count) -> None:
     """Attack: the same, through `land`'s own earlier refusal site. `land` no
-    longer refuses on the attestation count; what remains is its unidentified-
-    change refusal, under the same rule id and exit code."""
+    longer refuses on the attestation count; what remains is one refusal,
+    now at the PR-base lookup, under the same rule id and exit code."""
     ids = tuple(f"2026-09-18-change-{index}" for index in range(count))
-    result = _checker(_repo(tmp_path, f"land{count}", ids),
-                      ["land", "--accepted-by", "kouko"])
+    result = _land(_repo(tmp_path, f"land{count}", ids))
     assert result.returncode == 1
-    assert _blocks(result.stderr, advice=True) == [("land.merge", LAND_UNIDENTIFIED)]
+    (rule, reason), = _blocks(result.stderr, advice=True)
+    assert rule == "land.merge" and reason.startswith(LAND_LOOKUP), result.stderr
 
 
 def test_probe_routes_are_not_appended_twice(tmp_path) -> None:
     """Attack: `land` appends, then delegates to the push handler, which
     appends again. Neither appends now: the refusal carries no route at all."""
-    result = _checker(_repo(tmp_path, "twice"), ["land", "--accepted-by", "kouko"])
+    result = _land(_repo(tmp_path, "twice"))
     (rule, reason), = _blocks(result.stderr, advice=True)
     assert rule == "land.merge", result.stderr
-    assert reason == LAND_UNIDENTIFIED, result.stderr
+    assert reason.startswith(LAND_LOOKUP), result.stderr
     assert reason.count("two legal routes") == 0
 
 
@@ -384,15 +393,14 @@ def test_probe_land_always_reports_a_countable_attestation_count(tmp_path) -> No
 
     Repelled differently now: `land` no longer counts attestations at all, so
     no count reaches its reason. Whatever the count, the refusal on these
-    fixtures is the unidentified change, never the attestation-count reason."""
+    fixtures is the PR-base lookup, never the attestation-count reason."""
     for count in (0, 2, 3):
         ids = tuple(f"2026-09-18-change-{index}" for index in range(count))
-        result = _checker(_repo(tmp_path, f"count{count}", ids),
-                          ["land", "--accepted-by", "kouko"])
+        result = _land(_repo(tmp_path, f"count{count}", ids))
         (rule, reason), = _blocks(result.stderr, advice=True)
         assert rule == "land.merge", result.stderr
         assert not reason.startswith("branch must carry exactly one attested change"), reason
-        assert reason == LAND_UNIDENTIFIED, reason
+        assert reason.startswith(LAND_LOOKUP), reason
 
 
 SHIP_RULE_SENTENCE = re.search(

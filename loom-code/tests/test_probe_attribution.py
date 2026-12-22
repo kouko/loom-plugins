@@ -99,22 +99,25 @@ def test_inherited_five_are_excluded_without_changing_scope_or_evidence(tmp_path
     assert graduated_probe_programs(repo, head, CHANGE) == []
 
 
-def test_prerequisite_validation_reads_the_supplied_fork(tmp_path, monkeypatch):
-    """With a fork point, every historical attestation the prerequisite
-    exclusion validates is read against that fork, never the checkout's HEAD."""
+def test_prerequisite_validation_reads_the_supplied_fork(tmp_path):
+    """With a fork point, the prerequisite exclusion reads only committed
+    history: a checkout on an orphan branch leaves its answer unchanged, and
+    the probe it leaves cannot be counted from committed data."""
+    from loom_checker.probe_attribution import prerequisite_probe_programs
+    from loom_checker.probes import ProbesUncountable
+
     repo, prior, current, _evidence = prerequisite_repo(tmp_path)
     head = git(repo, "rev-parse", "HEAD")
     fork = git(repo, "merge-base", head, "main")
-    from loom_checker import attestation
-    real = attestation.validate_attestation
-    bases: list[object] = []
-
-    def recording(*args, **kwargs):
-        bases.append(kwargs.get("base_sha"))
-        return real(*args, **kwargs)
-    monkeypatch.setattr(attestation, "validate_attestation", recording)
-    assert graduated_probe_programs(repo, head, CHANGE, base_sha=fork) == [current]
-    assert bases and set(bases) == {fork}, bases
+    git(repo, "switch", "-q", "--orphan", "unrelated")
+    (repo / "elsewhere.txt").write_text("unrelated\n")
+    git(repo, "add", "elsewhere.txt")
+    git(repo, "commit", "-qm", "unrelated history")
+    candidates = set(prior) | {current}
+    assert prerequisite_probe_programs(repo, head, CHANGE, candidates, base_sha=fork) == set(prior)
+    with pytest.raises(ProbesUncountable) as uncountable:
+        graduated_probe_programs(repo, head, CHANGE, base_sha=fork)
+    assert uncountable.value.paths == [current]
 
 
 @pytest.mark.parametrize("damage", ["invalid", "malformed", "late", "changed", "copy", "revert", "side-revert", "mode"])

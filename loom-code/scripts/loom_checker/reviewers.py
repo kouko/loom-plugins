@@ -523,12 +523,12 @@ def auto_skipped_steps(
     is skipped" let a change touching production code finalize with no
     adversarial execution at all.
 
-    A caller that supplies ``base_sha`` has resolved the fork point for a
-    merge decision (land), where "cannot tell" must skip nothing.
+    ``base_sha`` names the fork point only; land, the merge decision,
+    refuses an unreadable delta before it reaches this function.
     """
     delta = committed_branch_delta(repo, change_id, head_sha, base_sha=base_sha)
     if delta is None:
-        return set() if base_sha else set(_NARROW_AUTO_SKIP_STEPS)
+        return set(_NARROW_AUTO_SKIP_STEPS)
     paths, removed, _added = delta
     selected = head_sha or git_maybe(repo, "rev-parse", "HEAD") or ""
     executable = tree_programs(repo, selected, paths) if selected else set()
