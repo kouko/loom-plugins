@@ -1,6 +1,7 @@
 # Accept Chinese and Japanese principles — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 840d3f7259e1eb26e8468901f12ae38ae3d5a29d.
+Tried on 2026-12-22, in a clean copy of the project at fa77c2e3e11322e2f604207c883701409ba85446.
+The first run was at 840d3f7259e1eb26e8468901f12ae38ae3d5a29d; the re-run is described in the last section.
 
 ## Setup
 - Two fresh clones: `new` at the commit above, `base` at 8b9f4e31a. `git status --porcelain` in `new` was empty after all runs.
@@ -62,12 +63,19 @@ New rejection text, gate: `... at least 3 list items that are each at least 3 wo
 ## 7. loom-design 和 loom-code 對同一份產品原則的內容是否足夠，判斷結果一致。
 - How I tried it: compared the new gate with the new author command on all 34 signed cases of lines 1 to 6.
 - What came back: 34 of 34 agree.
-- Named tests: `loom-design/tests/principles`, run alone in the clean copy: `71 passed in 11.15s`. The complete package suite was not run here; its command is `python scripts/run_package_tests.py --loom-family -q`.
+- Named tests: `loom-design/tests/principles`, run alone in the clean copy: `71 passed` on both runs. The complete package suite was not run here; its command is `python scripts/run_package_tests.py --loom-family -q`.
 
 ## Notes, not failures
-- `intake write-plan` does not check the principles. In a repository with an origin it exits 0 on base and new alike, also for four-character slogans and for an unsigned file. The `standing` command is the one that blocks. The plan's Current State Evidence says the check also serves write-plan intake; that sentence is inaccurate.
+- `intake write-plan` does not check the principles. In a repository with an origin it exits 0 on base and new alike, also for four-character slogans and for an unsigned file. The `standing` command is the one that blocks. At the first run the plan said the check also serves write-plan intake; fa77c2e3e corrected that sentence, and it now matches what was observed.
 - Hand-spaced short items: `要 快 速`, `不 要 註冊`, `可 帶 走` and `帳目 很 安全`, `刪除 可 逆`, `資料 自 主` passed on base and are rejected on new. Hand-spaced items of five or more characters pass on both, for example `帳 目 不 遺 失`, `通信 なしで 使える`.
 - `3.5秒` as the third item: rejected on base, passes on new.
 - `好用™` as the third item: rejected on both.
 - Same before and after: a heading with full-width parentheses, `## Non-negotiables（依重要性排序）`, is accepted by the gate but reported as a missing section by the author command. This concerns the heading, not whether the content is sufficient.
 - Same before and after: items marked `1、` or `・` are not list items for either command. The author message names the accepted markers; the gate message does not.
+
+## Re-run on 2026-12-22, at fa77c2e3e11322e2f604207c883701409ba85446
+- Why: the plan sentence above was corrected after the first run. Apart from this report and its evidence, `git diff 840d3f725 fa77c2e3e` shows only that one line of the plan.
+- How: fresh clones of the new commit and of base 8b9f4e31a, new throwaway repositories, and every case, command and note above run again.
+- 1 to 6: re-tested — all 34 signed cases gave the same verdicts as in the first run, on gate and author command, base and new. The random English comparison again returned `{'same': 20000, 'pass': 9027, 'reject': 10973, 'different': 0}`.
+- 7: re-tested — gate and author command agree on 34 of 34; `loom-design/tests/principles` alone: `71 passed in 3.98s`.
+- Notes: the intake, hand-spaced, `3.5秒`, `好用™`, heading and list-marker cases came back unchanged. The new clone was still clean afterwards.
