@@ -1,3 +1,4 @@
+# concern: list drift — a Claude Code-only plugin reaches Codex, or a shared plugin goes missing from one host's marketplace list.
 """file-preview is published to Claude Code only, and its version pins agree.
 
 Codex reads `.agents/plugins/marketplace.json` in preference to the Claude list,
