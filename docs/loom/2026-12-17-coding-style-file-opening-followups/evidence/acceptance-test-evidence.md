@@ -1,28 +1,33 @@
 # coding-style file-opening follow-ups — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa.
+Tried on 2026-12-22, in a clean copy of the project at 74dbb391fbf35a58a21d4834d43fb6b11a6c2b7e.
+
+What was run at that commit is in the last section; sections 1-5 hold the earlier, wider
+measurements and name the commit each was made at.
 
 Setup: fresh `git clone` into a temporary directory outside the repository, detached at that
-commit, no uncommitted files. loom-code there is version 3.107.1. The skill needs no install
+commit, no uncommitted files. loom-code there is version 3.110.1. The skill needs no install
 step: a folder of rules plus a standalone checker, run as
 `python3 loom-code/skills/coding-style/scripts/checker_minimal.py <file>`. Interpreters:
 Python 3.9.6 (`/usr/bin/python3`, macOS system) and 3.11.14 (3.11 is what
 `.github/workflows/loom-code-ci.yml:113` pins). Two copies of the checker were compared:
 
 - base: origin/main at ff5c2703d6387351fd4c7b52af7ba054fb0c0f1b, the base before the rebase; the
-  current base a2be227545ba022e48462c3ab3e3853b2285b2e0 has the same checker (git blob 2a5bb82b1)
+  later bases a2be227545ba022e48462c3ab3e3853b2285b2e0 and 5518974208458c9525eb9be55687f8917ccce9ae
+  have the same checker (git blob 2a5bb82b1)
 - HEAD: the checker at the tested commit (git blob f2af8150a), the same as at 945df1f07 and 64d09248e
 
-The branch was rebased after these measurements. Every branch SHA in this file other than
-e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa is pre-rebase and no longer in the branch's history;
-64d09248e and 945df1f07 stay reachable from branch backup/coding-style-followups-6f7977c88.
+The branch was rebased after the measurements in sections 1-5. The branch SHAs in the list
+below and in those sections are pre-rebase and no longer in the branch's history; 64d09248e and 945df1f07 stay reachable from
+branch backup/coding-style-followups-6f7977c88. e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa, the
+commit of the previous re-run, is an ancestor of the tested commit.
 Where each section was measured:
 
 - Section 1 and the Python file in section 2: first run, 2026-12-17, at f0eed94a860baa383232afe749b053fd4165a25f
 - Sections 4 and 5: 945df1f074964104c7610f73c8a61b3309be883f
 - Sections 2 and 3: 64d09248e7d4c918820a11616692ce3232dd9e89
 
-All are carried over to the tested commit; the re-run section gives the check.
+The last section says which lines were tried again at the tested commit and which are carried over.
 
 ## 1. coding-style 寫明第一行是一句完整說明、不折行，並寫明行長依專案設定、沒有設定時以 72 字元為參考。
 - How I tried it: read `loom-code/skills/coding-style/SKILL.md` in the clean copy.
@@ -203,10 +208,59 @@ All are carried over to the tested commit; the re-run section gives the check.
 - 4: carried over — the checker is identical, and the short run above agrees.
 - 5: carried over — the HEAD checker and the base checker are both identical.
 
-## Carried over after syncing trunk 551897420 (added by the orchestrator, not the tester)
+## Re-run on 2026-12-22, at 74dbb391fbf35a58a21d4834d43fb6b11a6c2b7e
+- What changed: trunk 5518974208458c9525eb9be55687f8917ccce9ae was merged in and the release was
+  renumbered to loom-code 3.110.1.
+- Identity: `git rev-parse <commit>:loom-code/skills/coding-style` gives tree
+  1b15d934f43c4821c9dcd91ec9e7f9e1fb03b783 for e9cc9ce7e, a969eab1a and the tested commit.
+  `test_coding_style_contract.py` (blob e75405938) and `test_coding_style_file_opening_edges.py`
+  (blob 0275e016c) are also the same at all three.
+- Setup: fresh `git clone`, detached at the tested commit, clean before and after the run. The
+  checker ran directly from the clone. "Base" is the checker at origin/main 551897420.
+  Interpreters: 3.9.6 (`/usr/bin/python3`) and 3.11.14.
+- 1: re-tested — read SKILL.md:48-56 at this commit: "Keep that whole sentence on the first line,
+  within the project's configured line length, or PEP 8's 72 characters as a reference when the
+  project configures none. Shorten a longer sentence rather than wrap it onto a second line."
+- 2: carried over — no fresh writer was dispatched. The rule text and language references the
+  writers read are byte-identical (tree hash above), and the merged trunk changes are outside
+  that folder.
+- 3: re-tested — read the rule, Self-check step 2 and swift.md, whose "File opening" keeps a `#!`
+  line first. Then ran 24 probe files; base and HEAD agree, on both versions:
+  - not reported (exit 0): empty .py/.ts/.sh/.swift; blank-only .py/.ts; shebang-only
+    .py/.sh/.swift; docstring .py; `/** */` and `//` .ts; shebang + `#` .sh; `//`, `///`, `/* */`
+    and shebang + `//` .swift; tool line then opening in `Package.swift`, a Jest .ts and a
+    `#compdef` .zsh
+  - reported (exit 1): `#` comment without docstring .py; no comment .ts/.swift; shebang + no
+    comment .sh
+  - real tools: `swift package dump-package` (Swift 6.4.4) reads 5.9.0 with the tools-version line
+    first, and exits 1 with the opening above it; a `#!` Swift script runs; `compinit` registers
+    `_tidectl` with `#compdef` first, and does not with the opening above it. Jest was not run
+    again; its result in section 3 is from 64d09248e.
+- 4: re-tested — 21 probe files, HEAD the same on both versions, no traceback from the command:
+  - NUL after or inside a triple-quoted or `'...'` docstring: not reported. NUL without a
+    docstring, or as first byte: reported. Base crashes with ValueError on all six on 3.9.6.
+  - `'Purpose.'`, `"Purpose."`, `r'Purpose.'`, an escaped quote, shebang + coding line, BOM and a
+    trailing comment, each before a syntax error: not reported (base: reported).
+  - `''`, `"".join(x)`, `x = 1`, an unclosed `'`, `'P' + x` and `b'P'`, each before a syntax
+    error: reported, as on base. `"""Purpose."""` before a syntax error: not reported, as on base.
+  - no docstring + attribute chain 100000 long: reported; base crashes with RecursionError on 3.11.
+  - Tests, run with `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated`: both
+    coding-style files 50 passed on 3.11 (`requirements-package-tests.lock`); the edges file 22
+    passed on 3.9.6 (pytest and pyyaml, no lock).
+  - The package suite was not run here; finalize-review executes it and refuses the attestation
+    when it fails.
+- 5: re-tested — compared the full `check_file` results (line and reason) of base and HEAD:
 
-The branch merged trunk again after the user accepted, because the release number
-conflicted; the release is now loom-code 3.110.1. Nothing was re-tested. The results
-above are carried over because `git diff --stat a541ecf9a HEAD` prints nothing for
-`loom-code/skills/coding-style`, `loom-code/tests/test_coding_style_contract.py` and
-`loom-code/tests/test_coding_style_file_opening_edges.py`.
+  | input | count | differences base -> HEAD |
+  |---|---|---|
+  | tracked .py/.ts/.tsx/.sh and extensionless `#!` files | 743 (110 with findings) | 0 |
+  | .py: syntax error appended | 696 | 0 |
+  | .py: every `"""` after the first removed | 696 | 0 |
+  | .py: BOM + syntax error; CRLF + syntax error | 696 each | 0 |
+  | .py: NUL appended | 696 | 3.11: 0. 3.9: 696 base crashes gone |
+  | .py: random truncation; random deletion | 696 each | 0 |
+
+  HEAD never crashed, and its finding counts are the same on 3.9 and 3.11. The file counts differ
+  from section 5 because the tracked files changed. The generated openings, the 500-line
+  docstrings and the timings in section 5 were not repeated.
+- The scripts and probe files were temporary and are not committed.
