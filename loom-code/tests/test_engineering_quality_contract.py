@@ -9,10 +9,11 @@ STANDARDS = (
     "tests-standard.md",
     "code-design-standard.md",
     "docs-standard.md",
+    "fixing-standard.md",
 )
 
 
-def test_four_canonical_references():
+def test_canonical_references():
     entry = (PROVIDER / "SKILL.md").read_text()
     for name in STANDARDS:
         assert (PROVIDER / "references" / name).is_file(), name
@@ -29,6 +30,7 @@ CALLERS = (
     "agents/reviewer.md",
     "agents/adversary.md",
     "skills/build/SKILL.md",
+    "skills/build/references/fix.md",
     "skills/write-plan/SKILL.md",
     "skills/closing-review/references/lenses.md",
     "skills/build/references/adversarial.md",
