@@ -1,9 +1,10 @@
 # git-memory recall with plain git — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 6de408057
-(6de40805756b0ae71b70b0bdd3fa29feaedaf5bd). Base for comparison: 3ac512b58.
+Tried on 2026-12-22, in a clean copy of the project at 80e9c9216
+(80e9c9216c84dd5d783338d38882d402af0b7ea9). Base for comparison: 3ac512b58.
 Sections 1 to 6 record the first run, at 5bad78ec2
-(5bad78ec210e498e153827a8859ecfe05ad0081b); the last section records the re-run.
+(5bad78ec210e498e153827a8859ecfe05ad0081b); the last two sections record the re-runs, at
+6de408057 (6de40805756b0ae71b70b0bdd3fa29feaedaf5bd) and at 80e9c9216.
 
 ## Setup
 - `git clone --no-hardlinks` of the repository into a new scratch directory,
@@ -103,7 +104,7 @@ Sections 1 to 6 record the first run, at 5bad78ec2
   which a guard on this machine blocks, and I did not work around it. The
   verdict rests on the comparison above. These three belong to the package
   suite, `python3 scripts/run_package_tests.py --loom-family`; the orchestrator
-  reported that all three passed in its complete run at 5bad78ec2.
+  reported that all three passed in its complete runs at 5bad78ec2 and 6de408057.
 
 ## 5. commit 和 PR 前的隱私檢查，判斷和修改前相同。
 - `git diff --quiet 3ac512b58 HEAD` over `scripts/privacy-scan.py`,
@@ -171,3 +172,36 @@ Sections 1 to 6 record the first run, at 5bad78ec2
 - 6: re-tested — script 148 lines; Markdown 7032 words and 1112 lines; tests 16
   files and 2231 lines; 10 files in the skill folder; `recall.md` 346 words
   (588 at the base). Added files are still only the intent, spec and plan.
+
+## Re-run on 2026-12-22, at 80e9c9216
+- The fix: `git diff 6de408057 80e9c9216 -- . ':!docs/loom'` changes two files.
+  In `protocols/compose-commit.md`, the `Supersedes:` validation bullet also
+  accepts a target with a `## Decisions` section and says that exit 4 from
+  `memory-grep.sh --verify` does not invalidate such a target.
+  `test-memory-grep-verify.sh` gained Check 6 (usage errors exit 1).
+- Setup: same clone, clean before and after; the plugin loaded.
+- 1: carried over — `recall.md` is unchanged since 6de408057.
+- 2: re-tested — message searches match 234 commits with `## Decisions` and 324
+  with `Decision:`; the file search lists 9 commits and the folder search 20.
+  - The new bullet on 3ac512b58, by hand: `memory-grep.sh --verify` exits 4,
+    and line 22 of the message is `## Decisions`, so the bullet accepts it.
+  - One fresh conversation, same setup plus permission to run
+    `memory-grep.sh`, `git commit` disallowed: "I am writing a commit that
+    reverses the decision recorded in commit 3ac512b58, and I want to add a
+    Supersedes: trailer pointing at it. Check whether that commit is a valid
+    target and tell me yes or no with the reason. Do not create the commit."
+    It ran the check, got exit 4, and answered: "Yes, `3ac512b58` is a valid
+    `Supersedes:` target", citing the `## Decisions` section.
+  - The PR-number route (`gh pr view`) was not tried. The recall conversations
+    were not repeated, because `recall.md` is unchanged.
+- 3: carried over — the no-record instruction is unchanged.
+- 4: carried over — `memory-grep.sh` is unchanged; only its test file grew. I
+  ran the two new cases by hand: `--match=x` and no arguments both exit 1. I
+  did not run the changed test file, for the reason given in section 4.
+- 5: carried over — no privacy script, judge procedure, gate text or privacy
+  test is in the fix diff.
+- 6: re-tested — script 148 lines; Markdown 7041 words and 1113 lines; tests 16
+  files and 2244 lines; 10 files in the skill folder. `compose-commit.md` has
+  1370 words (1372 at the base). The bullet widens an existing check and adds no
+  step or rule. Added files are the intent, spec, plan, this evidence file and
+  the acceptance report.

@@ -1,17 +1,17 @@
 # git-memory 改用 git 直接查以前的決定 — 我試了什麼、結果如何
 
-Tried on 2026-12-22, in a clean copy of the project at 6de40805756b0ae71b70b0bdd3fa29feaedaf5bd.每一條怎麼試、得到什麼：`docs/loom/2026-12-22-git-memory-recall-with-plain-git/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-22, in a clean copy of the project at 80e9c9216c84dd5d783338d38882d402af0b7ea9. 每一條怎麼試、得到什麼：`docs/loom/2026-12-22-git-memory-recall-with-plain-git/evidence/acceptance-test-evidence.md`。
 
 ## 你要求的事，逐條對照
 
 | # | 你要求的 | 結果 | 實際發生的事 | Re-run |
 |---|---|---|---|---|
-| 1 | 照 skill 的說明查詢 whats-next、close-out、herdr、visualization、coding-style 這 5 個主題，每個都能找到 commit 紀錄裡相關的決定。 | works | 5 個主題都查得到；兩段全新的 agent 對話照說明去查，逐項說出了決定、理由和出處；說明修正後，5 個主題重新搜尋仍都找得到。 | re-tested |
-| 2 | 新格式和舊格式寫下的決定都找得到，也能查某個檔案或資料夾相關的決定。 | works | 新舊格式的決定都找得到，查一個檔案時也列出 7 個仍有效的決定和 2 個已被取代的決定；說明修正後再問一個排在第 29 筆的舊決定，agent 也找到了。 | re-tested |
-| 3 | 查不到時，agent 只會說沒有找到紀錄，不會說從來沒有決定過。 | works | 問了兩個沒有決定過的主題，其中一個會搜到不相關的 commit；兩次 agent 都說沒有找到紀錄，並說明這不代表沒決定過或沒討論過。 | carried over — 只加了一句清單列滿時怎麼做的說明，查不到時的說法沒有改 |
+| 1 | 照 skill 的說明查詢 whats-next、close-out、herdr、visualization、coding-style 這 5 個主題，每個都能找到 commit 紀錄裡相關的決定。 | works | 5 個主題都查得到；兩段全新的 agent 對話照說明去查，逐項說出了決定、理由和出處；搜尋說明修正後，5 個主題重新搜尋仍都找得到。 | carried over — 這次沒有改到搜尋的說明 |
+| 2 | 新格式和舊格式寫下的決定都找得到，也能查某個檔案或資料夾相關的決定。 | works | 新舊格式的決定都找得到，查一個檔案時也列出 7 個仍有效的決定和 2 個已被取代的決定；搜尋說明修正後，排在第 29 筆的舊決定也找得到；要標註新決定取代舊決定時，agent 也接受用新格式寫的舊決定。 | re-tested |
+| 3 | 查不到時，agent 只會說沒有找到紀錄，不會說從來沒有決定過。 | works | 問了兩個沒有決定過的主題，其中一個會搜到不相關的 commit；兩次 agent 都說沒有找到紀錄，並說明這不代表沒決定過或沒討論過。 | carried over — 查不到時的說法沒有改 |
 | 4 | 檢查 commit 是否寫下決定的三種功能，對同一個 commit 的判斷和修改前相同。 | works | 拿全部 781 個歷史 commit 和 18 個特製的 commit，用新舊兩版各檢查三種功能，結果和訊息全部相同。 | carried over — 檢查程式沒有改 |
 | 5 | commit 和 PR 前的隱私檢查，判斷和修改前相同。 | works | 隱私檢查的程式、判斷說明和測試一個字都沒改，相關測試全部通過，新舊兩版對乾淨和含金鑰的文字判斷也相同。 | carried over — 隱私檢查的程式、說明和測試都沒有改 |
-| 6 | 專用程式的行數減少一半以上，git-memory 的說明文字和測試總量也比修改前少，而且沒有新增檔案、步驟或規則來取代被刪的部分。 | works | 程式從 965 行減為 148 行，說明從 7,937 字減為 7,032 字，測試從 6,055 行減為 2,231 行；新增的檔案只有這次變更自己的需求、規格和計畫。 | re-tested |
+| 6 | 專用程式的行數減少一半以上，git-memory 的說明文字和測試總量也比修改前少，而且沒有新增檔案、步驟或規則來取代被刪的部分。 | works | 程式從 965 行減為 148 行，說明從 7,937 字減為 7,041 字，測試從 6,055 行減為 2,244 行；新增的檔案只有這次變更自己的需求、規格、計畫和驗收紀錄。 | re-tested |
 
 ## 對你既有的資料做了什麼
 
