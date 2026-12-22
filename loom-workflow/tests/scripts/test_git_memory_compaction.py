@@ -1,3 +1,4 @@
+# concern: the recall procedure loses a search command or flag, so past decisions silently stop being found
 from pathlib import Path
 
 
