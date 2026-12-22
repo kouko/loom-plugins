@@ -484,8 +484,9 @@ Use the actual committed probe and supported runner command from Build's
 handoff. Where required, copy the reviewer's probe confirmation as
 "confirmation": {"reviewer": "<id>", "reviewed_sha": "<reviewed commit>",
                  "quote": "<whole output lines naming this probe>"}.
-Supply every program this change stored or graduated into the suite. A program
-that ran and did not pass is listed under the Git common directory in
+Supply every program this change stored or graduated into the suite; a new
+suite test with a `concern:` line counts as one, so supply it with its command.
+A program that ran and did not pass is listed under the Git common directory in
 loom/failed-programs/<content digest>.json; while the functional content is
 unchanged it must be supplied again, with a corrected command if that was the
 fault, or fixed through Build. Another program cannot replace it.

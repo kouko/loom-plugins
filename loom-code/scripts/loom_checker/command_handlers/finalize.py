@@ -367,7 +367,8 @@ def _input_problems(
         if unsupplied:
             yield ("finalize.adversarial",
                    f"every adversarial program this change stored or graduated must be "
-                   f"supplied; missing: {', '.join(unsupplied)}")
+                   f"supplied; missing: {', '.join(unsupplied)} (a new suite test with a "
+                   f"`concern:` line counts as one; supply it with its command)")
     digest = functional_content_digest(repo, head_sha, change_id, valid.manifest)
     if digest is None:
         yield "finalize.digest", "cannot compute functional content digest"

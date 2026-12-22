@@ -121,7 +121,8 @@ def test_unsupplied_own_program_refused(tmp_path: Path, home: str) -> None:
 
     partial = finalize(repo, review_input(tmp_path, PASSING, [item(names[0])]))
     assert partial.returncode == 1
-    assert f"missing: {names[1]}\n" in partial.stderr
+    assert (f"missing: {names[1]} (a new suite test with a `concern:` line counts as one; "
+            f"supply it with its command)\n") in partial.stderr
     assert "started" not in partial.stderr
 
     complete = finalize(repo, review_input(tmp_path, PASSING, [item(name) for name in names]))
