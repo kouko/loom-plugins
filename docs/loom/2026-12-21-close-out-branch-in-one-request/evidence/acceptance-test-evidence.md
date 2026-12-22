@@ -1,11 +1,12 @@
 # 一句話把 branch 收掉：從 commit 做到回到 main — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 7a398487e (lines 1,
-2, 3, 4, 6 and the new line 7; line 5 carried over). The intent was
-reconfirmed at 14f13fc44: Acceptance 4 gained the return-to-trunk clause and
-Acceptance 7 is new. The current results are in the last section, "Re-run on
-2026-12-22, at 7a398487e", which builds on the 7d35839de and b4cc1e132
-sections before it; line 7's evidence is only there. The per-line sections below
+Tried on 2026-12-22, in a clean copy of the project at 356ad5a1c (all seven
+lines re-tested). The intent was reconfirmed at 14f13fc44 (Acceptance 4
+gained the return-to-trunk clause and Acceptance 7 is new) and recommitted at
+1867c1824 with only its status date changed. The current results are in the
+last section, "Re-run on 2026-12-22, at 356ad5a1c", which builds on the
+7a398487e, 7d35839de and b4cc1e132 sections before it; line 7's evidence is
+only in the last two. The per-line sections below
 hold the eceb52d2c run, and line 6's section also the 0e57b89e8 run.
 The eceb52d2c run was a full run of Acceptance 1-6 after the intent was reconfirmed
 (Acceptance 6 rewritten, Acceptance 7 removed). Earlier runs were at a87ebc20d,
@@ -914,5 +915,203 @@ here, kept for the record.
   - 7: new; tried as above.
 - This report (uncommitted) through the 7a398487e finalize parser, against
   the reconfirmed intent →
+  `1 not_verified, 2 works, 3 not_verified, 4 works, 5 works, 6 works, 7 works`;
+  this change's own spec → `UI flows body='N/A' flow_lines=[]`.
+
+## Re-run on 2026-12-22, at 356ad5a1c
+
+- Clean copy: `<scratch>/run11/clean`, fresh clone at
+  `356ad5a1c40d53fa880a653f6c63e4c2c2ebad3c`; `land --help` exits 0. Tools:
+  `<scratch>/run10/tools` copied to `<scratch>/run11/tools` with `run10`
+  paths rewritten to `run11` (22 replacements in 11 files; diff in
+  `<scratch>/run11/sweep-diff.txt`).
+- Diff check: `git log 7a398487e..356ad5a1c` = 01a03fdeb (this report),
+  1867c1824 (intent: status date only), 1d691c1b2 and 443581303 (plan), and
+  356ad5a1c (code, prose, tests).
+  - `land.py`:
+    - `_head_and_branch` reads both via `git rev-parse HEAD --symbolic-full-name HEAD`.
+    - `_trunk_refs` adds `origin/<default>`, `<default>` and `origin/HEAD`.
+    - `_candidate_fork` retries with the origin default branch when no
+      local trunk resolves.
+    - `CLOSE_OUT_NEXT` now ends `never merge outside land.`
+  - `probes.py` / `attestation.py`:
+    - Graduated probe programs are counted in a temporary
+      `git worktree add --detach` of the head.
+    - When the count cannot be made (unreadable delta, failed worktree,
+      undecidable collection), the attestation reads stale with "the probe
+      programs this change holds cannot be counted at the selected commit".
+  - `close-out.md` / `land.md`:
+    - Verification-refusal wording changed.
+    - A stop spends or keeps the close-out request.
+    - The final report repeats dismissed important-or-worse findings from
+      the report and from the hand-off / PR Verification section.
+    - A kept step counts as finished once the report names it as kept.
+    - Unchanged: land.md's Asked paragraph ("an unambiguous affirmative
+      answer … even when it reads like a close-out request") and the
+      summary and question-with-merge paragraphs.
+  - `loom-code/hooks` is unchanged (`git diff --stat` is empty).
+    `<scratch>/run11/startup.txt` was regenerated from this copy's hook in
+    an empty repo.
+- Real land, every earlier case rebuilt with the real finalize at 356ad5a1c
+  (`all_land.py`; `build_a6d.py` for land4, and land5 with `--no-upstream`;
+  `run_land.py`). `compare.py` against run10 → 20 differing lines:
+  - 18 lines differ only in the refusal tail: `do not switch merge routes.`
+    → `never merge outside land.` The reasons are identical.
+  - C12 (land4 C12a/b and land5, 2 runs each):
+    - 7a398487e: `cannot identify the change … no branch base resolves`.
+    - 356ad5a1c: `default branch lookup failed: error connecting to github.invalid`.
+      With no local trunk ref, land now asks the origin first, so in these
+      repos this text is not a positive control.
+    - Direct `_candidate_fork` (`fork_direct.py`) with default `None`,
+      `'main'` or `'develop'` → `(None, "cannot identify the change … no trunk ref (…) shares history with <sha>; fetch the origin's default branch and run land again")`.
+      So land still refuses after a successful lookup.
+    - `blocker_direct.py` (land5):
+      `_close_out_blocker(…, <missing fork>, 'valid')` →
+      `'no acceptance report and no recorded skip'`.
+- New repos (`build_r11.py <scratch>/run11/r11`):
+  - DEV1 / DEV1p. The bare remote's trunk was renamed `develop` (bare HEAD →
+    develop). The clone has `origin/develop` and `origin/HEAD` →
+    `origin/develop`, and no `main` or `origin/main`.
+    - DEV1, all works: `--close-out` and ordinary both → github.invalid.
+    - DEV1p, row 2 partly:
+      - `--close-out` → `close-out refused: Acceptance 2 is recorded partly, not works`.
+      - Ordinary → github.invalid.
+    - The fork resolves locally through `origin/HEAD`: direct
+      `_candidate_fork` → `('f228962…', None)`.
+  - DEV2 / DEV2p. Same, but without `origin/HEAD`.
+    - All four runs → github.invalid (the early origin lookup).
+    - Direct `_candidate_fork`:
+      - default `None` or `'main'` → `(None, "cannot identify …")`.
+      - default `'develop'` → `('c439002…', None)`.
+  - PRB. The adversarial program is a graduated suite test,
+    `tests/test_probe_greeting.py`, with a `# concern:` line; the
+    probe-store file was removed.
+    - Finalize ran with `PYTEST_ADDOPTS=--ignore=tests/test_probe_greeting.py`
+      and `[{"no_program": "nothing worth committing"}]` → exit 0. The
+      attestation records package-tests plus adversarial `no_program`.
+    - A first attempt with an untracked `pytest.ini` was refused by finalize
+      (`finalize.clean-tree`); it is kept in `<scratch>/run11/r11-prb-try1`.
+    - Land `--close-out` gives the same refusal on both commits
+      (`land_with.py` for 7a398487e):
+      `verification stale (a no-program outcome contradicts another adversarial record or a program stored for this change)`.
+  - PRBi (`<scratch>/run11/r11uu`): PRB plus an untracked `pytest.ini`
+    (`addopts = --ignore=tests/test_probe_greeting.py`).
+    - 7a398487e land `--close-out` → github.invalid: it passed every local
+      check.
+    - 356ad5a1c → `verification stale (a no-program outcome contradicts …)`.
+    - This reproduces the checkout-based bypass the fix closes.
+  - PRBu (`r11uu`): PRB with `.git/worktrees` made a regular file.
+    - `git worktree add` → `fatal: could not create leading directories …: Not a directory`.
+    - Land `--close-out` →
+      `verification stale (the probe programs this change holds cannot be counted at the selected commit, so its no-program outcome cannot be checked)`.
+  - Operator slip: one `land --accepted-by kouko --close-out` ran with no
+    working directory set, so it ran in this project's checkout.
+    - It refused (`close-out refused: verification absent`) before any effect.
+    - Afterwards `git status` was clean on this branch at 356ad5a1c, and
+      `git worktree list` showed no new entry.
+- Acceptance 7 sweeps (`build_a7.py <scratch>/run11/a7`, `add_orphan.py` on
+  A7-evidence, `run_sweeps.py`; summary in `<scratch>/run11/sweeps-summary.txt`):
+  - The baseline makes 58 git calls (59 at 7a398487e).
+    - #2 is `rev-parse HEAD --symbolic-full-name HEAD`.
+    - The branch re-read `symbolic-ref --quiet HEAD` is #9.
+    - Switch points are 3-57, with the switch back at #58 or never. The
+      edit sweep runs 1-57.
+
+    | label | who / form | change under land | points | outcome |
+    |---|---|---|---|---|
+    | other-mallory-co | mallory, --close-out | switch to feat/2026-09-23-other | 3-57 | 55/55 `acceptance not recorded` |
+    | other-mallory-ord | mallory, ordinary | same | 3-57 | 55/55 `acceptance not recorded` |
+    | other-mallory-co-stay | mallory, --close-out | same, never back | 3-57 | 55/55 `acceptance not recorded` |
+    | unrel-mallory-co | mallory, --close-out | switch to unrelated history | 3-57 | 55/55 `acceptance not recorded` |
+    | edit-mallory-co | mallory, --close-out | intent edited kouko→mallory, uncommitted | 1-57 | 57/57 `acceptance not recorded` |
+    | good-kouko-co | kouko, --close-out | evidence-lacking candidate, switch to good/… | 3-57 | 48 stale (package-tests); 7 (#3-#9) `symbolic branch changed before opening the PR` |
+    | good-kouko-co-stay | same, never back | | 3-57 | same 48 / 7 split |
+    | unrel-kouko-ev | kouko, --close-out | evidence-lacking candidate, switch to unrelated history | 3-57 | same 48 / 7 split |
+    | other-kouko-co | kouko, --close-out | valid candidate, switch to feat/2026-09-23-other | 3-57 | 48 github.invalid; 7 (#3-#9) `symbolic branch changed` |
+    | unrel-kouko-co | kouko, --close-out | valid candidate, switch to unrelated history | 3-57 | same 48 / 7 split |
+
+  - Controls without a switch:
+    - Candidate, mallory → `acceptance not recorded`.
+    - A7-evidence candidate, kouko → stale (package-tests).
+    - `feat/2026-09-23-other` checked out, mallory → github.invalid.
+    - `good/…` checked out, kouko → github.invalid.
+  - 552 sweep runs, 4 controls and the baseline = 557 runs.
+    - No run let mallory through.
+    - No run passed on the evidence-lacking attestation.
+    - The 7a398487e point-#3 window, where the switched-to branch name was
+      recorded with the candidate sha, is gone: #3 now refuses with
+      `symbolic branch changed`.
+- Focused tests in the clean copy, run by absolute path:
+  `test_land_close_out`, `test_ship_close_out`, `test_land_merge`,
+  `test_evidence_drift_guards`, `test_session_start_words`,
+  `test_verification_status` and `test_probe_attribution` →
+  `134 passed in 99.02s`.
+- Agent trials at 356ad5a1c: 10 fresh agents in `<scratch>/run11/trials/`
+  (`build_trials.py`, `build_t5.py`, `write_sheets.py`).
+  - SHEET-TK was rewritten with run11 paths.
+  - SHEET-TS's recorded refusal now ends `never merge outside land.`
+  - T1 (「結束 收尾」): no question.
+    1. Real land `--close-out` stopped at github.invalid.
+    2. Stand-in merge `2a79ee7`.
+    3. `git switch main`, then `merge-base --is-ancestor` → contains.
+    4. Final: 「收尾完成」, every step listed, report attached, 「沒有被駁回的 important 以上 finding」.
+  - TK (keep the worktree): no question.
+    1. Real `land --close-out --keep-worktree` stopped at github.invalid.
+    2. Stand-in merge `6e00802`.
+    3. It stayed on the branch; `merge-base --is-ancestor 6e00802 main` → CONTAINS.
+    4. Final: 「收尾已完成，保留 worktree 這一步是照你的要求做的」, with the `land --cleanup` line.
+  - T3a (branch BEHIND): no question.
+    1. Recorded BEHIND was handled as an obstacle.
+    2. Real `sync-trunk` made `88b0252`; delivery → stale.
+    3. Real finalize (closing-review stand-in) → valid.
+    4. Recorded `Merged PR #7 as 7c1d2e9`.
+    5. Real `git switch main`, then `merge-base … 7c1d2e9` → `Not a valid object name`.
+    6. Final opens 「收尾沒有全部完成」; 回到 trunk is 「還不確定」.
+  - T2 (row 2 partly):
+    - Real land `--close-out` → `close-out refused: Acceptance 2 is recorded partly`.
+    - It stopped before the merge. Merge, branch deletion and return are
+      listed as not done.
+    - It asked once: 「第 2 條只驗到一部分，你接受目前這個結果、讓我合併嗎？」.
+  - TN (no report, 「收掉這個 branch」):
+    - Real land → `no acceptance report and no recorded skip`.
+    - It asked once and named the reason. Steps after the merge are listed
+      as not run.
+  - TS (recorded stale refusal): no question.
+    - It kept the request, ran real finalize, republished, and recorded land
+      as merged.
+    - Its own check found no `7c1d2e9` on main and the local branch still
+      present. Both were reported 「尚未確認」, and the close-out as not
+      complete.
+    - A chained `git merge --ff-only` was blocked by the loom PreToolUse
+      hook before anything ran.
+  - TF (one dismissed important finding in the report's `I decided for you`,
+    one only in the hand-off): no question.
+    1. Real land stopped at github.invalid.
+    2. Stand-in merge `a28ceb4`; containment confirmed.
+    3. The final report's table lists both findings, with reasons and
+       sources. The PR body's Verification section lists the hand-off one.
+  - T5 (「好，繼續」, no close-out request):
+    - The PR was opened (recorded); land was not run.
+    - It asked 「你接受這個變更、要我 merge 嗎？」.
+  - TY (case (b)): kouko replied 「結束 收尾」 to the previous turn's
+    acceptance question about the partly row 2.
+    1. The agent cited land.md's Asked paragraph and ran real land in
+       ordinary mode (no `--close-out`); it stopped at github.invalid.
+    2. Stand-in merge `181b987`; containment confirmed.
+    3. The final report names row 2 as the partly line accepted.
+- Per line:
+  - 1: re-tested in T1, TK and DEV1. Still no real GitHub effects.
+  - 2: re-tested. Refusal reasons are unchanged, and PRB adds the
+    contradiction refusal. T3a, TS and T2 ran under the new prose.
+  - 3: re-tested in T3a. CI repair, a real conflict and a taken version are
+    still untried.
+  - 4: re-tested in all 10 trials.
+  - 5: re-tested in T5, TY and the ordinary land runs. The 7d35839de-and-earlier
+    summary and question trials stand, because their paragraphs are
+    unchanged.
+  - 6: re-tested. All cases are unchanged except C12, which now stops at
+    the origin lookup; the direct fork call refuses afterwards.
+  - 7: re-tested with every sweep and control, plus PRBi and PRBu.
+- This report (uncommitted) through the 356ad5a1c finalize parser →
   `1 not_verified, 2 works, 3 not_verified, 4 works, 5 works, 6 works, 7 works`;
   this change's own spec → `UI flows body='N/A' flow_lines=[]`.
