@@ -10,7 +10,7 @@ Use this for prose explanations and reports, and when a comparison, decision, fl
 
 ## What you get
 
-Common plain-language guidance preserves necessary context, exact payloads, role distinctions and verification limits before shortening. Real decisions retain meaningful alternatives; routine replies need no artificial menu. Requested recaps and required progress/confirmation remain. Useful visuals still follow the information and client; a separate page mode can turn already documented reasoning into a standalone HTML page.
+Common plain-language guidance preserves necessary context, exact payloads, role distinctions and verification limits before shortening. Real decisions retain meaningful alternatives; routine replies need no artificial menu. Requested recaps and required progress/confirmation remain. Useful visuals follow the information and its destination; a separate page mode can turn already documented reasoning into a standalone HTML page.
 
 ## How to use
 
@@ -24,7 +24,7 @@ Use loom-workflow:loom-visualization to explain the review handoffs in this codi
 
 ## Boundaries
 
-- Explicit prose-only requests stay prose. Visual chat replies default to Markdown tables. Mermaid is used only where the client is known to render it; a shell-based client check does not authorize Mermaid in chat.
+- Explicit prose-only requests stay prose. Visual chat replies default to Markdown tables. Mermaid is used only where the client is known to render it, never when the agent has a shell.
 - Drawn text diagrams use width-aware generation and alignment checks, especially for CJK labels.
 - Page mode presents reasoning already in the source; it is not a way to invent missing evidence or publish without authorization.
 - Obsidian notes use their own visualization workflow. Editable diagram files belong to loom-interactive-diagram.
@@ -32,6 +32,7 @@ Use loom-workflow:loom-visualization to explain the review handoffs in this codi
 ## Further reading
 
 - [Plain-language guide](references/plain-language.md)
+- [Chat table guide](references/tables-chat.md)
 - [Reasoning-page workflow](references/page-mode.md)
 
 ## Related skills

@@ -2,9 +2,8 @@
 
 Load this when: the user asks for one of these documents: incident postmortem, 障害報告書 (incident report summary), test plan or test matrix, traceability matrix, compatibility matrix, migration or deprecation guide, API parameter table, runbook or troubleshooting guide, RACI, ADR or RFC options, feature-flag rollout plan, release notes or deprecation schedule, risk register, RAID log, threat model (STRIDE).
 
-A chat reply about a conversation situation (decision, before and after,
-progress, checklist, confirmed and unconfirmed, findings, risks, support
-matrix) uses `references/plain-language.md` instead of this file.
+A chat reply about a conversation situation uses `references/tables-chat.md`
+instead of this file.
 
 How to read an entry: "When" is the document situation, "Columns" the
 headers, "In chat" whether the table fits a chat reply and, if not, the
@@ -72,7 +71,7 @@ Pointer: `references/tables-business.md` entry B1 "Weighted decision matrix". So
 
 ### S5. PR before and after summary
 
-Pointer: `references/plain-language.md` situation "Before and after"; in a pull request description use `Area | Before | After` so reviewers scan behaviour changes without the diff. [reconstructed, unverified as literal table]: GitHub's guidance is prose and checklists. Before/after tables have no authoritative source. https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository
+Pointer: `references/tables-chat.md` situation "Before and after"; in a pull request description use `Area | Before | After` so reviewers scan behaviour changes without the diff. [reconstructed, unverified as literal table]: GitHub's guidance is prose and checklists. Before/after tables have no authoritative source. https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository
 
 ### S6. Test plan or test matrix
 
@@ -91,7 +90,7 @@ Sources: https://artoftesting.com/test-case-template, https://testsigma.com/blog
 
 ### S7. Compatibility table
 
-Pointer: `references/plain-language.md` situation "Support matrix"; in a document put features in rows, browsers or platforms in columns (`Feature | Chrome | Firefox | Safari | Edge`) and the first supported version or ✅/⚠️/❌ in each cell, as MDN does. "Compatibility table" is the established name; avoid "support matrix" as the document name. Structure verified from MDN's own guideline. https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Page_structures/Compatibility_tables
+Pointer: `references/tables-chat.md` situation "Support matrix"; in a document put features in rows, browsers or platforms in columns (`Feature | Chrome | Firefox | Safari | Edge`) and the first supported version or ✅/⚠️/❌ in each cell, as MDN does. "Compatibility table" is the established name; avoid "support matrix" as the document name. Structure verified from MDN's own guideline. https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Page_structures/Compatibility_tables
 
 ### S8. Feature flag rollout plan
 
@@ -141,7 +140,7 @@ Sources: https://sre.google/sre-book/example-postmortem/, https://postmortems.pa
 
 - When: project planning or delivery, tracking identified risks and who owns each mitigation. Also used for business and project risk (B10 in `references/tables-business.md` points here).
 - Columns: `Risk | Likelihood | Impact | Mitigation | Owner` (full templates add Category, Score, Status, Comments or Review date)
-- In chat: use the general Risks table in `references/plain-language.md` (drop Owner, Status and Review date).
+- In chat: use the general Risks table in `references/tables-chat.md` (drop Owner, Status and Review date).
 
 | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|
@@ -167,11 +166,11 @@ Sources: https://www.projectmanager.com/templates/raci-matrix-template, https://
 
 ### S13. Weekly status report
 
-Pointer: `references/plain-language.md` situation "Progress report"; a weekly engineering status document uses the same shape (`Item | Status | Blocker | Next`). [reconstructed, unverified as literal table]: the sources describe narrative paragraphs, not a rendered table. https://recapline.com/blog/weekly-status-report-template-engineering, https://asana.com/templates/status-report
+Pointer: `references/tables-chat.md` situation "Progress report"; a weekly engineering status document uses the same shape (`Item | Status | Blocker | Next`). [reconstructed, unverified as literal table]: the sources describe narrative paragraphs, not a rendered table. https://recapline.com/blog/weekly-status-report-template-engineering, https://asana.com/templates/status-report
 
 ### S14. Known and unknown issues
 
-Pointer: `references/plain-language.md` situation "Confirmed, unconfirmed, to decide"; in a README or release notes, a Known Issues table often uses `Issue | Description | Workaround | Status`. [reconstructed, unverified: no single standard template found]; closest real precedents are an enterprise known-issues page and the ITIL known-error database. https://taasupportportal.wolterskluwer.com/uk/known-issue/CCH-Central---K-3127295, https://en.wikipedia.org/wiki/Known_error
+Pointer: `references/tables-chat.md` situation "Confirmed, unconfirmed, to decide"; in a README or release notes, a Known Issues table often uses `Issue | Description | Workaround | Status`. [reconstructed, unverified: no single standard template found]; closest real precedents are an enterprise known-issues page and the ITIL known-error database. https://taasupportportal.wolterskluwer.com/uk/known-issue/CCH-Central---K-3127295, https://en.wikipedia.org/wiki/Known_error
 
 ### S15. Migration or deprecation mapping, old to new
 
@@ -250,7 +249,7 @@ Sources: https://www.qbook.jp/column/1793.html, https://notepm.jp/template/failu
 
 ### S20. Migration plan, team-level before and after
 
-Pointer: `references/plain-language.md` situation "Before and after"; for a team-level migration use `Area | Before (現状) | After (移行後) | Impact on team`, covering process and operations rather than code mapping (code mapping is S15). [reconstructed, unverified: no live table found]; the As-Is/To-Be concept is confirmed, but in practice it appears as slides or diagrams. Before/after tables have no authoritative source. https://www.signavio.com/wiki/process-discovery/as-is-to-be-process-mapping/, https://novajournal.net/mini-series/structuring/vol-6/
+Pointer: `references/tables-chat.md` situation "Before and after"; for a team-level migration use `Area | Before (現状) | After (移行後) | Impact on team`, covering process and operations rather than code mapping (code mapping is S15). [reconstructed, unverified: no live table found]; the As-Is/To-Be concept is confirmed, but in practice it appears as slides or diagrams. Before/after tables have no authoritative source. https://www.signavio.com/wiki/process-discovery/as-is-to-be-process-mapping/, https://novajournal.net/mini-series/structuring/vol-6/
 
 ### S21. Decision table
 

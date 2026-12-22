@@ -2,11 +2,10 @@
 
 Verified: 2026-09-14
 
-Which presentation form each client can display. `scripts/detect_client.py`
-reports the detection signal; this table says what to do with it. A cell
-nobody has confirmed is marked `unverified` and is treated as "does not
-render". That rule applies to the Mermaid column only: GFM markdown tables
-are the default form in every client.
+Which presentation form each client can display; `SKILL.md` Step 3 says which
+one to send. A cell nobody has confirmed is marked `unverified` and is treated
+as "does not render". That rule applies to the Mermaid column only: GFM
+markdown tables are the default form in every client.
 
 | Client | Detection signal | GFM table | Mermaid | Form in a chat reply | Sources |
 |---|---|---|---|---|---|
@@ -20,15 +19,3 @@ are the default form in every client.
 | Antigravity CLI (`agy`) | unverified | unverified | no (rendered as ASCII) | markdown table | https://antigravity.google/docs/cli/artifacts/ |
 | Gemini CLI (legacy) | `GEMINI_CLI=1` | unverified | unverified | markdown table | https://geminicli.com/docs/tools/shell/ |
 | unknown | none of the above | unverified | unverified | markdown table | — |
-
-## Rule
-
-Mermaid is allowed only when the agent has no shell and its host identity is
-claude.ai or the Claude Desktop chat. Every other case gets a markdown table,
-which every client in this matrix renders. The drawn form is chosen by the
-destination, not by the client: a code comment, a commit message or another
-plain-text target that does not render markdown. A genuine box diagram — a
-flow, a state machine, an architecture — may still be drawn in a reply when a
-table would lose what the reader needs. `remote_viewer` changes nothing here;
-it is a Mermaid signal only. A wrong Mermaid choice shows the user raw source;
-a markdown table still reads everywhere.

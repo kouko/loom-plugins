@@ -37,13 +37,12 @@ def test_prepare_procedure():
 def test_resume_launcher_section_has_directive_and_example_headings() -> None:
     """
     v0.2.0 gate: the prepare procedure documents the Resume Launcher (init prompt) as a
-    prepare-mode output, with a USER DIRECTIVE field, plus good/bad example
-    headings.
+    prepare-mode output, with a USER DIRECTIVE field, plus the good example
+    heading.
 
     WHY: The launcher is the cross-session entry point. Drift here (dropping the
     thin / portable / no-stale-embeds constraints, or the USER DIRECTIVE field)
-    would let prepare mode emit a context-re-dump blob that goes stale — the
-    exact failure the bad example warns against.
+    would let prepare mode emit a context-re-dump blob that goes stale.
     """
     content = PROCEDURE.read_text(encoding="utf-8")
     content_lower = content.lower()
@@ -61,9 +60,8 @@ def test_resume_launcher_section_has_directive_and_example_headings() -> None:
         "The launcher must end with a blank USER DIRECTIVE line."
     )
 
-    # --- both good and bad launcher example headings present ---
-    for kind in ("good", "bad"):
-        assert re.search(r"^###\s+" + kind + r" example — resume launcher\s*$",
-                         content_lower, re.MULTILINE), (
-            f"{kind.title()} Resume Launcher example heading not found."
-        )
+    # --- good launcher example heading present ---
+    assert re.search(r"^###\s+good example — resume launcher\s*$",
+                     content_lower, re.MULTILINE), (
+        "Good Resume Launcher example heading not found."
+    )

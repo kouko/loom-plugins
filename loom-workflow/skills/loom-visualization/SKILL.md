@@ -24,8 +24,8 @@ relative to `<skill-dir>`. The scripts need only the Python standard library.
 
 A trivial one-line answer can follow the per-prompt reminder directly. For
 other chat replies, read `references/plain-language.md` first. Prose needs no
-client detection, template or diagram tool. Follow the visual steps below
-when a useful table or diagram is needed; honor an explicit prose-only request.
+template or diagram tool. Follow the visual steps below when a useful table
+or diagram is needed; honor an explicit prose-only request.
 
 ## Boundary
 
@@ -50,17 +50,15 @@ Documented reasoning turned into a standalone page is page mode, below.
 
 ## Plain language and conversation tables
 
-These references sit beside the data-shape templates; the templates in
-Step 1 stay as they are.
-
 | Need | Read |
 |---|---|
-| Prose replies, a plainer explanation, a decision question, or a table for a conversation situation (decision, before and after, progress, checklist, confirmed and unconfirmed, findings, risks, support matrix) | `references/plain-language.md` |
+| Prose replies, a plainer explanation, or a decision question | `references/plain-language.md` |
+| Any table in a chat reply, including one for a conversation situation (decision, before and after, progress, checklist, confirmed and unconfirmed, findings, risks, support matrix) | `references/tables-chat.md` |
 | A software document: incident postmortem or incident report, test plan, traceability or compatibility matrix, migration guide, API parameters, runbook, RACI, ADR or RFC options, technology selection, feature-flag rollout, release notes, risk register, RAID log, threat model (STRIDE), decision table, state-transition table, truth table, morphological box, risk matrix, feature table, confusion matrix, correlation matrix | `references/tables-software.md` |
 | A design document: heuristic evaluation, usability test report, content audit, design critique, design tokens, component states, accessibility audit, journey map, personas or JTBD, design decision log | `references/tables-design.md` |
 | A business document: weighted or Pugh matrix, RICE, ICE, MoSCoW or WSJF, SWOT or TOWS, competitive analysis, Five Forces, stakeholder analysis, scenario planning, business case, OKR, assumption log, go/no-go, pricing tiers, Kano, decisional balance sheet, roadmap, 2×2 quadrants | `references/tables-business.md` |
 
-After common guidance, read only the domain file whose row matches when needed;
+After common guidance, read only the files whose rows match when needed;
 a conversation-situation reply never opens a domain file.
 
 ## Step 1 — Classify the information shape
@@ -92,16 +90,14 @@ worked example to adapt.
 
 ## Step 3 — Choose the form
 
-Run `python3 <skill-dir>/scripts/detect_client.py`. It prints
-`{client, mermaid, remote_viewer, obsidian_vault, reason}`. What each client
-displays, with sources and a verified date, is in
+What each client displays, with sources and a verified date, is in
 `references/client-matrix.md`.
 
 <!-- gate: loom-visualization.mermaid-only-when-confirmed -->
 Use Mermaid only when you have no shell and your own host is claude.ai or the
-Claude Desktop chat, where Mermaid is reported to render. If you can run the
-client check at all, you have a shell, so do not use Mermaid. Everywhere else
-the reply gets a markdown table, which every client in the matrix renders.
+Claude Desktop chat, where Mermaid is reported to render. If you have a
+shell, do not use Mermaid. Everywhere else the reply gets a markdown table,
+which every client in the matrix renders.
 A drawn ASCII diagram goes in a fenced code block when the shape itself is
 the information, or when the answer is bound for a plain-text destination.
 A wrong Mermaid choice shows the user raw source; a markdown table reads
@@ -111,8 +107,9 @@ everywhere.
 Which of the two forms to send:
 
 - Shaped content in a chat reply gets a markdown table by default; the drawn
-  form is for a destination that does not render markdown, such as a code
-  comment, a commit message or a plain-text file.
+  form is chosen by the destination, never by the client: it is for one that
+  does not render markdown, such as a code comment, a commit message or a
+  plain-text file.
 - Option comparison always uses a GFM markdown table, in every client. Use the
   ASCII table generator only when the answer goes into a code block or a
   plain-text destination.
@@ -123,8 +120,6 @@ Which of the two forms to send:
   when a table would lose what the reader needs: there the shape is the
   information. Draw it, verify it, and keep a table beside it when exact
   values matter.
-- The client never decides between the two. `remote_viewer` and the client
-  name tell you whether Mermaid is safe, and nothing more.
 
 ## Step 4 — Generate and verify the ASCII
 
@@ -139,7 +134,7 @@ Page mode turns reasoning that already exists (in a document, a folder, or
 this conversation) into one self-contained HTML page whose core is a
 chain-of-thought Mermaid diagram. It is for how a conclusion was reached, not
 for what a function does, and not for doing the thinking itself. The page is
-a file the user opens, so the chat client check does not apply to it.
+a file the user opens, so the Mermaid limit in Step 3 does not apply to it.
 
 Read `references/page-mode.md` in full before starting. It holds the whole
 procedure: resolve the source, extract the chain before drawing, build the
@@ -155,10 +150,7 @@ never publish before the fidelity check passes.
 - **Unhelpful prose for a comparison.** Unless prose was requested, three
   options described in paragraphs make the reader build the table themselves.
 - **Mermaid "because it looks better".** Outside a confirmed client the user
-  sees raw source. The client check decides, not taste.
+  sees raw source. Step 3 decides, not taste.
 - **A diagram for a trivial answer.** Two steps or one fact is a sentence.
-- **Reading every template "to be safe".** Read the one the shape names.
-- **Writing a vault note.** Decline and name
-  `obsidian:obsidian-mermaid-visualizer`.
 - **A page drawn without reading the source, or padded to reach five nodes.**
   Page mode's extraction is the work; three reasoning states get prose.

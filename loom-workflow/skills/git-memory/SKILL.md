@@ -69,8 +69,8 @@ rules, and examples live in `standards/memory-conventions.md`.
 
 Ask whether the work made a choice future readers could reasonably reopen,
 discovered a constraint they cannot infer from the code, or exposed a named
-failure mode. Classify each boundary independently. Include the matching
-procedure's full criteria when available. If none apply, leave memory empty.
+failure mode. Classify each boundary independently. For a PR, include its
+procedure's full criteria. If none apply, leave memory empty.
 
 Do not fill every field as a completeness ritual. One precise `Decision:` is
 better than three vague trailers. A useful entry remains actionable after the
@@ -80,12 +80,21 @@ constraint, or the recognizable trap. `Related:` links supporting context;
 
 ## Compose at each git boundary
 
-For authoring, match the requested action to a row below. If the row is
-missing or its procedure is unavailable, report the gap and stop before
-drafting or publishing. Never invent a substitute or infer publication
-consent from classification. When a matching procedure is available, read
+Every commit follows these rules:
+
+- Explain **why** in the commit body; the diff shows what. Avoid restating the
+  diff, listing changed files or repeating the subject in longer form.
+- Limit the subject to 72 characters and wrap the body at 72.
+- If the change alters architecture, data flow or state transitions, consider
+  an ASCII diagram, introduced by one sentence explaining it. Do not use
+  Mermaid in commit messages.
+
+Finish a commit with empty memory from this file alone. For a memory-bearing
+commit or any PR, match the action to a row below, read
 `standards/memory-conventions.md` and follow the procedure in full before
-drafting or finalizing.
+drafting or finalizing. If the row is missing or its procedure is unavailable,
+report the gap and stop before drafting or publishing. Never invent a
+substitute or infer publication consent from classification.
 Apply the shared privacy gate to every final text, including routine changes
 with empty memory. For merge verification, use the checks below.
 

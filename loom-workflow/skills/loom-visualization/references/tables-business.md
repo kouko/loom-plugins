@@ -2,9 +2,8 @@
 
 Load this when: the user asks for one of these documents: weighted or Pugh matrix, RICE, ICE, MoSCoW or WSJF prioritisation, SWOT or TOWS, competitive analysis, Five Forces, stakeholder analysis, scenario planning, business case or cost-benefit, OKR or KPI tracker, assumption log, go/no-go review, pricing tiers, Kano evaluation, decisional balance sheet, Now-Next-Later roadmap.
 
-A chat reply about a conversation situation (decision, before and after,
-progress, checklist, confirmed and unconfirmed, findings, risks, support
-matrix) uses `references/plain-language.md` instead of this file.
+A chat reply about a conversation situation uses `references/tables-chat.md`
+instead of this file.
 
 How to read an entry: "When" is the document situation, "Columns" the
 headers, "In chat" whether the table fits a chat reply and, if not, the
@@ -144,7 +143,7 @@ Sources: https://www.rock.so/blog/power-interest-grid, https://sinnaps.com/en/pr
 
 ### B10. Risk register
 
-Pointer: `references/tables-software.md` entry S11 "Risk register"; business and project registers use the same columns (`Risk | Likelihood | Impact | Mitigation | Owner`, sometimes plus Status). In chat, drop Status and Review date and use the general Risks table in `references/plain-language.md`.
+Pointer: `references/tables-software.md` entry S11 "Risk register"; business and project registers use the same columns (`Risk | Likelihood | Impact | Mitigation | Owner`, sometimes plus Status). In chat, drop Status and Review date and use the general Risks table in `references/tables-chat.md`.
 
 ### B11. Scenario planning
 
@@ -176,7 +175,7 @@ Sources: https://www.projectmanager.com/templates/cost-benefit-analysis-template
 
 ### B13. RAG status report
 
-Pointer: `references/plain-language.md` situation "Progress report"; a red/amber/green project report uses `Workstream | Status (R/A/G) | Issue | Next step`. If the status is a coloured dot (🟢🟡🔴), add the word or a legend, because colour must not be the only signal. https://www.mastt.com/resources/rag-status-template, https://excelguru.io/templates/project-management/project-status-reporting/
+Pointer: `references/tables-chat.md` situation "Progress report"; a red/amber/green project report uses `Workstream | Status (R/A/G) | Issue | Next step`. If the status is a coloured dot (🟢🟡🔴), add the word or a legend, because colour must not be the only signal. https://www.mastt.com/resources/rag-status-template, https://excelguru.io/templates/project-management/project-status-reporting/
 
 ### B14. OKR or KPI table
 
@@ -208,11 +207,11 @@ Sources: https://www.projectmanagementdocs.com/template/project-documents/assump
 
 ### B16. Trade-off consequence table
 
-Pointer: `references/plain-language.md` situation "Decision consequences"; the business form is `Option | What we gain | What we give up | Best if`, qualitative consequences rather than a scoring matrix. [unverified as a single canonical named framework]: a commonly taught pattern, so "consequence table" is a descriptive name, not a branded template. https://www.clearmissionconsulting.com/lens-on-leadership/beyond-pros-cons-better-way-to-choose, https://blog.thumbtack.com/framing-tradeoffs-how-to-use-decision-matrices-to-make-the-hard-calls-e851421b8af9
+Pointer: `references/tables-chat.md` situation "Decision consequences"; the business form is `Option | What we gain | What we give up | Best if`, qualitative consequences rather than a scoring matrix. [unverified as a single canonical named framework]: a commonly taught pattern, so "consequence table" is a descriptive name, not a branded template. https://www.clearmissionconsulting.com/lens-on-leadership/beyond-pros-cons-better-way-to-choose, https://blog.thumbtack.com/framing-tradeoffs-how-to-use-decision-matrices-to-make-the-hard-calls-e851421b8af9
 
 ### B17. Go/No-Go decision checklist
 
-Pointer: `references/plain-language.md` situation "Acceptance checklist"; a go/no-go gate signs off explicit criteria with `Criterion | Met? (Yes/No/Partial) | Note`, useful before an irreversible action. https://gonogo.team/go-no-go-decision/template, https://guides.visual-paradigm.com/making-informed-decisions-with-a-go-no-go-checklist-for-agile-projects-a-scoring-approach/
+Pointer: `references/tables-chat.md` situation "Acceptance checklist"; a go/no-go gate signs off explicit criteria with `Criterion | Met? (Yes/No/Partial) | Note`, useful before an irreversible action. https://gonogo.team/go-no-go-decision/template, https://guides.visual-paradigm.com/making-informed-decisions-with-a-go-no-go-checklist-for-agile-projects-a-scoring-approach/
 
 ### B18. Pricing or packaging tiers
 
