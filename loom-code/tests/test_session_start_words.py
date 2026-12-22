@@ -121,9 +121,9 @@ def test_states_the_three_decision_points_in_plain_words(empty_repo):
     assert "product" in context  # ② is product-only
 
 
-# A1 positive: startup_names_the_registered_phrase
-def test_startup_names_the_registered_close_out_phrase(empty_repo):
-    pin = ("a close-out phrase the user registered in their own instructions",
+# A1 positive: startup_names_the_merge_request
+def test_startup_names_the_merge_request(empty_repo):
+    pin = ("the user's own request, in any words, to finish the change through its merge",
            "counts as that acceptance in advance")
     sample = " ".join(pin) + "."
     assert affirms(sample, *pin)
