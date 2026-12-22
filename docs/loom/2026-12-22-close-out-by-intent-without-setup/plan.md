@@ -1,6 +1,6 @@
 # Close out by intent, without setup — plan
 intent: 2026-12-22-close-out-by-intent-without-setup@8f032892
-spec: docs/loom/2026-12-22-close-out-by-intent-without-setup/spec.md@4ed01d50
+spec: docs/loom/2026-12-22-close-out-by-intent-without-setup/spec.md@df4e0a41
 charter: 1.1
 
 ## Task DAG
