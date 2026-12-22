@@ -60,8 +60,10 @@ from this change flow; see their descriptions below.
   (③). Opening the PR never merges it: Ship merges, through the land
   command, only after you accept the result. Asking, in any words, to
   finish the change through its merge counts as that acceptance in advance, with
-  no setup: Ship runs every remaining step, then merges and cleans up. It asks
-  first when your meaning is unclear or something has not passed.
+  no setup: Ship runs every remaining step, then merges and cleans up. It
+  repairs failed checks itself, and asks first when your meaning is unclear, an
+  Acceptance line has not passed, or the result holds something you should
+  decide.
 - **Maintain** — outside an active unmerged change, an alert, CI or regression
   failure, or incident that arrives without a user's request to fix a bug is
   attached to a matching open intent, or a new one is created, and handed to
@@ -96,7 +98,8 @@ The stations dispatch these agents; none reviews its own work.
 The checker computes the reviewer count from the whole branch delta; closing
 review uses its checked `reviewer-count` observation — one for a narrow,
 low-risk change, two otherwise or when it cannot tell. Acceptance testing happens
-only when an Acceptance line cannot be settled mechanically.
+only when an Acceptance line cannot be settled mechanically, or when a request
+to finish the change through its merge still needs the report.
 
 ## The three questions you are asked
 

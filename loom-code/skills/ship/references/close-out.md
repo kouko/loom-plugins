@@ -25,7 +25,7 @@ step's observed result.
    existing-data section (`對你既有的資料做了什麼`) and its open-questions
    section (`Things I am not sure you want`). When a spec exists, read its UI
    flows section too. When either report section discloses something, or
-   the spec's UI flows section holds anything other than one `N/A` line, the
+   the spec's UI flows section is neither empty nor one `N/A` line, the
    request is spent: ask the acceptance question.
 6. **Merge** with the land procedure's command plus `--close-out`. It also
    removes the remote and local branch.

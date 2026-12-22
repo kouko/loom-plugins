@@ -53,7 +53,8 @@ flowchart TD
 - **Ship** —— push 分支、開 PR、確認必要的 checks（③）。開 PR 本身不會合併：
   Ship 只在你接受結果之後，才透過 land 指令合併。你要求把這次變更
   做到合併，不論怎麼說、也不用任何設定，都等於預先接受：流程會走完剩下的每個
-  步驟，再合併並清理。意思不清楚，或有項目沒通過時，會先問你。
+  步驟，再合併並清理。檢查沒通過時流程會自行修復；意思不清楚、有 Acceptance
+  沒通過，或結果中有該由你決定的事項時，會先問你。
 - **Maintain** —— 在進行中未合併變更之外發生、且不是使用者要求修 bug 的告警、
   CI 或回歸失敗、事故，會掛到相符的 open intent 上，沒有就新建一份，再交給
   `write-plan`。使用者要求修 bug 時從入口站開始。
@@ -86,7 +87,8 @@ flowchart TD
 
 審查者人數不是 agent 自己選的：`loom_checker.py reviewer-count` 依整條分支的
 差異計算 —— 範圍窄且低風險的變更一位，其他情況或無法判斷時兩位。**closing-review 使用這個已驗證的
-reviewer-count 結果**。只有當某行 Acceptance 無法機械判定時才會做 acceptance testing。
+reviewer-count 結果**。只有當某行 Acceptance 無法機械判定，
+或你要求把變更做到合併、但還缺驗收報告時，才會做 acceptance testing。
 
 ## 會問你的三個問題
 

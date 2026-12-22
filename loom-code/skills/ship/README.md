@@ -26,7 +26,7 @@ Finish this branch and merge it.
 ## Boundaries
 
 - Ship does not rerun functional tests or adversarial programs. Absent or stale verification is disclosed rather than invented.
-- Opening the PR never authorizes merge; merge stays a separate user decision. Only after explicit maintainer acceptance may the flow use the separate land command; it never substitutes a direct gh pr merge. When the maintainer asks, in any words, to finish the change through its merge, that request counts as acceptance in advance: Ship runs every remaining step, and land refuses the merge unless verification and every recorded Acceptance status passed.
+- Opening the PR never authorizes merge; merge stays a separate user decision. Only after explicit maintainer acceptance may the flow use the separate land command; it never substitutes a direct gh pr merge. When the maintainer asks, in any words, to finish the change through its merge, that request counts as acceptance in advance: Ship runs every remaining step, and land refuses the merge unless verification is valid, every recorded Acceptance status passed, the acceptance test report exists or was allowed to be omitted, and the spec defines no UI flow.
 - Functional or test fixes return to Build and the same bounded review episode. PR-text-only fixes can reuse matching evidence.
 - GitHub protection changes and destructive cleanup need their own applicable authorization.
 

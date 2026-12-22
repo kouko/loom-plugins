@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from prose_pin import affirms
+from prose_pin import affirms, pins_exact_sentence
 from test_ship_station_text import SHIP, _procedure
 
 
@@ -101,11 +101,6 @@ def _text(key: str) -> str:
         id="clarifying-yes"),
     # A4 positive: question_names_everything_open
     pytest.param(
-        "close-out", ("the request is spent", "ask the acceptance question",
-                      "the spec's UI flows section holds anything other than one `N/A` line"),
-        "When either discloses something, or the spec's UI flows section holds anything other "
-        "than one `N/A` line, the request is spent: ask the acceptance question.", id="step-5-reads-ui-flows"),
-    pytest.param(
         "close-out", ("look up", "every item listed here", "before composing the acceptance question",
                       "Whichever step stopped the close-out"),
         "Whichever step stopped the close-out, look up every item listed here before composing "
@@ -156,6 +151,15 @@ def test_close_out_rule_is_affirmed(key: str, pin, sample: str) -> None:
     assert affirms(sample, *pin)
     assert not affirms(f"Never assume: {sample}", *pin)
     assert affirms(_text(key), *pin), pin
+
+
+# A4 positive: step-5-reads-ui-flows, pinned whole because the rule itself carries a negation
+def test_step_5_reads_ui_flows() -> None:
+    rule = ("When either report section discloses something, or the spec's UI flows section is "
+            "neither empty nor one `N/A` line, the request is spent: ask the acceptance question.")
+    assert pins_exact_sentence(rule, rule)
+    assert not pins_exact_sentence(f"Never assume: {rule}", rule)
+    assert pins_exact_sentence(_text("close-out"), rule)
 
 
 # A2 negative: no_merge_before_valid; A4 positive: final_report_lists_each_step
