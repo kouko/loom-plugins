@@ -1,3 +1,4 @@
+# concern: the recall procedure loses a search command or flag, so past decisions silently stop being found
 from pathlib import Path
 
 
@@ -9,7 +10,14 @@ POINTERS = (
 )
 STRUCTURAL_TOKENS = ("BLOCKED", "`git log --grep`", "memory-grep.sh --verify <ref>")
 PROTOCOL_TOKENS = {
-    "protocols/recall.md": ["--history", "--path", "--match", "--top"],
+    "protocols/recall.md": [
+        "git log -i -E --grep=",
+        "--date=short --format='%h %ad %s' -n 20",
+        "-n 20 -- <path>",
+        "git show -s --format=%B <sha>",
+        "## Decisions",
+        "**Nothing relevant**",
+    ],
     "standards/memory-conventions.md": [
         "Decision:",
         "Learning:",

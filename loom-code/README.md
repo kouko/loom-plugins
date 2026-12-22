@@ -57,8 +57,16 @@ from this change flow; see their descriptions below.
   findings to `build`, and passing evidence becomes a generated attestation
   bound to the reviewed functional content.
 - **Ship** — pushes the branch, opens the PR and verifies required checks
-  (③). Ship never merges: merging is a separate step that needs your own
-  explicit authorization.
+  (③). Opening the PR never merges it: Ship merges, through the land
+  command, only after you accept the result. Asking, in any words, to
+  finish the change through its merge counts as that acceptance in advance, with
+  no setup: Ship runs every remaining step, then merges and cleans up. It
+  repairs failed checks itself, and asks first when your meaning is unclear, an
+  Acceptance line has not passed, the spec defines a UI flow, or the report shows
+  an effect on your existing data, something that stopped working, a harm the
+  change introduces, or a question about an Acceptance line. It also asks when
+  it is unclear whether a question in the report is one of these, and lists the
+  report's other questions after the merge.
 - **Maintain** — outside an active unmerged change, an alert, CI or regression
   failure, or incident that arrives without a user's request to fix a bug is
   attached to a matching open intent, or a new one is created, and handed to
@@ -71,7 +79,7 @@ from this change flow; see their descriptions below.
 | [`write-plan`](skills/write-plan/README.md) | Turn a confirmed intent into `docs/loom/<change-id>/plan.md`: waved tasks with files, owned Acceptance lines, test cases and risk. Runs ① itself when `loom-design` is absent. |
 | [`build`](skills/build/README.md) | Implement the plan test-first, dispatching one implementer per task, then run the adversary and the complete package suite, which must pass before hand-off. |
 | [`closing-review`](skills/closing-review/README.md) | Run the closing review — reviewers and acceptance testing as needed — on content that passed Build's checks, and generate `docs/loom/<change-id>/attestation.json`. |
-| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Never merges. |
+| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or your request to finish and merge the change. |
 | [`maintain`](skills/maintain/README.md) | Reproduce an incident outside an active unmerged change, attach it to a matching open intent or create one, and hand it to `write-plan`. |
 | [`using-loom-code`](skills/using-loom-code/README.md) | Optional router that picks the station for a general Loom request; every station stays directly callable. |
 | [`external-review`](skills/external-review/README.md) | Run a consented outside review with an explicit model and effort; the calling review skill keeps its criteria and verdict checks. |
@@ -93,7 +101,8 @@ The stations dispatch these agents; none reviews its own work.
 The checker computes the reviewer count from the whole branch delta; closing
 review uses its checked `reviewer-count` observation — one for a narrow,
 low-risk change, two otherwise or when it cannot tell. Acceptance testing happens
-only when an Acceptance line cannot be settled mechanically.
+only when an Acceptance line cannot be settled mechanically, or when a request
+to finish the change through its merge still needs the report.
 
 ## The three questions you are asked
 
@@ -166,10 +175,11 @@ Reviewer-count has no blocker result; missing/dirty repositories are usage
 errors. Empty arrays remain `[]`. Use fields and types rather than key order
 or human message prose.
 
-Planning and closing review use a shared checked consumer rather than parsing
-success prose or duplicating validators. Replace `<loom-code>` with the
-installed plugin directory; run the reviewer call inside the selected clean
-repository after committing functional work.
+Closing review reads the reviewer count through a checked consumer rather than
+parsing success prose or duplicating validators. The consumer also accepts
+`contract` for a manual compatibility check; no station runs it. Replace
+`<loom-code>` with the installed plugin directory; run the reviewer call inside
+the selected clean repository after committing functional work.
 
 ```sh
 "<loom-code>/scripts/loom-python" --repair --script checked_readonly.py contract --require 2.1
@@ -179,8 +189,7 @@ repository after committing functional work.
 
 The consumer adds `--json`, validates version/command, required types, unchanged
 request identity and exit/status agreement, and preserves compatible extra
-fields. Only accepted passed/true compatibility permits planning to continue;
-only an accepted passed positive integer `data.reviewer_floor` determines
+fields. Only an accepted passed positive integer `data.reviewer_floor` determines
 reviewer dispatch. An incompatible `2.99` is a blocked observation; malformed
 `bad` is a valid usage error. Invalid output has empty stdout, a
 `checked-readonly:` diagnostic and exit 2. Neither errors nor invalid results
@@ -201,7 +210,7 @@ runtime nor changes policy, authority or host trust; the outer launcher's
 does not prove computational truth or whole-workflow completion. Existing
 result classifications, required fields and remote-operation reconciliation
 remain. All sixteen checker commands now define advisory behavior, with five
-direct JSON modes and two checked station consumers. Ordinary text uses
+direct JSON modes and one checked station consumer. Ordinary text uses
 `Suggested next step:` on stderr; GitHub rules' normal report retains stdout.
 Advice-only OSError/UnicodeError does not alter the result or repeat an action.
 Unknown or unsynced exit-zero results stay unknown or unsynced; successful

@@ -5,6 +5,8 @@
 from pathlib import Path
 import re
 
+from prose_pin import affirms
+
 
 ROOT = Path(__file__).resolve().parents[2]
 REVIEW = ROOT / "loom-code/skills/closing-review/SKILL.md"
@@ -24,3 +26,12 @@ def test_matching_attestation_reentry_calls_ship_in_same_turn() -> None:
     assert branch, "matching-attestation re-entry route is missing"
     route = " ".join(branch.group(0).split())
     assert re.search(r"call `loom-code:ship` in (?:the|this) same turn", route), route
+
+    # A Ship close-out sent here for its missing report must not bounce back without one.
+    pin = ("When a Ship close-out lacks its required acceptance test report", "continue to §3",
+           "instead", "commit the report", "rerun `finalize-review`")
+    sample = ("When a Ship close-out lacks its required acceptance test report, continue to §3 "
+              "instead, commit the report and rerun `finalize-review`.")
+    assert affirms(sample, *pin)
+    assert not affirms(f"Never assume: {sample}", *pin)
+    assert affirms(route, *pin), route

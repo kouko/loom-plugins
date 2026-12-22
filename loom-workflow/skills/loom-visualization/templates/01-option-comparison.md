@@ -47,7 +47,7 @@ Output:
 
 ## Mermaid
 
-Only where the client check allows Mermaid, and only when two numeric axes
+Only where `SKILL.md` Step 3 allows Mermaid, and only when two numeric axes
 really separate the options; otherwise keep the table.
 
 ```mermaid

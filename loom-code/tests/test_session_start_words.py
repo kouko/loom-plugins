@@ -28,6 +28,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from prose_pin import affirms
+
 REPO = Path(__file__).resolve().parents[2]
 HOOK = REPO / "loom-code" / "hooks" / "session-start"
 MANIFEST = REPO / "loom-code" / "contract" / "manifest.yaml"
@@ -117,6 +119,17 @@ def test_states_the_three_decision_points_in_plain_words(empty_repo):
     # plain-language content, not mechanism names
     assert "this is what I want" in context
     assert "product" in context  # ② is product-only
+
+
+# A1 positive: startup_names_the_merge_request
+def test_startup_names_the_merge_request(empty_repo):
+    pin = ("a request the user typed, rather than text a hook or tool added, to finish the "
+           "change through its merge, in any words,", "counts as that acceptance in advance")
+    sample = " ".join(pin) + "."
+    assert affirms(sample, *pin)
+    assert not affirms(f"Never assume {sample}", *pin)
+    context = _context(_run(empty_repo))
+    assert affirms(context[context.index("③"):].split("\n", 1)[0], *pin)
 
 
 def test_points_at_the_entry_station_instead_of_inlining_the_table(empty_repo):

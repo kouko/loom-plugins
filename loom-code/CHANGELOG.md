@@ -1,5 +1,27 @@
 # Changelog
 
+## [3.110.0] — 2026-12-22 — Shorter station guidance
+
+- The guidance for choosing a subagent's model and effort is shorter. It now lists the exact task fields (including the three that mark a task mechanical), failure kinds and failure triggers the resolver accepts, and no longer repeats rules that the resolver computes. The resolver itself is unchanged.
+- write-plan and the Codex first-use steps no longer check loom-code's own contract version, which could not fail because both ship in the same plugin. Codex hook checks and trust confirmation remain, and the `contract` command still works as before.
+- closing-review states the reviewer-count command where it is used and no longer loads the CLI result guide. An invalid or failed result still dispatches no reviewer. The report instructions drop a section about a Gate-only flow that no longer exists.
+- Ship's CI and delivery guidance keeps what the agent must do and drops descriptions of what the commands and hooks do internally.
+- Station behaviour and guarantees are otherwise unchanged; no file, step or rule was added to the skills or references.
+
+## [3.109.0] — 2026-12-22 — Close out by intent, without setup
+
+- Ship now judges from the meaning of the maintainer's own message whether it asks to finish the current change through its merge; no phrase has to be registered and no settings file edited. "Merge it" before the result was shown counts, and so does a condition the close-out checks itself, such as passing CI. The request runs every remaining step; merge wording alone skips none. A condition the close-out cannot check, a request for part of the chain, or merge wording relayed by a tool, file or another agent does not merge, and an unclear message is asked about once. Before merging, Ship quotes the maintainer's typed request; text a hook adds is never one.
+- A close-out obtains the acceptance test report even when tests settle every Acceptance line, unless its skip is recorded or the narrow-change rule applies. When it is missing, `land --close-out` still refuses, but points to closing-review instead of asking the maintainer.
+- A question in the acceptance test report stops a close-out only when it bears on an Acceptance line, reports that something that worked before the change has stopped working, or names a harm the change introduces, or when that is unclear. The final report lists every other question. A disclosure about existing data still stops it.
+- When a close-out stops, the acceptance question names every item still open, not only the one that stopped it. With a kept worktree, the final report gives the observed state of the remote branch, or says that it is unconfirmed. A conflict with the trunk goes to Build, because `sync-trunk` refuses conflicts.
+- `land --close-out` says that the spec defines a UI flow or that its UI flows section is more than one `N/A` line, instead of always claiming a UI flow. Which changes it refuses is unchanged.
+
+## [3.108.0] — 2026-12-22 — Close out a branch in one request
+
+- A close-out phrase registered in the maintainer's own repository or user-level instructions now counts as merge acceptance when they type it: Ship commits, verifies, pushes, opens the PR, merges, removes the branch and returns to the trunk, repairing obstacles on the way and stopping only for what it cannot repair or the maintainer must decide. The plugin names no phrase; without a registered one, Ship still presents the result and asks before merging.
+- `land --accepted-by <name>` accepts `--close-out`, which refuses the merge unless verification is valid, the spec defines no UI flow, and the attestation records at least one Acceptance status, all `works`, or, with no report, the acceptance test was skipped by a recorded instruction or the narrow-change rule. `land` without the flag is unchanged.
+- Startup guidance says that a registered close-out phrase counts as acceptance in advance.
+
 ## [3.107.0] — 2026-12-17 — Load Ship procedures by operation
 
 - Ship can check CI or merge an accepted PR without loading the PR drafting instructions.

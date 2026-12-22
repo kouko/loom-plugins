@@ -29,7 +29,9 @@ cumulative diff. If only publication metadata changed and a matching
 attestation already exists, call `loom-code:ship` in the same turn unless a
 stated stop condition applies. Do not rerun `finalize-review`: the evidence is
 still valid and Ship owns the remaining work. A progress report naming Ship
-does not complete this hand-off.
+does not complete this hand-off. When a Ship close-out lacks its required
+acceptance test report, continue to §3 instead, commit the report and rerun
+`finalize-review`, because the old attestation lacks any Acceptance status.
 
 At entry, omit any step the user told you to skip in plain words. Words that ask to skip independent acceptance testing —
 "acceptance testing", or the step formerly called "blind run" — mean the
@@ -110,8 +112,7 @@ testers and reviewers as required in §2.
 When acceptance testing is needed, finish it and commit its report (§3) before
 dispatching the first reviewers. Use the [report format](references/acceptance-test-report.md)
 for independent testing. Then apply the convergence and dispatch procedures
-with the [CLI result guide](references/cli-results.md) and
-[review lenses](references/lenses.md).
+with the [review lenses](references/lenses.md).
 
 For text probes, read [the runner and Swift evidence requirements](references/probe-evidence.md)
 before preparing reviewer packets.

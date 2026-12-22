@@ -1,7 +1,7 @@
 ---
 name: ship
 description: |
-  Open or reuse a PR awaiting merge; verify checks. Use after closing-review, normally with a matching attestation.
+  Open or reuse a PR awaiting merge; verify checks. Use after closing-review, normally with a matching attestation, or when asked to finish or merge.
 version: 1.1.0
 ---
 
@@ -70,7 +70,8 @@ For publication, prepare and validate the text, open or reuse the PR once,
 then observe CI. Stop on blockers and report unresolved state. To inspect CI
 or merge an existing PR, start at the matching row without redrafting the PR.
 Opening a PR never authorizes merge. Wait for explicit maintainer acceptance
-at decision point ③ before merging. Verify delivery before claiming success.
+at decision point ③ before merging, unless a close-out request stands as the
+land procedure defines it. Verify delivery before claiming success.
 
 | Procedure | When to read | Guide |
 |---|---|---|
@@ -79,5 +80,6 @@ at decision point ③ before merging. Verify delivery before claiming success.
 | ci | When observing checks or handling failures | [Observe and repair CI](references/ci.md) |
 | land | After checks pass, before asking for acceptance or acting on it | [Acceptance and merge](references/land.md) |
 | delivery | Before reporting delivery, inspecting partial publication or following up after merge | [Handoff](references/delivery.md) |
+| close-out | As soon as the maintainer's message is a close-out request, judged by intent as the land procedure defines, before any other row | [Close out in one request](references/close-out.md) |
 
 For PR risk disclosure, read the [one-way door criteria](references/one-way-door.md).

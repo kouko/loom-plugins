@@ -184,10 +184,7 @@ def test_station_copies_and_distinct_procedures():
     skills = ROOT / "loom-code/skills"
     build, review = skills / "build", skills / "closing-review"
     for station in (build, review):
-        guides = ["dispatch-profile", "antigravity-tools", "opencode-tools"]
-        if station == review:
-            guides.append("cli-results")
-        for guide in guides:
+        for guide in ("dispatch-profile", "antigravity-tools", "opencode-tools"):
             path = f"references/{guide}.md"
             assert (station / path).read_bytes() == (skills / "write-plan" / path).read_bytes(), path
 

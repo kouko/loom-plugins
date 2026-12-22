@@ -106,14 +106,6 @@ Tried on <date>, in a clean copy of the project at <short sha>.
 
 ---
 
-## Gate-only's replacement material
-
-Gate-only presents the one-page probe-and-package-test result at decision
-point ③ instead of an acceptance test report, shaped by this same
-`references/acceptance-test-report.md` structure — every adversarial probe
-named, what ran and what it proved, plus the package-test command's own
-recorded result.
-
 ## What makes a report unusable
 
 - An Acceptance line reported as "works" with no evidence anyone can look

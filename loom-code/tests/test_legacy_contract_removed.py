@@ -159,20 +159,6 @@ def test_removed_package_replay_flag_is_rejected() -> None:
     assert result.stderr.count("Suggested next step:") == 1
 
 
-def test_live_consumers_require_contract_two() -> None:
-    consumers = [
-        ROOT / "loom-code/skills/write-plan/SKILL.md",
-        *(ROOT / "loom-design/skills").glob("*/SKILL.md"),
-        ROOT / "loom-workflow/skills/roadmap/SKILL.md",
-    ]
-    for path in consumers:
-        text = path.read_text(encoding="utf-8")
-        if "contract --require" in text:
-            expected = "2.0" if "loom-workflow" in str(path) else "2.1"
-            assert f"contract --require {expected}" in text, path
-            assert "contract --require 1.0" not in text, path
-
-
 def test_implementer_has_no_per_task_package_suite_wording() -> None:
     text = (ROOT / "loom-code/agents/implementer.md").read_text(encoding="utf-8")
     assert "Closing Review owns the single package-level run" not in text

@@ -58,7 +58,15 @@ flowchart TD
   指摘を `build` に戻し、合格した証拠は、レビューされた機能内容に結び付く
   attestation として生成されます。
 - **Ship** — ブランチを push し、PR を開き、必須チェックを確認します（③）。
-  Ship はマージしません。マージは、あなた自身の明示的な許可が要る別の手順です。
+  PR を開いただけではマージされません。Ship は、あなたが結果を受理した
+  後にだけ land コマンドでマージします。変更をマージまで仕上げてほしいと
+  頼めば、言い回しを問わず、設定なしで、その受理を前もって伝えたものとして
+  扱われ、残りのステップをすべて済ませてからマージと後片付けまで進みます。
+  チェックの失敗は Ship が修復します。意図がはっきりしないとき、合格していない
+  Acceptance 行があるとき、仕様に UI フローがあるとき、またはレポートが既存データへの
+  影響、動かなくなった機能、変更がもたらす害、Acceptance 行に関する疑問を示すときは、
+  先に確認します。レポートの疑問がこれらに当たるかどうか判断できないときも確認します。
+  レポートのその他の疑問は、マージ後に一覧で伝えます。
 - **Maintain** — 進行中の未マージ変更の外で起き、ユーザーからのバグ修正依頼
   ではないアラート・CI やリグレッションの失敗・障害を、一致する open な
   intent に結び付けるか新しい intent を作り、`write-plan` に渡します。
@@ -71,7 +79,7 @@ flowchart TD
 | [`write-plan`](skills/write-plan/README.md) | 確認済みの intent を `docs/loom/<change-id>/plan.md` に変える：ファイル、担当する Acceptance 行、テストケース、リスクを持つ wave 分けされたタスク。`loom-design` がなければ ① を自分で行う。 |
 | [`build`](skills/build/README.md) | タスクごとに implementer を 1 つ割り当て、テストファーストで plan を実装し、最後に adversary と package テスト一式を走らせる。これらが通るまで引き渡さない。 |
 | [`closing-review`](skills/closing-review/README.md) | Build の確認を通った内容にクロージングレビュー（レビュアー、必要に応じて acceptance testing）を行い、`docs/loom/<change-id>/attestation.json` を生成する。 |
-| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。マージはしない。 |
+| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理、またはマージまで仕上げる依頼の後に land でマージする。 |
 | [`maintain`](skills/maintain/README.md) | 進行中の未マージ変更の外で起きた障害を再現し、一致する open な intent に結び付けるか新しく作り、`write-plan` に渡す。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 一般的な Loom の依頼に合うステーションを選ぶ任意のルーター。各ステーションは引き続き直接呼び出せる。 |
 | [`external-review`](skills/external-review/README.md) | 同意を得た外部レビューを明示的なモデルと effort で実行する。呼び出し元の review skill が基準と verdict の検証を保つ。 |
@@ -95,7 +103,8 @@ flowchart TD
 reviewer-count` がブランチ全体の差分から計算します — 狭く低リスクな変更なら
 1 人、それ以外や判定できないときは 2 人です。**closing-review はこの検証済みの
 reviewer-count 結果を使用します**。acceptance testing が行われるのは、Acceptance
-行を機械的に判定できないときだけです。
+行を機械的に判定できないときと、マージまで仕上げる依頼に必要なレポートがまだ
+ないときだけです。
 
 ## 訊かれる 3 つの質問
 
@@ -165,8 +174,9 @@ stderr に追加し、元の診断と Help ヒントを保持します。通過�
 reviewer-count にブロッカー結果はなく、欠落/ダーティリポジトリは使用エラー。
 空配列は `[]` のままです。キー順や人間向けメッセージではなく、フィールドと型を使ってください。
 
-計画とクロージングレビューは、成功プローズを解析したりバリデータを重複させたりせず、
-共有の checked consumer を使います。`<loom-code>` をインストール済みのプラグインディレクトリに置き換え、`<change-id>` を置き換え、機能作業を commit した後の選択されたクリーンリポジトリで
+クロージングレビューは、成功プローズを解析したりバリデータを重複させたりせず、
+checked consumer を通して reviewer 数を読み取ります。この consumer は手動の互換性確認用に
+`contract` も受け付けますが、どのステーションも実行しません。`<loom-code>` をインストール済みのプラグインディレクトリに置き換え、`<change-id>` を置き換え、機能作業を commit した後の選択されたクリーンリポジトリで
 reviewer 呼び出しを実行します。
 
 コア観測を受理した後、元の診断を常に保持し、適用可能な `suggested_next` が**非空白文字列**の場合にのみ助言として元の診断とともに提示します。欠落、null、空文字列、空白のみ、または非文字列の値は無視されます。受理された生 JSON に使えないアドバイスが含まれる可能性があります：コア検証は任意のアドバイスを信頼可能や実行可能にしません。
@@ -179,8 +189,7 @@ reviewer 呼び出しを実行します。
 
 この consumer は `--json` を追加し、バージョン/コマンド、必須型、不変のリクエスト
 アイデンティティと exit/status 合意を検証し、互換性のある追加フィールドを保持します。
-**この helper が結果を受理するまで、計画は継続せず、reviewer も派遣されません**。
-受理された passed かつ true compatibility のみが計画継続を許可し、受理された passed かつ
+**この helper が結果を受理するまで、reviewer は派遣されません**。受理された passed かつ
 正の整数 `data.reviewer_floor` のみが reviewer 派遣を決めます。互換性のない `2.99` はブロック観測；不正な `bad` は有効な
 使用エラーです。無効な出力は空標準出力、`checked-readonly:` 診断、exit 2。エラーも
 無効結果も継続や reviewer デフォルト、テキストフォールバック、自動リトライを許しません。
@@ -195,7 +204,7 @@ checker を 1 回実行します。artifact を書いたり、runtime をイン�
 必要に応じてキャッシュを準備し、`--ready` がそれを再利用します。構造的検査は計算の真実や
 ワークフロー全体の完了を証明しません。既存の結果分類、必須フィールド、リモート操作の
 調停はそのままです。全 16 checker コマンドが助言的振る舞いを定義し、5 つの直接 JSON
-モードと 2 つの checked station consumer があります。通常のテキストは stderr で
+モードと 1 つの checked station consumer があります。通常のテキストは stderr で
 `Suggested next step:` を使い、GitHub rules の通常レポートは標準出力を保持します。
 アドバイスのみの OSError/UnicodeError は結果を変更せず、アクションを繰り返しません。
 未知や未同期の exit-zero 結果はそのまま未知・未同期のままです；成功した検査に
