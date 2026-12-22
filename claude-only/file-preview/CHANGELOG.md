@@ -4,6 +4,13 @@ All notable changes to the file-preview plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] — 2026-12-23 — keep code as written, open more path forms, show new files in the diff
+
+- Commands, code spans and code blocks in a reply now stay exactly as Claude wrote them; before, a file path inside one could be replaced by link text. A path inside code is no longer clickable, unless the code span holds only that path.
+- Paths that start with `~/` now open the preview, and so do links whose path has spaces (in angle brackets or as `%20`) or starts with `file://`.
+- A file not yet in git now shows every line as added in both diff views, instead of a message that it cannot be compared.
+- Links with a title, such as `[notes](notes.md "Notes")`, still do not open the preview.
+
 ## [0.2.2] — 2026-12-22 — offered to Claude Code only
 
 - No change to the preview itself. The plugin moved to `claude-only/file-preview/`, so installing the whole repository in Antigravity CLI no longer installs it.
