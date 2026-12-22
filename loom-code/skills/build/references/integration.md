@@ -11,7 +11,7 @@
    `loom-code:adversary` agent fresh-context. Never dispatch an
    agent that implemented any part of the change. Give it only the change id,
    `HEAD`, and paths: the intent, the retained plan when present, and the changed paths with their
-   artifact types; never pass an implementer's explanation of its own code. The adversary writes and commits its
+   artifact types; never pass an implementer's explanation of its own code. The adversary commits its
    adversarial programs, or records a no-program outcome and its reason when
    nothing earned a program.
 3. Fix its findings as §3 requires and commit, then run each committed

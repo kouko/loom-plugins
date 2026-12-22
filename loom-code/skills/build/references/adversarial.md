@@ -44,8 +44,9 @@ one did, including each attack the change survived.
 
 Only an attack that succeeded opens the second part, which pins what it exposed
 with a case that is red against the change as it stands. When an existing test
-that the package suite runs covers the behaviour, add the case there, with a
-`concern:` line, and name that test as this change's program. Only when none
+covers the behaviour and `finalize-review` accepts reusing it (Probe evidence
+below), add the case there, with a `concern:` line, and name that test as this
+change's program; it counts as a program carried into the suite. Only when none
 does, commit a program under `docs/loom/<change-id>/evidence/probes/`.
 
 The report states three numbers: how many attack points the first part found,
@@ -61,7 +62,7 @@ checker rule `adversarial.proportionate` recomputes it from the committed tree.
 
 Each program earns its place by the `concern:` line it carries, which says what
 kind of defect it defends against; a program that cannot name one is not worth
-committing. When no attack earned a new program, do not pad one: name one
+committing. When no attack earned a program, do not pad one: name one
 existing repository test that covers the change as this change's program, adding
 the `concern:` line the reuse rule below describes. When no such test exists,
 record a no-program outcome and its reason; Build's hand-off carries it to
@@ -94,8 +95,8 @@ When Build re-dispatches it for a widened scope or for trunk content brought
 in by `sync-trunk`, the adversary updates only its own programs and fixes
 nothing in the product. When a failing program caught a product defect, the
 adversary keeps that program unchanged and returns a finding, and Build then
-fixes the product. An update never deletes, skips or xfails a case to make it pass;
-a case goes only when the behaviour it checks was removed.
+fixes the product. An update never deletes, skips or xfails a case to make it pass.
+A case goes only when the behaviour it checks was removed.
 
 Every update to a program that was carried into the suite that runs on every
 later change carries mutation evidence run against the committed probe program
@@ -205,8 +206,8 @@ For a reused Swift file or a completed Xcode result, first read
 - Every probe program carries a `concern:` line among its first lines, naming
   in free text the kind of defect it defends against. The checker rule
   `adversarial.proportionate` refuses a program without one.
-- `artifact` is where the case now lives. That is the path the program holds
-  in the commit `finalize-review` selects, which stays its store path until it
+- `artifact` is where the case now lives in the commit `finalize-review`
+  selects: the extended existing test, else the program's store path until it
   graduates. Put probes under
   `docs/loom/<change-id>/evidence/probes/` — that path is the `evidence`
   artifact type. Promote a

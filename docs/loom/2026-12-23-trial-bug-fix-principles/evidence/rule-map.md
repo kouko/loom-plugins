@@ -54,6 +54,7 @@ all under `loom-code/`.
 | implementation.md | Research after repeated failed attempts; RED, GREEN, refactor; an implementer makes the fix | Unchanged |
 | SKILL.md §3 | A failed check is fixed inside Build; the adversary never fixes; every fatal or important finding is fixed; what is unresolved is listed; no hand-off before checks pass | Unchanged |
 | adversarial.md | Each successful attack gets a new program in the change's store | Changed: an existing test that covers the behaviour is extended first; a new program only when none does |
+| adversarial-code.md | Every red case goes to the change's store | Deleted here: adversarial.md alone names the destination |
 | adversarial.md | Commit only what is red against the change as it stands | Kept; why a green one is useless is deleted as explanation |
 | adversarial.md | An update never deletes, skips or xfails a case to make it pass | Unchanged, plus: a case goes when the behaviour it checks goes |
 
@@ -86,8 +87,9 @@ the limit of five.
 
 Tried in a throwaway fixture repository: the replaced program passes
 `finalize-review`; without the `concern:` line, or with the old program still
-stored and not supplied, it is refused. Known limit, unchanged by this change:
-after the program is deleted the checker also accepts a no-program record,
+stored and not supplied, it is refused. Known limit: an extended test left out of
+the input is not noticed, although the package suite still runs it. Known
+limit, unchanged by this change: after the program is deleted the checker also accepts a no-program record,
 because it cannot tell that a program once existed.
 
 ## Agents

@@ -4,9 +4,9 @@
 
 - A new standard, topic `fixing` in `engineering-quality`, says how to handle a failed check or a found defect: find the cause, decide whether to fix, fix, and test. It states established engineering principles and replaces the four-phase debugging and wrong-direction sections of the baseline. The main agent reads it before deciding on or assigning a fix, and implementers read it before making one. In a small decision-only trial, agents given this text scored higher than agents given the previous rules.
 - When the same decision needs a second fix, the agent stops patching and changes the design or removes the feature. It asks the user before leaving a bug they reported, changing behaviour they see, or rolling back.
-- A problem found by an adversarial attack is added to an existing test first; a separate program is kept in the suite only when no existing test covers the behaviour. Tests that only check a deleted feature are deleted with it. Review rounds and required checks are unchanged.
+- A problem found by an adversarial attack is added to an existing test first; a separate program is kept in the suite only when no existing test covers the behaviour. Known limit: `finalize-review` does not notice when such an extended test is left out of its input, although the package suite still runs it. Tests that only check a deleted feature are deleted with it. Review rounds and required checks are unchanged.
 - The repository test that starts the real `agy` command now runs only with `LOOM_AGY_LIVE=1`. The loom-code CI sets it; local test runs skip it.
-- Corrected for 3.112.0: the changelog names one more known limit of the failed-program check, the checker help states exactly which support files need not be supplied and which failed runs are recorded, and `--check` is described as running no suite, adversarial program or reviewer, although pytest may list tests, which imports them.
+- Corrected for 3.112.0: the changelog names one more known limit of the failed-program check, the checker help states which support files need not be supplied, and `--check` is described as running no suite, adversarial program or reviewer, although pytest may list tests, which imports them.
 
 ## [3.112.0] — 2026-12-22 — Earlier review checks, no swapped programs
 

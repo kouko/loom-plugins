@@ -489,11 +489,10 @@ suite test with a `concern:` line counts as one, so supply it with its command.
 A Python file in which pytest finds no test is not demanded if it is a
 conftest.py or only imports, defines and assigns (an __init__.py included);
 it keeps its `concern:` line and counts toward the cap.
-A program that started and did not pass, for any reason including a timeout but
-not a pytest run that collected no test, is listed under the Git common
-directory in loom/failed-programs/<content digest>.json; while the functional
-content is unchanged it must be supplied again, with a corrected command if that
-was the fault, or fixed through Build. Another program cannot replace it.
+loom/failed-programs/<content digest>.json under the Git common directory lists
+programs that ran and did not pass; while the functional content is unchanged,
+each must be supplied again, with a corrected command if that was the fault, or
+fixed through Build. Another program cannot replace it.
 If the adversary actually recorded no program, replace the adversarial list
 with [{"no_program": "<observed reason>"}]; never mix it with program rows.
 The reason must be nonblank, single-line, trimmed and contain no HTML comment.
