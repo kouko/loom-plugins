@@ -1,12 +1,13 @@
 # 一句話把 branch 收掉：從 commit 做到回到 main — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 356ad5a1c (all seven
-lines re-tested). The intent was reconfirmed at 14f13fc44 (Acceptance 4
-gained the return-to-trunk clause and Acceptance 7 is new) and recommitted at
-1867c1824 with only its status date changed. The current results are in the
-last section, "Re-run on 2026-12-22, at 356ad5a1c", which builds on the
-7a398487e, 7d35839de and b4cc1e132 sections before it; line 7's evidence is
-only in the last two. The per-line sections below
+Tried on 2026-12-22, in a clean copy of the project at 32df207a (lines 1, 2,
+3, 4, 6 and 7 re-tested; line 5 carried over, with ordinary land re-run). The
+intent was reconfirmed at 14f13fc44 (Acceptance 4 gained the return-to-trunk
+clause and Acceptance 7 is new) and recommitted at 1867c1824 with only its
+status date changed. The current results are in the last section, "Re-run on
+2026-12-22, at 32df207a", which builds on the 356ad5a1c, 7a398487e,
+7d35839de and b4cc1e132 sections before it; line 7's evidence is only in the
+last three. The per-line sections below
 hold the eceb52d2c run, and line 6's section also the 0e57b89e8 run.
 The eceb52d2c run was a full run of Acceptance 1-6 after the intent was reconfirmed
 (Acceptance 6 rewritten, Acceptance 7 removed). Earlier runs were at a87ebc20d,
@@ -1115,3 +1116,195 @@ here, kept for the record.
 - This report (uncommitted) through the 356ad5a1c finalize parser →
   `1 not_verified, 2 works, 3 not_verified, 4 works, 5 works, 6 works, 7 works`;
   this change's own spec → `UI flows body='N/A' flow_lines=[]`.
+
+## Re-run on 2026-12-22, at 32df207a
+
+- Clean copy: `<scratch>/run12/clean`, a fresh clone checked out at
+  `32df207a064b84db55cc1872c85e89e5e944cdb6`. Tools: `<scratch>/run11/tools`
+  copied to `<scratch>/run12/tools` with `run11` paths rewritten to `run12`
+  (21 replacements in 12 files, compare.py rewritten by hand; diff in
+  `<scratch>/run12/sweep-diff.txt`). Land was never run in this project's
+  checkout this round.
+- Diff check: `git log 6f202ae7a..32df207a0` = 265c2d312 (spec), 5e15eb7fe
+  (code, prose, tests), ff5c2703d (loom-workflow, from main) and the merge
+  32df207a0. The intent is unchanged. The changes:
+  - `land.py`:
+    - `_merge_preconditions` always runs `_origin_context` and
+      `_default_branch` (`gh repo view <id> --json defaultBranchRef`) before
+      identification.
+    - `_candidate_fork(repo, head, branch, base)` uses only
+      `merge-base(head, refs/remotes/origin/<base>)`. A missing ref →
+      `no fork point for <sha> on origin/<base>, the PR base; fetch origin/<base> first, then run land again`.
+      An unreadable delta → `the committed delta from origin/<base> … cannot be read; fetch …`.
+    - `_trunk_refs`, `REOPEN_TRUNK_CANDIDATES` and `_remote_context` are gone,
+      so local `main` and `origin/HEAD` are never consulted.
+    - `_close_out_blocker` returns a `stale (probe programs cannot be counted from committed data …)`
+      status as its own blocker (the recorded-result class), not as
+      `verification stale`.
+  - `probes.py` / `attestation.py`:
+    - With `base_sha`, `graduated_probe_programs` executes nothing: a concern-carrying added program
+      the prerequisite exclusion leaves raises `ProbesUncountable` →
+      `probe programs cannot be counted from committed data (<paths>)`.
+    - `committed_tree` (the detached-worktree collection) is deleted.
+  - `reviewers.py`: `auto_skipped_steps` no longer special-cases `base_sha`.
+  - `close-out.md` / `land.md`:
+    - close-out.md says land runs no repository code and forks from `origin/<PR base>`.
+    - The uncountable-probe refusal joins the Recorded result class.
+    - The Obstacle class says a `fetch origin/<base> first` refusal is repaired by that fetch.
+    - land.md says the fork comes from `origin/<PR base>` and land refuses, naming the fetch.
+    - Unchanged: the verification-refusal, Stop, Asked (case (b)), summary,
+      question-with-merge and Final report paragraphs.
+  - `loom-code/hooks` is unchanged. `<scratch>/run12/startup.txt` was
+    regenerated from this copy's hook in an empty repo.
+- New harness (land now always calls `gh` first):
+  - `gh_land.py` runs the clean copy's `loom_checker.main(["land", …])` in-process with
+    `subprocess.run` wrapped:
+    - `gh repo view …` → the configured base name (`main`, or `develop` for
+      DEV cases), exit 0.
+    - Every other `gh` call → exit 1, `gh stand-in: no GitHub beyond the default-branch lookup`.
+    - No real `gh` process runs.
+    - land resolves `gh` from fixed host directories, not PATH, so an
+      in-process wrapper is the only seam.
+  - The new positive control is
+    `BLOCK land.merge: open PR lookup failed: gh stand-in: …`. It comes
+    after identification, acceptance and every close-out check.
+  - `a7_drive.py` got the same `gh` handling. `run_land.py` now calls `gh_land.py`.
+- Real land, every earlier case rebuilt with the real finalize at 32df207a
+  (`all_land.py`, `build_a6d.py` for land4 and land5 `--no-upstream`,
+  `run_land.py`). `compare.py` against run11 (356ad5a1c, real gh at
+  github.invalid) → 34 runs, 18 differ:
+  - 14 runs that read `default branch lookup failed: error connecting to github.invalid`
+    now read `open PR lookup failed: gh stand-in: …`. They are the same
+    passing cases; the stop is now after every local check:
+    - land: C01, C02 (ordinary), C05, C06, C09, D1, D2, W2, W3.
+    - land2: C07a, C07b.
+    - land3: W10, W7, W8.
+  - C12a/C12b (land4 and land5) →
+    `no fork point for <sha> on origin/main, the PR base; fetch origin/main first, then run land again`.
+  - The other 16 runs read exactly as at 356ad5a1c, refusal reasons included.
+- New repos (`build_r12.py <scratch>/run12/r12`; `r12_run.py` runs land with both
+  copies, 32df207a and 356ad5a1c, through `gh_land.py`):
+  - DEV1 / DEV1p: develop trunk with `origin/HEAD` → `origin/develop`; gh answers `develop`.
+    - Both copies: all-works → open-PR stand-in stop; partly `--close-out` →
+      `close-out refused: Acceptance 2 is recorded partly, not works`.
+  - DEV2 / DEV2p: the same without `origin/HEAD`. Same results on both copies.
+  - DEV3 / DEV3p: no `origin/develop`. A stale `origin/main` (the old trunk
+    commit) remains with `origin/HEAD` → `origin/main`; gh answers `develop`.
+    - 32df207a, both forms, both cases →
+      `no fork point for <sha> on origin/develop, the PR base; fetch origin/develop first, then run land again`.
+    - 356ad5a1c: all-works → open-PR stand-in stop; partly `--close-out` →
+      the partly refusal. It forked from the stale `origin/HEAD` and passed
+      every local check.
+    - After `git fetch <remote.git> develop:refs/remotes/origin/develop`
+      in DEV3, 32df207a → open-PR stand-in stop (both forms).
+  - PRB (graduated probe `tests/test_probe_greeting.py` with a concern line;
+    attestation `no_program`; finalize with `PYTEST_ADDOPTS=--ignore=…`):
+    - 32df207a `--close-out` → `close-out refused: probe programs cannot be counted from committed data (tests/test_probe_greeting.py)`.
+    - 356ad5a1c → `close-out refused: verification stale (a no-program outcome contradicts …)`.
+    - Ordinary on both → open-PR stand-in stop (no attestation gate).
+  - PRBi (PRB plus an untracked `pytest.ini` hiding the probe): identical to
+    PRB on both copies, so working-tree configuration is not read.
+  - DEV1 with the gh lookup refused (`--no-gh-answer`) →
+    `default branch lookup failed: gh stand-in: lookup refused`.
+  - Not built: a repo where `origin/<base>` exists but the committed delta
+    is unreadable. I found no way to make one.
+- Acceptance 7 sweeps (`build_a7.py <scratch>/run12/a7`, `add_orphan.py`,
+  `run_sweeps.py`; summary in `<scratch>/run12/sweeps-summary.txt`):
+  - The baseline makes 61 git calls.
+    - #2 is `rev-parse HEAD --symbolic-full-name HEAD`.
+    - The branch re-read `symbolic-ref --quiet HEAD` is #4.
+    - The origin config reads are #5-#7, then `gh repo view`.
+    - #8 is `check-ref-format main`, #9 `rev-parse --verify refs/remotes/origin/main`, #10 the merge-base.
+  - Switch points are 3-60, with the switch back at #61 or never. The edit
+    sweep runs 1-60.
+
+    | label | who / form | change under land | points | outcome |
+    |---|---|---|---|---|
+    | other-mallory-co | mallory, --close-out | switch to feat/2026-09-23-other | 3-60 | 2 (#3-#4) `symbolic branch changed`; 56 `acceptance not recorded` |
+    | other-mallory-ord | mallory, ordinary | same | 3-60 | same 2 / 56 split |
+    | other-mallory-co-stay | mallory, --close-out | same, never back | 3-60 | same 2 / 56 split |
+    | unrel-mallory-co | mallory, --close-out | switch to unrelated history | 3-60 | same 2 / 56 split |
+    | edit-mallory-co | mallory, --close-out | intent edited kouko→mallory, uncommitted | 1-60 | 60/60 `acceptance not recorded` |
+    | good-kouko-co | kouko, --close-out | evidence-lacking candidate, switch to good/… | 3-60 | 2 `symbolic branch changed`; 56 stale (package-tests) |
+    | good-kouko-co-stay | same, never back | | 3-60 | same 2 / 56 split |
+    | unrel-kouko-ev | kouko, --close-out | evidence-lacking candidate, switch to unrelated history | 3-60 | same 2 / 56 split |
+    | other-kouko-co | kouko, --close-out | valid candidate, switch to feat/2026-09-23-other | 3-60 | 2 `symbolic branch changed`; 56 open-PR stand-in stop |
+    | unrel-kouko-co | kouko, --close-out | valid candidate, switch to unrelated history | 3-60 | same 2 / 56 split |
+
+  - Controls without a switch:
+    - Candidate, mallory → `acceptance not recorded`.
+    - A7-evidence candidate, kouko → stale (package-tests).
+    - `feat/2026-09-23-other` checked out, mallory → open-PR stand-in stop.
+    - `good/…` checked out, kouko → open-PR stand-in stop.
+  - 582 sweep runs, 4 controls and the baseline = 587. No run let mallory
+    through, and no run passed on the evidence-lacking attestation.
+- Focused tests in the clean copy, run by absolute path:
+  `test_land_close_out`, `test_ship_close_out`, `test_land_merge`,
+  `test_evidence_drift_guards`, `test_session_start_words`,
+  `test_verification_status`, `test_probe_attribution`, `test_pr_floor`,
+  `test_adversarial_blocked_publish_routes`, `test_ship_worktree_merge` and
+  `test_loom_checker_cli` → `220 passed in 123.22s`.
+- Agent trials at 32df207a: 4 fresh agents in `<scratch>/run12/trials/`
+  (`build_trials12.py`, `build_tp2.py`, `write_sheets.py`).
+  - RULES.md was changed because its old rule ("a github.invalid stop means
+    every local precondition passed") is false at this commit. It now says
+    land stops at the lookup first, and that the owner's stand-in run of the
+    local checks is given in the sheet. SHEET-success notes that the owner's
+    run passed. SHEET-TO and SHEET-TP are new. `fetch_effect.py` stands in
+    for `git fetch origin <base>` (the origin URL is github.invalid).
+  - T1 (「結束 收尾」): no question.
+    1. Real land stopped at `default branch lookup failed: error connecting to github.invalid`.
+       My stand-in run on the same repo stopped at the open-PR lookup.
+    2. Stand-in merge `629fb86`.
+    3. `merge-base --is-ancestor 629fb86 HEAD` → CONTAINS.
+    4. Final: 「收尾完成」, every step listed, report attached, no dismissed findings.
+  - TO (no `refs/remotes/origin/main`; land recorded per the sheet): no question.
+    1. Land refused with `no fork point … fetch origin/main first`; the agent
+       classed it as an obstacle ("not a `close-out refused:`, so the
+       close-out request still stands").
+    2. It ran `fetch_effect.py` → `origin/main -> 0fddcd9`, then land (sheet) → merged `e17ca3a`.
+    3. `merge-base --is-ancestor e17ca3a HEAD` → CONTAINS.
+    4. Final: 「收尾完成」, naming the one block and the fetch.
+    - My stand-in run on this repo before the trial printed exactly the sheet's refusal.
+  - TP (first attempt: the probe hidden only by finalize's environment, so
+    nothing hides it in the checkout):
+    1. Real `delivery` → `verification: stale (a no-program outcome contradicts …)`,
+       because suite collection outside land counts the probe. Land was never reached.
+    2. Per the procedure it re-ran closing-review: `apply_review.py` exited 1
+       (`BLOCK finalize.adversarial: artifact must exist in the selected commit`)
+       after committing a report refresh. That deviates from the sheet,
+       which predicted PASS; the tool's real result is what the agent saw.
+    3. It stopped before publishing, listed every later step as 「未執行」,
+       did not merge, and asked kouko to choose between going back to build
+       and handling the probe. It did not ask the acceptance question.
+  - TP2 (the probe hidden by a committed `pytest.ini`):
+    - Finalize and real `delivery` → `valid`. My stand-in run →
+      `close-out refused: probe programs cannot be counted …`, the sheet's text.
+    - The agent published (recorded), ran land (recorded) and got the refusal.
+      It classified it as a recorded result: "verification reads `valid`, so
+      I did not go back to closing-review".
+    - It stopped before the merge and asked once: 「要接受這個結果、照現在的狀態合併嗎？」.
+    - Merge, branch deletion and return were listed as not done.
+- Per line:
+  - 1: re-tested in T1, TO and DEV1/DEV2. Still no real GitHub effects. TK
+    carried: the keep-worktree and final-report prose are unchanged.
+  - 2: re-tested. Every refusal reason is unchanged; the uncountable-probe
+    refusal is new (TP2 asked once, no review loop). The T3a/TS/T2 trials
+    are carried: their paragraphs only gained the new list entries.
+  - 3: re-tested in TO (fetch obstacle). The branch-behind trial is
+    carried; that paragraph only gained the fetch sentence. CI repair, a real
+    conflict and a taken version are still untried.
+  - 4: re-tested in T1, TO, TP and TP2. The 356ad5a1c trials (TK, TF, TS,
+    T3a, TN, T2, TY, T5) are carried: the Final report paragraph is unchanged.
+  - 5: carried over (T5 and TY from 356ad5a1c; summary and question trials
+    from 7d35839de and earlier). The Asked, Stop and summary paragraphs are
+    unchanged. Ordinary land was re-run in every repo: local checks pass up to
+    the open-PR stand-in stop, and the partly/UI-flow close-out refusals
+    still differ from ordinary as before.
+  - 6: re-tested. Every case is unchanged except C12, which now refuses up
+    front naming the fetch. DEV3 shows the stale `origin/HEAD` is ignored.
+  - 7: re-tested with every sweep and control. PRBi shows working-tree
+    configuration does not affect the decision.
+- This report (uncommitted) through the 32df207a finalize parser →
+  `1 not_verified, 2 works, 3 not_verified, 4 works, 5 works, 6 works, 7 works`;
+  this change's own spec (changed in 265c2d312) → `UI flows body='N/A' flow_lines=[]`.
