@@ -83,8 +83,7 @@ Related: PR #135
 
 Use when this commit **reverses or replaces** a decision recorded
 earlier. Because commit messages are immutable, the pointer lives on the
-*new* commit and points backward; retrieval computes liveness from it
-(`memory-grep.sh` hides superseded decisions unless `--history`).
+*new* commit and points backward.
 
 ```
 Decision: switch to a single-pass parser after the two-pass approach

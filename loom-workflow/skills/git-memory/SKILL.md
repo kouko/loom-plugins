@@ -37,7 +37,7 @@ than replace, user-level agent memory.
 | Layer | Scope | Retrieval |
 |---|---|---|
 | Committed memory store | Durable repo lesson | Repository files and their index |
-| Commit messages + PR bodies | Change-bound capture | `git log`, PR history, and `scripts/memory-grep.sh` |
+| Commit messages + PR bodies | Change-bound capture | `git log` and PR history |
 | Agent-native memory | User preferences across projects | Host-managed, session-loaded memory |
 
 Do not distill all git-memory into an always-loaded context file. Project
@@ -58,12 +58,12 @@ Use the minimum earned set of structured trailers:
 - `Learning:` — the specific discovery worth retaining.
 - `Gotcha:` — the misleading surface and the correct path.
 - `Related:` — an earlier PR whose context this change extends.
-- `Supersedes:` — the earlier live decision this change replaces.
+- `Supersedes:` — the earlier decision this change replaces.
 
 Routine typos, formatting, version bumps and obvious implementation changes
 earn no memory. Do not record restatements of the diff, generic advice,
-or user preferences unrelated to the repository. The full schema, wrapping,
-liveness rules, and examples live in `standards/memory-conventions.md`.
+or user preferences unrelated to the repository. The full schema, wrapping
+rules, and examples live in `standards/memory-conventions.md`.
 
 ### Classification discipline
 
@@ -76,8 +76,7 @@ Do not fill every field as a completeness ritual. One precise `Decision:` is
 better than three vague trailers. A useful entry remains actionable after the
 working context disappears: it names the rejected alternative, the observed
 constraint, or the recognizable trap. `Related:` links supporting context;
-`Supersedes:` declares replacement and lets recall hide the retired decision by
-default.
+`Supersedes:` declares replacement.
 
 ## Compose at each git boundary
 
@@ -194,30 +193,13 @@ Past decisions are **pulled** on demand, not preloaded. Read
 - non-trivial work begins in a concrete file or module; or
 - planning weighs an alternative that may already have been rejected.
 
-Recall once with a scoped `--path` or `--match`, cap the result with `--top`,
-and accept empty output as normal. Default retrieval is live-only; add
-`--history` only to explain a superseded chain. Surface the answer in the
-user's language, point-first, citing the PR or commit rather than dumping raw
-trailers. If new work intentionally reverses a live decision, say so and treat
-it as a candidate `Supersedes:` relation.
-
-For proactive work, use one scoped path recall before changing a non-trivial
-area. For alternative analysis, use one topic recall before recommending the
-approach. Do not broaden or loop because a query returned nothing; absence is a
-normal result, not an operational failure. A live match should prevent silent
-re-litigation. A superseded match should be presented with its replacement so
-the retired choice is not accidentally revived. Recall supports the current
-task; it is not a transcript dump or session-start priming ritual.
-
 ## Resource map
 
 - `protocols/privacy-judge-spec.md` — fresh-context privacy judge contract.
-- `protocols/recall.md` — scoped pull triggers, commands, liveness, and user
-  reporting.
-- `standards/memory-conventions.md` — schema, examples, supersession, line
-  length and retrieval doctrine.
-- `scripts/memory-grep.sh` — scoped recall plus normal, merged, and strict
-  capture verification.
+- `protocols/recall.md` — recall triggers, commands, and user reporting.
+- `standards/memory-conventions.md` — schema, examples, supersession and line
+  length.
+- `scripts/memory-grep.sh` — normal, merged, and strict capture verification.
 - `scripts/privacy-scan.py` — deterministic first privacy layer.
 
 ## License
