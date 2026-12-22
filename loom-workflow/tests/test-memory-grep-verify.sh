@@ -123,8 +123,10 @@ fi
 # Check 6 — a removed flag and a call without a mode are usage errors (exit 1)
 
 for args in "--match=x" ""; do
+  set +e
   bash "$SCRIPT" ${args:+"$args"} >/dev/null 2>&1
   rc=$?
+  set -e 2>/dev/null || true
   if [ "$rc" -eq 1 ]; then
     pass "arguments '$args' exit 1 (usage error)"
   else
