@@ -57,4 +57,6 @@ charter: 1.1
 1. A deleted rule may look script-carried yet hold for one event only; every such row in the deletion map needs an executed case per branch.
 2. user-decided — this change's own merge: 「照建議做，檢查沒問題就合併」 (2026-12-22). Stop when any check, review or Acceptance line does not pass.
 3. The complete suite must not overlap another conversation's run, no commit may land while it runs, and `agy` is never executed.
-4. agent-decided — no outside reviewer unless the maintainer opts in before Closing Review.
+4. One Codex review with gpt-6.3-astra at high effort, requested by the maintainer: 「用 codex review 一次吧」. A failed run is not retried without asking.
+
+user-decided — second-vendor selection-confirmed: codex
