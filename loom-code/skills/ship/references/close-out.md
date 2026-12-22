@@ -5,14 +5,13 @@ it. Then run these steps in order without asking another question, unless a
 stop below applies, and note each step's observed result.
 
 1. **Commit** the work the change still owes.
-2. **Verify.** When the change has no committed attestation, or its content
-   changed since, run `loom-code:closing-review` before publishing.
+2. **Verify.** Unless a committed attestation matches the current content, run
+   `loom-code:closing-review` before publishing.
 3. **Publish** through the `draft` and `open` procedures. The request also
    decides opening the PR for an intent without recorded authorization.
-   `open-pr` prints the verification status: on `absent` or `stale`, return
-   to step 2, then run `open-pr` again. When `github-rules` reports a missing
-   rule or template, relay it in the final report instead of asking, and
-   continue; setup still needs the user's explicit agreement.
+   `open-pr` prints the verification status. When `github-rules` reports a
+   missing rule or template, relay it in the final report instead of asking,
+   and continue; setup still needs the user's explicit agreement.
 4. **Check** through the `ci` procedure.
 5. **Read the report.** When an acceptance test report exists, read its
    existing-data section (`對你既有的資料做了什麼`) and its open-questions
@@ -25,17 +24,27 @@ stop below applies, and note each step's observed result.
    HEAD contains the merge commit. Land's own output is no substitute for
    this check. Leave other work found there untouched.
 
-### When land refuses
+When the maintainer asked to keep the worktree, land with `--keep-worktree`,
+stay there and confirm that the local trunk contains the merge commit. Report
+the removals and the return to the trunk as left out at the maintainer's
+request, never as done, with the kept worktree, its branches and the later
+`land --cleanup <branch>` command.
 
-- **`close-out refused: verification absent` or `stale`** keeps the request:
-  return to step 2. Stop when closing-review ends without valid verification,
-  or when land repeats this refusal for the same HEAD.
+### When verification or land refuses
+
+- **`close-out refused: verification absent` or `stale`**, or either status
+  from `open-pr`, a refused PR body included, keeps the request: return to
+  step 2 and run closing-review even when the content is unchanged. Stop when
+  closing-review ends without valid verification, or when the same status
+  repeats for the same HEAD. After this stop the request still stands: a
+  repeated phrase resumes at step 2, and only the maintainer's explicit
+  statement to merge without valid verification is ordinary acceptance.
 - **Any other `close-out refused:` reason** spends the request. Ask the
   acceptance question about the blocker it names.
 - **Every other refusal** is an obstacle.
 
-After a stop here or at step 5, the maintainer's answer to merge anyway, a
-registered phrase included, is ordinary acceptance: run land without
+An affirmative answer to the acceptance question, a registered phrase
+included, is ordinary acceptance. On ordinary acceptance, run land without
 `--close-out`.
 
 ### Obstacles
@@ -58,4 +67,4 @@ return to the trunk. Attach the acceptance test report when one exists, and
 name each skipped step.
 
 Report the close-out as complete only when every step is finished and
-confirmed; otherwise report it as incomplete and name each open step.
+confirmed or was left out at the maintainer's request; otherwise report it as incomplete and name each open step.
