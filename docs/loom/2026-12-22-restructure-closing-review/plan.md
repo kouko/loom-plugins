@@ -42,6 +42,11 @@ charter: 1.1
 - Test: A10 positive: version_sync; boundary: complete_suite.
 - Risk: agent-decided — minor version, because station behaviour and a command option change.
 
+**W3-02 Graduate the adversarial programs that caught defects**  after: W3-01  acceptance: 2, 3
+- Files: loom-code/tests/test_abuse_failed_program_swap.py, loom-code/tests/test_abuse_probe_support_file.py, loom-code/tests/test_abuse_check_consent_record.py
+- Test: A2 positive: existing check_only_valid_record_reports_ready; negative: abuse_check_consent_record. A3 positive: abuse_probe_support_file; negative: abuse_failed_program_swap.
+- Risk: agent-decided — the adversary moves its own programs; each failed before its fix. Accepted limit: a check hidden in a support file's assignment is not demanded.
+
 ## Simplicity check
 - Keep failed programs as one plain path list per content digest, without signature, state or clearing — taken
 - Fold `refusal.md` into `fixes.md` and point to `convergence.md` for round rules — declined: a frozen capability test routes refusal.md by name
