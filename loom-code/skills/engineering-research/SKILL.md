@@ -192,19 +192,17 @@ ordinary URLs for external sources; paths must resolve from the record.
 
 ## Return to the owning task
 
-This is an on-demand capability, not another Loom station. Identify the pending decision and the factual gap before doing work. Preserve the active station and confirmed authorization. If evidence is already sufficient, reuse it in the retained record and return without additional investigation. Otherwise inspect relevant local artifacts, consult applicable original sources, or run the smallest authorized measurement. Use an existing research tool when its scope fits.
+Return the decision, the actual saved record path, and remaining material
+uncertainty in the conversation; resume the owning task within its
+authorization. Do not start a new goal, install tools, publish, or advance a
+human decision point on the user's behalf.
 
-Return the decision, the actual saved record path, and remaining material uncertainty in the conversation; resume the owning task within its authorization. Verify the record content before calling it saved or complete. Do not start a new goal, install tools, publish, or advance a human decision point on the user's behalf.
-
-Research during review remains read-only with respect to the reviewed artifacts;
-it does not replace reviewers or acceptance testing. Source definitions cannot
-prove a successful historical execution, and a fresh check cannot reconstruct
-missing historical output. During Ship, retain unknown publication/check status
-until independently observed; research creates no missing delivery evidence.
-During Maintain, return factual incident evidence without implementing a fix
-or replacing intent capture. Design-owned questions about users, outcomes or
-behavior priorities remain with the owning design capability; separate mixed
-questions instead of broadening an engineering investigation.
+Research during review edits no reviewed artifact and replaces no reviewer or
+acceptance testing; during Maintain it implements no fix and replaces no intent
+capture. It creates no missing execution or delivery evidence: source
+definitions cannot prove a past execution, and a fresh check cannot reconstruct
+its output. Questions about users, outcomes or behavior priorities stay with the
+owning design capability; separate mixed questions.
 
 ## Optional long-term preservation
 

@@ -19,11 +19,10 @@ remain English.
 
 ## 1. Confirm PR-opening authorization
 
-When a factual gap could change a PR-opening decision, identify it and use
-`loom-code:engineering-research` as needed; reuse adequate evidence directly.
-Return findings or uncertainty to Ship within existing authorization. A missing
-observed open PR or check success remains unknown; research does not supply
-delivery proof or advance user decisions.
+When an unresolved fact could change a PR-opening decision, consider
+`loom-code:engineering-research`; it returns evidence or uncertainty and
+supplies no delivery proof, authorization or user decision. An open PR or check
+success not observed stays unknown.
 
 Read the intent and acceptance test report when one was required. A confirmed intent
 with `publication: automatic — authorized <YYYY-MM-DD> by <name>` carries that
@@ -38,18 +37,14 @@ Small and engineering-only changes retain branch/PR policy regardless of
 workflow simplification. An explicit local-only target permits local delivery
 observation, never a claim that a PR awaits merge.
 
-At entry, omit the prose steps the user told you to skip in plain words (spec,
-plan, implementer, tdd, acceptance-test). Words that ask to skip independent acceptance testing —
-"acceptance testing", or the step formerly called "blind run" — mean the
-`acceptance-test` step. At station entry, keep the full flow unless the user
-instructed a skip. Automatic narrow-change simplification belongs
-to finalization and attestation validation. The default is the full flow:
-skip a step only when the user tells you
-to in plain words, then tell the user in one line which step is skipped and
-continue. When you honour such a skip, write it straight into the PR body's
-`Skipped by instruction:` line (PR text procedure); Ship only reads the intent's and plan's
-`skipped-by-instruction:` lines and leaves both unchanged, because each
-is functional content and an appended line would make the attestation stale.
+The default is the full flow: skip a step only when the user tells you to in
+plain words (spec, plan, implementer, tdd, or `acceptance-test`,
+independent acceptance testing, formerly called "blind run"). A change that
+looks narrow is no reason to skip; finalization decides that. Tell the user in
+one line which step is skipped and write it straight into the PR body's
+`Skipped by instruction:` line (PR text procedure). Leave the intent's and
+plan's `skipped-by-instruction:` lines unchanged: each is functional content,
+and an appended line would make the attestation stale.
 
 ## Recovery procedures
 
