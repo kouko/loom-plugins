@@ -317,30 +317,49 @@ test('each diff base shows its own diff, loading until it arrives', async ($, on
 })
 
 // The host refuses a tree of over 20,000 nodes or a box over 10,000 high, and
-// draws 99,999 characters: the notice is drawn last, so it shows all of it fits.
-// These line numbers leave each side 10 text columns in a body of 37.
+// draws 100,000 characters: the notice is drawn last, so it shows all of it fits.
 const hunk = (n: number, lines: string[]) => `@@ -9000000,${n} +9000000,${n} @@\n${lines.map(line => `${line}\n`.repeat(n)).join('')}`
-for (const [name, uncommittedDiff, kept] of [
-  ['added rows', hunk(3000, ['+x']), 1500],
-  ['blank unchanged rows', hunk(3000, [' ']), 1451],
-  ['short replaced rows', hunk(3000, ['-x', '+x']), 1406],
-  ['long replaced rows', hunk(3000, [`-${'x'.repeat(77)}`, `+${'x'.repeat(77)}`]), 391],
-  ['wide characters', hunk(3000, [`-${'字'.repeat(77)}`, `+${'字'.repeat(77)}`]), 365],
-  ['very long lines of tabs', hunk(9, [`-${'\t'.repeat(5000)}`, `+${'\t'.repeat(5000)}`]), 5],
+const fromLineOne = (n: number, line: string) => `@@ -1,${n} +1,${n} @@\n${`${line}\n`.repeat(n)}`
+const long = 'x'.repeat(77)
+
+async function openDiff($: Engine, bodyColumns: number) {
+  const pane = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'Pane', requestId: 'file-preview', props: { ...PANE_PROPS, bodyColumns },
+  })
+  const reply = await mountReply($, 'See src/a.ts')
+  await reply.press({ key: REPLY, link: { href: 'file:///proj/src/a.ts#L1' } })
+  await reply.unmount()
+  await pane.press({ key: 'Diff: uncommitted' })
+  return pane
+}
+
+for (const [name, uncommittedDiff, rows] of [
+  ['1,801 added rows', fromLineOne(1801, '+x'), 1801],
+  ['1,700 unchanged rows and one added', `${fromLineOne(1700, ' x')}+x\n`, 1701],
+  ['801 added rows of 77 characters', fromLineOne(801, `+${long}`), 801],
 ] as const) {
-  test(`a diff cut at its limits draws its rows, the buttons and the notice: ${name}`, async ($, on) => {
+  test(`a long diff the host can draw is whole: ${name}`, async ($, on) => {
     fakeEngine(on, { '/proj/src/a.ts': A_TS }, { uncommittedDiff })
-    for (const bodyColumns of [37, 60]) {
-      const pane = await $.ui.mount({
-        plugin: 'file-preview', surface: 'terminal', component: 'Pane', requestId: 'file-preview', props: { ...PANE_PROPS, bodyColumns },
-      })
-      const reply = await mountReply($, 'See src/a.ts')
-      await reply.press({ key: REPLY, link: { href: 'file:///proj/src/a.ts#L1' } })
-      await reply.unmount()
-      await pane.press({ key: 'Diff: uncommitted' })
+    const pane = await openDiff($, 200)
+    expect((await pane.find({ key: `diff-${rows - 1}-right` }))?.text).toBe(uncommittedDiff.trimEnd().split('\n').at(-1))
+    expect(JSON.stringify(await pane.drawn())).not.toContain('File truncated')
+    await pane.unmount()
+  })
+}
+
+for (const [name, uncommittedDiff] of [
+  ['added rows', hunk(3000, ['+x'])],
+  ['blank unchanged rows', hunk(3000, [' '])],
+  ['long replaced rows', hunk(3000, [`-${long}`, `+${long}`])],
+  ['wide characters', hunk(3000, [`-${'字'.repeat(77)}`, `+${'字'.repeat(77)}`])],
+  ['one long line', hunk(1, [`-${'\t'.repeat(300_000)}`, `+${'x'.repeat(300_000)}`])],
+] as const) {
+  test(`a diff past the host limits draws its start, the buttons and the notice: ${name}`, async ($, on) => {
+    fakeEngine(on, { '/proj/src/a.ts': A_TS }, { uncommittedDiff })
+    for (const bodyColumns of [5, 37, 60, 200]) {
+      const pane = await openDiff($, bodyColumns)
       expect((await pane.findAll({ type: 'Button' })).length).toBe(3)
-      expect(await pane.find({ key: `diff-${kept - 1}` })).toBeDefined()
-      expect(await pane.find({ key: `diff-${kept}` })).toBeUndefined()
+      expect(await pane.find({ key: 'diff-0' })).toBeDefined()
       expect(JSON.stringify(await pane.drawn())).toContain('File truncated')
       await pane.unmount()
     }

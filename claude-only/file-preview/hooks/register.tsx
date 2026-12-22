@@ -3,7 +3,7 @@ import { atom, read, update } from 'claude-code'
 import { escapeLinkLabel, fileHref, findFileRefs, linkifyText } from './refs'
 import { loadPreview } from './preview'
 import type { Preview } from './preview'
-import { capRows, loadDiff } from './diff'
+import { capRows, layoutDiff, loadDiff } from './diff'
 import type { DiffResult, RunFn } from './diff'
 
 const PANE = 'file-preview'
@@ -100,10 +100,10 @@ async function showDiff($: EngineInterface, view: DiffView): Promise<void> {
   await update($, currentView, () => view)
   const path = await read($, currentPath)
   const base = baseOf(view)
-  const loaded = await loadDiff(gitIn($, dirOf(path)), path, base)
+  const diff = await loadDiff(gitIn($, dirOf(path)), path, base)
   // The host keeps the first 4 MiB of git's output. That is always more than
   // capRows keeps, so a diff the host cut is marked truncated here as well.
-  const result = loaded.kind === 'ok-rows' ? { ...loaded, ...capRows(loaded.rows) } : loaded
+  const result = diff.kind === 'ok-rows' ? { ...diff, ...capRows(diff.rows) } : diff
   await update($, diffs, loaded => ({ ...loaded, [base]: { path, result } }))
 }
 
@@ -302,30 +302,6 @@ function renderContent(
   )
 }
 
-// A character's cells in the terminal: two for East Asian wide and full-width
-// characters and the common emoji, one for the rest.
-const WIDE = /[\u{1100}-\u{115f}\u{2e80}-\u{303e}\u{3041}-\u{33ff}\u{3400}-\u{4dbf}\u{4e00}-\u{9fff}\u{a000}-\u{a4cf}\u{ac00}-\u{d7a3}\u{f900}-\u{faff}\u{fe30}-\u{fe4f}\u{ff00}-\u{ff60}\u{ffe0}-\u{ffe6}\u{1f300}-\u{1f64f}\u{1f900}-\u{1f9ff}\u{20000}-\u{3fffd}]/u
-
-// A line cut into rows of at most `columns` cells, so the pane knows how tall
-// the line is drawn; a tab counts as the four spaces it is drawn as.
-function rowsOf(text: string, columns: number): string[] {
-  const rows: string[] = []
-  let row = ''
-  let used = 0
-  for (const ch of text.replaceAll('\t', '    ')) {
-    const cells = WIDE.test(ch) ? 2 : 1
-    if (used + cells > columns && row) {
-      rows.push(row)
-      row = ''
-      used = 0
-    }
-    row += ch
-    used += cells
-  }
-  rows.push(row)
-  return rows
-}
-
 function renderDiff(
   $: EngineInterface,
   e: RenderInput,
@@ -351,10 +327,7 @@ function renderDiff(
       // N on the right: a line wider than its half wraps onto more rows and
       // the other half grows with it. The side a line is missing from stays
       // empty; a changed side is marked - or + and coloured.
-      const { rows } = diffResult
-      const half = Math.max(Math.floor((columns - 1) / 2), 2)
-      const gutter = String(rows.reduce((max, r) => Math.max(max, r.leftLine ?? 0, r.rightLine ?? 0), 0)).length + 1
-      const textColumns = Math.max(half - gutter, 1)
+      const { half, gutter, rows, truncated } = layoutDiff(diffResult.rows, columns)
       const cell = (key: string, lines: string[], height: number, line?: number, color?: string) => (
         <Box width={half} height={height} flexDirection="row" {...(color ? { backgroundColor: color } : {})}>
           {line !== undefined && <Text dimColor>{`${String(line).padStart(gutter - 1)} `}</Text>}
@@ -365,12 +338,8 @@ function renderDiff(
       )
       return (
         <Box flexDirection="column">
-          {rows.map((row, i) => {
+          {rows.map(({ row, left, right, height }, i) => {
             const isChanged = row.kind !== 'same'
-            const mark = (sign: string) => (isChanged ? sign : '')
-            const left = row.kind === 'add' ? [] : rowsOf(`${mark('-')}${row.leftText ?? ''}`, textColumns)
-            const right = row.kind === 'remove' ? [] : rowsOf(`${mark('+')}${row.rightText ?? ''}`, textColumns)
-            const height = Math.max(left.length, right.length, 1)
             return (
               <Box key={`diff-${i}`} flexDirection="row" gap={1}>
                 {cell(`diff-${i}-left`, left, height, row.leftLine, isChanged && left.length ? 'diffRemoved' : undefined)}
@@ -378,7 +347,7 @@ function renderDiff(
               </Box>
             )
           })}
-          {diffResult.truncated && <Text dimColor>File truncated</Text>}
+          {(truncated || diffResult.truncated) && <Text dimColor>File truncated</Text>}
         </Box>
       )
     }

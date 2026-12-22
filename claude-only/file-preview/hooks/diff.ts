@@ -85,46 +85,115 @@ export async function loadDiff(
   return { kind: 'ok-rows', rows }
 }
 
-// What the pane can draw. The host refuses a tree of over 20,000 nodes, at 11 a
-// row, and draws 99,999 characters, counting each element's key as well.
-const MAX_ROWS = 1_500
-const MAX_CHARS = 90_000
-const MAX_LINE = 2_000
-const KEY_CHARS = 38
-const LINE_NUMBER_CHARS = 10
-// The floor assumed for each side's text columns. In a narrower pane long lines
-// wrap more often, and the host may stop before the last rows without a notice.
-const MIN_TEXT_COLUMNS = 10
+// More than any pane can draw: a row takes at least 8 of the host's 20,000 nodes.
+const STORED_ROWS = 2_500
+const STORED_CHARS = 100_000
 
-// The characters a side takes at that floor: its line number, its mark and text
-// with each tab as four spaces, and the line breaks where it wraps. Any
-// character past ASCII counts as two columns wide.
-function sideChars(text: string | undefined): number {
-  if (text === undefined) return 0
-  const chars = 1 + text.replaceAll('\t', '    ').length
-  const columns = chars + (text.match(/[^\x00-\x7f]/gu)?.length ?? 0)
-  return LINE_NUMBER_CHARS + chars + Math.ceil(columns / MIN_TEXT_COLUMNS)
-}
-
-// The rows from the start of a diff that the pane can draw, with a line past
-// 2,000 characters cut; `truncated` says that something was left out.
+// The start of a diff, small enough to store and still more than a pane can
+// draw. The row that passes the character limit is kept, so a very long first
+// line has a start to show.
 export function capRows(rows: DiffRow[]): { rows: DiffRow[]; truncated: boolean } {
   const kept: DiffRow[] = []
   let truncated = false
   let chars = 0
   for (const row of rows) {
-    const capped = { ...row }
+    if (kept.length === STORED_ROWS || chars > STORED_CHARS) return { rows: kept, truncated: true }
+    const stored = { ...row }
     for (const side of ['leftText', 'rightText'] as const) {
-      const text = row[side]
-      if (text === undefined || text.length <= MAX_LINE) continue
-      capped[side] = text.slice(0, MAX_LINE)
+      const text = row[side] ?? ''
+      chars += text.length
+      if (text.length <= STORED_CHARS) continue
+      stored[side] = text.slice(0, STORED_CHARS)
       truncated = true
     }
-    chars += KEY_CHARS + sideChars(capped.leftText) + sideChars(capped.rightText)
-    if (kept.length === MAX_ROWS || chars > MAX_CHARS) return { rows: kept, truncated: true }
-    kept.push(capped)
+    kept.push(stored)
   }
   return { rows: kept, truncated }
+}
+
+// The host's limits for one pane: past the nodes or the height it draws nothing,
+// past the characters it stops without a notice. It counts a Box's key as text.
+const MAX_NODES = 20_000
+const MAX_CHARS = 100_000
+const MAX_HEIGHT = 10_000
+// What the pane draws besides the rows (its boxes and three buttons), and the notice.
+const PANE = { nodes: 6, chars: 'ContentDiff: uncommittedDiff: branch vs main'.length }
+const NOTICE = { nodes: 2, chars: 'File truncated'.length }
+
+// A character's cells in the terminal: two for East Asian wide and full-width
+// characters and the common emoji, one for the rest.
+const WIDE = /[\u{1100}-\u{115f}\u{2e80}-\u{303e}\u{3041}-\u{33ff}\u{3400}-\u{4dbf}\u{4e00}-\u{9fff}\u{a000}-\u{a4cf}\u{ac00}-\u{d7a3}\u{f900}-\u{faff}\u{fe30}-\u{fe4f}\u{ff00}-\u{ff60}\u{ffe0}-\u{ffe6}\u{1f300}-\u{1f64f}\u{1f900}-\u{1f9ff}\u{20000}-\u{3fffd}]/u
+
+// A line cut into rows of at most `columns` cells, so the pane knows how tall
+// the line is drawn; a tab counts as the four spaces it is drawn as.
+function rowsOf(text: string, columns: number): string[] {
+  const rows: string[] = []
+  let row = ''
+  let used = 0
+  for (const ch of text.replaceAll('\t', '    ')) {
+    const cells = WIDE.test(ch) ? 2 : 1
+    if (used + cells > columns && row) {
+      rows.push(row)
+      row = ''
+      used = 0
+    }
+    row += ch
+    used += cells
+  }
+  rows.push(row)
+  return rows
+}
+
+export type DrawnRow = { row: DiffRow; left: string[]; right: string[]; height: number }
+
+// Each row's wrapped lines for a pane this wide, up to the last row the host can
+// draw. The counts follow the tree renderDiff builds; change both together.
+export function layoutDiff(
+  rows: DiffRow[],
+  columns: number
+): { half: number; gutter: number; rows: DrawnRow[]; truncated: boolean } {
+  const half = Math.max(Math.floor((columns - 1) / 2), 2)
+  const gutter = String(rows.reduce((max, r) => Math.max(max, r.leftLine ?? 0, r.rightLine ?? 0), 0)).length + 1
+  const textColumns = Math.max(half - gutter, 1)
+  const drawn: DrawnRow[] = []
+  let { nodes, chars } = PANE
+  // The rows that still leave room for the notice.
+  let kept = 0
+  let firstRoom = 0
+  for (const [i, row] of rows.entries()) {
+    const mark = (sign: string) => (row.kind === 'same' ? '' : sign)
+    const left = row.kind === 'add' ? [] : rowsOf(`${mark('-')}${row.leftText ?? ''}`, textColumns)
+    const right = row.kind === 'remove' ? [] : rowsOf(`${mark('+')}${row.rightText ?? ''}`, textColumns)
+    const height = Math.max(left.length, right.length, 1)
+    const sides = [left, right].filter(lines => lines.length)
+    // Five boxes, three of them with a key; a number, its text and the code on each side.
+    nodes += 5 + 3 * sides.length
+    chars += 3 * `diff-${i}`.length + '-left-right'.length + gutter * sides.length
+    if (!i) firstRoom = MAX_CHARS - NOTICE.chars - chars
+    for (const lines of sides) chars += lines.join('\n').length
+    drawn.push({ row, left, right, height })
+    // The key of an empty right side comes after all the row's text, so losing it loses nothing.
+    const unseen = right.join('') ? 0 : `diff-${i}-right`.length
+    if (nodes > MAX_NODES || chars - unseen > MAX_CHARS || height > MAX_HEIGHT) {
+      // A first row that does not fit shows as many of its lines as do.
+      const start = kept ? drawn.slice(0, kept) : drawn.slice(0, 1).map(first => startOf(first, firstRoom))
+      return { half, gutter, rows: start, truncated: true }
+    }
+    if (nodes + NOTICE.nodes <= MAX_NODES && chars + NOTICE.chars <= MAX_CHARS) kept = drawn.length
+  }
+  return { half, gutter, rows: drawn, truncated: false }
+}
+
+// The first lines of one row, as many as fit in `room` characters and the highest box.
+function startOf({ row, left, right }: DrawnRow, room: number): DrawnRow {
+  let height = 0
+  // A side's first line has no line break before it.
+  let used = -[left, right].filter(lines => lines.length).length
+  for (; height < MAX_HEIGHT; height++) {
+    for (const lines of [left, right]) if (height < lines.length) used += (lines[height] ?? '').length + 1
+    if (used > room) break
+  }
+  return { row, left: left.slice(0, height), right: right.slice(0, height), height }
 }
 
 // --- internal helpers ---

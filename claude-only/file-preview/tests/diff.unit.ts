@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { capRows, loadDiff, type DiffResult, type DiffRow, type RunFn } from '../hooks/diff.ts'
+import { capRows, layoutDiff, loadDiff, type DiffResult, type DiffRow, type RunFn } from '../hooks/diff.ts'
 
 describe('loadDiff', () => {
   // A5 positive: hunk with context, -2 lines, +3 lines → rows include 'replace' pairs and 'add'-only row
@@ -380,28 +380,62 @@ index abc123..def456 100644
   })
 })
 
-describe('capRows', () => {
+describe('long diffs', () => {
   const added = (n: number, text: string): DiffRow[] => Array.from({ length: n }, (_, i) => ({ kind: 'add', rightLine: i + 1, rightText: text }))
-  const replaced = (n: number, text: string): DiffRow[] =>
-    Array.from({ length: n }, (_, i) => ({ kind: 'replace', leftLine: i + 1, leftText: text, rightLine: i + 1, rightText: text }))
+  const both = (kind: 'same' | 'replace', n: number, text: string, first = 1): DiffRow[] =>
+    Array.from({ length: n }, (_, i) => ({ kind, leftLine: first + i, leftText: text, rightLine: first + i, rightText: text }))
 
-  test('row-limit: 1,500 short rows are kept whole, one more is cut', () => {
-    deepStrictEqual(capRows(added(1500, 'x')), { rows: added(1500, 'x'), truncated: false })
-    deepStrictEqual(capRows(added(1501, 'x')), { rows: added(1500, 'x'), truncated: true })
+  test('capRows: keeps 2,500 rows and the row that passes 100,000 characters', () => {
+    deepStrictEqual(capRows(added(2500, 'x')), { rows: added(2500, 'x'), truncated: false })
+    deepStrictEqual(capRows(added(2501, 'x')), { rows: added(2500, 'x'), truncated: true })
+    deepStrictEqual(capRows(both('replace', 12, 'x'.repeat(5000))), { rows: both('replace', 11, 'x'.repeat(5000)), truncated: true })
+    deepStrictEqual(capRows(added(1, 'x'.repeat(300_000))), { rows: added(1, 'x'.repeat(100_000)), truncated: true })
   })
 
-  // By hand: a side of 201 characters costs 10 + 202 + 21 line breaks = 233; an added
-  // row costs 38 + 233 = 271 and 90,000 / 271 = 332.1; a replaced one 504, so 178.6.
-  test('character-limit: a replaced row counts both sides', () => {
-    const text = 'x'.repeat(201)
-    deepStrictEqual(capRows(added(332, text)), { rows: added(332, text), truncated: false })
-    deepStrictEqual(capRows(added(333, text)), { rows: added(332, text), truncated: true })
-    deepStrictEqual(capRows(replaced(178, text)), { rows: replaced(178, text), truncated: false })
-    deepStrictEqual(capRows(replaced(179, text)), { rows: replaced(178, text), truncated: true })
+  // By hand, for the most rows drawn whole. The pane itself takes 6 nodes and 44
+  // characters, the notice 14; a row's three keys take 38 characters from row 1,000 on.
+  test('layoutDiff: a diff at the host limits is whole, one row more is cut', () => {
+    const cases: [string, (n: number) => DiffRow[], number, number, number][] = [
+      // 45 a row, less 3,330 for the shorter keys: 45 * 2295 - 3286 = 99,989; with the notice only 2294 fit.
+      ['added', n => added(n, 'x'), 200, 2295, 2294],
+      // 11 nodes a row: 6 + 11 * 1817 = 19,993, and 2 for the notice.
+      ['unchanged', n => both('same', n, ''), 200, 1817, 1817],
+      // Two sides of 4 + 78 and keys of 35, less 330: 199 * 503 - 286 = 99,811.
+      ['replaced', n => both('replace', n, 'x'.repeat(77)), 200, 503, 503],
+      // Ten columns hold five wide characters: 16 lines, so sides of 8 + 78 + 15: 237 * 423 - 286 = 99,965.
+      ['wide', n => both('replace', n, '字'.repeat(77), 9_000_000), 37, 423, 423],
+    ]
+    for (const [name, rows, columns, most, kept] of cases) {
+      const whole = layoutDiff(rows(most), columns)
+      deepStrictEqual([whole.rows.length, whole.truncated], [most, false], name)
+      const cut = layoutDiff(rows(most + 1), columns)
+      deepStrictEqual([cut.rows.length, cut.truncated], [kept, true], name)
+    }
   })
 
-  test('long-line: a line past 2,000 characters is cut and marked', () => {
-    deepStrictEqual(capRows(replaced(1, 'x'.repeat(2000))), { rows: replaced(1, 'x'.repeat(2000)), truncated: false })
-    deepStrictEqual(capRows(replaced(1, 'x'.repeat(300_000))), { rows: replaced(1, 'x'.repeat(2000)), truncated: true })
+  // By hand, five columns: 40 lines of 2 make a removed row 4 + 78 + 77 breaks + keys.
+  // Only the empty right cell's key passes the limit, so no text is lost.
+  test('layoutDiff: a last row whose text fits is whole', () => {
+    const removed = (n: number): DiffRow[] => Array.from({ length: n }, (_, i) => ({ kind: 'remove', leftLine: i + 1, leftText: 'x'.repeat(77) }))
+    deepStrictEqual(layoutDiff(removed(517), 5).truncated, false)
+    deepStrictEqual(layoutDiff(removed(518), 5).truncated, true)
+  })
+
+  test('layoutDiff: a first line past the limits shows its start', () => {
+    // One text column: a line of 10,000 rows is the highest box the host takes.
+    deepStrictEqual(layoutDiff(added(1, 'x'.repeat(9_999)), 5).truncated, false)
+    const high = layoutDiff(added(1, 'x'.repeat(10_000)), 5)
+    deepStrictEqual([high.rows[0]?.right.length, high.rows[0]?.height, high.truncated], [10_000, 10_000, true])
+    // 98,906 with its mark and 1,019 line breaks, 44, 29 for keys and 2 for the number: exactly 100,000.
+    deepStrictEqual(layoutDiff(added(1, 'x'.repeat(98_905)), 200).truncated, false)
+    deepStrictEqual(layoutDiff(added(1, 'x'.repeat(98_906)), 200).truncated, true)
+    // Less 14 for the notice that leaves 99,911: 1,019 lines of 97 and their line breaks.
+    const long = layoutDiff(added(1, 'x'.repeat(100_000)), 200)
+    deepStrictEqual([long.rows[0]?.right.length, long.truncated], [1_019, true])
+    // 98,896 with its mark and 1,019 line breaks: 99,915 fits alone, but not with the notice.
+    const first = added(1, 'x'.repeat(98_895))
+    deepStrictEqual(layoutDiff(first, 200).truncated, false)
+    const two = layoutDiff([...first, ...added(1, 'x')], 200)
+    deepStrictEqual([two.rows.length, two.rows[0]?.right.length, two.truncated], [1, 1_019, true])
   })
 })

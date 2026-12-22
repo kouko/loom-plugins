@@ -9,7 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Commands, code spans and code blocks in a reply now stay exactly as Claude wrote them; before, a file path inside one could be replaced by link text. A path inside code is no longer clickable, unless the code span holds only that path.
 - Paths that start with `~/` now open the preview, and so do links whose path has spaces (in angle brackets or as `%20`) or starts with `file://`.
 - A file not yet in git now shows every line as added in both diff views, instead of a message that it cannot be compared.
-- A long diff no longer leaves the pane blank, stops without notice or stays on "Loading…". The pane shows its start, up to 1,500 rows and fewer when lines are long (about 670 added lines of 77 characters), cuts a line past 2,000 characters, and says "File truncated".
+- A long diff no longer leaves the pane blank, stops without notice or stays on "Loading…". A diff too long for the pane shows its start and `File truncated`.
+- A command written without backticks inside an HTML tag such as `<details>` or `<div>` can still have link text inserted.
 - Links with a title, such as `[notes](notes.md "Notes")`, still do not open the preview.
 
 ## [0.2.2] — 2026-12-22 — offered to Claude Code only

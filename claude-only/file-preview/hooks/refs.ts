@@ -18,7 +18,8 @@ const LIST_MARK = /^( {0,3}(?:[-+*]|\d{1,9}[.)]))( +|$)/
 // Inside a paragraph only a bullet or a `1.` with text after it starts a list.
 const LIST_MARK_AFTER_TEXT = /^ {0,3}(?:[-+*]|1[.)]) +\S/
 
-// HTML whose content is not Markdown, by how it opens and what closes it.
+// HTML whose content counts as code, by how it opens and what closes it. Any other
+// raw HTML, such as <details>, is read as Markdown, so a path in it can still be linked.
 const RAW_HTML = [
   [/^ {0,3}<!--/, /-->/],
   [/^ {0,3}<(?:pre|script|style|textarea)(?:[\s>]|$)/i, /<\/(?:pre|script|style|textarea)>/i],
