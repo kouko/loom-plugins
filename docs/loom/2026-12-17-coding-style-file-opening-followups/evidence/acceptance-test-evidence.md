@@ -1,6 +1,6 @@
 # coding-style file-opening follow-ups — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 64d09248e7d4c918820a11616692ce3232dd9e89.
+Tried on 2026-12-22, in a clean copy of the project at e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa.
 
 Setup: fresh `git clone` into a temporary directory outside the repository, detached at that
 commit, no uncommitted files. loom-code there is version 3.107.1. The skill needs no install
@@ -9,14 +9,20 @@ step: a folder of rules plus a standalone checker, run as
 Python 3.9.6 (`/usr/bin/python3`, macOS system) and 3.11.14 (3.11 is what
 `.github/workflows/loom-code-ci.yml:113` pins). Two copies of the checker were compared:
 
-- base: origin/main at ff5c2703d6387351fd4c7b52af7ba054fb0c0f1b
-- HEAD: the tested commit; its checker_minimal.py is byte-identical to the one at
-  945df1f074964104c7610f73c8a61b3309be883f
+- base: origin/main at ff5c2703d6387351fd4c7b52af7ba054fb0c0f1b, the base before the rebase; the
+  current base a2be227545ba022e48462c3ab3e3853b2285b2e0 has the same checker (git blob 2a5bb82b1)
+- HEAD: the checker at the tested commit (git blob f2af8150a), the same as at 945df1f07 and 64d09248e
 
-Section 1 and the Python file in section 2 hold the first run's evidence (2026-12-17, at
-f0eed94a860baa383232afe749b053fd4165a25f, since rebased). Sections 4 and 5 were measured at
-945df1f074964104c7610f73c8a61b3309be883f. Both are carried over; see the re-run section.
-Sections 2 and 3 are this run's.
+The branch was rebased after these measurements. Every branch SHA in this file other than
+e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa is pre-rebase and no longer in the branch's history;
+64d09248e and 945df1f07 stay reachable from branch backup/coding-style-followups-6f7977c88.
+Where each section was measured:
+
+- Section 1 and the Python file in section 2: first run, 2026-12-17, at f0eed94a860baa383232afe749b053fd4165a25f
+- Sections 4 and 5: 945df1f074964104c7610f73c8a61b3309be883f
+- Sections 2 and 3: 64d09248e7d4c918820a11616692ce3232dd9e89
+
+All are carried over to the tested commit; the re-run section gives the check.
 
 ## 1. coding-style 寫明第一行是一句完整說明、不折行，並寫明行長依專案設定、沒有設定時以 72 字元為參考。
 - How I tried it: read `loom-code/skills/coding-style/SKILL.md` in the clean copy.
@@ -135,7 +141,7 @@ Sections 2 and 3 are this run's.
 
   | input | count | differences base -> HEAD |
   |---|---|---|
-  | tracked files | 752 (109 with findings) | 0 |
+  | tracked files, counted at 945df1f07 on the old base | 752 (109 with findings) | 0 |
   | syntax error appended | 699 | 0 |
   | docstring never closed (all later triple quotes removed) | 699 | 0 |
   | docstring's closing quotes removed, later ones kept | 699 | 0 |
@@ -177,12 +183,22 @@ Sections 2 and 3 are this run's.
   measured at 0d317d725, not repeated here): existing cost in the restatement check.
 - Evidence: counts and tables above; the scripts and corpora were temporary and are not committed.
 
-## Re-run on 2026-12-22, at 64d09248e7d4c918820a11616692ce3232dd9e89
-- 1: carried over — SKILL.md, which holds the sentence rule and the line length, has the same git
-  blob (dac269f09) as at 945df1f074964104c7610f73c8a61b3309be883f, and there the same text as in the
-  first run. The three changed references add where a tool line goes, nothing on length or wrapping.
-- 2: re-tested for Swift, TypeScript and Shell, whose references changed; the Python file is kept
-  from the first run because the two files that agent read are unchanged.
-- 3: re-tested — 21 probe files again on both versions, plus the new sentences against the real tools.
-- 4: carried over — checker_minimal.py has the same git blob (f2af8150a) as at the previous run.
-- 5: carried over — same reason; the change touches no other checker.
+## Re-run on 2026-12-22, at e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa
+- What changed: only the base, from ff5c2703d to a2be22754 (PR #231, loom-workflow critique text and
+  version 5.38.1), and this change's plan, report and evidence documents.
+- Identity: `git rev-parse <commit>:loom-code` gives tree d353a485ba79f5322bfa7585a15f4324ac3ce307 for
+  both 64d09248e and the tested commit, so every file under loom-code/ is byte-identical. The base
+  checker is the same blob on both bases.
+- Run at the tested commit in a fresh clone: `test_coding_style_file_opening_edges.py` and
+  `test_coding_style_contract.py` 50 passed on 3.11; the edges file 22 passed on 3.9.6. The checker
+  command on six files, same on both versions: a docstring with a NUL byte, `'Purpose.'` before a
+  syntax error, an unclosed docstring before a backtick docstring, and the fresh agent's
+  `Package.swift` are not reported (exit 0); NUL without a docstring and a Swift file without a
+  comment are reported (exit 1).
+- The 752 and 699 file counts were not measured again. The rebase adds or removes no code file and
+  edits one, `loom-workflow/tests/scripts/test_release_metadata.py` (a version string).
+- 1: carried over — SKILL.md and the references are identical.
+- 2: carried over — the rule text the agents read is identical.
+- 3: carried over — rule text and checker are identical.
+- 4: carried over — the checker is identical, and the short run above agrees.
+- 5: carried over — the HEAD checker and the base checker are both identical.
