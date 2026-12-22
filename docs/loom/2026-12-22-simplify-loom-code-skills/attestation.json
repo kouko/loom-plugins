@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-22-simplify-loom-code-skills",
-  "content_digest": "1aa74d797f6459f7c15f4e22527bd6b7a40cd373",
+  "content_digest": "a715be688b1c15af3ce630cded01861cdef24119",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
-        "ran_at": "2026-12-22T10:15:43.242921+00:00",
-        "content_digest": "1aa74d797f6459f7c15f4e22527bd6b7a40cd373"
+        "head_sha": "6646c26698b3cd85f691fcf3100a2ac8b62c84ab",
+        "ran_at": "2026-12-22T10:29:11.609566+00:00",
+        "content_digest": "a715be688b1c15af3ce630cded01861cdef24119"
       }
     },
     {
@@ -30,8 +30,8 @@
       "model": "claude-opus-5-6",
       "lens": "skill",
       "verdict": "PASS",
-      "reviewed_sha": "3ac512b58a2fb9671466da19c9c9ed5000905019",
-      "review_target_sha": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
+      "reviewed_sha": "100217459e00ecf3c246fbcb206142a4384bd299",
+      "review_target_sha": "6646c26698b3cd85f691fcf3100a2ac8b62c84ab",
       "findings": [
         {
           "severity": "nit",
@@ -62,8 +62,8 @@
       "model": "claude-opus-5-6",
       "lens": "code",
       "verdict": "PASS",
-      "reviewed_sha": "3ac512b58a2fb9671466da19c9c9ed5000905019",
-      "review_target_sha": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
+      "reviewed_sha": "100217459e00ecf3c246fbcb206142a4384bd299",
+      "review_target_sha": "6646c26698b3cd85f691fcf3100a2ac8b62c84ab",
       "findings": [
         {
           "severity": "nit",
@@ -78,8 +78,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "868d5076cc5c3e73826476b9378fd0a7e13f624c",
-  "tested_commit": "4074421cd19ca355cd88da3bf66c3269b9bd4ef7",
-  "reviewed_commit": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
+  "tested_commit": "654eeda3d1e800dbebcefa96af7d3098bab57523",
+  "reviewed_commit": "6646c26698b3cd85f691fcf3100a2ac8b62c84ab",
   "acceptance_status": [
     {
       "acceptance": 1,
