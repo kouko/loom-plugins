@@ -1,6 +1,6 @@
 # Close out a branch in one request — plan
 intent: 2026-12-21-close-out-branch-in-one-request@2b0d0b46
-spec: docs/loom/2026-12-21-close-out-branch-in-one-request/spec.md@c492f2a0
+spec: docs/loom/2026-12-21-close-out-branch-in-one-request/spec.md@493138e8
 charter: 1.1
 
 ## Task DAG
