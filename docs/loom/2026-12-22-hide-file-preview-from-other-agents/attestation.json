@@ -1,0 +1,94 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-22-hide-file-preview-from-other-agents",
+  "content_digest": "d0a38596e5e0bdbb443412170ef182f92b9ae250",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "8a39d88200aa135f1f2ddf2f8b6cc022a8ab0b21",
+        "ran_at": "2026-12-22T13:19:46.922535+00:00",
+        "content_digest": "d0a38596e5e0bdbb443412170ef182f92b9ae250"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest tests/test_file_preview_registration.py",
+      "artifact": "tests/test_file_preview_registration.py",
+      "result": "pass",
+      "command_digest": "fa7b2cd4ce11624036c6d0a1cb8c59a96478761d8a9ec4b9e0d6e814f503c0a7"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "a1a896ddc766aad93",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-workflow/tests/goal-create/test_skill_md.py:245",
+          "text": "issue (non-blocking): root.glob(\"*/.claude-plugin\") now finds only the three shared plugins, so _scan_offer_sites stops scanning file-preview while its docstring says every plugin is scanned. Nothing escapes today, because the plugin's only .md/.py files are excluded from the scan.",
+          "fix": "Build plugins from both root.glob(\"*/.claude-plugin\") and root.glob(\"claude-only/*/.claude-plugin\")."
+        }
+      ]
+    },
+    {
+      "reviewer": "aa226c870054a85de",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "docs",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "README.md:377",
+          "text": "issue (non-blocking): The paragraph still says homepage and repository URLs in plugin manifests point to the historical origin repository; every manifest at HEAD points to https://github.com/kouko/loom-plugins. The sentence was already wrong at the base.",
+          "fix": "Delete that sentence from README.md:377-379."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "AGENTS.md:77",
+          "text": "suggestion (non-blocking): The shared-plugin bullet names only the two marketplace lists; a new shared plugin must also be in CODEX_ELIGIBLE, or test_eligible_list_covers_every_repo_plugin fails.",
+          "fix": "Append to the AGENTS.md:77 bullet that the plugin is also added to CODEX_ELIGIBLE in scripts/sync_codex_manifests.py."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "82c9725d98addf7791313847578ce333db9a0346",
+  "tested_commit": "8a39d88200aa135f1f2ddf2f8b6cc022a8ab0b21",
+  "reviewed_commit": "53b94b2228c9bf5c2f57c88c87467aaf4aec9fcb",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

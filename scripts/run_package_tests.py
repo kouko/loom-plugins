@@ -11,8 +11,9 @@ new plugin's tests run once its root is added to `TEST_ROOTS`. The groups,
 which CI selects with `--only`, are:
 
 - `code`: every root except loom-design's and loom-workflow's -- today the
-  repository-level `tests/`, `loom-code/tests/` and `file-preview/tests/` --
-  in one xdist session; a root holding no pytest file adds no target.
+  repository-level `tests/`, `loom-code/tests/` and
+  `claude-only/file-preview/tests/` -- in one xdist session; a root holding
+  no pytest file adds no target.
 - `design`: `loom-design/tests/`, its own session, because loom-design carries
   its own pytest.ini (importlib import mode); a single session that also names
   loom-code paths adopts that ini, and the loom-code modules that rely on bare
@@ -52,7 +53,8 @@ from repo_files import nested_repositories, nested_worktrees  # noqa: E402
 LOCAL = "local"
 # Every folder the package suite runs, subfolders included; nothing else runs.
 TEST_ROOTS = (
-    "tests", "loom-code/tests", "loom-design/tests", "loom-workflow/tests", "file-preview/tests",
+    "tests", "loom-code/tests", "loom-design/tests", "loom-workflow/tests",
+    "claude-only/file-preview/tests",
 )
 DESIGN_ROOT, WORKFLOW_ROOT = "loom-design/tests", "loom-workflow/tests"
 GROUPS = {"code", "design", "workflow-python", "workflow-shell", "workflow-mermaid"}

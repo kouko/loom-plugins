@@ -5,7 +5,7 @@
 # built-in test runner. Passes when no unit file exists yet.
 #
 # Usage:
-#   bash file-preview/tests/test-file-preview-unit.sh
+#   bash claude-only/file-preview/tests/test-file-preview-unit.sh
 
 set -euo pipefail
 

@@ -17,7 +17,7 @@ Claude Code-only mod, `file-preview`:
 | [`loom-design`](loom-design/README.md) | 2.33.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
 | [`loom-code`](loom-code/README.md) | 3.111.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.40.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
-| [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
+| [`file-preview`](claude-only/file-preview/README.md) | 0.2.2 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
 links open its README; skill links below open the detailed usage guide.
@@ -168,7 +168,7 @@ Old names: `retro` → `project-retro`; `distill-sessions` → `skill-retro`. Th
 
 ## file-preview
 
-Version 0.2.1. A standalone Claude Code mod, independent of the Loom flow and
+Version 0.2.2. A standalone Claude Code mod, independent of the Loom flow and
 of the other plugins: file paths in a reply's text and in file tool rows are
 clickable, with no separate link row, and clicking one previews the file
 beside the conversation in an English pane — Markdown rendered,
@@ -370,9 +370,13 @@ python3 scripts/check_plugin_boundaries.py loom-design
 python3 loom-code/scripts/check-skill-crossrefs.py
 ```
 
-The marketplace at `.claude-plugin/marketplace.json` contains these three
-plugin roots plus the Claude Code-only `file-preview` mod. Homepage and repository URLs inside plugin manifests still point
-to the historical origin repository.
+The Claude Code marketplace at `.claude-plugin/marketplace.json` contains these
+three plugin roots plus the Claude Code-only `file-preview` mod. Codex reads
+`.agents/plugins/marketplace.json` instead, which lists only the three shared
+plugins. `file-preview` lives under `claude-only/` because Antigravity CLI, when
+given the whole repository, installs every top-level plugin folder. Homepage and
+repository URLs inside plugin manifests still point to the historical origin
+repository.
 
 ### Opt-in controlled role dogfood (Codex)
 
