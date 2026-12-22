@@ -588,29 +588,33 @@ def check_adversarial_proportionate(
     return problems
 
 
-def is_support_file(repo: Path, head_sha: str, path: str) -> bool:
-    """True when the commit's `path` is a Python file that only supports other
-    programs, so it could never be supplied and pass: a conftest.py or
-    __init__.py, or a module that only imports, defines and assigns, holding
-    no `test*` function or `Test*` class. An unparseable file is not one, nor is
-    a file pytest collects by its name, whose tests may be inherited.
+def declared_tests(repo: Path, path: str, source: str | None, command: str) -> bool | None:
+    """Whether pytest collects a test from a Python file that only imports,
+    defines and assigns (or is a conftest.py), so running it bare checks
+    nothing; False makes it a support file, which can never pass. None: the
+    file does more, or pytest could not tell. Pytest runs under the interpreter
+    of the Python `command`; it imports the file and runs no test.
     Accepted limit: a check hidden in an assignment's call is not noticed."""
-    source = git_maybe(repo, "show", f"{head_sha}:{path}")
-    if source is None or not path.endswith(".py") or re.search(r"(^|/)test_[^/]*$|_test\.py$", path):
-        return False
+    if source is None or not path.endswith(".py"):
+        return None
+    declares = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import,
+                ast.ImportFrom, ast.Assign, ast.AnnAssign, ast.Pass)
     try:
-        tree = ast.parse(source)
-    except (SyntaxError, ValueError, RecursionError):
-        return False
-    definitions = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-    if any(isinstance(node, definitions) and node.name.startswith(("test", "Test"))
-           for node in ast.walk(tree)):
-        return False
-    declares = (*definitions, ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign, ast.Pass)
-    return Path(path).name in {"conftest.py", "__init__.py"} or all(
-        isinstance(node, declares)
-        or isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
-        for node in tree.body)
+        if not all(isinstance(node, declares)
+                   or isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                   for node in ast.parse(source).body) and Path(path).name != "conftest.py":
+            return None
+        tokens = argv_for(command)
+        python = tokens[:len(tokens) - len(_python_argv(tokens)) + 1]
+        # -vv keeps the "collected" line, which also counts skips, under a configured -q.
+        result = subprocess.run(
+            [*python, "-m", "pytest", "--collect-only", "-vv", "--color=no", path], cwd=repo,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True,
+            text=True, errors="replace", timeout=60)
+    except (SyntaxError, ValueError, RecursionError, OSError, subprocess.TimeoutExpired):
+        return None
+    none = result.returncode == 5 and re.search(r"\bcollected 0 items *$", result.stdout, re.M)
+    return False if none else True if result.returncode == 0 else None
 
 
 def stored_probe_programs(repo: Path, head_sha: str, change_id: str) -> int:

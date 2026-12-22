@@ -27,9 +27,9 @@ from loom_checker.probes import argv_for
 from loom_checker.probes import check_adversarial_proportionate
 from loom_checker.probes import committed_probe_programs
 from loom_checker.probes import declared_test_command
+from loom_checker.probes import declared_tests
 from loom_checker.probes import direct_pytest_style_failure
 from loom_checker.probes import graduated_probe_programs
-from loom_checker.probes import is_support_file
 from loom_checker.probes import missing_adversarial_execution
 from loom_checker.probes import stored_probe_programs
 from loom_checker.probes import probe_directory
@@ -362,10 +362,18 @@ def _input_problems(
             pytest_style = direct_pytest_style_failure(command, artifact, source)
             if pytest_style:
                 yield "finalize.adversarial", pytest_style
+            elif not runs_pytest(command) and declared_tests(repo, artifact, source, command):
+                yield ("finalize.adversarial", f"{artifact} holds tests that a bare python run "
+                       f"never calls; record `python -m pytest {artifact}`")
+    python = next((command for command, artifact, how in valid.adversarial
+                   if how["route"] == "direct" and artifact.endswith(".py")), "python3")
+
+    def demanded(paths: list[str]) -> list[str]:  # unsupplied and not a support file
+        return [path for path in sorted(set(paths).difference(valid.supplied)) if declared_tests(
+            repo, path, git_maybe(repo, "show", f"{head_sha}:{path}"), python) is not False]
+
     if "adversarial" not in skip:
-        own = {*committed_probe_programs(repo, head_sha, change_id), *graduated}
-        unsupplied = [path for path in sorted(own.difference(valid.supplied))
-                      if not is_support_file(repo, head_sha, path)]
+        unsupplied = demanded([*committed_probe_programs(repo, head_sha, change_id), *graduated])
         if unsupplied:
             yield ("finalize.adversarial",
                    f"every adversarial program this change stored or graduated must be "
@@ -378,9 +386,7 @@ def _input_problems(
     valid.digest = digest
     try:
         # A support file supplied by mistake fails, yet could never pass if demanded.
-        dropped = [path for path in
-                   sorted(set(_failed_programs(repo, digest)).difference(valid.supplied))
-                   if not is_support_file(repo, head_sha, path)]
+        dropped = demanded(_failed_programs(repo, digest))
     except ValueError as exc:
         yield "finalize.adversarial", str(exc)
         return

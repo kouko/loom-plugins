@@ -206,26 +206,21 @@ def store_repo(tmp_path: Path, files: dict[str, str]) -> Path:
 
 
 ONE = "# concern: a defect\ndef test_it():\n    assert True\n"
-HELPER = """# concern: shared pieces of the programs
-from pathlib import Path
-import pytest
-ROOT = Path(__file__).resolve().parents[2]
-
-@pytest.fixture
-def value():
-    return ROOT
-"""
+HELPER = ("# concern: shared pieces of the programs\nfrom pathlib import Path\nimport pytest\n"
+          "ROOT = Path(__file__).resolve().parents[2]\n\n"
+          "@pytest.fixture\ndef value():\n    return ROOT\n")
 CONFTEST = HELPER + "import sys\nsys.path.insert(0, str(ROOT))\n"
 
 
 def test_support_files_are_not_demanded(tmp_path: Path) -> None:
     """A mistaken attempt to run one cannot lock the content either."""
     repo = store_repo(tmp_path, {
-        "test_one.py": ONE, "helpers.py": HELPER, "conftest.py": CONFTEST,
+        "test_one.py": ONE, "test_helpers.py": HELPER, "conftest.py": CONFTEST,
+        "shared_cases.py": HELPER + "class Shared:\n    def test_value(self):\n        assert self.value\n",
         "__init__.py": "# concern: marks the package\n"})
     one = item(f"{PROBES}/test_one.py")
     mistaken = finalize(repo, review_input(
-        tmp_path, PASSING, [item(f"{PROBES}/helpers.py"), one]))
+        tmp_path, PASSING, [item(f"{PROBES}/shared_cases.py"), one]))
     assert mistaken.returncode == 1
 
     result = finalize(repo, review_input(tmp_path, PASSING, [one]))
@@ -233,12 +228,24 @@ def test_support_files_are_not_demanded(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
+INHERITED = ("import unittest\nclass Base:\n    def test_it(self):\n        assert False\n"
+             "class Defect(Base, unittest.TestCase):\n    pass\n")
+
+
+def test_bare_python_run_of_inherited_tests_refused(tmp_path: Path) -> None:
+    repo = store_repo(tmp_path, {"defect.py": f"# concern: a defect\n{INHERITED}"})
+    result = finalize(repo, review_input(
+        tmp_path, PASSING, [item(f"{PROBES}/defect.py", "python3 {}")]))
+    assert result.returncode == 1 and "a bare python run never calls" in result.stderr
+
+
 @pytest.mark.parametrize("name, body", [
     ("conftest.py", "def test_it():\n    assert True\n"),
     ("script.py", "import sys\nsys.exit(0)\n"),
     ("script.py", "def broken(:\n"),
-    ("test_defect.py", "from test_shared import Shared\nclass Defect(Shared):\n    value = 2\n"),
-], ids=["conftest-test", "top-level-script", "unparseable", "inherited-tests"])
+    ("defect.py", INHERITED),
+    ("skips.py", "import pytest\nx = pytest.importorskip('absent_x')\ndef test_it():\n    pass\n"),
+], ids=["conftest-test", "top-level-script", "unparseable", "inherited-tests", "skipped-module"])
 def test_a_file_that_could_check_something_stays_demanded(
     tmp_path: Path, name: str, body: str,
 ) -> None:

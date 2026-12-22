@@ -447,8 +447,8 @@ same rules as finalization, also refuses an unknown lens, and prints a NOTICE
 for a command that will need a reviewer confirmation. It runs no package
 suite, adversarial program, native acquisition or reviewer and writes no
 attestation or record; pytest may collect test names, without running tests,
-to see which programs the suite holds. Exit 0 means the input is valid, not that anything passed:
-it is not review evidence.
+to see which programs the suite holds and whether a file holds a test. Exit 0
+means the input is valid, not that anything passed: it is not review evidence.
 
 Run inside the selected repository after committing functional content, intent,
 plan, required acceptance report and adversarial programs. Resolve the trunk
