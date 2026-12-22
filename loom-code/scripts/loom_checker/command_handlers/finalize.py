@@ -29,6 +29,7 @@ from loom_checker.probes import committed_probe_programs
 from loom_checker.probes import declared_test_command
 from loom_checker.probes import direct_pytest_style_failure
 from loom_checker.probes import graduated_probe_programs
+from loom_checker.probes import is_support_file
 from loom_checker.probes import missing_adversarial_execution
 from loom_checker.probes import stored_probe_programs
 from loom_checker.probes import probe_directory
@@ -53,6 +54,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 
 _DURATIONS = (
@@ -363,7 +365,8 @@ def _input_problems(
                 yield "finalize.adversarial", pytest_style
     if "adversarial" not in skip:
         own = {*committed_probe_programs(repo, head_sha, change_id), *graduated}
-        unsupplied = sorted(own.difference(valid.supplied))
+        unsupplied = [path for path in sorted(own.difference(valid.supplied))
+                      if not is_support_file(repo, head_sha, path)]
         if unsupplied:
             yield ("finalize.adversarial",
                    f"every adversarial program this change stored or graduated must be "
@@ -375,7 +378,10 @@ def _input_problems(
         return
     valid.digest = digest
     try:
-        dropped = sorted(set(_failed_programs(repo, digest)).difference(valid.supplied))
+        # A support file supplied by mistake fails, yet could never pass if demanded.
+        dropped = [path for path in
+                   sorted(set(_failed_programs(repo, digest)).difference(valid.supplied))
+                   if not is_support_file(repo, head_sha, path)]
     except ValueError as exc:
         yield "finalize.adversarial", str(exc)
         return
@@ -431,6 +437,14 @@ def _adversarial_item_problems(
     artifact = str(item.get("artifact", "")).strip()
     if not command or not artifact:
         yield "adversarial input needs command and artifact"
+        return
+    # Git and the launcher raise on these, which the real run reports as exit 2.
+    # Tabs and newlines may separate a command's arguments, so only NUL counts there.
+    if planned and any(unicodedata.category(char) in {"Cc", "Cs"} for char in artifact):
+        yield f"artifact {artifact!r} holds a control character or an invalid one"
+        return
+    if planned and any(char == "\0" or unicodedata.category(char) == "Cs" for char in command):
+        yield f"command {command!r} holds a control character or an invalid one"
         return
     path_failure = artifact_path_form_failure(artifact)
     if path_failure:
@@ -545,6 +559,55 @@ def _write_json(target: Path, value: object) -> None:
     temporary.replace(target)
 
 
+class _NeverStarted(Exception):
+    """The command could not be launched, so it says nothing about its program."""
+
+
+def _run_command(
+    repo: Path, change_id: str, head_sha: str, manifest: dict, reviewers: set[str],
+    kind: str, command: str, artifact: str, how: dict,
+) -> tuple[dict, str | None]:
+    """Run one command and judge it: its evidence fields, and why it did not
+    pass or None. Raises `_NeverStarted` when the launch itself failed; any
+    other exception happened after the program started."""
+    try:
+        holder = tempfile.TemporaryDirectory()
+    except OSError as exc:
+        raise _NeverStarted(str(exc)) from exc
+    with holder as directory:
+        scratch = Path(directory)
+        try:
+            argv = argv_for(command)
+            pytest_probe = (kind == "adversarial" and how["route"] == "direct"
+                            and runs_pytest(command))
+            # With undecodable bytes replaced, only the launch raises these two.
+            completed = subprocess.run(
+                argv, cwd=str(repo), stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, text=True, errors="replace",
+                timeout=PROBE_RUN_TIMEOUT,
+                env=_pytest_probe_env(scratch) if pytest_probe else None,
+            )
+        except (ValueError, OSError) as exc:
+            raise _NeverStarted(str(exc)) from exc
+        output = completed.stdout or ""
+        evidence: dict = {}
+        failure = None
+        if completed.returncode != 0:
+            failure = f"`{command}` exited {completed.returncode}"
+        elif kind == "adversarial" and how["route"] != "direct":
+            evidence, failure = _runner_evidence(
+                repo, change_id, head_sha, manifest, reviewers, command, artifact,
+                how, output,
+            )
+        elif pytest_probe:
+            failure = (_pytest_summary_failure(command, output)
+                       or _pytest_own_pass_failure(command, repo, artifact, scratch))
+    detail = output.strip()
+    if failure and detail:
+        failure += f"\n{detail[-4000:]}"
+    return evidence, failure
+
+
 def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) -> list[tuple[str, str]]:
     def progress(kind: str, state: str) -> None:
         try:
@@ -591,50 +654,27 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
                                "reused_run": {name: record[name] for name in
                                               ("head_sha", "ran_at", "content_digest")}})
             continue
-        pytest_probe = (kind == "adversarial" and how["route"] == "direct"
-                        and runs_pytest(command))
-        scratch = tempfile.TemporaryDirectory() if pytest_probe else None
         progress(kind, "started")
         try:
-            completed = subprocess.run(
-                argv_for(command), cwd=str(repo), stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT, text=True, timeout=PROBE_RUN_TIMEOUT,
-                env=_pytest_probe_env(Path(scratch.name)) if scratch else None,
-            )
-            own_pass = (_pytest_own_pass_failure(command, repo, artifact, Path(scratch.name))
-                        if scratch else None)
-        except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+            evidence, failure = _run_command(
+                repo, change_id, head_sha, manifest, reviewers, kind, command, artifact, how)
+        except _NeverStarted as exc:
             progress(kind, "failed")
             return [(f"finalize.{kind}", f"execution failed: {exc}")]
-        finally:
-            if scratch:
-                scratch.cleanup()
-        output = completed.stdout or ""
-        detail = output.strip()
-        suffix = f"\n{detail[-4000:]}" if detail else ""
-        if completed.returncode != 0:
+        except BaseException as exc:
+            # The program started, so whatever stopped it, it did not pass.
             progress(kind, "failed")
-            return _failed_run(repo, digest, kind, artifact,
-                               f"`{command}` exited {completed.returncode}{suffix}")
-        execution = {
+            stopped = _failed_run(repo, digest, kind, artifact, f"execution failed: {exc}")
+            if isinstance(exc, (ValueError, OSError, subprocess.TimeoutExpired)):
+                return stopped
+            raise
+        if failure:
+            progress(kind, "failed")
+            return _failed_run(repo, digest, kind, artifact, failure)
+        executions.append({
             "kind": kind, "command": command, "artifact": artifact,
-            "result": "pass", "command_digest": _command_digest(command),
-        }
-        if kind == "adversarial" and how["route"] != "direct":
-            evidence, failure = _runner_evidence(
-                repo, change_id, head_sha, manifest, reviewers, command, artifact,
-                how, output,
-            )
-            if failure:
-                progress(kind, "failed")
-                return _failed_run(repo, digest, kind, artifact, f"{failure}{suffix}")
-            execution.update(evidence)
-        elif pytest_probe:
-            failure = _pytest_summary_failure(command, output) or own_pass
-            if failure:
-                progress(kind, "failed")
-                return _failed_run(repo, digest, kind, artifact, f"{failure}{suffix}")
-        executions.append(execution)
+            "result": "pass", "command_digest": _command_digest(command), **evidence,
+        })
         progress(kind, "passed")
 
     executions += [{"kind": "adversarial", "no_program": reason} for reason in valid.no_program]

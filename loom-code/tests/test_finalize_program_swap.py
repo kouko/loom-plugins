@@ -6,10 +6,14 @@ or the content changes.
 """
 from __future__ import annotations
 
+import io
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
+
+from loom_checker.command_handlers import finalize as finalize_handler
 
 from test_selection_finalize import CHANGE
 from test_selection_finalize import NO_PROGRAM
@@ -156,7 +160,128 @@ def test_command_that_never_started_is_not_recorded(tmp_path: Path) -> None:
     assert failed_lists(repo) == []
 
 
-@pytest.mark.parametrize("content", ["{broken", '{"a": 1}', "[1]", None],
+def test_interrupted_program_is_recorded(tmp_path: Path, monkeypatch) -> None:
+    """Stopping finalize-review while the program runs is not a pass either."""
+    repo = suite_repo(tmp_path)
+    supplied = review_input(tmp_path, PASSING, [item(FAILING)])
+    monkeypatch.chdir(repo)
+    run = subprocess.run
+
+    def interrupted(argv, *args, **kwargs):
+        if FAILING in argv and "timeout" in kwargs and kwargs.get("stderr") == subprocess.STDOUT:
+            raise KeyboardInterrupt
+        return run(argv, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        finalize_handler.cmd_finalize_review(
+            [CHANGE, "--input", str(supplied)], io.StringIO(), io.StringIO())
+
+    [recorded] = failed_lists(repo)
+    assert json.loads(recorded.read_text(encoding="utf-8")) == [FAILING]
+
+
+def test_undecodable_output_of_a_passing_program_is_accepted(tmp_path: Path) -> None:
+    repo = store_repo(tmp_path, {
+        "loud.py": "# concern: a defect\nimport os\nos.write(1, b'\\xff\\n')\n"})
+    loud = item(f"{PROBES}/loud.py", "python3 {}")
+
+    result = finalize(repo, review_input(tmp_path, PASSING, [loud]))
+
+    assert result.returncode == 0, result.stderr
+
+
+def store_repo(tmp_path: Path, files: dict[str, str]) -> Path:
+    repo = make_repo(tmp_path)
+    (repo / PROBES).mkdir(parents=True)
+    for name, text in files.items():
+        (repo / PROBES / name).write_text(text, encoding="utf-8")
+    commit_all(repo, "programs")
+    return repo
+
+
+ONE = "# concern: a defect\ndef test_it():\n    assert True\n"
+SUPPORT = """# concern: shared pieces of the programs
+from __future__ import annotations
+from contextlib import contextmanager
+from pathlib import Path
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+NAMES: list[str] = ["a", "b"]
+
+class Box:
+    size = 1
+    def grow(self) -> int:
+        return self.size + 1
+
+@pytest.fixture(autouse=True)
+def value():
+    return Box()
+
+@contextmanager
+def opened(path: Path = ROOT):
+    yield path
+"""
+
+
+def test_support_files_are_not_demanded(tmp_path: Path) -> None:
+    """A mistaken attempt to run one cannot lock the content either."""
+    repo = store_repo(tmp_path, {
+        "test_one.py": ONE, "helpers.py": SUPPORT, "conftest.py": SUPPORT,
+        "__init__.py": "# concern: marks the package\n"})
+    one = item(f"{PROBES}/test_one.py")
+    mistaken = finalize(repo, review_input(
+        tmp_path, PASSING, [item(f"{PROBES}/helpers.py"), one]))
+    assert mistaken.returncode == 1
+
+    result = finalize(repo, review_input(tmp_path, PASSING, [one]))
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("name, body", [
+    ("conftest.py", "def test_it():\n    assert True\n"),
+    ("__init__.py", "class TestIt:\n    def check(self):\n        assert True\n"),
+    ("cases.py", "import unittest\nclass Cases(unittest.TestCase):\n    pass\n"),
+    ("shared.py", "from base import test_shared\n"),
+    ("shared.py", "from base import *\n"),
+    ("alias.py", "from base import attack\ntest_alias = attack\n"),
+    ("script.py", "def attack():\n    assert True\nif __name__ == '__main__':\n    attack()\n"),
+    ("script.py", "assert True\n"),
+    ("script.py", "def attack():\n    assert True\n_ = attack()\n"),
+    ("script.py", "def run(f):\n    f()\n@run\ndef attack():\n    assert True\n"),
+    ("script.py", "from base import attack as Path\n_ = Path('x')\n"),
+    ("script.py", "def attack(value=print(1)):\n    assert True\n"),
+    ("script.py", "class Attack:\n    assert True\n"),
+    ("script.py", "def broken(:\n"),
+], ids=["conftest-test", "init-test-class", "unittest-case", "imported-test", "star-import",
+        "assigned-test", "main-block", "bare-assert", "assigned-call", "running-decorator",
+        "shadowed-path", "default-call", "class-body", "unparseable"])
+def test_a_file_that_could_check_something_stays_demanded(
+    tmp_path: Path, name: str, body: str,
+) -> None:
+    repo = store_repo(tmp_path, {"test_one.py": ONE, name: f"# concern: a defect\n{body}"})
+
+    result = finalize(repo, review_input(tmp_path, PASSING, [item(f"{PROBES}/test_one.py")]))
+
+    assert result.returncode == 1
+    assert f"missing: {PROBES}/{name} " in result.stderr
+
+
+def test_custom_pytest_names_leave_no_file_exempt(tmp_path: Path) -> None:
+    """Under custom collection names any function may be a test."""
+    repo = store_repo(tmp_path, {
+        "test_one.py": ONE, "pytest.ini": "[pytest]\npython_functions = check_*\n",
+        "checks.py": "# concern: a defect\ndef check_it():\n    assert True\n"})
+
+    result = finalize(repo, review_input(tmp_path, PASSING, [item(f"{PROBES}/test_one.py")]))
+
+    assert result.returncode == 1
+    assert f"missing: {PROBES}/checks.py " in result.stderr
+
+
+@pytest.mark.parametrize("content", ["{broken",'{"a": 1}', "[1]", None],
                          ids=["not-json", "not-a-list", "not-paths", "unreadable"])
 def test_damaged_failed_list_refuses(tmp_path: Path, content: str | None) -> None:
     repo = suite_repo(tmp_path)
