@@ -87,7 +87,7 @@
   {
     "query": "are these tests really passing? I'm about to claim the task done",
     "should_trigger": false,
-    "rationale": "skill-collision case: pre-completion verification, should route to `superpowers:verification-before-completion`, NOT proposal-critique. Tests whether description distinguishes proposal-time critique from claim-time verification"
+    "rationale": "skill-collision case: pre-completion verification, should route to `whats-next` (outside a Loom change) or the station's own verification (inside one), NOT proposal-critique. Tests whether description distinguishes proposal-time critique from claim-time verification"
   },
   {
     "query": "this code is over-engineered — refactor it to be simpler",
