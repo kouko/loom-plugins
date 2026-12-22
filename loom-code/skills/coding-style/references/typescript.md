@@ -4,7 +4,8 @@
 
 - The opening is a leading `/** ... */` block or a run of `//` lines at the
   top of the file, before the first import. A `#!` line, when present, stays
-  first and the opening follows it.
+  first and the opening follows it. A Jest docblock such as
+  `/** @jest-environment jsdom */` also stays first and the opening follows it.
 
 ## Doc comments (public interface)
 

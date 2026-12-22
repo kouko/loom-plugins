@@ -3,7 +3,9 @@
 ## File opening
 
 - The opening is a leading `//` or `///` comment block at the top of the
-  file, before the first `import` statement.
+  file, before the first `import` statement. A `#!` line, or the
+  `// swift-tools-version:` line in a `Package.swift`, stays first when present
+  and the opening follows it.
 
 ## Doc comments (public interface)
 
