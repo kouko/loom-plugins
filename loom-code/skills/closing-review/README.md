@@ -7,6 +7,7 @@ Independently review completed work and generate evidence tied to the content th
 ## When to use
 
 Use this after Build finishes its required checks, or when functional changes have made earlier review evidence stale.
+
 ## What you get
 
 Reviewer findings, an independent acceptance test report when needed, and generated `docs/loom/<change-id>/attestation.json` when the retained verification steps pass. The attestation records which content and evidence were reviewed.
