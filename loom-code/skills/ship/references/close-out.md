@@ -30,7 +30,7 @@ step's observed result.
    question (a) bears on an Acceptance line, (b) reports that something that
    worked before the change has stopped working, or (c) names a harm the change
    introduces, such as data loss or a security risk. When it is unclear whether
-   an open question bears on an Acceptance line, ask the acceptance question.
+   an open question meets (a), (b) or (c), ask the acceptance question.
    Continue to the merge past every other open question, such as an input
    outside every Acceptance line or a failure that existed before the change,
    and list each one in the final report.

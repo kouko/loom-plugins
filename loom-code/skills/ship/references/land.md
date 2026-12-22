@@ -40,9 +40,10 @@ clarifying question or one sent after the content changed included, is a
 close-out request: land runs with `--close-out`, except as the `close-out`
 procedure's refusal section says.
 
-The request stands until the merge, a withdrawal, or a refusal that spends it;
-work the maintainer adds afterwards needs a new request. The close-out
-finishes unfinished plan tasks through `loom-code:build` first, then continues.
+The request stands until the merge, a withdrawal, or a refusal or step 5 finding
+that spends it under the `close-out` procedure; work the maintainer adds
+afterwards needs a new request. The close-out finishes unfinished plan tasks
+through `loom-code:build` first, then continues.
 On the trunk, or on a branch with no committed intent, this rule does not apply.
 
 On that acceptance, take the root of the change branch's worktree —

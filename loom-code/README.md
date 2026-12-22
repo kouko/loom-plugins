@@ -64,8 +64,9 @@ from this change flow; see their descriptions below.
   repairs failed checks itself, and asks first when your meaning is unclear, an
   Acceptance line has not passed, the spec defines a UI flow, or the report shows
   an effect on your existing data, something that stopped working, a harm the
-  change introduces, or a question about an Acceptance line. It lists the report's
-  other questions after the merge.
+  change introduces, or a question about an Acceptance line. It also asks when
+  it is unclear whether a question in the report is one of these, and lists the
+  report's other questions after the merge.
 - **Maintain** — outside an active unmerged change, an alert, CI or regression
   failure, or incident that arrives without a user's request to fix a bug is
   attached to a matching open intent, or a new one is created, and handed to

@@ -123,10 +123,15 @@ def _text(key: str) -> str:
         "something that worked before the change has stopped working, or (c) names a harm the "
         "change introduces, such as data loss or a security risk.", id="open-question-stops"),
     pytest.param(
-        "close-out", ("unclear whether an open question bears on an Acceptance line",
+        "close-out", ("unclear whether an open question meets (a), (b) or (c)",
                       "ask the acceptance question"),
-        "When it is unclear whether an open question bears on an Acceptance line, ask the "
+        "When it is unclear whether an open question meets (a), (b) or (c), ask the "
         "acceptance question.", id="unclear-question-asks"),
+    pytest.param(
+        "land", ("The request stands until", "the merge, a withdrawal",
+                 "a refusal or step 5 finding that spends it", "`close-out` procedure"),
+        "The request stands until the merge, a withdrawal, or a refusal or step 5 finding that "
+        "spends it under the `close-out` procedure.", id="request-stands-until"),
     # A1 positive: any other open question lets the merge go on and is reported afterwards
     pytest.param(
         "close-out", ("Continue to the merge", "past every other open question",
