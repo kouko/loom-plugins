@@ -10,6 +10,12 @@
 - Build runs the adversarial programs before the complete package suite. When acceptance testing is needed, it may start while that suite still runs; no reviewer starts before the suite passes, and a suite failure returns the change to Build.
 - The adversarial test guide (`adversarial.md`) now says what the checker does with `env`: pytest and shell commands may not start with it, and an option such as `env -i` is refused for a `.py` or `.sh` program and otherwise needs a reviewer confirmation. The checker's behaviour here is unchanged.
 
+## [3.111.1] — 2026-12-22 — Accept Chinese and Japanese principles
+
+- The product principles check accepts a signed PRINCIPLES.md with three full, distinct Chinese or Japanese sentences; it previously found 0 items because it counted only space-separated words.
+- Two Chinese or Japanese characters count as one word, rounded up, so an item written only in them needs at least five; a shorter slogan does not count. In a mixed item, other words and numbers are added. Items that differ only in punctuation count once.
+- The rejection message names the five-character minimum. Items without Chinese or Japanese characters are judged as before; a hand-spaced item of three or four characters no longer counts.
+
 ## [3.111.0] — 2026-12-22 — Shorter guidance, correctable probe commands
 
 - Station, reference and agent guidance is shorter: a rule is stated once, without repeating it in neighbouring text or restating what the checker enforces. Apart from the changes below, station behaviour and guarantees are unchanged; no file was added to the skills or references.

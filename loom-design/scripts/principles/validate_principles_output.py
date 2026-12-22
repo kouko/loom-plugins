@@ -14,10 +14,11 @@ Valid iff:
      (`^\\s*(?:[-*+]|\\d+[.)])\\s+\\S`) so this validator and the checker
      that gates `kind: product` changes never disagree on the count.
      Substantive = at least 3 words once the bullet marker, punctuation
-     and case are normalised away; distinct = no two items normalise to
-     the same string. Counting raw lines let "it must be fast" three
-     times ratify a constitution (W2 adversary P04), so the count is of
-     what survives normalisation, not of what was typed.
+     and case are normalised away, where two Chinese or Japanese
+     characters count as one word, rounded up; distinct = no two items
+     normalise to the same string. Counting raw lines let "it must be
+     fast" three times ratify a constitution (W2 adversary P04), so the
+     count is of what survives normalisation, not of what was typed.
   3. When present, `ratified-by:` matches the grammar
      `ratified-by: <name> <YYYY-MM-DD>` — a non-empty name, a single
      space, then a date that `date.fromisoformat` accepts (`2026-13-45`
@@ -44,6 +45,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -57,7 +59,7 @@ _REQUIRED_SECTIONS = [
 _MIN_NON_NEGOTIABLES = 3
 
 # --- non-negotiables counting -------------------------------------------
-# Kept byte-identical to loom_checker.py's unratified_reason() on purpose
+# Same logic as loom_checker.py's unratified_reason() on purpose
 # (see module docstring point 2); the two live in plugins that cannot
 # import each other, and test_principles_checker_parity.py runs both over
 # one fixture table so a drift is a failing test rather than a silent
@@ -67,16 +69,42 @@ _LIST_MARKER = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 _PUNCTUATION = re.compile(r"[^\w\s]+")
 _MIN_WORDS_PER_ITEM = 3
 
+# One Chinese or Japanese character: iteration marks and U+3007, hiragana,
+# katakana with its long mark, and Han with extensions and compatibility forms.
+_CJK_CHAR = re.compile(
+    r"([\u3005-\u3007\u303b\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fc-\u30ff"
+    r"\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
+    r"\U00020000-\U0003ffff])"
+)
+
+# In an item holding such a character, `_` is punctuation too.
+_CJK_PUNCTUATION = re.compile(r"[\W_]+")
+
+# Two Chinese or Japanese characters count as one word, rounded up.
+_MIN_CJK_CHARS_PER_ITEM = 2 * _MIN_WORDS_PER_ITEM - 1
+
 
 def _normalise_item(line: str) -> str:
     body = _LIST_MARKER.sub("", line)
+    # NFKC gives composed, decomposed and half-width kana one form.
+    folded = unicodedata.normalize("NFKC", body)
+    if _CJK_CHAR.search(folded):
+        spaced = _CJK_PUNCTUATION.sub(" ", folded.lower())
+        return re.sub(rf" ?{_CJK_CHAR.pattern} ?", r"\1", spaced).strip()
     return " ".join(_PUNCTUATION.sub(" ", body.lower()).split())
+
+
+def _word_count(item: str) -> int:
+    """Space-separated words, plus one per two Chinese or Japanese characters."""
+    words = len(_CJK_CHAR.sub(" ", item).split())
+    return words + (len(_CJK_CHAR.findall(item)) + 1) // 2
 
 
 def substantive_non_negotiables(body: str) -> list[str]:
     """The normalised items that actually say something, de-duplicated.
 
-    An item under three words is a slogan, not a commitment, and two items
+    An item under three words (five characters in Chinese or Japanese, which
+    put no spaces between words) is a slogan, not a commitment, and two items
     that normalise to the same string are one item typed twice."""
     seen: set[str] = set()
     kept: list[str] = []
@@ -84,7 +112,7 @@ def substantive_non_negotiables(body: str) -> list[str]:
         if not _LIST_ITEM.match(line):
             continue
         item = _normalise_item(line)
-        if len(item.split()) < _MIN_WORDS_PER_ITEM or item in seen:
+        if _word_count(item) < _MIN_WORDS_PER_ITEM or item in seen:
             continue
         seen.add(item)
         kept.append(item)
@@ -137,8 +165,10 @@ def _check_non_negotiables_count(text: str) -> list[str]:
     if n < _MIN_NON_NEGOTIABLES:
         return [
             f"'## Non-negotiables' has {n} list item(s) that are both at "
-            f"least {_MIN_WORDS_PER_ITEM} words long and distinct from each "
-            f"other; the contract requires at least {_MIN_NON_NEGOTIABLES} "
+            f"least {_MIN_WORDS_PER_ITEM} words long (at least "
+            f"{_MIN_CJK_CHARS_PER_ITEM} characters in Chinese or Japanese) "
+            f"and distinct from each other; the contract "
+            f"requires at least {_MIN_NON_NEGOTIABLES} "
             f"(a bullet `-`/`*`/`+` or an ordered `1.`/`1)` entry) — this is "
             f"the exact rule loom-code's checker recomputes to gate a "
             f"`kind: product` change, so a file under this count is never "

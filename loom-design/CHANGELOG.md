@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.33.1] — 2026-12-22 — Accept Chinese and Japanese principles
+
+- The PRINCIPLES.md validator accepts three full, distinct Chinese or Japanese sentences; it previously found 0 items because it counted only space-separated words. Its count matches loom-code 3.111.1.
+- Two Chinese or Japanese characters count as one word, rounded up, so an item written only in them needs at least five; a shorter slogan does not count. In a mixed item, other words and numbers are added. Items that differ only in punctuation count once.
+- The rejection message names the five-character minimum. Items without Chinese or Japanese characters are judged as before; a hand-spaced item of three or four characters no longer counts.
+
 ## [2.33.0] — 2026-12-22 — Read capture-intent in step order
 
 - The capture-intent entry follows the run: ask, write the intent, restate and confirm, save and hand off. Each field rule is stated once.
