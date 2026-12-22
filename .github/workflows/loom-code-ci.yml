@@ -39,6 +39,10 @@ on:
       # a drift in a non-loom-code plugin merges ungated (fail-open).
       - '**/.claude-plugin/plugin.json'
       - '**/.codex-plugin/plugin.json'
+      # tests/test_file_preview_registration.py compares the Claude Code and
+      # Codex plugin lists, so an edit to either must fire this gate too.
+      - '.claude-plugin/marketplace.json'
+      - '.agents/plugins/marketplace.json'
       # Same rule for the pytest step: it runs every repository-level test,
       # and those test the WHOLE `scripts/` dir, so the trigger must be the
       # whole dir too. Enumerating filenames here is what already drifted
@@ -79,6 +83,8 @@ on:
       - 'docs/loom/**'
       - '**/.claude-plugin/plugin.json'
       - '**/.codex-plugin/plugin.json'
+      - '.claude-plugin/marketplace.json'
+      - '.agents/plugins/marketplace.json'
       - 'scripts/**'
       - 'tests/**'
       # Same repo-root drift-guard rationale as the pull_request trigger above.

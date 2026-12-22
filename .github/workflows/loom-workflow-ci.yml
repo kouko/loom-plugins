@@ -42,7 +42,7 @@ on:
       - 'tests/**'
       - 'loom-code/tests/**'
       - 'loom-design/tests/**'
-      - 'file-preview/tests/**'
+      - 'claude-only/file-preview/tests/**'
   push:
     branches: [main]
     paths:
@@ -54,7 +54,7 @@ on:
       - 'tests/**'
       - 'loom-code/tests/**'
       - 'loom-design/tests/**'
-      - 'file-preview/tests/**'
+      - 'claude-only/file-preview/tests/**'
 
 permissions:
   contents: read

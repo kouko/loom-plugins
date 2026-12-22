@@ -4,6 +4,12 @@ All notable changes to the file-preview plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] — 2026-12-22 — offered to Claude Code only
+
+- No change to the preview itself. The plugin moved to `claude-only/file-preview/`, so installing the whole repository in Antigravity CLI no longer installs it.
+- Codex now has its own `loom` plugin list, which leaves `file-preview` out.
+- Claude Code users update as before; no reinstall is needed.
+
 ## [0.2.1] — 2026-12-07 — document the herdr link setting
 
 - Docs only, no code change: the READMEs now explain that in herdr, which Claude Code does not recognize as supporting clickable links, a reply path shows as `path (url)` and a plain click does not open the preview.

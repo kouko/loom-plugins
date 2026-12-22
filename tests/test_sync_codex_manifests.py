@@ -272,11 +272,21 @@ def test_scaffold_does_not_clobber_existing_codex(tmp_path):
 # must not drift. Manifest-sync eligibility ≠ runtime availability.
 # The one exception is a plugin declared in CLAUDE_ONLY: a Claude Code mod that
 # ships no other host's manifest (checked below).
+# It lives one folder down, in claude-only/: agy installs every top-level plugin
+# folder of the repository and skips deeper ones.
 def _repo_plugin_dirs() -> set:
-    """Every top-level dir that ships a Claude plugin manifest."""
+    """Repo-relative path of every plugin folder, top-level or one level down."""
     root = Path(__file__).resolve().parent.parent
-    return {p.parent.parent.name
-            for p in root.glob("*/.claude-plugin/plugin.json")}
+    return {p.parent.parent.relative_to(root).as_posix()
+            for pattern in ("*/.claude-plugin/plugin.json",
+                            "*/*/.claude-plugin/plugin.json")
+            for p in root.glob(pattern)}
+
+
+def _claude_only_dirs() -> set:
+    import sync_codex_manifests as m
+
+    return {f"claude-only/{name}" for name in m.CLAUDE_ONLY}
 
 
 def test_claude_only_plugins_are_excluded_and_ship_no_other_host_manifest():
@@ -286,17 +296,21 @@ def test_claude_only_plugins_are_excluded_and_ship_no_other_host_manifest():
     assert "file-preview" in m.CLAUDE_ONLY
     assert not set(m.CLAUDE_ONLY) & set(m.CODEX_ELIGIBLE)
     root = Path(__file__).resolve().parent.parent
-    for name in m.CLAUDE_ONLY:
+    for name in _claude_only_dirs():
         plugin = root / name
         assert (plugin / ".claude-plugin" / "plugin.json").is_file(), name
         for other in (".codex-plugin/plugin.json", "plugin.json", "package.json"):
             assert not (plugin / other).exists(), f"{name}/{other}"
+    top_level = {p.name for p in root.iterdir()
+                 for manifest in (".claude-plugin/plugin.json", "plugin.json")
+                 if (p / manifest).is_file()}
+    assert top_level == set(m.CODEX_ELIGIBLE), "agy installs every top-level plugin"
 
 
 def test_eligible_list_covers_every_repo_plugin():
     import sync_codex_manifests as m
 
-    expected = _repo_plugin_dirs() - set(m.CLAUDE_ONLY)
+    expected = _repo_plugin_dirs() - _claude_only_dirs()
     assert expected, "filesystem scan found no plugins — glob broken?"
 
     eligible = set(m.CODEX_ELIGIBLE)
@@ -409,7 +423,7 @@ def test_all_eligible_codex_manifests_in_sync():
 
     # Sanity: the tuple mirrors the on-disk plugin census
     # (see test_eligible_list_covers_every_repo_plugin).
-    assert set(m.CODEX_ELIGIBLE) == _repo_plugin_dirs() - set(m.CLAUDE_ONLY)
+    assert set(m.CODEX_ELIGIBLE) == _repo_plugin_dirs() - _claude_only_dirs()
 
     # Fold MISSING (no .codex-plugin manifest yet) into the offender list so a
     # future eligible plugin added before it is scaffolded fails CLEANLY (named),
@@ -744,6 +758,7 @@ def _descriptions(node):
 def test_no_manifest_description_names_the_removed_refusing_gate():
     """The publication floor moved to GitHub; no description may name a gate."""
     manifests = [REPO_ROOT / ".claude-plugin" / "marketplace.json"]
+    manifests += [REPO_ROOT / d / ".claude-plugin/plugin.json" for d in sorted(_claude_only_dirs())]
     manifests += sorted(REPO_ROOT.glob("*/plugin.json"))
     manifests += sorted(REPO_ROOT.glob("*/.claude-plugin/plugin.json"))
     manifests += sorted(REPO_ROOT.glob("*/.codex-plugin/plugin.json"))

@@ -80,6 +80,8 @@ CODEX_ELIGIBLE = ("loom-code", "loom-design", "loom-workflow")
 
 # Claude Code mods published from the same marketplace that ship only the Claude
 # manifest: no Codex, agy or OpenCode copy, so this engine never derives one.
+# Each lives in ``claude-only/<name>/``, where agy's whole-repository install,
+# which takes every top-level plugin folder, does not reach it.
 CLAUDE_ONLY = ("file-preview",)
 
 # agy keeps a plugin's ``rules/AGENTS.md`` active in every session; Claude Code

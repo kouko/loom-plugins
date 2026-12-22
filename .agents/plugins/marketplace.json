@@ -1,0 +1,44 @@
+{
+  "name": "loom",
+  "interface": {
+    "displayName": "Loom"
+  },
+  "plugins": [
+    {
+      "name": "loom-workflow",
+      "source": {
+        "source": "local",
+        "path": "./loom-workflow"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "loom-code",
+      "source": {
+        "source": "local",
+        "path": "./loom-code"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "loom-design",
+      "source": {
+        "source": "local",
+        "path": "./loom-design"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

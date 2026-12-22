@@ -7,7 +7,7 @@
 # in tests/local/ so the package suite and CI skip it.
 #
 # Usage:
-#   bash file-preview/tests/local/test-file-preview-engine.sh
+#   bash claude-only/file-preview/tests/local/test-file-preview-engine.sh
 
 set -euo pipefail
 

@@ -26,7 +26,7 @@ ignored file nested there fails: its files are walked on disk, because git run
 in a gitlink folder may answer for the outer repository. A repository under an
 ignored name is not listed and passes.
 
-`<plugin>` is a top-level folder named in this repository's marketplace.json:
+`<plugin>` is a folder this repository's Claude marketplace.json gives as a source:
 other folders holding a `skills/` directory, such as test fixtures or records
 under `docs/`, are not plugins.
 """
@@ -41,13 +41,13 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-PLUGIN_NAMES = [
-    plugin["name"]
+PLUGIN_FOLDERS = [
+    plugin["source"].removeprefix("./").rstrip("/")
     for plugin in json.loads(
         (REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8")
     )["plugins"]
 ]
-PLUGIN_FOLDER = rf"^(?:{'|'.join(map(re.escape, PLUGIN_NAMES))})"
+PLUGIN_FOLDER = rf"^(?:{'|'.join(map(re.escape, PLUGIN_FOLDERS))})"
 NESTED_SKILL_FILE = re.compile(rf"{PLUGIN_FOLDER}/skills/[^/]+/[^/]+/[^/]+/")
 HOLDS_SKILL_CONTENT = re.compile(rf"{PLUGIN_FOLDER}(?:/skills(?:/|\Z)|\Z)")
 
@@ -320,6 +320,11 @@ def test_flat_ignored_and_non_plugin_paths_pass(tmp_path):
 
     assert_skill_folders_flat(repo)
     assert nested_skill_paths(["docs/loom/change/loom-code/skills/x/assets/sub/f.md"]) == []
+
+
+def test_nested_folder_in_a_claude_only_plugin_is_found():
+    nested = "claude-only/file-preview/skills/x/assets/sub/f.md"
+    assert nested_skill_paths([nested]) == [nested]
 
 
 def test_symlink_outside_plugin_scope_passes(tmp_path):

@@ -52,6 +52,9 @@ REQUIRED_TRIGGERS = {
         "tests/hooks/test_new.py",
         "loom-code/tests/test_new.py",
         "scripts/run_package_tests.py",
+        # Read by tests/test_file_preview_registration.py.
+        ".claude-plugin/marketplace.json",
+        ".agents/plugins/marketplace.json",
     ],
     "loom-design-ci.yml": [
         "loom-design/tests/spec/test_new.py",
