@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import errno
+import io
 import json
 import re
 import subprocess
@@ -232,6 +233,50 @@ def test_old_readable_scope_field_is_not_treated_as_confinement_consent():
     result = review.discover("codex", "/repo", record,
                              runner=lambda *a, **k: pytest.fail("spawned"))
     assert result["reason"] == "consent-missing-or-stale"
+
+
+def check_consent_only(record, tmp_path, monkeypatch):
+    def launched(*args, **kwargs):
+        raise AssertionError("external process started")
+
+    monkeypatch.setattr(review.subprocess, "Popen", launched)
+    path = tmp_path / "consent.json"
+    path.write_text(json.dumps(record))
+    out = io.StringIO()
+    # stdin=None: reading it would raise, so the check cannot wait on a packet.
+    code = review.main(["--check-consent", "--executor", "codex", "--scope", "/repo",
+                        "--model", "gpt-6.1-sol", "--effort", "high", "--family", "openai",
+                        "--consent-record", str(path)], stdin=None, out=out)
+    return code, json.loads(out.getvalue())
+
+
+def test_check_only_valid_record_reports_ready(tmp_path, monkeypatch):
+    code, result = check_consent_only(consent(), tmp_path, monkeypatch)
+    assert code == 0
+    # Not "completed": that status means a review ran.
+    assert result["status"] == "consent-record-complete"
+    assert "Nothing was launched" in result["detail"]
+    assert "grants no authorization" in result["detail"]
+
+
+@pytest.mark.parametrize("change, expected", [
+    ({"authorization_source": {
+        "kind": "direct-user-request", "quote": "PRIVATE yes, go ahead",
+        "target": "this change", "selected_executor": "codex"}},
+     ["authorization_source.quote", "must name the executor 'codex'", "accepted-selection"]),
+    ({"review_root": "/other"}, ["review_root", "'/repo'"]),
+    ({"disclosures": {"cost": True}}, ["disclosures.vendor_egress"]),
+    ({"effort": "low"}, ["effort", "'high'"]),
+])
+def test_check_only_wrong_source_names_field_and_launches_nothing(
+        change, expected, tmp_path, monkeypatch):
+    code, result = check_consent_only({**consent(), **change}, tmp_path, monkeypatch)
+    assert code == 1
+    assert result["status"] == "failed"
+    assert result["reason"] == "consent-missing-or-stale"
+    for text in expected:
+        assert text in result["detail"]
+    assert "PRIVATE" not in json.dumps(result)
 
 
 def test_codex_discovery_probe_and_review_observe_exact_profile():
