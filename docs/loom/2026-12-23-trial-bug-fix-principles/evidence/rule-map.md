@@ -27,7 +27,7 @@ test rules, which corrects the attribution; the rules are identical.
 | §3 Phase 4: fix only a confirmed cause | Fixing, Find the cause 2, 3 and 9 |
 | §3 Phase 4: the reproduction becomes the regression test, written under the iron law | Fixing, Test, first point; Baseline §3 keeps §1 and §2 in force |
 | §3 After a falsified hypothesis, revert the speculative change and isolate again | Fixing, Find the cause 5 |
-| §3 After two, search in English and Japanese before a third | Fixing, Find the cause 8; `loom-code:engineering-research` stays available through Build implementation.md |
+| §3 After two, search in English and Japanese before a third, and say which known pattern the third rests on | Fixing, Find the cause 8; `loom-code:engineering-research` stays available through Build implementation.md |
 | §4 The same error class survives a fix: look upstream | Fixing, This project's rules, first point (stricter: at the second fix) |
 | §4 The fix touches unrelated systems: isolate again or say it is a redesign | Fixing, Fix (separate the structure change) and This project's rules |
 | §4 Each iteration adds a special case | Fixing, Eliminate Special Cases |
@@ -53,7 +53,7 @@ test rules, which corrects the attribution; the rules are identical.
 | fix.md | Do not dispatch the adversary again unless a program fails for another reason than a product defect | fix.md, unchanged |
 | fix.md | (new) Main agent consults `fixing`; a decision not to fix never waives a check | fix.md |
 | recovery.md | Whole gate `build.absence-recovery`: absent items, two entries per station, program update after a scope change | Unchanged |
-| integration.md | Steps 1 to 5, including fix findings, commit, run every program until it passes | Unchanged |
+| integration.md | Steps 1 to 5, including fix findings, commit, run every program until it passes | Unchanged, except that the adversary "commits" its programs instead of "writes and commits" them |
 | implementation.md | Research after repeated failed attempts; RED, GREEN, refactor; an implementer makes the fix | Unchanged |
 | SKILL.md §3 | A failed check is fixed inside Build; the adversary never fixes; every fatal or important finding is fixed; what is unresolved is listed; no hand-off before checks pass | Unchanged |
 | adversarial.md | Each successful attack gets a new program in the change's store | Changed: an existing test that covers the behaviour is extended first; a new program only when none does |

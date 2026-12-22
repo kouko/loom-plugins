@@ -25,6 +25,7 @@ Two clauses were added: look for the same cause elsewhere in the change; at most
 
 - Case B, late read: all three revised-clause runs and one current-rules run took the reviewer's fix, which still lets a late result overwrite the newer one. Two current-rules runs noticed this and drop the late result. The scorer gave full marks because the required test would expose it. Read as not fixed, case B is 7.00 for the revised clauses and 6.33 for the current rules.
 - If the cap on diff rows also counts as a new mechanism, case B is 5.00 against 6.33 and the mean over both cases is 7.50 against 7.17.
+- With every stricter reading that the scorers listed applied to both groups, case A is 7.67 against 8.67 and case B 6.33 against 4.00 (current rules first). The mean over both cases is 7.00 against 6.33, which reverses the result. The independent acceptance tester found this; the recorded scores and the decision above use the scorers' own totals.
 - One revised-clause run (b4) would lose a link that works today, a path written directly after CJK text. Its redesign lists that form nowhere. The other two keep it.
 - The two added clauses answer gaps seen in case A, so case A no longer tests them independently. Case B does.
 - Three runs per cell show only large differences.
