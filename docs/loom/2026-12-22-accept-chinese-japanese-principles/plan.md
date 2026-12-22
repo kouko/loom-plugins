@@ -27,7 +27,7 @@ charter: 1.1
 
 ## Simplicity check
 - Put every new case in the parity table and leave the loom-code test file alone — taken
-- Count each run of characters separately — declined: mixed items such as `A快B速` would pass
+- Count each run of characters separately — declined: rounding up each run overcounts scattered characters, so `簡 單 好 用` would pass
 
 ## Questions asked
 ① — what — 這是你要的嗎？
