@@ -1,7 +1,7 @@
 # 簡化 loom-code 的 skill 說明 — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 4074421cd19ca355cd88da3bf66c3269b9bd4ef7.
-First run at 70fab00fce5ead2fd422f4683b76ccc20c978a4d; the re-run is the last section.
+Tried on 2026-12-22, in a clean copy of the project at 654eeda3d1e800dbebcefa96af7d3098bab57523.
+First run at 70fab00fce5ead2fd422f4683b76ccc20c978a4d; the two re-runs are the last sections.
 
 Setup: `git clone` of the branch into a scratch directory; the base
 3ac512b58 (`origin/main`) was checked out beside it as a second worktree of
@@ -124,3 +124,13 @@ their numbers for the re-tested lines.
 - 8: re-tested — 67018 -> 61211 words, 5,807 fewer; 104 -> 102 files; the only added files in the change are its own intent, plan, report and evidence. The restored limit was in the base text ("One task permits at most two completed redispatches"), so it is not a new rule.
 - 9: carried over — the fix touches no README, and a search of the root and loom-code READMEs for the redispatch limit finds nothing.
 - 10: re-tested — the same ten test files: `329 passed in 16.67s`. The complete suite is still left to `finalize-review`.
+
+## Re-run on 2026-12-22 after a trunk sync, at 654eeda3d1e800dbebcefa96af7d3098bab57523
+Delta since the last tested content: an attestation commit and the merge of
+main 100217459 (loom-workflow git-memory). `git diff --stat daa7e1d44 654eeda3d -- loom-code`
+is empty. Fresh `git clone`; `claude plugin validate loom-code`: `Validation
+passed`; the launcher ran the dispatch resolver from it (exit with a decision).
+
+- 1, 2, 3, 4, 5, 6, 7, 8: carried over — every file these lines name is under `loom-code/`, where the sync changed nothing.
+- 9: re-tested — read the CLI sections of the three loom-code READMEs and the full root `README.md` diff against both parents. All three READMEs still name closing review as the one station consumer and `contract` as a manual check. Against daa7e1d44 the root README changes only the two loom-workflow version strings (5.39.0); against main 100217459 it changes only this change's loom-code passages. No conflict marker remains. loom-code shows 3.110.0 and loom-workflow 5.39.0 in the root table, the root sections, their own READMEs and their manifests.
+- 10: re-tested — the ten test files of section 10 plus `loom-workflow/tests/scripts/test_release_metadata.py`: `344 passed in 12.85s`. The complete suite is still left to `finalize-review`.
