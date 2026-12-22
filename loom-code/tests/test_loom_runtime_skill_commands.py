@@ -22,6 +22,9 @@ def test_plugin_script_commands_use_repair_launcher() -> None:
     plan = texts[ROOT / "skills/write-plan/SKILL.md"]
     assert ('"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair '
             '--script checked_readonly.py contract --require 2.1') in plan
+    dispatch = texts[ROOT / "skills/closing-review/references/reviewer-dispatch.md"]
+    assert ('"<loom-code>/scripts/loom-python" --ready '
+            '--script checked_readonly.py reviewer-count <change-id>') in dispatch
     assert ('"<loom-code>/scripts/loom-python" --repair '
             '--script external_review.py') in texts[ROOT / "skills/external-review/SKILL.md"]
     assert ('"<loom-code>/scripts/loom-python" --repair '

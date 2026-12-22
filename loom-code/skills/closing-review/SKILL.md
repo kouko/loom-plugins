@@ -112,8 +112,7 @@ testers and reviewers as required in §2.
 When acceptance testing is needed, finish it and commit its report (§3) before
 dispatching the first reviewers. Use the [report format](references/acceptance-test-report.md)
 for independent testing. Then apply the convergence and dispatch procedures
-with the [CLI result guide](references/cli-results.md) and
-[review lenses](references/lenses.md).
+with the [review lenses](references/lenses.md).
 
 For text probes, read [the runner and Swift evidence requirements](references/probe-evidence.md)
 before preparing reviewer packets.
