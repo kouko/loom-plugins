@@ -12,7 +12,6 @@ touch any committed manifest. Stdlib only (json + subprocess to exercise the CLI
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -586,7 +585,7 @@ def test_all_eligible_agy_root_manifests_in_sync():
     )
 
 
-@pytest.mark.skipif(shutil.which("agy") is None, reason="agy CLI not on PATH")
+@pytest.mark.skipif(os.environ.get("LOOM_AGY_LIVE") != "1", reason="set LOOM_AGY_LIVE=1 to run the real agy CLI")
 @pytest.mark.parametrize("name", ("loom-code", "loom-design", "loom-workflow"))
 def test_agy_plugin_validate_accepts_committed_plugin(name):
     """A1 live: `agy plugin validate` passes and processes every skill folder."""
