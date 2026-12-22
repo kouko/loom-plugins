@@ -1,7 +1,7 @@
 ---
 name: ship
 description: |
-  Open or reuse a PR awaiting merge; verify checks. Use after closing-review, normally with a matching attestation, or when the user asks in any words to finish or merge the current branch.
+  Open or reuse a PR awaiting merge; verify checks. Use after closing-review, normally with a matching attestation, or when asked to finish or merge.
 version: 1.1.0
 ---
 
