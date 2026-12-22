@@ -1,0 +1,138 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-trial-bug-fix-principles",
+  "content_digest": "adc5388ca9598faf0dbbe6e8e4ea6e51079caf6e",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "6aa617c81f9a555654aff1a97ef15939ca99443b",
+        "ran_at": "2026-12-22T18:32:35.420281+00:00",
+        "content_digest": "adc5388ca9598faf0dbbe6e8e4ea6e51079caf6e"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python3 -m pytest loom-code/tests/test_adversary_protocol.py",
+      "artifact": "loom-code/tests/test_adversary_protocol.py",
+      "result": "pass",
+      "command_digest": "4974910cfdc81f681fe2e6a9519266b5df0ff8f4c904075dcd9d0d13fbcbf567"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "claude-r2-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "b130ed93d221e996760cb84493da37af5c5863dd",
+      "review_target_sha": "ed0108931fdc1f2e0c544679ce60d8c841a61134",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/build/references/adversarial.md :: same dispatch and commits it, and nothing else in the test changes.",
+          "text": "The sentence also covers a test that receives a case, so 'nothing else in the test changes' literally excludes the added case.",
+          "fix": "Write: 'and, apart from an added case, nothing else in the test changes.'"
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/agents/adversary.md :: attack_points",
+          "text": "The protocol counts attacks that earned a case, but the return field is still earned_a_program.",
+          "fix": "Rename the field to earned_a_case here and in the test that pins it."
+        }
+      ]
+    },
+    {
+      "reviewer": "claude-r2-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "b130ed93d221e996760cb84493da37af5c5863dd",
+      "review_target_sha": "ed0108931fdc1f2e0c544679ce60d8c841a61134",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_adversary_protocol.py:74",
+          "text": "Unfixed from round 1: the helper misses a recipe that sends every red case to 'the change's store' without the literal path.",
+          "fix": "Also match 'change's store', or narrow the test's name and docstring to the literal path."
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_adversary_protocol.py:9",
+          "text": "Unfixed from round 1: the docstring says the protocol's sentences are not pinned, but every listed fragment must stay in the protocol.",
+          "fix": "State in the docstring that PROCEDURE_FRAGMENTS must stay in the protocol and be updated together with it."
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/skills/build/references/adversarial.md:86",
+          "text": "'Nothing else in the test changes' literally excludes the case that the same sentence says the test may receive.",
+          "fix": "Write 'and, apart from that case, nothing else in the test changes'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "naming",
+          "anchor": "loom-code/agents/adversary.md:53",
+          "text": "The return field earned_a_program disagrees with the protocol's count of attacks that earned a case.",
+          "fix": "Rename the field to earned_a_case together with the key the test checks."
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/skills/build/references/recovery.md:37",
+          "text": "If the reused test already had a concern: line, a resumed Build without the hand-off could dispatch the adversary again. The cost is a repeated attack; no check is skipped.",
+          "fix": "Write 'no adversarial program and no concern: line or added case in a reused test'."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "433f9a4493824c74b7f25d915a95f27f0a18fd46",
+  "tested_commit": "6aa617c81",
+  "reviewed_commit": "ed0108931fdc1f2e0c544679ce60d8c841a61134",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}
