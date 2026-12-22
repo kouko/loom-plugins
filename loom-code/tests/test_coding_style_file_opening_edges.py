@@ -1,8 +1,11 @@
 # concern: the coding-style file-opening check misreports a BOM-prefixed opening as missing, or lets an extensionless script with a shebang escape the check
-"""File-opening edge cases for the coding-style checker, run through its CLI:
-a UTF-8 byte-order mark before a real opening, scripts named without an
-extension that are identified by their shebang, and Python that does not parse
-(a NUL byte, or a syntax error after a single-quoted docstring)."""
+"""Test the coding-style checker on file-opening edge cases.
+
+The cases are a UTF-8 byte-order mark before a real opening, scripts named
+without an extension that are identified by their shebang, and Python that
+ast.parse rejects. They run the checker's CLI, except the NUL-byte case, which
+calls check_file directly so it can patch the parser.
+"""
 from __future__ import annotations
 
 import importlib.util
@@ -69,12 +72,12 @@ def test_nul_byte_python_file_does_not_crash(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "checker_minimal", checker)
     spec.loader.exec_module(checker)
 
-    def parse_as_python_3_11(*_args):
+    def parse_as_python_3_9(*_args):
         raise ValueError("source code string cannot contain null bytes")
 
     # Swap the checker's own `ast` name; patching the shared module would also
     # break pytest's failure reporting, which parses source with it.
-    monkeypatch.setattr(checker, "ast", SimpleNamespace(parse=parse_as_python_3_11, get_docstring=None))
+    monkeypatch.setattr(checker, "ast", SimpleNamespace(parse=parse_as_python_3_9, get_docstring=None))
     p = tmp_path / "tool.py"
     p.write_bytes(b'"""Print the greeting the deploy hook expects."""\nx = 1\x00\n')
     assert all(f.reason != MISSING for f in checker.check_file(p))

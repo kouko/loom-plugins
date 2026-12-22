@@ -19,6 +19,7 @@ CHECKER = PROVIDER / "scripts" / "checker_minimal.py"
 VALIDATOR = PROVIDER / "scripts" / "validate_header.py"
 DBT_REFERENCE = PROVIDER / "references" / "dbt-model.md"
 DEFERRAL_MARK = "待 dbt 整合後補足"
+SWIFT_FIRST_LINES = ("A `#!` line", "`// swift-tools-version:` line in a `Package.swift`")
 
 
 def _routes_dbt_model(text: str) -> bool:
@@ -164,8 +165,8 @@ def _states_line_length(text: str) -> bool:
     )
 
 
-def _keeps_shebang_first(text: str) -> bool:
-    return affirms(text, "stays first", "the opening follows it", "A `#!` line")
+def _keeps_shebang_first(text: str, *tool_lines: str) -> bool:
+    return affirms(text, "stays first", "the opening follows it", *(tool_lines or ("A `#!` line",)))
 
 
 def _forbids_author_date_changelog(text: str) -> bool:
@@ -211,11 +212,15 @@ def test_line_length_pin_rejects_negation():
         "Keep that whole sentence on the first line, within the project's configured line "
         "length, or PEP 8's 72 characters as a reference when the project configures none."
     )
-    shebang = "A `#!` line, when present, stays first and the opening follows it."
-    assert _keeps_first_line_unwrapped(wrap) and _states_line_length(length) and _keeps_shebang_first(shebang)
+    shebang = (
+        "A `#!` line, or the `// swift-tools-version:` line in a `Package.swift`, stays first when "
+        "present and the opening follows it."
+    )
+    assert _keeps_first_line_unwrapped(wrap) and _states_line_length(length)
+    assert _keeps_shebang_first(shebang, *SWIFT_FIRST_LINES)
     assert not _keeps_first_line_unwrapped(wrap.replace("Shorten", "Never Shorten", 1))
     assert not _states_line_length(length.replace("Keep", "Do not Keep", 1))
-    assert not _keeps_shebang_first(shebang.replace("stays", "never stays", 1))
+    assert not _keeps_shebang_first(shebang.replace("stays", "never stays", 1), *SWIFT_FIRST_LINES)
 
 
 def test_rule_states_first_line_one_sentence_no_wrap():
@@ -226,9 +231,15 @@ def test_rule_states_first_line_one_sentence_no_wrap():
 
 
 def test_swift_reference_keeps_shebang_first():
-    """A3 positive: the Swift reference keeps a `#!` line ahead of the opening."""
-    swift = PROVIDER / "references" / "swift.md"
-    assert _keeps_shebang_first(" ".join(swift.read_text(encoding="utf-8").split()))
+    """A3 positive: the Swift reference, like its siblings, keeps lines a tool requires first ahead of the opening."""
+    swift, typescript, shell = (
+        " ".join((PROVIDER / "references" / name).read_text(encoding="utf-8").split())
+        for name in ("swift.md", "typescript.md", "shell.md")
+    )
+    assert _keeps_shebang_first(swift, *SWIFT_FIRST_LINES)
+    assert _keeps_shebang_first(typescript)
+    assert _keeps_shebang_first(typescript, "`/** @jest-environment jsdom */`")
+    assert _keeps_shebang_first(shell, "`#compdef` line")
 
 
 def test_empty_file_not_reported(tmp_path):
