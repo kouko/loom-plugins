@@ -30,7 +30,7 @@ Wave 1 — rule text and checker edge fixes touch disjoint files and share no sy
 **W1-04 Parse-failure fallback reads an unclosed or long docstring in linear time**  after: W1-03  acceptance: 4, 5
 - Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/tests/test_coding_style_file_opening_edges.py
 - Test: A5 positive: unclosed_triple_quoted_opening_not_reported; negative: unparseable_empty_or_expression_string_reported. A4 positive: unparseable_single_quoted_docstring_not_reported; boundary: nul_byte_python_file_does_not_crash.
-- Risk: agent-decided — W1-03's grow-and-retry loop reports an unclosed triple-quoted opening the trunk checker accepts, and is quadratic (2.4 s at 10,000 lines); accept every triple-quoted opening as trunk does, and apply W1-03's rejections only to the single-quoted forms this change newly accepts. A first fix that guessed where an unclosed docstring ends failed acceptance testing on 16 of 699 variants.
+- Risk: agent-decided — W1-03's loop newly reports unclosed triple-quoted openings, quadratically; guessing their end failed acceptance (16 of 699). Accept every triple-quoted opening as trunk does; strict checks cover only newly accepted single-quoted forms.
 
 ## Simplicity check
 - Release metadata as a Build fix-round step instead of a planned task — taken
