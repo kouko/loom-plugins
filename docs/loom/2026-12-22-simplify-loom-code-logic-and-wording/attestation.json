@@ -1,0 +1,130 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-22-simplify-loom-code-logic-and-wording",
+  "content_digest": "082b796f8eb2dc53bff9cf6bb1d92dd06f4292d1",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "3631ff62dda20467075d86dabf474e6223e31622",
+        "ran_at": "2026-12-22T12:22:55.120528+00:00",
+        "content_digest": "082b796f8eb2dc53bff9cf6bb1d92dd06f4292d1"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python3 -m pytest loom-code/tests/test_graduation_spares_named_repository_test.py",
+      "artifact": "loom-code/tests/test_graduation_spares_named_repository_test.py",
+      "result": "pass",
+      "command_digest": "205301508b62d7a0ae60a56511540ed8d76282c1c8ab920d2c3ea72bed57a650"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "a07ea08d990ae32e9",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "5518974208458c9525eb9be55687f8917ccce9ae",
+      "review_target_sha": "73a6e8bf8c71ada0a966f9826f165b30957a3a7f",
+      "findings": []
+    },
+    {
+      "reviewer": "codex-round-2",
+      "vendor": "codex",
+      "model": "gpt-6.3-astra",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "5518974208458c9525eb9be55687f8917ccce9ae",
+      "review_target_sha": "73a6e8bf8c71ada0a966f9826f165b30957a3a7f",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/2026-12-22-simplify-loom-code-logic-and-wording/evidence/deletion-map.md:63",
+          "text": "issue: The new parenthetical says all four restrictions were stated in both base files. Only write-plan/SKILL.md:122-123 named all four. The base codex-first-contact.md:8-9 named a scaffold, copied contract and firing ledger, omitting the probe remote. The target correctly preserves all four restrictions.",
+          "fix": "Replace '(stated in both files)' with '(previously stated in write-plan/SKILL.md:122-123)'."
+        }
+      ],
+      "notes": [
+        "Fixed 1–4: both final plan checks are restored, including coverage of the dated-skip exception. Build records each observed outcome and graduation reads it with both closed deletion cases retained. Codex first contact excludes all four actions. Acceptance and native provenance specify direct evidence files.",
+        "Fixed 5–8: Cargo claims every subcommand and confirmation cannot rescue rejected forms. All four READMEs omit stale command totals. Ship describes the conditional push. The deletion map cites the correct adversarial commit instructions.",
+        "Recomputed 61,211 base and 53,999 target words. All 23 focused read-only tests passed. Independently checked Cargo routing and evidence-path matching. No complete suite, stored adversarial program or agy executable was run."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "codex",
+        "model": "gpt-6.3-astra",
+        "effort": "high",
+        "family": "openai",
+        "evidence_level": "observed-model-and-effort",
+        "observed_model": "gpt-6.3-astra",
+        "observed_effort": "high",
+        "output_digest": "6e9ecda8af3adc7836e7ad2ed3a9e063411b4a4c03868285f19fdf131ba1aa5e",
+        "reviewer": "codex-round-2",
+        "review_target_sha": "73a6e8bf8c71ada0a966f9826f165b30957a3a7f"
+      }
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "77fac12dd42b78a99ae32332623c9866870135cb",
+  "tested_commit": "3631ff62dda20467075d86dabf474e6223e31622",
+  "reviewed_commit": "73a6e8bf8c71ada0a966f9826f165b30957a3a7f",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    },
+    {
+      "acceptance": 10,
+      "status": "works"
+    }
+  ]
+}

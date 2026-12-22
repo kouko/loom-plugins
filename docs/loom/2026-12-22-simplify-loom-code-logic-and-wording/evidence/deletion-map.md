@@ -60,7 +60,7 @@ Links from historical `docs/loom` records to the four deleted root guides are le
 | Repeated skip rules, "narrow-change simplification belongs to finalization" | `SKILL.md:55-62` | `test_legacy_contract_removed.py`, `test_write_plan_station_text.py` |
 | "Step 0b" number | `SKILL.md`, "Codex only: installed hook check" | grep: no "0b" left in the skill |
 | Confirm the checker lists `push.contextual-body` | `ref/codex-first-contact.md`, trust gate step 1 | read; gate has no diff |
-| No scaffold, copied checker, probe remote or ledger (stated in both files) | `ref/codex-first-contact.md:3-5`, all four items; an earlier cut kept only scaffold and copy | read against the base |
+| No scaffold, copied checker, probe remote or ledger (previously stated in write-plan/SKILL.md:122-123) | `ref/codex-first-contact.md:3-5`, all four items; an earlier cut kept only scaffold and copy | read against the base |
 | Two-hook list, manifest selection, variable name | `hooks/hooks-codex.json` | read; it defines three hooks, so "two" was wrong |
 | Push hook activation and validation description | none needed: descriptive, no agent instruction | read |
 | "Every other command is blocked" | false; replaced by the last paragraph of `ref/codex-first-contact.md` | hook run, three commands |
