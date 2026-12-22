@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-CHECKER = Path(__file__).resolve().parents[5] / "loom-code/skills/coding-style/scripts/checker_minimal.py"
+CHECKER = Path(__file__).resolve().parents[2] / "loom-code/skills/coding-style/scripts/checker_minimal.py"
 
 
 def test_checker_nul_after_indented_block_completes(tmp_path):

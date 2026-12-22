@@ -7,9 +7,11 @@ Scope (spec REQ-5): exactly two prohibited comment patterns:
   2. comments that merely restate what the code does
 
 Those two patterns are read from lines holding only a `#` or `//` comment.
-Adjacent comment lines are one comment, judged as a whole and reported at its
-first line; an empty comment line ends it, and a leading shebang is not part of
-it. In Python only real comments count, not string content; Python that does
+A comment line continues the comment above when it has the same marker in the
+same column. The whole comment is judged once and reported at its first line;
+lines continuing a comment that follows code are not judged, as that comment is
+not. An empty comment line ends a comment, and a leading shebang is not part of
+one. In Python only real comments count, not string content; Python that does
 not tokenize is scanned like the other languages, where every line starting
 with a marker counts.
 
@@ -124,32 +126,54 @@ def _restates_code(comment: str, code: str) -> bool:
     return all(w in code_words or w in RESTATEMENT_VERBS for w in c_words)
 
 
-def _python_comment_rows(text: str) -> set[int] | None:
-    """Return the 0-indexed rows holding only a comment, or None if `text` does not tokenize."""
-    lines = text.split("\n")
-    rows = set()
+def _python_comment_columns(text: str) -> dict[int, int] | None:
+    """Map each 0-indexed row to its comment's column, or None if `text` does not tokenize."""
     try:
-        for token in tokenize.generate_tokens(io.StringIO(text).readline):
-            row, column = token.start
-            if token.type == tokenize.COMMENT and not lines[row - 1][:column].strip():
-                rows.add(row - 1)
-    except (tokenize.TokenError, SyntaxError, ValueError):
-        # Which of these a broken file raises differs between Python versions.
+        return {
+            token.start[0] - 1: token.start[1]
+            for token in tokenize.generate_tokens(io.StringIO(text).readline)
+            if token.type == tokenize.COMMENT
+        }
+    except (tokenize.TokenError, SyntaxError, ValueError, SystemError):
+        # Which of these a broken file raises differs between Python versions:
+        # 3.12 and 3.13 raise SystemError for a NUL byte after an indented block.
         return None
-    return rows
 
 
-def _comment_lines(text: str, suffix: str) -> list[str | None]:
-    """Return each line's comment text, or None for a line that is not a comment."""
+def _comment_lines(text: str, suffix: str) -> list[tuple[str | None, bool]]:
+    """Return each line's comment text and whether it continues the comment above.
+
+    The text is None for a line that is not only a comment. A comment continues
+    the one above when both have the same marker in the same column; the one
+    above may follow code. Outside tokenized Python, a marker inside a string
+    in that column of the code above is taken for a comment.
+    """
+    tokens = _python_comment_columns(text) if suffix in PYTHON_SUFFIXES else None
+    result: list[tuple[str | None, bool]] = []
+    above, above_column = "", None
     # Newline only, as the tokenizer counts lines: splitlines() also splits on
     # a form feed, which would shift every later line number.
-    comments = [_line_comment(line.strip()) for line in text.split("\n")]
-    if text.startswith("#!"):
-        comments[0] = None
-    rows = _python_comment_rows(text) if suffix in PYTHON_SUFFIXES else None
-    if rows is not None:
-        comments = [c if i in rows else None for i, c in enumerate(comments)]
-    return comments
+    for row, line in enumerate(text.split("\n")):
+        if row == 0 and line.startswith("#!"):
+            result.append((None, False))
+            continue
+        column = len(line) - len(line.lstrip())
+        comment = _line_comment(line.strip())
+        if tokens is not None and tokens.get(row) != column:
+            comment = None
+        continues = (
+            bool(comment)
+            and above_column in (None, column)
+            and above[column:column + 1] == line[column]
+            and bool(_line_comment(above[column:].strip()))
+        )
+        result.append((comment, continues))
+        above = line
+        # None: the column of a comment after code is unknown without tokens.
+        above_column = column if comment is not None else None
+        if tokens is not None:
+            above_column = tokens.get(row, -1)
+    return result
 
 
 def check_text(text: str, suffix: str = "") -> list[Finding]:
@@ -161,17 +185,15 @@ def check_text(text: str, suffix: str = "") -> list[Finding]:
     lines = text.split("\n")
     comments = _comment_lines(text, suffix)
     findings: list[Finding] = []
-    i = 0
-    while i < len(lines):
-        start = i
-        while i < len(lines) and comments[i]:
-            i += 1
-        if i == start:
-            i += 1
+    for start, (first, continues) in enumerate(comments):
+        if not first or continues:
             continue
+        end = start + 1
+        while end < len(lines) and comments[end][1]:
+            end += 1
         # splitlines() keeps a finding on one output line even when the
         # comment holds a form feed or another line separator.
-        comment = " ".join("\n".join(comments[start:i]).splitlines())
+        comment = " ".join("\n".join(c for c, _ in comments[start:end] if c).splitlines())
 
         if CHANGE_NARRATION_RE.search(comment):
             findings.append(
@@ -180,8 +202,8 @@ def check_text(text: str, suffix: str = "") -> list[Finding]:
             continue
 
         next_code = next(
-            (lines[j].strip() for j in range(i, len(lines))
-             if comments[j] is None and lines[j].strip()),
+            (lines[j].strip() for j in range(end, len(lines))
+             if comments[j][0] is None and lines[j].strip()),
             None,
         )
         if next_code is not None and _restates_code(comment, next_code):
@@ -230,11 +252,11 @@ def _is_single_quoted_docstring(line: str) -> bool:
 def _python_has_docstring(text: str) -> bool:
     try:
         return bool((ast.get_docstring(ast.parse(text)) or "").strip())
-    except (SyntaxError, ValueError, RecursionError):
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         # Code that does not parse still shows its opening as text: skip the
         # shebang, encoding and other leading `#` lines. Older Pythons (3.9)
         # raise ValueError, not SyntaxError, for a NUL byte; a very deep
-        # expression raises RecursionError.
+        # expression raises RecursionError or MemoryError.
         for line in text.splitlines():
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):

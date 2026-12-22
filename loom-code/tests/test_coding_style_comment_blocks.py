@@ -1,7 +1,7 @@
 """Test which lines the coding-style checker judges as a comment.
 
 Python string content is not a comment, and a comment wrapped over adjacent
-lines is judged once, from its first line. Every case runs the checker's CLI.
+lines in the same column is judged once, from its first line. Every case runs the checker's CLI.
 """
 from __future__ import annotations
 
@@ -51,6 +51,18 @@ def test_real_comment_reported(tmp_path, name, body, expected):
     assert _findings(tmp_path / name, body) == [f"{expected} change-narration comment: fixed the retry"]
 
 
+@pytest.mark.parametrize("body, line", [
+    ("retry = 1  # The host keeps a budget.\n# fixed the retry\nrun()\n", 3),
+    ("if retry:\n    # The host keeps a budget.\n# fixed the retry\n    run()\n", 4),
+    ('retry = "a # b"\n           # fixed the retry\nrun()\n', 3),
+], ids=["below-trailing-comment", "below-indented-comment", "below-marker-in-string"])
+def test_comment_not_aligned_with_one_above_reported(tmp_path, body, line):
+    """A comment that does not line up with a comment above it is judged on its own."""
+    assert _findings(tmp_path / "column.py", OPENING + body) == [
+        f"{line}: change-narration comment: fixed the retry"
+    ]
+
+
 @pytest.mark.parametrize("name, body", [
     ("narration.py", OPENING + "# Hosts differ, so the\n# fixed runner records it.\nretry = 1\n"),
     ("restatement.sh", "# The payload was unreadable (no path\n# to check)\ncheck\n"),
@@ -82,7 +94,11 @@ def test_measured_true_kept(tmp_path, name, body, text):
     assert finding.endswith(f": restatement comment: {text}")
 
 
-def test_untokenizable_python_completes(tmp_path):
-    """Python the tokenizer rejects is still scanned line by line."""
-    body = OPENING + '# fixed the retry\nretry = 1\nTEXT = """never closed\n'
+@pytest.mark.parametrize("rest", [
+    'TEXT = """never closed\n',
+    "TEXT = " + "lambda: " * 5000 + "1\n",
+], ids=["tokenizer-rejects", "parser-runs-out-of-memory"])
+def test_untokenizable_python_completes(tmp_path, rest):
+    """Python the tokenizer or the parser rejects is still scanned."""
+    body = OPENING + "# fixed the retry\nretry = 1\n" + rest
     assert _findings(tmp_path / "broken.py", body) == ["2: change-narration comment: fixed the retry"]

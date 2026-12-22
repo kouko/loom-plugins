@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-CHECKER = Path(__file__).resolve().parents[5] / "loom-code/skills/coding-style/scripts/checker_minimal.py"
+CHECKER = Path(__file__).resolve().parents[2] / "loom-code/skills/coding-style/scripts/checker_minimal.py"
 
 
 @pytest.mark.parametrize("name, body", [
