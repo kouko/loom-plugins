@@ -1,3 +1,4 @@
+# concern: the two principles counters disagree, or share a wrong verdict on Chinese, Japanese, mixed or English items
 """The two counters that decide "is this PRINCIPLES.md ratified" must agree.
 
 `validate_principles_output.py` (authoring side, loom-design) and
