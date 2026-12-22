@@ -6,6 +6,9 @@ as topic `fixing`. Short names: "Build" is `skills/build/`, "Review" is
 `skills/closing-review/`, "Quality" is `skills/engineering-quality/references/`,
 all under `loom-code/`.
 
+The shipped standard is the text tested in trial 3 except for the heading of its
+test rules, which corrects the attribution; the rules are identical.
+
 ## Quality: engineering-baseline.md
 
 | Rule at the base | Now |

@@ -35,7 +35,7 @@ Eliminate Special Cases (John Ousterhout, A Philosophy of Software Design, 6.8)
 - Keep a special case that cannot be removed apart from the general code, and say why it stays.
 
 ## Test
-Strive for Unchanging Tests (Software Engineering at Google, ch. 12)
+Strive for Unchanging Tests (Software Engineering at Google, ch. 12), with this project's limits
 - A bug means a case was missing: add that case, at most one per finding, extending an existing test first.
 - Existing tests change only when behaviour changes. One that fails although behaviour did not is tied to the wording or the implementation: rewrite or delete it.
 - Never weaken a test to make it pass.
