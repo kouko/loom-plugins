@@ -76,18 +76,15 @@ interface is missing; break the covered behaviour and watch the test fail
 
 ## 3. Handling a failure
 
-Before any fix for a failed check or a found defect, read
-[`fixing-standard.md`](fixing-standard.md) and follow it. §1 and §2 still
-apply to the fix, except where that standard says not to force a test.
-
-Never fix a failure you cannot reproduce: record the conditions, add what will
-capture it next time, and say so.
+Before any fix for a failed check or a found defect, read and follow
+[`fixing-standard.md`](fixing-standard.md). §1 and §2 still apply, except where
+it says not to force a test. Never fix a failure you cannot reproduce: record
+the conditions, add what will capture it next time, and say so.
 
 ## 4. A blocked command
 
-A guard or hook that blocks the same command twice means the plan is wrong,
-not the guard. Do not try a third time; stop and report the block message
-verbatim.
+A guard or hook that blocks the same command twice means the plan is wrong, not
+the guard. Do not try a third time; stop and report the block message verbatim.
 
 ## 5. Working discipline
 

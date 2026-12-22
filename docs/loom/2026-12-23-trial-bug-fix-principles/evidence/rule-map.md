@@ -54,6 +54,7 @@ all under `loom-code/`.
 | implementation.md | Research after repeated failed attempts; RED, GREEN, refactor; an implementer makes the fix | Unchanged |
 | SKILL.md §3 | A failed check is fixed inside Build; the adversary never fixes; every fatal or important finding is fixed; what is unresolved is listed; no hand-off before checks pass | Unchanged |
 | adversarial.md | Each successful attack gets a new program in the change's store | Changed: an existing test that covers the behaviour is extended first; a new program only when none does |
+| adversarial.md | Commit only what is red against the change as it stands | Kept; why a green one is useless is deleted as explanation |
 | adversarial.md | An update never deletes, skips or xfails a case to make it pass | Unchanged, plus: a case goes when the behaviour it checks goes |
 
 ## Review
@@ -69,6 +70,7 @@ all under `loom-code/`.
 | acceptance.md | Dismissed findings handed to the tester; re-test after a fix | Unchanged |
 | refusal.md | Which refusals need no Build round; all others go back to Build | Unchanged |
 | graduation.md | A program that caught a defect is always moved into the suite, through a plan task, before finalization | Changed: the task extends an existing test and deletes the program; it moves the program only when no existing test covers the behaviour. The case still ends in the suite |
+| graduation.md | A program still in the store when the attestation is written was never graduated | Deleted: explanation. The deadline stays: before §5 runs `finalize-review` |
 | graduation.md | Delete a program that caught no defect, in two cases only; earlier changes' programs stay | Unchanged |
 | absence-recovery.md | Whole gate `review.absence-recovery` | Unchanged |
 

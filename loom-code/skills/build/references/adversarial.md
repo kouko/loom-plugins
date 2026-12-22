@@ -42,13 +42,11 @@ besides its report it may only add a `concern:` line to an existing test it
 names as its program. The report names every attack point it found and what each
 one did, including each attack the change survived.
 
-Only an attack that succeeded opens the second part, which pins what that attack
-exposed. When an existing test that the package suite runs covers the behaviour,
-add the case to that test, with a `concern:` line, and name it as this change's
-program. Only when none does, write a program and commit it under
-`docs/loom/<change-id>/evidence/probes/`. Commit a program or an added case only
-when it is red against the change as it stands: one that is green the moment it is written restates a behaviour instead
-of demonstrating a defect.
+Only an attack that succeeded opens the second part, which pins what it exposed
+with a case that is red against the change as it stands. When an existing test
+that the package suite runs covers the behaviour, add the case there, with a
+`concern:` line, and name that test as this change's program. Only when none
+does, commit a program under `docs/loom/<change-id>/evidence/probes/`.
 
 The report states three numbers: how many attack points the first part found,
 how many of them earned a program, and how many programs were committed.

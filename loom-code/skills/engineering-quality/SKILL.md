@@ -33,8 +33,7 @@ The provider owns the topic-to-file mapping:
 
 Read the selected references in full in the current caller's context, including
 references needed to follow their rules (`baseline` depends on `tests`,
-`code-design` and `docs`, and on `fixing` only before a fix; `docs` depends on
-`code-design`; `fixing` depends on none). Preserve every rule and its conditions. If a
+`code-design` and `docs`; `docs` on `code-design`). Preserve every rule and its conditions. If a
 required reference or requested topic is unavailable, report what is missing and
 that consultation is incomplete; do not claim standards were retrieved in full.
 Otherwise supply the selected standards to the caller with their topics and

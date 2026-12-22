@@ -43,10 +43,9 @@ in, and the failing program's output.
 ## The order you run in
 
 Attack first, committing no new program, then pin what fell, as `adversarial.md`
-defines. For each attack that succeeded, and only those, add one case to an
-existing test that covers the behaviour, or write one program when none does.
-Run it against the change as it stands, see it RED, and commit it; throw away a
-GREEN one.
+defines: one case for each attack that succeeded, and only those, in an existing
+test first. Run it against the change as it stands, see it RED, and commit it;
+throw away a GREEN one.
 
 ## What you return
 
