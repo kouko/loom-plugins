@@ -27,6 +27,11 @@ Wave 1 — rule text and checker edge fixes touch disjoint files and share no sy
 - Test: A5 positive: unparseable_empty_or_expression_string_reported; negative: unparseable_single_quoted_docstring_not_reported. A4 positive: deep_expression_does_not_crash; boundary: nul_byte_python_file_does_not_crash. A3 positive: rule_names_blank_and_shebang_only_files; boundary: empty_file_not_reported.
 - Risk: agent-decided — adversary probe caught the fallback accepting '' and "".join(); accept only a closed non-empty string literal ending the statement; also catch RecursionError; probe graduates into edges.py.
 
+**W1-04 Parse-failure fallback reads an unclosed or long docstring in linear time**  after: W1-03  acceptance: 4, 5
+- Files: loom-code/skills/coding-style/scripts/checker_minimal.py, loom-code/tests/test_coding_style_file_opening_edges.py
+- Test: A5 positive: unclosed_triple_quoted_opening_not_reported; negative: unparseable_empty_or_expression_string_reported. A4 positive: unparseable_single_quoted_docstring_not_reported; boundary: nul_byte_python_file_does_not_crash.
+- Risk: agent-decided — W1-03's grow-and-retry loop reports an unclosed triple-quoted opening the trunk checker accepts, and is quadratic (2.4 s at 10,000 lines); keep W1-03's rejections, restore the trunk result, scan once.
+
 ## Simplicity check
 - Release metadata as a Build fix-round step instead of a planned task — taken
 - No line-length check in the checker; intent Constraints exclude it — taken
@@ -40,4 +45,4 @@ Wave 1 — rule text and checker edge fixes touch disjoint files and share no sy
 ## Risks
 1. A2 is behavioural; tests pin the rule text, acceptance testing proves a fresh agent keeps the first line unwrapped.
 2. user-decided — first line is one complete sentence, no wrap; length follows the project setting, else PEP 8's 72 characters as reference; the checker does not measure it (kouko, 2026-12-17).
-3. agent-decided — release loom-code 3.106.1 (patch: rule clarification and checker bug fixes) at Build's last fix round, before finalize-review.
+3. agent-decided — release loom-code 3.107.1, above trunk 3.107.0 (patch: rule clarification and checker bug fixes) at Build's last fix round, before finalize-review.
