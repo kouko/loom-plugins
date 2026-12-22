@@ -1,10 +1,11 @@
 # git-memory recall with plain git — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 80e9c9216
-(80e9c9216c84dd5d783338d38882d402af0b7ea9). Base for comparison: 3ac512b58.
+Tried on 2026-12-22, in a clean copy of the project at e0cf44cf6
+(e0cf44cf6f9bd5a1b0c39f36c7a953e2a1671d73). Base for comparison: 3ac512b58.
 Sections 1 to 6 record the first run, at 5bad78ec2
-(5bad78ec210e498e153827a8859ecfe05ad0081b); the last two sections record the re-runs, at
-6de408057 (6de40805756b0ae71b70b0bdd3fa29feaedaf5bd) and at 80e9c9216.
+(5bad78ec210e498e153827a8859ecfe05ad0081b); the last three sections record the
+re-runs, at 6de408057 (6de40805756b0ae71b70b0bdd3fa29feaedaf5bd), at 80e9c9216
+(80e9c9216c84dd5d783338d38882d402af0b7ea9) and at e0cf44cf6.
 
 ## Setup
 - `git clone --no-hardlinks` of the repository into a new scratch directory,
@@ -205,3 +206,22 @@ Sections 1 to 6 record the first run, at 5bad78ec2
   1370 words (1372 at the base). The bullet widens an existing check and adds no
   step or rule. Added files are the intent, spec, plan, this evidence file and
   the acceptance report.
+
+## Re-run on 2026-12-22, at e0cf44cf6
+- Why: the orchestrator reported that the complete package suite failed at
+  80e9c9216. The new Check 6 in `test-memory-grep-verify.sh` aborted that file:
+  earlier checks leave `set -e` on, so the expected exit 1 ended the script
+  before the check could read it. The defect was in the test, not in
+  `memory-grep.sh`. I had not run that file (see section 4), so the re-run at
+  80e9c9216 did not catch it.
+- The fix: `git diff 80e9c9216 e0cf44cf6 -- . ':!docs/loom'` changes only that
+  test file, adding two lines: `set +e` before the call in Check 6 and `set -e`
+  after it.
+- I did not run the fixed test file either, for the same reason. No suite result
+  at e0cf44cf6 is claimed here.
+- 1, 2 and 3: carried over — no skill text is in the fix diff.
+- 4: carried over — `memory-grep.sh` is unchanged. By hand, `--match=x` and no
+  arguments still both exit 1.
+- 5: carried over — no privacy script, text or test is in the fix diff.
+- 6: re-tested — tests 16 files and 2246 lines; script 148 lines; Markdown 7041
+  words and 1113 lines; 10 files in the skill folder; no further file added.
