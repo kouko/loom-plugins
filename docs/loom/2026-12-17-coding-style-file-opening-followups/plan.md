@@ -33,7 +33,7 @@ Wave 1 — rule text and checker edge fixes touch disjoint files and share no sy
 - Risk: agent-decided — W1-03's loop newly reports unclosed triple-quoted openings, quadratically; guessing their end failed acceptance (16 of 699). Accept every triple-quoted opening as trunk does; strict checks cover only newly accepted single-quoted forms.
 
 **W1-05 Swift opening keeps the tools-version line first; review nits**  after: W1-04  acceptance: 3
-- Files: loom-code/skills/coding-style/references/swift.md, loom-code/tests/test_coding_style_contract.py, loom-code/tests/test_coding_style_file_opening_edges.py, loom-code/CHANGELOG.md
+- Files: loom-code/skills/coding-style/references/swift.md, loom-code/skills/coding-style/references/typescript.md, loom-code/skills/coding-style/references/shell.md, loom-code/tests/test_coding_style_contract.py, loom-code/tests/test_coding_style_file_opening_edges.py, loom-code/CHANGELOG.md
 - Test: A3 positive: swift_reference_keeps_shebang_first; negative: file_opening_pins_reject_negated_sentences.
 - Risk: agent-decided — closing review reproduced a Package.swift broken by an opening above its tools-version line; the same bullet gains that exception.
 
