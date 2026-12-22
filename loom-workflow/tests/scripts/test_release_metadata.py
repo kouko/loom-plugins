@@ -16,7 +16,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 PLUGIN = REPO / "loom-workflow"
-CURRENT = "5.38.1"
+CURRENT = "5.39.0"
 
 
 @pytest.mark.parametrize(

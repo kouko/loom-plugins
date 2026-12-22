@@ -4,6 +4,13 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.39.0] — 2026-12-22 — Recall past decisions with plain git
+
+- git-memory recall now searches whole commit messages with `git log --grep` and `git log -- <path>`, so it finds decisions under `## Decisions` as well as in trailers. An empty search is reported as no record found, not as nothing decided.
+- `memory-grep.sh` keeps only `--verify`, `--verify-merged` and `--verify-strict`, with the same exit codes and messages, and no longer needs `jq` or `gh`. Running it without one of them is a usage error.
+- Removed flags, which now fail as unknown arguments: `--match` (use `git log -i -E --grep=<topic>`), `--path` (use `git log -- <path>`), `--top` (use `-n`), `--since` (use git's own `--since`), and `--limit`, `--format`, `--no-pr`, `--no-commit` and `--history` (no replacement). PR bodies are no longer searched separately.
+- Superseded decisions are no longer hidden; on the same point, the newer decision is current. `Supersedes:` stays a valid trailer.
+
 ## [5.38.1] — 2026-12-22 — Critique names whats-next for pre-completion verification
 
 - critique now says pre-completion verification goes to `whats-next` outside a Loom change and to the station's own verification inside one, instead of "the host's verification workflow". Its README (en, ja, zh-TW) and the trigger-eval rationale say the same; the rationale no longer points at another plugin's skill.
