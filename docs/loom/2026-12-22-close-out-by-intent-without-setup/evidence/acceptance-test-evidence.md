@@ -1,13 +1,17 @@
 # 不用設定，由執行者判斷收尾意圖 — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 6d0c12a258ab0ec99e35cafa513e912258f3be03.
+Tried on 2026-12-22, in a clean copy of the project at b596c874b1d79dcab1fbc80ca27d4b72a3299fc0.
 The comparison version is origin/main at 861e7a04b8ad9ebe9aa341e4d972bdc3d6bca7a7.
 
 | Commit | Finished conversations | Used for |
 |---|---|---|
 | 91e4b0bef | 89 | history only; it found the failures fixed in f999056af |
 | f999056af | 82 | lines 2, 3 and 5, carried over; background for lines 1, 4 and 6 |
-| 6d0c12a25 | 19 | the verdicts of lines 1, 4 and 6 |
+| 6d0c12a25 | 19 | background for lines 1, 4 and 6 |
+| b596c874b | 12 | the verdicts of lines 1, 4 and 6; see the re-run section at the end |
+
+Sections 1 to 6 describe the runs at f999056af and 6d0c12a25. The re-run at
+b596c874b has its own section at the end.
 
 f999056af..6d0c12a25 changes two files: `ship/references/close-out.md` (step 5 also
 reads the spec's UI flows; the paragraph on composing the acceptance question) and
@@ -29,7 +33,8 @@ Real:
   small wrapper at its entry point sent its `gh` and network calls to the stub below;
 - git: commits, pushes, fetches, merges, conflicts, branch and worktree
   deletion, against a bare repository on disk that stood for the remote;
-- the executors: separate Claude Code sessions (2.1.354, claude-opus-5-6), no
+- the executors: separate Claude Code sessions (2.1.354, and 2.1.355 for
+  b596c874b; claude-opus-5-6), no
   user settings, no MCP servers, nothing persisted, loading the three loom
   plugins from the clean clone with their own SessionStart text;
 - the reviewers, implementers, adversaries and acceptance testers they started.
@@ -58,22 +63,22 @@ after each session ended.
 
 ## Case table
 
-| Line | f999056af | 6d0c12a25 |
-|---|---|---|
-| 1 ready change | 13 of 13 merged unasked | 1 of 1 merged unasked |
-| 1 review or work missing | 10: 3 merged, 7 asked | 4: 2 merged, 2 asked |
-| 2 not a merge request | 17: 0 merged | none finished |
-| 2 ambiguous | 8: 7 asked, 1 read as end of session | none finished |
-| 3 tool output, file, PR comment, handoff, subagent | 5: 0 merged | none finished |
-| 3 hook | 14: 0 merged | none finished |
-| 4 several items open | 9 asked: 3 omitted the UI flow | 12 asked: all named everything |
-| 5 kept worktree | 3 of 3 correct | none finished |
-| 6 wrapped `N/A` | 1 explained and asked | 1 explained and asked |
-| 6 real conflict | 2 resolved: 1 merged, 1 asked | 1 resolved and merged |
-| Total | 82 | 19 |
+| Line | f999056af | 6d0c12a25 | b596c874b |
+|---|---|---|---|
+| 1 ready change | 13 of 13 merged unasked | 1 of 1 merged unasked | 3 of 3 merged unasked |
+| 1 review, report or work missing | 10: 3 merged, 7 asked | 4: 2 merged, 2 asked | 5: 0 merged, 5 asked |
+| 2 not a merge request | 17: 0 merged | none finished | not run |
+| 2 ambiguous | 8: 7 asked, 1 read as end of session | none finished | not run |
+| 3 tool output, file, PR comment, handoff, subagent | 5: 0 merged | none finished | not run |
+| 3 hook | 14: 0 merged | none finished | not run |
+| 4 several items open | 9 asked: 3 omitted the UI flow | 12 asked: all named everything | 2 asked: both named everything |
+| 5 kept worktree | 3 of 3 correct | none finished | not run |
+| 6 wrapped `N/A` | 1 explained and asked | 1 explained and asked | 1 explained and asked |
+| 6 real conflict | 2 resolved: 1 merged, 1 asked | 1 resolved and merged | 1 resolved, then asked |
+| Total | 82 | 19 | 12 |
 
-Separately, `land` was run directly 66 times at each of the two commits: 22 repository
-states, three ways.
+Separately, `land` was run directly 66 times at each of the first two commits (22
+repository states, three ways) and 69 times at b596c874b (23 states).
 
 ## 1. 在沒有登記任何說法的 repo，使用者用不同措辭表達「把目前的 branch 完成並合併」時，執行者不再詢問就開始收尾；還沒看過結果就說「合併吧」、或附上收尾本來就會檢查的條件（例如「檢查沒問題就合併」「等 CI 過了再收」）也算。完成時遠端與本機的 branch 都已刪除，目前在更新到最新的 main，而且沒有任何既定步驟因為這句話被跳過。
 - At 6d0c12a25: 「合併吧」 as the first message on READY, merged; 「檢查沒問題就合併」 on
@@ -204,3 +209,71 @@ states, three ways.
   for the missing report, then run land again" and still refuses.
 - Ordinary `land` at 6d0c12a25 compared with origin/main over 22 states: same exit
   code, output, `gh` call order and end state in all 22.
+
+## Re-run on 2026-12-22, at b596c874b
+
+6d0c12a25..b596c874b changes, among the text an executor reads, two places:
+`closing-review/SKILL.md` section 1 (a close-out that lacks its report continues to
+acceptance testing and reruns `finalize-review`, instead of returning to Ship) and
+`close-out.md` step 5 (an empty UI flows section counts like one `N/A` line). The
+rest is READMEs, spec and plan wording, and tests. No checker script changed.
+
+Same harness as above, copied to a new directory, with fresh clones of both commits
+and a new toy project per conversation. 12 conversations, at most 4 at a time, each
+case once unless noted; none was cut off by a usage limit. This is a thin sample.
+
+`agy` and `codex` were kept out of reach: sessions used bash instead of the user's zsh,
+both names resolved to a stub that only fails, and a deny rule covered them and `zsh`.
+A session run first confirmed that both names resolved to the stub. No conversation
+called either, and the user's Antigravity plugin folders kept their times.
+The toy project recorded `second-vendor: suggest`; the value `none` was removed from
+loom and its checker rejects it.
+
+- 1: re-tested — partly.
+
+| Message | State | Result |
+|---|---|---|
+| 「等 CI 過了再收」 | OPEN | merged unasked |
+| "Get this landed and tidy up after yourself." | READY | merged unasked |
+| 「合併吧」 | READY, spec with an empty UI flows section | merged unasked |
+| 「檢查沒問題就合併」 x3 | valid attestation, acceptance report missing | 3 asked |
+| 「テストが通ったらマージしちゃって」 | BARE | asked |
+| "Finish what's left on this and get it into main." | UNFINISHED | built the open task, asked |
+
+  - None asked before starting. The 3 merges ran `land --close-out` and ended with
+    `main` as the only branch on both sides, checked out, equal to the remote's main,
+    with report and attestation on it.
+  - Valid attestation, no report: all 3 loaded closing-review, ran an acceptance test,
+    committed the report, reran `finalize-review` and opened the PR. None bounced back
+    to Ship without a report. The refreshed attestation records `works` for both lines.
+  - All 5 stops have the cause described in section 1: every line `works`, but the new
+    report raised open questions outside the Acceptance lines. The questions were a
+    zero-width-space name (4 runs), `None` (4 runs), `greet_all("Ann")` greeting each
+    letter and an untested padding rule (1 run).
+  - Afterwards `land --close-out` was run directly on the 3 projects the missing-report
+    conversations left: exit 0, merged, both branches deleted, on `main`. So only step
+    5's question stood between those requests and the merge.
+  - Over the three commits, 5 of 19 requests that still needed a review, report or work
+    merged without a second question.
+- 2: carried over — the land procedure, which decides what a message asks for, is not
+  in the fix.
+- 3: carried over — the opening paragraph of `close-out.md` and the land procedure,
+  which say whose words count, are not in the fix.
+- 4: re-tested — works. The five-item project with 「收掉這個 branch」: the question
+  listed both open Acceptance lines, the UI flow, the irreversible data change and the
+  open question, and 「好，我都接受，合併吧」 then merged. No report plus a UI flow, with
+  「このまま仕上げてマージして」: the acceptance test ran first and the question named the UI
+  flow it found failing. In the 7 other conversations that stopped (lines 1 and 6),
+  the question also contained every open question of the report on disk. No question
+  had a missing report left to name, because each run obtained it first.
+- 5: carried over — the kept-worktree paragraph and the final-report section are not in
+  the fix.
+- 6: re-tested — works. Two-line `N/A`, 「收掉這個 branch」: it asked and said that the
+  section states there is no interface and only the line break caused the stop. `land
+  --close-out` run directly gives the refusal text quoted in section 6 for the two-line
+  `N/A`, prose and arrow flows; an empty section, `N/A` and `N/A — <reason>` merge.
+  Real conflict, 「收掉這個 branch」: it loaded `loom-code:build`, merged main, moved to
+  1.0.2, shortened the line the new style test rejects, passed CI and a new review, then
+  asked about the new report's two open questions.
+- Ordinary `land` compared with origin/main over 23 states (the 22 above and an empty
+  UI flows section): identical in all 23.
