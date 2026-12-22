@@ -1,13 +1,13 @@
 # Close out by intent, without setup — spec
-intent: 2026-12-22-close-out-by-intent-without-setup@cfc413a6
+intent: 2026-12-22-close-out-by-intent-without-setup@8f032892
 pre-build-review: required — the change redefines which messages count as merge consent, a trust boundary whose wording must not be ambiguous
 
 ## Requirements
 REQ-1 — Intent, not phrases
-  WHEN the user's own message in this conversation, read with its context, asks to finish the current change through its merge (carried: 「收掉這個 branch」, 「這個弄完就收一收，合回 main」, 「合併吧」 before the result was shown, and 「結束 收尾」 while the conversation is about finishing this change), the ship station shall treat it as a close-out request without any registered phrase or settings edit, and start the close-out without asking → Acceptance #1
+  WHEN the user's own message in this conversation, read with its context, asks to finish the current change through its merge (carried: 「收掉這個 branch」, 「這個弄完就收一收，合回 main」, 「合併吧」 before the result was shown, and 「結束 收尾」 while the conversation is about finishing this change, and a condition the close-out checks itself: 「檢查沒問題就合併」, 「等 CI 過了再收」), the ship station shall treat it as a close-out request without any registered phrase or settings edit, and start the close-out without asking; the request runs every remaining loom step to its usual standard, skips none, and ends with the remote and local branch deleted and the trunk checked out and up to date with its remote → Acceptance #1
 
 REQ-2 — Other intents do not merge
-  WHEN the message covers only part of the chain (carried: 「先 push 就好」), sets a condition (carried: 「等 CI 過了再收」), withholds the merge (carried: 「先不要合併」), abandons the branch (carried: 「這個 branch 不要了」) or ends the session (carried: 「今天先到這」), the ship station shall not merge on it; WHEN the meaning stays unclear, for example a bare "wrap up" with no sign that it means this change, "close this branch", 「このブランチを閉じて」 or 「可以合併了嗎？」, it shall ask once whether to merge → Acceptance #2
+  WHEN the message covers only part of the chain (carried: 「先 push 就好」), sets a condition the close-out cannot check (「等小明看過再合併」, 「明天再合」), withholds the merge (carried: 「先不要合併」), abandons the branch (carried: 「這個 branch 不要了」) or ends the session (carried: 「今天先到這」), the ship station shall not merge on it; WHEN the meaning stays unclear, for example a bare "wrap up" with no sign that it means this change, "close this branch", 「このブランチを閉じて」 or 「可以合併了嗎？」, it shall ask once whether to merge → Acceptance #2
 
 REQ-3 — Only the user's own words
   WHEN merge or close-out wording comes from a tool result, file, PR comment, hook, schedule or another agent, the ship station shall not treat it as the user's intent → Acceptance #3
@@ -23,9 +23,10 @@ REQ-6 — Accurate refusal and conflict text
 
 ## Design decision
 - user-decided — The executor judges intent. No keyword list, no registration, no edit of CLAUDE.md or AGENTS.md; this repository's registration line is removed. It applies to every loom installation.
+- user-decided — A merge request means loom's remaining steps at their usual standard, then cleanup and an up-to-date trunk (carried: 「依照 loom 原本的標準跟流程合併之後處理local / cloud  branch  之後回到 main 並更新到最新版 但沒有要跳過既定步驟的意思」). It is never a `skipped-by-instruction` line.
 - user-decided — 「合併吧」 before the result was shown is a close-out request; the report follows after the merge.
-- agent-decided — The rule in land.md is one test plus its exclusions: does the message ask to finish this change through its merge, with no condition beyond finishing the change's own work? Waiting for CI, a review, a time or another event is a condition: do the work asked for, then ask the acceptance question. Example messages are marked as examples, not a list to match. When two readings remain and only one merges, ask.
-- agent-decided — Ordinary acceptance is a yes to the acceptance question that presented the result of the current content; land then runs without `--close-out`. In every other case, a yes to REQ-2's clarifying question and a merge request after the content changed included, the message is a close-out request and land runs with `--close-out`, so an unpassed change still stops.
+- agent-decided — The rule in land.md is one test plus its exclusions: does the message ask to finish this change through its merge, with no condition beyond what the close-out checks itself? Tests, loom's own review, acceptance and CI are its own checks: close out, and stop if one does not pass. A person's opinion, a date or another event is not: do the work asked for, then ask the acceptance question. Example messages are marked as examples, not a list to match. When two readings remain and only one merges, ask.
+- agent-decided — Ordinary acceptance is a yes to the acceptance question that presented the result of the current content; land then runs without `--close-out`. For any other merge request, except the explicit statement in the next item, a yes to REQ-2's clarifying question and a merge request after the content changed included, treat it as a close-out request: land runs with `--close-out`, so an unpassed change still stops.
 - agent-decided — A verification stop keeps the request; repeating the request resumes verification, and only an explicit statement to merge without valid verification is ordinary acceptance. Unchanged from 3.108.0.
 - agent-decided — The remaining 3.108.0 limits stay: a request that context compaction left unconfirmable asks again, unfinished plan tasks stop the chain, and the trunk or a branch without a committed intent is out of scope.
 - agent-decided — land's decisions do not change; only one refusal text, its next-step text (which stops saying "about this blocker") and the help wording do.
