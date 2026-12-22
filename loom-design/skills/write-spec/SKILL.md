@@ -42,7 +42,8 @@ Read `references/station-summary.md` for the station summary.
 
 ## What you will be asked, in plain words
 
-This station makes **one** stop, and only for a product change:
+This station makes **one** stop, and only for a product change; you are
+asked once more only if the review changes the spec you confirmed:
 
 1. **"You type ___ and you see ___"** — decision point ②. I read back the
    Requirements and the UI flows in your own words, one sentence per
@@ -119,15 +120,17 @@ language, since it is spoken to them rather than read by a checker.
   line, in that order; do not merge two. Each must be provable by someone
   who has never seen the change: "the list shows the due date next to each
   task" is provable, "due dates are handled correctly" is not. The
-  identifier rules — authored, never renumbered, never reused — are in
+  identifier rules — authored, contiguous from 1 — are in
   `references/spec-forms.md`. One line of the worked example:
 
   ```
   REQ-2 — Due date on the list
-    The list shows each task's due date beside its title → Acceptance #2
+    WHEN the user opens the list, the app shall show each task's due date
+    beside its title → Acceptance #2
   ```
 
-  Apply the semantic-boundary rules in the confirmation gate below.
+  Apply the semantic-boundary rules in the confirmation gate below, for an
+  engineering spec too.
 
 - **`## Design decision`** — what you are doing, what you are not, and
   why. Every fork you resolved yourself carries one sentence of reason and
@@ -158,14 +161,15 @@ of them as part of the read-back, in behaviour words.
 
 Forms: reference `references/spec-forms.md` before reaching for a table, a
 state list or a diagram — it says which shape carries which content, and
-carries the ten completeness questions the closing-review station's
-design-conformance lens will ask you anyway.
+carries ten completeness questions for checking your own spec.
 
 ## Step 3 — Decision point ②, product changes only
 
 Engineering changes skip this step entirely: no stop, everything
-`agent-decided`, reasons written down. For `kind: product`, compose **one**
-message.
+`agent-decided`, reasons written down. The confirmation gate's limits on
+Acceptance count, order and mapping, Out of scope, and unauthorised interfaces
+still bind an engineering spec; settle missing variant content from evidence.
+For `kind: product`, compose **one** message.
 
 <!-- gate: write-spec.no-design-decision-shown-to-user -->
 **Nothing from `## Design decision` down is ever shown to the user.**
@@ -236,7 +240,7 @@ turns a behaviour confirmation into a quality review the user cannot do.
    > because ___.
 
    With no fork — class (e) — the same shape states the consequence and the
-   safeguard, as UI flow 4's second sentence does: "this will rewrite your
+   safeguard: "this will rewrite your
    ___ into a new format and the old program will not read it; I will keep
    a backup at ___ first. Is that OK?"
 
@@ -275,11 +279,15 @@ capability does not exist, is prohibited, irreversible, or one-way.
 Do not invent an interface, control, or status presentation the confirmed
 intent did not authorise. When it authorises a surface, still give it the four
 variants `references/ui-flows.md` requires where they apply; when a variant's content is
-unsupplied, write it as an Open question for decision point ② instead of
-inventing it.
+unsupplied, mark an `Open question:` on its UI flows line instead of
+inventing it. Settle it from existing evidence first; ask only what the
+evidence leaves open, in the decision point ② message. Replace every mark
+with its answer before hashing. Writing in the user's answer is not a
+correction and is not presented again.
 
 **A product spec does not reach a required review or planning before the
-user has confirmed its visible behaviour.** On "yes", write
+user has confirmed its visible behaviour.** On "yes", remove any earlier
+`confirmed-behavior:` line, then write
 
 ```
 confirmed-behavior: <date> @<spec sha7>
@@ -312,7 +320,10 @@ that section.
    separate adversary, or `finalize-review`. If it returns NEEDS_REVISION,
    close each finding, commit, and send only those fixes back to that
    reviewer.
-   If it passes, continue.
+   Once it passes, present a product spec changed since its confirmation
+   once more, as in Step 3, and commit the new confirmation line on "yes".
+   If the user corrects it, have that reviewer pass the correction before you
+   present it again. An unchanged spec keeps its confirmation; continue.
 3. If `pre-build-review: not-required`, do not create a formal spec review;
    continue directly. This declaration never changes branch-end reviewer
    requirements.

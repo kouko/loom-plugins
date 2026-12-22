@@ -32,6 +32,7 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "loom-code/scripts"))
+from loom_checker.rule_checks.intake import check_req_grammar  # noqa: E402
 from prose_pin import affirms  # noqa: E402
 
 SKILL = REPO / "loom-design/skills/write-spec/SKILL.md"
@@ -383,3 +384,107 @@ def test_handoff_reports_confirmation_according_to_change_kind() -> None:
     assert "Engineering changes skip this step entirely: no stop" in step3
     assert "A product spec does not reach a required review or planning before the user has confirmed its visible behaviour." in step3
     assert "confirmed-behavior: <date> @<spec sha7>" in step3
+
+
+def _forms() -> str:
+    return (SKILL.parent / "references/spec-forms.md").read_text(encoding="utf-8")
+
+
+def _assert_affirmed(text: str, example: str, negated: str, *rule: str) -> None:
+    """`text` affirms `rule`; the matcher takes `example` and rejects `negated`."""
+    assert affirms(example, *rule), example
+    assert not affirms(negated, *rule), negated
+    assert affirms(text, *rule), rule
+
+
+def test_requirement_ids_are_renumbered_with_their_citations() -> None:
+    """A1: ids stay contiguous after an edit, as the checker requires, and
+    citations follow the requirement they meant."""
+    forms = _flat(_section(_forms(), "## Requirement identifiers"))
+    _assert_affirmed(
+        forms,
+        "After deleting requirements, renumber the ids and update every citation of a moved id.",
+        "After deleting requirements, do not renumber the ids or update every citation of a moved id.",
+        "renumber", "update every citation of a moved id",
+    )
+    assert "contiguous from 1" in _flat(_text())
+    for text in (forms, _flat(_text())):
+        assert not re.search(r"(?i)never (renumbered|reused)|monotonic|retire", text)
+
+
+def test_spec_changed_by_review_is_confirmed_again_once() -> None:
+    """A2: only a product spec the review changed is presented again, after
+    the review passes, and its old confirmation line does not enter the hash."""
+    step4 = _flat(_section(_text(), "## Step 4 — Commit, conditionally review, hand off"))
+    _assert_affirmed(
+        step4,
+        "Once it passes, present a product spec changed since its confirmation once more.",
+        "Once it passes, do not present a product spec changed since its confirmation once more.",
+        "Once it passes", "present a product spec", "changed since its confirmation", "once more",
+    )
+    _assert_affirmed(
+        step4,
+        "An unchanged spec keeps its confirmation.",
+        "An unchanged spec never keeps its confirmation.",
+        "An unchanged spec", "keeps its confirmation",
+    )
+    step3 = _flat(_section(_text(), _STEP3))
+    removal = step3.index("remove any earlier `confirmed-behavior:` line")
+    assert removal < step3.index("git hash-object")
+    asked = _flat(_section(_text(), "## What you will be asked, in plain words"))
+    assert "if the review changes the spec you confirmed" in asked
+
+
+def test_engineering_spec_keeps_the_shared_limits_without_a_stop() -> None:
+    """A3: the skipped step still names the gate limits that bind engineering."""
+    intro = _flat(_section(_text(), _STEP3).split("<!-- gate:", 1)[0])
+    assert "Engineering changes skip this step entirely: no stop" in intro
+    _assert_affirmed(
+        intro,
+        "The limits still bind an engineering spec: Acceptance count, order and mapping, "
+        "Out of scope, and unauthorised interfaces.",
+        "The limits do not bind an engineering spec: Acceptance count, order and mapping, "
+        "Out of scope, and unauthorised interfaces.",
+        "bind", "engineering spec", "Acceptance count, order and mapping",
+        "Out of scope", "unauthorised interfaces",
+    )
+
+
+def test_open_question_is_marked_settled_and_gone_at_confirmation() -> None:
+    """A4: the mark has a place, an order of settling, and an end."""
+    gate = _flat(_section(_text(), _STEP3)).split(f"<!-- gate: {GATE_IDS[0]} -->", 1)[1]
+    assert "`Open question:` on its UI flows line" in gate
+    _assert_affirmed(
+        gate,
+        "Settle it from existing evidence first.",
+        "Settle it, but not from existing evidence first.",
+        "Settle", "existing evidence first",
+    )
+    _assert_affirmed(
+        gate,
+        "Replace every mark with its answer before hashing.",
+        "Replace every mark with its answer, but not before hashing.",
+        "Replace every mark", "before hashing",
+    )
+
+
+def test_worked_example_is_an_ears_line_the_checker_accepts(tmp_path) -> None:
+    """A5: the shown requirement follows the station's own sentence form, and
+    the guidance cites nothing that does not exist."""
+    example = re.search(r"```\n(\s+REQ-2 — .*?)```", _text(), re.S)
+    assert example, "worked example missing"
+    assert re.search(r"\bWHEN .+, the .+ shall .+ → Acceptance #2", _flat(example.group(1)))
+    manifest = yaml.safe_load(MANIFEST.read_text(encoding="utf-8"))
+    spec = tmp_path / "docs/loom/2026-01-01-demo/spec.md"
+    spec.parent.mkdir(parents=True)
+    spec.write_text(
+        "# demo — spec\n\n## Requirements\nREQ-1 — Add\n"
+        f"  The app shall add a task → Acceptance #1\n{example.group(1)}\n",
+        encoding="utf-8",
+    )
+    intent = {"Acceptance": "1. add a task\n2. see the due date\n"}
+    assert check_req_grammar(manifest, tmp_path, "2026-01-01-demo", intent) == []
+    assert "UI flow 4" not in _text()
+    for text in (_text(), _forms()):
+        assert "design-conformance" not in text
+    assert "Ten questions" in _forms()
