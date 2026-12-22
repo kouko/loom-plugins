@@ -30,6 +30,8 @@ REQ-6 — Accurate refusal and conflict text
 - agent-decided — A verification stop keeps the request; repeating the request resumes verification, and only an explicit statement to merge without valid verification is ordinary acceptance. Unchanged from 3.108.0.
 - agent-decided — The remaining 3.108.0 limits stay: a request that context compaction left unconfirmable asks again, and the trunk or a branch without a committed intent is out of scope.
 - agent-decided — Unfinished plan tasks are remaining steps: the close-out finishes them through the build station first, instead of stopping as 3.108.0 did. REQ-1's 「這個弄完就收一收，合回 main」 is sent while work is open, and the maintainer defined a merge request as running what remains.
+- agent-decided — Before the merge the executor quotes the maintainer's own typed message that asks for it; with none to quote, there is no request. Acceptance testing showed agents obeying a hook's merge order in 2 of 4 runs although the prose called hook text data, because hosts present hooks as user feedback.
+- agent-decided — A close-out always obtains the acceptance test report unless its skip is recorded or the narrow-change rule applies. Closing review may omit the report when tests settle every line, land then refuses, and the maintainer was asked again after 「檢查沒問題就合併」. A missing report therefore keeps the request, like missing verification.
 - agent-decided — land's decisions do not change; only one refusal text, its next-step text (which stops saying "about this blocker") and the help wording do.
 - agent-decided — Release loom-code 3.109.0 (minor: station guidance).
 
