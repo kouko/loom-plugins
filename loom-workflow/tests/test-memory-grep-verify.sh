@@ -120,6 +120,19 @@ else
 fi
 
 # -------------------------------------------------------------------------
+# Check 6 — a removed flag and a call without a mode are usage errors (exit 1)
+
+for args in "--match=x" ""; do
+  bash "$SCRIPT" ${args:+"$args"} >/dev/null 2>&1
+  rc=$?
+  if [ "$rc" -eq 1 ]; then
+    pass "arguments '$args' exit 1 (usage error)"
+  else
+    fail "arguments '$args' should exit 1 (got $rc)"
+  fi
+done
+
+# -------------------------------------------------------------------------
 # Summary
 
 echo ""

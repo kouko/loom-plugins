@@ -93,12 +93,13 @@ Supersedes: PR #135
 
 - Prefer `PR #<N>`; a SHA works but gets rewritten by rebase/squash.
 - **Validate before committing**: confirm the referenced PR/SHA exists
-  and actually carries a `Decision:`/`Learning:`/`Gotcha:`. A pointer to
-  nothing is a silently broken chain — the top failure mode of immutable
-  decision logs. `memory-grep.sh --verify <ref>` is a quick
-  existence-and-memory check, but it needs a **git-resolvable ref** — it
-  cannot resolve `PR #135`, so resolve the PR to its merge/squash commit
-  SHA first (e.g. `gh pr view 135 --json mergeCommit`) and verify that.
+  and actually carries a `Decision:`/`Learning:`/`Gotcha:` line or a
+  `## Decisions` section. A pointer to nothing is a silently broken chain —
+  the top failure mode of immutable decision logs.
+  `memory-grep.sh --verify <ref>` checks only those lines, so its exit 4 does
+  not invalidate a target with `## Decisions`. It needs a **git-resolvable
+  ref**: resolve `PR #135` to its merge/squash commit SHA first (e.g.
+  `gh pr view 135 --json mergeCommit`) and verify that.
 
 ## Step 4 — Diagram, if change is architectural
 
