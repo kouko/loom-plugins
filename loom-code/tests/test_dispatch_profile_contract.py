@@ -1,3 +1,5 @@
+# concern: the shortened dispatch guide lists a field, failure kind or trigger
+# that the resolver does not accept, or omits one that it does.
 """One-home, gate-registration and packaging checks for Loom's shared dispatch profile.
 
 The profile's routing wording is review-only; its behaviour is proven by
