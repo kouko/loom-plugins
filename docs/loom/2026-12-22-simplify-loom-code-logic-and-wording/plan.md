@@ -41,6 +41,11 @@ charter: 1.1
 - Test: A1 positive: one-time word total at most 54000; negative: no added skill file. A10 positive: package suite; boundary: existing release-metadata case.
 - Risk: agent-decided — minor bump because station guidance changes; the sync script writes derived manifests. Root README overlaps the loom-workflow change, so `sync-trunk` runs before review.
 
+**W4-01 Restore rule scopes the cuts changed; graduate the probe**  after: W3-01  acceptance: 5, 8
+- Files: loom-code/skills/**/*.md, loom-code/agents/*.md, loom-code/tests/test_graduation_spares_named_repository_test.py, loom-code/tests/*.py, docs/loom/2026-12-22-simplify-loom-code-logic-and-wording/evidence/deletion-map.md
+- Test: A5 positive: test_graduation_named_repository_test_is_spared; negative: test_matcher_synthetic_examples_separated. A8 positive: every changed rule re-compared with base; boundary: rules with a closed scope.
+- Risk: agent-decided — the adversary's program moves unchanged into `loom-code/tests/` because it caught a defect. Word total stays at most 54000.
+
 ## Simplicity check
 - leave write-plan's one-way-door.md untouched; only ship's copy shrinks, with its test — taken
 - name Build as the source of the accepted command form instead of keeping a second table — taken
