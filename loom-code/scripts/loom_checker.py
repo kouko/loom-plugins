@@ -218,8 +218,8 @@ reset/rebase; Git options that skip hooks can bypass applicable native checks.
 Usage: land --accepted-by <name> [--keep-worktree] [--close-out]
        land --cleanup <branch>
        land --sweep [--confirm <token>]
-Choose exactly one form; --confirm applies only to sweep, and --keep-worktree
-and --close-out only to the accepted form. Run in the repository
+Choose exactly one form; --confirm applies only to sweep, --keep-worktree and
+--close-out only to the accepted form. Run in the repository
 with trusted git/gh, eligible change branch/PR and live evidence/checks. A real
 maintainer acceptance must already exist; the name or help supplies no consent.
 The accepted name must match the committed intent originator or automatic
@@ -228,21 +228,12 @@ Exactly one open PR against the default branch must match HEAD, and its live
 body must satisfy the nine-heading validator. Land polls all registered checks,
 including non-required checks, with at most 360 pending 10-second waits; network
 calls and other stages add elapsed time. Failed/cancelled/action-required checks
-refuse the merge. Without --close-out, absent/stale local verification is
-disclosed after merge, not a gate that prevents it; no registered checks is
-not proof of testing.
-Land first looks up the PR base (the default branch) and takes the change's
-fork from origin/<base> alone; a missing ref or an unreadable delta from it
-refuses, naming the fetch.
-For a close-out request, --close-out refuses the merge with exit 1, before any
-remote call other than that default-branch lookup, unless verification of the
-HEAD it selected is valid and every Acceptance status the attestation records
-is works; it refuses when the spec defines a UI flow, and when a probe program's suite membership cannot be counted from
-committed data. A HEAD or branch that moves before the merge call refuses
-in either form. It reads recorded facts only, never the report's Markdown, and
-executes no repository code. Without a report, only a committed instruction to
-skip the acceptance test, or a delta the review policy skips it for, lets it
-merge.
+refuse the merge. Absent/stale local verification is disclosed after merge,
+not a gate that prevents it; no registered checks is not proof of testing.
+--close-out, for a registered close-out request, also refuses before the PR
+lookup unless verification is valid, a report or a recorded acceptance-test
+skip exists, every recorded Acceptance status is works, and the spec defines
+no UI flow. It reads facts committed at HEAD, never the report's Markdown.
 See open-pr --help for the body heading order and content requirements.
 The accepted form may squash merge remotely, verify, sync trunk, then delete
 the change worktree and local/remote branch. With --keep-worktree the accepted
@@ -560,13 +551,8 @@ state and follow its diagnostic; do not blindly repeat a write or switch routes.
 Usage: delivery [--goal local|published|merged] [--intent <path>] [--json]
 Run inside the selected repository on its identified feature branch.
 --goal defaults to published. local checks that attributable paths are committed;
-finalization and the attestation never decide its state, though the
-verification it discloses reads the attestation. published checks the
+it does not check finalization, attestation or verification. published checks the
 matching Ready PR and required CI; merged checks merged delivery evidence.
-On an identified change, evidence carries verification: valid, absent or
-stale (<reason>) for the current content, and ordinary text prints the same
-verification: line; it is information only and changes no state, completeness,
-next action or exit status.
 --intent optionally identifies the change's canonical committed intent (a
 relative or absolute path); it does not create or grant authorization.
 Local observation does not claim an open PR. Observation never authorizes

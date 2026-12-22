@@ -45,14 +45,6 @@ def _git(repo: Path, *args: str) -> str:
     ).stdout.strip()
 
 
-def _default_branch_only(argv) -> subprocess.CompletedProcess:
-    """GitHub answers the default-branch lookup land's fork point needs, as
-    `main`, and every other call fails as if offline."""
-    if "repo" in argv and "view" in argv:
-        return subprocess.CompletedProcess(argv, 0, "main\n", "")
-    return subprocess.CompletedProcess(argv, 1, "", "offline")
-
-
 def _land_without_attestation(
     tmp_path: Path, monkeypatch, *, attestations: int = 0,
 ) -> tuple[int, str, list]:
@@ -84,13 +76,12 @@ def _land_without_attestation(
         target.write_text(f'{{"change_id": "change-{index}"}}', encoding="utf-8")
     _git(repo, "add", ".")
     _git(repo, "commit", "-q", "-m", "change")
-    _git(repo, "update-ref", "refs/remotes/origin/main", "main")
 
     calls: list = []
 
     def offline(argv, _timeout, **_kwargs):
         calls.append(list(argv))
-        return _default_branch_only(argv)
+        return subprocess.CompletedProcess(argv, 1, "", "offline")
 
     monkeypatch.chdir(repo)
     monkeypatch.setattr(land, "run_land_external", offline)
@@ -110,8 +101,8 @@ def test_merge_without_attestation_reaches_github(tmp_path: Path, monkeypatch) -
     rc, err, calls = _land_without_attestation(tmp_path, monkeypatch)
 
     assert rc == 1
-    assert len(calls) == 2 and calls[0][1:3] == ["repo", "view"] and "api" in calls[1]
-    assert err == ("BLOCK land.merge: open PR lookup failed: offline; "
+    assert calls and calls[0][1:3] == ["repo", "view"]
+    assert err == ("BLOCK land.merge: default branch lookup failed: offline; "
                    "next: Inspect gh authentication, permissions and diagnostics; "
                    "retry land without switching merge routes.\n")
 
@@ -125,7 +116,7 @@ def test_merge_with_two_attested_changes_is_unidentified(
     rc, err, calls = _land_without_attestation(tmp_path, monkeypatch, attestations=2)
 
     assert rc == 1
-    assert len(calls) == 1 and calls[0][1:3] == ["repo", "view"]  # the PR base only
+    assert calls == []
     lines = err.splitlines()
     assert len(lines) == 1
     assert lines[0].startswith("BLOCK land.merge: the branch identifies change 'change'")
@@ -168,8 +159,7 @@ def _land_on_a_branch_that_adds_nothing(tmp_path: Path, monkeypatch) -> tuple[in
 
     calls: list = []
     monkeypatch.chdir(repo)
-    monkeypatch.setattr(land, "run_land_external",
-                        lambda argv, _t, **_k: calls.append(list(argv)) or _default_branch_only(argv))
+    monkeypatch.setattr(land, "run_land_external", lambda argv, _t, **_k: calls.append(list(argv)))
     monkeypatch.setattr(
         land, "resolve_publish_executable",
         lambda name: "/usr/bin/git" if name == "git" else "/usr/local/bin/gh",
@@ -188,7 +178,7 @@ def test_merge_on_a_branch_that_adds_nothing_is_unidentified(
     rc, err, calls = _land_on_a_branch_that_adds_nothing(tmp_path, monkeypatch)
 
     assert rc == 1
-    assert len(calls) == 1 and calls[0][1:3] == ["repo", "view"]  # the PR base only
+    assert calls == []
     lines = err.splitlines()
     assert len(lines) == 1
     assert lines[0].startswith("BLOCK land.merge: cannot identify the change")

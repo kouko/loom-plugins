@@ -100,14 +100,10 @@ def verification_status(
     repo: Path, change_id: str, *, base: str | None = None,
     head: str = "HEAD", manifest: dict | None = None,
 ) -> str:
-    """`valid`, `absent` or `stale (<reason>)`.
-
-    With `base`, the fork point of `base` and `head` bounds every delta the
-    validation reads, so the checkout's HEAD and working tree are never read."""
+    """`valid`, `absent` or `stale (<reason>)`."""
     manifest = manifest if manifest is not None else load_manifest()
     try:
         head_sha = git_text(repo, "rev-parse", head)
-        fork = git_text(repo, "merge-base", base, head_sha) if base is not None else None
         attestations = _change_ids(manifest, "attestation", _delta(repo, base, head_sha))
     except UsageError as exc:
         return f"stale ({exc})"
@@ -125,8 +121,7 @@ def verification_status(
     except json.JSONDecodeError:
         return "stale (attestation is not readable JSON)"
     try:
-        failures = validate_attestation(repo, head_sha, change_id, payload, manifest,
-                                        base_sha=fork)
+        failures = validate_attestation(repo, head_sha, change_id, payload, manifest)
     except (UsageError, ValueError) as exc:
         return f"stale ({exc})"
     if failures:

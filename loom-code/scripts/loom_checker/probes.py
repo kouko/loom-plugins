@@ -348,20 +348,6 @@ def _go_collects(repo: Path, wanted: str, tokens: list[str]) -> tuple[bool | Non
             and Path(wanted).name in selected), ""
 
 
-PROBES_UNCOUNTABLE = "probe programs cannot be counted from committed data"
-
-
-class ProbesUncountable(Exception):
-    """A merge decision's probe count that committed data cannot settle.
-
-    `paths` names the programs whose suite membership only running the suite
-    could decide."""
-
-    def __init__(self, paths: list[str]) -> None:
-        self.paths = paths
-        super().__init__(f"{PROBES_UNCOUNTABLE} ({', '.join(paths)})")
-
-
 def suite_collects(repo: Path, artifact: str) -> bool:
     return suite_collection(repo, artifact)[0] is True
 
@@ -465,9 +451,7 @@ def _carries_concern(repo: Path, head_sha: str, path: str) -> bool:
     return CONCERN_LINE.search(head) is not None
 
 
-def _moved_paths(
-    repo: Path, head_sha: str, removed: set[str], base_sha: str | None = None
-) -> set[str]:
+def _moved_paths(repo: Path, head_sha: str, removed: set[str]) -> set[str]:
     """Added paths git pairs as a rename of a path this branch removed.
 
     The shared branch delta reads with `--no-renames`, and the other rules
@@ -484,11 +468,10 @@ def _moved_paths(
     https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--lltnumgt),
     so a local `diff.renameLimit` cannot turn moves into new files and the
     count is the same on every machine. When the pairing cannot be read,
-    nothing is excluded -- the cap fails closed. `base_sha`, when given, is
-    the fork point the caller resolved for `head_sha`.
+    nothing is excluded -- the cap fails closed.
     """
     try:
-        base = base_sha or branch_base(repo)
+        base = branch_base(repo)
     except UsageError:
         return set()
     status = git_maybe(repo, "diff", "--name-status", "-M", "-l0", base, head_sha) or ""
@@ -505,9 +488,7 @@ def _moved_paths(
     return moved
 
 
-def graduated_probe_programs(
-    repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
-) -> list[str]:
+def graduated_probe_programs(repo: Path, head_sha: str, change_id: str) -> list[str]:
     """Probe programs this branch adds straight into the package suite.
 
     A probe that earned its place graduates: it leaves the change's store for
@@ -532,40 +513,25 @@ def graduated_probe_programs(
     Validated pre-intent execution evidence also excludes an unchanged
     prerequisite here. Explicitly supplied executions remain counted by the
     caller's union, independently of this automatic discovery.
-
-    With `base_sha`, the fork point a merge decision (land, pr-floor) resolved
-    for `head_sha`, the decision is data-only and executes nothing: suite
-    membership needs the suite run, so a program the prerequisite exclusion
-    leaves raises `ProbesUncountable`. Land refuses an unreadable delta
-    before it validates anything.
     """
-    from loom_checker.probe_attribution import prerequisite_probe_programs
-    delta = committed_branch_delta(repo, change_id, head_sha, base_sha=base_sha)
+    delta = committed_branch_delta(repo, change_id, head_sha)
     if delta is None:
         return []
     _paths, removed, added = delta
-    moved = _moved_paths(repo, head_sha, removed, base_sha)
-    named = {
+    moved = _moved_paths(repo, head_sha, removed)
+    candidates = {
         path for path in added
         if path not in moved
         and is_program_path(path)
         and _carries_concern(repo, head_sha, path)
-    }
-    if base_sha:
-        left = named - prerequisite_probe_programs(repo, head_sha, change_id, named,
-                                                   base_sha=base_sha) if named else set()
-        if left:
-            raise ProbesUncountable(sorted(left))
-        return []
-    candidates = {
-        path for path in named
-        if (collection := suite_collection(repo, path))[0] is not False
+        and (collection := suite_collection(repo, path))[0] is not False
         # Unsupported collection admits Swift only; collector errors retain
         # their existing conservative counting for every language.
         and (collection != (None, "") or Path(path).suffix == ".swift")
     }
     if not candidates:
         return []
+    from loom_checker.probe_attribution import prerequisite_probe_programs
     return sorted(candidates - prerequisite_probe_programs(repo, head_sha, change_id, candidates))
 
 
@@ -617,14 +583,11 @@ def check_adversarial_proportionate(
     return []
 
 
-def stored_probe_programs(
-    repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
-) -> int:
+def stored_probe_programs(repo: Path, head_sha: str, change_id: str) -> int:
     """How many adversarial programs the change holds outside its records:
-    committed under its probe store, or graduated into the package suite.
-    With `base_sha`, raises `ProbesUncountable` as `graduated_probe_programs` does."""
+    committed under its probe store, or graduated into the package suite."""
     return len(set(committed_probe_programs(repo, head_sha, change_id))
-               | set(graduated_probe_programs(repo, head_sha, change_id, base_sha=base_sha)))
+               | set(graduated_probe_programs(repo, head_sha, change_id)))
 
 
 def missing_adversarial_execution(

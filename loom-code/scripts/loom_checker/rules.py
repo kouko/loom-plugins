@@ -180,25 +180,19 @@ RULES: list[tuple[str, str]] = [
         "ci.pr-floor",
         "The pr-floor CI check fails only when the pull-request body lacks Ship's nine "
         "contextual headings in order, naming the heading; the verification status is "
-        "recomputed from git and published as a notice, executing no code from the PR (a "
-        "probe count committed data cannot settle reads stale), and every status passes.",
+        "recomputed from git and published as a notice, and every status passes.",
     ),
     (
         "land.merge",
-        "land merges nothing unless every precondition holds: a fork point from origin/<PR "
-        "base> alone, with a readable committed delta from it, the change identified from the "
+        "land merges nothing unless every precondition holds: the change identified from the "
         "branch name or its one intent file, an --accepted-by name equal to the intent's "
         "originator or publication authorizer, a live PR body with the nine contextual "
         "headings, one open PR whose head is HEAD, every check passed (not only required "
         "ones), and a MERGEABLE state other than BLOCKED, DIRTY, BEHIND, UNSTABLE, or DRAFT. "
-        "In ordinary mode no attestation is required; an absent or stale one is printed after "
-        "the merge. With --close-out, land refuses before any remote call, apart from the "
-        "default-branch lookup that names the PR base, unless verification "
-        "of the candidate commit is valid, every Acceptance status the attestation records is "
-        "works, a report or a recorded acceptance-test skip exists, the spec defines no UI "
-        "flow, and committed data alone counts the probe programs; land executes no "
-        "repository code. In either mode land refuses if HEAD or the branch moves before the "
-        "merge call.",
+        "No attestation is required; an absent or stale one is printed after the merge. "
+        "With --close-out, land also refuses unless verification is valid, a report or a "
+        "recorded acceptance-test skip exists, every recorded Acceptance status is works, "
+        "and the spec defines no UI flow.",
     ),
     (
         "land.verify",

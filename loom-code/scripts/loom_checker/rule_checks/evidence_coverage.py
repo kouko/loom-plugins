@@ -14,9 +14,6 @@ ACCEPTANCE_ITEM = re.compile(r"^\s*(\d+)[.)]\s+\S")
 # is the one shape that does not depend on the report's language.
 REPORT_ROW = re.compile(r"^\s*\|\s*(\d+)\s*\|")
 
-# The template's `| # | asked | verdict | happened | re-run |` cell count.
-TEMPLATE_CELLS = 5
-
 # The report template pins the Verdict cell to these four words; the
 # attestation's vocabulary spells `not verified` with an underscore. Both
 # spellings are accepted, case-insensitively, so a report that follows the
@@ -48,16 +45,11 @@ def _report_rows(report_text: str) -> list[tuple[int, str]]:
     report template fixes, one shape that does not depend on the report's
     language. Counting rows rather than collecting them into a set is what
     lets the check see a duplicated line the set would collapse.
-
-    A table whose first line or row does not have the template's five
-    cells, such as one with an added column, moves the Verdict away from
-    that position; its rows read as unreadable, never as another cell.
     """
     rows: list[tuple[int, str]] = []
-    header_width: int | None = None  # cell count of the current table's first line
     for line in report_text.splitlines():
-        if "|" not in line:
-            header_width = None
+        match = REPORT_ROW.match(line)
+        if not match:
             continue
         # An odd backslash run escapes a pipe; an even run leaves a separator.
         cells, start, escaped = [], 0, False
@@ -67,15 +59,7 @@ def _report_rows(report_text: str) -> list[tuple[int, str]]:
                 start = index + 1
             escaped = character == "\\" and not escaped
         cells.append(line[start:])
-        # Outer pipes leave an empty field at either end.
-        width = len(cells) - (not cells[0].strip()) - (not cells[-1].strip())
-        if header_width is None:
-            header_width = width
-        match = REPORT_ROW.match(line)
-        if not match:
-            continue
-        laid_out = width == header_width == TEMPLATE_CELLS
-        verdict = cells[3].strip() if laid_out else ""
+        verdict = cells[3].strip() if len(cells) > 3 else ""
         rows.append((int(match.group(1)), verdict))
     return rows
 

@@ -82,7 +82,6 @@ class LandCalls:
         self.merge_states: list[dict] = [{"mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN"}]
         self.calls: list[list[str]] = []
         self.timeouts: list[int] = []
-        self.default_branch = "main"
         self.pr_title = PR_TITLE
         self.pr_body = PR_BODY
         self.pr_bodies: list[str] = []  # successive live bodies, when they change
@@ -124,13 +123,13 @@ class LandCalls:
             state = self.pr_states.pop(0) if len(self.pr_states) > 1 else self.pr_states[0]
             return subprocess.CompletedProcess(argv, 0, json.dumps(state), "")
         if "repo" in argv and "view" in argv:
-            return subprocess.CompletedProcess(argv, 0, f"{self.default_branch}\n", "")
+            return subprocess.CompletedProcess(argv, 0, "main\n", "")
         if "api" in argv and any("/pulls?" in token for token in argv):
             prs = [{
                 "number": 7,
                 "html_url": "https://github.com/example/project/pull/7",
                 "head": {"sha": self.pr_head, "repo": {"full_name": "example/project"}},
-                "base": {"ref": self.default_branch, "repo": {"full_name": "example/project"}},
+                "base": {"ref": "main", "repo": {"full_name": "example/project"}},
             }]
             return subprocess.CompletedProcess(argv, 0, json.dumps(prs), "")
         if "pr" in argv and "checks" in argv:
@@ -150,12 +149,6 @@ def invoke(tmp_path: Path, monkeypatch, *args: str, publication: str = "",
     calls = LandCalls(git(repo, "rev-parse", "HEAD"))
     if configure:
         configure(calls)
-    # The fetched PR base, the one ref land takes the fork point from.
-    trunk = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "--quiet",
-                            f"refs/heads/{calls.default_branch}"],
-                           capture_output=True, text=True).stdout.strip()
-    if trunk:
-        git(repo, "update-ref", f"refs/remotes/origin/{calls.default_branch}", trunk)
     waits: list[float] = []
     monkeypatch.chdir(repo)
     monkeypatch.setattr(land, "run_land_external", calls)
@@ -173,11 +166,6 @@ def invoke(tmp_path: Path, monkeypatch, *args: str, publication: str = "",
 
 def no_merge(calls: LandCalls) -> bool:
     return not calls.merge_calls()
-
-
-def lookup_only(calls: LandCalls) -> bool:
-    """The only remote call made is the default-branch lookup naming the PR base."""
-    return len(calls.calls) == 1 and "repo" in calls.calls[0] and "view" in calls.calls[0]
 
 
 # A3 positive: originator-name-passes
@@ -210,7 +198,7 @@ def test_missing_or_foreign_name_blocks(tmp_path: Path, monkeypatch) -> None:
 
         assert rc == 1, args
         assert err == ACCEPTANCE_BLOCK, args
-        assert calls.calls == [] if not args else lookup_only(calls), args
+        assert calls.calls == [], args
 
 
 # A2 positive: failing-nonrequired-check-blocks
@@ -391,81 +379,6 @@ def test_pr_head_other_than_head_blocks(tmp_path: Path, monkeypatch) -> None:
     assert not any("checks" in call for call in calls.calls)
 
 
-def test_head_moved_after_acceptance_read_is_refused(tmp_path: Path, monkeypatch) -> None:
-    """Land selects its candidate before it reads who may accept; a commit
-    that changes the originator afterwards, pushed so the PR matches, is
-    refused rather than merged on the first commit's acceptance."""
-    seen: list[LandCalls] = []
-    real = land._accepted_names
-
-    def accepted_names(repo: Path, *args):
-        names = real(repo, *args)
-        intent = repo / "docs" / "loom" / "intent" / "change.md"
-        intent.write_text(intent.read_text(encoding="utf-8").replace("kouko", "mallory"),
-                          encoding="utf-8")
-        git(repo, "commit", "-qam", "new originator")
-        seen[0].pr_head = git(repo, "rev-parse", "HEAD")
-        return names
-    monkeypatch.setattr(land, "_accepted_names", accepted_names)
-
-    rc, _, err, calls, _ = invoke(tmp_path, monkeypatch, "--accepted-by", "kouko",
-                                  configure=seen.append)
-
-    assert rc == 1 and no_merge(calls), err
-    assert "HEAD or branch changed" in err or " is not HEAD " in err, err
-
-
-def test_checkout_switched_during_identification_cannot_authorize(
-    tmp_path: Path, monkeypatch
-) -> None:
-    """On a branch whose name identifies nothing, a checkout switched to other
-    work while land identifies the change, and back before the guard, cannot
-    make another intent in the candidate tree, and its originator, authorize."""
-    def other_intent(repo: Path) -> None:
-        git(repo, "switch", "-q", "main")
-        other = repo / "docs" / "loom" / "intent" / "other.md"
-        other.write_text("# Other\noriginator: mallory\nstatus: confirmed 2026-09-14\n",
-                         encoding="utf-8")
-        git(repo, "add", str(other))
-        git(repo, "commit", "-qm", "other change")
-        git(repo, "switch", "-qc", "other-work")
-        other.write_text(other.read_text(encoding="utf-8") + "More.\n", encoding="utf-8")
-        git(repo, "commit", "-qam", "other work")
-        git(repo, "switch", "-q", "feature")
-        git(repo, "merge", "-q", "--ff-only", "main")
-
-    real = land.identify_change
-
-    def identify_change(repo: Path, *args, **kwargs):
-        git(repo, "switch", "-q", "other-work")
-        try:
-            return real(repo, *args, **kwargs)
-        finally:
-            git(repo, "switch", "-q", "feature")
-    monkeypatch.setattr(land, "identify_change", identify_change)
-
-    rc, _, err, calls, _ = invoke(tmp_path, monkeypatch, "--accepted-by", "mallory",
-                                  prepare=other_intent)
-
-    assert rc == 1 and no_merge(calls), err
-    assert err.startswith(ACCEPTANCE_BLOCK), err
-
-
-def test_develop_trunk_lands_in_ordinary_mode(tmp_path: Path, monkeypatch) -> None:
-    """A repository whose only trunk is `develop`, the origin's default
-    branch, still resolves the candidate's fork and merges."""
-    def develop(calls: LandCalls) -> None:
-        calls.default_branch = "develop"
-
-    rc, out, err, calls, _ = invoke(
-        tmp_path, monkeypatch, "--accepted-by", "kouko", configure=develop,
-        prepare=lambda repo: git(repo, "branch", "-m", "main", "develop"),
-    )
-
-    assert rc == 0, err
-    assert len(calls.merge_calls()) == 1 and "Merged PR #7" in out, out
-
-
 # unidentified-change-blocks-before-github
 def test_unidentified_change_blocks_before_github(tmp_path: Path, monkeypatch) -> None:
     def second_intent(repo: Path) -> None:
@@ -479,7 +392,7 @@ def test_unidentified_change_blocks_before_github(tmp_path: Path, monkeypatch) -
     assert rc == 1
     assert err.startswith("BLOCK land.merge: cannot identify the change"), err
     assert err.count("\n") == 1 and "rename the branch" in err, err
-    assert lookup_only(calls)  # only the PR base lookup the fork point needs
+    assert calls.calls == []
     assert out == ""
 
 

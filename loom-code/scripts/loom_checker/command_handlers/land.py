@@ -12,8 +12,6 @@ from loom_checker.command_handlers.publish import _publish_env
 from loom_checker.command_handlers.publish import _publish_origin_state
 from loom_checker.command_handlers.publish import classify_checks
 from loom_checker.command_handlers.publish import resolve_publish_executable
-from loom_checker.helpers import ON_A_BRANCH
-from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
 from loom_checker.helpers import artifact_text
@@ -25,9 +23,7 @@ from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
-from loom_checker.probes import PROBES_UNCOUNTABLE
 from loom_checker.reviewers import auto_skipped_steps
-from loom_checker.reviewers import committed_branch_delta
 from loom_checker.rule_checks.intake import flow_lines
 from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
@@ -828,15 +824,15 @@ def _normalized(text: str) -> str:
     return " ".join(text.split())
 
 
-def _acceptance_line(repo: Path, change_id: str, accepted_by: str, head: str) -> str:
+def _acceptance_line(repo: Path, change_id: str, accepted_by: str) -> str:
     """`Accepted-by: <name> <date>`, citing the acceptance test report blob when one
-    is committed at the candidate `head`."""
+    is committed at HEAD."""
     line = f"Accepted-by: {accepted_by} {date.today().isoformat()}"
     if change_id:
         report_rel = artifact_path(
             load_manifest(), "acceptance-test-report", change_id, repo
         ).relative_to(repo)
-        blob = git_maybe(repo, "rev-parse", "--verify", "--quiet", f"{head}:{report_rel}")
+        blob = git_maybe(repo, "rev-parse", "--verify", "--quiet", f"HEAD:{report_rel}")
         if blob:
             line += f" (acceptance-test-report {blob[:7]})"
     return line
@@ -891,13 +887,7 @@ def _squash_merge(
     if body != target.body:
         _block("PR body changed after it was checked; run land again", err)
         return None
-    # What was verified is the candidate commit on its branch; a checkout
-    # that moved since then merges content nobody checked.
-    if _head_and_branch(target.repo) != (target.head, target.branch):
-        _block(f"HEAD or branch changed after land selected {target.head[:7]} on "
-               f"{target.branch}; run land again", err)
-        return None
-    acceptance = _acceptance_line(target.repo, target.change_id, accepted_by, target.head)
+    acceptance = _acceptance_line(target.repo, target.change_id, accepted_by)
     message = f"{body.rstrip()}\n\n{acceptance}\n"
 
     with tempfile.TemporaryDirectory(prefix="loom-land-") as message_dir:
@@ -970,78 +960,14 @@ def _verify_merge(
     return 0
 
 
-def _head_and_branch(repo: Path) -> tuple[str | None, str | None]:
-    """HEAD's commit and its branch from one `git rev-parse`, so the pair
-    names one state of the checkout; the branch is None when detached."""
-    pair = git_maybe(repo, "rev-parse", "HEAD", "--symbolic-full-name", "HEAD")
-    lines = (pair or "").splitlines()
-    if len(lines) != 2:
-        return None, None
-    prefix = "refs/heads/"
-    return lines[0], (lines[1][len(prefix):] if lines[1].startswith(prefix) else None)
-
-
-def _origin_context(
-    repo: Path, branch: str, trusted_git: str, trusted_gh: str, err
-) -> tuple[str, dict[str, str]] | int:
-    """The origin's GitHub identity and the environment land calls it with."""
-    _origin_url, origin_error = _publish_origin_state(repo, branch)
-    if origin_error:
-        return _block(origin_error, err)
-    identity = github_repo_from_origin(repo)
-    if not identity:
-        return _block("literal origin is not a supported GitHub repository URL", err)
-    return identity, _publish_env(identity, repo, (trusted_git, trusted_gh))
-
-
-def _default_branch(
-    repo: Path, branch: str, identity: str, env: dict[str, str], trusted_gh: str, err
-) -> str | int:
-    """The origin's default branch, which the PR must target."""
-    base_result = _read(
-        [trusted_gh, "repo", "view", identity, "--json", "defaultBranchRef",
-         "--jq", ".defaultBranchRef.name"],
-        "default branch lookup", repo=repo, env=env, err=err,
-    )
-    if base_result is None:
-        return 1
-    base = base_result.stdout.strip()
-    if not base or base == branch or not git_ok(repo, "check-ref-format", "--branch", base):
-        return _block("origin default branch is missing, unsafe, or equals the head branch", err)
-    return base
-
-
-def _candidate_fork(repo: Path, head: str, branch: str, base: str) -> tuple[str | None, str | None]:
-    """The commit the candidate `head` grew from on `origin/<base>`, the PR's
-    base, or why there is none.
-
-    That one ref is the only source, so the fork never comes from the
-    checkout's HEAD or from another local ref that may have drifted; the
-    candidate's committed delta from it must also be readable, so nothing
-    later reads an unknown delta."""
-    if branch in TRUNK_BRANCH_NAMES:
-        return None, (f"cannot identify the change on the trunk branch {branch!r}: "
-                      f"its branch diff is empty; {ON_A_BRANCH}")
-    remote = f"refs/remotes/origin/{base}"
-    fork = git_maybe(repo, "merge-base", head, remote) if git_ok(
-        repo, "rev-parse", "--verify", "--quiet", remote) else None
-    if not fork:
-        return None, (f"no fork point for {head[:7]} on origin/{base}, the PR base; "
-                      f"fetch origin/{base} first, then run land again")
-    if committed_branch_delta(repo, "", head, base_sha=fork) is None:
-        return None, (f"the committed delta from origin/{base} to {head[:7]} cannot be "
-                      f"read; fetch origin/{base} first, then run land again")
-    return fork, None
-
-
-def _accepted_names(repo: Path, change_id: str, head: str) -> tuple[set[str], str | None]:
-    """Names that may accept: the originator of the intent committed at the
-    candidate `head`, and the authorizer in its `publication:` line."""
+def _accepted_names(repo: Path, change_id: str) -> tuple[set[str], str | None]:
+    """Names that may accept: the committed intent's originator and the
+    authorizer in its `publication:` line."""
     intent_rel = artifact_path(load_manifest(), "intent", change_id, repo).relative_to(repo)
     try:
-        committed = git_text(repo, "show", f"{head}:{intent_rel}")
+        committed = git_text(repo, "show", f"HEAD:{intent_rel}")
     except UsageError:
-        return set(), f"the change's intent is not committed at {head[:7]}"
+        return set(), "the change's intent is not committed at HEAD"
     front, _sections = parse_document(committed)
     names = set()
     if front.get("originator", "").strip():
@@ -1065,8 +991,7 @@ def _read(argv: list[str], what: str, *, repo: Path, env: dict[str, str], err,
                "retry land without switching merge routes.", rule=rule)
         return None
     if result.returncode != 0:
-        # One BLOCK line, whatever gh prints: a multi-line diagnostic is folded.
-        detail = " ".join((result.stderr or result.stdout or f"exit {result.returncode}").split())
+        detail = (result.stderr or result.stdout or f"exit {result.returncode}").strip()
         _block(f"{what} failed: {detail}", err,
                "Inspect gh authentication, permissions and diagnostics; "
                "retry land without switching merge routes.", rule=rule)
@@ -1074,66 +999,47 @@ def _read(argv: list[str], what: str, *, repo: Path, env: dict[str, str], err,
     return result
 
 
-CLOSE_OUT_NEXT = (
-    "Obtain missing or stale verification through closing-review, then run land "
+CLOSE_OUT_REVIEW_NEXT = (
+    "Obtain missing or stale verification through loom-code:closing-review, then run land "
     "again; never merge outside land."
 )
-# A recorded result: closing-review again cannot change it (close-out.md's classes).
-RECORDED_RESULT_NEXT = (
-    "Stop the close-out before the merge, report this blocker and ask the maintainer "
-    "the acceptance question about it; never merge outside land."
-)
-ACCEPTANCE_SKIP_LINE = re.compile(
-    r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$", re.MULTILINE
+CLOSE_OUT_ASK_NEXT = (
+    "Stop before the merge and ask the maintainer the acceptance question about this "
+    "blocker; never merge outside land."
 )
 
 
-def _acceptance_skip_recorded(repo: Path, change_id: str, head: str, fork: str) -> bool:
-    """A committed instruction to skip the acceptance test (plan Risks or
-    intent Constraints), or a readable delta the review policy skips it for."""
-    manifest = load_manifest()
-    for artifact, section in (("plan", "Risks"), ("intent", "Constraints")):
-        text = artifact_text(manifest, artifact, change_id, repo, commit=head)
-        if text is None:
-            continue
+def _acceptance_test_skipped(repo: Path, change_id: str, head: str) -> bool:
+    """A committed instruction to skip the acceptance test, or a delta narrow
+    enough that the review policy skips it."""
+    for artifact, section in (("intent", "Constraints"), ("plan", "Risks")):
+        text = artifact_text(load_manifest(), artifact, change_id, repo, commit=head) or ""
         _front, sections = parse_document("\n".join(prose_lines(text)))
-        if ACCEPTANCE_SKIP_LINE.search(sections.get(section, "")):
+        if re.search(r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$",
+                     sections.get(section, ""), re.MULTILINE):
             return True
-    return "acceptance-test" in auto_skipped_steps(repo, change_id, head, base_sha=fork)
+    return "acceptance-test" in auto_skipped_steps(repo, change_id, head)
 
 
-def _close_out_blocker(
-    repo: Path, change_id: str, head: str, fork: str, status: str
-) -> str | None:
-    """Why a close-out may not merge, recomputed from recorded facts in the
-    committed tree at `head` and its delta from `fork`, or None. The report's
-    Markdown is never read here."""
-    # A count committed data cannot decide is a recorded result, not missing
-    # verification: closing-review again would leave it undecidable.
-    if status.startswith(f"stale ({PROBES_UNCOUNTABLE}"):
-        return status[len("stale ("):-1]
-    if status != "valid":
-        return f"verification {status or 'not computed'}"
+def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
+    """Why verified content may not merge unseen, from facts committed at
+    `head`; the report's Markdown is never read here."""
     manifest = load_manifest()
     if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
-        # Nothing recorded tells a report omitted as mechanically settled from
-        # a missing one, so only the maintainer can accept either.
-        if not _acceptance_skip_recorded(repo, change_id, head, fork):
-            return "no acceptance report and no recorded skip"
+        if not _acceptance_test_skipped(repo, change_id, head):
+            return "no acceptance test report and no recorded skip"
     else:
-        # A `valid` status means the attestation parsed and its statuses match the report.
-        attestation = json.loads(artifact_text(manifest, "attestation", change_id, repo,
-                                               commit=head))
+        attestation = json.loads(
+            artifact_text(manifest, "attestation", change_id, repo, commit=head) or "{}")
         statuses = attestation.get("acceptance_status")
         if not statuses:
             return "the attestation records no Acceptance status"
         for row in statuses:
             if row["status"] != "works":
                 return f"Acceptance {row['acceptance']} is recorded {row['status']}, not works"
-    spec = artifact_text(manifest, "spec", change_id, repo, commit=head)
-    # Finalize records no status for a UI flow, so only the maintainer can accept one.
-    if spec is not None and flow_lines(parse_document(spec)[1].get("UI flows", "")):
-        return "the spec defines a UI flow, which no recorded status covers; the maintainer must accept"
+    spec = artifact_text(manifest, "spec", change_id, repo, commit=head) or ""
+    if flow_lines(parse_document(spec)[1].get("UI flows", "")):
+        return "the spec defines a UI flow, which no recorded status covers"
     return None
 
 
@@ -1141,9 +1047,7 @@ def _merge_preconditions(
     accepted_by: str | None, trusted_git: str, trusted_gh: str, out, err,
     *, close_out: bool = False,
 ) -> LandTarget | int:
-    """Spec 'Merge preconditions, in order'; every refusal is land.merge.
-    With `close_out`, unpassed verification refuses before any remote call
-    other than the default-branch lookup that names the PR base."""
+    """Spec 'Merge preconditions, in order'; every refusal is land.merge."""
     if not accepted_by:
         return _block(ACCEPTANCE_NOT_RECORDED, err)
     try:
@@ -1151,51 +1055,51 @@ def _merge_preconditions(
     except UsageError as exc:
         return _block(str(exc), err)
 
-    # The candidate commit and branch, read once by one git process. The
-    # change is identified, and its attestation found and validated, in the
-    # committed delta from `fork`, its merge-base with origin/<PR base>, to
-    # that commit; the intent, attestation, report and spec are read from its
-    # tree. The merge call carries --match-head-commit for it, after the
-    # guard re-reads the same pair.
-    head, branch = _head_and_branch(repo)
-    if not head or not branch or not git_ok(repo, "check-ref-format", "--branch", branch):
-        return _block("land requires a safe current symbolic branch and HEAD", err)
-    origin = _origin_context(repo, branch, trusted_git, trusted_gh, err)
-    if isinstance(origin, int):
-        return origin
-    identity, env = origin
-    base = _default_branch(repo, branch, identity, env, trusted_gh, err)
-    if isinstance(base, int):
-        return base
-    fork, fork_error = _candidate_fork(repo, head, branch, base)
-    if fork_error:
-        return report([("land.merge", fork_error)], err)
-
     # (1) the change, from the branch name or its one intent; no attestation needed
-    change_id, identify_error = identify_change(repo, base=fork, head=head, branch=branch)
+    change_id, identify_error = identify_change(repo)
     if identify_error:
         # Identification errors already include their precise rename/commit remedy.
         return report([("land.merge", identify_error)], err)
 
     # (2) acceptance
-    names, intent_error = _accepted_names(repo, change_id, head)
+    names, intent_error = _accepted_names(repo, change_id)
     if intent_error:
         return _block(intent_error, err)
     if accepted_by not in names:
         return _block(ACCEPTANCE_NOT_RECORDED, err)
 
-    # Disclosed after the merge, never refused (spec 'Skipping'), except that
-    # a close-out request, which no one has read a report for, refuses it.
-    # Verified, and merged with --match-head-commit, at the one candidate commit.
-    status = verification_status(repo, change_id, base=fork, head=head)
+    head = git_maybe(repo, "rev-parse", "HEAD")
+    branch = current_branch(repo)
+    if not head or not branch or not git_ok(repo, "check-ref-format", "--branch", branch):
+        return _block("land requires a safe current symbolic branch and HEAD", err)
+    _origin_url, origin_error = _publish_origin_state(repo, branch)
+    if origin_error:
+        return _block(origin_error, err)
+    identity = github_repo_from_origin(repo)
+    if not identity:
+        return _block("literal origin is not a supported GitHub repository URL", err)
+    env = _publish_env(identity, repo, (trusted_git, trusted_gh))
+
+    # Disclosed after the merge, never refused (spec 'Skipping') except by --close-out.
+    status = verification_status(repo, change_id)
     if close_out:
-        blocker = _close_out_blocker(repo, change_id, head, fork, status)
+        if status != "valid":
+            return _block(f"close-out refused: verification {status}", err, CLOSE_OUT_REVIEW_NEXT)
+        blocker = _close_out_blocker(repo, change_id, head)
         if blocker:
-            return _block(f"close-out refused: {blocker}", err,
-                          CLOSE_OUT_NEXT if blocker.startswith("verification ")
-                          else RECORDED_RESULT_NEXT)
+            return _block(f"close-out refused: {blocker}", err, CLOSE_OUT_ASK_NEXT)
 
     # (3) exactly one open PR for this branch against the default base
+    base_result = _read(
+        [trusted_gh, "repo", "view", identity, "--json", "defaultBranchRef",
+         "--jq", ".defaultBranchRef.name"],
+        "default branch lookup", repo=repo, env=env, err=err,
+    )
+    if base_result is None:
+        return 1
+    base = base_result.stdout.strip()
+    if not base or base == branch or not git_ok(repo, "check-ref-format", "--branch", base):
+        return _block("origin default branch is missing, unsafe, or equals the head branch", err)
     host, owner, name = identity.split("/", 2)
     pulls_endpoint = (
         f"repos/{quote(owner, safe='')}/{quote(name, safe='')}/pulls"

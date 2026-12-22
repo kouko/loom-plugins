@@ -224,23 +224,6 @@ def test_acceptance_status_shape_matches_the_validator_vocabulary() -> None:
     } <= {"works", "partly", "not_verified", "fails"}
 
 
-def test_added_column_makes_every_row_unreadable(tmp_path: Path) -> None:
-    """An added column shifts the template's Verdict position: row 2 `fails`
-    under Verdict would read as `works` from the column before it, so a table
-    without the template's five cells is unreadable and records nothing."""
-    text = ("| # | What you asked for | Previous verdict | Verdict | What happened | Re-run |\n"
-            "|---|---|---|---|---|---|\n"
-            "| 1 | a | works | works | ok | — |\n| 2 | b | works | fails | broke | — |\n"
-            "| 3 | c | works | works | ok | — |\n")
-    assert acceptance_coverage(INTENT_SECTIONS, text) == [
-        {"acceptance": n, "status": "not_verified"} for n in (1, 2, 3)]
-    repo = make_repo(tmp_path)
-    path = write_report(repo, "")
-    path.write_text(text, encoding="utf-8")
-    failures = check_attestation_coverage(load_manifest(), repo, CHANGE, INTENT_SECTIONS, {})
-    assert failures and "no Verdict" in failures[0][1] and ": 1, 2, 3" in failures[0][1]
-
-
 def test_acceptance_status_records_not_verified_for_a_missing_row() -> None:
     statuses = acceptance_coverage(INTENT_SECTIONS, "| 1 | a | works | ok | — |\n")
     assert statuses[-1] == {"acceptance": 3, "status": "not_verified"}

@@ -589,12 +589,9 @@ def test_help_explains_outcomes_and_authority(tmp_path: Path) -> None:
     assert "trunk not updated" in land and "exit 0" in land
     caveats = {
         "open-pr": ("in this order", "no other", "temporary", "upstream", "server default", "nonblank"),
-        "delivery": ("action_required", "missing_pr", "No required checks", "authenticated",
-                     "verification: line"),
+        "delivery": ("action_required", "missing_pr", "No required checks", "authenticated"),
         "push": ("literal", "shared", "fast-forward", "reset/rebase"),
-        "land": ("originator", "360", "10-second", "not a gate", "next: cd",
-                 "[--close-out]", "--close-out refuses the merge", "default-branch lookup",
-                 "executes no repository code"),
+        "land": ("originator", "360", "10-second", "not a gate", "next: cd"),
         "github-rules": ("template not on", "before", "without --print-setup"),
         "intent": ("branch base",),
         "intake": ("branch base", "closed", "delivered", "indeterminate"),

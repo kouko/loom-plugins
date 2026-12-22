@@ -8,7 +8,6 @@ from io import StringIO
 import pytest
 from loom_checker.command_handlers import publish
 from test_loom_publish import ExternalCalls, git, publication_intent, repository, trusted_executable
-import test_verification_status as verification_fixtures
 
 
 @pytest.fixture
@@ -57,41 +56,17 @@ def delivery(tmp_path, monkeypatch):
     return repo, intent, calls, pr, observe
 
 
-@pytest.fixture
-def reviewed_delivery(delivery, monkeypatch):
-    repo, _, calls, pr, _ = delivery
-    monkeypatch.setattr(verification_fixtures, "CHANGE", "change")
-    verification_fixtures.write(repo, "src.py", "VALUE = 1\n")
-    verification_fixtures.write(repo, "docs/loom/KICKOFF-DEFAULTS.md",
-                                "- package-tests: python3 -m pytest -q — fixture (2026-09-22)\n")
-    verification_fixtures.commit(repo, "reviewed work")
-    verification_fixtures.commit_attestation(repo, verification_fixtures.attestation(repo),
-                                            "docs/loom/change/attestation.json")
-    assert publish.verification_status(repo, "change") == "valid"
-    calls.head = calls.remote_head = pr["head"]["sha"] = git(repo, "rev-parse", "HEAD")
-    return delivery
-
-
 def test_matching_remote_pr(delivery):
     repo, _, calls, pr, observe = delivery
     git(repo, "tag", "feature")
     code, result = observe()
     assert code == 0 and result["state"] == "published" and result["complete"]
     assert result["evidence"]["pr"] == pr["html_url"]
-    # An unattested branch still reads published; the evidence says it is unverified.
-    assert result["evidence"]["verification"] == "absent"
     assert sum("checks" in call for call in calls.calls) == 1
     pr.update(state="closed", merged_at="2026-11-09T00:00:00Z", merge_commit_sha="a" * 40)
     code, result = observe("--goal", "merged")
     assert code == 0 and result["state"] == "merged" and result["complete"]
     assert result["evidence"]["merge_sha"] == "a" * 40
-    assert result["evidence"]["verification"] == "absent"
-
-
-def test_matching_attestation_reads_valid(reviewed_delivery):
-    code, result = reviewed_delivery[-1]()
-    assert code == 0 and result["state"] == "published" and result["complete"]
-    assert result["evidence"]["verification"] == "valid"
 
 
 def test_newer_local_head(delivery):
@@ -120,7 +95,6 @@ def test_local_without_network(delivery):
     (repo / "unrelated.txt").write_text("preserve me")
     code, result = observe("--goal", "local")
     assert code == 0 and result["state"] == "local" and result["complete"]
-    assert result["evidence"]["verification"] == "absent"
     assert calls.calls == []
 
 
@@ -215,8 +189,7 @@ def test_text_advice_matches_json_without_second_observation(delivery, monkeypat
         code = publish.cmd_delivery(["--goal", "local"], out, err)
         observed = observations[-1]
         assert code == int(pending) and len(observations) == 1
-        assert out.getvalue() == (f"Delivery {observed.state}: {observed.reason}\n"
-                                  f"verification: absent\nnext: {observed.next}\n")
+        assert out.getvalue() == f"Delivery {observed.state}: {observed.reason}\nnext: {observed.next}\n"
         assert err.getvalue() == f"Suggested next step: {observed.next}\n"
         assert calls.calls == []
         observations.clear()

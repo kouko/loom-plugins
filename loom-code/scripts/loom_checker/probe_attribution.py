@@ -10,15 +10,8 @@ from loom_checker.helpers import git_maybe
 
 def prerequisite_probe_programs(
     repo: Path, head_sha: str, change_id: str, candidates: set[str],
-    *, base_sha: str | None = None,
 ) -> set[str]:
-    """Only pre-intent, validated executions with uninterrupted path identity qualify.
-
-    With `base_sha`, the fork point a merge decision resolved, each historical
-    attestation is validated against the merge-base of that fork and its own
-    revision, so the checkout's HEAD is never read. A revision the fork
-    already contains then has an empty delta, which skips no step and keeps
-    the full reviewer floor."""
+    """Only pre-intent, validated executions with uninterrupted path identity qualify."""
     # Import locally: attestation validation itself consumes probe discovery.
     from loom_checker.attestation import validate_attestation
 
@@ -64,12 +57,7 @@ def prerequisite_probe_programs(
                 if not artifacts or any(isinstance(run, dict) and "no_program" in run
                                         for run in executions):
                     continue
-                revision_base = (git_maybe(repo, "merge-base", base_sha, revision)
-                                 if base_sha else None)
-                if base_sha and not revision_base:
-                    continue
-                if validate_attestation(repo, revision, match[1], record,
-                                        base_sha=revision_base):
+                if validate_attestation(repo, revision, match[1], record):
                     continue
             except (ValueError, TypeError, KeyError, AttributeError):
                 continue
