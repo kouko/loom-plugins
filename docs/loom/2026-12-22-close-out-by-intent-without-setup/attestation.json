@@ -1,0 +1,83 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-22-close-out-by-intent-without-setup",
+  "content_digest": "0277769ac82b84ee795a0962531fff65685daa50",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "b596c874b1d79dcab1fbc80ca27d4b72a3299fc0",
+        "ran_at": "2026-12-22T07:09:37.720933+00:00",
+        "content_digest": "0277769ac82b84ee795a0962531fff65685daa50"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_ship_close_out.py",
+      "artifact": "loom-code/tests/test_ship_close_out.py",
+      "result": "pass",
+      "command_digest": "bd6ac45a6ce24f38644f782b1ac7814ca0863e9df8fd6a555ac7a1a1614fa648"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "af35c908cb1de3feb",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": []
+    },
+    {
+      "reviewer": "a04ee6121483ec696",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-code/skills/ship/README.md :: the acceptance test report exists or was allowed to be omitted, and the spec defines no UI flow",
+          "text": "nitpick (non-blocking): New in this fix delta. The sentence says land requires that 'the spec defines no UI flow'. Land also refuses a wrapped `N/A` reason that defines no flow, which is the imprecision REQ-6 corrected in the refusal text and in the help.",
+          "fix": "Replace 'the spec defines no UI flow' with 'the spec's UI flows section is empty or one `N/A` line'."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "0a1d7d0f4b4c2a9751d8a48d849b78fe30e1312c",
+  "tested_commit": "b596c874b1d79dcab1fbc80ca27d4b72a3299fc0",
+  "reviewed_commit": "cb1043fe1aba577cd1c01480d28825609beafd33",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "partly"
+    },
+    {
+      "acceptance": 2,
+      "status": "partly"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
