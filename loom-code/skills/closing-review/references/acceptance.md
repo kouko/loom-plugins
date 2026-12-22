@@ -2,7 +2,8 @@
 
 Use acceptance testing when an Acceptance line cannot be settled mechanically.
 When every Acceptance is settled mechanically, omit the independent report
-even for executable, non-narrow changes; this differs from a user skip or
+even for executable, non-narrow changes, except in a Ship close-out, which
+requires it; this differs from a user skip or
 automatic narrow simplification. Finalization and publication still require
 passing functional executions and reviews, record the actual tested commit,
 and check any report present. Report absence cannot prove that semantic

@@ -21,6 +21,7 @@ from test_land_merge import REMINDER, git, invoke
 SKIP = "skipped-by-instruction: acceptance-test 2026-12-21"
 STORE = "docs/loom/change"
 REVIEW_NEXT = "; next: Obtain missing or stale verification through loom-code:closing-review"
+REPORT_NEXT = "; next: Run loom-code:closing-review with acceptance testing for the missing report"
 ASK_NEXT = "; next: Stop before the merge and ask the maintainer the acceptance question"
 
 
@@ -118,8 +119,8 @@ def test_land_close_out_merges_when_recorded_facts_pass(
                          ("prose", "The user runs `tool` and sees a greeting."),
                          ("short-arrow", "- 輸入 q → 離開"))],
     pytest.param(change(risks=f"```\n{SKIP}\n```"), "no acceptance test report and no recorded skip",
-                 ASK_NEXT, id="quoted-skip"),
-    pytest.param(change(), "no acceptance test report and no recorded skip", ASK_NEXT,
+                 REPORT_NEXT, id="quoted-skip"),
+    pytest.param(change(), "no acceptance test report and no recorded skip", REPORT_NEXT,
                  id="no-report"),
 ])
 def test_land_close_out_refuses_each_recorded_blocker(

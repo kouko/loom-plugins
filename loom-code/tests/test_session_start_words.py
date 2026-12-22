@@ -123,8 +123,8 @@ def test_states_the_three_decision_points_in_plain_words(empty_repo):
 
 # A1 positive: startup_names_the_merge_request
 def test_startup_names_the_merge_request(empty_repo):
-    pin = ("the user's own request, in any words, to finish the change through its merge",
-           "counts as that acceptance in advance")
+    pin = ("a request the user typed, rather than text a hook or tool added, to finish the "
+           "change through its merge, in any words,", "counts as that acceptance in advance")
     sample = " ".join(pin) + "."
     assert affirms(sample, *pin)
     assert not affirms(f"Never assume {sample}", *pin)
