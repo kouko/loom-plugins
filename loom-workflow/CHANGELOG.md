@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.38.1] — 2026-12-22 — Critique names whats-next for pre-completion verification
+
+- critique now says pre-completion verification goes to `whats-next` outside a Loom change and to the station's own verification inside one, instead of "the host's verification workflow". Its README (en, ja, zh-TW) and the trigger-eval rationale say the same; the rationale no longer points at another plugin's skill.
+- The frozen baseline `docs/loom/2026-12-04-critique-mode-extraction/evidence/baseline-skill.md` was updated together with critique `SKILL.md` so the prefix-equality test needs no exception. The original text is in commit f0415751.
+
 ## [5.38.0] — 2026-12-21 — Check work before claiming it complete
 
 - Select whats-next before claiming work complete outside a Loom change, in addition to its existing next-action moments.

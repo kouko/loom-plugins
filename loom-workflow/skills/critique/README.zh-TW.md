@@ -68,7 +68,8 @@ verdict 恰好一個：`PROCEED`、`PROCEED-WITH-CAVEAT`、`RESHAPE`、`REJECT`�
 改成 `DEFER`；也不會把該自己跑的閘丟回給使用者。
 
 不適用：單純問答、沒有主張行動的說明條列、瑣碎改名、把已經寫好的 diff
-變小、完成前的 verification。
+變小、完成前的 verification（Loom 變更之外用 `whats-next`，Loom 變更之內用
+該 station 自己的 verification）。
 
 ---
 

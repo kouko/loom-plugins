@@ -76,7 +76,8 @@ verdict は `PROCEED` / `PROCEED-WITH-CAVEAT` / `RESHAPE` / `REJECT` の
 投げ返さない。
 
 対象外：単純な Q&A、行動を伴わない説明の箇条書き、些細な rename、
-すでに書かれた diff の縮小、完了前の verification。
+すでに書かれた diff の縮小、完了前の verification（Loom 変更の外では
+`whats-next`、Loom 変更の中ではその station 自身の verification）。
 
 ---
 

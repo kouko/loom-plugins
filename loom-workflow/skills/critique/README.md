@@ -78,7 +78,8 @@ never handed back to you to run yourself.
 
 It also stays out of: simple Q&A, explanatory bullets with no advocated
 action, trivial renames, shrinking an already-written diff, and
-pre-completion verification.
+pre-completion verification (outside a Loom change use `whats-next`; inside
+one, the station's own verification).
 
 ---
 
