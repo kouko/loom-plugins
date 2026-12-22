@@ -16,17 +16,17 @@ charter: 1.1
 **W1-01 Routine commits skip the authoring text**  after: none  acceptance: 1, 2, 6
 - Files: loom-workflow/skills/git-memory/SKILL.md, loom-workflow/skills/git-memory/protocols/compose-commit.md, loom-workflow/tests/git-memory/test_compose_commit.py, loom-workflow/tests/git-memory/test_loom_delegation.py
 - Test: A1 positive: entry-carries-routine-commit-limits; negative: privacy-gate-still-applies-to-routine. A2 positive: earned-memory-reads-procedure; boundary: pr-route-unchanged. A6 positive: skill-words-fewer; negative: no-added-step.
-- Risk: agent-decided: classify from the entry's existing criteria, then route; delete the procedure's duplicate filters. `test_compose_commit.py` coverage preserved; the 72-character pin follows its text.
+- Risk: agent-decided: move the why-not-what body rule, 72-character limits and diagram rule into the entry; delete the procedure's copies and duplicate filters. Step 5 confirms added memory only, so it stays. `test_compose_commit.py` coverage preserved.
 
 **W1-02 Prose replies skip the table rules**  after: none  acceptance: 3, 4, 6
 - Files: loom-workflow/skills/loom-visualization/SKILL.md, loom-workflow/skills/loom-visualization/references/, loom-workflow/tests/loom-visualization/test_references.py, loom-workflow/tests/loom-visualization/test_templates.py, loom-workflow/tests/scripts/test_loom_visualization_compaction.py
 - Test: A3 positive: table-need-routes-to-table-file; negative: prose-route-omits-table-rules. A4 positive: vault-target-check-unchanged; negative: no-client-probe-before-drawing. A6 positive: skill-words-fewer; boundary: every-table-rule-kept-once.
-- Risk: agent-decided: tables move to one new reference while repeated text is cut, so words fall. Keep `detect_client.py` unchanged (frozen probes). `test_references.py` coverage preserved at the new path.
+- Risk: agent-decided: tables move to one new reference; repeated text goes. Repoint rule 5 and leftover client-check mentions, Mermaid condition unchanged. Keep `detect_client.py` (frozen probes). `test_references.py` coverage preserved.
 
 **W1-03 Handoff tells each rule once**  after: none  acceptance: 5, 6
 - Files: loom-workflow/skills/handoff/references/handoff-schema.md, loom-workflow/skills/handoff/references/prepare.md, loom-workflow/tests/handoff/test_handoff_schema.py, loom-workflow/tests/handoff/test_handoff_prepare.py
 - Test: A5 positive: ten-blocks-and-principles-present; negative: confirmation-pause-not-dropped. A6 positive: skill-words-fewer; negative: no-added-rule.
-- Risk: agent-decided: delete both bad examples and principle rationales; keep every rule and the good examples. Narrows `test_handoff_schema.py` only by its bad-example heading check.
+- Risk: agent-decided: delete both bad examples and principle rationales; keep every rule and the good examples. `test_handoff_schema.py` and `test_handoff_prepare.py` lose only their bad-example heading checks.
 
 ### Wave 2 — release
 
