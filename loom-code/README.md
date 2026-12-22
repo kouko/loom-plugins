@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.109.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.110.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -175,10 +175,11 @@ Reviewer-count has no blocker result; missing/dirty repositories are usage
 errors. Empty arrays remain `[]`. Use fields and types rather than key order
 or human message prose.
 
-Planning and closing review use a shared checked consumer rather than parsing
-success prose or duplicating validators. Replace `<loom-code>` with the
-installed plugin directory; run the reviewer call inside the selected clean
-repository after committing functional work.
+Closing review reads the reviewer count through a checked consumer rather than
+parsing success prose or duplicating validators. The consumer also accepts
+`contract` for a manual compatibility check; no station runs it. Replace
+`<loom-code>` with the installed plugin directory; run the reviewer call inside
+the selected clean repository after committing functional work.
 
 ```sh
 "<loom-code>/scripts/loom-python" --repair --script checked_readonly.py contract --require 2.1
@@ -188,8 +189,7 @@ repository after committing functional work.
 
 The consumer adds `--json`, validates version/command, required types, unchanged
 request identity and exit/status agreement, and preserves compatible extra
-fields. Only accepted passed/true compatibility permits planning to continue;
-only an accepted passed positive integer `data.reviewer_floor` determines
+fields. Only an accepted passed positive integer `data.reviewer_floor` determines
 reviewer dispatch. An incompatible `2.99` is a blocked observation; malformed
 `bad` is a valid usage error. Invalid output has empty stdout, a
 `checked-readonly:` diagnostic and exit 2. Neither errors nor invalid results
@@ -210,7 +210,7 @@ runtime nor changes policy, authority or host trust; the outer launcher's
 does not prove computational truth or whole-workflow completion. Existing
 result classifications, required fields and remote-operation reconciliation
 remain. All sixteen checker commands now define advisory behavior, with five
-direct JSON modes and two checked station consumers. Ordinary text uses
+direct JSON modes and one checked station consumer. Ordinary text uses
 `Suggested next step:` on stderr; GitHub rules' normal report retains stdout.
 Advice-only OSError/UnicodeError does not alter the result or repeat an action.
 Unknown or unsynced exit-zero results stay unknown or unsynced; successful

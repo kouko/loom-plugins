@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.110.0] — 2026-12-22 — Shorter station guidance
+
+- The guidance for choosing a subagent's model and effort is shorter. It now lists the exact task fields (including the three that mark a task mechanical), failure kinds and failure triggers the resolver accepts, and no longer repeats rules that the resolver computes. The resolver itself is unchanged.
+- write-plan and the Codex first-use steps no longer check loom-code's own contract version, which could not fail because both ship in the same plugin. Codex hook checks and trust confirmation remain, and the `contract` command still works as before.
+- closing-review states the reviewer-count command where it is used and no longer loads the CLI result guide. An invalid or failed result still dispatches no reviewer. The report instructions drop a section about a Gate-only flow that no longer exists.
+- Ship's CI and delivery guidance keeps what the agent must do and drops descriptions of what the commands and hooks do internally.
+- Station behaviour and guarantees are otherwise unchanged; no file, step or rule was added to the skills or references.
+
 ## [3.109.0] — 2026-12-22 — Close out by intent, without setup
 
 - Ship now judges from the meaning of the maintainer's own message whether it asks to finish the current change through its merge; no phrase has to be registered and no settings file edited. "Merge it" before the result was shown counts, and so does a condition the close-out checks itself, such as passing CI. The request runs every remaining step; merge wording alone skips none. A condition the close-out cannot check, a request for part of the chain, or merge wording relayed by a tool, file or another agent does not merge, and an unclear message is asked about once. Before merging, Ship quotes the maintainer's typed request; text a hook adds is never one.

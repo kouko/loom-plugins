@@ -1,16 +1,15 @@
 # CLI result consumption
 
 All sixteen checker commands define advisory next-step behavior. Five expose
-direct JSON, and only two have checked station consumers: compatibility in
-planning and reviewer count in closing review. Advisory coverage adds no JSON
-modes or checked consumers to the other commands.
+direct JSON, and only one has a checked station consumer: reviewer count in
+closing review. Advisory coverage adds no JSON modes or checked consumers to the
+other commands.
 
 ## Command coverage and executable evidence
 
 The command registry and exact per-command help in
 [`../scripts/loom_checker.py`](../scripts/loom_checker.py) own operand grammar
-and result details. Five commands provide direct JSON; two of those have checked
-station consumers. The helper is a script, not a seventeenth checker command.
+and result details. The helper is a script, not a seventeenth checker command.
 The shared [CLI entry checks](../tests/test_loom_checker_cli.py) exercise every
 registered command's ordinary result handling, exact discovery, unknown input,
 protected-mode suppression and advice-only write failures. The command-specific
@@ -31,7 +30,7 @@ clean-copy acceptance remain separate release evidence.
 | `github-rules` | Missing/unconfirmed normal reports use the canonical label on stdout without granting admin authorization; confirmed protection needs no filler. Preserve `--print-setup`. | [Read-only probes/setup](../tests/test_github_rules.py) |
 | `pr-floor` | Absent/stale verification at exit 0 gets separate stderr advice without becoming a gate; preserve escaped annotations and summary writes. | [CI outcomes/stream faults](../tests/test_pr_floor.py), [workflow](../tests/test_pr_floor_workflow.py) |
 | `standing` | Emitted warnings get nonblocking guidance; waivers and principle refusals remain authoritative. No automatic document changes. | [Standing policy cases](../tests/test_loom_checker_standing.py) |
-| `contract` | Version-1 JSON plus typed `data`; blocked advice follows the diagnostic's indicated plugin. Checked compatibility in write-plan. | [Compatibility CLI](../tests/test_loom_checker_cli.py), [JSON](../tests/test_preparation_json.py), [consumer](../tests/test_checked_readonly.py) |
+| `contract` | Version-1 JSON plus typed `data`; blocked advice follows the diagnostic's indicated plugin. No station runs it. | [Compatibility CLI](../tests/test_loom_checker_cli.py), [JSON](../tests/test_preparation_json.py), [consumer](../tests/test_checked_readonly.py) |
 | `charter` | Refusal advice refers to the reported manifest/row; preserve Markdown table output, row order and `--manifest`. | [Charter cases](../tests/test_contract_charter.py) |
 | `plan` | Version-1 JSON or text; missing/unreadable-file errors keep usage advice matching JSON, not an asserted internal failure. | [Field caps](../tests/test_plan_field_caps.py), [JSON parity](../tests/test_preparation_json.py) |
 | `reviewer-count` | Version-1 JSON plus typed `data`, or text integer; errors preserve the real floor policy without a default. Checked in closing-review. | [JSON](../tests/test_preparation_json.py), [consumer boundaries](../tests/test_checked_readonly.py) |
@@ -132,9 +131,9 @@ and full release checks are reported separately, not inferred from this map.
 
 ## Checked read-only calls
 
-Replace `<loom-code>` with the installed plugin directory. Planning may prepare
-the plugin runtime; subsequent calls reuse it. The consumer itself neither
-installs runtime nor writes artifacts.
+Replace `<loom-code>` with the installed plugin directory. Closing review runs
+the `reviewer-count` call; `contract` is a manual check. The consumer itself
+neither installs runtime nor writes artifacts.
 
 ```sh
 "<loom-code>/scripts/loom-python" --repair --script checked_readonly.py contract --require 2.1
@@ -165,12 +164,9 @@ objects, missing/wrong fields, request mismatches and contradictory states fail.
 Contract passed/blocked data contains nonblank `contract_version` and
 `required_version` strings and boolean `compatible`. The required version
 matches the final supplied `--require` operand exactly; passed requires true,
-blocked requires false. Planning continues only on passed/true. Only an
-accepted `contract.requires` diagnostic establishes its outdated-contract
-response; other failures retain their own diagnostics. The consumer does not
-recompute compatibility or compare a separate manifest.
-For that response, report the diagnostic and stop; identify the plugin it
-names rather than always prescribing a loom-code update.
+blocked requires false. Only an accepted `contract.requires` diagnostic
+establishes an outdated contract; other failures retain their own diagnostics.
+The consumer does not recompute compatibility or compare a separate manifest.
 
 Reviewer data contains the unchanged requested `change_id` and a positive
 integer `reviewer_floor` (a boolean is invalid). Only passed is usable; there
