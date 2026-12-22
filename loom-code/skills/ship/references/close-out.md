@@ -46,10 +46,10 @@ unconfirmed when the lookup fails.
 - **Every other refusal** is an obstacle.
 
 Whichever item stopped the close-out, the acceptance question presents the
-result as decision point ③ does and names everything still open: every
-Acceptance line whose recorded status is other than `works`, any UI flow in the
-spec, a missing acceptance test report, and each disclosure in the report's two
-step 5 sections. On ordinary acceptance, run land without `--close-out`.
+result as decision point ③ does and names everything still open: the refusal's
+own reason, every Acceptance line that lacks a recorded `works`, any UI flow in
+the spec, a missing acceptance test report, and each disclosure in the report's
+two step 5 sections. On ordinary acceptance, run land without `--close-out`.
 
 ### Obstacles
 

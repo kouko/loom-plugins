@@ -36,8 +36,10 @@ def _text(key: str) -> str:
         "It may carry conditions the close-out checks itself: tests, loom's review, "
         "acceptance and CI.", id="checkable-conditions"),
     pytest.param(
-        "land", ("runs", "every remaining loom step to its usual standard"),
-        "It runs every remaining loom step to its usual standard.", id="runs-every-step"),
+        "land", ("runs", "every remaining loom step to its usual standard",
+                 "except one the maintainer names to skip in plain words"),
+        "It runs every remaining loom step to its usual standard, except one the maintainer "
+        "names to skip in plain words.", id="runs-every-step"),
     pytest.param(
         "land", ("Examples", "「結束 收尾」 while the conversation is about finishing this change"),
         "Examples: 「結束 收尾」 while the conversation is about finishing this change.",
@@ -49,9 +51,12 @@ def _text(key: str) -> str:
     # A2 positive: uncheckable_condition_does_not_merge
     pytest.param(
         "land", ("do the work asked for", "then ask the acceptance question",
-                 "a person's opinion, a date or another event"),
-        "When it waits for a person's opinion, a date or another event, do the work asked "
-        "for, then ask the acceptance question.", id="uncheckable-condition"),
+                 "any condition the close-out leaves unchecked", "a person's opinion, a date",
+                 "a limit of the maintainer's own", "even beside one it checks"),
+        "When it carries any condition the close-out leaves unchecked, such as a person's "
+        "opinion, a date, another event or a limit of the maintainer's own, even beside one it "
+        "checks, do the work asked for, then ask the acceptance question.",
+        id="uncheckable-condition"),
     pytest.param(
         "land", ("Leave the merge alone", "part of the chain", "withholds the merge",
                  "abandons the branch", "ends the session"),
@@ -70,17 +75,19 @@ def _text(key: str) -> str:
     # A4 boundary: clarifying_yes_keeps_the_gate
     pytest.param(
         "land", ("is a close-out request", "runs with `--close-out`",
-                 "a yes to that clarifying question", "after the content changed"),
-        "Any other request to merge now, a yes to that clarifying question and one sent after "
+                 "free of unchecked conditions", "a yes to that clarifying question",
+                 "after the content changed"),
+        "Any other request to merge now, free of unchecked conditions, a yes to that clarifying question and one sent after "
         "the content changed included, is a close-out request: land runs with `--close-out`.",
         id="clarifying-yes"),
     # A4 positive: question_names_everything_open
     pytest.param(
-        "close-out", ("names everything still open", "every Acceptance line whose recorded",
+        "close-out", ("names everything still open", "the refusal's own reason",
+                      "every Acceptance line that lacks a recorded `works`",
                       "UI flow", "missing acceptance test report", "each disclosure"),
-        "The question names everything still open: every Acceptance line whose recorded status "
-        "is other than `works`, any UI flow, a missing acceptance test report, and each "
-        "disclosure.", id="question-names-everything"),
+        "The question names everything still open: the refusal's own reason, every Acceptance "
+        "line that lacks a recorded `works`, any UI flow, a missing acceptance test report, "
+        "and each disclosure.", id="question-names-everything"),
     # A5 positive: kept_worktree_reports_observed_remote; A5 negative: unconfirmed_remote_is_said
     pytest.param(
         "close-out", ("report", "the state you observe", "remote branch", "unconfirmed"),
