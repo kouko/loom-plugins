@@ -235,23 +235,26 @@ def test_old_readable_scope_field_is_not_treated_as_confinement_consent():
     assert result["reason"] == "consent-missing-or-stale"
 
 
-def check_consent_only(record, tmp_path, monkeypatch):
+def run_main(content, scope, tmp_path, monkeypatch, *flags, stdin=None):
     def launched(*args, **kwargs):
         raise AssertionError("external process started")
 
     monkeypatch.setattr(review.subprocess, "Popen", launched)
     path = tmp_path / "consent.json"
-    path.write_text(json.dumps(record))
+    if content is not None and not path.exists():
+        path.write_bytes(content)
     out = io.StringIO()
-    # stdin=None: reading it would raise, so the check cannot wait on a packet.
-    code = review.main(["--check-consent", "--executor", "codex", "--scope", "/repo",
-                        "--model", "gpt-6.1-sol", "--effort", "high", "--family", "openai",
-                        "--consent-record", str(path)], stdin=None, out=out)
+    code = review.main(["--executor", "codex", "--scope", scope, "--model", "gpt-6.1-sol",
+                        "--effort", "high", "--family", "openai",
+                        "--consent-record", str(path), *flags], stdin=stdin, out=out)
     return code, json.loads(out.getvalue())
 
 
 def test_check_only_valid_record_reports_ready(tmp_path, monkeypatch):
-    code, result = check_consent_only(consent(), tmp_path, monkeypatch)
+    scope = str(tmp_path)
+    # stdin=None: reading it would raise, so the check cannot wait on a packet.
+    code, result = run_main(json.dumps(consent(scope=scope)).encode(), scope,
+                            tmp_path, monkeypatch, "--check-consent")
     assert code == 0
     # Not "completed": that status means a review ran.
     assert result["status"] == "consent-record-complete"
@@ -259,24 +262,54 @@ def test_check_only_valid_record_reports_ready(tmp_path, monkeypatch):
     assert "grants no authorization" in result["detail"]
 
 
-@pytest.mark.parametrize("change, expected", [
+STALE = "consent-missing-or-stale"
+
+
+@pytest.mark.parametrize("change, scope, flags, reason, expected", [
     ({"authorization_source": {
         "kind": "direct-user-request", "quote": "PRIVATE yes, go ahead",
-        "target": "this change", "selected_executor": "codex"}},
+        "target": "this change", "selected_executor": "codex"}}, None, [], STALE,
      ["authorization_source.quote", "must name the executor 'codex'", "accepted-selection"]),
-    ({"review_root": "/other"}, ["review_root", "'/repo'"]),
-    ({"disclosures": {"cost": True}}, ["disclosures.vendor_egress"]),
-    ({"effort": "low"}, ["effort", "'high'"]),
+    ({"review_root": "/other"}, None, [], STALE,
+     ["review_root must equal the requested scope"]),
+    ({"disclosures": {"cost": True}}, None, [], STALE, ["disclosures.vendor_egress"]),
+    ({"effort": "low"}, None, [], STALE, ["effort", "'high'"]),
+    ({}, ".", [], "scope-must-be-absolute", ["scope"]),
+    ({}, "/nonexistent-review-root", [], "execution-error: review-root-not-found", ["scope"]),
+    ({"model": "gemini-2.5-pro"}, None, ["--model", "gemini-2.5-pro"],
+     "selected-provider-family-mismatch-or-unknown", ["model", "'openai'"]),
+    ({"effort": "huge"}, None, ["--effort", "huge"], "invalid-explicit-profile", ["effort"]),
+    ({}, None, ["--family", "acme"], "invalid-explicit-profile", ["family"]),
+    ({}, None, ["--probe-timeout-seconds", "121"], "invalid-explicit-profile", ["probe timeout"]),
+    ({}, None, ["--review-timeout-seconds", "9"], "invalid-explicit-profile", ["review timeout"]),
+    ({}, None, ["--max-budget-usd", "1"], "invalid-explicit-profile", ["budget"]),
+    ({}, None, ["--model", ""], "explicit-model-effort-family-required", ["--model"]),
 ])
 def test_check_only_wrong_source_names_field_and_launches_nothing(
-        change, expected, tmp_path, monkeypatch):
-    code, result = check_consent_only({**consent(), **change}, tmp_path, monkeypatch)
-    assert code == 1
-    assert result["status"] == "failed"
-    assert result["reason"] == "consent-missing-or-stale"
+        change, scope, flags, reason, expected, tmp_path, monkeypatch):
+    scope = scope or str(tmp_path)
+    content = json.dumps({**consent(scope=scope), **change}).encode()
+    code, result = run_main(content, scope, tmp_path, monkeypatch, "--check-consent", *flags)
+    assert (code, result["status"], result["reason"]) == (1, "failed", reason)
     for text in expected:
         assert text in result["detail"]
     assert "PRIVATE" not in json.dumps(result)
+    # The real run refuses the same input for the same reason, launching nothing.
+    _, refused = run_main(content, scope, tmp_path, monkeypatch, *flags, stdin=io.StringIO())
+    assert (refused["status"], refused["reason"]) == ("failed", reason)
+
+
+@pytest.mark.parametrize("content", [
+    None, "directory", b'{"approved": "\xff"}', b"{", b"[]", b"[" * 200_000,
+], ids=["missing", "directory", "not-utf8", "bad-json", "non-object", "too-deep"])
+@pytest.mark.parametrize("flags", [["--check-consent"], ["--list-candidates"], []],
+                         ids=["check", "list", "run"])
+def test_unusable_consent_file_is_refused_in_every_mode(content, flags, tmp_path, monkeypatch):
+    if content == "directory":
+        (tmp_path / "consent.json").mkdir()
+    code, result = run_main(content, str(tmp_path), tmp_path, monkeypatch, *flags,
+                            stdin=io.StringIO())
+    assert (code, result["status"], result["reason"]) == (1, "failed", STALE)
 
 
 def test_codex_discovery_probe_and_review_observe_exact_profile():

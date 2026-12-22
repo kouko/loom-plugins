@@ -143,15 +143,58 @@ def _consent_valid(record: Mapping[str, Any] | None, executor: str, scope: str,
     return _consent_problem(record, executor, scope, model, effort, family) is None
 
 
-def check_consent(executor: str, model: str, effort: str, family: str, scope: str,
-                  consent: Mapping[str, Any] | None) -> dict[str, Any]:
-    """Report whether the consent record covers this review, launching nothing."""
+def _refusal(executor: str, model: str, effort: str, family: str, scope: str,
+             consent: Mapping[str, Any] | None, probe_timeout: int, review_timeout: int,
+             max_budget_usd: float | None) -> tuple[str, str] | None:
+    """Return (reason, detail) when the options and record alone rule out a review."""
     problem = _consent_problem(consent, executor, scope, model, effort, family)
     if problem is not None:
-        return {"status": "failed", "reason": "consent-missing-or-stale", "detail": problem}
+        return "consent-missing-or-stale", problem
+    if not Path(scope).is_absolute():
+        return "scope-must-be-absolute", "scope and review_root must be the same absolute path"
+    profile = None
+    if executor not in {"codex", "claude", "agy"}:
+        profile = "executor must be one of: agy, claude, codex"
+    elif not model:
+        profile = "model must name the selected model"
+    elif effort not in EFFORTS:
+        profile = f"effort must be one of: {', '.join(sorted(EFFORTS))}"
+    elif family not in FAMILIES:
+        profile = f"family must be one of: {', '.join(sorted(FAMILIES))}"
+    elif not 0 < probe_timeout <= 120:
+        profile = "the probe timeout must be 1 to 120 seconds"
+    elif not probe_timeout < review_timeout <= 1800:
+        profile = "the review timeout must exceed the probe timeout and be at most 1800 seconds"
+    elif max_budget_usd is not None and (
+            executor != "claude" or isinstance(max_budget_usd, bool)
+            or not isinstance(max_budget_usd, (int, float))
+            or not math.isfinite(max_budget_usd) or max_budget_usd <= 0):
+        profile = "the budget must be a positive amount and applies only to claude"
+    if profile is not None:
+        return "invalid-explicit-profile", profile
+    if provider_family(model) != family:
+        return ("selected-provider-family-mismatch-or-unknown",
+                f"model must be a known model of the requested family {family!r}")
+    return None
+
+
+def check_consent(executor: str, model: str, effort: str, family: str, scope: str,
+                  consent: Mapping[str, Any] | None, *, probe_timeout: int = 45,
+                  review_timeout: int = 1800,
+                  max_budget_usd: float | None = None) -> dict[str, Any]:
+    """Report whether execute() would refuse these inputs, launching nothing."""
+    refusal = _refusal(executor, model, effort, family, scope, consent,
+                       probe_timeout, review_timeout, max_budget_usd)
+    if refusal is None and not Path(scope).is_dir():
+        # The run meets this one inside _launch, just before starting a process.
+        refusal = ("execution-error: review-root-not-found",
+                   "scope must be an existing directory")
+    if refusal is not None:
+        return {"status": "failed", "reason": refusal[0], "detail": refusal[1]}
     return {"status": "consent-record-complete", "reason": None,
-            "detail": "The consent record is complete for this review. Nothing was "
-                      "launched, and this check itself grants no authorization."}
+            "detail": "The consent record is complete for this review and its options are "
+                      "usable. Nothing was launched, and this check itself grants no "
+                      "authorization."}
 
 
 PROGRESS_INTERVAL = 60  # seconds between "still running" lines on stderr
@@ -566,21 +609,10 @@ def execute(
                 result["diagnostic"] = diagnostic
         return result
 
-    if not _consent_valid(consent, executor, scope, model, effort, family):
-        return fail("consent-missing-or-stale")
-    if not Path(scope).is_absolute():
-        return fail("scope-must-be-absolute")
-    if (executor not in {"codex", "claude", "agy"} or not model or
-            effort not in EFFORTS or family not in FAMILIES or
-            not 0 < probe_timeout <= 120 or
-            not probe_timeout < review_timeout <= 1800 or
-            (max_budget_usd is not None and
-             (executor != "claude" or isinstance(max_budget_usd, bool)
-              or not isinstance(max_budget_usd, (int, float))
-              or not math.isfinite(max_budget_usd) or max_budget_usd <= 0))):
-        return fail("invalid-explicit-profile")
-    if provider_family(model) != family:
-        return fail("selected-provider-family-mismatch-or-unknown")
+    refusal = _refusal(executor, model, effort, family, scope, consent,
+                       probe_timeout, review_timeout, max_budget_usd)
+    if refusal is not None:
+        return fail(refusal[0])
 
     try:
         if executor == "codex":
@@ -673,9 +705,9 @@ def main(argv: list[str] | None = None, *, stdin: TextIO = sys.stdin,
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--list-candidates", action="store_true")
     mode.add_argument("--check-consent", action="store_true",
-                      help="check the consent record against the given executor, scope, model, "
-                           "effort and family, name the first failing field, and stop: launches "
-                           "nothing, reads no packet, grants no authorization")
+                      help="check the consent record and the other options as a review would, "
+                           "name the first failing field, and stop: launches nothing, "
+                           "reads no packet, grants no authorization")
     parser.add_argument("--executor", required=True, choices=("codex", "claude", "agy"))
     parser.add_argument("--model")
     parser.add_argument("--effort")
@@ -687,22 +719,25 @@ def main(argv: list[str] | None = None, *, stdin: TextIO = sys.stdin,
     parser.add_argument("--max-budget-usd", type=float)
     args = parser.parse_args(argv)
     try:
-        consent = json.loads(args.consent_record.read_text())
-    except (OSError, json.JSONDecodeError):
+        consent = json.loads(args.consent_record.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        # ValueError covers bad encoding and bad JSON; RecursionError, nesting too deep.
         consent = None
+    limits = {"probe_timeout": args.probe_timeout_seconds,
+              "review_timeout": args.review_timeout_seconds,
+              "max_budget_usd": args.max_budget_usd}
     if args.list_candidates:
         result = discover(args.executor, args.scope, consent)
     elif not all((args.model, args.effort, args.family)):
         result = {"status": "failed", "reason": "explicit-model-effort-family-required"}
+        if args.check_consent:
+            result["detail"] = "--model, --effort and --family must all be given"
     elif args.check_consent:
         result = check_consent(args.executor, args.model, args.effort, args.family,
-                               args.scope, consent)
+                               args.scope, consent, **limits)
     else:
         result = execute(args.executor, args.model, args.effort, args.family,
-                         args.scope, stdin.read(), consent,
-                         probe_timeout=args.probe_timeout_seconds,
-                         review_timeout=args.review_timeout_seconds,
-                         max_budget_usd=args.max_budget_usd)
+                         args.scope, stdin.read(), consent, **limits)
     print(json.dumps(result, ensure_ascii=False), file=out)
     return 0 if result["status"] in {"completed", "consent-record-complete"} else 1
 
