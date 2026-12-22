@@ -380,14 +380,14 @@ describe('capRows', () => {
     deepStrictEqual(capRows(added(1501, 'x')), { rows: added(1500, 'x'), truncated: true })
   })
 
-  // By hand: an added row costs 38 + 10 + 2 * (201 + 1) = 452 and 90,000 / 452 = 199.1;
-  // a replaced one costs 38 + 2 * (10 + 404) = 866 and 90,000 / 866 = 103.9.
+  // By hand: a side of 201 characters costs 10 + 202 + 21 line breaks = 233; an added
+  // row costs 38 + 233 = 271 and 90,000 / 271 = 332.1; a replaced one 504, so 178.6.
   test('character-limit: a replaced row counts both sides', () => {
     const text = 'x'.repeat(201)
-    deepStrictEqual(capRows(added(199, text)), { rows: added(199, text), truncated: false })
-    deepStrictEqual(capRows(added(200, text)), { rows: added(199, text), truncated: true })
-    deepStrictEqual(capRows(replaced(103, text)), { rows: replaced(103, text), truncated: false })
-    deepStrictEqual(capRows(replaced(104, text)), { rows: replaced(103, text), truncated: true })
+    deepStrictEqual(capRows(added(332, text)), { rows: added(332, text), truncated: false })
+    deepStrictEqual(capRows(added(333, text)), { rows: added(332, text), truncated: true })
+    deepStrictEqual(capRows(replaced(178, text)), { rows: replaced(178, text), truncated: false })
+    deepStrictEqual(capRows(replaced(179, text)), { rows: replaced(178, text), truncated: true })
   })
 
   test('long-line: a line past 2,000 characters is cut and marked', () => {

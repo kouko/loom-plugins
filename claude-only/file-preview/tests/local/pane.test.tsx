@@ -318,17 +318,19 @@ test('each diff base shows its own diff, loading until it arrives', async ($, on
 
 // The host refuses a tree of over 20,000 nodes or a box over 10,000 high, and
 // draws 99,999 characters: the notice is drawn last, so it shows all of it fits.
+// These line numbers leave each side 10 text columns in a body of 37.
 const hunk = (n: number, lines: string[]) => `@@ -9000000,${n} +9000000,${n} @@\n${lines.map(line => `${line}\n`.repeat(n)).join('')}`
 for (const [name, uncommittedDiff, kept] of [
   ['added rows', hunk(3000, ['+x']), 1500],
   ['blank unchanged rows', hunk(3000, [' ']), 1451],
-  ['short replaced rows', hunk(3000, ['-x', '+x']), 1363],
-  ['long replaced rows', hunk(3000, [`-${'x'.repeat(77)}`, `+${'x'.repeat(77)}`]), 243],
-  ['very long lines of tabs', hunk(3, [`-${'\t'.repeat(5000)}`, `+${'\t'.repeat(5000)}`]), 2],
+  ['short replaced rows', hunk(3000, ['-x', '+x']), 1406],
+  ['long replaced rows', hunk(3000, [`-${'x'.repeat(77)}`, `+${'x'.repeat(77)}`]), 391],
+  ['wide characters', hunk(3000, [`-${'字'.repeat(77)}`, `+${'字'.repeat(77)}`]), 365],
+  ['very long lines of tabs', hunk(9, [`-${'\t'.repeat(5000)}`, `+${'\t'.repeat(5000)}`]), 5],
 ] as const) {
   test(`a diff cut at its limits draws its rows, the buttons and the notice: ${name}`, async ($, on) => {
     fakeEngine(on, { '/proj/src/a.ts': A_TS }, { uncommittedDiff })
-    for (const bodyColumns of [5, 60]) {
+    for (const bodyColumns of [37, 60]) {
       const pane = await $.ui.mount({
         plugin: 'file-preview', surface: 'terminal', component: 'Pane', requestId: 'file-preview', props: { ...PANE_PROPS, bodyColumns },
       })

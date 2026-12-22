@@ -92,15 +92,22 @@ const MAX_CHARS = 90_000
 const MAX_LINE = 2_000
 const KEY_CHARS = 38
 const LINE_NUMBER_CHARS = 10
+// The floor assumed for each side's text columns. In a narrower pane long lines
+// wrap more often, and the host may stop before the last rows without a notice.
+const MIN_TEXT_COLUMNS = 10
 
-// The most characters a side can take: its line number, its mark and text with
-// each tab as four spaces, and in the narrowest pane a line break after each.
+// The characters a side takes at that floor: its line number, its mark and text
+// with each tab as four spaces, and the line breaks where it wraps. Any
+// character past ASCII counts as two columns wide.
 function sideChars(text: string | undefined): number {
-  return text === undefined ? 0 : LINE_NUMBER_CHARS + 2 * (1 + text.replaceAll('\t', '    ').length)
+  if (text === undefined) return 0
+  const chars = 1 + text.replaceAll('\t', '    ').length
+  const columns = chars + (text.match(/[^\x00-\x7f]/gu)?.length ?? 0)
+  return LINE_NUMBER_CHARS + chars + Math.ceil(columns / MIN_TEXT_COLUMNS)
 }
 
-// The rows from the start of a diff that the pane can draw at any width, with
-// a line past 2,000 characters cut; `truncated` says that something was left out.
+// The rows from the start of a diff that the pane can draw, with a line past
+// 2,000 characters cut; `truncated` says that something was left out.
 export function capRows(rows: DiffRow[]): { rows: DiffRow[]; truncated: boolean } {
   const kept: DiffRow[] = []
   let truncated = false
