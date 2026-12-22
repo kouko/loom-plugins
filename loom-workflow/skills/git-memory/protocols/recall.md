@@ -21,7 +21,7 @@ tied to a concrete question or area.
 
 ## How to recall
 
-List candidates, newest first:
+List candidates, newest first; if the list is full, raise `-n` or narrow the search:
 
 ```bash
 # ① / ③ — topic: alternative keywords joined with |, words with . (coding.style)
