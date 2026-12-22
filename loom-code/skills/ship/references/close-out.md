@@ -23,8 +23,10 @@ step's observed result.
 4. **Check** through the `ci` procedure.
 5. **Read the report.** When an acceptance test report exists, read its
    existing-data section (`對你既有的資料做了什麼`) and its open-questions
-   section (`Things I am not sure you want`). When either discloses
-   something, the request is spent: ask the acceptance question.
+   section (`Things I am not sure you want`). When a spec exists, read its UI
+   flows section too. When either report section discloses something, or
+   the spec's UI flows section holds anything other than one `N/A` line, the
+   request is spent: ask the acceptance question.
 6. **Merge** with the land procedure's command plus `--close-out`. It also
    removes the remote and local branch.
 7. **Return to the trunk** in the checkout land's `next:` line names, or the
@@ -53,11 +55,12 @@ unconfirmed when the lookup fails.
 - **Any other `close-out refused:` reason** spends the request: ask the acceptance question.
 - **Every other refusal** is an obstacle.
 
-Whichever item stopped the close-out, the acceptance question presents the
-result as decision point ③ does and names everything still open: the refusal's
-own reason, every Acceptance line that lacks a recorded `works`, any UI flow in
-the spec, a missing acceptance test report, and each disclosure in the report's
-two step 5 sections. On ordinary acceptance, run land without `--close-out`.
+Whichever step stopped the close-out, look up every item listed here before
+composing the acceptance question. It presents the result as decision point ③
+does and names everything still open: the refusal's own reason, every Acceptance
+line that lacks a recorded `works`, any UI flow in the spec, a missing acceptance
+test report, and each disclosure in the report's two step 5 sections.
+On ordinary acceptance, run land without `--close-out`.
 
 ### Obstacles
 

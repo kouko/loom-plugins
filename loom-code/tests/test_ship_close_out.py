@@ -101,6 +101,16 @@ def _text(key: str) -> str:
         id="clarifying-yes"),
     # A4 positive: question_names_everything_open
     pytest.param(
+        "close-out", ("the request is spent", "ask the acceptance question",
+                      "the spec's UI flows section holds anything other than one `N/A` line"),
+        "When either discloses something, or the spec's UI flows section holds anything other "
+        "than one `N/A` line, the request is spent: ask the acceptance question.", id="step-5-reads-ui-flows"),
+    pytest.param(
+        "close-out", ("look up", "every item listed here", "before composing the acceptance question",
+                      "Whichever step stopped the close-out"),
+        "Whichever step stopped the close-out, look up every item listed here before composing "
+        "the acceptance question.", id="look-up-before-asking"),
+    pytest.param(
         "close-out", ("names everything still open", "the refusal's own reason",
                       "every Acceptance line that lacks a recorded `works`",
                       "UI flow", "missing acceptance test report", "each disclosure"),
