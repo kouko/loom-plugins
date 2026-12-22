@@ -1,6 +1,6 @@
 # 檔案預覽 plugin 只提供給 Claude Code — 我試了什麼、結果如何
 
-於 2026-12-22 在 a64239eac 的乾淨副本上試用。每一條怎麼試、得到什麼結果：`docs/loom/2026-12-22-hide-file-preview-from-other-agents/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-22, in a clean copy of the project at a64239eac2dd4c6e036ae38cebe6f70aee303cc7. 每一條怎麼試、得到什麼結果：`docs/loom/2026-12-22-hide-file-preview-from-other-agents/evidence/acceptance-test-evidence.md`。
 
 因為這個變更還沒合併，我用本機的 git repo 代替 GitHub，Claude Code 和 Codex 照 README 的網址加入 marketplace；真正的 GitHub 尚未試過。
 
