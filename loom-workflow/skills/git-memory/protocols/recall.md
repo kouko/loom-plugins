@@ -24,7 +24,7 @@ tied to a concrete question or area.
 List candidates, newest first:
 
 ```bash
-# ① / ③ — topic: alternative keywords joined with |
+# ① / ③ — topic: alternative keywords joined with |, words with . (coding.style)
 git log -i -E --grep='<a|b>' --date=short --format='%h %ad %s' -n 20
 
 # ② — file or folder
@@ -46,8 +46,8 @@ Decisions sit under a `## Decisions` heading or in `Decision:`-style trailers.
   user and treat it as a candidate for a new `Supersedes:` trailer.
 - **Decisions on the same point disagree** → the newer one is current. Say
   what changed and why rather than reviving the old approach.
-- **Empty** → say that no record was found, not that nothing was decided, and
-  proceed.
+- **Nothing relevant**, or an empty list → say that no record was found, not
+  that nothing was decided, and proceed.
 
 ## Surfacing to the user
 

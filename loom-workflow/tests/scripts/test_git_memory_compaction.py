@@ -16,6 +16,7 @@ PROTOCOL_TOKENS = {
         "-n 20 -- <path>",
         "git show -s --format=%B <sha>",
         "## Decisions",
+        "**Nothing relevant**",
     ],
     "standards/memory-conventions.md": [
         "Decision:",
