@@ -53,7 +53,9 @@ context only.
 - `inheritance_guaranteed`: true only when the host currently guarantees that
   a spawn without overrides inherits the parent profile.
 - `completed_redispatches`: this task's completed executions after the first,
-  packet repairs included. Changing model or effort does not reset it.
+  packet repairs included. Changing model or effort does not reset it. The
+  limit is two, but only `after-execution` enforces it: at 2, never dispatch
+  this task again.
 
 ## Task classification
 
