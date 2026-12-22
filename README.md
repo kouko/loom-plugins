@@ -16,7 +16,7 @@ Claude Code-only mod, `file-preview`:
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.32.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
 | [`loom-code`](loom-code/README.md) | 3.108.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
-| [`loom-workflow`](loom-workflow/README.md) | 5.37.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
+| [`loom-workflow`](loom-workflow/README.md) | 5.38.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -139,7 +139,7 @@ agents that the stations dispatch.
 
 ## loom-workflow
 
-Version 5.37.0. Workflow tools used around the stations; most work without
+Version 5.38.0. Workflow tools used around the stations; most work without
 `loom-code`. Explicitly requested outside
 code, plan or decision reviews need it. See
 [Where loom-workflow plugs in](#where-loom-workflow-plugs-in) for how they
@@ -153,7 +153,7 @@ attach to the flow.
 | [`roadmap`](loom-workflow/skills/roadmap/README.md) | Own optional ordinary project planning and its evidence-backed current summary. |
 | [`independent-advisor`](loom-workflow/skills/independent-advisor/README.md) | Get a second opinion from another model, effort level or vendor. |
 | [`recap-state`](loom-workflow/skills/recap-state/README.md) | In-session recap of where the work stands. |
-| [`whats-next`](loom-workflow/skills/whats-next/README.md) | Next-action judgment on request, changed direction or an impending advice-only stop with authorized work remaining; resume the chosen authorized action in the same turn. Preserve advice-only requests and human decisions. No repeated interruption of viable plans or installed-host triggering guarantee. |
+| [`whats-next`](loom-workflow/skills/whats-next/README.md) | Next-action judgment on request, changed direction or an impending advice-only stop with authorized work remaining; resume the chosen authorized action in the same turn. Before claiming work complete outside a Loom change, run a minimum check for the artifact type and report what ran and what was skipped or downgraded. Preserve advice-only requests and human decisions. No repeated interruption of viable plans or installed-host triggering guarantee. |
 | [`handoff`](loom-workflow/skills/handoff/README.md) | Save or resume state across sessions. |
 | [`skill-retro`](loom-workflow/skills/skill-retro/README.md) | Mine past Claude Code or Codex sessions for skill improvement proposals. |
 | [`skill-on-demand`](loom-workflow/skills/skill-on-demand/README.md) | Find, compare and select external skills by task and domain. Use pinned text and preset topics. Dynamic reading is opt-in. Offline requests stay local. |

@@ -8,7 +8,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 
 > Workflow tools around the Loom stations for Claude Code and Codex: optional staged project roadmaps, git memory, repository memory, critique, recap, handoff, single-session retro, recurring skill retrospective, clear and complete prose replies, useful chat visualizations and reasoning pages, and second opinions.
 
-**Version**: 5.37.0 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
+**Version**: 5.38.0 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
 
 ## Name migration
 
@@ -50,7 +50,7 @@ These tools are selected by need; the rows are not steps to execute in order.
 | A project needs staged planning across sessions | `roadmap` | Create, resume or update an ordinary planning document. |
 | A proposal needs a critical check | `critique` | Judge whether the proposed work is necessary or can be simpler. |
 | You lose track during a session | `recap-state` | Explain the current position and wait for your confirmation. |
-| You need advice on what is worth doing next | `whats-next` | Recommend a concrete first choice and necessary alternatives from current evidence. |
+| You need advice on what is worth doing next, or work outside a Loom change is about to be claimed complete | `whats-next` | Recommend a concrete first choice and necessary alternatives from current evidence; run a minimum check for the artifact type before the completion claim. |
 | A prior lesson matters, or a new one should be kept | `loom-memory` | Recall on demand; record durable lessons before the branch closes, on request or by agent judgment. No station calls it. |
 | Compare external skills or fill a gap in your current tools | `skill-on-demand` | Select relevant external guidance and return to the original task. |
 | You write, edit or review a dbt model | `dbt-model-style` | Apply model style and structure; calculation logic stays out of scope. |
@@ -81,7 +81,7 @@ Seventeen skills: sixteen tools and one optional router.
 | [`roadmap`](skills/roadmap/README.md) | Create, resume or update an ordinary planning document. |
 | [`critique`](skills/critique/README.md) | Judge a proposal before it is built: `mode: proposal` sorts a list or plan into KEEP / DEFER / DROP; `mode: complexity` weighs one specific change deletion-first. |
 | [`recap-state`](skills/recap-state/README.md) | In-session recap of where the work stands, then a pause for confirmation. Not the built-in `/recap` away-summary. |
-| [`whats-next`](skills/whats-next/README.md) | Recommend one grounded next action plus necessary alternatives; preserve the current task's authorization. |
+| [`whats-next`](skills/whats-next/README.md) | Recommend one grounded next action plus necessary alternatives; preserve the current task's authorization; run a minimum check before claiming work complete outside a Loom change. |
 | [`loom-memory`](skills/loom-memory/README.md) | Recall, record, reconcile or retire durable repository lessons in the committed memory store. |
 | [`skill-on-demand`](skills/skill-on-demand/README.md) | Find, compare and select external skills by task and domain, on request or for a specific capability gap. Routine work stays local. Preset public terms and pinned text respect offline, manual-only and source limits. Dynamic reading is opt-in. The Python 3 reader removes temporary copies; no third-party code is executed or installed. Professional execution and acceptance remain with the selected skill or original task. |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | Apply dbt + Redshift model style and structure (CTE roles, a zero-logic final CTE, naming, comments) when writing, editing or reviewing a model; calculation logic is out of scope. |
@@ -232,7 +232,10 @@ Invoke `whats-next` by name or ask “what should we do next?”. It can also be
 selected when a blocker or new evidence invalidates the direction, or before an
 advice-only ending while authorized feasible work remains. The selected authorized
 action starts in the same turn; explicit advice-only requests remain advice-only. A viable,
-authorized plan continues without repeated advice interruptions. Advice grants
+authorized plan continues without repeated advice interruptions. Before claiming
+work complete outside a Loom change, it runs a minimum check for the artifact type
+and reports which checks ran and which were skipped or downgraded; for work that is
+part of an active Loom change, the station's own verification decides completion. Advice grants
 no new permission; the original workflow owns execution and required consent.
 Unlike `recap-state`, it does not require a pause for orientation. Selection
 eligibility is not a guarantee of automatic triggering on an installed host.

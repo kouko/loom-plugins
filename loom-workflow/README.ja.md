@@ -8,7 +8,7 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 
 > Claude Code と Codex 向けの、Loom の station を取り巻く workflow ツール群：任意の段階的なプロジェクト計画、git memory、repository memory、critique、recap、handoff、1 回のプロジェクト振り返りと複数 session の skill 振り返り、必要な内容を保つ明快な文章、役に立つ chat の図表と推論ページ、second opinion。
 
-**Version**：5.37.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：5.38.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 名前の移行
 
@@ -51,7 +51,7 @@ gate し、plugin にすでにある utility skill はそのまま残ります�
 | session をまたぐ段階的な計画が必要 | `roadmap` | 通常の計画文書を作成・再開・更新する。 |
 | 提案を実行する前に検討したい | `critique` | 必要な作業か、もっと単純にできるかを判断する。 |
 | 会話の途中で現在地を見失った | `recap-state` | 現状を説明し、ユーザーの確認を待つ。 |
-| 次に何をする価値があるか相談したい | `whats-next` | 現在の根拠から第一候補と必要な代替案を勧める。 |
+| 次に何をする価値があるか相談したい、または Loom の変更の外で作業を完了と伝えようとしている | `whats-next` | 現在の根拠から第一候補と必要な代替案を勧める。完了を伝える前に、成果物の種類ごとの最低限の確認を行う。 |
 | 過去の教訓が必要、または新しい教訓を残したい | `loom-memory` | 必要時に参照し、branch を閉じる前に依頼または agent の判断で記録する。station からの固定呼び出しはない。 |
 | 外部スキルを比較したい、または手法が足りない | `skill-on-demand` | 必要な手法を取り入れて作業を続ける。 |
 | dbt model を書く・編集・レビューする | `dbt-model-style` | 書式と構造を整える。計算ロジックは対象外。 |
@@ -81,7 +81,7 @@ gate し、plugin にすでにある utility skill はそのまま残ります�
 | [`roadmap`](skills/roadmap/README.md) | 通常の計画文書を作成・再開・更新する。 |
 | [`critique`](skills/critique/README.ja.md) | 作る前に提案を裁く：`mode: proposal` は list や plan を KEEP / DEFER / DROP に振り分け、`mode: complexity` は 1 つの具体的変更を deletion-first で量る。 |
 | [`recap-state`](skills/recap-state/README.ja.md) | 作業が今どこにあるかを session 内で recap し、確認のために一度止まる。組み込みの `/recap`（away-summary）とは別物。 |
-| [`whats-next`](skills/whats-next/README.ja.md) | 根拠のある次の行動を 1 つ勧め、必要な代替案を示す。現在の作業の承認範囲を保つ。 |
+| [`whats-next`](skills/whats-next/README.ja.md) | 根拠のある次の行動を 1 つ勧め、必要な代替案を示す。現在の作業の承認範囲を保つ。Loom の変更の外で作業を完了と伝える前に、最低限の確認を行う。 |
 | [`loom-memory`](skills/loom-memory/README.md) | commit された memory store 内の、リポジトリの永続的な教訓を参照・記録・照合・廃止する。 |
 | [`skill-on-demand`](skills/skill-on-demand/README.md) | 依頼または既存の能力で足りない具体的な作業に対し、タスクと分野から外部スキルを検索・比較・選読します。通常の作業はローカルで進めます。所定の公開語と固定版の文書を使い、オフライン、手動のみ、参照元の制限を守ります。動的読み取りは明示依頼時のみです。Python 3 リーダーは一時コピーを削除し、外部コードの実行やインストールは行いません。専門的な実行と検収は選んだスキルまたは元の作業が担当します。 |
 | [`dbt-model-style`](skills/dbt-model-style/README.md) | dbt model を書く・編集する・review する時に、dbt + Redshift の style と structure（CTE の役割、zero-logic な final CTE、命名、comment）を適用する。計算ロジックは対象外。 |
@@ -226,7 +226,10 @@ UserPromptSubmit hook で、メッセージを送るたびに agent に届ける
 `whats-next` を名前で呼ぶか、「次は何をすべき？」と相談します。障害や新しい
 根拠で方針を見直す時、または承認済みの実行可能な作業が残るのに助言だけで終える前にも
 選択できます。選んだ承認済み行動は同じターンに開始し、助言のみの明示的な依頼では実行しません。承認済みの計画が有効なら、
-助言のために繰り返し中断しません。助言は新たな権限を与えず、実行と必要な
+助言のために繰り返し中断しません。Loom の変更の外で作業を完了と伝える前には、
+成果物の種類ごとの最低限の確認を行い、実行した確認と、省略または簡略化した確認を
+報告します。進行中の Loom の変更に含まれる作業では、そのステーション自身の検証が完了を
+判断します。助言は新たな権限を与えず、実行と必要な
 承認は元のフローが担当します。`recap-state` のような現状確認の停止は必須では
 ありません。選択可能であることは、インストール済み host での自動起動保証ではありません。
 

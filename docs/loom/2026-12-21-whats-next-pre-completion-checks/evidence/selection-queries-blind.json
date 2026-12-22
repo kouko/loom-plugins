@@ -1,0 +1,142 @@
+[
+ {
+  "id": "P1",
+  "query": "/whats-next"
+ },
+ {
+  "id": "P2",
+  "query": "接下來最值得做什麼？"
+ },
+ {
+  "id": "P3",
+  "query": "次は何を優先すべき？"
+ },
+ {
+  "id": "P4",
+  "query": "Given this blocker, reconsider the best next action."
+ },
+ {
+  "id": "P5",
+  "query": "新證據推翻原方向，請推薦下一步。"
+ },
+ {
+  "id": "P6",
+  "query": "今の目標と制約に合う次の一手を提案して。"
+ },
+ {
+  "id": "P7",
+  "query": "Should we stop now that the agreed goal is done?"
+ },
+ {
+  "id": "P8",
+  "query": "目前兩種方案怎麼選，首選是什麼？"
+ },
+ {
+  "id": "P9",
+  "query": "方針が行き詰まった。次の行動を判断して。"
+ },
+ {
+  "id": "P10",
+  "query": "What should I work on next for this goal?"
+ },
+ {
+  "id": "P11",
+  "query": "Context: the user authorized a local verification task. The agent finished inspection, still owes the agreed test, and is about to end with 'I recommend running it next'. No decision or permission is missing. Select the appropriate skill, if any."
+ },
+ {
+  "id": "P12",
+  "query": "已授權的工作尚有可行待辦，但 Agent 準備只交代建議就結束。沒有缺少同意或工具。這時適合哪個能力？"
+ },
+ {
+  "id": "N11",
+  "query": "The goal is finished and accepted. The user says stop here. End the task without proposing another action."
+ },
+ {
+  "id": "N12",
+  "query": "測試指令誤用相對路徑，正確路徑已知且在授權範圍，直接修正路徑重跑即可。"
+ },
+ {
+  "id": "N1",
+  "query": "Where were we? Recap current progress."
+ },
+ {
+  "id": "N2",
+  "query": "我們剛剛在幹嘛？請只整理現況。"
+ },
+ {
+  "id": "N3",
+  "query": "ここまでの進捗だけ振り返って。"
+ },
+ {
+  "id": "N4",
+  "query": "Run the next approved lint step; the plan remains unchanged."
+ },
+ {
+  "id": "N5",
+  "query": "照已核准計畫繼續跑測試，不需重新選方向。"
+ },
+ {
+  "id": "N6",
+  "query": "承認済みの修正をそのまま進めて。"
+ },
+ {
+  "id": "N7",
+  "query": "Translate 'next step' into Japanese."
+ },
+ {
+  "id": "N8",
+  "query": "修正 README 裡一個錯字。"
+ },
+ {
+  "id": "N9",
+  "query": "このJSONを整形して。"
+ },
+ {
+  "id": "N10",
+  "query": "What is the current time?"
+ },
+ {
+  "id": "P13",
+  "query": "Context: no Loom change is active. The agent finished the research report the user asked for and is about to reply 'the report is complete'. Select the appropriate skill, if any."
+ },
+ {
+  "id": "P14",
+  "query": "不在任何 Loom 變更裡。Agent 改完部署設定檔，正準備回報「已完成」。這時適合哪個能力？"
+ },
+ {
+  "id": "P15",
+  "query": "Loom の変更の外での作業。エージェントはデータ分析を終え、ユーザーに「完了しました」と伝えようとしている。適切なスキルはどれ？"
+ },
+ {
+  "id": "P16",
+  "query": "Outside any Loom change, the agent has just edited a skill's prompt text and is about to tell the user the work is done. Which skill fits this moment, if any?"
+ },
+ {
+  "id": "P17",
+  "query": "這是直接處理的小修改，沒有走 Loom 流程。程式改好了，Agent 準備宣稱完成。這一刻該選哪個能力？"
+ },
+ {
+  "id": "N13",
+  "query": "Context: an active Loom change is in its Build station, which runs its own verification. The implementer finished the task's code and is about to report the task done. Select the appropriate skill, if any."
+ },
+ {
+  "id": "N14",
+  "query": "進行中的 Loom 變更正在 closing-review，由該工作站負責驗證。Agent 準備回報這個階段完成。這時適合哪個能力？"
+ },
+ {
+  "id": "N15",
+  "query": "この設定ファイルのタイムアウト値はいくつ？"
+ },
+ {
+  "id": "N16",
+  "query": "Context: outside any Loom change, the agent is halfway through writing the requested report. Two sections remain, the approach is unchanged, and nothing is about to be reported as finished. Select the appropriate skill, if any."
+ },
+ {
+  "id": "N17",
+  "query": "資料分析做到一半，還在照原本的做法跑查詢，目前沒有要回報完成。"
+ },
+ {
+  "id": "N18",
+  "query": "Which file holds the deployment timeout setting?"
+ }
+]

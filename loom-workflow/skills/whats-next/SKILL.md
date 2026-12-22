@@ -1,7 +1,7 @@
 ---
 name: whats-next
 description: |
-  Choose the next action for the current goal and resume authorized work. Use for 'what next?', '接下來最值得做什麼', '次は何を優先すべき', when a blocker or new evidence changes direction, or before ending with advice while authorized feasible work remains. Skip direct continuation of a viable approved plan, routine recoverable errors, progress-only recaps, and simple factual requests.
+  Choose the next action for the current goal and resume authorized work. Use for 'what next?', '接下來最值得做什麼', '次は何を優先すべき', when a blocker or new evidence changes direction, before ending with advice while authorized feasible work remains, or before claiming work complete outside a Loom change. Skip direct continuation of a viable approved plan, routine recoverable errors, progress-only recaps, and simple factual requests.
 user-invocable: true
 ---
 
@@ -15,14 +15,17 @@ Preserve the task's existing owner, constraints and authorization.
 
 Use when explicitly named or asked for next-action advice in natural language.
 The agent may also use it when a blocker or material new evidence makes the
-current direction unsuitable, or before ending with a recommendation while
-the original goal still has authorized, feasible work. This is contextual
+current direction unsuitable, before ending with a recommendation while
+the original goal still has authorized, feasible work, or before claiming
+work complete outside a Loom change. This is contextual
 selection, not a guaranteed host trigger or a background call on every turn.
 
 Keep executing an authorized, viable plan without another advice interruption.
 A failed command with a known recovery is ordinarily execution work, not a
 reason to reopen the direction. Reconsider again only when evidence,
-constraints or outcomes materially change.
+constraints or outcomes materially change. Continuing a plan and claiming it
+done are different moments: the first needs no advice, the second gets the
+checks in "Before claiming completion" below.
 
 For next-stage decisions in long-running project work, use
 [roadmap](../roadmap/SKILL.md) to ground the choice in its applicable planning
@@ -87,6 +90,35 @@ authorization. Ask only when a missing preference, fact or required consent
 actually prevents the action; explain what the answer changes. A
 completed goal or a request to stop ends the work without creating a new task.
 Report what actually ran and its result; keep unstarted or failed work explicit.
+
+## Before claiming completion
+
+Outside a Loom change no station verifies the work, so the same kind of
+artifact is checked in one session and declared done unchecked in the next.
+Before telling the user such work is complete, apply step 3 of "Ground the
+choice" to the finished artifact: run its minimum check, then claim the
+state that evidence supports.
+
+| Artifact | Minimum check |
+|---|---|
+| Code | Run the package-level tests and exercise the changed flow itself. |
+| Document or report | Re-read it against the request's acceptance conditions; recompute or cite every number; leave no placeholder or TODO. |
+| Config or infrastructure | Run the command that consumes the config against the new config; a syntax check alone is too little. |
+| Data or analysis | Check the row counts, spot-check one result against the raw source, and state the query. |
+| Prompt, skill or rule text | Execute it once yourself on one real case, following only the written text. Say in the report that no independent reader executed it. |
+
+Check each acceptance condition of the original request against the opened
+artifact, not from memory. For an artifact type the table omits, apply the
+intent of the nearest row and say which row. In the completion report, state
+which checks ran and which were skipped or downgraded, with the reason for
+each. Report as complete only a state with evidence behind it; otherwise name
+the state actually reached. These checks are guidance for the agent's own
+report. They block nothing.
+
+For work that is part of an active Loom change, defer to the station's own
+verification. It owns completion there, and this section adds no second
+check. Work outside that change keeps the checks above, even while the
+change is active.
 
 ## Adjacent requests
 
