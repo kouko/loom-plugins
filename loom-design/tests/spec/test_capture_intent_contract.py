@@ -467,6 +467,10 @@ def test_own_change_branch_reused_at_capture() -> None:
                for w in ("commit", "reset", "discard")), hits[0]
     assert "`git switch`" in hits[0] and "`references/branch-recovery.md`" in hits[0]
     assert "another worktree" in hits[0], hits[0]
+    creates = [s for s in re.split(r"(?<=[.;])\s+", on_yes) if _SWITCH in s]
+    assert creates and all("HEAD is on the trunk" in s for s in creates), creates
+    assert "`-c` included" in hits[0] and "in a worktree" in hits[0], hits[0]
+    assert affirms(_branch_recovery(), "detached HEAD", "takes the worktree route")
     assert affirms(_branch_recovery(), "Resolve it with",
                    "`git worktree add -b <type>/<change-id> <path> <trunk>`",
                    "new worktree")

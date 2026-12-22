@@ -71,7 +71,6 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 144-147 | `- none` when nothing is open; empty section fails | Entry, Step 2 |
 | 149-150 | The gate performs the altitude pass | Covered by the Entry Step 4 gate, which states the pass |
 | 152-159 | Product Problem in plain words; engineering may name paths | Entry, Step 2 gate |
-| 153 | Gate markers are not checker rule ids | Entry, Step 2 gate comment |
 | 163-166 | Read `PRINCIPLES.md` for a product; what ratified means; interview when it is not | Entry, Step 3 routes; Product "Product principles" |
 | 167-168 | Now, same conversation; no separate stop, no question about doing it | Entry, Step 3; Product "Product principles" |
 | 168-173 | Open with the translated template line | Product "Product principles"; the sentence stays in `templates/PRINCIPLES-interview.md` |
@@ -89,11 +88,11 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 201 | A later spec does not ask a settled question again | Product, last section |
 | 201-206 | Five classes; disclose, not auto-ask; (a) alone or three trade-offs alone need no question | Entry, item 2 |
 | 206-208 | Class (e) needs explicit consent without a fork | Entry, item 2 |
-| 208-210 | Pinned or authorized: do not ask again, restate handling and consequence | Entry, item 2, check gate |
-| 212-214 | Check: comply and name the line | Entry, item 2, check gate |
+| 208-210 | Pinned or authorized by Constraints or `PRINCIPLES.md` (not by Acceptance): do not ask again, restate handling and consequence | Entry, item 2, after class (e) |
+| 212-214 | Check: an axis pinned in Acceptance, Constraints or `PRINCIPLES.md` is not asked; comply and name the line | Entry, item 2, check gate |
 | 214-221 | Measure, threshold, merge | Entry, item 2 |
 | 221-222 | Fold the question in; no extra stop | Covered by Entry Step 4, "one message" and "only stop" |
-| 224-228 | Disclose consequences and reasons; recommend one; no fork states consequence and safeguard | Entry, item 2 |
+| 224-228 | Disclose consequences and reasons; recommend one when an outcome is unresolved; no fork states consequence and safeguard | Entry, item 2 |
 | 230-234 | Vendor question for `ask`, host-aware native question or fallback | Entry, item 3; wording in `second-vendor.md` |
 | 232 | Missing line means `suggest` | Entry, item 3 |
 | 235-236 | A direct request authorizes one review; disclose cost, egress, execution | Covered by `second-vendor.md`, `ask` paragraph |
@@ -130,7 +129,7 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 334-337 | Branch before the first commit; type list; reuse | Entry, Step 5 item 2 |
 | 337-338 | Branch checked out elsewhere: work there | Entry, Step 5 item 2 routes; Branch |
 | 338-340 | Create on the trunk; plain switch when it exists; no `-C`, no reset | Entry, Step 5 item 2 |
-| 341-343 | Unrelated branch or detached: no commit, reset, discard or switch | Entry, Step 5 item 2; Branch |
+| 341-343 | Unrelated branch or detached: no commit, reset, discard or switch (`-c` included) | Entry, Step 5 item 2, "Anything else"; Branch |
 | 343-346 | `git worktree add`, with and without `-b` | Branch |
 | 346-350 | Move every uncommitted file of this change | Branch |
 | 349-351 | `PRINCIPLES.md` as a diff; conflict stops and asks | Branch |
@@ -178,7 +177,10 @@ sentences are gone:
 - Base 274: "Unrecorded questions make the flow look quieter than it is" (reason).
 - Base 330: the prose explanation of what the hash excludes; the command and the
   comment in `templates/intent.md` show it.
-- Base 153: where prose gates are registered, and the list of checker id prefixes.
+- Base 153: the comment explaining what `gate:` markers are.
+- Base 114, 353-354 and 386-387: the reasons after "not Mermaid" (a terminal shows
+  raw code), "verbatim" (the checker compares character for character) and
+  "write-plan will not run ① again" (`status:` is already `confirmed`).
 - Interview 7: "they are listed nowhere in this file, on purpose".
 
 Placement change to check: the save steps moved from Step 4 to Step 5. The gate

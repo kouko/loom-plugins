@@ -114,11 +114,9 @@ scope dimensions, or guarantees.
 Any section may use a Markdown table or a Mermaid `flowchart` when it reads more
 easily. Acceptance stays a numbered list, a diagram in any section shows no UI
 reactions or state transitions, and a product Problem's Mermaid node ids hold no
-identifiers either. In chat, show text tables or text diagrams, not Mermaid: a
-terminal shows it as raw code.
+identifiers either. In chat, show text tables or text diagrams, not Mermaid.
 
 <!-- gate: capture-intent.product-problem-plain-words -->
-<!-- `gate:` markers are prose gates this station must follow, not checker rule ids. -->
 **A product Problem section is written in plain words only.** No file
 paths, no function or class identifiers, no script filenames: the user reads
 it to recognise their own problem, and the checker rule
@@ -156,23 +154,24 @@ twice, and this is the only stop this station makes.
    choice for the user. Hard to swap later alone does not require a user question.
    Three or more trade-offs alone do not require a user question. Class (e)
    counts without a fork: rewriting, deleting, or sending the user's existing data
-   off their machine requires explicit consent.
+   off their machine requires explicit consent. If Constraints or `PRINCIPLES.md`
+   already pinned the choice or authorized the action, do not ask again; restate
+   the handling and consequence.
 
    Four gates, in order: **check** the intent's Acceptance and Constraints
-   and `PRINCIPLES.md` first — if a line already pinned the choice or authorized
-   the action, do not ask again; comply, say which line, and restate the handling
-   and consequence; **measure** when the candidates can be compared quickly on
-   the user's own samples, then make the technical choice `agent-decided` and
-   record the reason; **threshold** — for class (d), any axis differing by at
+   and `PRINCIPLES.md` first — an axis already pinned there is not asked:
+   pick what complies and say which line pinned it; **measure** when the
+   candidates can be compared quickly on the user's own samples, then make the
+   technical choice `agent-decided` and record the reason; **threshold** — for class (d), any axis differing by at
    least 20%, or the presence versus absence of money, privacy or coverage flags
    a consequence, not a question; **merge** — ask here only when alternatives
    materially change the user's outcome and the user's preference remains
    unresolved after checking, or when an action requires authorization.
 
    Disclose the user-relevant consequence of a major choice and the reason
-   for an agent-decided option. When asking, state the options as consequences
-   and recommend one with a reason. With no fork, state the irreversible
-   consequence and safeguard (for example, what is rewritten, what stops reading
+   for an agent-decided option. When a user outcome is unresolved, state the
+   options as consequences and recommend one with a reason. With no fork, state
+   the irreversible consequence and safeguard (for example, what is rewritten, what stops reading
    it, and where the backup is kept).
 
 3. **The cross-model review question, only for `second-vendor: ask`.** Read
@@ -249,19 +248,21 @@ the intent and restate again; there is no limit on rounds here.
    Changes require reconfirmation with matching pin; byte-based
    confirmation does not establish a substantive requirements change;
    `loom-code:closing-review`'s `review.bounded-episode` owns episode/task continuity.
-2. **Branch before the first commit.** On an unrelated branch or a detached
-   HEAD, or when the change's branch is checked out in another worktree, do not
-   commit there, no reset, no discard, no `git switch`: read
-   `references/branch-recovery.md` first, resolve that and preserve existing work.
-   Before the confirmation commit, make
-   HEAD the change's branch with `git switch -c <type>/<change-id>`, picking
-   `<type>` from `feat`, `fix`, `docs`, `refactor`, `test`, `chore` or `ci`.
-   If HEAD is already on this change's branch, reuse it. Otherwise, on the trunk, create
-   it, or if `<type>/<change-id>` already exists, switch to it with
-   `git switch <type>/<change-id>`; never re-create it or use `-C` or a reset.
+2. **Branch before the first commit.** Before the confirmation commit, make HEAD
+   the change's branch, by the one state that fits:
+   - HEAD is already on this change's branch: reuse it.
+   - HEAD is on the trunk, with that branch checked out nowhere: create it with
+     `git switch -c <type>/<change-id>`, picking `<type>` from `feat`, `fix`,
+     `docs`, `refactor`, `test`, `chore` or `ci`, or if `<type>/<change-id>`
+     already exists, switch to it with `git switch <type>/<change-id>`; never
+     re-create it or use `-C` or a reset.
+   - Anything else — an unrelated branch, a detached HEAD even at the trunk's
+     commit, or that branch checked out in another worktree: no commit, no
+     `git switch` (`-c` included), no reset, no discard: read
+     `references/branch-recovery.md` first, resolve it in a worktree and preserve
+     existing work.
 3. Commit with the message `docs(loom): intent <change-id> confirmed`. Its
-   body **must contain the `needs-design:` line verbatim** — the checker
-   compares the two strings character for character.
+   body **must contain the `needs-design:` line verbatim**.
 <!-- /gate -->
 
 Everything after the intent lives on that branch; small and engineering-only
@@ -275,8 +276,7 @@ Hand `needs-design: yes` to `loom-design:write-spec` and `no` to
 `loom-code:write-plan`, which runs the intent check before planning. The
 hand-off message holds:
 
-- the change-id, and that `write-plan` will **not** run decision point ① again,
-  because `status:` is already `confirmed`;
+- the change-id, and that `write-plan` will **not** run decision point ① again;
 - the questions, one per line as `<decision point> — <type> — <text>`, which the
   receiving station must write into the plan's `## Questions asked` section;
 - the carried details verbatim, one per line, each of which the next station must
