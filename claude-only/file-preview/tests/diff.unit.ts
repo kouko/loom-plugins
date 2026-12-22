@@ -1,5 +1,9 @@
 import { test, describe } from 'node:test'
-import { strictEqual, ok } from 'node:assert/strict'
+import { deepStrictEqual, strictEqual, ok } from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { loadDiff, type DiffResult, type RunFn } from '../hooks/diff.ts'
 
 describe('loadDiff', () => {
@@ -259,19 +263,95 @@ index abc123..def456 100644
     }
   })
 
-  // Real git: `git diff HEAD -- <untracked>` prints nothing and exits 0;
-  // `git ls-files --error-unmatch -- <untracked>` exits 1.
-  test('untracked-file-unavailable: an empty diff of an untracked file is not no-changes', async () => {
+  // Captured from real git: `ls-files -t` tags an untracked file `?`; `diff --no-index`
+  // against /dev/null exits 1 when the two differ.
+  const newFileHeader = 'diff --git a/r/new.txt b/r/new.txt\nnew file mode 100644\nindex 0000000..45b983b\n'
+  const untrackedRun = (noIndex: { exitCode: number; stdout: string; stderr: string }): RunFn => async (argv) => {
+    if (argv.includes('--no-index')) return noIndex
+    if (argv.includes('ls-files')) return { exitCode: 0, stdout: '? new.txt\n', stderr: '' }
+    return { exitCode: 0, stdout: argv.includes('merge-base') ? 'mb1\n' : '', stderr: '' }
+  }
+
+  test('untracked-all-added-both-bases: every line is an added row, with the config-safe flags', async () => {
     for (const base of ['uncommitted', 'branch'] as const) {
-      const run: RunFn = async (argv) => {
-        if (argv.includes('ls-files')) {
-          return { exitCode: 1, stdout: '', stderr: "error: pathspec '/r/new.txt' did not match any file(s) known to git\n" }
-        }
-        return { exitCode: 0, stdout: argv.includes('merge-base') ? 'mb1\n' : '', stderr: '' }
+      const calls: string[][] = []
+      const git = untrackedRun({
+        exitCode: 1,
+        stdout: `${newFileHeader}--- /dev/null\n+++ b/r/new.txt\n@@ -0,0 +1,2 @@\n+one\n+two\n`,
+        stderr: '',
+      })
+      const result = await loadDiff(async (argv) => { calls.push(argv); return git(argv) }, '/r/new.txt', base)
+
+      deepStrictEqual(result, {
+        kind: 'ok-rows',
+        rows: [
+          { kind: 'add', rightLine: 1, rightText: 'one' },
+          { kind: 'add', rightLine: 2, rightText: 'two' },
+        ],
+      }, base)
+      const noIndex = calls.find(a => a.includes('--no-index')) ?? []
+      for (const flag of ['core.fsmonitor=false', '--no-ext-diff', '--no-textconv']) ok(noIndex.includes(flag), flag)
+    }
+  })
+
+  test('untracked-without-rows: empty, binary and failed runs are told apart', async () => {
+    const cases: [number, string, DiffResult][] = [
+      [1, newFileHeader, { kind: 'no-changes' }],
+      [1, `${newFileHeader}Binary files /dev/null and b/r/new.txt differ\n`, { kind: 'unavailable', reason: 'binary file' }],
+      [1, '', { kind: 'unavailable', reason: 'git diff failed' }],
+      [128, newFileHeader, { kind: 'unavailable', reason: 'git diff failed' }],
+    ]
+    for (const [exitCode, stdout, expected] of cases) {
+      const result = await loadDiff(untrackedRun({ exitCode, stdout, stderr: '' }), '/r/new.txt', 'uncommitted')
+      deepStrictEqual(result, expected)
+    }
+  })
+
+  // A host timeout reaches loadDiff as exit 1 with no output.
+  test('tracked-check-failed-unavailable: a failed ls-files is neither a new file nor no-changes', async () => {
+    const run: RunFn = async (argv) => ({ exitCode: argv.includes('ls-files') ? 1 : 0, stdout: '', stderr: '' })
+    const result = await loadDiff(run, '/r/a.txt', 'uncommitted')
+    deepStrictEqual(result, { kind: 'unavailable', reason: 'git diff failed' })
+  })
+
+  // `[n].txt` is also a glob matching the changed, tracked `n.txt`.
+  test('untracked-real-git: new files show as added without touching git status', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'fp-diff-'))
+    const git: RunFn = async (argv) => {
+      const ran = spawnSync('git', argv, { cwd: dir, encoding: 'utf8' })
+      return { exitCode: ran.status ?? 1, stdout: ran.stdout, stderr: ran.stderr }
+    }
+    const must = async (...argv: string[]) => {
+      const ran = await git(argv)
+      strictEqual(ran.exitCode, 0, ran.stderr)
+      return ran.stdout
+    }
+    const added: DiffResult = { kind: 'ok-rows', rows: [{ kind: 'add', rightLine: 1, rightText: 'new' }] }
+    try {
+      await must('init', '-q', '-b', 'main')
+      const file = join(dir, '[n].txt')
+      writeFileSync(file, 'new\n')
+      writeFileSync(join(dir, 'n.txt'), 'old\n')
+      deepStrictEqual(await loadDiff(git, file, 'uncommitted'), added, 'no commits, untracked')
+      await must('add', 'n.txt')
+      deepStrictEqual(
+        await loadDiff(git, join(dir, 'n.txt'), 'uncommitted'),
+        { kind: 'unavailable', reason: 'no commit to compare yet' },
+      )
+
+      await must('-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'x')
+      writeFileSync(join(dir, 'n.txt'), 'changed\n')
+      const before = await must('status', '--porcelain')
+      for (const base of ['uncommitted', 'branch'] as const) {
+        deepStrictEqual(await loadDiff(git, file, base), added, base)
+        deepStrictEqual(await loadDiff(git, join(dir, 'n.txt'), base), {
+          kind: 'ok-rows',
+          rows: [{ kind: 'replace', leftLine: 1, leftText: 'old', rightLine: 1, rightText: 'changed' }],
+        }, `tracked ${base}`)
       }
-      const result = await loadDiff(run, '/r/new.txt', base)
-      ok(result.kind === 'unavailable', base)
-      strictEqual(result.reason, 'file is not tracked by git')
+      strictEqual(await must('status', '--porcelain'), before)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
     }
   })
 

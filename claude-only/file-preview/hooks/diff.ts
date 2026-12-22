@@ -45,36 +45,38 @@ export async function loadDiff(
 
   // A repository's own config must not run commands or hide hunks: no external
   // diff driver, no textconv filter, no fsmonitor hook.
-  const noHooks = ['-c', 'core.fsmonitor=false']
-  const diffRun = await run([
-    ...noHooks, 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '-U3',
-    base === 'branch' ? mergeBase! : 'HEAD', '--', file,
-  ])
+  // A name like `[id].ts` is a path, not a pattern.
+  const git = ['-c', 'core.fsmonitor=false', '--literal-pathspecs']
+  const diff = [...git, 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '-U3']
+  const diffRun = await run([...diff, base === 'branch' ? mergeBase! : 'HEAD', '--', file])
+  let stdout = diffRun.stdout
 
-  if (diffRun.exitCode !== 0 && !diffRun.stdout.trim()) {
-    if (/not a git repository/i.test(diffRun.stderr)) {
+  if (!stdout.trim()) {
+    // git diff says nothing about a file git does not track; ls-files tags it `?`.
+    const listed = await run([...git, 'ls-files', '-t', '--cached', '--others', '--error-unmatch', '--', file])
+    if (listed.exitCode === 0 && listed.stdout.startsWith('?')) {
+      const added = await run([...diff, '--no-index', '--', '/dev/null', file])
+      // Exit 1 means "differs"; a run that failed prints no diff.
+      if (added.exitCode > 1 || !added.stdout.trim()) {
+        return { kind: 'unavailable', reason: 'git diff failed' }
+      }
+      stdout = added.stdout
+    } else if (/not a git repository/i.test(diffRun.stderr)) {
       return { kind: 'unavailable', reason: 'not a git repository' }
-    }
-    if (/bad revision 'HEAD'|unknown revision/i.test(diffRun.stderr)) {
+    } else if (/bad revision 'HEAD'|unknown revision/i.test(diffRun.stderr)) {
       return { kind: 'unavailable', reason: 'no commit to compare yet' }
+    } else if (diffRun.exitCode !== 0 || listed.exitCode !== 0) {
+      return { kind: 'unavailable', reason: 'git diff failed' }
+    } else {
+      return { kind: 'no-changes' }
     }
-    return { kind: 'unavailable', reason: 'git diff failed' }
   }
 
-  if (!diffRun.stdout.trim()) {
-    // git diff of a file git does not track is empty too.
-    const tracked = await run([...noHooks, 'ls-files', '--error-unmatch', '--', file])
-    if (tracked.exitCode !== 0) {
-      return { kind: 'unavailable', reason: 'file is not tracked by git' }
-    }
-    return { kind: 'no-changes' }
-  }
-
-  if (/^Binary files .* differ$/m.test(diffRun.stdout)) {
+  if (/^Binary files .* differ$/m.test(stdout)) {
     return { kind: 'unavailable', reason: 'binary file' }
   }
 
-  const hunks = parseHunks(diffRun.stdout)
+  const hunks = parseHunks(stdout)
   const rows: DiffRow[] = []
 
   for (const hunk of hunks) {
