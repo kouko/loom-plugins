@@ -12,6 +12,14 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.34.0] — 2026-12-23 — Resolve contradictions in write-spec
+
+- Requirement ids run contiguously from 1, as the checker already requires. Adding, deleting, splitting or merging requirements renumbers them and updates every citation.
+- A product spec that the review changes is presented once more after the review passes; an unchanged one is not.
+- Engineering specs still skip the confirmation stop, and are told which of its limits bind them.
+- An open question is marked on its UI flows line, settled from evidence or in the existing confirmation message, and replaced before the confirmation is recorded.
+- The worked example follows the EARS form it teaches. A citation of missing content and the claim that closing review asks the ten completeness questions are removed.
+
 ## [2.33.1] — 2026-12-22 — Accept Chinese and Japanese principles
 
 - The PRINCIPLES.md validator accepts three full, distinct Chinese or Japanese sentences; it previously found 0 items because it counted only space-separated words. Its count matches loom-code 3.111.1.
