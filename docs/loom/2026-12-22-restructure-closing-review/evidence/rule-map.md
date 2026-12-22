@@ -16,36 +16,36 @@ Every clause of the two stations at `cd2e15cd6`, before any edit. Targets are as
 | 5 | 5. Finalize | run, commit the attestation, call Ship | finalization, graduation; refusal |
 | 6 | Handoff | report, late dismissals | - |
 
-Build keeps its four sections. Section 3 points to `integration.md`: sync, adversary, fix findings and commit, programs, suite, and acceptance testing while the suite runs. Fix and recovery stay separate. Build words, before and after: SKILL 1014/1014, integration 289/304, implementation 192/168, fix 177/173, adversarial 2175/2155, README 207/205; the rest unchanged.
+Build keeps its four sections. Section 3 points to `integration.md`: sync, adversary, fix findings and commit, programs, suite, and acceptance testing while the suite runs. Fix and recovery stay separate. Build words, before and after: SKILL 1014/1014, integration 289/304, implementation 192/168, fix 177/173, adversarial 2175/2146, README 207/205; the rest unchanged.
 
 Words are `wc -w`. "Ordinary" = Claude Code host, one passing round, acceptance report needed, pytest programs committed, no outside vendor, Xcode result, absence, skip or finding.
 
 | closing-review file | Before | After | Ordinary before | Ordinary after |
 |---|---|---|---|---|
-| SKILL.md | 1178 | 1180 | yes | yes |
+| SKILL.md | 1178 | 1177 | yes | yes |
 | dispatch-profile.md (unchanged copy) | 871 | 871 | yes | yes |
 | convergence.md (gains the round rules of refusal.md) | 688 | 748 | yes | yes |
 | reviewer-dispatch.md (gains `--check`; loses vendor and probe-output rules) | 573 | 282 | yes | yes |
 | finalization.md (loses vendor, Xcode and skip rules) | 387 | 272 | yes | yes |
 | acceptance.md (gains the suite overlap) | 258 | 337 | yes | yes |
 | graduation.md | 169 | 169 | yes | yes |
-| probe-evidence.md (gains the probe-output run) | 237 | 298 | yes | no: only for a command that is not pytest, shell or direct, or has an `env` prefix |
+| probe-evidence.md (gains the probe-output run) | 237 | 301 | yes | no: only when a program is neither `.py` nor `.sh`, or runs `unittest` |
 | lenses.md | 1926 | 1926 | yes | no: `reviewer.md` tells the reviewer to read it |
 | acceptance-test-report.md | 777 | 777 | yes | no: the tester is handed it |
 | external-dispatch.md (gains selection, agy and verdict copying) | 912 | 1189 | no | no |
-| native-confirmations.md / refusal.md | 119 / 246 | 148 / 194 | no | no |
+| native-confirmations.md / refusal.md | 119 / 246 | 148 / 208 | no | no |
 | absence-recovery.md, fixes.md (unchanged) | 529 | 529 | no | no |
 | antigravity-tools.md, opencode-tools.md (unchanged copies), README.md | 1276 | 1225 | no | no |
-| **Ordinary path** / all files | 10146 | 10145 | **7064** | **3859** |
+| **Ordinary path** / all files | 10146 | 10159 | **7064** | **3856** |
 
-Of the 3205-word ordinary-path drop, 2940 are files the main agent no longer reads and 265 are shorter files it still reads, mostly text moved to files read when met.
+Of the 3208-word ordinary-path drop, 2940 are files the main agent no longer reads and 268 are shorter files it still reads, mostly text moved to files read when met.
 No new file. `refusal.md` stays its own route: a frozen capability test routes it by name.
 
 ## How to read the rows
 
 531 rows, 30 of them duplicates. A duplicate row names the row that is kept; the clause itself is written there only, unless its target says it is pinned in place. README rows restate station rules for people and stay.
 Source is `path:lines` under `loom-code/skills/`. Trigger is `always` or the condition. Target is the file and, for the entry, the section.
-W2-01 removed the wording of 17 closing-review clauses, wholly or in part; each is marked `TEXT REMOVED` with the kept row. W2-02 did the same for 6 Build clauses and marks 10 whose wording or order changed as `CHANGED`. No clause rests on a script alone. Every other clause is still written at its target.
+W2-01 removed the wording of 17 closing-review clauses, wholly or in part; each is marked `TEXT REMOVED` with the kept row. W2-02 did the same for 6 Build clauses and marks 10 whose wording or order changed as `CHANGED`. The adversary's findings then removed part of 2 clauses and changed 5, marked `after W2-02`. No clause rests on a script alone. Every other clause is still written at its target.
 Carrier `text` means only the prose holds the rule. `script:` names the function to verify in phase 2 before any text is shortened.
 Pins were measured: the row's lines were deleted in a throwaway clone and the station text tests were run; the tests that failed are listed. `!` marks a file that is never edited (`concern:` or adversarial). `pin not measured` means none of the 40 measured files noticed the deletion and the 18 files below were not measured for that row.
 The measured set is 40 test files that read station text. Seventeen slow recipe add/remove cases in `test_adversary_routing.py` were left out, and checker behaviour tests were not run. A failure can also come from a neighbouring anchor inside the deleted lines.
@@ -144,7 +144,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | CS-99a | `closing-review/SKILL.md:99` | table: convergence before the first review and before resuming or retrying any round | always | SKILL opening table | text | T14! T28 T35! |
 | CS-100a | `closing-review/SKILL.md:100` | table: dispatch before count, vendor choice or packets in each round, skips included | always | SKILL opening table | text | T28 T35! |
 | CS-101a | `closing-review/SKILL.md:101` | table: fixes before any fix for review or acceptance findings | if finding | SKILL opening table | text | T28 T35! |
-| CS-102a | `closing-review/SKILL.md:102` | table: graduation when Build hands off committed programs, before finalization | if committed programs | SKILL opening table | text | T35! |
+| CS-102a | `closing-review/SKILL.md:102` | table: graduation when Build hands off committed programs, before finalization | if committed programs | SKILL opening table | text; CHANGED after W2-02: trigger is now that the change has committed programs, named in a hand-off or not | T35! |
 | CS-103a | `closing-review/SKILL.md:103` | table: finalization before preparing input or handling a skipped prerequisite | always | SKILL opening table | text | T28 T35! |
 | CS-104a | `closing-review/SKILL.md:104` | table: refusal when finalization refuses, before retrying or routing a fix | if refusal | SKILL opening table (fixes row) | text | T28 T35! |
 | CS-106a | `closing-review/SKILL.md:106-107` | when testing is needed, finish it and commit its report before dispatching the first reviewers | if testing needed | SKILL 3 | text | pin not measured |
@@ -239,7 +239,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | RD-49a | `closing-review/references/reviewer-dispatch.md:49-50` | branch-end: send both reviewed_sha (diff base) and review_target_sha (committed HEAD judged) | always | reviewer-dispatch | text | pin not measured |
 | RD-50a | `closing-review/references/reviewer-dispatch.md:50-51` | preserve the target in the outside raw YAML and attributed verdict | if outside reviewer selected | external-dispatch | script: reviewers._review_yaml_failure | pin not measured |
 | RD-51a | `closing-review/references/reviewer-dispatch.md:51-54` | finalization requires target = HEAD; later validation allows publication-only commits after it with the target an ancestor of the same digest | if outside reviewer selected | external-dispatch | script: reviewers.outside_verdict_failure | pin not measured |
-| RD-56a | `closing-review/references/reviewer-dispatch.md:56-58` | before the round's reviewers, run ONCE at HEAD each program whose command is not pytest, shell or direct execution; output goes outside the repository | if other runner | probe-evidence | text | T34! |
+| RD-56a | `closing-review/references/reviewer-dispatch.md:56-58` | before the round's reviewers, run ONCE at HEAD each program whose command is not pytest, shell or direct execution; output goes outside the repository | if other runner | probe-evidence | text; CHANGED after W2-02: runs each program that uses a listed runner or meets a confirmation case | T34! |
 | RD-58a | `closing-review/references/reviewer-dispatch.md:58-60` | hand reviewers the output paths with the commit they ran at (HEAD, review_target_sha) | if other runner | probe-evidence | text | pin not measured |
 | RD-60a | `closing-review/references/reviewer-dispatch.md:60-61` | a confirmation's reviewed_sha names that commit, never the diff base | if other runner | probe-evidence | script: finalize._runner_evidence | pin not measured |
 
@@ -313,14 +313,14 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 
 | Id | Source | Rule | Trigger | Target | Carrier | Pins |
 |---|---|---|---|---|---|---|
-| RF-3a | `closing-review/references/refusal.md:3-5` | content and programs unchanged AND the only causes are the two listed: no Build round and no new review round (closed list) | if refusal | refusal | text | pin not measured |
+| RF-3a | `closing-review/references/refusal.md:3-5` | content and programs unchanged AND the only causes are the two listed: no Build round and no new review round (closed list) | if refusal | refusal | text; CHANGED after W2-02: three causes: a committed program left out of the input, unless it ran and failed, is supplied without a Build or review round | pin not measured |
 | RF-7a | `closing-review/references/refusal.md:7-9` | cause 1, reviewer confirmation: missing; malformed; reviewer gave no verdict; reviewed_sha lacks HEAD's content; or quote mismatch | if refusal | refusal | script: finalize._runner_evidence | T28 T35! |
 | RF-9a | `closing-review/references/refusal.md:9-10` | in each case obtain a fresh confirmation from the round's reviewers and re-run finalize-review | if refusal | refusal | text | T28 T35! |
 | RF-11a | `closing-review/references/refusal.md:11-12` | cause 2, the typed command: form not accepted, or could not start because of a typing mistake | if refusal | refusal | text | pin not measured |
 | RF-12a | `closing-review/references/refusal.md:12-14` | correct it to Build's hand-off command, or the build skill's probe-evidence form if that is wrong; re-run | if refusal | refusal | text | pin not measured |
 | RF-14a | `closing-review/references/refusal.md:14-15` | it must run the same committed program, not a narrower or different one | if refusal | refusal | script: finalize._input_problems (unsupplied or dropped program) | pin not measured |
 | RF-15a | `closing-review/references/refusal.md:15-16` | if it needs a reviewer confirmation, obtain a fresh one | if refusal | refusal | text | pin not measured |
-| RF-18a | `closing-review/references/refusal.md:18-20` | ANY other cause (program ran and failed, suite failure): return the fix to Build, which repeats its end checks | if refusal | refusal | text | T28 |
+| RF-18a | `closing-review/references/refusal.md:18-20` | ANY other cause (program ran and failed, suite failure): return the fix to Build, which repeats its end checks | if refusal | refusal | text; TEXT REMOVED after W2-02, kept in BF-15a, CV-24a (only the words that Build repeats its checks) | T28 |
 | RF-20a | `closing-review/references/refusal.md:20-22` | the fixed content is a new digest and must pass the next review round before finalize-review runs again (CV-24a does not say this for a refusal) | if refusal | convergence | text | pin not measured |
 | RF-22a | `closing-review/references/refusal.md:22-23` | no technical design re-look precedes that round unless the episode is stuck | if refusal | convergence | text | pin not measured |
 | RF-23a | `closing-review/references/refusal.md:23` | earlier verdicts are never reused for the fixed content | if refusal | convergence | text | pin not measured |
@@ -430,8 +430,8 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | Id | Source | Rule | Trigger | Target | Carrier | Pins |
 |---|---|---|---|---|---|---|
 | PE-1a | `closing-review/references/probe-evidence.md:1-2` | Build gives each command in its accepted form; finalize-review refuses a .py or .sh artifact in any other | always | probe-evidence | script: attestation.adversarial_route | pin not measured |
-| PE-2a | `closing-review/references/probe-evidence.md:2-3` | obtain a reviewer confirmation in three cases (list) | if other runner | probe-evidence | text | pin not measured |
-| PE-5a | `closing-review/references/probe-evidence.md:5-9` | case 1: not .py/.sh and neither direct nor a listed runner; env before direct execution, or an env option before a runner, counts | if other runner | probe-evidence | script: attestation.adversarial_route | pin not measured |
+| PE-2a | `closing-review/references/probe-evidence.md:2-3` | obtain a reviewer confirmation in three cases (list) | if other runner | probe-evidence | text; CHANGED after W2-02: entry trigger is now: a program is neither .py nor .sh, or runs unittest (every reviewer route, and unreadable unittest output) | pin not measured |
+| PE-5a | `closing-review/references/probe-evidence.md:5-9` | case 1: not .py/.sh and neither direct nor a listed runner; env before direct execution, or an env option before a runner, counts | if other runner | probe-evidence | script: attestation.adversarial_route; CHANGED after W2-02: names native-xcresult as outside this case | pin not measured |
 | PE-10a | `closing-review/references/probe-evidence.md:10` | case 2: a listed runner's output is unreadable to the checker | if unreadable output | probe-evidence | script: finalize._runner_evidence | pin not measured |
 | PE-11a | `closing-review/references/probe-evidence.md:11` | case 3: a Swift file outside the change's store on the text route | if reused Swift | probe-evidence | script: finalize._finalize | pin not measured |
 | PE-13a | `closing-review/references/probe-evidence.md:13-14` | a listed runner outside its form, or showing no passing test, is refused; a confirmation cannot stand in | if other runner | probe-evidence | script: finalize._runner_evidence | pin not measured |
@@ -720,7 +720,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | BA-95a | `build/references/adversarial.md:95-97` | program caught a product defect: keep it unchanged, return a finding; never delete, skip or xfail to pass | if product defect | adversarial | text | pin not measured |
 | BA-99a | `build/references/adversarial.md:99-111` | an update to a suite-carried program needs mutation evidence: three mutations, each RED then reverted, reported | if graduated program updated | adversarial | text | T32 |
 | BA-113a | `build/references/adversarial.md:113-121` | apply and undo mutations with the edit tool or a throwaway copy; discard commands never used to undo | if mutation | adversarial | text | pin not measured |
-| BA-125a | `build/references/adversarial.md:125-138` | hand-off names every program; Build re-runs each on every fix loop; entry shapes for store and graduated paths | if adversary | adversarial | text | T23 |
+| BA-125a | `build/references/adversarial.md:125-138` | hand-off names every program; Build re-runs each on every fix loop; entry shapes for store and graduated paths | if adversary | adversarial | text; TEXT REMOVED after W2-02, kept in BA-3a, BF-15a (only the words that Build re-runs each program; also in the file's opening) | T23 |
 | BA-142a | `build/references/adversarial.md:142-144` | pytest command names only its artifact; deselected, no pass or no summary is refused | if pytest program | adversarial | script: finalize._pytest_summary_failure | pin not measured |
 | BA-145a | `build/references/adversarial.md:145-149` | a file defining tests runs as `-m pytest <artifact>`; bare python3 is refused | if pytest program | adversarial | script: probes.direct_pytest_style_failure | T5 |
 | BA-151a | `build/references/adversarial.md:151-159` | other runners in exactly one listed form; launcher and env rules | if other runner | adversarial | script: attestation.adversarial_route; CHANGED in W2-02: env wording corrected to the checker: no env prefix on pytest or shell; an env option is refused for .py and .sh, else needs a reviewer | pin not measured |

@@ -68,7 +68,7 @@ flowchart TD
 |---|---|
 | [`write-plan`](skills/write-plan/README.md) | 把確認過的 intent 變成 `docs/loom/<change-id>/plan.md`：分 wave 的任務，各帶檔案、負責的 Acceptance 行、測試案例與風險。沒裝 `loom-design` 時自己跑 ①。 |
 | [`build`](skills/build/README.md) | 每個任務派一個 implementer，以測試先行實作 plan，最後跑 adversary 與完整 package 測試，全數通過才進入審查。 |
-| [`closing-review`](skills/closing-review/README.md) | 對通過 Build 檢查的內容跑收尾審查——審查者，視需要加 acceptance testing——並產生 `docs/loom/<change-id>/attestation.json`。 |
+| [`closing-review`](skills/closing-review/README.md) | 跑收尾審查——視需要先做 acceptance testing，再由審查者審查通過 Build 檢查的內容——並產生 `docs/loom/<change-id>/attestation.json`。 |
 | [`ship`](skills/ship/README.md) | 驗證 attestation、push、開 PR、確認必要的 checks（決策點 ③）。開 PR 不等於合併；在你接受結果或要求把變更做到合併之後，才透過 land 合併。 |
 | [`maintain`](skills/maintain/README.md) | 重現發生在進行中未合併變更之外的事故，掛到相符的 open intent 或新建一份，再交給 `write-plan`。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 選配的入口路由，替一般 Loom 請求挑站；每個站仍可直接呼叫。 |

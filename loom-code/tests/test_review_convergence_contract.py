@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 
+from loom_checker.attestation import adversarial_route
 from prose_pin import affirms, has_negation, split_sentences
 
 
@@ -33,6 +34,15 @@ def test_planned_input_checked_before_reviewers_are_dispatched() -> None:
     dispatch = PROCEDURES["dispatch"]
     check = dispatch.index("finalize-review <change-id> --check --input")
     assert check < dispatch.index("Dispatch nobody until it exits 0")
+
+
+def test_probe_evidence_trigger_covers_every_reviewer_route() -> None:
+    assert "a program is neither `.py` nor `.sh`, or its command runs `unittest`" in " ".join(ENTRY.split())
+    forms = ("{a}", "bash {a}", "bash run.sh {a}", "env A=1 {a}", "env -i bash {a}", "python3 -m pytest {a}")
+    routes = {(suffix, form): adversarial_route(form.format(a=f"p/x{suffix}"), f"p/x{suffix}", ROOT)[0]
+              for suffix in (".py", ".sh", ".java", ".swift", "") for form in forms}
+    assert routes[(".java", "bash run.sh {a}")] == "reviewer"
+    assert not [key for key, route in routes.items() if route == "reviewer" and key[0] in (".py", ".sh")]
 
 
 def test_report_enters_worktree_only_after_running_suite_passes() -> None:
@@ -297,6 +307,7 @@ def test_failed_finalization_keeps_its_existing_routes() -> None:
     finalize = _flat_procedure("refusal")
     assert "obtain a fresh confirmation" in finalize
     assert "return the fix to Build" in finalize
+    assert "**A committed program left out of the input**, unless it ran and failed: supply it" in finalize
     # Round rules after a refusal live with the other round rules.
     after = _flat_procedure("convergence").split("because `finalize-review` refused", 1)[1]
     assert "must pass the next review round before `finalize-review` runs again" in after

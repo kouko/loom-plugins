@@ -122,8 +122,7 @@ guards refuse them and they can destroy uncommitted work.
 
 ## Recording
 
-Build's hand-off names every committed program, and Build re-runs each one on
-every fix loop. Closing review supplies them to `finalize-review`, which
+Build's hand-off names every committed program. Closing review supplies them to `finalize-review`, which
 executes each one and records the command, artifact, functional-content digest
 and observed result in the generated attestation:
 

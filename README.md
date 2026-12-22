@@ -125,7 +125,7 @@ the measured environment. See [native evidence guidance](loom-code/agents/review
 | --- | --- |
 | [`write-plan`](loom-code/skills/write-plan/README.md) | Turn a confirmed intent into a task DAG with tests and risks per task. |
 | [`build`](loom-code/skills/build/README.md) | Implement the plan test-first, one task at a time, ending with the adversary and the package suite. |
-| [`closing-review`](loom-code/skills/closing-review/README.md) | Run the closing review (read, acceptance testing) on Build-checked content and generate an attestation. |
+| [`closing-review`](loom-code/skills/closing-review/README.md) | Run the closing review (acceptance testing as needed, then reviewers on Build-checked content) and generate an attestation. |
 | [`ship`](loom-code/skills/ship/README.md) | Push the reviewed branch, open or reuse a PR awaiting merge and verify checks (decision point ③). |
 | [`maintain`](loom-code/skills/maintain/README.md) | Attach alerts, CI or regression failures or incidents that arrive without a user's bug-fix request to a matching open intent, or create one, and hand it to write-plan. |
 | [`using-loom-code`](loom-code/skills/using-loom-code/README.md) | Optional router to the right station. |

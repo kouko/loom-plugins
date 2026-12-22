@@ -26,7 +26,7 @@ trigger below; section numbers in procedures refer to this entry.
 | convergence | Before the first review and before resuming or retrying any round | [Procedure](references/convergence.md) |
 | dispatch | Before computing reviewer count or preparing packets in each round | [Procedure](references/reviewer-dispatch.md) |
 | fixes | Before any fix for review or acceptance findings | [Procedure](references/fixes.md) |
-| graduation | When Build hands off committed probe programs, before finalization | [Procedure](references/graduation.md) |
+| graduation | When this change has committed probe programs, before finalization | [Procedure](references/graduation.md) |
 | finalization | Before preparing the planned or final review input | [Procedure](references/finalization.md) |
 | refusal | When finalization refuses, before retrying or routing a fix | [Procedure](references/refusal.md) |
 
@@ -137,8 +137,7 @@ fresh authorization for every repeat outside execution; never silently retry.
 Read these only when they apply, before preparing reviewer packets:
 
 - [Which results need a reviewer confirmation](references/probe-evidence.md):
-  a program's command is not pytest, shell or direct execution, or has an `env`
-  prefix.
+  a program is neither `.py` nor `.sh`, or its command runs `unittest`.
 - [Native confirmations](references/native-confirmations.md): the handoff
   includes an existing completed Xcode result.
 
