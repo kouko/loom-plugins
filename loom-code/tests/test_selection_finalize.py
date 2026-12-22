@@ -530,7 +530,11 @@ def test_cap_probe_programs_pass_and_one_more_is_refused(tmp_path: Path) -> None
     """Policy boundary: five probe programs pass and a sixth is refused."""
     repo = make_repo(tmp_path)
     write_probes(repo, 5)
-    accepted = run_with_probes(repo, tmp_path)
+    stored = [PROBE_0.replace("probe_0", f"probe_{index}") for index in range(5)]
+    accepted = finalize(repo, review_input(
+        tmp_path, PASSING,
+        [{"command": f"python3 {path}", "artifact": path} for path in stored],
+    ))
     assert accepted.returncode == 0, accepted.stderr
 
     write_probes(repo, 6)
@@ -965,7 +969,7 @@ def test_a_graduated_program_spends_against_the_cap(tmp_path: Path) -> None:
 
     accepted = finalize(repo, review_input(
         tmp_path, PASSING,
-        [{"command": f"python3 -m pytest {graduated[0]}", "artifact": graduated[0]}],
+        [{"command": f"python3 -m pytest {path}", "artifact": path} for path in graduated],
     ))
     assert accepted.returncode == 0, accepted.stderr
 
