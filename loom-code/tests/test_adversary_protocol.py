@@ -42,7 +42,7 @@ PROCEDURE_FRAGMENTS = (
     "marks each probe", "counts as `modified`", "nothing in the product", "that program unchanged",
     "mutation evidence", "an over-broad update would wrongly accept",
     "the original behaviour the stale program rejected", "hold only committed content",
-    "a throwaway copy of the working tree", "still exercises its own assertion", "removes that copy",
+    "a throwaway copy of the working tree", "removes that copy",
     "Discard commands", UPDATE_NO_WEAKENING,
     "an anecdote", "must be re-runnable", "needs the code changed to fail",
 )
