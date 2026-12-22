@@ -84,18 +84,47 @@ PUNCTUATION = re.compile(r"[^\w\s]+")
 MIN_WORDS_PER_ITEM = 3
 
 
+# One Chinese or Japanese character: iteration marks and U+3007, hiragana,
+# katakana with its long mark, Han with extensions and compatibility forms,
+# and half-width katakana.
+CJK_CHAR = re.compile(
+    r"([\u3005-\u3007\u303b\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fc-\u30ff"
+    r"\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9d"
+    r"\U00020000-\U0003ffff])"
+)
+
+
+# In an item holding such a character, `_` and the half-width voicing marks
+# are punctuation too: neither is a character of its own.
+CJK_PUNCTUATION = re.compile(r"[\W_\uff9e\uff9f]+")
+
+
+# Two Chinese or Japanese characters count as one word, rounded up.
+MIN_CJK_CHARS_PER_ITEM = 2 * MIN_WORDS_PER_ITEM - 1
+
+
 MIN_NON_NEGOTIABLES = 3
 
 
 def normalise_item(line: str) -> str:
     body = LIST_MARKER.sub("", line)
+    if CJK_CHAR.search(body):
+        spaced = CJK_PUNCTUATION.sub(" ", body.lower())
+        return re.sub(rf" ?{CJK_CHAR.pattern} ?", r"\1", spaced).strip()
     return " ".join(PUNCTUATION.sub(" ", body.lower()).split())
+
+
+def word_count(item: str) -> int:
+    """Space-separated words, plus one per two Chinese or Japanese characters."""
+    words = len(CJK_CHAR.sub(" ", item).split())
+    return words + (len(CJK_CHAR.findall(item)) + 1) // 2
 
 
 def substantive_non_negotiables(body: str) -> list[str]:
     """The normalised items that actually say something, de-duplicated.
 
-    An item under three words is a slogan, not a commitment, and two items
+    An item under three words (five characters in Chinese or Japanese, which
+    put no spaces between words) is a slogan, not a commitment, and two items
     that normalise to the same string are one item typed twice -- counting
     raw lines let `it must be fast` three times ratify a constitution
     (W2 adversary P04)."""
@@ -105,7 +134,7 @@ def substantive_non_negotiables(body: str) -> list[str]:
         if not LIST_ITEM.match(line):
             continue
         item = normalise_item(line)
-        if len(item.split()) < MIN_WORDS_PER_ITEM or item in seen:
+        if word_count(item) < MIN_WORDS_PER_ITEM or item in seen:
             continue
         seen.add(item)
         kept.append(item)
@@ -142,7 +171,9 @@ def unratified_reason(text: str) -> str | None:
         return (
             "has no `## Non-negotiables` section carrying at least "
             f"{MIN_NON_NEGOTIABLES} list items that are each at least "
-            f"{MIN_WORDS_PER_ITEM} words long and distinct from one another "
+            f"{MIN_WORDS_PER_ITEM} words long (at least "
+            f"{MIN_CJK_CHARS_PER_ITEM} characters in Chinese or Japanese) "
+            "and distinct from one another "
             f"(found {items})"
         )
     return None
