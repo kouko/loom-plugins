@@ -43,9 +43,14 @@ state the same rule's consequences elsewhere, so they follow it.
 - Risk: user-decided — third reconfirmation drops the field; the contract, template, finalize and attestation return to their main state, the mechanism entry and budget exception go, and existing `loom-code/tests/test_attestation*.py` and `test_selection_finalize.py` cases are preserved.
 
 **W5-01 Land identifies the change and who may accept from the candidate commit's committed delta**  after: W4-02  acceptance: 7
-- Files: loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/scripts/loom_checker/verification.py, loom-code/scripts/loom_checker/attestation.py, loom-code/scripts/loom_checker/reviewers.py, loom-code/scripts/loom_checker/probes.py, loom-code/scripts/loom_checker/probe_attribution.py, loom-code/tests/test_land_merge.py, loom-code/tests/test_land_close_out.py, loom-code/tests/test_probe_attribution.py, loom-code/CHANGELOG.md
+- Files: loom-code/scripts/loom_checker/command_handlers/land.py, loom-code/scripts/loom_checker/reviewers.py, loom-code/tests/test_land_merge.py, loom-code/tests/test_land_close_out.py, loom-code/CHANGELOG.md
 - Test: A7 positive: head_moved_after_acceptance_read_is_refused; negative: checkout_switched_during_identification_cannot_authorize.
 - Risk: agent-decided — REQ-7 after the fourth reconfirmation; land passes a committed trunk base and the candidate commit to `identify_change` and `verification_status`, keeping the no-trunk refusal and the movement guard; existing `loom-code/tests/test_land*.py` and `test_verification_status.py` cases are preserved.
+
+**W5-03 Attestation validation and probe counting read only the candidate commit**  after: W5-01  acceptance: 7
+- Files: loom-code/scripts/loom_checker/verification.py, loom-code/scripts/loom_checker/attestation.py, loom-code/scripts/loom_checker/reviewers.py, loom-code/scripts/loom_checker/probes.py, loom-code/scripts/loom_checker/probe_attribution.py, loom-code/tests/test_land_close_out.py, loom-code/tests/test_probe_attribution.py, loom-code/CHANGELOG.md
+- Test: A7 positive: prerequisite_validation_reads_the_supplied_fork; negative: land_close_out_verification_ignores_checkout_on_unrelated_history.
+- Risk: agent-decided — REQ-7's design line; with land's fork, validation never reads the checkout, and an unreadable delta or undecidable suite membership fails it; callers without a fork keep their behaviour and existing `loom-code/tests/test_probe*.py` and `test_selection_finalize.py` cases.
 
 **W5-02 The return to the trunk is confirmed by the executor, never by land's output**  after: W5-01  acceptance: 4
 - Files: loom-code/skills/ship/references/close-out.md, loom-code/skills/ship/references/delivery.md, loom-code/hooks/session-start, loom-code/tests/test_ship_close_out.py, loom-code/tests/test_session_start_words.py, loom-code/CHANGELOG.md
