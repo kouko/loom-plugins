@@ -3,25 +3,12 @@
 After Build commits completed functional content, run
 `"<loom-code>/scripts/loom-python" --ready --script checked_readonly.py reviewer-count <change-id>`.
 
-Use only accepted JSON with exit 0 and `status: passed`: its positive integer
-`data.reviewer_floor`, tied to the unchanged `data.change_id`, determines how
-many fresh-context reviewers with distinct agent identities to dispatch. The
-consumer validates these fields before emitting them and adds `--json` itself;
-do not parse success prose. Valid usage/internal errors, invalid observations
-or startup failures dispatch no reviewers and supply no default floor. Report
-the diagnostic and stop this prerequisite; no automatic retry or text fallback.
-This ready-mode call reuses the runtime prepared by `sync-trunk`. A readiness
-failure retains the launcher's repair guidance.
-After accepting the core result, present applicable `suggested_next` only when
-it is a nonblank string, as advisory content; otherwise retain the original
-diagnostic. Advice does not set a reviewer floor, authorize dispatch or permit
-automatic execution, retry or text fallback.
-The checker derives the
-floor from the cumulative branch delta and fails closed to two when it cannot
-classify the whole change. `finalize-review` recomputes the same policy, and
-the PR's verification status reports a mismatch as `stale`; the orchestrator
-never declares or overrides it. When `reviewers` is skipped by the user's plain-words
-instruction, dispatch no
+Only when it exits 0 with `status: passed`, dispatch `data.reviewer_floor`
+fresh-context reviewers with distinct agent identities. On any other result
+dispatch no reviewer, assume no default floor, report the diagnostic and its
+suggested step without acting on it, and stop: no automatic retry or text
+fallback. `finalize-review` recomputes the floor; never declare or override it.
+When `reviewers` is skipped by the user's plain-words instruction, dispatch no
 reviewer and pass no `verdicts`.
 - Unless reviewers are skipped, resolve a selected second vendor from the
   standing fixed CLI, the per-change `ask` answer, or a committed

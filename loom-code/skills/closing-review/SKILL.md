@@ -18,11 +18,9 @@ compaction.
 
 ## 1. Establish the content
 
-When a factual contradiction could change a review conclusion, identify the
-pending decision and use `loom-code:engineering-research` as needed; adequate
-evidence needs no new study. Return findings or uncertainty to review without
-editing artifacts, replacing independent verification or creating missing
-execution evidence; preserve scope and user decisions.
+When an unresolved fact could change a review conclusion, use
+`loom-code:engineering-research`; it returns evidence or uncertainty and
+replaces no independent verification or missing execution evidence.
 
 Resolve the branch base, read the confirmed intent and retained plan when present, and list the
 cumulative diff. If only publication metadata changed and a matching
@@ -33,19 +31,15 @@ does not complete this hand-off. When a Ship close-out lacks its required
 acceptance test report, continue to §3 instead, commit the report and rerun
 `finalize-review`, because the old attestation lacks any Acceptance status.
 
-At entry, omit any step the user told you to skip in plain words. Words that ask to skip independent acceptance testing —
-"acceptance testing", or the step formerly called "blind run" — mean the
-`acceptance-test` step. At station entry, keep the full flow unless the user
-instructed a skip. Automatic narrow-change simplification belongs
-to finalization and attestation validation. The default is the full
-flow: skip a step only when the user
-tells you to in plain words, then tell the user in one line which step is
-skipped and continue. When you honour such a skip, append one line
-`skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's `## Risks` section,
-or the intent's `## Constraints` section when plan is absent or skipped, and commit it
-before dependent checks. Commit that line before reviewers read the final digest,
-because it changes the digest; a later commit is harmless only when the skip
-sends the change to Ship unattested (§5).
+The default is the full flow: skip a step only when the user tells you to in
+plain words (any step, or `acceptance-test`,
+independent acceptance testing, formerly called "blind run"). A change that looks
+narrow is no reason to skip; finalization decides that. Tell the user in one
+line which step is skipped, append `skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's
+`## Risks`, or to the intent's `## Constraints` when plan is absent or
+skipped, and commit it before dependent checks. Commit it before reviewers
+read the final digest, because it changes the digest; a later commit is
+harmless only when the skip sends the change to Ship unattested (§5).
 
 ## 2. Compute review depth
 
@@ -114,7 +108,7 @@ dispatching the first reviewers. Use the [report format](references/acceptance-t
 for independent testing. Then apply the convergence and dispatch procedures
 with the [review lenses](references/lenses.md).
 
-For text probes, read [the runner and Swift evidence requirements](references/probe-evidence.md)
+For text probes, read [which results need a reviewer confirmation](references/probe-evidence.md)
 before preparing reviewer packets.
 
 When the handoff includes an existing completed Xcode result, read
@@ -140,12 +134,11 @@ the fixed content within the same limits.
 
 ## 5. Finalize
 
-Closing review dispatches no adversary and creates no adversarial program.
-Build commits the adversarial programs, and its hand-off names each program's
-path and command; §5 passes them to `finalize-review`. Do not record a claimed
-result; finalization executes them. When `adversarial` is skipped by the user's plain-words
-instruction, Build hands
-off no adversarial program and §5 omits the `adversarial` input.
+Closing review dispatches no adversary and creates no adversarial program. It
+passes the path and command of each program Build's hand-off names to
+`finalize-review`, which executes it; do not record a claimed result. When
+`adversarial` is skipped by the user's plain-words instruction, omit the
+`adversarial` input.
 
 Once permitted, finalize and hand off to Ship in this turn unless a stop
 condition applies. Resolve any refusal before proceeding.
