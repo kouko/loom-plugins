@@ -6,7 +6,7 @@ instead of restating its caps or its edits-after policy list.
 from __future__ import annotations
 
 # Version sync constant - updated only on releases
-CURRENT_VERSION = "3.110.1"
+CURRENT_VERSION = "3.111.0"
 
 # One literal is load-bearing and pinned here: the SKILL.md sentence naming
 # `artifacts.plan.charter`.
@@ -64,7 +64,7 @@ def test_skill_names_the_plan_charter_row() -> None:
 LANE_WORDING_RE = re.compile(r"(?i)\b(small|full)[- ]lanes?\b|\blanes?\b")
 
 
-RUNTIME_DIRS = ("skills", "agents", "contract", "hooks", "commands", "scripts", "references")
+RUNTIME_DIRS = ("skills", "agents", "contract", "hooks", "commands", "scripts")
 RUNTIME_SUFFIXES = {".md", ".py", ".sh", ".yaml", ".yml", ".json", ".toml", ".ini", ""}
 DATED_NAME_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -105,7 +105,7 @@ def test_runtime_tree_names_no_lane() -> None:
     files = runtime_files()
     assert len(files) > 50, "scan scope collapsed"
     assert REPO / "loom-code" / "hooks" / "session-start" in files
-    assert REPO / "loom-code" / "references" / "dispatch-profile.md" in files
+    assert REPO / "loom-code/skills/write-plan/references/dispatch-profile.md" in files
     offenders = {
         str(path.relative_to(REPO)): hits
         for path in files
@@ -370,19 +370,8 @@ def test_root_readme_loom_code_section_version_matches_manifest() -> None:
     assert match.group(1) == manifest["version"]
 
 
-def test_planning_owns_local_guides_and_templates():
+def test_planning_owns_local_templates():
     plugin = REPO / "loom-code"
     local = SKILL.parent / "references"
     for name in ("intent.md", "spec-minimal.md", "plan.md", "PRINCIPLES-interview.md"):
         assert (local / name).read_bytes() == (plugin / "contract/templates" / name).read_bytes()
-    guides = plugin / "references"
-    host = (guides / "antigravity-tools.md").read_text()
-    host = host.replace(_section(host, "## Second vendor"), "")
-    host = host.replace(
-        "; the write-plan\nsecond-vendor reference owns when each host's question tool is used.", "."
-    )
-    assert (local / "antigravity-tools.md").read_text() == host
-    profile = (guides / "dispatch-profile.md").read_text().replace(
-        "that holds this file's `references/`\ndirectory — two levels", "two levels"
-    )
-    assert (local / "dispatch-profile.md").read_text() == profile

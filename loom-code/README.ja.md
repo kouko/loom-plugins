@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.110.1 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.111.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -203,15 +203,14 @@ checker を 1 回実行します。artifact を書いたり、runtime をイン�
 ポリシー・権限・ホスト信頼を変更したりはしません；外側の launcher の `--repair` は
 必要に応じてキャッシュを準備し、`--ready` がそれを再利用します。構造的検査は計算の真実や
 ワークフロー全体の完了を証明しません。既存の結果分類、必須フィールド、リモート操作の
-調停はそのままです。全 16 checker コマンドが助言的振る舞いを定義し、5 つの直接 JSON
+調停はそのままです。すべての checker コマンドが助言的振る舞いを定義し、5 つの直接 JSON
 モードと 1 つの checked station consumer があります。通常のテキストは stderr で
 `Suggested next step:` を使い、GitHub rules の通常レポートは標準出力を保持します。
 アドバイスのみの OSError/UnicodeError は結果を変更せず、アクションを繰り返しません。
 未知や未同期の exit-zero 結果はそのまま未知・未同期のままです；成功した検査に
 フィラーは不要です。hook ペイロード/ネイティブ hook バイト、セットアップ、CI アノテーション、
 進捗、必須クリーンアップ cwd 引き渡しはそれぞれのプロトコルを保ちます。
-[CLI 結果ガイド](references/cli-results.md) は各コマンド/モードを実行可能な検査に
-マッピングし、例外を説明します。追加の JSON モード、checked consumer、自動アクションは
+追加の JSON モード、checked consumer、自動アクションは
 導入しません。解決率、時間、トークン、コストの向上は測定されていません。
 
 `scripts/loom_checker.py` が決定的な層です。どのルールも宣言を信じずに

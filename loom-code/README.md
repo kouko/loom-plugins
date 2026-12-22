@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.110.1 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.111.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -209,17 +209,15 @@ runtime nor changes policy, authority or host trust; the outer launcher's
 `--repair` can prepare caches, while `--ready` reuses them. Structural checking
 does not prove computational truth or whole-workflow completion. Existing
 result classifications, required fields and remote-operation reconciliation
-remain. All sixteen checker commands now define advisory behavior, with five
+remain. All checker commands now define advisory behavior, with five
 direct JSON modes and one checked station consumer. Ordinary text uses
 `Suggested next step:` on stderr; GitHub rules' normal report retains stdout.
 Advice-only OSError/UnicodeError does not alter the result or repeat an action.
 Unknown or unsynced exit-zero results stay unknown or unsynced; successful
 checks need no filler. Hook payloads/native-hook bytes, setup, CI annotations,
-progress and mandatory cleanup cwd handoffs preserve their protocols. The
-[CLI result guide](references/cli-results.md) maps each command/mode to its
-executable checks and explains the exceptions. No additional JSON modes,
-checked consumers or automatic actions are introduced. No gain in resolution
-rate, time, tokens or cost has been measured.
+progress and mandatory cleanup cwd handoffs preserve their protocols. No
+additional JSON modes, checked consumers or automatic actions are introduced. No gain in
+resolution rate, time, tokens or cost has been measured.
 
 `scripts/loom_checker.py` is the deterministic layer: every rule recomputes
 from the repository instead of trusting a claim, and `--list-rules` is the

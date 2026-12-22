@@ -26,18 +26,9 @@ reinterpreting product behaviour; return product gaps for clarification.
 With `loom-design` installed, `capture-intent` already confirmed the intent.
 Otherwise, **run that confirmation yourself** in step 3.
 
-Use the installed checker's host-specific prefix:
-
-| Host | Command prefix |
-|---|---|
-| Claude Code | `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair` |
-| Codex CLI, Antigravity CLI | `"<loom-code>/scripts/loom-python" --repair` |
-
-`<loom-code>` (this plugin's root) is `${CLAUDE_PLUGIN_ROOT}` on Claude Code;
-on any other host it is the directory two levels above this SKILL.md.
-Commands below show Claude Code; on any other host substitute `<loom-code>`
-for `${CLAUDE_PLUGIN_ROOT}`.
-`${CLAUDE_PLUGIN_ROOT}` is substituted by Claude Code. `PLUGIN_ROOT` is provided to Codex plugin hook commands; it is not a general skill-shell variable.
+Commands below show Claude Code. `<loom-code>` is this plugin's root: on any
+other host, the directory two levels above this SKILL.md; substitute it for
+`${CLAUDE_PLUGIN_ROOT}`, which is not a general skill-shell variable there.
 Antigravity CLI, OpenCode: map tool/agent names via
 [`references/antigravity-tools.md`](references/antigravity-tools.md),
 [`references/opencode-tools.md`](references/opencode-tools.md).
@@ -61,16 +52,13 @@ worktree: `git worktree add <path> <type>/<change-id>` if it exists, else
 another worktree, move every uncommitted file this change produced (intent
 draft, `PRINCIPLES.md` edit) there, to commit on the change branch.
 
-At entry, omit the prose steps the user told you to skip in plain words (spec,
-plan, implementer, tdd, acceptance-test). Words that ask to skip independent acceptance testing —
-"acceptance testing", or the step formerly called "blind run" — mean the
-`acceptance-test` step. Automatic narrow-change simplification belongs
-to finalization and attestation validation. The default is the full flow:
-skip a step only when the user tells you
-to in plain words, then tell the user in one line which step is skipped and
-continue. When you honour such a skip, append one line
-`skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's `## Risks` section,
-or the intent's `## Constraints` section when plan is absent or skipped, and commit it
+The default is the full flow: skip a step only when the user tells you to in
+plain words (spec, plan, implementer, tdd, or `acceptance-test`,
+independent acceptance testing, formerly called "blind run"). A change that
+looks narrow is no reason to skip; finalization decides that. Tell the user in
+one line which step is skipped, append
+`skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's `## Risks`, or
+to the intent's `## Constraints` when plan is absent or skipped, and commit it
 before dependent checks.
 
 ## Artifact vocabulary
@@ -94,7 +82,7 @@ Read `references/station-summary.md` for the station summary.
 ## What you will be asked, in plain words
 
 If asked, give this complete decision-point list. Codex's plugin-install
-authorisation (step 0b) permits execution; it is not a work decision.
+authorisation (Codex hook check) permits execution; it is not a work decision.
 
 1. At ①, restate intent; merge unresolved outcome or authorization questions ② skips,
    any applicable questions from Planning policies and the required principles interview.
@@ -116,11 +104,9 @@ its authorization and recordkeeping rules before acting.
 
 ---
 
-## Step 0b — Codex only: installed hook check
+## Codex only: installed hook check
 
-Read `references/codex-first-contact.md`. Confirm the injected checker lists
-`push.contextual-body`. No repository-local scaffold, copied checker, probe remote,
-or firing ledger is created.
+Read and follow `references/codex-first-contact.md`.
 
 ## Step 1 — Find the intent
 
@@ -225,18 +211,11 @@ Run this before writing a plan:
 "${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intake write-plan <change-id>
 ```
 
-Use the exit code and text together: exit 0 means the applicable intake checks
-passed; exit 1 returns `BLOCK <rule>: <reason>` failures. An
-`intake.confirmed` blocker stops before later checks; later rule failures
-complete the applicable path without passing. Other output is informational.
-Exit 2 means an invocation or observation error. Recover and rerun errors;
-malformed output or any nonzero exit never establishes readiness. A crash
-alone cannot establish how many checks ran. Preserve blockers and rerun after
-inputs change. This read-only snapshot neither advances the station nor
-waives confirmation, review or acceptance. It checks `intake.confirmed`,
-`intake.spec-ready`, and `intake.confirmed-behavior`. With
-`needs-design: no`, only intent readiness blocks before the plan, plus
-`intake.confirmed-behavior` for a `kind: product` spec.
+Exit 0 means the applicable checks passed. Exit 1 lists `BLOCK <rule>: <reason>`
+failures; `intake.confirmed` stops before later checks. Exit 2, a crash or
+malformed output is no result: recover and rerun. Preserve blockers, and rerun
+after inputs change. Only exit 0 establishes readiness; it neither advances the
+station nor waives confirmation, review or acceptance.
 
 ## Step 5 — Write the plan
 
@@ -297,10 +276,8 @@ this when coverage was dropped.
   adding or extending a permanent case, name the distinct defect or untested
   behaviour it detects. Keep this within the existing field caps and pair
   grammar; changed executable behaviour still needs a real RED before its
-  fix. Run
-  `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair plan
-  docs/loom/<change-id>/plan.md` before the plan commit. Keep the plan useful
-  when implementation changes; no separate plan-history ledger is required.
+  fix. Keep the plan useful when implementation changes; no separate
+  plan-history ledger is required.
 
 **Sections.**
 
@@ -327,17 +304,13 @@ restatement stays in the user's language.
 [`references/plan-simplicity.md`](references/plan-simplicity.md). Planned
 filenames cannot establish that the completed change will be narrow.
 
-Then run both commands before committing it:
+Then run both commands before committing the plan, reading results as in the intake
+check above; the earlier intake pass cannot substitute for this one:
 
 ```
 "${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair plan docs/loom/<change-id>/plan.md
 "${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intake write-plan <change-id>
 ```
-
-The second run is when `intake.test-case-pair` can inspect the completed
-Task DAG and block missing ownership, empty case pairs, or unresolved intent
-questions. A pre-plan intake pass cannot substitute for this readiness run.
-Apply the same exit-code and text interpretation from the intake check above.
 
 After both checks pass, apply the post-plan instructions in Planning policies.
 
@@ -350,12 +323,9 @@ is asked when needed; continue independent work while awaiting the answer.
 List agent decisions so the acceptance test report can show them at decision
 point ③.
 
-When an unresolved factual premise could change that choice, consider
-`loom-code:engineering-research`, including for a small
-capability/version check. Reference the retained record and return its evidence
-or uncertainty to this plan. Research is optional, preserves this station and
-its authorization, and does not turn routine lookups into a prerequisite or
-advance a user decision point.
+When an unresolved fact could change that choice, consider
+`loom-code:engineering-research`; it returns evidence or uncertainty to
+this plan and advances no user decision point.
 
 <!-- gate: write-plan.post-decision-conservative-default -->
 **After the decision point, classes (b), (c) and (e) have no free

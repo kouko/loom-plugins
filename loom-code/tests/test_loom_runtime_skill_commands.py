@@ -5,8 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SURFACES = [*sorted((ROOT / "skills").rglob("*.md")),
-            ROOT / "references" / "dispatch-profile.md"]
+SURFACES = sorted((ROOT / "skills").rglob("*.md"))
 SCRIPTS = ("loom_checker", "dispatch_profile", "second_vendor_policy",
            "external_review")
 
@@ -25,7 +24,7 @@ def test_plugin_script_commands_use_repair_launcher() -> None:
     assert ('"<loom-code>/scripts/loom-python" --repair '
             '--script external_review.py') in texts[ROOT / "skills/external-review/SKILL.md"]
     assert ('"<loom-code>/scripts/loom-python" --repair '
-            '--script dispatch_profile.py') in texts[ROOT / "references/dispatch-profile.md"]
+            '--script dispatch_profile.py') in texts[ROOT / "skills/write-plan/references/dispatch-profile.md"]
 
 
 def test_project_python_commands_stay_project_owned() -> None:

@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.110.1 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.111.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -180,13 +180,12 @@ identity 與 exit/status 一致，保留相容的額外欄位。僅 accepted pas
 checker 一次。不寫 artifact、不裝 runtime、不改 policy/authority/host trust；
 外層 launcher `--repair` **在需要時**準備 cache，`--ready` 重用之。結構檢查不證明計算
 真理或整體工作完成。既有結果分類、必要欄位、remote-operation 協調保留。
-全部 16 checker 指令定義建議行為，含 5 直接 JSON 模式與 1 checked station
+所有 checker 指令都定義建議行為，含 5 直接 JSON 模式與 1 checked station
 consumer。一般文字 stderr 用 `Suggested next step:`；GitHub rules 正常報告
 保留 stdout。僅在寫入建議訊息時發生的 OSError 或 UnicodeError，不會改變結果，也不會重複執行動作。未知或
 未同步 exit-zero 結果維持未知/未同步；成功檢查無需填充。hook payloads/
 native-hook bytes、setup、CI annotations、progress、強制 cleanup cwd handoff
-各保留其協定。[CLI 結果指南](references/cli-results.md) 將各指令/模式對應
-可執行檢查並解釋例外。不新增 JSON 模式、checked consumer、自動動作。解決率、
+各保留其協定。不新增 JSON 模式、checked consumer、自動動作。解決率、
 時間、token、成本的改善幅度目前尚未量化。
 
 `scripts/loom_checker.py` 是決定性層：每條規則都從 repo 重算，不採信宣稱，

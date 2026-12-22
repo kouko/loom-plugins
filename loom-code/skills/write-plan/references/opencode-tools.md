@@ -41,19 +41,11 @@ for the same role and task.
 
 ## Model and effort overrides
 
-An agent with no model set inherits the session model, and `subagent` has no
-effort parameter, so a resolved `dispatch_profile.py` profile cannot be applied
-atomically. Follow the shared dispatch profile's atomic host fallback: omit both
-overrides and record the effective profile as `host-default/unverified`. Never
-set a model alone; a partial profile is never claimed.
+`subagent` has no effort parameter. Omit both overrides and record
+`host-default/unverified`. Never set a model alone.
 
 ## Plugin root
 
 OpenCode never substitutes `CLAUDE_PLUGIN_ROOT`. The `skill` tool's output
 states "Base directory for this skill"; `<loom-code>` is the directory two
 levels above the invoking station's `SKILL.md`.
-
-## Hooks
-
-loom-code's plugin hooks run on OpenCode; the install instructions list
-OpenCode's limits.

@@ -20,7 +20,7 @@ sys.path.insert(0, str(PLUGIN / "scripts"))
 import dispatch_profile  # noqa: E402
 
 
-PROFILE = PLUGIN / "references" / "dispatch-profile.md"
+PROFILE = PLUGIN / "skills" / "write-plan" / "references" / "dispatch-profile.md"
 MECHANISMS = PLUGIN.parent / "docs" / "loom" / "evidence" / "mechanisms.yaml"
 STATIONS = (
     PLUGIN / "skills" / "build" / "SKILL.md",
