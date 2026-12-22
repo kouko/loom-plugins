@@ -19,7 +19,7 @@ Sub-commands (the CLI contract other stations depend on):
     loom_checker.py open-pr --intent <absolute-path> --title <text> --body-file <absolute-path>
     loom_checker.py open-pr --confirm-authorized --title <text> --body-file <absolute-path>
     loom_checker.py delivery [--goal local|published|merged] [--intent <path>] [--json]
-    loom_checker.py land --accepted-by <name> [--keep-worktree]
+    loom_checker.py land --accepted-by <name> [--keep-worktree] [--close-out]
     loom_checker.py land --cleanup <branch>
     loom_checker.py land --sweep [--confirm <token>]
     loom_checker.py sync-trunk
@@ -215,11 +215,11 @@ Native hooks do not intercept fast-forward merges or
 reset/rebase; Git options that skip hooks can bypass applicable native checks.
 """,
     "land": """land — merge an accepted PR or clean up merged changes
-Usage: land --accepted-by <name> [--keep-worktree]
+Usage: land --accepted-by <name> [--keep-worktree] [--close-out]
        land --cleanup <branch>
        land --sweep [--confirm <token>]
-Choose exactly one form; --confirm applies only to sweep and --keep-worktree
-only to the accepted form. Run in the repository
+Choose exactly one form; --confirm applies only to sweep, --keep-worktree and
+--close-out only to the accepted form. Run in the repository
 with trusted git/gh, eligible change branch/PR and live evidence/checks. A real
 maintainer acceptance must already exist; the name or help supplies no consent.
 The accepted name must match the committed intent originator or automatic
@@ -230,6 +230,11 @@ including non-required checks, with at most 360 pending 10-second waits; network
 calls and other stages add elapsed time. Failed/cancelled/action-required checks
 refuse the merge. Absent/stale local verification is disclosed after merge,
 not a gate that prevents it; no registered checks is not proof of testing.
+--close-out, for a registered close-out request, also refuses before the PR
+lookup unless verification is valid, the spec defines no UI flow, and the
+attestation records at least one Acceptance status, all works, or, with no
+report, the acceptance test was skipped by a recorded instruction or the
+narrow-change rule. It reads facts committed at HEAD, never the report's Markdown.
 See open-pr --help for the body heading order and content requirements.
 The accepted form may squash merge remotely, verify, sync trunk, then delete
 the change worktree and local/remote branch. With --keep-worktree the accepted

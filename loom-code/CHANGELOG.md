@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.108.0] — 2026-12-22 — Close out a branch in one request
+
+- A close-out phrase registered in the maintainer's own repository or user-level instructions now counts as merge acceptance when they type it: Ship commits, verifies, pushes, opens the PR, merges, removes the branch and returns to the trunk, repairing obstacles on the way and stopping only for what it cannot repair or the maintainer must decide. The plugin names no phrase; without a registered one, Ship still presents the result and asks before merging.
+- `land --accepted-by <name>` accepts `--close-out`, which refuses the merge unless verification is valid, the spec defines no UI flow, and the attestation records at least one Acceptance status, all `works`, or, with no report, the acceptance test was skipped by a recorded instruction or the narrow-change rule. `land` without the flag is unchanged.
+- Startup guidance says that a registered close-out phrase counts as acceptance in advance.
+
 ## [3.107.0] — 2026-12-17 — Load Ship procedures by operation
 
 - Ship can check CI or merge an accepted PR without loading the PR drafting instructions.

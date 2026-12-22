@@ -14,6 +14,7 @@ from loom_checker.command_handlers.publish import classify_checks
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
+from loom_checker.helpers import artifact_text
 from loom_checker.helpers import current_branch
 from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
@@ -22,6 +23,9 @@ from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
+from loom_checker.reviewers import auto_skipped_steps
+from loom_checker.rule_checks.intake import HTML_COMMENT
+from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
 from loom_checker.rule_checks.push import github_repo_from_origin
 from loom_checker.verification import identify_change
@@ -108,19 +112,25 @@ def _block(reason: str, err, next_action: str | None = None,
     return report([(rule, f"{reason}; next: {remedy}")], err)
 
 
-def _land_args(args: list[str]) -> tuple[str, str | None, str | None, bool] | str:
-    """Return (form, value, confirm, keep) for one of the three forms, or a usage error."""
+def _land_args(args: list[str]) -> tuple[str, str | None, str | None, bool, bool] | str:
+    """Return (form, value, confirm, keep, close_out) for one of the three
+    forms, or a usage error."""
     rest = list(args)
     form: str | None = None
     value: str | None = None
     confirm: str | None = None
-    keep = False
+    keep = close_out = False
     while rest:
         token = rest.pop(0)
         if token == "--keep-worktree":
             if keep:
                 return "--keep-worktree may appear only once"
             keep = True
+            continue
+        if token == "--close-out":
+            if close_out:
+                return "--close-out may appear only once"
+            close_out = True
             continue
         if token in {"--accepted-by", "--cleanup", "--confirm"}:
             if not rest or not rest[0].strip():
@@ -142,7 +152,9 @@ def _land_args(args: list[str]) -> tuple[str, str | None, str | None, bool] | st
         return "--confirm applies only to --sweep"
     if keep and form != "--accepted-by":
         return "--keep-worktree applies only to --accepted-by"
-    return form or "--accepted-by", value, confirm, keep
+    if close_out and form != "--accepted-by":
+        return "--close-out applies only to --accepted-by"
+    return form or "--accepted-by", value, confirm, keep, close_out
 
 
 def cmd_land(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
@@ -150,7 +162,7 @@ def cmd_land(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
     parsed = _land_args(args)
     if isinstance(parsed, str):
         return _usage(parsed, err)
-    form, value, confirm, keep = parsed
+    form, value, confirm, keep, close_out = parsed
 
     redirected = sorted(
         key for key in os.environ
@@ -173,7 +185,8 @@ def cmd_land(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
     ))
     try:
         if form == "--accepted-by":
-            return _land_accepted(value, trusted_git, trusted_gh, out, err, keep=keep)
+            return _land_accepted(value, trusted_git, trusted_gh, out, err,
+                                  keep=keep, close_out=close_out)
         context = _cleanup_context(trusted_git, trusted_gh, err)
         if isinstance(context, int):
             return context
@@ -189,9 +202,10 @@ def cmd_land(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
 
 def _land_accepted(
     accepted_by: str | None, trusted_git: str, trusted_gh: str, out, err,
-    *, keep: bool = False,
+    *, keep: bool = False, close_out: bool = False,
 ) -> int:
-    target = _merge_preconditions(accepted_by, trusted_git, trusted_gh, out, err)
+    target = _merge_preconditions(accepted_by, trusted_git, trusted_gh, out, err,
+                                  close_out=close_out)
     if isinstance(target, int):
         return target
     merged = _squash_merge(target, accepted_by, err)
@@ -985,8 +999,55 @@ def _read(argv: list[str], what: str, *, repo: Path, env: dict[str, str], err,
     return result
 
 
+CLOSE_OUT_REVIEW_NEXT = (
+    "Obtain missing or stale verification through loom-code:closing-review, then run land "
+    "again; never merge outside land."
+)
+CLOSE_OUT_ASK_NEXT = (
+    "Stop before the merge and ask the maintainer the acceptance question about this "
+    "blocker; never merge outside land."
+)
+
+
+def _acceptance_test_skipped(repo: Path, change_id: str, head: str) -> bool:
+    """A committed instruction to skip the acceptance test, or a delta narrow
+    enough that the review policy skips it."""
+    for artifact, section in (("intent", "Constraints"), ("plan", "Risks")):
+        text = artifact_text(load_manifest(), artifact, change_id, repo, commit=head) or ""
+        _front, sections = parse_document("\n".join(prose_lines(text)))
+        if re.search(r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$",
+                     sections.get(section, ""), re.MULTILINE):
+            return True
+    return "acceptance-test" in auto_skipped_steps(repo, change_id, head)
+
+
+def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
+    """Why verified content may not merge unseen, from facts committed at
+    `head`; the report's Markdown is never read here."""
+    manifest = load_manifest()
+    if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
+        if not _acceptance_test_skipped(repo, change_id, head):
+            return "no acceptance test report and no recorded skip"
+    else:
+        attestation = json.loads(
+            artifact_text(manifest, "attestation", change_id, repo, commit=head) or "{}")
+        statuses = attestation.get("acceptance_status")
+        if not statuses:
+            return "the attestation records no Acceptance status"
+        for row in statuses:
+            if row["status"] != "works":
+                return f"Acceptance {row['acceptance']} is recorded {row['status']}, not works"
+    spec = artifact_text(manifest, "spec", change_id, repo, commit=head) or ""
+    flows = HTML_COMMENT.sub(" ", parse_document(spec)[1].get("UI flows", "")).strip()
+    # Anything beyond one `N/A` line may describe a flow, so the maintainer decides.
+    if flows and not re.fullmatch(r"(?:[-*+]\s+)?N/A\b.*", flows):
+        return "the spec defines a UI flow, which no recorded status covers"
+    return None
+
+
 def _merge_preconditions(
-    accepted_by: str | None, trusted_git: str, trusted_gh: str, out, err
+    accepted_by: str | None, trusted_git: str, trusted_gh: str, out, err,
+    *, close_out: bool = False,
 ) -> LandTarget | int:
     """Spec 'Merge preconditions, in order'; every refusal is land.merge."""
     if not accepted_by:
@@ -1021,8 +1082,14 @@ def _merge_preconditions(
         return _block("literal origin is not a supported GitHub repository URL", err)
     env = _publish_env(identity, repo, (trusted_git, trusted_gh))
 
-    # Disclosed after the merge, never refused (spec 'Skipping').
+    # Disclosed after the merge, never refused (spec 'Skipping') except by --close-out.
     status = verification_status(repo, change_id)
+    if close_out:
+        if status != "valid":
+            return _block(f"close-out refused: verification {status}", err, CLOSE_OUT_REVIEW_NEXT)
+        blocker = _close_out_blocker(repo, change_id, head)
+        if blocker:
+            return _block(f"close-out refused: {blocker}", err, CLOSE_OUT_ASK_NEXT)
 
     # (3) exactly one open PR for this branch against the default base
     base_result = _read(
