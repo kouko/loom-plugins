@@ -63,23 +63,12 @@ ledger or committed state schema. Wording-only publication edits do not reopen
 `closing-review`.
 <!-- /gate -->
 
-Convergence is where a lesson this branch taught is still cheap to keep.
-Whatever it taught has surfaced by now — through a finding, a probe, or
-acceptance testing — and writing it down after the merge costs a branch and a pull
-request for something already known. When this repository has a
-`docs/loom/memory/` directory, that is where such a lesson belongs.
-
-A recorded lesson is functional content like anything else committed: it
-changes the digest, so it must land in a digest the reviewers read, riding
-the fix round already in flight rather than arriving after the last one. It
-never justifies exceeding this episode's digests. A lesson that surfaces
-once they are spent rides the next change's branch as a batched passenger —
-which is still not a branch opened only to record something.
-
-Almost nothing qualifies. Most of what a review surfaces is not a durable
-lesson: a one-off implementation slip belongs in its commit message, a
-verification result in this change's evidence, an unfinished item in an
-intent. Zero to one durable lesson per change is the
-normal outcome. This passage states the moment and the bar; it invokes
-nothing, requires no plugin to be installed, and asks for no decision from
-the user.
+When this repository has a `docs/loom/memory/` directory, a durable lesson this
+branch taught belongs there, and now is the last cheap moment. It is functional
+content, so it must ride a fix round already in flight and land in a digest the
+reviewers read; it never justifies exceeding this episode's digests. A lesson
+surfacing once those are spent
+rides the next change's branch as a batched passenger, never a branch of its
+own. Zero to one per change is normal: a one-off slip belongs in its commit
+message, a verification result in evidence, an unfinished item in an intent.
+This invokes nothing, requires no plugin and asks for no decision from the user.

@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.111.0] — 2026-12-22 — Shorter guidance, correctable probe commands
+
+- Station, reference and agent guidance is shorter: a rule is stated once, without repeating it in neighbouring text or restating what the checker enforces. Apart from the changes below, station behaviour and guarantees are unchanged; no file was added to the skills or references.
+- Four plugin-level guides that no skill read are removed: `references/antigravity-tools.md`, `references/cli-results.md`, `references/dispatch-profile.md` and `references/opencode-tools.md`. The stations keep their own copies of the dispatch, Antigravity CLI and OpenCode guides; the CLI result guide has no replacement.
+- When `finalize-review` refuses only because the adversarial command was typed wrongly, closing-review may correct the command and rerun it without a new Build or review round, as long as the functional content is unchanged and the command runs the same committed program. A program that ran and failed still returns to Build.
+- The Codex guide in write-plan now says what the push hook does when the installed checker is missing: it checks nothing, allows every command, `git push` included, and prints a restart instruction. It previously said that such commands were blocked. The hook itself is unchanged.
+- When choosing a subagent's model and effort, one unknown fact no longer drops the proven risk evidence: only the unsupported fields are left out.
+
 ## [3.110.1] — 2026-12-22 — coding-style file-opening first line stays unwrapped
 
 - coding-style now says the opening's first line is one complete sentence kept on that line, within the project's line length or PEP 8's 72 characters as a reference; a longer sentence is shortened, not wrapped. The rule names the native leading comment each language uses and the files it skips; the Swift reference keeps a `#!` line, or the `// swift-tools-version:` line of a `Package.swift`, first; the TypeScript and Shell references do the same for a Jest docblock and a zsh `#compdef` line.

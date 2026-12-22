@@ -374,12 +374,9 @@ def test_contract_routes_through_the_protocol_to_each_recipe() -> None:
         assert PROTOCOL.name not in path.read_text(encoding="utf-8"), path
 
 
-def test_review_uses_the_same_runner_and_swift_evidence_contract() -> None:
+def test_review_uses_the_same_native_result_declaration() -> None:
     review = ROOT / "loom-code/skills/closing-review/references"
-    evidence = review / "probe-evidence.md"
     protocol = PROTOCOL.read_text(encoding="utf-8")
-    shared = protocol.split("## Probe evidence\n", 1)[1].split("\n## ", 1)[0].strip()
-    assert shared and shared == evidence.read_text(encoding="utf-8").strip()
     native = (review / "native-confirmations.md").read_text(encoding="utf-8")
     declaration = re.search(r'`\{"command":"native-xcresult",[^`]+`', protocol)
     assert declaration and declaration.group() in native

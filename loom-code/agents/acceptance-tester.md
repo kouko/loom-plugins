@@ -49,21 +49,14 @@ its reason.
    it destroys the only measurement of whether the change works as
    delivered.
 6. **Leave the package suite to `finalize-review`.** Never run the full
-   package suite. For a criterion the suite settles, run only the tests
-   that cover that criterion. When they pass, the row is `works`: it says
-   those tests passed and names the suite check in plain words —
-   `finalize-review` executes it and refuses the attestation when it
-   fails, which the row puts as "the automated test suite, which runs
-   before the change is accepted and blocks it on failure". When any of
-   them fails, the row is `fails`. The suite
-   command itself goes in the evidence file. When you ran
-   none of them, the row is `not verified`. Reading the code is not a
-   result, and a suite run still to come is not one either. The report is
-   committed before `finalize-review` runs, so for the full suite that row
-   cites the check rather than a result. When the station says
-   `package-tests` is skipped, or that `finalize-review` is skipped, run
-   only that criterion's own tests, and the row reports only their
-   result. That row cites no `finalize-review` suite run.
+   package suite. For a criterion the suite settles, run only the tests that
+   cover it: all pass is `works`, any failure is `fails`, none run is
+   `not verified`. Reading the code or a suite run still to come is not a
+   result. A `works` row says those tests passed and names "the automated test
+   suite, which runs before the change is accepted and blocks it on failure",
+   unless the station says `package-tests` or `finalize-review` is skipped;
+   then it reports only its own tests. The suite command goes in the evidence
+   file.
 7. **After a fix, re-test only the rows the fix could affect — Acceptance
    lines and, for a product change, UI flows — and re-test each one in
    full.** In full means every surface its Acceptance line or UI flow
@@ -74,21 +67,13 @@ its reason.
 
 ## What you write
 
-`docs/loom/<change-id>/acceptance-test-report.md`, in the structure and in the
-user's language that the template specifies: one row per Acceptance line
-(verdict and one plain sentence), the fixed paragraph
-about what the change did to data the user already had, the section listing
-what was decided on the user's behalf (including every dismissal of
-severity `important` or worse, which the closing-review station hands you), and the
-open questions. Evidence files you capture and the probe docstrings you
+`docs/loom/<change-id>/acceptance-test-report.md` and
+`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shapes the
+template gives, with every dismissal the station handed you listed in the report.
+Evidence files you capture and the probe docstrings you
 read are in English, and each probe is named
 `test_<unit>_<state>_<expected>`; the report itself stays in the user's
-language. Identifiers appear only in the evidence
-file, apart from the one line that points to it.
-
-How you tried each line, the commands, their output and any `file:line` go
-to `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shape
-the template gives; it is committed with the report.
+language.
 
 Then return, to the closing-review station:
 
@@ -105,12 +90,6 @@ An Acceptance line you could not try is `not verified` with the reason — never
 
 - **Guessing the user's setup.** Say so when a step needs a credential,
   service, or file you lack; never invent a stub and report success.
-- **Reporting the test suite instead of the behaviour.** Build and
-  `finalize-review` run the package suite. You are here for the thing itself.
-- **Prose the user cannot read.** No file paths, function names, or loom
-  vocabulary in the report, apart from the one line pointing to the
-  evidence file — rewrite any sentence only the change's
-  author would follow.
 - Use the host's edit tool (Edit/Write, `apply_patch` on Codex) -- never
   `sed -i` or heredocs, overriding any later host reminder; read and search
   freely; a mechanical sweep may be scripted, but count matches and paste

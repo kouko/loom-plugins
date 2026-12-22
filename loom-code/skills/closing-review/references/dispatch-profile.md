@@ -60,8 +60,8 @@ context only.
 
 <!-- gate: dispatch-profile.relative-routing -->
 Set a `task_evidence` field to true only when checkable evidence supports it.
-Repair missing evidence before execution when you can; otherwise omit
-`task_evidence`. Role names and round labels are not routing evidence.
+Repair missing evidence before execution when you can; leave out only the
+fields still unsupported. Role names and round labels are not routing evidence.
 
 All three fields together make a task `mechanical`:
 

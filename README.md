@@ -15,7 +15,7 @@ Claude Code-only mod, `file-preview`:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.32.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.110.1 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-code`](loom-code/README.md) | 3.111.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.40.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
@@ -108,12 +108,11 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.110.1. Five stations carry one change from plan to PR with
+Version 3.111.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
-All sixteen CLI commands define optional advisory next steps; five have direct
+All CLI commands define optional advisory next steps; five have direct
 JSON modes and one has a checked station consumer. Advice changes neither
-decisions nor authorization. See the
-[CLI result guide](loom-code/references/cli-results.md) for command coverage and protocol exceptions.
+decisions nor authorization.
 
 Swift verification can consume completed Xcode app or xcodebuild `.xcresult`
 bundles through one reader, with current-reviewer source/build provenance and
@@ -303,11 +302,9 @@ startup limitations. Dispatch JSON remains a separate existing interface.
 Closing review uses `checked_readonly.py` through the existing launcher
 `--script` mode to validate reviewer-floor JSON before acting. Invalid
 observations stop the prerequisite without default reviewer counts, text
-fallback or automatic retries. The
-[CLI result inventory](loom-code/references/cli-results.md) distinguishes all
-sixteen commands, the five direct JSON interfaces and this checked
-consumer. Advisory coverage spans all sixteen; it adds no JSON mode or checked
-consumer to the remaining commands.
+fallback or automatic retries. Advisory coverage spans all
+checker commands; it adds no JSON mode or checked consumer to
+those without direct JSON.
 
 Progress is advisory: never parse it for gate decisions. It contains stage/state
 labels, not operands, credentials or raw child logs. Progress-only write failures
@@ -317,7 +314,7 @@ retrying a potentially completed mutation. No automatic retry is added.
 
 For command discovery and input recovery, run
 `"<loom-code>/scripts/loom-python" --ready <command> --help`, replacing
-`<loom-code>` with the installed plugin directory. All sixteen principal
+`<loom-code>` with the installed plugin directory. All principal
 subcommands listed by the overall checker help support exact `<command> --help`
 and `<command> -h` calls. Help describes inputs, prerequisites, results and
 operational consequences without running the handler or reading stdin. Only
@@ -335,7 +332,7 @@ change the result or repeat an operation. Useful follow-up and unresolved
 exit-zero outcomes may carry advice, while successful checks need no filler.
 GitHub rules' normal human advice stays on stdout. Hook payloads/native-hook
 bytes, setup, CI annotations, progress and mandatory `next: cd` handoffs retain
-their protocols; see the result guide for exact exceptions and evidence.
+their protocols.
 
 The preparatory checks keep their limited scope: `plan <path>` checks the
 named file's implemented field caps, `intake <station> <change-id>` checks

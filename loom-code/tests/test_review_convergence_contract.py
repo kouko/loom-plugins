@@ -21,8 +21,8 @@ CONTRACT = " ".join((REVIEW + "\n" + REVIEWER).split())
 
 
 def test_dispatch_preserves_antigravity_second_vendor_stop() -> None:
-    guide = (ROOT / "loom-code/references/antigravity-tools.md").read_text(encoding="utf-8")
-    block = guide.split("## Second vendor\n", 1)[1].split("\n## ", 1)[0].strip()
+    policy = (ROOT / "loom-code/skills/write-plan/references/second-vendor.md").read_text(encoding="utf-8")
+    block = policy.split("## Second vendor\n", 1)[1].split("\n## ", 1)[0].strip()
     selection = PROCEDURES["dispatch"].split("Unless reviewers are skipped", 1)[1]
     assert block and block in selection.split("With no selection", 1)[0]
 

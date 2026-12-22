@@ -1,12 +1,8 @@
 # Codex first contact
 
-Codex uses the installed `loom-code` plugin's two hooks from
-`hooks/hooks-codex.json`: the `SessionStart` hook `session-start` and the
-`PreToolUse` push hook. The Codex manifest selects that file, so Codex
-does not also load `hooks/hooks.json`; their commands use Codex's native
-`${PLUGIN_ROOT}` hook variable rather than Claude Code's compatibility name.
-There is no repository-local checker scaffold, copied contract, or firing
-ledger to approve and synchronize.
+Codex uses the installed `loom-code` plugin's own hooks
+(`hooks/hooks-codex.json`). No repository-local scaffold, copied checker, probe
+remote, or firing ledger is created.
 
 <!-- gate: write-plan.codex-installed-hook-trust-boundary -->
 As observed on Codex 0.153.4, creating another worktree does not create another
@@ -29,12 +25,6 @@ At the start of a change:
    the adopting repository to suppress the host decision.
 <!-- /gate -->
 
-The push hook activates only for push- or PR-shaped Bash commands. Normal shell
-commands pass through without running repository verification. Canonical push
-validation pins the selected repository, HEAD, remote, and refspec before the
-fast attestation check.
-
-If a live task loses the versioned checker path after a plugin update, the
-retained command permits only its closed read-only recovery set. Every other
-command is blocked with a restart instruction; it never searches another
-cache version or `PATH` for a substitute checker.
+If the installed checker is missing, for example after a plugin update, the
+push hook checks nothing: it allows every command, `git push` included, and
+prints a restart instruction. Restart Codex before pushing.

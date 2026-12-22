@@ -166,56 +166,35 @@ attributed verdict for comparison with the raw YAML; use only the canonical
 score token for finding severity and overall-verdict consistency. The overall
 verdict remains a bare canonical token. Blank or ambiguous scores are rejected.
 
-**Text probe confirmations.** When the orchestrator hands you the output files of
-adversarial programs together with the commit they ran at, do not run any
-probe yourself and judge only that handed output. A confirmation's
-`reviewed_sha` is that commit, not the packet's diff base: at branch-end
-review it is the packet's `review_target_sha` (HEAD), and `finalize-review`
-refuses a sha whose functional content differs from HEAD. Confirm an artifact only when whole output lines show that
-at least one test from that artifact actually ran and passed. `quote` must be
-complete lines from the handed output, together containing the artifact's file
-stem. For reused Swift outside the change's store, inspect committed source
-and build membership and instead return `source_to_test: {suite, test}` with
-the whole lines showing that XCTest case passing, or both that Swift Testing
-test and suite passing, as defined in
-[`probe-evidence.md`](../skills/closing-review/references/probe-evidence.md).
-The mapping identifies source and execution independently
-of the filename; never infer it from a passing name alone. Output that does not
-show the required pass gets no entry. The quote is later
-compared with a fresh run of the probe, with duration values such as
-`0.013 s` or `time="0.002"` ignored and every other character, counts
-included, matched exactly; prefer lines showing the pass and identifying the
-mapped suite/test or file.
+**Text probe confirmations.** When handed adversarial programs' output files and
+the commit they ran at, run no probe yourself and judge only that output.
+`reviewed_sha` is that commit (at branch-end, `review_target_sha`), never the
+diff base. Confirm an artifact only when whole output lines show that at least
+one of its tests actually ran and passed; otherwise give it no entry. `quote` is
+complete output lines that show the pass and together contain the artifact's file
+stem; every character except durations is matched exactly against a fresh run.
+For a reused Swift file outside the change's store, instead return
+`source_to_test` and its quote as
+[`probe-evidence.md`](../skills/closing-review/references/probe-evidence.md)
+defines; never infer the mapping from a passing name alone.
 
-**Native Xcode confirmations.** For a handed completed `.xcresult`, use the
-shared `acquire_native_result({bundle, target, test_id})` entry in
+**Native Xcode confirmations.** For a handed completed `.xcresult`, call
+`acquire_native_result({bundle, target, test_id})` in
 `scripts/loom_checker/xcresult.py` under the installed loom-code root (import
-with that root's `scripts` on PYTHONPATH). This reads summary/tests with
-xcresulttool schema 0.4.0; GUI and CLI bundles share it. Inspect the returned
-snapshot and copy its `snapshot_digest`, the SHA256 of UTF-8
-`json.dumps(snapshot, sort_keys=True, separators=(",", ":"), allow_nan=False)`.
-`run_id` is the bundle's Info.plist `rootId.hash`. Identify the target and opaque
-test ID, including parameter/repetition children; known failure, skipped,
-zero, incomplete or unsupported results get no confirmation or text fallback.
-No sourceLocation is required. Do not launch tests or change application sources.
+with that root's `scripts` on PYTHONPATH). Inspect the returned snapshot and copy
+its `snapshot_digest` and the snapshot's `run_id`. Known failure, skipped, zero,
+incomplete or unsupported results get no confirmation or text fallback. Do not
+launch tests or change application sources.
 
 Return `native_run` instead of `source_to_test`. Independently inspect the
-committed `provenance` evidence artifact's content to establish that this
-identified execution built and tested `build_sha` and maps `artifact` to this
-target/test. Pin that file's `provenance_blob` and the source's `source_blob`.
-Prefer the change's existing evidence store (for example,
-`docs/loom/<change-id>/evidence/build-run.md`) so committing post-run evidence
-does not itself change functional content and invalidate the build binding.
-Native build_sha and reviewed_sha must be full 40/64 lowercase commit SHA
-values from `git rev-parse`, with the reviewed functional content; symbolic
-references and abbreviations are refused on this route. A new
-HEAD assertion, timestamps, matching names or mere blob existence cannot prove
-that run/build relationship. Hashes detect mismatches, not genuine provenance;
-you own that source/build assurance. Keep `quote` nonblank, explaining the
-identified pass; native validation checks the snapshot rather than matching
-text lines or requiring globally unique Swift names. Standalone text routes
-above remain available. CLI result ingestion is supported; CLI initiation in
-the measured environment remains blocked and is not proved by ingestion.
+committed `provenance` artifact's content to establish that this execution built
+and tested `build_sha` and maps `artifact` to this target/test. A new HEAD
+assertion, timestamps, matching names or blob existence cannot prove that, and
+hashes only detect mismatches: you own that assurance. Prefer provenance
+directly under `docs/loom/<change-id>/evidence/`, not in a subdirectory, so
+committing it keeps the functional content unchanged. Fill `provenance_blob` and `source_blob`, and give `build_sha` and
+`reviewed_sha` as full commit SHAs. Keep `quote` nonblank, explaining the
+identified pass.
 
 **Every finding carries an anchor and a fix.** A finding without an anchor
 cannot be located and a finding without a fix cannot be closed; what an

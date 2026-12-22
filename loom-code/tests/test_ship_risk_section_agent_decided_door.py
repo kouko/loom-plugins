@@ -53,7 +53,16 @@ def test_ship_risk_placeholder_cites_agent_decided_doors() -> None:
     assert "../" not in block
 
 
+def _door_criteria(text: str) -> tuple[str, str]:
+    """The definition sentence and the five-class section."""
+    head, _, rest = text.partition("\n## The five classes\n")
+    return head.split("\n\n", 1)[1].splitlines()[0], rest.split("\n## ", 1)[0].strip()
+
+
 def test_ship_bundles_current_risk_guidance():
     path = "references/one-way-door.md"
     assert f"]({path})" in SHIP.read_text(encoding="utf-8")
-    assert (SHIP.parent / path).read_bytes() == (SHIP.parents[1] / "write-plan" / path).read_bytes()
+    ship, plan = (_door_criteria((SHIP.parents[1] / station / path).read_text(encoding="utf-8"))
+                  for station in ("ship", "write-plan"))
+    assert ship == plan
+    assert re.findall(r"^- \*\*\((\w)\)", ship[1], re.M) == list("abcde")

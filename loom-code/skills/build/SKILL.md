@@ -51,18 +51,13 @@ continuity: reconfirmation alone resets neither review rounds nor the same
 failed task's retry count. Treating work as a new task requires a concrete
 changed obligation and recorded rationale.
 
-At entry, omit the steps the user told you to skip in plain words (spec, plan,
-implementer, tdd, adversarial, package-tests, `acceptance-test` (independent
-acceptance testing)). Words that ask to skip independent acceptance testing —
-"acceptance testing", or the step formerly called "blind run" — mean the
-`acceptance-test` step. At station entry, keep the full flow unless the user
-instructed a skip. Automatic narrow-change simplification belongs
-to finalization and attestation validation. The default is the full
-flow: skip a step only when the user tells
-you to in plain words, then tell the user in one line which step is skipped and
-continue. When you honour such a skip, append one line
-`skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's `## Risks` section,
-or the intent's `## Constraints` section when plan is absent or skipped, and commit it
+The default is the full flow: skip a step only when the user tells you to in
+plain words (spec, plan, implementer, tdd, adversarial, package-tests, or
+`acceptance-test`, independent acceptance testing, formerly called "blind run").
+A change that looks narrow is no reason to skip; finalization decides that. Tell
+the user in one line which step is skipped, append
+`skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's `## Risks`, or to
+the intent's `## Constraints` when plan is absent or skipped, and commit it
 before dependent checks.
 
 Hand each agent the
@@ -120,7 +115,7 @@ instruction, each skip waiving only its own check.
 Commit functional changes normally. Report the branch base, HEAD, the
 `sync-trunk` result with any warning it printed, changed paths, focused test
 results, the complete package suite command and its result,
-each adversarial program's path and command, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, the station sequence entered so far when this run recovered from an absent item, and any unresolved risk. Call `loom-code:closing-review`
+each adversarial program's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, the station sequence entered so far when this run recovered from an absent item, and any unresolved risk. Call `loom-code:closing-review`
 once over the cumulative branch. Build never writes `attestation.json` and
 never edits it after `closing-review` generates it.
 Once functional changes are committed and the required package suite and

@@ -69,16 +69,14 @@ exactly these keys: `contract_version` (integer 1), `configured_mode`,
 ```
 
 Treat the JSON result as the decision: render its `notice_kind`,
-`notice_vendor`, and `recommendation_reasons`; do not repeat risk mapping.
-This reference owns notice timing and the no-listener boundary.
+`notice_vendor`, and `recommendation_reasons`; never reclassify risk or add a
+reason it did not return.
 
 ## `second-vendor: suggest`
 
 Run the policy only after the plan's Risk lines exist and both Step 5 checks
-pass. A suggestion grants no execution authorization. The policy owns risk
-classification and vendor choice; the station supplies grounded risk items
-as `{signal, anchors}`; do not reclassify risk or synthesize a reason
-the returned JSON did not contain.
+(`plan` and `intake`) pass, supplying grounded risk items as `{signal, anchors}`. A
+suggestion grants no execution authorization.
 
 For `availability`, tell the user that the returned model candidate is
 available. For `recommendation`, recommend it and render the returned
@@ -101,28 +99,14 @@ not ask a second time unless executor, readable scope, cost/egress disclosure,
 or allowed model-family bounds change. If discovery finds no eligible model,
 report the limitation and do not record a reviewer.
 
-Render each initial suggest notice as a one-column Markdown table with exactly one
-heading and one descriptive cell. Emit exactly two blank lines before and after
-the table. Keep the source readable as raw Markdown:
-
-```markdown
-
-
-| <heading> |
-|---|
-| <description> |
-
-
-```
-
-Use the semantic heading `Independent review from a different model family`
-for availability, `Independent review from a different model family
-recommended` for recommendation, and `Outside model family unverified` for
-availability-unverified. Render the heading and description in the
-user's current conversation language. Put the vendor, grounded reasons when
-present, opt-in cutoff, and `continue without waiting` statement together in
-the single description cell. Name the executor, model and provider family when
-the result supplies them. Add no second column or decorative row.
+Render each initial suggest notice in the user's conversation language as a
+one-column Markdown table, exactly one heading and one descriptive cell, with
+exactly two blank lines before and after it, readable as raw Markdown. The heading means `Independent
+review from a different model family` for availability, the same plus
+`recommended` for recommendation, and `Outside model family unverified` for
+availability-unverified. The cell names the vendor, the executor, model and
+provider family when returned, grounded reasons when present, the opt-in cutoff,
+and `continue without waiting`.
 
 Only when the concrete-candidate reevaluation returns `selection-confirmed`, append
 `user-decided — second-vendor selection-confirmed: <vendor>` to the plan's
