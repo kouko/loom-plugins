@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.111.0] — 2026-12-22 — Shorter guidance, correctable probe commands
+
+- Station, reference and agent guidance is shorter: a rule is stated once, without repeating it in neighbouring text or restating what the checker enforces. Apart from the changes below, station behaviour and guarantees are unchanged; no file was added to the skills or references.
+- Four plugin-level guides that no skill read are removed: `references/antigravity-tools.md`, `references/cli-results.md`, `references/dispatch-profile.md` and `references/opencode-tools.md`. The stations keep their own copies of the dispatch, Antigravity CLI and OpenCode guides; the CLI result guide has no replacement.
+- When `finalize-review` refuses only because the adversarial command was typed wrongly, closing-review may correct the command and rerun it without a new Build or review round, as long as the functional content is unchanged and the command runs the same committed program. A program that ran and failed still returns to Build.
+- The Codex guide in write-plan now says what the push hook does when the installed checker is missing: it checks nothing, allows every command, `git push` included, and prints a restart instruction. It previously said that such commands were blocked. The hook itself is unchanged.
+- When choosing a subagent's model and effort, one unknown fact no longer drops the proven risk evidence: only the unsupported fields are left out.
+
 ## [3.110.0] — 2026-12-22 — Shorter station guidance
 
 - The guidance for choosing a subagent's model and effort is shorter. It now lists the exact task fields (including the three that mark a task mechanical), failure kinds and failure triggers the resolver accepts, and no longer repeats rules that the resolver computes. The resolver itself is unchanged.
