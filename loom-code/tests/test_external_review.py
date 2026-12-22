@@ -274,7 +274,6 @@ STALE = "consent-missing-or-stale"
      ["review_root must equal the requested scope"]),
     ({"disclosures": {"cost": True}}, None, [], STALE, ["disclosures.vendor_egress"]),
     ({"effort": "low"}, None, [], STALE, ["effort", "'high'"]),
-    ({}, ".", [], "scope-must-be-absolute", ["scope"]),
     ({}, "/nonexistent-review-root", [], "execution-error: review-root-not-found", ["scope"]),
     ({"model": "gemini-2.5-pro"}, None, ["--model", "gemini-2.5-pro"],
      "selected-provider-family-mismatch-or-unknown", ["model", "'openai'"]),

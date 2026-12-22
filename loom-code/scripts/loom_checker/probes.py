@@ -592,11 +592,11 @@ def is_support_file(repo: Path, head_sha: str, path: str) -> bool:
     """True when the commit's `path` is a Python file that only supports other
     programs, so it could never be supplied and pass: a conftest.py or
     __init__.py, or a module that only imports, defines and assigns, holding
-    no `test*` function or `Test*` class. An unparseable file is not one.
-
+    no `test*` function or `Test*` class. An unparseable file is not one, nor is
+    a file pytest collects by its name, whose tests may be inherited.
     Accepted limit: a check hidden in an assignment's call is not noticed."""
     source = git_maybe(repo, "show", f"{head_sha}:{path}")
-    if source is None or Path(path).suffix != ".py":
+    if source is None or not path.endswith(".py") or re.search(r"(^|/)test_[^/]*$|_test\.py$", path):
         return False
     try:
         tree = ast.parse(source)

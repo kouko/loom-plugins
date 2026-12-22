@@ -15,26 +15,30 @@ import pytest
 
 from loom_checker.command_handlers import finalize as finalize_handler
 
-from test_selection_finalize import CHANGE
-from test_selection_finalize import NO_PROGRAM
-from test_selection_finalize import PASSING
-from test_selection_finalize import commit_all
-from test_selection_finalize import finalize
-from test_selection_finalize import git
-from test_selection_finalize import graduate
-from test_selection_finalize import make_narrow_repo
-from test_selection_finalize import make_repo
+from loom_checker.xcresult import snapshot_digest
+from test_selection_finalize import CHANGE, NO_PROGRAM, PASSING, commit_all, finalize, git
+from test_selection_finalize import graduate, make_narrow_repo, make_repo, review_input, written
 from test_selection_finalize import no_host_session  # noqa: F401
-from test_selection_finalize import review_input
-from test_selection_finalize import written
 
 PROBES = f"docs/loom/{CHANGE}/evidence/probes"
 FAILING = "loom-code/tests/test_existing_a.py"
 OTHER = "loom-code/tests/test_existing_b.py"
+SWIFT = "checks/Existing.swift"
 
 
 def item(path: str, command: str = "python3 -m pytest {}") -> dict:
     return {"command": command.format(path), "artifact": path}
+
+
+def land(repo: Path, path: str, text: str) -> Path:
+    """Commit `path` on the trunk and merge the trunk into the change."""
+    git(repo, "checkout", "-q", "main")
+    (repo / path).parent.mkdir(parents=True, exist_ok=True)
+    (repo / path).write_text(text, encoding="utf-8")
+    commit_all(repo, "a program an earlier change landed")
+    git(repo, "checkout", "-q", "feature")
+    git(repo, "merge", "-q", "--no-edit", "main")
+    return repo
 
 
 def suite_repo(tmp_path: Path) -> Path:
@@ -44,13 +48,8 @@ def suite_repo(tmp_path: Path) -> Path:
     git(repo, "checkout", "-q", "main")
     graduate(repo, Path(FAILING).name)
     graduate(repo, Path(OTHER).name)
-    (repo / FAILING).write_text(
-        "# concern: an environment-dependent defect\nimport os\n"
-        "def test_defect():\n    assert os.environ.get('PROBE_OK')\n", encoding="utf-8")
-    commit_all(repo, "programs an earlier change left in the suite")
-    git(repo, "checkout", "-q", "feature")
-    git(repo, "merge", "-q", "--no-edit", "main")
-    return repo
+    return land(repo, FAILING, "# concern: an environment-dependent defect\nimport os\n"
+                "def test_defect():\n    assert os.environ.get('PROBE_OK')\n")
 
 
 def attested(repo: Path) -> bool:
@@ -74,6 +73,27 @@ def test_failed_program_replaced_refused(tmp_path: Path, replacement: list) -> N
     assert FAILING in swapped.stderr and "supply it again or fix it through Build" in swapped.stderr
     assert "started" not in swapped.stderr
     assert not attested(repo)
+
+
+def test_failed_native_result_dropped_refused(tmp_path: Path, monkeypatch) -> None:
+    repo = land(make_repo(tmp_path), SWIFT, "// concern: a native defect\n")
+    snapshot ={"schema": "xcresult-0.4.0", "run_id": "r", "tests": {"testNodes": []}, "summary": {
+        "result": "Failed", "totalTestCount": 1, "passedTests": 0, "failedTests": 1,
+        "skippedTests": 0, "expectedFailures": 0, "startTime": 1, "finishTime": 2}}
+    chosen = {"bundle": "b", "target": "T", "test_id": "t"}
+    monkeypatch.setattr(finalize_handler, "acquire_native_result", lambda _: {
+        **chosen, "snapshot": snapshot, "snapshot_digest": snapshot_digest(snapshot)})
+    monkeypatch.chdir(repo)
+    native = review_input(tmp_path, PASSING, [
+        {**item(SWIFT, "native-xcresult"), "native_result": chosen}])
+    errors = io.StringIO()
+    assert finalize_handler.cmd_finalize_review(
+        [CHANGE, "--input", str(native)], io.StringIO(), errors) == 1
+    assert "native run is not complete and passing" in errors.getvalue()
+
+    dropped = finalize(repo, review_input(tmp_path, PASSING, [NO_PROGRAM]))
+
+    assert dropped.returncode == 1 and SWIFT in dropped.stderr
 
 
 def test_corrected_command_same_program_passes(tmp_path: Path) -> None:
@@ -109,19 +129,11 @@ def test_exit_zero_without_own_pass_binds_every_worktree(tmp_path: Path) -> None
     assert FAILING in swapped.stderr and "supply it again" in swapped.stderr
 
 
-@pytest.mark.parametrize("home", ["stored", "graduated"])
-def test_unsupplied_own_program_refused(tmp_path: Path, home: str) -> None:
-    repo = make_repo(tmp_path)
-    if home == "stored":
-        names = [f"{PROBES}/test_{name}.py" for name in ("one", "two")]
-        for name in names:
-            path = repo / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("# concern: a defect\ndef test_it():\n    assert True\n",
-                            encoding="utf-8")
-        commit_all(repo, "two programs")
-    else:
-        names = [graduate(repo, f"test_{name}.py") for name in ("one", "two")]
+@pytest.mark.parametrize("stored", [True, False], ids=["stored", "graduated"])
+def test_unsupplied_own_program_refused(tmp_path: Path, stored: bool) -> None:
+    files = ("test_one.py", "test_two.py")
+    repo = store_repo(tmp_path, dict.fromkeys(files, ONE)) if stored else make_repo(tmp_path)
+    names = [f"{PROBES}/{name}" if stored else graduate(repo, name) for name in files]
 
     partial = finalize(repo, review_input(tmp_path, PASSING, [item(names[0])]))
     assert partial.returncode == 1
@@ -136,14 +148,7 @@ def test_unsupplied_own_program_refused(tmp_path: Path, home: str) -> None:
 def test_narrow_change_owes_no_program_already_on_the_trunk(tmp_path: Path) -> None:
     """The narrow rule skips the adversarial step, so a program this change's
     store already had on the trunk need not be supplied."""
-    repo = make_narrow_repo(tmp_path)
-    git(repo, "checkout", "-q", "main")
-    path = repo / PROBES / "test_landed.py"
-    path.parent.mkdir(parents=True)
-    path.write_text("# concern: a defect\ndef test_it():\n    assert True\n", encoding="utf-8")
-    commit_all(repo, "an earlier part of this change landed")
-    git(repo, "checkout", "-q", "feature")
-    git(repo, "merge", "-q", "--no-edit", "main")
+    repo = land(make_narrow_repo(tmp_path), f"{PROBES}/test_landed.py", ONE)
 
     result = finalize(repo, review_input(tmp_path, PASSING[:1], []))
 
@@ -232,7 +237,8 @@ def test_support_files_are_not_demanded(tmp_path: Path) -> None:
     ("conftest.py", "def test_it():\n    assert True\n"),
     ("script.py", "import sys\nsys.exit(0)\n"),
     ("script.py", "def broken(:\n"),
-], ids=["conftest-test", "top-level-script", "unparseable"])
+    ("test_defect.py", "from test_shared import Shared\nclass Defect(Shared):\n    value = 2\n"),
+], ids=["conftest-test", "top-level-script", "unparseable", "inherited-tests"])
 def test_a_file_that_could_check_something_stays_demanded(
     tmp_path: Path, name: str, body: str,
 ) -> None:

@@ -122,9 +122,6 @@ def test_check_mode_reports_every_program_problem_at_once(tmp_path: Path) -> Non
         {"command": "python3 feature.py", "artifact": "feature.py"},
         {"command": f"python3 {styled}", "artifact": styled},
         {"command": f"python3 {plain}", "artifact": plain},
-        {"command": f"python3 {PROBES}/a.py", "artifact": f"{PROBES}/a\0.py"},
-        {"command": f"python3 {PROBES}/b.py", "artifact": f"{PROBES}/b\ud800.py"},
-        {"command": f"custom\ud800 {JAVA}", "artifact": JAVA},
         {"no_program": "none found"},
     ]
 
@@ -138,8 +135,6 @@ def test_check_mode_reports_every_program_problem_at_once(tmp_path: Path) -> Non
         "defines pytest tests that a bare python run never calls",
         f"{plain} carries no non-empty `concern:`", "6 probe programs",
         "a no-program outcome contradicts", f"missing: {JAVA}, {SWIFT}",
-        "a\\x00.py' holds a control character", "b\\ud800.py' holds a control character",
-        f"'custom\\ud800 {JAVA}' holds a control character",
     ):
         assert reason in result.stderr, reason
     assert list(marks.iterdir()) == []

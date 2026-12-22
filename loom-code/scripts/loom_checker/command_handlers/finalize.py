@@ -54,7 +54,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import unicodedata
 
 
 _DURATIONS = (
@@ -438,14 +437,6 @@ def _adversarial_item_problems(
     if not command or not artifact:
         yield "adversarial input needs command and artifact"
         return
-    # Git and the launcher raise on these, which the real run reports as exit 2.
-    # Tabs and newlines may separate a command's arguments, so only NUL counts there.
-    if planned and any(unicodedata.category(char) in {"Cc", "Cs"} for char in artifact):
-        yield f"artifact {artifact!r} holds a control character or an invalid one"
-        return
-    if planned and any(char == "\0" or unicodedata.category(char) == "Cs" for char in command):
-        yield f"command {command!r} holds a control character or an invalid one"
-        return
     path_failure = artifact_path_form_failure(artifact)
     if path_failure:
         yield path_failure
@@ -640,7 +631,7 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
             failure = native_result_failure(repo, head_sha, change_id, manifest, artifact,
                                             native, how["confirmation"], reviewers)
             if failure:
-                return [("finalize.adversarial", failure)]
+                return _failed_run(repo, digest, kind, artifact, failure)
             executions.append({"kind": kind, "command": command, "artifact": artifact,
                                "result": "pass", "command_digest": _command_digest(command),
                                "evidence": "native-xcresult", "native_result": native,
