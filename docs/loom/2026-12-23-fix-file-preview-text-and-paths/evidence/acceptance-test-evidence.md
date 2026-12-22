@@ -1,7 +1,7 @@
 # File preview keeps code in replies as written and opens more files — acceptance test evidence
 
 Tried on 2026-12-23, in a clean copy of the project at 40ebc0ae18021617dbf8110651e7ada4515e7eb8.
-Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f40. The dated sections after them record later runs, each at the commit it names. Where they differ, the later one counts: what earlier sections say about long diffs, including the cut at 1,500 rows, no longer holds.
+Sections 1 to 6 and UI 1 to UI 9 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f40. The dated sections after them record later runs, each at the commit it names. Where they differ, the later one counts: what earlier sections say about long diffs, including the cut at 1,500 rows, no longer holds.
 
 ## Setup
 - `<scratch>` is a temporary folder. Clean copy: `git clone --no-hardlinks`, then checkout of the commit above.
@@ -77,31 +77,31 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
 - Diffs on real git, old and new code: modified, staged, staged-new, unchanged and empty tracked files gave identical results in both views. On screen, `src/a.ts` showed `62 +const dirty = 1` against uncommitted, and lines 61 and 62 against main.
 - The tool-row code is not touched by this change; tool rows were not clicked.
 
-## 7. UI flow: command with a path
+## UI 1. UI flow: command with a path
 - See 1. Only the reading was checked; the text was not copied with a mouse.
 
-## 8. UI flow: code block
+## UI 2. UI flow: code block
 - See 1, including the two forms that fail.
 
-## 9. UI flow: path alone in backticks
+## UI 3. UI flow: path alone in backticks
 - See 2.
 
-## 10. UI flow: home-folder path
+## UI 4. UI flow: home-folder path
 - See 4.
 
-## 11. UI flow: link with spaces, `%20` or `file://`
+## UI 5. UI flow: link with spaces, `%20` or `file://`
 - See 5.
 
-## 12. UI flow: file that does not exist, or a web link
+## UI 6. UI flow: file that does not exist, or a web link
 - See 6.
 
-## 13. UI flow: new file, not in git
+## UI 7. UI flow: new file, not in git
 - See 3.
 
-## 14. UI flow: new file with nothing in it
+## UI 8. UI flow: new file with nothing in it
 - `src/empty.ts`: `No changes` in both views.
 
-## 15. UI flow: file already in git
+## UI 9. UI flow: file already in git
 - See 6.
 
 ## Messages in the diff views
@@ -117,7 +117,7 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
 
 ## Re-run on 2026-12-23, at 01df5c659053feca5d78d7a85a9a1af82aba8182
 - Fix range 01559d6bb..01df5c659 changes how every reply is read, so no line was carried over. Fresh clone; same scratch terminal setup as above; marketplace add, install and validate succeeded again.
-- 1: re-tested (also 7, 8) — the reply from section 1 and the unfinished block were drawn as written again. The 4,000 generated replies: 0 with altered code (main: 3,674). On screen, code after a comment and in `<pre>` (with a blank line inside, and in a list), a multi-line comment, `<script>`, `<style>` and `<textarea>` were drawn as written. Still altered, on screen:
+- 1: re-tested (also UI 1, UI 2) — the reply from section 1 and the unfinished block were drawn as written again. The 4,000 generated replies: 0 with altered code (main: 3,674). On screen, code after a comment and in `<pre>` (with a blank line inside, and in a list), a multi-line comment, `<script>`, `<style>` and `<textarea>` were drawn as written. Still altered, on screen:
   ```text
   <details>
   <summary>細節</summary>
@@ -126,8 +126,8 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
   <div><code>cat [src/a.ts](file:///<scratch>/live/proj/src/a.ts#L1)</code></div>
   ```
   The `<details>` case gives the same text on main. The `<div>` case alone in a reply is left as written; it is altered when the same path is also a link elsewhere in the reply. A fenced block inside `<details>` is left as written.
-- 2: re-tested (also 9) — `` `src/long.ts:120` `` opened with line 120 first; `` `src/a.ts:12` `` opened.
-- 3: re-tested (also 13) — on screen, both views unless noted, scrolled to the very end. The three buttons and the notice were visible each time, and the host printed no message:
+- 2: re-tested (also UI 3) — `` `src/long.ts:120` `` opened with line 120 first; `` `src/a.ts:12` `` opened.
+- 3: re-tested (also UI 7) — on screen, both views unless noted, scrolled to the very end. The three buttons and the notice were visible each time, and the host printed no message:
 
   | new file | wide pane (200-column terminal) | narrow pane (110-column terminal, the narrowest tried that still showed a side pane) |
   |---|---|---|
@@ -141,11 +141,11 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
 
   `src/new.ts` showed all 6 lines in both views, with no notice.
 - 3, verdict: partly. The line asks for the whole content as added, and a long file shows only its start. The notice makes the cut plain, but does not show the rest.
-- 4: re-tested (also 10) — `~/notes/a.md` opened again, in a sentence and in backticks.
-- 5: re-tested (also 11) — the four links stopped at lines 121, 161, 201 and 77 again. A link with a title still does not open; same on main.
-- 6: re-tested (also 12, 15) — missing paths opened nothing and web targets were kept. Modified, staged, staged-new and branch diffs: the rows to draw are the same as on main, not truncated. On screen `src/a.ts` gave the same two diffs as in section 6. A tracked file with 3,000 added lines: rows 1 to 1,500 and `File truncated`, both views (uncommitted view also in the narrow pane).
+- 4: re-tested (also UI 4) — `~/notes/a.md` opened again, in a sentence and in backticks.
+- 5: re-tested (also UI 5) — the four links stopped at lines 121, 161, 201 and 77 again. A link with a title still does not open; same on main.
+- 6: re-tested (also UI 6, UI 9) — missing paths opened nothing and web targets were kept. Modified, staged, staged-new and branch diffs: the rows to draw are the same as on main, not truncated. On screen `src/a.ts` gave the same two diffs as in section 6. A tracked file with 3,000 added lines: rows 1 to 1,500 and `File truncated`, both views (uncommitted view also in the narrow pane).
 - 6, a path after a closing `-->` or `</pre>` on the same line: no link now, text as written. On main link syntax is added there too (script). On screen, the version before the fix drew `<!-- x --> [src/a.ts](file:///…)` as plain text with no link target, so nothing clickable was lost.
-- 14: re-tested — `No changes` in both views.
+- UI 8: re-tested — `No changes` in both views.
 - Very narrow: terminals of 80, 60, 44, 36 and 30 columns, where the pane is a box over the conversation. The Chinese file (all five) and the 78-character file (60, 36, 30) kept their last rows and `File truncated`. The code comments say a very narrow pane may lose them; that was not seen here.
 - Desktop surface: the same own test, `desktop` and `terminal` -> 2 pass, 0 fail (simulated).
 - User files and git state: `git status`, index checksum and modified time, and checksums of 35 files were identical before and after all the wide and 110-column diff views above.
@@ -153,7 +153,7 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
 
 ## Re-run on 2026-12-23, at e31e26e4b56d0e0230e7da6cae82aea7a0a9df1f
 - The commits after 01df5c659053feca5d78d7a85a9a1af82aba8182 change only `tests/diff.unit.ts`, `tests/refs.unit.ts`, a comment in `tests/test-file-preview-unit.sh`, two removed evidence probes and the plan. `git diff --name-only` over `claude-only/file-preview` without `tests/`, and over the intent and spec: empty.
-- 1 to 15: carried over — the full screen run was at 01df5c659053feca5d78d7a85a9a1af82aba8182; it still holds because no product file changed since, and the short check below gave the same results.
+- 1 to 6 and UI 1 to UI 9: carried over — the full screen run was at 01df5c659053feca5d78d7a85a9a1af82aba8182; it still holds because no product file changed since, and the short check below gave the same results.
 - Short check in a fresh clone at this commit, on the same scratch terminal setup:
   - marketplace add and install succeeded.
   - `tests/test-file-preview-unit.sh`: 97 tests, 97 pass, 0 fail. The complete package suite was not run here.
@@ -164,8 +164,8 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
 
 ## Re-run on 2026-12-23, at 40ebc0ae18021617dbf8110651e7ada4515e7eb8
 - Fix range e31e26e4b56d0e0230e7da6cae82aea7a0a9df1f..40ebc0ae18021617dbf8110651e7ada4515e7eb8: a long diff is now cut while the pane is drawn, at the host's limits for the pane's width. In `refs.ts` only a comment changed, and in `register.tsx` only the diff code.
-- 1, 2, 4, 5, 7 to 12: carried over — the code that reads replies and opens files did not change. Checked briefly anyway: the reply from section 1 was drawn as written; 4,000 generated replies, 0 with altered code; a missing path opened nothing; the backtick, `~/`, `file://` and plain links opened.
-- 6 and 15: re-tested — 64 tracked files with an uncommitted change were scrolled to their end on the real screen, with main and with this commit; main is 4c28e78c765443e9e41e1728472567a2b4e0cf4e. "In full" means the last row is there with its whole text.
+- 1, 2, 4, 5, UI 1 to UI 6: carried over — the code that reads replies and opens files did not change. Checked briefly anyway: the reply from section 1 was drawn as written; 4,000 generated replies, 0 with altered code; a missing path opened nothing; the backtick, `~/`, `file://` and plain links opened.
+- 6 and UI 9: re-tested — 64 tracked files with an uncommitted change were scrolled to their end on the real screen, with main and with this commit; main is 4c28e78c765443e9e41e1728472567a2b4e0cf4e. "In full" means the last row is there with its whole text.
 
   | change (each line ends in ` |`) | main, longest in full | one row more, on main | now, same length | now, one row more |
   |---|---|---|---|---|
@@ -182,7 +182,7 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
 - 1,500 removed lines: in full. 2,600 removed lines: rows to 1969 and `File truncated`.
 - `src/a.ts` gave the same two ordinary diffs as in section 6. Small modified, staged, staged-new, unchanged and empty tracked files: identical to main (script, both views).
 - One very long line in a tracked file, after a short added first line: with 50,000 characters, unchanged and so shown on both sides, the pane shows the first line and `File truncated` but nothing of the long line. Main draws the left side whole and part of the right, with no notice. With 300,000 characters main's narrow pane is blank.
-- 3 and 13: re-tested — new files, scrolled to the end:
+- 3 and UI 7: re-tested — new files, scrolled to the end:
 
   | new file | wide, both views | narrow, uncommitted view |
   |---|---|---|
@@ -197,7 +197,7 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
   | one line of 300,000 characters (end read in the uncommitted view only) | about the first 97,500 characters, `File truncated` | about the first 95,300, `File truncated` |
 
 - 3, verdict: partly. A new file past the pane's limit still does not show its whole content; the notice says so.
-- 14: re-tested — `No changes` in both views. A new file that is not text: `Cannot compare: binary file`.
+- UI 8: re-tested — `No changes` in both views. A new file that is not text: `Cannot compare: binary file`.
 - Very narrow terminals, where the pane is a box over the conversation: at 36 and 30 columns the Chinese file, the 78-character file and the 300,000-character line ended with `File truncated`, and the 50,000-character line was in full. At 26 columns the diff buttons do not fit on the screen, so no diff was opened there.
 - No host error message appeared in any of the runs of this commit where the screen was searched for one.
 - Desktop surface: own test, `desktop` and `terminal` -> 2 pass, 0 fail (simulated).
