@@ -14,14 +14,10 @@ What that grammar does not say, and what holds anyway:
 - **Authored, never derived.** You type the number. It is never slugified
   or hashed from the name — a derived id desyncs from its requirement the
   moment the name is reworded.
-- **Monotonic, never renumbered, never reused.** A new requirement takes
-  the next unused number across this change's spec; inserting one above
-  `REQ-3` does not renumber `REQ-3`. A deleted requirement's number is
-  retired, so a stale citation fails loudly instead of silently pointing
-  at something narrower.
-- **Split and merge retire both sides.** One requirement split in two:
-  the original number retires and both halves take new numbers. Two
-  merged into one: both retire, the result takes a new number.
+- **Contiguous from 1, in document order.** The checker rejects a gap, a
+  repeat or a misplaced id. After adding, deleting, splitting or merging
+  requirements, renumber the ids and update every citation of a moved id to
+  the requirement it meant. Remove or rewrite citations of a deleted one.
 - **Near-misses are not the form.** `REQ1` (no hyphen), `req-1` (wrong
   case) and `R-1` (wrong prefix) are flagged, never silently accepted.
 
@@ -84,10 +80,8 @@ generate the box widths rather than eyeballing them.
 
 ## Completeness pass before hand-off
 
-Ten questions, grounded in Nielsen's usability heuristics, that the
-closing-review station's design-conformance lens will ask. Answer them
-yourself first; each unanswered one is a finding you could have closed
-for free.
+Ten questions, grounded in Nielsen's usability heuristics, for checking
+your own spec. Each unanswered one is a gap you could have closed for free.
 
 1. Does every surface name its empty, loading, error and success variants?
 2. Does every state have a path forward, back, or out?
