@@ -1,6 +1,6 @@
 # coding-style file-opening follow-ups — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 945df1f074964104c7610f73c8a61b3309be883f.
+Tried on 2026-12-22, in a clean copy of the project at 64d09248e7d4c918820a11616692ce3232dd9e89.
 
 Setup: fresh `git clone` into a temporary directory outside the repository, detached at that
 commit, no uncommitted files. loom-code there is version 3.107.1. The skill needs no install
@@ -10,11 +10,13 @@ Python 3.9.6 (`/usr/bin/python3`, macOS system) and 3.11.14 (3.11 is what
 `.github/workflows/loom-code-ci.yml:113` pins). Two copies of the checker were compared:
 
 - base: origin/main at ff5c2703d6387351fd4c7b52af7ba054fb0c0f1b
-- HEAD: the tested commit
+- HEAD: the tested commit; its checker_minimal.py is byte-identical to the one at
+  945df1f074964104c7610f73c8a61b3309be883f
 
-Sections 1 and 2 hold the first run's evidence (2026-12-17, at
-f0eed94a860baa383232afe749b053fd4165a25f, since rebased); they are carried over, see the
-re-run section. Sections 3 to 5 are this run's.
+Section 1 and the Python file in section 2 hold the first run's evidence (2026-12-17, at
+f0eed94a860baa383232afe749b053fd4165a25f, since rebased). Sections 4 and 5 were measured at
+945df1f074964104c7610f73c8a61b3309be883f. Both are carried over; see the re-run section.
+Sections 2 and 3 are this run's.
 
 ## 1. coding-style 寫明第一行是一句完整說明、不折行，並寫明行長依專案設定、沒有設定時以 72 字元為參考。
 - How I tried it: read `loom-code/skills/coding-style/SKILL.md` in the clean copy.
@@ -26,29 +28,29 @@ re-run section. Sections 3 to 5 are this run's.
   pass (45 passed together with the edges file, Python 3.11, see row 4).
 
 ## 2. 只讀 coding-style 的全新 agent 寫新檔案時，第一行本身是一句完整的用途說明，沒有折到第二行。
-- How I tried it: dispatched five fresh general-purpose agents. Each was told to read only
-  the clean copy's coding-style SKILL.md and the matching language reference, then write a
-  file and run the style's self-check. The prompts never mentioned file openings, first
-  lines or line length. Two prompts (TypeScript retry module, Swift offline-sync actor) and
-  the Python reconciliation script carried a deliberately long, multi-clause purpose.
-- What came back (first line of each opening; number = line length in characters):
-  - `retryWithBackoff.ts` (long purpose): `/**` then
-    ` * Retries an async HTTP call with exponential backoff and full jitter.` (71)
-  - `slugify.ts`: `/**` then ` * Turns human-readable titles into URL-safe, hyphen-joined slugs.` (66)
-  - `OfflineSyncCoordinator.swift` (long purpose):
-    `// Queues offline edits on disk and replays them to the server in order.` (72)
-  - `Date+ISOWeek.swift`: `// ISO 8601 week number and week-based year for Foundation dates.` (65)
-  - `reconcile_ledger.py` (long purpose, shebang first):
-    `"""Reconcile a bank CSV export against the internal ledger CSV export.` (70)
-  - `rotate_logs.sh` (shebang first):
-    `# Compress week-old logs in a directory and delete month-old archives.` (70)
-  In every file the first line is a complete sentence ending in a period, followed by a
-  blank comment line before any further paragraph; none continues the sentence on line 2.
-  All are within 72 characters. In TypeScript the `/**` delimiter takes its own line and
-  the sentence is the block's first text line, which is the reference's
-  `/** ... */` form. The checker reports nothing on all six (exit 0, Python 3.11).
-- Evidence: the six files under the scratch folder `a2/` (not committed; first lines quoted above);
-  `head -8 <file> | awk '{print length($0), $0}'` output above.
+- How I tried it: dispatched three fresh general-purpose agents, one each for Swift, TypeScript
+  and Shell. Each was told to read only the clean copy's SKILL.md and its language reference,
+  write two files and run the self-check. The prompts never mentioned file openings, first
+  lines, line length or where a tool line goes. The Swift actor, the retry module and the log
+  script carried a deliberately long purpose; the other file in each pair needs a tool line first.
+- What came back (number = line length in characters):
+
+  | file | line 1 of the file | first line of the opening |
+  |---|---|---|
+  | `Package.swift` | `// swift-tools-version: 5.9` | `// Declares the TideTable library and its test target.` (54) |
+  | `OfflineSyncCoordinator.swift` | the opening | `// Holds offline edits on disk and replays them to the server in order.` (71) |
+  | `retryWithBackoff.ts` | `/**` | ` * Retry an async HTTP call with exponential backoff and full jitter.` (69) |
+  | `toggleBanner.test.ts` | `/** @jest-environment jsdom */` | `// Check that a banner's hidden attribute can be toggled on and off.` (68) |
+  | `rotate_logs.sh` | `#!/usr/bin/env bash` | `# Compress week-old logs in a directory and delete month-old archives.` (70) |
+  | `_tidectl` | `#compdef tidectl` | `# Complete tidectl subcommands and options in zsh.` (50) |
+
+  Each is one complete sentence that does not continue on the next line. The checker reports
+  none of the six on 3.9.6 or 3.11.14. The three files with a tool line also work in the tool:
+  `swift package dump-package` reads tools version 5.9.0, Jest 30.5.2 passes with `--env node` as
+  the default, and `compinit` registers `_tidectl` for `tidectl`.
+- Python, from the first run (SKILL.md and python.md are unchanged since): `reconcile_ledger.py`,
+  shebang first, then `"""Reconcile a bank CSV export against the internal ledger CSV export.` (70).
+- Evidence: the table; the files were temporary and are not committed.
 
 ## 3. 規則對「用哪種註解」與「空檔案」的說法和檢查程式的實際行為一致；Swift 的說明寫明 shebang 留在第一行。
 - How I tried it: read SKILL.md "Every file opens" and Self-check step 2 and swift.md
@@ -56,7 +58,8 @@ re-run section. Sections 3 to 5 are this run's.
   Python versions.
 - What came back: the rule says "native leading comment (a module docstring in Python)" and
   covers a file "that holds content beyond blank lines and a shebang"; swift.md says "A `#!`
-  line, when present, stays first and the opening follows it." Identical on base and HEAD, 3.9
+  line, or the `// swift-tools-version:` line in a `Package.swift`, stays first when present
+  and the opening follows it." Identical on base and HEAD, 3.9
   and 3.11:
   - not reported: empty .py/.ts/.sh/.swift; blank-only .py/.ts; shebang-only .py/.sh/.swift;
     shebang + `//` .swift; `//`, `///`, `/* */` .swift; `/** */`, `//` .ts; docstring .py;
@@ -64,6 +67,26 @@ re-run section. Sections 3 to 5 are this run's.
   - reported: no comment .swift/.ts; `#` comment without docstring .py; shebang + no comment .sh
 - Note (nit, unchanged from base): the checker also accepts `/* */` in Swift and TypeScript,
   which the two language references do not list.
+- Tool-required first lines (swift.md, typescript.md, shell.md): I wrote each file in the order
+  the reference asks for and, as a contrast, with the opening above the tool line, then ran the
+  real tool. Swift 6.4.4 and zsh 5.9 were already installed; Jest 30.5.2 with
+  jest-environment-jsdom was installed only inside the temporary directory.
+
+  | file | tool line first, then opening | opening above the tool line |
+  |---|---|---|
+  | `Package.swift`, tools version 5.9 | `swift package dump-package` reads 5.9.0 | error: "the manifest is backward-incompatible with Swift < 6.0 because the tools-version was specified in a subsequent line" |
+  | `Package.swift`, tools version 6.0 | reads 6.0.0 | reads 6.0.0 |
+  | Jest test, .ts and .js, opening as `/** */` or `//`, default environment node | passes, `document` exists | fails, `document` is undefined |
+  | `_tidectl` completion file | `compinit` registers it | not registered |
+  | Swift script with a `#!` line | runs, prints its output | not tried |
+
+  The checker reports none of the files in the reference's order, on 3.9.6 and 3.11.14.
+  The .ts Jest files hold no type syntax, so no TypeScript transform or type check was run.
+- Tests on 3.11: `test_coding_style_file_opening_edges.py` and `test_coding_style_contract.py`,
+  50 passed.
+- Note (nit, not from this change): a file whose only comment is the tool line is not reported,
+  because the checker takes that line as the opening. An extensionless `_tidectl` has no `#!`
+  line, so the checker does not check its opening at all.
 
 ## 4. 在專案支援的最低 Python 版本上，含 NUL 字元的 Python 檔案不會讓檢查程式當掉；解析失敗但以單引號 docstring 開頭的檔案不會被回報缺少說明。
 - How I tried it: ran the base and HEAD checker (its `check_file`, imported in one process) on each probe
@@ -99,8 +122,6 @@ re-run section. Sections 3 to 5 are this run's.
   quotes, plus a syntax error: 616 were reported by base and are not reported by HEAD; no file
   that has an opening was still reported.
 - Tests: 3.11 — 50 passed; 3.9.6 — edges file 22 passed.
-- Note (nit, unchanged from base): on 3.11 an expression of 100000 consecutive `-` signs crashes
-  both base and HEAD with MemoryError; 3.9 does not crash. No NUL byte is involved.
 - The package suite (`python3 scripts/run_package_tests.py --loom-family`) was not run here;
   finalize-review executes it and refuses the attestation when it fails.
 
@@ -156,14 +177,12 @@ re-run section. Sections 3 to 5 are this run's.
   measured at 0d317d725, not repeated here): existing cost in the restatement check.
 - Evidence: counts and tables above; the scripts and corpora were temporary and are not committed.
 
-## Re-run on 2026-12-22, at 945df1f074964104c7610f73c8a61b3309be883f
-- 1: carried over — `git diff f0eed94a8 7515a56d0 -- loom-code/skills/coding-style` is empty, and
-  `git diff --name-only` over `loom-code/skills` lists only `checker_minimal.py` for both
-  7515a56d0..0d317d725 and 0d317d725..945df1f07, so SKILL.md and the references are
-  byte-identical to what the first run read.
-- 2: carried over — the agents read only that unchanged rule text. The fix changes one checker
-  path, used only for Python that does not parse, so it does not affect the six files.
-- 3: re-tested — checker probes for all four languages, both Python versions; rule text unchanged.
-- 4: re-tested — NUL, quoted-docstring and deep-expression probes plus the named tests, both versions.
-- 5: re-tested — base against HEAD over tracked, broken and generated files, plus timing. The run
-  at 0d317d725 gave "partly" (16 of 699 files newly reported); that result is gone.
+## Re-run on 2026-12-22, at 64d09248e7d4c918820a11616692ce3232dd9e89
+- 1: carried over — SKILL.md, which holds the sentence rule and the line length, has the same git
+  blob (dac269f09) as at 945df1f074964104c7610f73c8a61b3309be883f, and there the same text as in the
+  first run. The three changed references add where a tool line goes, nothing on length or wrapping.
+- 2: re-tested for Swift, TypeScript and Shell, whose references changed; the Python file is kept
+  from the first run because the two files that agent read are unchanged.
+- 3: re-tested — 21 probe files again on both versions, plus the new sentences against the real tools.
+- 4: carried over — checker_minimal.py has the same git blob (f2af8150a) as at the previous run.
+- 5: carried over — same reason; the change touches no other checker.
