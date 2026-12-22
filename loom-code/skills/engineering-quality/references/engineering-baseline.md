@@ -1,10 +1,8 @@
 # Engineering baseline
 
 Advisory reference, not a gate. It is what every `loom-code:implementer`
-works under, and what a reviewer reads the work against. Two disciplines
-live here: how new behaviour is written (TDD) and how a failure is chased
-(four-phase debugging). Nothing here blocks a push; the checker does that,
-and it never reads this file.
+works under, and what a reviewer reads the work against. Nothing here blocks a
+push; the checker does that, and it never reads this file.
 
 ## 1. The iron law
 
@@ -76,72 +74,20 @@ interface is missing; break the covered behaviour and watch the test fail
 (false-green diagnostic) to show it catches a defect. The mutation rule in
 [`tests-standard.md`](tests-standard.md) §1 decides when that failure counts.
 
-## 3. Debugging: four phases, in order
+## 3. Handling a failure
 
-> **No fixing without reproducing.**
+Before any fix for a failed check or a found defect, read
+[`fixing-standard.md`](fixing-standard.md) and follow it. §1 and §2 still
+apply to the fix, except where that standard says not to force a test.
 
-Skip this whole discipline only when a failing test already points at the
-wrong line and the fix is one obvious edit, or the defect is a literal typo
-or a wrong configuration value with no behaviour chain behind it. If you
-cannot prove a change fixed the failure, you did not reproduce it.
+Never fix a failure you cannot reproduce: record the conditions, add what will
+capture it next time, and say so.
 
-**Phase 1 — REPRODUCE.** Produce a reliable trigger: a failing test, or a
-recorded command + input + observation. Reliable → continue. Intermittent →
-bound the conditions (timing, environment, ordering) and record them before
-continuing. Cannot reproduce → the failure is not actionable yet; instrument
-the code to capture it next time and say so. Never fix anyway.
+## 4. A blocked command
 
-**Phase 2 — ISOLATE.** Narrow the surface until you can point at one
-component, input field, dependency version, or line. Bisect on whichever
-axis is available: commits (`git bisect`) when a known-good version exists,
-input (which field or byte matters), dependency version, or pipeline stage
-(observation points at module boundaries). For non-code causes — process,
-data, a human step — trace with five whys.
-
-**Phase 3 — ROOT CAUSE.** State a falsifiable hypothesis: it must predict an
-observation you have not yet made. "I think it is X" is a guess; "if it is
-X, then doing Z yields Y, and W yields not-Y" is a hypothesis. Change one
-variable per experiment and log each: hypothesis, variable, command,
-observed result, confirmed or falsified. The line that throws is rarely the
-line that broke. Kernighan & Pike (1999) Ch.5: *"Debugging requires
-thinking, not changing."*
-
-**Phase 4 — FIX + REGRESSION TEST.** Apply the fix only against a confirmed
-hypothesis, then turn the Phase 1 reproduction into a permanent test — the
-reproduction *is* the RED of §2, so the fix is written under the iron law
-like any other code. A fix with no regression test leaves the same failure
-free to return silently.
-
-If a hypothesis is falsified once, that is the experiment working: revert
-whatever speculative change you made and go back to Phase 2 with the new
-information. If two hypotheses in a row are falsified, your framing is the
-bias — search outside your own head (the framework plus the symptom, in
-English and Japanese, including issue trackers) before forming a third, and
-say which known pattern it rests on or why none apply.
-
-## 4. Wrong-direction signals
-
-Any one of these means stop iterating and change approach — or report:
-
-- **The same error class survives a fix that should have killed it.** The
-  cause is upstream of where you are patching; go find the producer.
-- **The fix needs to touch systems unrelated to the symptom.** Either the
-  isolation is wrong, or the change is a redesign wearing a fix's clothes.
-  Re-isolate, or say so and stop.
-- **Each iteration adds a special case instead of removing one.** You are
-  encoding the symptom, not the cause. Revert the special cases and return
-  to Phase 2.
-- **You are about to weaken a test, delete one, or loosen an assertion to
-  get green.** That destroys the evidence the whole discipline runs on.
-  Never do it: the test is the report, and a passing suite bought this way
-  is a false statement about the code. Report the failure instead.
-- **A guard or hook blocks the same command twice.** The plan is wrong, not
-  the guard. Stop, report the block message verbatim.
-
-The correct response to every one of them is the same: stop, write down what
-was tried and what was observed, and either re-enter Phase 2 with that
-evidence or hand the failure back with it attached. Repetition is not
-progress.
+A guard or hook that blocks the same command twice means the plan is wrong,
+not the guard. Do not try a third time; stop and report the block message
+verbatim.
 
 ## 5. Working discipline
 

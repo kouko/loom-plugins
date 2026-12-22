@@ -15,8 +15,8 @@ continuing.
 ## Standards consultation
 
 Use the caller's requested topics. If the caller names only its role, a planner
-gets `code-design`; an implementer gets `baseline` and the applicable standards;
-an adversary gets `tests`. An independent reviewer requests the topics for its
+gets `code-design`; an implementer gets `baseline` and the applicable standards,
+with `fixing` before any fix; an adversary gets `tests`. An independent reviewer requests the topics for its
 assigned lenses: for code, `baseline`, `tests` and `code-design` as applicable;
 for `docs`, `skill`, `spec` or `spec+adversarial` lenses, `docs` and its
 `code-design` dependency.
@@ -29,10 +29,12 @@ The provider owns the topic-to-file mapping:
 | `tests` | [references/tests-standard.md](references/tests-standard.md) |
 | `code-design` | [references/code-design-standard.md](references/code-design-standard.md) |
 | `docs` | [references/docs-standard.md](references/docs-standard.md) |
+| `fixing` | [references/fixing-standard.md](references/fixing-standard.md) |
 
 Read the selected references in full in the current caller's context, including
-references needed to follow their rules (`baseline` links to all three standards;
-`docs` depends on `code-design`). Preserve every rule and its conditions. If a
+references needed to follow their rules (`baseline` depends on `tests`,
+`code-design` and `docs`, and on `fixing` only before a fix; `docs` depends on
+`code-design`; `fixing` depends on none). Preserve every rule and its conditions. If a
 required reference or requested topic is unavailable, report what is missing and
 that consultation is incomplete; do not claim standards were retrieved in full.
 Otherwise supply the selected standards to the caller with their topics and

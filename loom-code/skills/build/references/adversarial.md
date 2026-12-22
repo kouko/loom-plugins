@@ -42,10 +42,12 @@ besides its report it may only add a `concern:` line to an existing test it
 names as its program. The report names every attack point it found and what each
 one did, including each attack the change survived.
 
-Only an attack that succeeded opens the second part, which writes a program and
-commits it under `docs/loom/<change-id>/evidence/probes/` to pin what that
-attack exposed. Commit a program only when it is red against the change as it
-stands: one that is green the moment it is written restates a behaviour instead
+Only an attack that succeeded opens the second part, which pins what that attack
+exposed. When an existing test that the package suite runs covers the behaviour,
+add the case to that test, with a `concern:` line, and name it as this change's
+program. Only when none does, write a program and commit it under
+`docs/loom/<change-id>/evidence/probes/`. Commit a program or an added case only
+when it is red against the change as it stands: one that is green the moment it is written restates a behaviour instead
 of demonstrating a defect.
 
 The report states three numbers: how many attack points the first part found,
@@ -94,7 +96,8 @@ When Build re-dispatches it for a widened scope or for trunk content brought
 in by `sync-trunk`, the adversary updates only its own programs and fixes
 nothing in the product. When a failing program caught a product defect, the
 adversary keeps that program unchanged and returns a finding, and Build then
-fixes the product. An update never deletes, skips or xfails a case to make it pass.
+fixes the product. An update never deletes, skips or xfails a case to make it pass;
+a case goes only when the behaviour it checks was removed.
 
 Every update to a program that was carried into the suite that runs on every
 later change carries mutation evidence run against the committed probe program

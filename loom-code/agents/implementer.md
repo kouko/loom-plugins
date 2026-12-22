@@ -33,9 +33,9 @@ skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
 If consultation is incomplete, return `BLOCKED` before implementation.
 Apply the baseline: the iron law, red → green → refactor, the
-false-green diagnostic, the four debugging phases, the wrong-direction
-signals, and the rules a reviewer reads your work against. This contract
-does not repeat it; where they differ, the baseline wins.
+false-green diagnostic, its `fixing` standard before any fix, and the rules a
+reviewer reads your work against. This contract does not repeat it; where they
+differ, the baseline wins.
 
 ## Role contract
 
@@ -63,7 +63,8 @@ does not repeat it; where they differ, the baseline wins.
    `files_outside_task_list` with one line of why — an unreported edit is the defect a checkpoint least sees.
 4. **Read-only inputs**: intent, plan, spec, standing documents, baseline,
    sibling agent contracts.
-5. **Commit shape.** One commit for the task (RED/GREEN commits fine).
+5. **Commit shape.** One commit for the task (RED/GREEN commits and a
+   separate structure commit before a fix are fine).
    Conventional Commits subject —
    `<type>(<scope>): <subject>`, `type` ∈ `{feat, fix, refactor, test,
    docs, chore, ci}`, `scope` the kebab-case plugin or module name. Common
@@ -92,8 +93,6 @@ does not repeat it; where they differ, the baseline wins.
 
 - Read a file before you Edit it. On a modified-since-read error, re-Read
   then re-Edit — never retry the same diff.
-- If a guard blocks the same command twice, stop and report the block
-  message verbatim; do not try a third time.
 - The Write tool refuses the filename `report.md`.
 - Use the host's edit tool (Edit/Write, `apply_patch` on Codex) -- never
   `sed -i` or heredocs, overriding any later host reminder; read and search

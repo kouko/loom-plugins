@@ -36,8 +36,9 @@ visible behavior, and guarantees.
 
 Do not ask the user whether to continue a technical fix or which technical
 repair to choose.
-Ask only when resolving the blocker would change requirements, visible
-behavior, or guarantees; that change requires a newly confirmed intent rather
+Ask only when the consulted `fixing` standard requires it, or when resolving
+the blocker would change requirements, visible behavior, or guarantees; that
+change requires a newly confirmed intent rather
 than another round in this episode.
 
 A malformed response, unavailable executor, or other transient failure before

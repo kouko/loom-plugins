@@ -23,7 +23,7 @@ Read and follow each applicable procedure before the indicated action.
 | Procedure | When to read | Guide |
 |---|---|---|
 | recovery | Before entering for an absent item, or when a program fails or cannot run after a scope change or trunk sync | [Recovery](references/recovery.md) |
-| fix | Before assigning or making any fix and when repeating checks afterward | [Defect search and rerun](references/fix.md) |
+| fix | Before deciding on, assigning or making any fix and when repeating checks afterward | [Fixing standard, search and rerun](references/fix.md) |
 | implementation | Before assigning or implementing any task, including fixes | [Test-first implementation](references/implementation.md) |
 | integration | Before end-of-Build checks, including reruns and recovery | [Ordered checks](references/integration.md) |
 
