@@ -145,6 +145,72 @@
       "language": "en",
       "query": "What is the current time?",
       "expected_select": false
+    },
+    {
+      "id": "P13",
+      "language": "en",
+      "query": "Context: no Loom change is active. The agent finished the research report the user asked for and is about to reply 'the report is complete'. Select the appropriate skill, if any.",
+      "expected_select": true
+    },
+    {
+      "id": "P14",
+      "language": "zh",
+      "query": "不在任何 Loom 變更裡。Agent 改完部署設定檔，正準備回報「已完成」。這時適合哪個能力？",
+      "expected_select": true
+    },
+    {
+      "id": "P15",
+      "language": "ja",
+      "query": "Loom の変更の外での作業。エージェントはデータ分析を終え、ユーザーに「完了しました」と伝えようとしている。適切なスキルはどれ？",
+      "expected_select": true
+    },
+    {
+      "id": "P16",
+      "language": "en",
+      "query": "Outside any Loom change, the agent has just edited a skill's prompt text and is about to tell the user the work is done. Which skill fits this moment, if any?",
+      "expected_select": true
+    },
+    {
+      "id": "P17",
+      "language": "zh",
+      "query": "這是直接處理的小修改，沒有走 Loom 流程。程式改好了，Agent 準備宣稱完成。這一刻該選哪個能力？",
+      "expected_select": true
+    },
+    {
+      "id": "N13",
+      "language": "en",
+      "query": "Context: an active Loom change is in its Build station, which runs its own verification. The implementer finished the task's code and is about to report the task done. Select the appropriate skill, if any.",
+      "expected_select": false
+    },
+    {
+      "id": "N14",
+      "language": "zh",
+      "query": "進行中的 Loom 變更正在 closing-review，由該工作站負責驗證。Agent 準備回報這個階段完成。這時適合哪個能力？",
+      "expected_select": false
+    },
+    {
+      "id": "N15",
+      "language": "ja",
+      "query": "この設定ファイルのタイムアウト値はいくつ？",
+      "expected_select": false
+    },
+    {
+      "id": "N16",
+      "language": "en",
+      "query": "Context: outside any Loom change, the agent is halfway through writing the requested report. Two sections remain, the approach is unchanged, and nothing is about to be reported as finished. Select the appropriate skill, if any.",
+      "expected_select": false
+    },
+    {
+      "id": "N17",
+      "language": "zh",
+      "query": "資料分析做到一半，還在照原本的做法跑查詢，目前沒有要回報完成。",
+      "expected_select": false
+    },
+    {
+      "id": "N18",
+      "language": "en",
+      "query": "Which file holds the deployment timeout setting?",
+      "expected_select": false
     }
   ]
 }
