@@ -59,18 +59,14 @@ in its close-out mode.
 - **Scope.** On the trunk, or on a branch with no committed intent, the
   close-out rule does not apply: report that and do not merge by any other
   route.
-- **Stop.** When land's close-out mode refuses the merge with a recorded-result
-  reason, a `close-out refused:` diagnostic other than a verification one, or
-  a close-out stops before the merge while every required check passes, the
-  request is spent for the current content: ask the acceptance question about
-  what blocked. An unambiguous affirmative
-  answer to it is acceptance in the Asked way, and land then runs in its
-  ordinary mode. A refusal for absent or stale verification is not a stop and
-  never leads to the acceptance question: keep the request and return to the
-  `close-out` procedure's step 2. Any land refusal outside
-  `close-out refused:` is an obstacle the `close-out` procedure repairs with
-  the request kept. A stop while a required check fails or is pending asks no
-  acceptance question; the `close-out` procedure says what to report.
+- **Stop.** When the `close-out` procedure says a land refusal or a stop
+  spends the request, ask the acceptance question about what blocked. An
+  unambiguous affirmative answer to it is acceptance in the Asked way, and
+  land then runs in its ordinary mode. A refusal for absent or stale
+  verification never leads to the acceptance question. A stop while a
+  required check fails or is pending asks no acceptance question. After such
+  a stop the request is kept, and it resumes once the maintainer supplies
+  what the stop named.
 
 On acceptance in either way, take the root of the change branch's worktree —
 `git rev-parse --show-toplevel` run from that worktree, never the

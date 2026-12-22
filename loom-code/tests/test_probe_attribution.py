@@ -99,6 +99,24 @@ def test_inherited_five_are_excluded_without_changing_scope_or_evidence(tmp_path
     assert graduated_probe_programs(repo, head, CHANGE) == []
 
 
+def test_prerequisite_validation_reads_the_supplied_fork(tmp_path, monkeypatch):
+    """With a fork point, every historical attestation the prerequisite
+    exclusion validates is read against that fork, never the checkout's HEAD."""
+    repo, prior, current, _evidence = prerequisite_repo(tmp_path)
+    head = git(repo, "rev-parse", "HEAD")
+    fork = git(repo, "merge-base", head, "main")
+    from loom_checker import attestation
+    real = attestation.validate_attestation
+    bases: list[object] = []
+
+    def recording(*args, **kwargs):
+        bases.append(kwargs.get("base_sha"))
+        return real(*args, **kwargs)
+    monkeypatch.setattr(attestation, "validate_attestation", recording)
+    assert graduated_probe_programs(repo, head, CHANGE, base_sha=fork) == [current]
+    assert bases and set(bases) == {fork}, bases
+
+
 @pytest.mark.parametrize("damage", ["invalid", "malformed", "late", "changed", "copy", "revert", "side-revert", "mode"])
 def test_unproven_or_changed_prerequisites_stay_counted(tmp_path, damage):
     repo, prior, current, evidence = prerequisite_repo(tmp_path, damage)

@@ -313,6 +313,28 @@ def test_close_out_blocks_merge_on_unpassed_line() -> None:
          "`close-out refused: verification absent`", "verification stale"),
     )
     assert _always_negated(text, "A verification refusal")
+    # A later stop on green checks still follows the Stop rule.
+    _assert_pinned(
+        text,
+        "A stop reached afterwards, such as a non-convergent review while every "
+        "required check passes, follows the land procedure's Stop rule.",
+        ("stop reached afterwards", "follows the land procedure's Stop rule",
+         "non-convergent review", "while every required check passes"),
+    )
+    _assert_pinned(
+        text,
+        "A stop before the merge while every required check passes spends the request, "
+        "and the land procedure's Stop rule asks the acceptance question about what blocked.",
+        ("A stop before the merge while every required check passes spends the request",
+         "Stop rule asks the acceptance question about what blocked"),
+    )
+    _assert_pinned(
+        text,
+        "A stop while a required check fails or is pending keeps the request until the "
+        "maintainer supplies what it named.",
+        ("A stop while a required check fails or is pending keeps the request",
+         "until the maintainer supplies what it named"),
+    )
     _assert_pinned(
         text,
         "On any other `close-out refused:` reason, stop before the merge and report the "
@@ -328,21 +350,25 @@ def test_close_out_blocks_merge_on_unpassed_line() -> None:
         ("is an obstacle", "keep the close-out request", "outside `close-out refused:`",
          "behind or conflicting with the trunk", "failed or pending check", "run land again"),
     )
-    # The request is spent only by a recorded-result refusal or a stop on green checks.
+    # The close-out procedure classifies; the land Stop rule only asks.
     land = _land()
     _assert_pinned(
         land,
-        "When land's close-out mode refuses the merge with a recorded-result reason, a "
-        "`close-out refused:` diagnostic other than a verification one, or a close-out "
-        "stops before the merge while every required check passes, the request is spent "
-        "for the current content: ask the acceptance question about what blocked.",
-        ("When land's close-out mode refuses the merge",
-         "ask the acceptance question about what blocked", "with a recorded-result reason",
-         "`close-out refused:` diagnostic other than a verification one",
-         "while every required check passes", "request is spent for the current content"),
+        "When the `close-out` procedure says a land refusal or a stop spends the request, "
+        "ask the acceptance question about what blocked.",
+        ("When the `close-out` procedure says", "ask the acceptance question about what blocked",
+         "a land refusal or a stop spends the request"),
     )
+    assert "recorded-result reason" not in land and "for the current content" not in land
     assert _always_negated(land, "absent or stale verification")
     assert _always_negated(land, "required check fails or is pending")
+    _assert_pinned(
+        land,
+        "After such a stop the request is kept, and it resumes once the maintainer "
+        "supplies what the stop named.",
+        ("After such a stop", "the request is kept",
+         "resumes once the maintainer supplies what the stop named"),
+    )
     _assert_pinned(
         land,
         "An unambiguous affirmative answer to it is acceptance in the Asked way, and "
@@ -406,12 +432,26 @@ def test_close_out_reports_each_step() -> None:
     )
     _assert_pinned(
         text,
-        "Attach the acceptance test report when one exists, repeat every important "
-        "finding the review dismissed, which the report's `I decided for you` section "
-        "lists, and disclose each skipped or waived step.",
-        ("Attach", "acceptance test report when one exists",
-         "important finding the review dismissed", "`I decided for you` section",
-         "skipped or waived step"),
+        "Attach the acceptance test report when one exists and disclose each skipped "
+        "or waived step.",
+        ("Attach", "acceptance test report when one exists", "skipped or waived step"),
+    )
+    # Dismissed findings come from the report and from the closing-review hand-off.
+    _assert_pinned(
+        text,
+        "Repeat every finding of severity `important` or worse the review dismissed, "
+        "combining two sources: the acceptance test report's `I decided for you` "
+        "section, and the findings closing-review's hand-off reports as dismissed after "
+        "the tester's last dispatch, which the PR's Verification section lists.",
+        ("Repeat every finding of severity `important` or worse", "combining two sources",
+         "`I decided for you`", "closing-review's hand-off", "PR's Verification section"),
+    )
+    _assert_pinned(
+        text,
+        "When the acceptance test report is absent, take every dismissed finding from "
+        "the hand-off and the Verification section.",
+        ("When the acceptance test report is absent", "take every dismissed finding",
+         "from the hand-off and the Verification section"),
     )
     # Land's `next:` checkout may be a primary checkout on another branch.
     _assert_pinned(
@@ -462,6 +502,14 @@ def test_close_out_never_reports_unfinished_as_done() -> None:
         text,
         "Report it as incomplete and name each unfinished or unconfirmed step.",
         ("eport it as incomplete", "name each unfinished or unconfirmed step"),
+    )
+    # A step the maintainer asked to keep is finished, not unfinished.
+    _assert_pinned(
+        text,
+        "A step kept at the maintainer's request, such as a worktree kept with "
+        "`--keep-worktree`, counts as finished once the report names it as kept.",
+        ("A step kept at the maintainer's request", "counts as finished",
+         "once the report names it as kept"),
     )
     # Land's own trunk-sync or `next:` line is never the return to the trunk.
     _assert_pinned(

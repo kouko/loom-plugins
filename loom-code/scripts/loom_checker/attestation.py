@@ -361,10 +361,11 @@ def validate_attestation(
             return [(rule, "attestation contains an unknown execution kind")]
     if package_runs > 1 or (package_runs == 0 and "package-tests" not in skip):
         return [(rule, "attestation must record exactly one package-tests execution")]
-    missing = missing_adversarial_execution(
-        adversarial_runs, skip, no_program,
-        stored_probe_programs(repo, head_sha, change_id, base_sha=base_sha) if no_program else 0,
-    )
+    stored = stored_probe_programs(repo, head_sha, change_id, base_sha=base_sha) if no_program else 0
+    if stored is None:
+        return [(rule, "the probe programs this change holds cannot be counted at the "
+                       "selected commit, so its no-program outcome cannot be checked")]
+    missing = missing_adversarial_execution(adversarial_runs, skip, no_program, stored)
     if missing:
         return [(rule, missing)]
 

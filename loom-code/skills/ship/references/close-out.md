@@ -50,8 +50,9 @@ Act on a land refusal by its class:
   `close-out refused: verification stale (<reason>)`, keep the close-out
   request and return to step 2: obtain verification through
   `loom-code:closing-review`, then observe again. A verification refusal
-  never leads to the acceptance question, so land never runs in its ordinary
-  mode after one.
+  itself never leads to the acceptance question; a stop reached afterwards,
+  such as a non-convergent review while every required check passes, follows
+  the land procedure's Stop rule.
 - **Recorded result.** On any other `close-out refused:` reason (an
   Acceptance status other than `works`, a spec that defines a UI flow, or the
   missing-report refusal), stop before the merge and report the blocker it
@@ -90,7 +91,11 @@ Stop for every blocker the `ci` procedure and the recovery procedures already
 report, and for a non-convergent review, a privacy-gate block, a
 repository-protection setup question, and any step that would discard existing
 work. On a stop, name the step you stopped at and the steps already done, and
-say what the maintainer has to decide or supply. When a standing instruction
+say what the maintainer has to decide or supply. A stop before the merge
+while every required check passes spends the request, and the land
+procedure's Stop rule asks the acceptance question about what blocked. A stop
+while a required check fails or is pending keeps the request until the
+maintainer supplies what it named. When a standing instruction
 skips the reviewers, the adversarial programs or the package tests,
 closing-review leaves the change unattested by design, so step 2 would
 return there forever: stop the close-out before the merge, keep the skip, and
@@ -114,9 +119,18 @@ each result from what that step printed or from the `delivery` procedure's
 observation. The return to the trunk is established only by your own switch
 and containment check above, even when land prints `Trunk <trunk>
 fast-forwarded` or a `next:` line; neither line stands in for that check.
-Report that step as unconfirmed until your own check confirms it. Attach the acceptance test report when one exists, repeat every
-important finding the review dismissed, which the report's `I decided for
-you` section lists, and disclose each skipped or waived step. Report the
-close-out as complete only when every step is finished and confirmed;
-otherwise report it as incomplete and name each unfinished or unconfirmed
-step.
+Report that step as unconfirmed until your own check confirms it.
+
+Attach the acceptance test report when one exists and disclose each skipped
+or waived step. Repeat every finding of severity `important` or worse the
+review dismissed, combining two sources: the acceptance test report's `I
+decided for you` section, and the findings closing-review's hand-off reports
+as dismissed after the tester's last dispatch, which the PR's Verification
+section lists. When the acceptance test report is absent, take every
+dismissed finding from the hand-off and the Verification section.
+
+Report the close-out as complete only when every step is finished and
+confirmed; otherwise report it as incomplete and name each unfinished or
+unconfirmed step. A step kept at the maintainer's request, such as a worktree
+kept with `--keep-worktree`, counts as finished once the report names it as
+kept.

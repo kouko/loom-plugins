@@ -82,6 +82,7 @@ class LandCalls:
         self.merge_states: list[dict] = [{"mergeable": "MERGEABLE", "mergeStateStatus": "CLEAN"}]
         self.calls: list[list[str]] = []
         self.timeouts: list[int] = []
+        self.default_branch = "main"
         self.pr_title = PR_TITLE
         self.pr_body = PR_BODY
         self.pr_bodies: list[str] = []  # successive live bodies, when they change
@@ -123,13 +124,13 @@ class LandCalls:
             state = self.pr_states.pop(0) if len(self.pr_states) > 1 else self.pr_states[0]
             return subprocess.CompletedProcess(argv, 0, json.dumps(state), "")
         if "repo" in argv and "view" in argv:
-            return subprocess.CompletedProcess(argv, 0, "main\n", "")
+            return subprocess.CompletedProcess(argv, 0, f"{self.default_branch}\n", "")
         if "api" in argv and any("/pulls?" in token for token in argv):
             prs = [{
                 "number": 7,
                 "html_url": "https://github.com/example/project/pull/7",
                 "head": {"sha": self.pr_head, "repo": {"full_name": "example/project"}},
-                "base": {"ref": "main", "repo": {"full_name": "example/project"}},
+                "base": {"ref": self.default_branch, "repo": {"full_name": "example/project"}},
             }]
             return subprocess.CompletedProcess(argv, 0, json.dumps(prs), "")
         if "pr" in argv and "checks" in argv:
@@ -437,6 +438,21 @@ def test_checkout_switched_during_identification_cannot_authorize(
 
     assert rc == 1 and no_merge(calls), err
     assert err.startswith(ACCEPTANCE_BLOCK), err
+
+
+def test_develop_trunk_lands_in_ordinary_mode(tmp_path: Path, monkeypatch) -> None:
+    """A repository whose only trunk is `develop`, the origin's default
+    branch, still resolves the candidate's fork and merges."""
+    def develop(calls: LandCalls) -> None:
+        calls.default_branch = "develop"
+
+    rc, out, err, calls, _ = invoke(
+        tmp_path, monkeypatch, "--accepted-by", "kouko", configure=develop,
+        prepare=lambda repo: git(repo, "branch", "-m", "main", "develop"),
+    )
+
+    assert rc == 0, err
+    assert len(calls.merge_calls()) == 1 and "Merged PR #7" in out, out
 
 
 # unidentified-change-blocks-before-github

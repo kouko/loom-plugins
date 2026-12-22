@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 from fnmatch import fnmatch
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import branch_base
@@ -11,7 +12,7 @@ from loom_checker.helpers import kickoff_defaults_text
 from loom_checker.helpers import tree_programs
 from loom_checker.reviewers import committed_branch_delta
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 from repo_files import repository_files
 import ast
 import importlib.util
@@ -348,6 +349,23 @@ def _go_collects(repo: Path, wanted: str, tokens: list[str]) -> tuple[bool | Non
             and Path(wanted).name in selected), ""
 
 
+@contextmanager
+def committed_tree(repo: Path, revision: str) -> Iterator[Path | None]:
+    """A detached checkout of `revision` alone, or None when git cannot make
+    one, removed on exit. Collection run there reads the commit's runner,
+    configuration and tests, never the working tree's. Hooks are disabled
+    so the checkout runs nothing of the repository's own."""
+    with tempfile.TemporaryDirectory(prefix="loom-committed-tree-") as directory:
+        tree = Path(directory) / "tree"
+        made = git_ok(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--quiet",
+                      "--detach", str(tree), revision)
+        try:
+            yield tree if made else None
+        finally:
+            if made:
+                git_maybe(repo, "worktree", "remove", "--force", str(tree))
+
+
 def suite_collects(repo: Path, artifact: str) -> bool:
     return suite_collection(repo, artifact)[0] is True
 
@@ -493,7 +511,7 @@ def _moved_paths(
 
 def graduated_probe_programs(
     repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
-) -> list[str]:
+) -> list[str] | None:
     """Probe programs this branch adds straight into the package suite.
 
     A probe that earned its place graduates: it leaves the change's store for
@@ -518,26 +536,45 @@ def graduated_probe_programs(
     Validated pre-intent execution evidence also excludes an unchanged
     prerequisite here. Explicitly supplied executions remain counted by the
     caller's union, independently of this automatic discovery.
+
+    With `base_sha`, the fork point a merge decision resolved for `head_sha`,
+    suite membership is read from a checkout of `head_sha` alone, and None
+    means the programs cannot be counted there: the delta is unreadable, the
+    checkout cannot be made, or the commit's suite cannot say whether it
+    collects a candidate.
     """
     delta = committed_branch_delta(repo, change_id, head_sha, base_sha=base_sha)
     if delta is None:
-        return []
+        return None if base_sha else []
     _paths, removed, added = delta
     moved = _moved_paths(repo, head_sha, removed, base_sha)
-    candidates = {
+    named = sorted(
         path for path in added
         if path not in moved
         and is_program_path(path)
         and _carries_concern(repo, head_sha, path)
-        and (collection := suite_collection(repo, path))[0] is not False
-        # Unsupported collection admits Swift only; collector errors retain
-        # their existing conservative counting for every language.
-        and (collection != (None, "") or Path(path).suffix == ".swift")
-    }
+    )
+    if base_sha and named:
+        with committed_tree(repo, head_sha) as tree:
+            if tree is None:
+                return None
+            collections = {path: suite_collection(tree, path) for path in named}
+        if any(collected is None for collected, _reason in collections.values()):
+            return None
+        candidates = {path for path, (collected, _reason) in collections.items() if collected}
+    else:
+        candidates = {
+            path for path in named
+            if (collection := suite_collection(repo, path))[0] is not False
+            # Unsupported collection admits Swift only; collector errors retain
+            # their existing conservative counting for every language.
+            and (collection != (None, "") or Path(path).suffix == ".swift")
+        }
     if not candidates:
         return []
     from loom_checker.probe_attribution import prerequisite_probe_programs
-    return sorted(candidates - prerequisite_probe_programs(repo, head_sha, change_id, candidates))
+    return sorted(candidates - prerequisite_probe_programs(
+        repo, head_sha, change_id, candidates, base_sha=base_sha))
 
 
 def check_adversarial_proportionate(
@@ -590,11 +627,14 @@ def check_adversarial_proportionate(
 
 def stored_probe_programs(
     repo: Path, head_sha: str, change_id: str, *, base_sha: str | None = None
-) -> int:
+) -> int | None:
     """How many adversarial programs the change holds outside its records:
-    committed under its probe store, or graduated into the package suite."""
-    return len(set(committed_probe_programs(repo, head_sha, change_id))
-               | set(graduated_probe_programs(repo, head_sha, change_id, base_sha=base_sha)))
+    committed under its probe store, or graduated into the package suite.
+    None, only with `base_sha`, when the graduated ones cannot be counted."""
+    graduated = graduated_probe_programs(repo, head_sha, change_id, base_sha=base_sha)
+    if graduated is None:
+        return None
+    return len(set(committed_probe_programs(repo, head_sha, change_id)) | set(graduated))
 
 
 def missing_adversarial_execution(

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import test_verification_status as verification_fixtures
 from loom_checker import digest
+from loom_checker import probes
 from loom_checker import reviewers
 from loom_checker.command_handlers import land
 from loom_checker.helpers import load_manifest
@@ -39,7 +40,7 @@ def report(verdicts, head: str, table=None) -> str:
 
 
 def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, attestation=None,
-            valid=True, table=None, hold=False, probed=True):
+            valid=True, table=None, hold=False, probed=True, no_program=False, probe=False):
     """A committed change. With `verdicts`, the intent carries one Acceptance
     line per verdict and a report records them, in `table` when given; a
     production file (so the delta is not narrow) unless `code` is False;
@@ -48,7 +49,9 @@ def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, at
     complete v2 attestation of the committed content, its package command
     declared on the trunk, recording `verdicts` as the statuses; `hold`
     leaves it beside the repository, uncommitted, at `HELD`; without
-    `probed` it records no adversarial execution for the production file."""
+    `probed` it records no adversarial execution for the production file, or,
+    with `no_program`, a no-program adversarial outcome; `probe` commits a
+    graduated probe the package suite collects."""
     def write(repo: Path) -> None:
         store = repo / "docs" / "loom" / "change"
         intent = repo / "docs" / "loom" / "intent" / "change.md"
@@ -66,6 +69,9 @@ def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, at
                               + f"\n## Constraints\n{constraints}\n", encoding="utf-8")
         if code:
             (repo / "tool.py").write_text("print('tool')\n", encoding="utf-8")
+        if probe:
+            verification_fixtures.write(repo, PROBE, "# concern: the tool stops printing\n"
+                                        "def test_tool() -> None:\n    assert True\n")
         if risks:
             (store / "plan.md").write_text(f"# Plan\n\n## Risks\n{risks}\n", encoding="utf-8")
         if spec is not None:
@@ -87,6 +93,9 @@ def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, at
                 payload["executions"].append(dict(
                     adversarial, command=command, artifact="tool.py",
                     command_digest=hashlib.sha256(command.encode()).hexdigest()))
+            if no_program:
+                payload["executions"].append(
+                    {"kind": "adversarial", "no_program": "nothing worth committing"})
             payload.update(
                 schema="loom-attestation/v2", selection=None, intent_confirmed_sha=None,
                 tested_commit=head, reviewed_commit=head,
@@ -102,6 +111,7 @@ def prepare(*, verdicts=None, code=True, risks="", constraints="", spec=None, at
 
 
 HELD = "held-attestation.json"
+PROBE = "tests/test_probe.py"
 
 
 def close_out(tmp_path: Path, monkeypatch, **change):
@@ -225,6 +235,13 @@ def test_land_close_out_refuses_head_moved_after_candidate(tmp_path: Path, monke
     rc, out, err, calls, _ = close_out(tmp_path / "moved", monkeypatch, code=False)
     assert rc == 1 and no_merge(calls), out
     assert "HEAD or branch changed" in err, err
+    monkeypatch.undo()
+
+    # Branch only: the same commit on another branch is still a move.
+    before_verification(monkeypatch, lambda: git(Path.cwd(), "switch", "-qc", "other"))
+    rc, out, err, calls, _ = close_out(tmp_path / "branch-moved", monkeypatch, code=False)
+    assert rc == 1 and no_merge(calls), out
+    assert "HEAD or branch changed" in err, err
 
 
 # A7 negative: land_close_out_verification_ignores_checkout_on_unrelated_history
@@ -251,6 +268,32 @@ def test_land_close_out_verification_ignores_checkout_on_unrelated_history(
                          "verification stale (")
 
 
+# A7 negative: land_close_out_counts_probes_by_the_candidate_suite
+def test_land_close_out_counts_probes_by_the_candidate_suite(tmp_path: Path, monkeypatch) -> None:
+    """The candidate commits a graduated probe its own suite collects; an
+    uncommitted pytest.ini that hides it from the checkout's collection
+    cannot turn the attestation's no-program outcome valid."""
+    def hide_probe() -> None:  # the checkout's suite collects a local test instead
+        verification_fixtures.write(Path.cwd(), "pytest.ini",
+                                    f"[pytest]\naddopts = --ignore={PROBE}\n")
+        verification_fixtures.write(Path.cwd(), "tests/test_local.py",
+                                    "def test_local() -> None:\n    assert True\n")
+    before_verification(monkeypatch, hide_probe)
+    refused_before_merge(*close_out(tmp_path, monkeypatch, verdicts=("works",), probed=False,
+                                    no_program=True, probe=True)[:4],
+                         "verification stale (a no-program outcome contradicts")
+
+
+# A7 negative: land_close_out_refuses_uncountable_probe_delta
+def test_land_close_out_refuses_uncountable_probe_delta(tmp_path: Path, monkeypatch) -> None:
+    """With land's fork point, a probe delta that cannot be read fails the
+    attestation's no-program outcome rather than counting zero programs."""
+    monkeypatch.setattr(probes, "committed_branch_delta", lambda *args, **kwargs: None)
+    refused_before_merge(*close_out(tmp_path, monkeypatch, verdicts=("works",), probed=False,
+                                    no_program=True)[:4],
+                         "verification stale (the probe programs this change holds cannot be counted")
+
+
 def unreadable_delta(monkeypatch, readable_reads: int) -> None:
     """After verification, the committed delta reads `readable_reads` more
     times and is then unavailable, as when the trunk ref disappears."""
@@ -264,8 +307,8 @@ def unreadable_delta(monkeypatch, readable_reads: int) -> None:
             if len(reads) > readable_reads:
                 return None
         return real(*args, **kwargs)
-    for module in (land, reviewers):
-        monkeypatch.setattr(module, "committed_branch_delta", delta)
+    # Land reads the delta through the review policy's own auto-skip answer.
+    monkeypatch.setattr(reviewers, "committed_branch_delta", delta)
     after_verification(monkeypatch, lambda: armed.append(True))
 
 
