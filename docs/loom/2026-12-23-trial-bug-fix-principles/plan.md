@@ -26,7 +26,7 @@ charter: 1.1
 ### Wave 2 — release
 
 **W2-01 Release 3.113.0**  after: W1-01, W1-02  acceptance: 8
-- Files: loom-code/**/plugin.json, loom-code/package.json, loom-code/README*.md, loom-code/CHANGELOG.md, README.md, loom-code/tests/test_write_plan_station_text.py
+- Files: loom-code/**/plugin.json, loom-code/package.json, loom-code/README*.md, loom-code/CHANGELOG.md, README.md, loom-code/tests/test_write_plan_station_text.py, .github/workflows/loom-code-ci.yml
 - Test: A8 positive: version_sync; boundary: complete_suite.
 - Risk: agent-decided — minor version, because the guidance agents follow for fixes changes.
 
