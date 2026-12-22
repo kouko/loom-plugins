@@ -1,36 +1,9 @@
 # Protocol: Composing a commit message with memory
 
-When you are about to create a commit, follow this flow.
+Use this procedure when classification found memory worth recording. Draft
+the subject and body first, under the commit rules in `SKILL.md`.
 
-## Step 1 — Decide if this commit is memory-worthy
-
-Ask yourself three filter questions. **Memory-worthy = any "yes".**
-
-1. **Decision filter** — did this change make a non-obvious choice where
-   the alternative was a real contender? (Not "add function X" — that's
-   trivial. "Chose approach A over B because of Y" is.)
-2. **Learning filter** — did the work reveal something a future reader
-   would want to know? (Undocumented API behavior, surprising constraint,
-   non-obvious interaction.)
-3. **Gotcha filter** — is there a specific trap future self or others
-   should avoid? (A failure mode we hit, an edge case, a policy limit.)
-
-If all three answers are "no" → write a normal commit, no memory
-trailers. This is the common case (roughly 70–80% of commits).
-
-## Step 2 — Draft the body first (the WHY)
-
-Write the body in prose, focused on **why**, not **what**. The diff
-shows what. Limit the subject to 72 characters and wrap the body at 72.
-One paragraph is often enough. Bullet lists are fine for multi-aspect changes.
-
-Anti-patterns to avoid in the body:
-
-- Restating the diff ("added function foo to file bar")
-- Listing files changed ("25 files, +2189 / −1775")
-- Restating the subject in longer form
-
-## Step 3 — Add trailers for the memory-worthy bits
+## Step 1 — Add trailers for the memory-worthy bits
 
 Pick from the three trailer types. Use the minimum that captures the
 signal. Put trailers alongside `Co-Authored-By:` in the last paragraph,
@@ -101,25 +74,7 @@ Supersedes: PR #135
   ref**: resolve `PR #135` to its merge/squash commit SHA first (e.g.
   `gh pr view 135 --json mergeCommit`) and verify that.
 
-## Step 4 — Diagram, if change is architectural
-
-If the change alters architecture, data flow, or state transitions,
-consider adding an ASCII diagram to the commit body. Use ASCII, not
-Mermaid, for commit messages.
-
-Skip the diagram for trivial changes.
-
-```
-       before                          after
-     ┌───────────┐                   ┌───────────┐
-     │ technical │──CJK mixed──────▶ │ technical │  EN-native
-     └───────────┘                   └───────────┘
-     ┌───────────┐                   ┌───────────┐
-     │  design   │──ZH only────────▶ │  design   │  EN/JP/ZH anchors
-     └───────────┘                   └───────────┘
-```
-
-## Step 4.5 — Privacy gate (fail-closed)
+## Step 2 — Privacy gate (fail-closed)
 
 **Privacy gate (fail-closed).** After composing the commit message text,
 apply the shared privacy gate in SKILL.md to the final message:
@@ -148,7 +103,7 @@ restates the diff / lists files / restates subject / body is
 what-not-why). ADVISORY ONLY — it never blocks and never escalates;
 carry it into the close-out report as a note.
 
-## Step 5 — Determine whether confirmation is needed
+## Step 3 — Determine whether confirmation is needed
 
 ### Delegated loom close-out exception
 
