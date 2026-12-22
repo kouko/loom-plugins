@@ -1,5 +1,8 @@
+# concern: a trimmed commit entry lets a memory-bearing commit skip its procedure or loses a rule that routine commits need
 from pathlib import Path
 import sys
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "loom-code/scripts"))
 from prose_pin import affirms  # noqa: E402
@@ -11,13 +14,12 @@ def test_delegated_heading_precedes_direct_heading_in_commit_protocol_only() -> 
     assert "](protocols/compose-commit.md)" in (root / "SKILL.md").read_text(encoding="utf-8")
     commit_protocol = owner.read_text(encoding="utf-8")
     assert "Privacy-Bypass-Reason:" in commit_protocol
-    for pin in (("Limit", "subject to 72 characters", "wrap the body at 72"),
-                ("Apply", "protocols/privacy-judge-spec.md", "Privacy-Bypass-Reason:",
-                 "exact commit message being scanned")):
-        assert affirms(" ".join(commit_protocol.split()), *pin)
-        sample = " ".join(pin) + "."
-        assert affirms(sample, *pin)
-        assert not affirms("Never " + sample, *pin)
+    pin = ("Apply", "protocols/privacy-judge-spec.md", "Privacy-Bypass-Reason:",
+           "exact commit message being scanned")
+    assert affirms(" ".join(commit_protocol.split()), *pin)
+    sample = " ".join(pin) + "."
+    assert affirms(sample, *pin)
+    assert not affirms("Never " + sample, *pin)
     assert "local publication record" not in " ".join(commit_protocol.split())
     delegated_heading = "### Delegated loom close-out exception"
     direct_heading = "### All other calls — confirm before finalizing"
@@ -26,3 +28,21 @@ def test_delegated_heading_precedes_direct_heading_in_commit_protocol_only() -> 
     for path in root.rglob("*.md"):
         if path != owner and not path.name.startswith("README"):
             assert "Delegated loom close-out exception" not in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("pin", [
+    ("Finish", "commit with empty memory", "from this file alone"),
+    ("Explain", "**why**", "commit body"),
+    ("Limit", "subject to 72 characters", "wrap the body at 72"),
+    ("consider", "ASCII diagram", "architecture, data flow or state transitions"),
+    ("Apply", "shared privacy gate to every final text", "routine changes with empty memory"),
+    ("read", "standards/memory-conventions.md", "memory-bearing commit or any PR",
+     "follow the procedure in full"),
+])
+def test_entry_finishes_routine_commits_and_routes_the_rest(pin) -> None:
+    root = Path(__file__).resolve().parents[2] / "skills" / "git-memory"
+    entry = " ".join((root / "SKILL.md").read_text(encoding="utf-8").split())
+    assert affirms(entry, *pin)
+    sample = " ".join(pin) + "."
+    assert affirms(sample, *pin)
+    assert not affirms("Never " + sample, *pin)

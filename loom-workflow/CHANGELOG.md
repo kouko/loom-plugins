@@ -4,6 +4,13 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.40.0] — 2026-12-22 — Read less for everyday commits, replies and handoffs
+
+- git-memory: a commit with nothing worth recording is now finished from `SKILL.md` alone. The full commit procedure and the trailer conventions are read only for a commit that records a decision, learning or gotcha, and for PRs. The privacy check still runs on every message.
+- loom-visualization: a prose-only reply no longer reads the table rules. They moved from `references/plain-language.md` to `references/tables-chat.md`, which is read when a chat reply needs a table.
+- loom-visualization: the agent no longer runs a client check before a chat diagram. When Mermaid may be used is unchanged, and output written to a file is still checked for an Obsidian vault.
+- handoff: each rule is stated once. The bad examples and the repeated reasons behind the principles are gone; the ten blocks, the user's exact words, the good examples and the confirmation before resuming stay.
+
 ## [5.39.0] — 2026-12-22 — Recall past decisions with plain git
 
 - git-memory recall now searches whole commit messages with `git log --grep` and `git log -- <path>`, so it finds decisions under `## Decisions` as well as in trailers. A search with nothing relevant is reported as no record found, not as nothing decided.

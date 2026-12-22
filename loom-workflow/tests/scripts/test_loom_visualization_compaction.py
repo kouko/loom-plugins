@@ -32,6 +32,7 @@ POINTERS = (
     "references/client-matrix.md",
     "references/page-mode.md",
     "references/plain-language.md",
+    "references/tables-chat.md",
     "references/fidelity-check.md",
     "assets/cot-report-template.md",
 )
@@ -127,6 +128,15 @@ def test_entrypoint_has_required_sections_and_routes():
 
 def test_entrypoint_within_word_cap():
     assert len(SKILL_PATH.read_text(encoding="utf-8").split()) <= WORD_CAP
+
+
+def test_client_script_runs_only_for_a_file_target():
+    """No client detection before a chat diagram; the vault check keeps --target."""
+    text = SKILL_PATH.read_text(encoding="utf-8")
+    runs = re.findall(r"scripts/detect_client\.py(.{0,10})", text)
+    assert runs and all(run.startswith(" --target") for run in runs), runs
+    for document in (SKILL_PATH, *(SKILL_DIR / "templates").glob("*.md")):
+        assert "client check" not in " ".join(document.read_text(encoding="utf-8").split()), document.name
 
 
 def test_page_mode_keeps_structural_tokens_and_render_verify_commands():
