@@ -32,6 +32,7 @@ def test_claude_list_sources_each_hold_the_named_plugin() -> None:
     plugins = _marketplace(".claude-plugin/marketplace.json")["plugins"]
     assert {p["name"] for p in plugins} == SHARED | {"file-preview"}
     for plugin in plugins:
+        assert plugin["source"].startswith("./"), plugin  # else Claude Code refuses to install it
         manifest = REPO / plugin["source"] / ".claude-plugin/plugin.json"
         assert manifest.is_file(), plugin
         assert json.loads(manifest.read_text(encoding="utf-8"))["name"] == plugin["name"]
@@ -41,7 +42,10 @@ def test_codex_list_is_the_claude_list_without_claude_only_plugins() -> None:
     claude = _marketplace(".claude-plugin/marketplace.json")
     codex = _marketplace(".agents/plugins/marketplace.json")
     assert codex["name"] == claude["name"] == "loom"
-    assert all(p["source"]["source"] == "local" for p in codex["plugins"])
+    for plugin in codex["plugins"]:
+        assert plugin["source"]["source"] == "local", plugin
+        assert plugin["source"]["path"].startswith("./"), plugin  # else Codex drops the plugin
+        assert plugin["policy"]["installation"] == "AVAILABLE", plugin
 
     shared = {p["name"]: (REPO / p["source"]).resolve()
               for p in claude["plugins"] if p["name"] not in CLAUDE_ONLY}
