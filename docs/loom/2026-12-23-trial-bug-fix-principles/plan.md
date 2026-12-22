@@ -45,3 +45,4 @@ charter: 1.1
 3. The trials measured decisions only, three runs per cell; the third trial's margin shrinks if the late-read fix is read as incomplete.
 4. A redesign can drop a form that works today, as one trial run did; existing behaviour tests must keep passing through every redesign.
 5. Evidence and plan files add lines outside loom-code; Acceptance 2 compares guidance, scripts and tests.
+- user-decided (2026-12-23): keep the clauses although the strictest reading of trial 3 reverses the result (7.00 against 6.33). They meet the agreed condition on the recorded scores, are easier to maintain in one place, and can be reverted as a whole.
