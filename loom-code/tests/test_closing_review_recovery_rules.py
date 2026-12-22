@@ -125,7 +125,7 @@ def test_RL_04_no_second_copy_of_the_artifact_station_mapping():
     print("RL-04 PASS: the recovery passage carries no second copy of the mapping")
 
 
-def test_outside_retry_requires_new_authorization_in_both_owner_clauses():
+def test_outside_retry_requires_new_authorization_in_its_external_route():
     content = _read()
     for marker in ("review.external-dispatch", "review.bounded-episode"):
         start = content.index(f"<!-- gate: {marker} -->")
@@ -135,12 +135,16 @@ def test_outside_retry_requires_new_authorization_in_both_owner_clauses():
             route = re.search(r"\]\((references/[^)]+)\)", passage)
             assert route is not None, "external gate must directly route its full procedure"
             passage = _normalize((SKILL.parent / route.group(1)).read_text(encoding="utf-8"))
-        assert re.search(r"malformed.{0,350}newly authorized review with a fresh preflight", passage), marker
-        assert re.search(r"rapid-refill-breaker.{0,200}private diagnostics before requesting", passage), marker
+            assert re.search(r"(?i)malformed.{0,350}newly authorized review with a fresh preflight", passage), marker
+            assert re.search(r"rapid-refill-breaker.{0,200}private diagnostics before requesting", passage), marker
+            assert re.search(r"not a review round; a second failure ends the episode as `EXECUTION_FAILED`", passage)
+        else:
+            assert "For an outside reviewer, follow the external-dispatch procedure instead" in passage
+            assert "rapid-refill-breaker" not in passage
         assert "retry once" in passage or "retried once" in passage, marker
 
 
 if __name__ == "__main__":
     test_RL_04_no_second_copy_of_the_artifact_station_mapping()
-    test_outside_retry_requires_new_authorization_in_both_owner_clauses()
+    test_outside_retry_requires_new_authorization_in_its_external_route()
     print("All probes passed.")

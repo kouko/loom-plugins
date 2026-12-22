@@ -12,7 +12,7 @@ hand-off lists every instance found, the flagged one included, and the
 hand-off and the fix's commit message each state the class and the places
 searched, even when the flagged instance is the only one found.
 
-Repeat the end-of-Build checks after every fix: commit, run the complete package
-suite through `package-tests <change-id>` and re-run the existing adversarial programs. After a fix where every
+Repeat the end-of-Build checks after every fix: commit, re-run the
+existing adversarial programs, then the complete package suite. After a fix where every
 adversarial program still passes, or fails only for a product defect, do not
 dispatch the adversary again.

@@ -141,6 +141,9 @@ rubric or output schema.
   --consent-record <path-to-record> < <review-packet-file>
 ```
 
+The same options with `--check-consent` and no packet only check the record
+and options: they name the first failing field, launch nothing and grant no authorization.
+
 The script first verifies the consent and explicit selection. It then performs
 bounded discovery, one short preflight, and one bounded review with the same
 model and effort. It emits one JSON result. `status: completed` means only

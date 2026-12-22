@@ -18,8 +18,7 @@ intent (its Acceptance lines are your script), the spec when one exists,
 and the report template at
 `loom-code/skills/closing-review/references/acceptance-test-report.md`.
 A re-run after a fix is also given the earlier report and evidence file
-paths and the fix's commit range, which step 7 checks each carried-over
-reason against. The station also says whether `package-tests` is skipped
+paths and the fix's commit range. The station also says whether `package-tests` is skipped
 and whether `finalize-review` will run: a plain-words skip is not in
 `selection`, so only the station knows. The station also hands you every
 finding of severity `important` or worse that the main agent dismissed, with
@@ -70,6 +69,8 @@ its reason.
 `docs/loom/<change-id>/acceptance-test-report.md` and
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shapes the
 template gives, with every dismissal the station handed you listed in the report.
+When the station hands you a directory outside the repository, write every file
+there instead and return that report path.
 Evidence files you capture and the probe docstrings you
 read are in English, and each probe is named
 `test_<unit>_<state>_<expected>`; the report itself stays in the user's

@@ -58,7 +58,11 @@ A change that looks narrow is no reason to skip; finalization decides that. Tell
 the user in one line which step is skipped, append
 `skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's `## Risks`, or to
 the intent's `## Constraints` when plan is absent or skipped, and commit it
-before dependent checks.
+before dependent checks. Each skip changes only its own step:
+
+- `implementer`: the main agent implements the task itself.
+- `adversarial`: dispatch no adversary and run no adversarial program.
+- `package-tests`: run no complete package suite.
 
 Hand each agent the
 confirmed intent path, the retained artifact paths and the omitted steps; never demand the omitted artifact.
@@ -89,36 +93,27 @@ dispatch is unavailable, stop and report the blocker. Run focused tests after ea
 ## 3. Verify integration
 
 After all tasks land, run the relevant integration checks once to expose
-cross-task defects. Follow the integration procedure in order: sync trunk,
-dispatch the adversary using the recipes in
-[`adversarial.md`](references/adversarial.md), commit, run the complete
-package suite, then run the adversarial programs. On reruns, apply the
+cross-task defects. Follow the integration procedure in order; the adversary
+uses the recipes in [`adversarial.md`](references/adversarial.md). On reruns, apply the
 dispatch limits for the triggering condition in the table above.
-
-When `adversarial` is skipped by the user's plain-words
-instruction, dispatch no adversary and run no adversarial
-program. When `package-tests` is skipped by the user's plain-words
-instruction, run no complete package suite.
 
 When a check fails, the fix is made inside Build as §2 assigns implementation
 work; the adversary never fixes what it breaks. Every fatal or important
 finding the adversary returns is fixed inside Build like a failing check before
-hand-off, and any finding left unresolved is listed in the §4 hand-off. Build does not hand off to
-`closing-review` until the complete package suite has passed or `package-tests`
-is skipped by the user's plain-words
-instruction, and until every adversarial program has passed or `adversarial`
-is skipped by the user's plain-words
-instruction, each skip waiving only its own check.
+hand-off, and any finding left unresolved is listed in the §4 hand-off. Build does not hand off content
+for review until every adversarial program and the complete package suite have
+passed, unless the user skipped that check. Acceptance testing alone may start
+while that suite still runs, after every program has passed.
 
 ## 4. Hand off to closing-review
 
 Commit functional changes normally. Report the branch base, HEAD, the
 `sync-trunk` result with any warning it printed, changed paths, focused test
-results, the complete package suite command and its result,
-each adversarial program's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, the station sequence entered so far when this run recovered from an absent item, and any unresolved risk. Call `loom-code:closing-review`
-once over the cumulative branch. Build never writes `attestation.json` and
+results, the complete package suite command and its result or that it is still running,
+each adversarial program's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, and any unresolved risk. Build never writes `attestation.json` and
 never edits it after `closing-review` generates it.
 Once functional changes are committed and the required package suite and
 adversarial programs satisfy §3, call `loom-code:closing-review` in the same
-turn. A progress report naming Closing Review does not complete the hand-off.
+turn, once over the cumulative branch; if it was already called for acceptance
+testing, give it the suite's result instead. A progress report naming Closing Review does not complete the hand-off.
 A failed required check blocks dependent review; resolve it in Build first.

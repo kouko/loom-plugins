@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.111.1 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.112.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -52,7 +52,8 @@ from this change flow; see their descriptions below.
   code-only install.
 - **Build and review** — `build` dispatches an implementer for every task,
   test first, and ends with an independent adversary's adversarial programs
-  and the complete package suite, which must pass before hand-off.
+  and the complete package suite, which must pass before review; only
+  acceptance testing may start while the suite still runs.
   `closing-review` runs one closing review of that checked content; `NEEDS_REVISION` returns the
   findings to `build`, and passing evidence becomes a generated attestation
   bound to the reviewed functional content.
@@ -77,8 +78,8 @@ from this change flow; see their descriptions below.
 | Skill | Role |
 |---|---|
 | [`write-plan`](skills/write-plan/README.md) | Turn a confirmed intent into `docs/loom/<change-id>/plan.md`: waved tasks with files, owned Acceptance lines, test cases and risk. Runs ① itself when `loom-design` is absent. |
-| [`build`](skills/build/README.md) | Implement the plan test-first, dispatching one implementer per task, then run the adversary and the complete package suite, which must pass before hand-off. |
-| [`closing-review`](skills/closing-review/README.md) | Run the closing review — reviewers and acceptance testing as needed — on content that passed Build's checks, and generate `docs/loom/<change-id>/attestation.json`. |
+| [`build`](skills/build/README.md) | Implement the plan test-first, dispatching one implementer per task, then run the adversary and the complete package suite, which must pass before review. |
+| [`closing-review`](skills/closing-review/README.md) | Run the closing review — acceptance testing as needed, then reviewers on content that passed Build's checks — and generate `docs/loom/<change-id>/attestation.json`. |
 | [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or your request to finish and merge the change. |
 | [`maintain`](skills/maintain/README.md) | Reproduce an incident outside an active unmerged change, attach it to a matching open intent or create one, and hand it to `write-plan`. |
 | [`using-loom-code`](skills/using-loom-code/README.md) | Optional router that picks the station for a general Loom request; every station stays directly callable. |

@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.111.1 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.112.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -47,7 +47,8 @@ flowchart TD
 - **規格** —— 只有 product 變更會問 ②，由寫 spec 的那一方問：
   `loom-design:write-spec`，或只裝 code 時 `write-plan` 寫的最小 spec。
 - **建置與審查** —— `build` 為每個任務派一個 implementer，測試先行，最後由獨立的
-  adversary 寫出對抗程式，`build` 依序執行完整套件測試與各項對抗程式，全數通過才交出。`closing-review`
+  adversary 寫出對抗程式，`build` 依序執行各項對抗程式與完整套件測試，全數通過才進入審查；
+  套件測試還在跑時，只有 acceptance testing 可以先開始。`closing-review`
   對這份已檢查的內容跑一次收尾審查；`NEEDS_REVISION` 把發現退回 `build`，通過的證據會產生為一份
   綁定受審功能內容的 attestation。
 - **Ship** —— push 分支、開 PR、確認必要的 checks（③）。開 PR 本身不會合併：
@@ -66,8 +67,8 @@ flowchart TD
 | Skill | 角色 |
 |---|---|
 | [`write-plan`](skills/write-plan/README.md) | 把確認過的 intent 變成 `docs/loom/<change-id>/plan.md`：分 wave 的任務，各帶檔案、負責的 Acceptance 行、測試案例與風險。沒裝 `loom-design` 時自己跑 ①。 |
-| [`build`](skills/build/README.md) | 每個任務派一個 implementer，以測試先行實作 plan，最後跑 adversary 與完整 package 測試，全數通過才交出。 |
-| [`closing-review`](skills/closing-review/README.md) | 對通過 Build 檢查的內容跑收尾審查——審查者，視需要加 acceptance testing——並產生 `docs/loom/<change-id>/attestation.json`。 |
+| [`build`](skills/build/README.md) | 每個任務派一個 implementer，以測試先行實作 plan，最後跑 adversary 與完整 package 測試，全數通過才進入審查。 |
+| [`closing-review`](skills/closing-review/README.md) | 跑收尾審查——視需要先做 acceptance testing，再由審查者審查通過 Build 檢查的內容——並產生 `docs/loom/<change-id>/attestation.json`。 |
 | [`ship`](skills/ship/README.md) | 驗證 attestation、push、開 PR、確認必要的 checks（決策點 ③）。開 PR 不等於合併；在你接受結果或要求把變更做到合併之後，才透過 land 合併。 |
 | [`maintain`](skills/maintain/README.md) | 重現發生在進行中未合併變更之外的事故，掛到相符的 open intent 或新建一份，再交給 `write-plan`。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 選配的入口路由，替一般 Loom 請求挑站；每個站仍可直接呼叫。 |

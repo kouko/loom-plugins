@@ -181,6 +181,25 @@ def test_build_runs_the_suite_through_the_checker_and_review_reruns_on_change() 
     assert "runs the package suite again when functional content" in (REVIEW_GUIDES / "finalization.md").read_text(encoding="utf-8")
 
 
+INTEGRATION = " ".join((BUILD_GUIDES / "integration.md").read_text(encoding="utf-8").split())
+
+
+def test_build_order_starts_the_suite_last_and_overlaps_only_acceptance() -> None:
+    steps = ("sync-trunk`", "`loom-code:adversary`", "Fix its findings", "then run each committed adversarial program",
+             "package-tests <change-id>", "call `loom-code:closing-review` while the suite runs", "When the suite ends")
+    places = [INTEGRATION.index(step) for step in steps]
+    assert places == sorted(places)
+    assert "Meanwhile write nothing in the worktree, make no commit and keep HEAD" in INTEGRATION
+
+
+def test_build_hands_nothing_to_review_before_the_suite_passes() -> None:
+    verify = " ".join(BUILD.split("## 3. Verify integration", 1)[1].split())
+    assert ("does not hand off content for review until every adversarial program and the complete "
+            "package suite have passed, unless the user skipped that check") in verify
+    assert "Acceptance testing alone may start while that suite still runs" in verify
+    assert "plain-words" not in verify
+
+
 WRITE_SPEC = (ROOT / "loom-design/skills/write-spec/SKILL.md").read_text(encoding="utf-8")
 ACCEPTANCE_TESTER = (ROOT / "loom-code/agents/acceptance-tester.md").read_text(encoding="utf-8")
 

@@ -536,9 +536,11 @@ def graduated_probe_programs(repo: Path, head_sha: str, change_id: str) -> list[
 
 
 def check_adversarial_proportionate(
-    repo: Path, head_sha: str, change_id: str, artifacts: Iterable[str] = ()
+    repo: Path, head_sha: str, change_id: str, artifacts: Iterable[str] = (),
+    graduated: list[str] | None = None,
 ) -> list[tuple[str, str]]:
-    """Recompute the probe-program cap and the `concern:` line from the tree.
+    """Recompute the probe-program cap and the `concern:` line from the tree,
+    and return every breach of either.
 
     The cap keeps the adversary's output proportionate to one change; the
     `concern:` line makes each program say what kind of defect it defends
@@ -554,17 +556,21 @@ def check_adversarial_proportionate(
     A program the change commits somewhere else in its store is still refused
     rather than left uncounted; that check stays scoped to the store, since a
     graduated program's whole point is to live outside it.
+
+    A caller that already holds `graduated_probe_programs`' answer passes it
+    as ``graduated``: that listing collects the suite once per candidate.
     """
     rule = "adversarial.proportionate"
     stored = committed_probe_programs(repo, head_sha, change_id)
     expected = probe_directory(change_id)
-    misplaced = [path for path in stored if not path.startswith(expected)]
-    if misplaced:
-        return [(rule, f"{misplaced[0]} is a program in this change's store outside "
+    problems = [(rule, f"{path} is a program in this change's store outside "
                        f"{expected}, where the cap and the `concern:` line cannot "
-                       f"see it; commit probe programs there")]
+                       f"see it; commit probe programs there")
+                for path in stored if not path.startswith(expected)]
     counted = dict.fromkeys(stored)
-    for path in graduated_probe_programs(repo, head_sha, change_id):
+    if graduated is None:
+        graduated = graduated_probe_programs(repo, head_sha, change_id)
+    for path in graduated:
         counted[path] = None
     for artifact in artifacts:
         artifact = artifact.strip()
@@ -572,15 +578,49 @@ def check_adversarial_proportionate(
             counted[artifact] = None
     programs = sorted(counted)
     if len(programs) > MAX_PROBE_PROGRAMS:
-        return [(rule, f"{len(programs)} probe programs for this change "
-                       f"(committed under its store, executed by finalize-review, "
-                       f"or graduated into the package suite); at most "
-                       f"{MAX_PROBE_PROGRAMS} are allowed")]
-    for path in programs:
-        if not _carries_concern(repo, head_sha, path):
-            return [(rule, f"{path} carries no non-empty `concern:` line in its "
-                           f"first {CONCERN_HEAD_LINES} lines")]
-    return []
+        problems.append((rule, f"{len(programs)} probe programs for this change "
+                               f"(committed under its store, executed by finalize-review, "
+                               f"or graduated into the package suite); at most "
+                               f"{MAX_PROBE_PROGRAMS} are allowed"))
+    problems += [(rule, f"{path} carries no non-empty `concern:` line in its "
+                        f"first {CONCERN_HEAD_LINES} lines")
+                 for path in programs if not _carries_concern(repo, head_sha, path)]
+    return problems
+
+
+def collected_nothing(returncode: int, output: str) -> bool:
+    """Whether a pytest run reports 0 tests, with none skipped or deselected."""
+    return returncode == 5 and bool(re.search(r"(?m)^(collecting \.{3} )?collected 0 items *$", output))
+
+
+def declared_tests(repo: Path, path: str, source: str | None, command: str) -> bool | None:
+    """Whether pytest collects a test from a Python file that only imports,
+    defines and assigns (or is a conftest.py), so running it bare checks
+    nothing; False makes it a support file, which need not be supplied. None: the
+    file does more, or pytest could not tell. Pytest runs under the interpreter
+    of the Python `command`; it imports the file and runs no test.
+    Accepted limit: a check hidden in an assignment's call is not noticed."""
+    if source is None or not path.endswith(".py"):
+        return None
+    declares = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import,
+                ast.ImportFrom, ast.Assign, ast.AnnAssign, ast.Pass)
+    try:
+        if not all(isinstance(node, declares)
+                   or isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                   for node in ast.parse(source).body) and Path(path).name != "conftest.py":
+            return None
+        tokens = argv_for(command)
+        python = tokens[:len(tokens) - len(_python_argv(tokens)) + 1]
+        # -vv keeps the "collected" line, which also counts skips, under a configured -q.
+        result = subprocess.run(
+            [*python, "-m", "pytest", "--collect-only", "-vv", "--color=no", path], cwd=repo,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}, capture_output=True,
+            text=True, errors="replace", timeout=60)
+    except (SyntaxError, ValueError, RecursionError, OSError, subprocess.TimeoutExpired):
+        return None
+    if collected_nothing(result.returncode, result.stdout):
+        return False
+    return True if result.returncode == 0 else None
 
 
 def stored_probe_programs(repo: Path, head_sha: str, change_id: str) -> int:

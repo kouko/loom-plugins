@@ -122,8 +122,7 @@ guards refuse them and they can destroy uncommitted work.
 
 ## Recording
 
-Build's hand-off names every committed program, and Build re-runs each one on
-every fix loop. Closing review supplies them to `finalize-review`, which
+Build's hand-off names every committed program. Closing review supplies them to `finalize-review`, which
 executes each one and records the command, artifact, functional-content digest
 and observed result in the generated attestation:
 
@@ -152,11 +151,11 @@ For another runner, record the command in exactly one of these forms
 (`<A>` = the artifact; `[w]` = an optional `npx`, `npx --yes`, `pnpm exec`,
 `pnpm` or `yarn` launcher, or `bundle exec` for rspec and minitest; a runner
 or launcher is recognised by its file name, so a full path such as
-`/opt/homebrew/bin/go` counts as `go`; any form may start with
-`env NAME=value...`, except that an assignment to a runner-configuration
-variable such as `GOFLAGS`, `NODE_OPTIONS` or `PYTEST_ADDOPTS` is refused,
-while an `env` option such as `env -i` makes the command one no row claims,
-so it needs a reviewer confirmation):
+`/opt/homebrew/bin/go` counts as `go`; any form below, but no pytest or shell
+command, may start with `env NAME=value...`, except that an assignment to a
+runner-configuration variable such as `GOFLAGS`, `NODE_OPTIONS` or
+`PYTEST_ADDOPTS` is refused, while an `env` option such as `env -i` is refused
+for a `.py` or `.sh` artifact and otherwise needs a reviewer confirmation):
 
 | Runner | Accepted command |
 |---|---|
@@ -190,28 +189,18 @@ is a claimed runner in another form. Any other command (for example
 confirmation that closing review obtains. The `concern:` line may use the
 language's line comment (`//`).
 
-A reused Swift file outside the change's store on the text route always needs a
-reviewer confirmation. Name an XCTest case, or a Swift Testing test whose
-unqualified name has one declaration across the committed Swift files;
-display-name and parameterized output is refused. Reuse in another language with
+Reuse in a language other than Swift with
 an unsupported collector is refused, and so is any supported collection error or
 confirmed non-membership.
 
-## Native evidence and hand-off
+For a reused Swift file or a completed Xcode result, first read
+[Swift and Xcode evidence](swift-evidence.md).
 
-For completed Xcode bundles, hand off the native-result declaration
-`{"command":"native-xcresult","artifact":"<committed Swift source>",
-"native_result":{"bundle":"<xcresult path>","target":"<target>","test_id":"<nodeIdentifier>"}}`
-and committed build/run provenance for independent `native_run` confirmation.
-This route checks pinned structured outcomes and target-qualified identity;
-it needs no source_to_test or global method-name uniqueness. The reviewer
-independently inspects committed build/run provenance. Native known negatives,
-unknown formats and incomplete results cannot fall back to text confirmation.
+## Evidence and hand-off
 
 - Record every attempt that failed to break anything, for every artifact
   type — that is what makes the attempts an eval rather than an anecdote.
-- Executable `command` must be re-runnable by someone else in a clean tree;
-  `native-xcresult` instead declares ingestion of a completed bundle and starts no test.
+- Executable `command` must be re-runnable by someone else in a clean tree.
 - Every probe program carries a `concern:` line among its first lines, naming
   in free text the kind of defect it defends against. The checker rule
   `adversarial.proportionate` refuses a program without one.
@@ -230,6 +219,4 @@ unknown formats and incomplete results cannot fall back to text confirmation.
   user deliberately defeating one of loom's own internal rules (a budget, a
   cap, a check) could trigger is rated `nit` and so recorded as a known
   limitation; a finding reachable by untrusted input, including a deliberate
-  attacker, or without that intent keeps its severity. Build fixes every fatal or
-  important finding before hand-off and lists any left unresolved in its
-  hand-off, and closing review passes those into the `findings` input of `finalize-review`.
+  attacker, or without that intent keeps its severity.

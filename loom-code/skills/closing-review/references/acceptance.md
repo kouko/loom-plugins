@@ -5,15 +5,14 @@ and in a Ship close-out; otherwise omit the report, even for an
 executable, non-narrow change. The checker cannot judge that omission: the
 station and reviewers must require independent evidence when needed.
 Dispatch the `loom-code:acceptance-tester` agent fresh-context, never an agent
-that touched any part of the change. It writes
+that touched any part of the change, with the
+[report format](acceptance-test-report.md). It writes
 `docs/loom/<change-id>/acceptance-test-report.md` and
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. Commit the report
 and its evidence before `finalize-review`, which reads the tested commit from
 the report's `Tried on ... at <sha>` line. Later valid edits to the
 report or to files directly under the change's `evidence/` keep the functional
 digest; files in its subdirectories, such as probe programs, change it.
-When `acceptance-test` is skipped by the user's plain-words
-instruction, run no acceptance testing.
 When `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,
 every step skipped by instruction, read from the committed
 `skipped-by-instruction:` lines and described in plain words by what it would
@@ -26,3 +25,11 @@ severity dismissed after the tester's last dispatch, when Ship comes next, is
 listed in the pull request's Verification section instead. On a re-dispatch after a
 fix, also pass the earlier report and evidence file paths and the fix's commit range. The
 tester's steps 6-7 govern the suite row and what is re-tested.
+
+When Build's hand-off reports its complete package suite still running, start
+testing now. Until the suite ends, write nothing in the worktree, make no
+commit and do not move HEAD: hand the tester a directory outside the
+repository for its files. When the suite passes, place them at the paths above
+and commit them. On any other end, return the change to Build, keep them, and
+re-dispatch after the fix as a re-test against them. Re-test in the same way
+when a later trunk sync changes the content.

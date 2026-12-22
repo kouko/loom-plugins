@@ -20,6 +20,8 @@ import yaml
 
 _LOW_RISK_DOC_EXTENSIONS = frozenset({".md", ".mdx", ".rst", ".txt"})
 _OUTSIDE_FAMILIES = {"claude": "anthropic", "codex": "openai", "gemini": "google"}
+_VENDOR_NAMES = {"anthropic": {"anthropic", "claude"},
+                 "openai": {"openai", "codex"}, "google": {"google", "gemini"}}
 _DOC_DIMENSIONS = frozenset({
     "omission", "ambiguity", "inconsistency", "incorrect-fact",
     "missing-population", "deletion-first",
@@ -206,6 +208,39 @@ def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = N
     return _OUTSIDE_FAMILIES[match.group(1)] if match else None
 
 
+def _from_family(verdicts: list[dict], family: str) -> list[dict]:
+    return [v for v in verdicts
+            if str(v.get("vendor", "")).casefold() in _VENDOR_NAMES[family]]
+
+
+def outside_composition_problems(verdicts: list[dict], family: str | None) -> list[str]:
+    """Why these reviewers cannot satisfy the outside selection, whether they
+    are planned or have returned. `outside_verdict_failure` refuses on the
+    first reason; `finalize-review --check` reports all of them."""
+    if family is None:
+        return []
+    problems = []
+    outside = _from_family(verdicts, family)
+    if not outside:
+        problems.append("selected outside vendor has no reviewer verdict")
+    if len(outside) == len(verdicts):
+        problems.append("outside verdict has no distinct incumbent vendor verdict")
+    lenses = {str(v.get("lens", "")).strip() for v in verdicts}
+    if len(lenses) != 1 or not next(iter(lenses)):
+        problems.append("outside and incumbent verdicts must use the same review lens")
+    if len(outside) > 1:
+        problems.append("selected outside execution needs exactly one attributed verdict")
+    return problems
+
+
+def unknown_lens_problems(verdicts: list[dict]) -> list[str]:
+    """Why planned reviewers' lenses are not ones the reviewer contract has.
+    A blank lens is `outside_composition_problems`' to judge."""
+    lenses = {str(v.get("lens", "")).strip() for v in verdicts} - {""}
+    return [f"unknown review lens {lens!r}; use one of {', '.join(sorted(_REVIEW_DIMENSIONS))}"
+            for lens in sorted(lenses - set(_REVIEW_DIMENSIONS))]
+
+
 def outside_verdict_failure(
     verdicts: list[dict], family: str | None, head_sha: str, *,
     repo: Path | None = None, change_id: str | None = None,
@@ -214,21 +249,10 @@ def outside_verdict_failure(
     """A selected outside opinion must coexist with an incumbent opinion."""
     if family is None:
         return None
-    vendors = {str(v.get("vendor", "")).casefold() for v in verdicts}
-    aliases = {"anthropic": {"anthropic", "claude"},
-               "openai": {"openai", "codex"}, "google": {"google", "gemini"}}
-    outside = aliases[family]
-    if not vendors.intersection(outside):
-        return "selected outside vendor has no reviewer verdict"
-    if not vendors.difference(outside):
-        return "outside verdict has no distinct incumbent vendor verdict"
-    lenses = {str(v.get("lens", "")).strip() for v in verdicts}
-    if len(lenses) != 1 or not next(iter(lenses)):
-        return "outside and incumbent verdicts must use the same review lens"
-    matched = [v for v in verdicts if str(v.get("vendor", "")).casefold() in outside]
-    if len(matched) != 1:
-        return "selected outside execution needs exactly one attributed verdict"
-    verdict = matched[0]
+    problems = outside_composition_problems(verdicts, family)
+    if problems:
+        return problems[0]
+    [verdict] = _from_family(verdicts, family)
     target = verdict.get("review_target_sha")
     if not isinstance(target, str) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", target):
         return "selected outside execution has no concrete review target SHA"
@@ -295,9 +319,7 @@ def attach_outside_receipt(
     if family is None:
         return verdicts, None
     prepared = [item.copy() for item in verdicts]
-    aliases = {"anthropic": {"anthropic", "claude"},
-               "openai": {"openai", "codex"}, "google": {"google", "gemini"}}
-    outside = [v for v in prepared if str(v.get("vendor", "")).casefold() in aliases[family]]
+    outside = _from_family(prepared, family)
     if len(outside) != 1:
         return prepared, "selected outside execution needs exactly one attributed verdict"
     verdict = outside[0]

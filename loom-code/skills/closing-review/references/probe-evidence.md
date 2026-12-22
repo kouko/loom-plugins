@@ -2,8 +2,8 @@ Build's hand-off gives each command in its accepted form; `finalize-review`
 refuses a `.py` or `.sh` artifact in any other form. Obtain a reviewer
 confirmation when:
 
-- the artifact is not `.py` or `.sh`, and its command neither executes it
-  directly nor is a listed runner (go, deno, bun, cargo, jest, vitest, mocha,
+- the artifact is not `.py` or `.sh`, and its command, `native-xcresult` aside,
+  neither executes it directly nor is a listed runner (go, deno, bun, cargo, jest, vitest, mocha,
   rspec or phpunit with any subcommand; unittest; `node --test`; `ruby` on a
   `*_test.rb` or `test_*.rb` file); any `env` before direct execution, or an
   `env` option such as `env -i` before a runner, makes it such a command;
@@ -22,3 +22,10 @@ suite passing. An unqualified Swift Testing name must have one declaration
 across the committed Swift files; display-name and parameterized output is
 refused. A zero-test summary from another framework does not override these
 positive lines.
+
+Before preparing the round's packets, run once at HEAD each adversarial
+program that uses a listed runner or meets a case above, writing its
+combined output to a temporary directory outside the repository. Hand the
+reviewers those output paths together with the commit they ran at, HEAD (the
+packet's `review_target_sha`); a returned confirmation's `reviewed_sha` names
+that commit, never the packet's diff base.

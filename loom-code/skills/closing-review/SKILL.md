@@ -16,6 +16,20 @@ compaction.
 `closing-review` decides whether the completed functional content is ready. It produces
 `docs/loom/<change-id>/attestation.json`; agents never edit that file by hand.
 
+Work through §1–5 in order. Read each applicable procedure in full before its
+trigger below; section numbers in procedures refer to this entry.
+
+| Procedure | When to read | Instructions |
+|---|---|---|
+| absence-recovery | Whenever a required adversarial program, acceptance report or attestation is missing, including on re-entry | [Procedure](references/absence-recovery.md) |
+| acceptance | Before deciding whether to run acceptance testing, including skips and re-dispatch | [Procedure](references/acceptance.md) |
+| convergence | Before the first review and before resuming or retrying any round | [Procedure](references/convergence.md) |
+| dispatch | Before computing reviewer count or preparing packets in each round | [Procedure](references/reviewer-dispatch.md) |
+| fixes | Before any fix for review or acceptance findings | [Procedure](references/fixes.md) |
+| graduation | When this change has committed probe programs, before finalization | [Procedure](references/graduation.md) |
+| finalization | Before preparing the planned or final review input | [Procedure](references/finalization.md) |
+| refusal | When finalization refuses, before retrying or routing a fix | [Procedure](references/refusal.md) |
+
 ## 1. Establish the content
 
 When a factual contradiction could change a review conclusion, use
@@ -37,11 +51,18 @@ independent acceptance testing, formerly called "blind run"). A change that look
 narrow is no reason to skip; finalization decides that. Tell the user in one
 line which step is skipped, append `skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's
 `## Risks`, or to the intent's `## Constraints` when plan is absent or
-skipped, and commit it before dependent checks. Commit it before reviewers
-read the final digest, because it changes the digest; a later commit is
-harmless only when the skip sends the change to Ship unattested (§5).
+skipped, and commit it before dependent checks and before reviewers read the
+final digest, which it changes; a later commit is harmless only when the skip
+sends the change to Ship unattested.
 
-## 2. Compute review depth
+What each skip changes:
+
+- `acceptance-test`: run no acceptance testing.
+- `reviewers`: dispatch no reviewer and pass no `verdicts`.
+- `adversarial`: omit the `adversarial` input.
+- Any of `reviewers`, `adversarial` or `package-tests`: skip `finalize-review`
+  and its early check, leave the change unattested, tell the user in one line that
+  the PR will show `verification absent`, and hand the change to Ship.
 
 Use the confirmed intent when spec or plan is skipped. Give reviewers and
 testers the retained artifact paths and omitted steps; apply Acceptance
@@ -51,10 +72,12 @@ only when that artifact is retained; use the intent's Constraints for a
 record otherwise assigned to plan Risks. Missing skipped artifacts require
 no recovery; all retained verification still applies.
 
-Before every host-native dispatch, the station must resolve the model-and-effort
+## 2. Compute review depth
+
+Before every host-native dispatch, and for a second-vendor reviewer, the
+station must resolve the model-and-effort
 profile as the [shared dispatch profile](references/dispatch-profile.md)
-defines and apply its result. Repeat this resolution for every reviewer,
-second-vendor reviewer, and acceptance tester dispatch. `<loom-code>` (this plugin's
+defines and apply its result. `<loom-code>` (this plugin's
 root) is `${CLAUDE_PLUGIN_ROOT}` on Claude Code; on any other host it is the
 directory two levels above this SKILL.md.
 
@@ -64,58 +87,43 @@ On Antigravity CLI or OpenCode, map tool and agent names with
 
 Before dispatching reviewers in Round 1, run
 `"<loom-code>/scripts/loom-python" --repair sync-trunk` from the change
-worktree. When it reports `up to date`, continue. When it reports
-`content changed`, dispatch no reviewer and return to `loom-code:build` to re-run the
-complete package suite through `package-tests <change-id>` and the existing adversarial programs, then start
-Round 1 again. When it prints `WARN review.sync`, state the warning in the
-round report and continue. When it prints `BLOCK review.sync`, dispatch no
-reviewer and return the change to Build. Any other result, including exit 2,
-dispatches no reviewer and reports the printed message. Run it before
-acceptance testing (§3), so acceptance testing exercises the synced content.
+worktree, before acceptance testing (§3), so that exercises the synced content.
+Only when Build's package suite is still running, start §3 first and run it
+after the suite has passed. Dispatch reviewers only on the first two results:
+
+- `up to date`: continue.
+- `WARN review.sync`: state the warning in the round report and continue.
+- `content changed`: return to `loom-code:build` to re-run the complete package
+  suite through `package-tests <change-id>` and the existing adversarial
+  programs, then start Round 1 again.
+- `BLOCK review.sync`: return the change to Build.
+- Any other result, including exit 2: report the printed message.
 
 Before dispatching reviewers in any round, confirm on the current functional
 content (a committed acceptance test report aside) that Build's hand-off reports the
-complete package suite passing or `package-tests` is skipped by the user's plain-words
-instruction, and that it
-reports every adversarial program passing or `adversarial` is skipped by the user's
-plain-words instruction, each
-skip waiving only its own check. When that hand-off reports a check failing, return the change to
+complete package suite passing, unless the user skipped `package-tests`, and
+every adversarial program passing, unless the user skipped `adversarial`; each
+skip waives only its own check. When that hand-off reports a check failing, return the change to
 Build and dispatch no reviewer. Reviewers read only content whose Build
-mechanical checks passed.
+mechanical checks passed; a suite still running has not passed.
 
 For missing required items, suspend dispatch and follow absence recovery.
-Stop for an unanswered decision, failed recovery or exhausted entry limit.
 
 ## 3. Run acceptance testing before reviewers
 
-Read each applicable procedure in full before its trigger below. Section
-numbers in procedures refer to this entry. Resolve dispatch profiles for
-testers and reviewers as required in §2.
+When acceptance testing is needed, finish it and commit its report before
+dispatching the first reviewers.
 
-| Procedure | When to read | Instructions |
-|---|---|---|
-| absence-recovery | Whenever a required adversarial program, acceptance report or attestation is missing, including on re-entry | [Procedure](references/absence-recovery.md) |
-| acceptance | Before deciding whether to run acceptance testing, including skips and re-dispatch | [Procedure](references/acceptance.md) |
-| convergence | Before the first review and before resuming or retrying any round | [Procedure](references/convergence.md) |
-| dispatch | Before computing reviewer count, choosing vendors or preparing packets in each round, including skips | [Procedure](references/reviewer-dispatch.md) |
-| fixes | Before any fix for review or acceptance findings | [Procedure](references/fixes.md) |
-| graduation | When Build hands off committed probe programs, before finalization | [Procedure](references/graduation.md) |
-| finalization | Before preparing finalization input or handling a skipped prerequisite | [Procedure](references/finalization.md) |
-| refusal | When finalization refuses, before retrying or routing a fix | [Procedure](references/refusal.md) |
+## 4. Dispatch reviewers within one bounded episode
 
-When acceptance testing is needed, finish it and commit its report (§3) before
-dispatching the first reviewers. Use the [report format](references/acceptance-test-report.md)
-for independent testing. Then apply the convergence and dispatch procedures
-with the [review lenses](references/lenses.md).
+Apply the episode limits before dispatch. Stop at `NON_CONVERGENT` or
+`EXECUTION_FAILED`. Return fixes to `loom-code:build` and repeat §2–4 on
+the fixed content within the same limits.
 
-For text probes, read [which results need a reviewer confirmation](references/probe-evidence.md)
-before preparing reviewer packets.
-
-When the handoff includes an existing completed Xcode result, read
-[the complete native-confirmation procedure](references/native-confirmations.md)
-in full before assembling reviewer packets or finalization inputs. Known
-negative, incomplete or unsupported native results cannot fall back to text
-confirmation. Without a native result, do not load that procedure.
+Unless reviewers are skipped, a second vendor is selected by any of: the
+standing fixed CLI, the per-change `ask` answer, a committed
+`user-decided — second-vendor selection-confirmed: <vendor>` plan line, or a
+direct user request naming an outside coding agent for the active code branch.
 
 <!-- gate: review.external-dispatch -->
 For a selected outside reviewer, read [the complete external-dispatch procedure](references/external-dispatch.md)
@@ -126,26 +134,22 @@ raw-result validation; execution success alone supplies no verdict. Preserve
 fresh authorization for every repeat outside execution; never silently retry.
 <!-- /gate -->
 
-## 4. Converge within one bounded episode
+Read these only when they apply, before preparing reviewer packets:
 
-Apply the episode limits before dispatch. Stop at `NON_CONVERGENT` or
-`EXECUTION_FAILED`. Return fixes to `loom-code:build` and repeat §2–4 on
-the fixed content within the same limits.
+- [Which results need a reviewer confirmation](references/probe-evidence.md):
+  a program is neither `.py` nor `.sh`, or its command runs `unittest`.
+- [Native confirmations](references/native-confirmations.md): the handoff
+  includes an existing completed Xcode result.
 
 ## 5. Finalize
 
 Closing review dispatches no adversary and creates no adversarial program. It
 passes the path and command of each program Build's hand-off names to
-`finalize-review`, which executes it; do not record a claimed result. When
-`adversarial` is skipped by the user's plain-words instruction, omit the
-`adversarial` input.
-
-Once permitted, finalize and hand off to Ship in this turn unless a stop
-condition applies. Resolve any refusal before proceeding.
+`finalize-review`, which executes it; do not record a claimed result. Resolve
+any refusal before proceeding.
 
 ## Handoff
 
 Report the reviewers, executed commands, functional digest, and unresolved
 findings. Also report every finding of severity `important` or worse
-dismissed after the acceptance tester's last dispatch, with its reason. On
-PASS, hand the matching attestation to `loom-code:ship`.
+dismissed after the acceptance tester's last dispatch, with its reason.

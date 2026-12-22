@@ -26,7 +26,7 @@ Return this review finding to loom-code:build and fix every matching instance wi
 
 - Behavior changes follow a failing-test, implementation, passing-test cycle unless the user has explicitly instructed a supported skip.
 - Implementers write the change; a separate adversary tries to break it. Closing reviewers do not review their own implementation.
-- Build never creates or edits the review attestation. Required failing checks are resolved before handoff to closing-review.
+- Build never creates or edits the review attestation. Required failing checks are resolved before review.
 
 ## Related skills
 
