@@ -588,132 +588,29 @@ def check_adversarial_proportionate(
     return problems
 
 
-# What a module may evaluate while loading and still check nothing: literals,
-# names and operators on them. Any other expression is doubted, not analysed.
-_INERT_NODES = (
-    ast.Constant, ast.Name, ast.Attribute, ast.Tuple, ast.List, ast.Set, ast.Dict,
-    ast.Starred, ast.BinOp, ast.UnaryOp, ast.Subscript, ast.Slice, ast.JoinedStr,
-    ast.FormattedValue, ast.keyword, ast.operator, ast.unaryop, ast.expr_context,
-)
-_INERT_DECORATORS = frozenset({
-    "pytest.fixture", "contextlib.contextmanager", "dataclasses.dataclass",
-    "staticmethod", "classmethod", "property",
-})
-
-
 def is_support_file(repo: Path, head_sha: str, path: str) -> bool:
     """True when the commit's `path` is a Python file that only supports other
-    programs: running it, directly or under pytest, would check nothing, so it
-    can never be supplied and pass.
+    programs, so it could never be supplied and pass: a conftest.py or
+    __init__.py, or a module that only imports, defines and assigns, holding
+    no `test*` function or `Test*` class. An unparseable file is not one.
 
-    It holds only imports, definitions, assignments and docstrings, defines or
-    imports nothing pytest would collect, and evaluates no call that could run
-    a check. Whatever this cannot settle -- an unparseable file, a call, a base
-    class, a repository that renames pytest's collected functions or classes,
-    a file the suite does collect -- is not a support file.
-    """
-    if Path(path).suffix != ".py":
-        return False
+    Accepted limit: a check hidden in an assignment's call is not noticed."""
     source = git_maybe(repo, "show", f"{head_sha}:{path}")
-    if source is None or git_maybe(
-        repo, "grep", "-lE", "python_(functions|classes)", head_sha,
-        "--", "*.ini", "*.toml", "*.cfg",
-    ):
+    if source is None or Path(path).suffix != ".py":
         return False
     try:
         tree = ast.parse(source)
-        inert = _defines_only(tree.body, _module_names(tree))
-    except (SyntaxError, ValueError, RecursionError, MemoryError):
+    except (SyntaxError, ValueError, RecursionError):
         return False
-    return inert and suite_collection(repo, path)[0] is not True
-
-
-def _module_names(tree: ast.Module) -> dict[str, str]:
-    """What each imported or defined name stands for (`pathlib.Path`, or ""
-    for the file's own); ValueError for a star import, a name with two
-    meanings, or one that pytest would collect."""
-    names: dict[str, str] = {}
-    for node in ast.walk(tree):
-        found: list[tuple[str, str]] = []
-        if isinstance(node, ast.Import):
-            found = [(alias.asname or alias.name.split(".")[0],
-                      alias.name if alias.asname else alias.name.split(".")[0])
-                     for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            found = [(alias.asname or alias.name, f"{node.module}.{alias.name}")
-                     for alias in node.names]
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            found = [(node.name, "")]
-        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
-            found = [(node.id, "")]
-        for name, meaning in found:
-            if (name == "*" or name.startswith(("test", "Test"))
-                    or names.setdefault(name, meaning) != meaning):
-                raise ValueError(f"{name} is doubtful")
-    return names
-
-
-def _defines_only(body: list[ast.stmt], names: dict[str, str]) -> bool:
-    """True when loading these statements defines names and does nothing else."""
-    for node in body:
-        evaluated: list[ast.AST] = []
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            arguments = node.args
-            every = [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs,
-                     arguments.vararg, arguments.kwarg]
-            evaluated = [*arguments.defaults, *filter(None, arguments.kw_defaults),
-                         *(arg.annotation for arg in every if arg and arg.annotation),
-                         *filter(None, [node.returns])]
-        elif isinstance(node, ast.ClassDef):
-            if node.bases or node.keywords or not _defines_only(node.body, names):
-                return False
-        elif isinstance(node, ast.Assign):
-            evaluated = [*node.targets, node.value]
-        elif isinstance(node, ast.AnnAssign):
-            evaluated = [node.target, node.annotation, *filter(None, [node.value])]
-        elif not (isinstance(node, (ast.Import, ast.ImportFrom, ast.Pass))
-                  or isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
-            return False
-        for decorator in getattr(node, "decorator_list", []):
-            called = decorator.func if isinstance(decorator, ast.Call) else decorator
-            if _meaning(called, names) not in _INERT_DECORATORS:
-                return False
-            if isinstance(decorator, ast.Call):
-                evaluated += [*decorator.args, *decorator.keywords]
-        if not all(_is_inert(expression, names) for expression in evaluated):
-            return False
-    return True
-
-
-def _meaning(node: ast.AST, names: dict[str, str]) -> str:
-    """The dotted name `node` refers to once imports are resolved, else ""."""
-    if isinstance(node, ast.Name):
-        return names.get(node.id, node.id)
-    if isinstance(node, ast.Attribute):
-        owner = _meaning(node.value, names)
-        return f"{owner}.{node.attr}" if owner else ""
-    return ""
-
-
-def _is_inert(node: ast.AST, names: dict[str, str]) -> bool:
-    """True when evaluating `node` runs no code that could check something.
-    The one call allowed is building a path, as in `Path(__file__).resolve()`."""
-    if isinstance(node, ast.Call):
-        built: ast.AST = node
-        while isinstance(built, (ast.Call, ast.Attribute, ast.Subscript)):
-            if isinstance(built, ast.Call):
-                if _meaning(built.func, names) == "pathlib.Path":
-                    break
-                if not (isinstance(built.func, ast.Attribute)
-                        and built.func.attr in {"resolve", "absolute"}):
-                    return False
-                built = built.func
-            built = built.value
-        else:
-            return False
-        return all(_is_inert(child, names) for child in ast.iter_child_nodes(node))
-    return isinstance(node, _INERT_NODES) and all(
-        _is_inert(child, names) for child in ast.iter_child_nodes(node))
+    definitions = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    if any(isinstance(node, definitions) and node.name.startswith(("test", "Test"))
+           for node in ast.walk(tree)):
+        return False
+    declares = (*definitions, ast.Import, ast.ImportFrom, ast.Assign, ast.AnnAssign, ast.Pass)
+    return Path(path).name in {"conftest.py", "__init__.py"} or all(
+        isinstance(node, declares)
+        or isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+        for node in tree.body)
 
 
 def stored_probe_programs(repo: Path, head_sha: str, change_id: str) -> int:

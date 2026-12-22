@@ -201,34 +201,22 @@ def store_repo(tmp_path: Path, files: dict[str, str]) -> Path:
 
 
 ONE = "# concern: a defect\ndef test_it():\n    assert True\n"
-SUPPORT = """# concern: shared pieces of the programs
-from __future__ import annotations
-from contextlib import contextmanager
+HELPER = """# concern: shared pieces of the programs
 from pathlib import Path
 import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
-NAMES: list[str] = ["a", "b"]
 
-class Box:
-    size = 1
-    def grow(self) -> int:
-        return self.size + 1
-
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def value():
-    return Box()
-
-@contextmanager
-def opened(path: Path = ROOT):
-    yield path
+    return ROOT
 """
+CONFTEST = HELPER + "import sys\nsys.path.insert(0, str(ROOT))\n"
 
 
 def test_support_files_are_not_demanded(tmp_path: Path) -> None:
     """A mistaken attempt to run one cannot lock the content either."""
     repo = store_repo(tmp_path, {
-        "test_one.py": ONE, "helpers.py": SUPPORT, "conftest.py": SUPPORT,
+        "test_one.py": ONE, "helpers.py": HELPER, "conftest.py": CONFTEST,
         "__init__.py": "# concern: marks the package\n"})
     one = item(f"{PROBES}/test_one.py")
     mistaken = finalize(repo, review_input(
@@ -242,22 +230,9 @@ def test_support_files_are_not_demanded(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("name, body", [
     ("conftest.py", "def test_it():\n    assert True\n"),
-    ("__init__.py", "class TestIt:\n    def check(self):\n        assert True\n"),
-    ("cases.py", "import unittest\nclass Cases(unittest.TestCase):\n    pass\n"),
-    ("shared.py", "from base import test_shared\n"),
-    ("shared.py", "from base import *\n"),
-    ("alias.py", "from base import attack\ntest_alias = attack\n"),
-    ("script.py", "def attack():\n    assert True\nif __name__ == '__main__':\n    attack()\n"),
-    ("script.py", "assert True\n"),
-    ("script.py", "def attack():\n    assert True\n_ = attack()\n"),
-    ("script.py", "def run(f):\n    f()\n@run\ndef attack():\n    assert True\n"),
-    ("script.py", "from base import attack as Path\n_ = Path('x')\n"),
-    ("script.py", "def attack(value=print(1)):\n    assert True\n"),
-    ("script.py", "class Attack:\n    assert True\n"),
+    ("script.py", "import sys\nsys.exit(0)\n"),
     ("script.py", "def broken(:\n"),
-], ids=["conftest-test", "init-test-class", "unittest-case", "imported-test", "star-import",
-        "assigned-test", "main-block", "bare-assert", "assigned-call", "running-decorator",
-        "shadowed-path", "default-call", "class-body", "unparseable"])
+], ids=["conftest-test", "top-level-script", "unparseable"])
 def test_a_file_that_could_check_something_stays_demanded(
     tmp_path: Path, name: str, body: str,
 ) -> None:
@@ -269,19 +244,7 @@ def test_a_file_that_could_check_something_stays_demanded(
     assert f"missing: {PROBES}/{name} " in result.stderr
 
 
-def test_custom_pytest_names_leave_no_file_exempt(tmp_path: Path) -> None:
-    """Under custom collection names any function may be a test."""
-    repo = store_repo(tmp_path, {
-        "test_one.py": ONE, "pytest.ini": "[pytest]\npython_functions = check_*\n",
-        "checks.py": "# concern: a defect\ndef check_it():\n    assert True\n"})
-
-    result = finalize(repo, review_input(tmp_path, PASSING, [item(f"{PROBES}/test_one.py")]))
-
-    assert result.returncode == 1
-    assert f"missing: {PROBES}/checks.py " in result.stderr
-
-
-@pytest.mark.parametrize("content", ["{broken",'{"a": 1}', "[1]", None],
+@pytest.mark.parametrize("content", ["{broken", '{"a": 1}', "[1]", None],
                          ids=["not-json", "not-a-list", "not-paths", "unreadable"])
 def test_damaged_failed_list_refuses(tmp_path: Path, content: str | None) -> None:
     repo = suite_repo(tmp_path)

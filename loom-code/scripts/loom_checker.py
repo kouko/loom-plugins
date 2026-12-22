@@ -486,11 +486,10 @@ handoff. Where required, copy the reviewer's probe confirmation as
                  "quote": "<whole output lines naming this probe>"}.
 Supply every program this change stored or graduated into the suite; a new
 suite test with a `concern:` line counts as one, so supply it with its command.
-A Python file that only supports programs, such as a conftest.py of fixtures,
-is not demanded: it holds only imports, definitions, assignments and docstrings,
-defines no test and runs nothing when loaded. It still needs its `concern:` line
-and counts toward the cap. A program that started and did not pass, for any
-reason including a timeout, is listed under the Git common directory in
+A conftest.py, __init__.py or helper module that defines no test is not
+demanded, but keeps its `concern:` line and counts toward the cap.
+A program that started and did not pass, for any reason including a timeout,
+is listed under the Git common directory in
 loom/failed-programs/<content digest>.json; while the functional content is
 unchanged it must be supplied again, with a corrected command if that was the
 fault, or fixed through Build. Another program cannot replace it.
