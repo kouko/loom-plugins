@@ -1,6 +1,7 @@
 # 簡化 loom-code 的 skill 說明 — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 70fab00fce5ead2fd422f4683b76ccc20c978a4d.
+Tried on 2026-12-22, in a clean copy of the project at 4074421cd19ca355cd88da3bf66c3269b9bd4ef7.
+First run at 70fab00fce5ead2fd422f4683b76ccc20c978a4d; the re-run is the last section.
 
 Setup: `git clone` of the branch into a scratch directory; the base
 3ac512b58 (`origin/main`) was checked out beside it as a second worktree of
@@ -97,3 +98,29 @@ clone. The complete package suite was not run here.
   `python3 -m pytest -q -p no:cacheprovider loom-code/tests/test_dispatch_profile_contract.py loom-code/tests/test_dispatch_profile_resolver.py loom-code/tests/test_checked_readonly.py loom-code/tests/test_acceptance_test_report_shape.py loom-code/tests/test_ship_station_text.py loom-code/tests/test_write_plan_station_text.py loom-code/tests/test_loom_runtime_skill_commands.py loom-code/tests/test_legacy_contract_removed.py tests/test_skill_capability_boundaries.py tests/test_skill_folder_flatness.py`
 - What came back: `329 passed in 8.49s`.
 - The complete suite, `python3 scripts/run_package_tests.py --loom-family`, is executed by `finalize-review`, which refuses the attestation when it fails. Its result is not claimed here.
+
+## Re-run on 2026-12-22, at 4074421cd19ca355cd88da3bf66c3269b9bd4ef7
+Fix range `fa302315f..4074421cd`: one sentence added to `completed_redispatches`
+in the four `dispatch-profile.md` files; nothing else changed. Fresh `git clone`;
+`claude plugin validate loom-code`: `Validation passed`; the launcher ran from it.
+Sections 1-10 above record the first run at 70fab00fc; this section supersedes
+their numbers for the re-tested lines.
+
+- 1: re-tested — original 1607 -> 874 words, each skill copy 1600 -> 867; the three copies share SHA-1 `0f5bfc584b89c1d9247d4a091c567e4fa16dad39`, and the original differs only in the plugin-root sentence. Full reread: the tier, effort, clamping and inheritance rules remain absent. The restored sentence is "The limit is two, but only `after-execution` enforces it: at 2, never dispatch this task again." Checked against the script:
+
+  | count | `initial` | `host-rejection` | `after-execution` (failed, standard/medium) |
+  |---|---|---|---|
+  | 0, 1 | dispatch | dispatch | dispatch |
+  | 2 | dispatch | dispatch | `execution-failed`, `no-legal-redispatch` |
+  | 3 | exit 2 | exit 2 | exit 2 |
+
+  The sentence is accurate, and it states a duty the script leaves to the agent on two of three events. It is not a restatement of a computed rule there, so the line holds.
+- 2: re-tested — the same input file (same SHA-256) through the new clone: 14 accepted, the unknown field refused, output identical to the base output. All listed values equal the resolver constants in all four copies, and all seven triggers escalate. The inputs come from the first cold read; the tester had seen the script by this run, so this was not a second cold read.
+- 3: re-tested — script SHA-256 is `fd5675b38b9c01617712ed93c85c9eaec6c195c170eca92c12582fc4b55b5347` at base and here; `cmp` of the 15 outputs: same as base.
+- 4: carried over — the fix changes no planning or Codex text and no command.
+- 5: carried over — the fix changes neither `reviewer-dispatch.md`, the closing-review entry nor the script.
+- 6: carried over — the fix does not touch the report template.
+- 7: carried over — the fix does not touch any ship file.
+- 8: re-tested — 67018 -> 61211 words, 5,807 fewer; 104 -> 102 files; the only added files in the change are its own intent, plan, report and evidence. The restored limit was in the base text ("One task permits at most two completed redispatches"), so it is not a new rule.
+- 9: carried over — the fix touches no README, and a search of the root and loom-code READMEs for the redispatch limit finds nothing.
+- 10: re-tested — the same ten test files: `329 passed in 16.67s`. The complete suite is still left to `finalize-review`.
