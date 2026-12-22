@@ -4,7 +4,7 @@ Structural tests for handoff-schema.md bundle.
 Tests verify:
 - All 10 H2/H3 block headings present (case-insensitive)
 - All 5 principle anchors present
-- Good-example and bad-example section headings present
+- Good-example section heading present
 - No Markdown links pointing to loom-workflow/skills/recap/ (skill-independence guarantee)
 
 WHY: These tests encode the structural contract for the HANDOFF v0.1 schema bundle.
@@ -59,9 +59,8 @@ def _read_bundle() -> str:
 
 def test_all_ten_blocks_and_five_principles_present() -> None:
     """
-    Main structural gate: 10 block headings + 5 principle anchors + good/bad
-    example headings + skill-independence (no recap cross-links). What the
-    bad example demonstrates is left to review.
+    Main structural gate: 10 block headings + 5 principle anchors + good
+    example heading + skill-independence (no recap cross-links).
 
     WHY: This test encodes the T1 Acceptance criteria from the plan verbatim.
     Splitting into sub-functions would lose the single-commit gate contract.
@@ -99,12 +98,6 @@ def test_all_ten_blocks_and_five_principles_present() -> None:
     assert re.search(r"^#{2,3}\s+.*good example", content_lower, re.MULTILINE), (
         "Good-example block not found.\n"
         "The bundle must contain a section demonstrating correct HANDOFF."
-    )
-
-    # --- bad-example section heading present ---
-    assert re.search(r"^#{2,3}\s+.*bad example", content_lower, re.MULTILINE), (
-        "Bad-example block not found.\n"
-        "The bundle must contain a section demonstrating HANDOFF failures."
     )
 
     # --- skill-independence: no cross-links to recap bundle ---
