@@ -1,11 +1,11 @@
 # Restructure closing-review checks and guidance — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 4136ff92dcd582e12c5008c3afa01b0933120618.
+Tried on 2026-12-23, in a clean copy of the project at f808062ff6c5f0f86caa9e7eff520d569cff7202.
 
-Sections 1 to 10 record the first run, at 3ecf39f668d581acba322d34aa8d223d056a6f9e. The two sections
-"Re-run on 2026-12-22", at 78ede52b1 and then at 4136ff92d, say for each line whether it was tried again; where they differ, the latest holds.
+Sections 1 to 10 record the first run, at 3ecf39f668d581acba322d34aa8d223d056a6f9e. The five "Re-run"
+sections, at 78ede52b1, 4136ff92d, 2ab078d6e, 093ccf34c and f808062ff, say for each line whether it was tried again; where they differ, the latest holds.
 
-Base for every comparison before the last re-run: `origin/main`, 8b9f4e31a. The last re-run uses b3d9398cd. The rule map was written at cd2e15cd6, whose
+Base for every comparison up to 78ede52b1: `origin/main`, 8b9f4e31a. The later re-runs use b3d9398cd. The rule map was written at cd2e15cd6, whose
 `loom-code/skills` tree is identical to the base (`git diff --stat` between them is empty).
 
 ## Setup
@@ -275,3 +275,126 @@ separate `standing` command (searched by module and function name), not by `fina
   - The complete suite was still running for this commit when this was written; its result was not seen.
 - Constraint "測試時不執行 agy": the count stays at nine from the earlier runs. The station says the complete suite now running has `agy` hidden from PATH.
 - Existing data: carried over — the code that reads and writes it is identical.
+
+## Re-run on 2026-12-22, at 2ab078d6e
+Fix checked: `git diff 18d74c0df 2ab078d6e`, 7 files: `command_handlers/finalize.py`, `probes.py`, one changelog sentence, a blank
+line in `closing-review/README.md` and three test files. Between 4136ff92d and 18d74c0df only this report and evidence changed.
+Setup check repeated: fresh checkout, clean `git status`, `contract --require 2.1` passed (contract 2.3.1).
+`agy` was absent from PATH in every run. `codex` and `claude` were stand-ins or absent; none was launched.
+"Before" is 18d74c0df and "base" is b3d9398cd.
+
+- 1: re-tested — the whole of section 1 again, same results: the valid input exits 0, every wrong input is refused with its reason, no marks, attestation or `.git/loom`. After the deleted control-character checks: a NUL or a lone surrogate in the artifact path gives exit 2 and "loom_checker internal error: ValueError: embedded null byte" (or `UnicodeEncodeError`), under `--check` as in the real run. A NUL in the command is still refused with a reason ("command must execute the artifact directly").
+- 2: carried over — `external_review.py` and `skills/external-review` are identical. Only one parameter case of `test_external_review.py` was removed; the file still passes.
+- 3: re-tested — PARTLY. Everything in section 3 was run again with the same results. New cases, each in its own throwaway repository:
+
+| Case | Base | Before | 2ab078d6e |
+|---|---|---|---|
+| Reviewer case 1: `test_inherited.py` holds only `class Defect(Cases, unittest.TestCase)`, fails under pytest, then is dropped | exit 0, attested | exit 0, attested | refused, names the file |
+| Reviewer case 2: a real failing Xcode result (Xcode 27.3, 1 failed, 1 passed) of a Swift test on the trunk, then dropped with a no-program claim | exit 0, attested | exit 0, attested | refused, names the file; it is in the failed list |
+| Xcode bundle that does not exist | refused | refused | refused, not recorded as failed |
+| pytest with conftest, plain python and shell programs; real no-program outcome; corrected command | not run this time | not run | exit 0 |
+| `helpers.py`, `conftest.py`, `__init__.py` with concern lines, not supplied | exit 0 | exit 0 | exit 0 |
+| A: `shared_cases.py` (class with a `test_value` method) stored beside a passing inheriting test, not supplied | exit 0 | refused | REFUSED |
+| B: same class in `test_shared.py`, not supplied | exit 0 | refused | REFUSED |
+| C: `test_helpers.py` with one helper function and no test, not supplied | exit 0 | exit 0 | REFUSED |
+| A, B or C supplied with `python3 -m pytest <file>` | not tried for A and B; C refused, exited 5 | refused, exited 5 | refused, exited 5, and added to the failed list |
+| A, B or C supplied with `python3 <file>` | exit 0 | exit 0 | exit 0 (nothing in the file is run) |
+| D: the file of case 1 fails under pytest, then is supplied again as `python3 <file>` | exit 0, attested | not run | exit 0, ATTESTED, although no test ran and the defect is still there |
+
+  - A to C are inputs that finalized on the base version and are now refused. C is new with this fix; A and B were already refused before it. The refusal says to supply the file "with its command" and does not say that only a plain Python command can pass.
+  - D existed on the base version. The refusal of a bare Python run looks for top-level `test*` functions and `Test*` classes only, so inherited tests escape it.
+- 4: re-tested — the demo of section 4 again in a new repository, same results: work during the suite, failure with nothing committed, fix and re-test, suite run reused, stale report refused, early commit voids the suite run.
+- 5: re-tested — the demo report with one `carried over` row was accepted again. This re-run: two rows carried over, eight re-tested.
+- 6: carried over — the only guidance-folder change is a blank line in a README that no station entry tells the agent to read.
+- 7: re-tested — recounted on exports of b3d9398cd and 2ab078d6e, same numbers as at 4136ff92d: skills 53,979 to 53,963; skills plus agents 58,484 to 58,480; ordinary path 7,063 to 3,828.
+- 8: re-tested — 531 rows, no bad source range; 92 clauses and 110 phrases sampled, none missing. The checks behind the program-enforced rules pass (line 10).
+- 9: re-tested — 200,000 of 200,000 consent records and 2,324 of 2,324 reviewer combinations judged the same as base. The guidance for decision points, rounds and retries is identical.
+- 10: re-tested — 54 test files under `loom-code/tests` for finalize, check mode, probes, Xcode results, consent, suite reuse and station text: 884 passed. A first run had 7 failures (877 passed); one was seen to be `go` missing from the reduced PATH, and all passed once the tools were present. Six files under `tests/`: 176 passed, 3 skipped with "agy CLI not on PATH".
+  - The complete suite was still running for this commit when this was written. The station reports that it passed at 4136ff92d.
+- Changelog sentence on output that is not valid UTF-8: true. A program printing bytes ff fe and exiting 0 fails on base ("codec can't decode") and passes now.
+- Existing data: re-tested — the attestation written by base is still valid and unchanged, base's suite record is reused, and an incomplete input is refused. The failed list now also receives a failed Xcode result.
+- Constraint "測試時不執行 agy": the count stays at nine. The station relays that the user was told and answered on 2026-12-22 「可以合併，測試下一批改」, to the question whether the nine runs are acceptable for merging and whether the test should run `agy` only on explicit request.
+
+## Re-run on 2026-12-22, at 093ccf34c
+Fix checked: `git diff 2ab078d6e 093ccf34c`, 4 files: `loom_checker.py` (help text), `command_handlers/finalize.py`, `probes.py` and
+`test_finalize_program_swap.py`. `declared_tests` replaces the name rules: it runs `pytest --collect-only` on a file that only imports,
+defines and assigns, or is a `conftest.py`. No skill, agent, contract, hook or `external_review.py` change.
+Setup check repeated: fresh checkout, clean `git status`, `contract --require 2.1` passed (contract 2.3.1).
+`agy` was absent from PATH in every run. `codex` and `claude` were stand-ins or absent. The run went past midnight into 2026-12-23.
+Base is b3d9398cd. Cases A to D have the letters of the table in the previous section.
+
+- 1: re-tested — the whole of section 1 again, same results. Collecting a support file imports it: a helper with `MARK = open(..., "w")` at top level created that file during `--check`. The test in the same store did not run, no attestation or record was written, and `git status` stayed clean without a `.gitignore`.
+- 2: carried over — `external_review.py`, its tests and `skills/external-review` are identical.
+- 3: re-tested — PARTLY, because of case E. All of section 3 was run again with the same results, plus these, each in its own throwaway repository:
+
+| Case | Base | 093ccf34c |
+|---|---|---|
+| Reviewer case 1: inherited test fails, then the file is dropped | exit 0, attested | refused, names the file |
+| Reviewer case 2: real failing Xcode result, then dropped | exit 0, attested | refused, names the file |
+| A `shared_cases.py`, B `test_shared.py`, C `test_helpers.py`, not supplied | exit 0 | exit 0, all three |
+| Plain script `plain.py` not supplied / supplied | exit 0 / not measured | refused / exit 0 |
+| `conftest.py` with `sys.path.insert` and the helper it makes importable, not supplied | exit 0 | exit 0, also under `--check` |
+| `helpers.py`, `conftest.py`, `__init__.py`, not supplied | exit 0 | exit 0 |
+| Passing `unittest.main()` script as `python3 <file>` | exit 0 | exit 0 |
+| D, file only imports, defines and assigns: fails under pytest, supplied again as `python3 <file>` | refused, but only by an import error of the demo | refused: "holds tests that a bare python run never calls" |
+| D, file also calls `sys.path.insert`: same steps | exit 0, attested | exit 0, ATTESTED (accepted limit) |
+| E: `checks.py` with `def check_value(): assert 1 == 2`, run as `python3 -m pytest -o python_functions=check_ <file>`, fails and is recorded; then dropped | exit 0, attested | exit 0, ATTESTED, with the file still in `.git/loom/failed-programs` |
+| E: `checks.py` never supplied | not measured | exit 0 under `--check` |
+| No Python program supplied and `python3` without pytest: `helpers.py` not supplied | exit 0 | refused; exit 0 once pytest is present |
+| NUL in an artifact path | exit 2, internal error | exit 2, internal error, nothing attested |
+
+  - E at 2ab078d6e: also exit 0, attested. So the redesign did not cause it.
+  - Why E passes: the list of failed programs goes through the same `demanded` filter as unsupplied files. That filter collects with pytest's defaults, not with the command that failed, gets 0 items and calls the file a support file.
+  - The intent says a test that ran and failed on the same content is refused when dropped. E ran one test and it failed.
+- 4: re-tested — the demo of section 4 again, same results.
+- 5: re-tested — the demo report with one `carried over` row was accepted again. This re-run: two rows carried over, eight re-tested.
+- 6: carried over — no guidance file changed.
+- 7: re-tested — recounted, same numbers: skills 53,979 to 53,963; skills plus agents 58,484 to 58,480; ordinary path 7,063 to 3,828.
+- 8: re-tested — 531 rows, no bad source range; 92 clauses and 110 phrases sampled, none missing.
+- 9: re-tested — 200,000 of 200,000 consent records and 2,324 of 2,324 reviewer combinations judged the same as base.
+- 10: re-tested — the same 54 test files under `loom-code/tests`: 886 passed. Six files under `tests/`: 176 passed, 3 skipped with "agy CLI not on PATH". The complete suite was still running for this commit when this was written. The station reports that it passed at 2ab078d6e.
+- Existing data: re-tested, same results as in the previous re-run.
+- Constraint "測試時不執行 agy": the count stays at nine; the user's answer above stands.
+
+## Re-run on 2026-12-23, at f808062ff
+Why: the station relays that the user answered the open question on 2026-12-23 with 「同意拿掉例外」.
+Fix checked: `git diff 093ccf34c f808062ff`, 3 files: `command_handlers/finalize.py`, `probes.py`, `test_finalize_program_swap.py`.
+Every program in the failed list must now be supplied. A pytest run that exits 5 with exactly "collected 0 items" is refused but not recorded.
+Setup check repeated: fresh checkout, clean `git status`, `contract --require 2.1` passed.
+`agy` was absent from PATH in every run; `codex` and `claude` were stand-ins or absent. Base is b3d9398cd.
+
+- 1: re-tested — the whole of section 1 again, same results.
+- 2: carried over — `external_review.py`, its tests and `skills/external-review` are identical.
+- 3: re-tested — PARTLY. All of section 3 and every case of the previous table were run again. New or changed results:
+
+| Case | Base | f808062ff |
+|---|---|---|
+| E: `check_value` fails with `-o python_functions=check_`, then dropped | exit 0, attested | refused: "ran and did not pass on this same content but is not supplied" |
+| E, supplied again without the option | not measured | refused, pytest collected no test; still in the failed list |
+| E, fixed content, same command | exit 0 | exit 0 |
+| E, never supplied | not measured | exit 0, ATTESTED |
+| E, supplied again as `python3 <file>` after failing | exit 0, attested | exit 0, ATTESTED; the file only imports, defines and assigns |
+| Reviewer cases 1 and 2, dropped after failing | exit 0, attested | refused |
+| A, B, C not supplied; conftest with `sys.path.insert`; `unittest.main()` script; pytest, plain Python, shell and no-program inputs | exit 0 | exit 0 |
+| Plain script left out | exit 0 | refused |
+| D, only imports, defines and assigns / with another statement, as `python3 <file>` | import error of the demo / exit 0 | refused / exit 0, ATTESTED |
+| `test_two.py` with one failing and one passing test, then `-k`, `--deselect` or a node id that skips the failing one | refused | refused |
+| Helper supplied with pytest by mistake, then dropped | exit 0 | exit 0, nothing recorded |
+| Same with `-q`, then dropped | exit 0 | refused; exit 0 when kept as `python3 <file>` |
+| Helper with an import error, then dropped | exit 0 | refused; also refused as `python3 <file>` |
+| Reused suite test with `-o python_functions=zzz`, then swapped | not measured | refused and not recorded; the swap exits 0 |
+| Reused suite test with `-k nothing`, then swapped | not measured | refused and recorded; the swap is refused |
+
+  - Met: a program that ran and failed is refused when replaced or dropped, in every case tried. The valid inputs still pass.
+  - Not met: "沒有全部列入時，檢查程式拒絕". A stored program whose tests pytest collects only with a command option counts as a support file, so leaving it out from the start is attested.
+  - The bare-run limit is wider than the station states it. It also covers a file with no other top-level statement, when pytest's defaults do not collect its tests.
+  - Decision: the station relays that the user was asked on 2026-12-23 whether these two remaining cases may be accepted as a known limit, with line 3 staying partly met, and answered 「可以接受，審查和 CI 都通過後就合併」. The result stays PARTLY; no further test was run after this answer.
+- 4: re-tested — the demo of section 4 again, same results.
+- 5: re-tested — the demo report with one `carried over` row was accepted again. This re-run: two rows carried over, eight re-tested.
+- 6: carried over — no guidance file changed.
+- 7: re-tested — same numbers: skills 53,979 to 53,963; skills plus agents 58,484 to 58,480; ordinary path 7,063 to 3,828.
+- 8: re-tested — 531 rows, no bad source range; 92 clauses and 110 phrases sampled, none missing.
+- 9: re-tested — 200,000 of 200,000 consent records and 2,324 of 2,324 reviewer combinations judged the same as base.
+- 10: re-tested — the same 54 test files: 887 passed. Six files under `tests/`: 176 passed, 3 skipped with "agy CLI not on PATH". The station reports that the complete suite passed at f808062ff6c5f0f86caa9e7eff520d569cff7202 with `agy` hidden; I did not see that result myself.
+- Existing data: re-tested, same results.
+- Constraint "測試時不執行 agy": the count stays at nine; the user's answer above stands.
