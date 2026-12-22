@@ -4,6 +4,7 @@ from loom_checker.helpers import is_real_date
 from loom_checker.helpers import kickoff_defaults, read_text
 from pathlib import Path
 import re
+import unicodedata
 
 
 def check_standing_silence(repo: Path) -> bool:
@@ -85,18 +86,16 @@ MIN_WORDS_PER_ITEM = 3
 
 
 # One Chinese or Japanese character: iteration marks and U+3007, hiragana,
-# katakana with its long mark, Han with extensions and compatibility forms,
-# and half-width katakana.
+# katakana with its long mark, and Han with extensions and compatibility forms.
 CJK_CHAR = re.compile(
     r"([\u3005-\u3007\u303b\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fc-\u30ff"
-    r"\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9d"
+    r"\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
     r"\U00020000-\U0003ffff])"
 )
 
 
-# In an item holding such a character, `_` and the half-width voicing marks
-# are punctuation too: neither is a character of its own.
-CJK_PUNCTUATION = re.compile(r"[\W_\uff9e\uff9f]+")
+# In an item holding such a character, `_` is punctuation too.
+CJK_PUNCTUATION = re.compile(r"[\W_]+")
 
 
 # Two Chinese or Japanese characters count as one word, rounded up.
@@ -108,8 +107,10 @@ MIN_NON_NEGOTIABLES = 3
 
 def normalise_item(line: str) -> str:
     body = LIST_MARKER.sub("", line)
-    if CJK_CHAR.search(body):
-        spaced = CJK_PUNCTUATION.sub(" ", body.lower())
+    # NFKC gives composed, decomposed and half-width kana one form.
+    folded = unicodedata.normalize("NFKC", body)
+    if CJK_CHAR.search(folded):
+        spaced = CJK_PUNCTUATION.sub(" ", folded.lower())
         return re.sub(rf" ?{CJK_CHAR.pattern} ?", r"\1", spaced).strip()
     return " ".join(PUNCTUATION.sub(" ", body.lower()).split())
 

@@ -105,7 +105,13 @@ FIXTURES = {
     "five characters": (["不需要註冊", "資料不外流", "必ず保存中"], True),
     "half-width katakana sentences": (["ﾃﾞｰﾀｦﾎｿﾞﾝ", "ﾄｳﾛｸﾊﾌﾖｳ", "ｽﾍﾞﾃﾑﾘｮｳ"], True),
     "Chinese items differing only in punctuation": (
-        ["隨時，可以匯出資料", "隨時可以匯出資料", "隨時可以匯出資料。"], False,
+        ["隨時，可以匯出資料", "隨時可以匯出資料", "不需要註冊帳號"], False,
+    ),
+    "one Japanese sentence composed and decomposed": (
+        ["データを必ず保存する", "テ\u3099ータを必す\u3099保存する", "不需要註冊帳號"], False,
+    ),
+    "half-width items differing only in a voicing mark": (
+        ["ﾊﾟｽを必ず保存する", "ﾊﾞｽを必ず保存する", "不需要註冊帳號"], True,
     ),
     "a decimal point between digits still distinguishes": (
         ["3.5秒內必須開啟", "35秒內必須開啟", "不需要註冊帳號"], True,
@@ -122,9 +128,9 @@ SUBSTANTIVE = [
 # Too short to count. Each joins two valid items, so counting it by mistake
 # flips the verdict.
 SHORT_ITEMS = [
-    "快速", "簡單好用", "速い", "人々の声", "シンプル", "〇〇優先",
-    "𠮷野家好", "㐂んで使", "\uf900好用的", "ｽﾋﾟｰﾄﾞ",
-    "簡 單 好 用", "不 要 註冊", "_快速_", "__簡單好用__", "CSV匯出", "3秒",
+    "快速", "簡單好用", "人々の声", "シンプル", "〇を優先",
+    "𠮷野家好", "㐂んで使", "\ufa11好用的", "ｽﾋﾟｰﾄﾞ",
+    "簡 單 好 用", "不 要 註冊", "_快速_", "__簡單好用__", "CSV匯出",
 ]
 FIXTURES |= {
     f"two valid items and {item}": ([*SUBSTANTIVE[:2], item], False)

@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -69,17 +70,15 @@ _PUNCTUATION = re.compile(r"[^\w\s]+")
 _MIN_WORDS_PER_ITEM = 3
 
 # One Chinese or Japanese character: iteration marks and U+3007, hiragana,
-# katakana with its long mark, Han with extensions and compatibility forms,
-# and half-width katakana.
+# katakana with its long mark, and Han with extensions and compatibility forms.
 _CJK_CHAR = re.compile(
     r"([\u3005-\u3007\u303b\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fc-\u30ff"
-    r"\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9d"
+    r"\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
     r"\U00020000-\U0003ffff])"
 )
 
-# In an item holding such a character, `_` and the half-width voicing marks
-# are punctuation too: neither is a character of its own.
-_CJK_PUNCTUATION = re.compile(r"[\W_\uff9e\uff9f]+")
+# In an item holding such a character, `_` is punctuation too.
+_CJK_PUNCTUATION = re.compile(r"[\W_]+")
 
 # Two Chinese or Japanese characters count as one word, rounded up.
 _MIN_CJK_CHARS_PER_ITEM = 2 * _MIN_WORDS_PER_ITEM - 1
@@ -87,8 +86,10 @@ _MIN_CJK_CHARS_PER_ITEM = 2 * _MIN_WORDS_PER_ITEM - 1
 
 def _normalise_item(line: str) -> str:
     body = _LIST_MARKER.sub("", line)
-    if _CJK_CHAR.search(body):
-        spaced = _CJK_PUNCTUATION.sub(" ", body.lower())
+    # NFKC gives composed, decomposed and half-width kana one form.
+    folded = unicodedata.normalize("NFKC", body)
+    if _CJK_CHAR.search(folded):
+        spaced = _CJK_PUNCTUATION.sub(" ", folded.lower())
         return re.sub(rf" ?{_CJK_CHAR.pattern} ?", r"\1", spaced).strip()
     return " ".join(_PUNCTUATION.sub(" ", body.lower()).split())
 
