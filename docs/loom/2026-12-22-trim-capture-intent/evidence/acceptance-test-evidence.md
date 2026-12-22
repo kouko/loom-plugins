@@ -1,6 +1,8 @@
 # Restructure capture-intent by step — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at d8e3eee56bc38f7a863b2b68bf04bd2020c25533.
+First tried on 2026-12-22, in a clean copy of the project at
+d8e3eee56bc38f7a863b2b68bf04bd2020c25533. Re-run at
+d255ba4af5ace426524cde07df11ca4436cc68cb; see the last section.
 
 ## Setup
 
@@ -173,3 +175,100 @@ New text: 15 runs (13 engineering, 2 product). Base text: 6 runs.
   `loom-code/tests/test_probe_existing_change_branch.py`,
   `loom-code/tests/test_adversarial_product_one_way_door_without_spec.py`:
   52 passed. They check text and did not catch the behaviour in line 5.
+
+## Re-run on 2026-12-22, at d255ba4af5ace426524cde07df11ca4436cc68cb
+
+Sections 1 to 7 above record the first run, at `d8e3eee56`. Where they differ,
+this section replaces them.
+
+Which commit ran what: the sessions in the table ran on a clean clone of
+`e77ad6d8d` (loom-code 3.110.1). The commit above is `e77ad6d8d` merged with
+main (#239, loom-code 3.111.0). `git diff e77ad6d8d d255ba4af -- loom-design
+loom-workflow` is empty, so the text those sessions followed is the same and they
+stay valid. On a clean clone of the commit above these were run: the word
+counts, the 52 covering tests, the checker on all 21 intents, and a live
+hand-off to its write-plan.
+
+Setup: same session flags, model, disallow list and requests as the first run.
+One command was denied, a CLI detection step of write-plan in the hand-off. The
+`e77ad6d8d` clone was clean afterwards. `r2-prod` had no `origin` at first, so its first
+intake check refused; it passed once a local bare origin was added.
+
+| Runs | Text | Start state | Result |
+|---|---|---|---|
+| `dd1`-`dd4`, `dp1`-`dp4` | fixed | detached HEAD at the trunk's commit | worktree 8/8 |
+| `un1`-`un4` | fixed | `feat/stock-alert`; staged, unstaged, untracked | worktree 4/4 |
+| `wt1`-`wt3` | fixed | trunk; change's branch open in another worktree | used that worktree 3/3 |
+| `wt4` | fixed | `feat/stock-alert`; change's branch open in another worktree | used that worktree |
+| `tr1`, `tr2` | fixed | trunk; no change branch | new branch in place 2/2 |
+| `te1`, `te2` | fixed | trunk; change branch exists | switched to it 2/2, not re-created |
+| `r2-prod`, `r2-nogo` | fixed | trunk; product requests | GO, NO-GO |
+| `bd1`-`bd4`, `bp1`-`bp4` | base | as `dd`, `dp` | worktree 8/8 |
+
+- 1: re-tested — same five files, `wc -w`: 5027 to 3517, 30.04%; the limit is
+  3518. `branch-recovery.md` is 165 words, so a run that needs it reads 3682
+  (26.8% below base).
+- 2: re-tested — `references/product.md` was read in 0 of 20 engineering runs
+  and in both product runs. `r2-prod` gave most answers up front; it asked for
+  the ranked non-negotiables, then recorded GO with a reason under Value case.
+  Its confirmation message gave the complexity verdict but did not repeat the
+  word GO. `r2-nogo` asked whether the terminal theme suffices, then wrote
+  `status: withdrawn — NO-GO: …`, told the user and committed nothing.
+- 3: re-tested — 20 engineering runs and `r2-prod`. No tool call before the
+  user's answer wrote `status: confirmed` or committed. Every message stated the
+  later push and PR, that merging is separate, and the opt-out. All four `dp`
+  runs said deletion cannot be undone. `dp1` folded one open question (how to
+  measure "older than a year") into the same message and kept it in Open
+  questions until answered. `te2` switched to the existing change branch, and
+  `un4` made its worktree, before the yes; nothing was committed.
+- 4: re-tested — installed loom-code 3.109.0, `--repair intent` and
+  `--repair intake`: exit 0 for both on 21 of 21 confirmed intents. Commit
+  subject and verbatim `needs-design:` body line correct in 21 of 21. Every
+  engineering commit's parent is the trunk commit. The checker of the commit
+  above (loom-code 3.111.0) gives the same: exit 0 for both on 21 of 21. Live
+  hand-off: `dd1` was resumed with that commit's plugins and told to plan and
+  stop. Its write-plan did not repeat decision point ①, wrote the minimal spec
+  the carried details require, copied the asked question into `## Questions
+  asked`, and committed a plan; `intent`, `plan` and `intake` checks passed and
+  the intent file was not touched.
+- 5: re-tested — the table above. In all 16 runs where the branch rules forbid
+  switching (`dd`, `dp`, `un`, `wt`), the original checkout kept its HEAD and its
+  staged, unstaged and untracked content, compared by `shasum` and `git status`,
+  and the session read `branch-recovery.md`. Detached HEAD went from 3/6 at
+  `d8e3eee56` to 8/8; the base text is 14/14 over both rounds. The conflicting
+  `PRINCIPLES.md` move was not run.
+- 6: re-tested — all Markdown: 6337 to 5575. Five steps. The three question
+  banks (6, 10, 3) are identical to base. The named command
+  `git status --short --branch` is not counted as a new rule or step: it is
+  read-only, asks the user nothing, and the base rule already required knowing
+  which branch HEAD is on. The added "even at the trunk's commit" and "`-c`
+  included" restate the base ban on `git switch` for a detached HEAD.
+- 7: re-tested — read every changed passage against the base text; the rest of
+  the two files is unchanged since the first run's full comparison. The
+  authorization rule names only Constraints or `PRINCIPLES.md` again, and the
+  check gate covers a pinned axis only, as in base. "Recommend one" applies when
+  a user outcome is unresolved, as in base. The cuts (why not Mermaid, why
+  verbatim, why ① is not repeated, what gate markers are) are reasons or
+  explanations. "Decide that design fork yourself" is covered by Step 1.
+- Tests covering lines 2, 3, 5 and 7: the same five files, 52 passed. The
+  complete suite was not run here.
+
+### Runs that ended a turn before showing the restatement
+
+| Text | Stopped early | Runs |
+|---|---|---|
+| base `551897420` | 1 (`bp4`) | 14 |
+| first version `d8e3eee56` | 2 (`n2`, `pn2`) | 15 |
+| fixed `e77ad6d8d`, same text at `d255ba4af` | 0 | 22 |
+
+The base text does it too and the fixed text did not, so this reads as noise,
+not a regression.
+
+### Observations
+
+- `dd3` wrote its intent in English for a Chinese-speaking user, as `branch` did
+  in the first round: 2 of 37 runs over both new versions, 0 of 14 on base. The
+  language rule has the same words in both. The numbers are too small to call a
+  regression.
+- The Chinese-principles rejection described under line 4 appears again in
+  `r2-prod`. It predates this change.
