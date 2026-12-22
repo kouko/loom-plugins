@@ -288,7 +288,7 @@ def _read_review_input(rest: list[str]) -> dict:
 
 
 def _check_input(repo: Path, change_id: str, rest: list[str], out) -> list[tuple[str, str]]:
-    """Report every problem in a planned review input, executing none of it."""
+    """Report every problem in a planned review input, running no command it names."""
     review_input = _read_review_input(rest)
     valid = _ValidatedInput(git_text(repo, "rev-parse", "HEAD"))
     problems = list(_input_problems(repo, change_id, review_input, valid, planned=True))
@@ -297,9 +297,9 @@ def _check_input(repo: Path, change_id: str, rest: list[str], out) -> list[tuple
             out.write(f"NOTICE: `{command}` needs a reviewer confirmation for {artifact} "
                       f"when finalize-review runs\n")
     if not problems:
-        out.write("finalize-review --check: the review input is valid. Nothing was executed: "
-                  "no suite, adversarial program or reviewer ran, and no attestation or "
-                  "record was written. "
+        out.write("finalize-review --check: the review input is valid. "
+                  "No suite, adversarial program or reviewer ran (pytest may have listed "
+                  "tests, which imports them), and no attestation or record was written. "
                   "This is not review evidence.\n")
     return problems
 

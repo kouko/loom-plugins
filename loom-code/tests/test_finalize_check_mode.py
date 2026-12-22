@@ -1,4 +1,4 @@
-"""`finalize-review --check` validates a planned review input, running nothing.
+"""`finalize-review --check` validates a planned review input, running none of it.
 
 It reports every problem in one run, before any reviewer is dispatched, with
 the same rules the real run applies.
@@ -70,7 +70,7 @@ def test_check_mode_valid_input_passes(tmp_path: Path) -> None:
         tmp_path, reviewers, [RUN_MARKING, RUN_JAVA, RUN_SWIFT]))
 
     assert result.returncode == 0, result.stderr
-    assert "Nothing was executed" in result.stdout
+    assert "No suite, adversarial program or reviewer ran" in result.stdout
     assert "This is not review evidence." in result.stdout
     notices = [line for line in result.stdout.splitlines() if line.startswith("NOTICE: ")]
     assert [path for path in (MARKING, JAVA, SWIFT)
@@ -101,7 +101,7 @@ def test_check_mode_mixed_lens_refused(
     blocks = [line for line in result.stderr.splitlines() if line.startswith("BLOCK ")]
     assert len(blocks) == len(reasons), result.stderr
     assert all(any(reason in line for line in blocks) for reason in reasons), result.stderr
-    assert "Nothing was executed" not in result.stdout
+    assert "No suite, adversarial program or reviewer ran" not in result.stdout
     assert list(marks.iterdir()) == []
 
 
