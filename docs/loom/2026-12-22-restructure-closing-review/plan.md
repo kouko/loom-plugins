@@ -1,5 +1,5 @@
 # Restructure closing-review checks and guidance — plan
-intent: 2026-12-22-restructure-closing-review@99dfa4dcf
+intent: 2026-12-22-restructure-closing-review@728110f05
 charter: 1.1
 
 ## Current State Evidence
