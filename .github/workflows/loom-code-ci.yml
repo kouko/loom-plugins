@@ -162,6 +162,8 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
           PYTEST_ADDOPTS: '-rs'
+          # Run the test that starts the agy installed above.
+          LOOM_AGY_LIVE: "1"
         run: python3 scripts/run_package_tests.py --loom-family --only code -v
 
       - name: Verify standalone plugin filesystem boundaries

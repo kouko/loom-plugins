@@ -486,13 +486,13 @@ handoff. Where required, copy the reviewer's probe confirmation as
                  "quote": "<whole output lines naming this probe>"}.
 Supply every program this change stored or graduated into the suite; a new
 suite test with a `concern:` line counts as one, so supply it with its command.
-A conftest.py, __init__.py or helper module that defines no test is not
-demanded, but keeps its `concern:` line and counts toward the cap.
-A program that started and did not pass, for any reason including a timeout,
-is listed under the Git common directory in
-loom/failed-programs/<content digest>.json; while the functional content is
-unchanged it must be supplied again, with a corrected command if that was the
-fault, or fixed through Build. Another program cannot replace it.
+A Python file in which pytest finds no test is not demanded if it is a
+conftest.py or only imports, defines and assigns (an __init__.py included);
+it keeps its `concern:` line and counts toward the cap.
+loom/failed-programs/<content digest>.json under the Git common directory lists
+programs that ran and did not pass; while the functional content is unchanged,
+each must be supplied again, with a corrected command if that was the fault, or
+fixed through Build. Another program cannot replace it.
 If the adversary actually recorded no program, replace the adversarial list
 with [{"no_program": "<observed reason>"}]; never mix it with program rows.
 The reason must be nonblank, single-line, trimmed and contain no HTML comment.

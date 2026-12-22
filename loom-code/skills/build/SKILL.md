@@ -23,7 +23,7 @@ Read and follow each applicable procedure before the indicated action.
 | Procedure | When to read | Guide |
 |---|---|---|
 | recovery | Before entering for an absent item, or when a program fails or cannot run after a scope change or trunk sync | [Recovery](references/recovery.md) |
-| fix | Before assigning or making any fix and when repeating checks afterward | [Defect search and rerun](references/fix.md) |
+| fix | Before deciding on, assigning or making any fix and when repeating checks afterward | [Fixing standard, search and rerun](references/fix.md) |
 | implementation | Before assigning or implementing any task, including fixes | [Test-first implementation](references/implementation.md) |
 | integration | Before end-of-Build checks, including reruns and recovery | [Ordered checks](references/integration.md) |
 
@@ -110,7 +110,7 @@ while that suite still runs, after every program has passed.
 Commit functional changes normally. Report the branch base, HEAD, the
 `sync-trunk` result with any warning it printed, changed paths, focused test
 results, the complete package suite command and its result or that it is still running,
-each adversarial program's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, and any unresolved risk. Build never writes `attestation.json` and
+each adversarial program's and reused test's path, command and observed result, or the adversary's no-program outcome and its reason, each adversary re-dispatch with its reason, every unresolved adversary finding, and any unresolved risk. Build never writes `attestation.json` and
 never edits it after `closing-review` generates it.
 Once functional changes are committed and the required package suite and
 adversarial programs satisfy §3, call `loom-code:closing-review` in the same

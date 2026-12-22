@@ -37,7 +37,7 @@ def test_planned_input_checked_before_reviewers_are_dispatched() -> None:
 
 
 def test_probe_evidence_trigger_covers_every_reviewer_route() -> None:
-    assert "a program is neither `.py` nor `.sh`, or its command runs `unittest`" in " ".join(ENTRY.split())
+    assert "an artifact is neither `.py` nor `.sh`, or its command runs `unittest`" in " ".join(ENTRY.split())
     forms = ("{a}", "bash {a}", "bash run.sh {a}", "env A=1 {a}", "env -i bash {a}", "python3 -m pytest {a}")
     routes = {(suffix, form): adversarial_route(form.format(a=f"p/x{suffix}"), f"p/x{suffix}", ROOT)[0]
               for suffix in (".py", ".sh", ".java", ".swift", "") for form in forms}

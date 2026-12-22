@@ -2,7 +2,7 @@
 
 The adversary's job is not to find bugs the reviewers might also find. It
 is to make the change fail. It runs at the end of Build, and what it commits
-is a program for each attack that succeeded: Build re-runs those programs on
+is a case for each attack that succeeded: Build re-runs those cases on
 every fix loop, and `finalize-review` executes them on committed content. If a
 case needs the code changed to fail, it is not a case.
 
@@ -39,17 +39,18 @@ attack or no-program outcome.
 The adversarial step runs in two parts. The first part reads the change and
 attacks it. It may write and run trial cases but leaves them uncommitted;
 besides its report it may only add a `concern:` line to an existing test it
-names as its program. The report names every attack point it found and what each
+reuses. The report names every attack point it found and what each
 one did, including each attack the change survived.
 
-Only an attack that succeeded opens the second part, which writes a program and
-commits it under `docs/loom/<change-id>/evidence/probes/` to pin what that
-attack exposed. Commit a program only when it is red against the change as it
-stands: one that is green the moment it is written restates a behaviour instead
-of demonstrating a defect.
+Only an attack that succeeded opens the second part, which pins what it exposed
+with a case that is red against the change as it stands. When an existing test
+covers the behaviour and `finalize-review` accepts reusing it (Probe evidence
+below), add the case there. That is a reused test, not a program: a program is
+only a probe file this change stored or added to the suite. Otherwise commit a
+program under `docs/loom/<change-id>/evidence/probes/`.
 
 The report states three numbers: how many attack points the first part found,
-how many of them earned a program, and how many programs were committed.
+how many of them earned a case, and how many programs were committed.
 
 ## How many cases
 
@@ -61,18 +62,17 @@ checker rule `adversarial.proportionate` recomputes it from the committed tree.
 
 Each program earns its place by the `concern:` line it carries, which says what
 kind of defect it defends against; a program that cannot name one is not worth
-committing. When no attack earned a new program, do not pad one: name one
-existing repository test that covers the change as this change's program, adding
-the `concern:` line the reuse rule below describes. When no such test exists,
-record a no-program outcome and its reason; Build's hand-off carries it to
-closing review as the `no_program` record `finalize-review` accepts in place of
-any program.
+committing. When no attack succeeded, do not pad: reuse one existing
+repository test that covers the change, as the reuse rule below describes. When
+no such test exists, record a no-program outcome and its reason; Build's
+hand-off carries it to closing review as the `no_program` record
+`finalize-review` accepts in place of any program.
 
 The ceiling counts distinct program paths across this change's store, the
-programs it graduated and the programs supplied to `finalize-review`: re-running
-a counted path adds none, and a repository test named as this change's program
-counts like any other. The checker leaves out unchanged programs an earlier
-change already proved, unless you supply one to `finalize-review`.
+programs it graduated and everything supplied to `finalize-review`, reused tests
+included: re-running a counted path adds none. The checker leaves out unchanged
+programs an earlier change already proved, unless you supply one to
+`finalize-review`.
 
 ## Reuse first, update with evidence
 
@@ -81,10 +81,9 @@ target: this change's programs under `docs/loom/<change-id>/evidence/probes/`
 and the repository's related tests. It reuses a program that covers a case,
 modifies one when a small change covers it, and writes a new probe only when
 nothing covers the case. A permanent repository test that already covers a
-case counts as reuse: when the adversary names it as this change's
-adversarial program, it adds that test's line-start `concern:` comment
-naming the defect kind it defends against in the same dispatch and commits
-it, and the test otherwise stays unchanged. Its report marks
+case, or receives one, counts as reuse: the adversary adds that test's
+line-start `concern:` comment naming the defect kind it defends against in the
+same dispatch and commits it, and nothing else in the test changes. Its report marks
 each probe `reused`, `modified` or `new`, with a one-line reason for every new
 one. A stale case that is rewritten or flipped to its positive form counts as
 `modified`. Each probe program stays small and reuses the repository's
@@ -95,6 +94,8 @@ in by `sync-trunk`, the adversary updates only its own programs and fixes
 nothing in the product. When a failing program caught a product defect, the
 adversary keeps that program unchanged and returns a finding, and Build then
 fixes the product. An update never deletes, skips or xfails a case to make it pass.
+Nobody weakens or removes a case added to a reused test to get green. When its
+behaviour is removed, only the case goes, never the file.
 
 Every update to a program that was carried into the suite that runs on every
 later change carries mutation evidence run against the committed probe program
@@ -122,7 +123,7 @@ guards refuse them and they can destroy uncommitted work.
 
 ## Recording
 
-Build's hand-off names every committed program. Closing review supplies them to `finalize-review`, which
+Build's hand-off names every committed program and reused test. Closing review supplies them to `finalize-review`, which
 executes each one and records the command, artifact, functional-content digest
 and observed result in the generated attestation:
 
@@ -204,8 +205,8 @@ For a reused Swift file or a completed Xcode result, first read
 - Every probe program carries a `concern:` line among its first lines, naming
   in free text the kind of defect it defends against. The checker rule
   `adversarial.proportionate` refuses a program without one.
-- `artifact` is where the case now lives. That is the path the program holds
-  in the commit `finalize-review` selects, which stays its store path until it
+- `artifact` is where the case now lives in the commit `finalize-review`
+  selects: the reused test, else the program's store path until it
   graduates. Put probes under
   `docs/loom/<change-id>/evidence/probes/` — that path is the `evidence`
   artifact type. Promote a

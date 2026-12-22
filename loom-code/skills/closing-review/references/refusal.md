@@ -12,7 +12,7 @@ review round:
   could not start because of a typing mistake. Correct it to the command in
   Build's hand-off or, if that is itself wrong, to the form the probe-evidence
   rules of the `loom-code:build` skill give, and re-run. It must
-  run the same committed program, not a narrower or different one. If it needs a
+  run the same artifact, not a narrower or different one. If it needs a
   reviewer confirmation, obtain a fresh one.
 - **A committed program left out of the input**, unless it ran and failed:
   supply it with Build's hand-off command and re-run.

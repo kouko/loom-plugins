@@ -16,8 +16,8 @@ the same file before any verdict exists.
 }
 ```
 
-When Build's hand-off records that the adversary committed no program, the
-`adversarial` list holds the no-program outcome and its reason, with no program beside it:
+When Build's hand-off records a no-program outcome, the
+`adversarial` list holds it and its reason, with nothing beside it:
 
 ```json
   "adversarial": [
@@ -45,7 +45,7 @@ alone does not complete this step.
 
 The checker reuses Build's passing `package-tests` run when functional content
 and the suite command are unchanged,
-runs the package suite again when functional content or the command changed, and runs each adversarial program once.
+runs the package suite again when functional content or the command changed, and runs each `adversarial` item once.
 Only after all executions and verdicts pass does it atomically generate the
 attestation bound to the functional-content digest. When `finalize-review`
 generates a valid attestation, commit the generated file with any remaining

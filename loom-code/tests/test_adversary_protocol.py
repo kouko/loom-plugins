@@ -1,3 +1,4 @@
+# concern: a reworded protocol rule that leaves a recipe on the old procedure or silently disables its guard
 """The shared attack protocol's own rules: `adversarial.md`.
 
 Acceptance 3 and 6 of `docs/loom/intent/2026-09-18-modular-adversary-recipes.md`.
@@ -13,7 +14,7 @@ import re
 from pathlib import Path
 
 from loom_checker.probes import MAX_PROBE_PROGRAMS
-from prose_pin import affirms, flat_prose as _flat
+from prose_pin import affirms, flat_prose as _flat, split_sentences
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +62,33 @@ def test_procedure_fragments_helper_synthetic() -> None:
 
 def test_procedure_sentence_in_both_files_rejected() -> None:
     assert _procedure_fragments_in_both(ADVERSARY_PROSE, ADVERSARIAL_REF) == []
+
+
+def test_procedure_fragments_protocol_text_all_present() -> None:
+    """A fragment the protocol no longer states can never be reported as copied."""
+    assert [f for f in PROCEDURE_FRAGMENTS if f not in ADVERSARIAL_REF] == []
+
+
+# --- Recipes send a successful attack to an existing test first -------------
+
+def _store_only_destinations(prose: str) -> list[str]:
+    """Sentences that name the probe store without the existing-test-first route."""
+    return [s for s in split_sentences(prose)
+            if "evidence/probes/" in s and "existing test" not in s]
+
+
+def test_destination_helper_synthetic_separated() -> None:
+    """The store alone is reported; the store as the fallback is not."""
+    store_only = "A red case is committed under `docs/loom/<change-id>/evidence/probes/`."
+    fallback = "Extend an existing test, or else commit under `evidence/probes/`."
+    assert _store_only_destinations(f"{store_only} {fallback}") == [store_only]
+
+
+def test_recipes_successful_attack_extends_existing_test_first() -> None:
+    """No recipe sends every red case to the store, against the protocol's order."""
+    found = {path.name: hits for path in sorted(REFERENCES.glob("adversarial-*.md"))
+             if (hits := _store_only_destinations(_flat(path)))}
+    assert found == {}, found
 
 
 # --- The adversary's return block carries the three counts ------------------
