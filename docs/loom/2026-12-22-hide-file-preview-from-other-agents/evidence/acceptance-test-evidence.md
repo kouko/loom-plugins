@@ -116,3 +116,40 @@ Base for the "before" controls: `3ac512b58a2fb9671466da19c9c9ed5000905019`.
 
 - The full package suite was not run here: `python3 scripts/run_package_tests.py --loom-family` is executed by `finalize-review`, which
   refuses the attestation when it fails.
+
+## Re-run on 2026-12-22, at 8a39d8820 (`8a39d88200aa135f1f2ddf2f8b6cc022a8ab0b21`)
+
+Reason: `origin/main` at `789fdc64666cb249c2462efba911cdcb0d525ef6` was merged into the branch, changing the three shared plugins. The
+two plugin lists, `claude-only/`, `scripts/` and the two list-test modules are identical to a64239eac. All five lines were re-tested; none was
+carried over. The "before" controls above are cited, not repeated.
+
+Setup as above, with everything new under `$ACC2` = `/private/tmp/claude-501/s/945587993333/scratchpad/acc2`: clean clone, stand-in
+repository, git redirect and config folders. Same CLI versions. The real GitHub server is still not covered. The checksum of
+`~/.codex/config.toml` (`83ecb117…cc40`) and the mtime of `~/.claude-ichef/plugins/installed_plugins.json` (`1797945043`) were the
+same before and after this re-run; that mtime had already moved since the first run, before this one started. No rig fault occurred.
+
+- 1: re-tested — works. New `CODEX_HOME`, git route, cloned commit `8a39d88200aa135f1f2ddf2f8b6cc022a8ab0b21`. The list came from
+  `.agents/plugins/marketplace.json` and held only loom-workflow, loom-code and loom-design. `codex plugin add file-preview@loom` exited 1 with
+  ``Error: plugin `file-preview` was not found in marketplace `loom` ``. The three installed and showed `installed, enabled`: loom-workflow
+  5.40.0, loom-code 3.111.0, loom-design 2.33.0. The extra trial of a Codex user who already had file-preview was not repeated.
+- 2: re-tested — works. New `HOME` for each route, the local clean clone and the https address. Both answered
+  `Successfully installed 3 plugins: loom-code, loom-design, loom-workflow`, and `agy plugin list` showed only those three, at 3.111.0, 2.33.0 and 5.40.0.
+- 3: re-tested — works. New `CLAUDE_CONFIG_DIR`, git route, cloned commit `8a39d88200aa135f1f2ddf2f8b6cc022a8ab0b21`. Four plugins available from
+  `loom`; all four installed and `✔ enabled`: file-preview 0.2.2, loom-code 3.111.0, loom-design 2.33.0, loom-workflow 5.40.0. On the installed
+  file-preview: `✔ Validation passed with warnings`, plugin test `30 pass, 0 fail`. Start-up debug log:
+  `hooks module file-preview@loom loaded (worker, environment 1, tier user); events: ui.render` and
+  `plugin.register: file-preview (user, file-preview@loom), judged by core alone: admitted`. That session then stopped at
+  `Not logged in · Please run /login`, so the pane was again not opened by hand in a live conversation.
+- 4: re-tested — works. Same commands as section 4, git route, no uninstall or reinstall.
+
+  | Moment | Marketplace commit | Installed record |
+  |---|---|---|
+  | after install | not read separately | 0.2.1, `gitCommitSha 3ac512b58a2fb9671466da19c9c9ed5000905019` |
+  | after marketplace update only | `8a39d88200aa135f1f2ddf2f8b6cc022a8ab0b21` | 0.2.1, `✔ enabled` |
+  | after plugin update | same | 0.2.2, `gitCommitSha 8a39d88200aa135f1f2ddf2f8b6cc022a8ab0b21`, `relativeSource ./claude-only/file-preview` |
+
+  `✔ Plugin "file-preview" updated from 0.2.1 to 0.2.2 for scope user. Restart to apply changes.` `installedAt` was unchanged, and
+  `diff -r` against the clean clone differed only by the host's `.in_use`. New in this run: Claude Code was started between the two
+  commands, and its debug log shows 0.2.1's `hooks.json` read and `hooks module file-preview@loom loaded`.
+- 5: re-tested — works. `python3 $ACC2/mutate.py`, the same script on copies of the new clean clone: unchanged copy 39 passed; all 10 broken
+  copies failed, with the same number of failures per copy as the table in section 5. The full package suite was not run here.
