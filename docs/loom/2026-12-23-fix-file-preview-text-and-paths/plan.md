@@ -1,6 +1,6 @@
 # Keep code in replies as written and preview more files — plan
-intent: 2026-12-23-fix-file-preview-text-and-paths@ecef3f8b9
-spec: docs/loom/2026-12-23-fix-file-preview-text-and-paths/spec.md@b8867c5d0
+intent: 2026-12-23-fix-file-preview-text-and-paths@a961c31e8
+spec: docs/loom/2026-12-23-fix-file-preview-text-and-paths/spec.md@263b7c69f
 charter: 1.1
 
 ## Task DAG
