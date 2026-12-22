@@ -4,6 +4,8 @@
 
 - The opening is a block of `#` comment lines on the line right after the
   shebang (`#!/usr/bin/env bash`), before `set` options or any command.
+  In a zsh completion file, the `#compdef` line stays first and the opening
+  follows it.
 
 ## Comments
 

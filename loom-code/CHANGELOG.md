@@ -8,6 +8,11 @@
 - The Codex guide in write-plan now says what the push hook does when the installed checker is missing: it checks nothing, allows every command, `git push` included, and prints a restart instruction. It previously said that such commands were blocked. The hook itself is unchanged.
 - When choosing a subagent's model and effort, one unknown fact no longer drops the proven risk evidence: only the unsupported fields are left out.
 
+## [3.110.1] — 2026-12-22 — coding-style file-opening first line stays unwrapped
+
+- coding-style now says the opening's first line is one complete sentence kept on that line, within the project's line length or PEP 8's 72 characters as a reference; a longer sentence is shortened, not wrapped. The rule names the native leading comment each language uses and the files it skips; the Swift reference keeps a `#!` line, or the `// swift-tools-version:` line of a `Package.swift`, first; the TypeScript and Shell references do the same for a Jest docblock and a zsh `#compdef` line.
+- The comment checker no longer crashes on a NUL byte or an expression deep enough to raise `RecursionError`, and accepts a module docstring written in single `'` or `"` quotes in a file that fails to parse, unless it is empty or part of an expression.
+
 ## [3.110.0] — 2026-12-22 — Shorter station guidance
 
 - The guidance for choosing a subagent's model and effort is shorter. It now lists the exact task fields (including the three that mark a task mechanical), failure kinds and failure triggers the resolver accepts, and no longer repeats rules that the resolver computes. The resolver itself is unchanged.
