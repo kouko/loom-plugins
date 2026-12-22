@@ -20,12 +20,13 @@ your coding agent to use the skill. For example:
 ```text
 Use loom-code:ship to open a PR for the reviewed change and watch its required checks.
 Use loom-code:ship to correct this PR body without changing committed content.
+Finish this branch and merge it.
 ```
 
 ## Boundaries
 
 - Ship does not rerun functional tests or adversarial programs. Absent or stale verification is disclosed rather than invented.
-- Opening the PR never authorizes merge; merge stays a separate user decision. Only after explicit maintainer acceptance may the flow use the separate land command; it never substitutes a direct gh pr merge. A close-out phrase the maintainer registered in their own instructions counts as that acceptance in advance; land then refuses the merge unless verification and every recorded Acceptance status passed.
+- Opening the PR never authorizes merge; merge stays a separate user decision. Only after explicit maintainer acceptance may the flow use the separate land command; it never substitutes a direct gh pr merge. When the maintainer asks, in any words, to finish the change through its merge, that request counts as acceptance in advance: Ship runs every remaining step, and land refuses the merge unless verification and every recorded Acceptance status passed.
 - Functional or test fixes return to Build and the same bounded review episode. PR-text-only fixes can reuse matching evidence.
 - GitHub protection changes and destructive cleanup need their own applicable authorization.
 

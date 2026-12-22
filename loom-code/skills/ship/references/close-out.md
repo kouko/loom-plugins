@@ -16,7 +16,7 @@ stop below applies, and note each step's observed result.
 5. **Read the report.** When an acceptance test report exists, read its
    existing-data section (`對你既有的資料做了什麼`) and its open-questions
    section (`Things I am not sure you want`). When either discloses
-   something, the request is spent: ask the acceptance question about it.
+   something, the request is spent: ask the acceptance question.
 6. **Merge** with the land procedure's command plus `--close-out`. It also
    removes the remote and local branch.
 7. **Return to the trunk** in the checkout land's `next:` line names, or the
@@ -26,9 +26,11 @@ stop below applies, and note each step's observed result.
 
 When the maintainer asked to keep the worktree, land with `--keep-worktree`,
 stay there and confirm that the local trunk contains the merge commit. Report
-the removals and the return to the trunk as left out at the maintainer's
-request, never as done, with the kept worktree, its branches and the later
-`land --cleanup <branch>` command.
+the local removals and the return to the trunk as left out at the maintainer's
+request, never as done, with the kept worktree, its local branch and the later
+`land --cleanup <branch>` command. Run `git ls-remote --heads origin <branch>`
+and report the state you observe for the remote branch, or that it is
+unconfirmed when the lookup fails.
 
 ### When verification or land refuses
 
@@ -36,24 +38,26 @@ request, never as done, with the kept worktree, its branches and the later
   from `open-pr`, a refused PR body included, keeps the request: return to
   step 2 and run closing-review even when the content is unchanged. Stop when
   closing-review ends without valid verification, or when the same status
-  repeats for the same HEAD. After this stop the request still stands: a
-  repeated phrase resumes at step 2, and only the maintainer's explicit
+  repeats for the same HEAD. After this stop the request still stands:
+  repeating it resumes at step 2, and only the maintainer's explicit
   statement to merge without valid verification is ordinary acceptance.
-- **Any other `close-out refused:` reason** spends the request. Ask the
-  acceptance question about the blocker it names.
+- **Any other `close-out refused:` reason** spends the request: ask the acceptance question.
 - **Every other refusal** is an obstacle.
 
-An affirmative answer to the acceptance question, a registered phrase
-included, is ordinary acceptance. On ordinary acceptance, run land without
-`--close-out`.
+Whichever item stopped the close-out, the acceptance question presents the
+result as decision point ③ does and names everything still open: every
+Acceptance line whose recorded status is other than `works`, any UI flow in the
+spec, a missing acceptance test report, and each disclosure in the report's two
+step 5 sections. On ordinary acceptance, run land without `--close-out`.
 
 ### Obstacles
 
 Repair and retry until the merge completes: a failed check through the `ci`
-procedure, a branch behind or in conflict with the trunk through
-`"<loom-code>/scripts/loom-python" --repair sync-trunk`, and a release version
-already taken by moving to the next free one. A repair that commits a file
-returns to step 2.
+procedure, a branch merely behind the trunk through
+`"<loom-code>/scripts/loom-python" --repair sync-trunk`, a conflict with the
+trunk through `loom-code:build`, because `sync-trunk` refuses conflicts, and a
+release version already taken by moving to the next free one. A repair that
+commits a file returns to step 2.
 
 Stop only for a blocker you cannot repair or a decision that belongs to the
 maintainer. Name the step you stopped at, the steps already done, and what the
