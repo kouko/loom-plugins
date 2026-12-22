@@ -1,5 +1,6 @@
 # concern: capture-intent's complexity check drifts out of Step 4, loses a pinned sentence (one stop, trigger, exemption, absent-plugin skip), swaps critique's mode or reaches into loom-workflow's files
 # concern: a referenced intake template is missing from the distributed skill
+# concern: an engineering run is sent to product-only questions, or a skipped branch reference lets an agent commit, switch or discard on a foreign branch
 """capture-intent station contract (plan W2-01).
 
 The station is loom-design's entry point. These tests check its structure:
@@ -33,6 +34,9 @@ from prose_pin import affirms  # noqa: E402
 
 SKILL = REPO / "loom-design/skills/capture-intent/SKILL.md"
 SECOND_VENDOR = REPO / "loom-design/skills/capture-intent/references/second-vendor.md"
+INTERVIEW = SKILL.parent / "references/interview.md"
+PRODUCT = SKILL.parent / "references/product.md"
+BRANCH_RECOVERY = SKILL.parent / "references/branch-recovery.md"
 WRITE_PLAN = REPO / "loom-code/skills/write-plan/SKILL.md"
 WRITE_SPEC = REPO / "loom-design/skills/write-spec/SKILL.md"
 TOOL_SKILLS = (
@@ -166,6 +170,24 @@ def test_returning_brief_skips_only_the_offer() -> None:
     assert re.search(r"still asks any required question the brief leaves unanswered", offer)
     assert "straight to drafting" not in offer
     assert re.search(r"one exception to asking only for missing required fields", offer)
+
+
+def test_product_rules_are_read_only_for_a_product_change() -> None:
+    """A2 positive: a product run is sent to the product questions, which still
+    end in GO or NO-GO. A2 negative: every entry route to them is limited to
+    `kind: product`, and what an engineering run reads carries no copy."""
+    product = _flat(PRODUCT.read_text(encoding="utf-8"))
+    assert "## Product question bank" in product and "## Value case question bank" in product
+    assert "End with GO or NO-GO and one reason." in re.split(r"(?<=[.;])\s+", product)
+    assert "`status: withdrawn — <reason>`" in product
+    routes = [s for s in re.split(r"(?<=[.;])\s+", _flat(_text()))
+              if "`references/product.md`" in s]
+    assert routes and all("`kind: product`" in s for s in routes), routes
+    assert affirms(_flat(_section(_text(), STEP_1)), "`kind: product`",
+                   "`references/product.md`", "read")
+    engineering_run = _text() + INTERVIEW.read_text(encoding="utf-8")
+    assert "Product question bank" not in engineering_run
+    assert "Value case question bank" not in engineering_run
 
 
 def test_critique_named_only_in_step_4() -> None:
@@ -365,21 +387,21 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.32.0"
-    assert codex_manifest["version"] == "2.32.0"
-    assert agy_manifest["version"] == "2.32.0"
-    assert package_manifest["version"] == "2.32.0"
-    assert "## [2.32.0]" in changelog
+    assert claude_manifest["version"] == "2.33.0"
+    assert codex_manifest["version"] == "2.33.0"
+    assert agy_manifest["version"] == "2.33.0"
+    assert package_manifest["version"] == "2.33.0"
+    assert "## [2.33.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.32.0 |",
-        "loom-design/README.md": "**Version**: 2.32.0",
-        "loom-design/README.ja.md": "**Version**: 2.32.0",
-        "loom-design/README.zh-TW.md": "**Version**: 2.32.0",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.33.0 |",
+        "loom-design/README.md": "**Version**: 2.33.0",
+        "loom-design/README.ja.md": "**Version**: 2.33.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.33.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
-    assert "## loom-design\n\nVersion 2.32.0." in (REPO / "README.md").read_text(encoding="utf-8")
+    assert "## loom-design\n\nVersion 2.33.0." in (REPO / "README.md").read_text(encoding="utf-8")
 
 
 def test_capture_intent_bare_branch_absent() -> None:
@@ -398,6 +420,10 @@ def _on_yes() -> str:
     text = _text()
     start = text.index('**On "yes":**')
     return _flat(text[start:text.index("<!-- /gate -->", start)])
+
+
+def _branch_recovery() -> str:
+    return _flat(BRANCH_RECOVERY.read_text(encoding="utf-8"))
 
 
 def test_capture_intent_branches_before_confirmation_commit() -> None:
@@ -439,9 +465,16 @@ def test_own_change_branch_reused_at_capture() -> None:
     assert {"resolve", "first", "preserve", "existing", "work"} <= words, hits[0]
     assert all(re.search(rf"\b(?:no|not|never)\s+{w}\b", hits[0])
                for w in ("commit", "reset", "discard")), hits[0]
-    assert affirms(on_yes, "Resolve it with",
+    assert "`git switch`" in hits[0] and "`references/branch-recovery.md`" in hits[0]
+    assert "another worktree" in hits[0], hits[0]
+    creates = [s for s in re.split(r"(?<=[.;])\s+", on_yes) if _SWITCH in s]
+    assert creates and all("HEAD is on the trunk" in s for s in creates), creates
+    assert "`-c` included" in hits[0] and "in a worktree" in hits[0], hits[0]
+    assert affirms(_branch_recovery(), "detached HEAD", "takes the worktree route")
+    assert 0 <= on_yes.find("`git status --short --branch`") < on_yes.index("reuse it")
+    assert affirms(_branch_recovery(), "Resolve it with",
                    "`git worktree add -b <type>/<change-id> <path> <trunk>`",
-                   "new worktree", "move", "intent draft")
+                   "new worktree")
 
 
 _CARRY = "every uncommitted file this change produced"
@@ -451,10 +484,10 @@ def test_worktree_moves_carry_every_uncommitted_change_file_at_capture() -> None
     """A6 positive: a move to another worktree, existing or new, carries every
     uncommitted change file, `PRINCIPLES.md` included, onto the change branch.
     A6 negative: no route moves only the intent draft."""
-    on_yes = _on_yes()
-    assert affirms(on_yes, "move", _CARRY, "another worktree", "intent draft",
+    recovery = _branch_recovery()
+    assert affirms(recovery, "move", _CARRY, "another worktree", "intent draft",
                    "`PRINCIPLES.md`", "commit", "change branch")
-    assert not re.search(r"move (?:the|any) uncommitted intent draft", on_yes)
+    assert not re.search(r"move (?:the|any) uncommitted intent draft", recovery)
 
 
 def test_existing_branch_off_trunk_gets_worktree_without_b_at_capture() -> None:
@@ -462,17 +495,17 @@ def test_existing_branch_off_trunk_gets_worktree_without_b_at_capture() -> None:
     nowhere gets `git worktree add <path> <type>/<change-id>`; an absent one
     keeps `-b`; a `PRINCIPLES.md` edit moves as its diff, stopping to ask on
     a conflict. A5 negative: `git switch` is offered only on the trunk."""
-    on_yes = _on_yes()
-    assert affirms(on_yes, "Resolve it with",
+    on_yes, recovery = _on_yes(), _branch_recovery()
+    assert affirms(recovery, "Resolve it with",
                    "`git worktree add <path> <type>/<change-id>`", "exists",
                    "`git worktree add -b <type>/<change-id> <path> <trunk>`")
-    offers = [s for s in re.split(r"(?<=[.;])\s+", on_yes)
+    offers = [s for s in re.split(r"(?<=[.;])\s+", on_yes + " " + recovery)
               if "`git switch <type>/<change-id>`" in s]
     assert offers and all("on the trunk" in s for s in offers), offers
     off_trunk = [s for s in re.split(r"(?<=[.;])\s+", on_yes)
                  if "unrelated branch" in s and "detached HEAD" in s]
     assert all(re.search(r"\bno `git switch`", s) for s in off_trunk), off_trunk
-    assert affirms(on_yes, "`PRINCIPLES.md` edit", "diff", "conflicts",
+    assert affirms(recovery, "`PRINCIPLES.md` edit", "diff", "conflicts",
                    "stop and ask the maintainer")
 
 
