@@ -38,6 +38,14 @@ def _text(key: str) -> str:
     pytest.param(
         "land", ("runs", "every remaining loom step to its usual standard"),
         "It runs every remaining loom step to its usual standard.", id="runs-every-step"),
+    pytest.param(
+        "land", ("Examples", "「結束 收尾」 while the conversation is about finishing this change"),
+        "Examples: 「結束 收尾」 while the conversation is about finishing this change.",
+        id="wrap-up-in-context"),
+    *[pytest.param(
+        key, ("finish", "unfinished plan tasks through `loom-code:build`", "first"),
+        "First, finish any unfinished plan tasks through `loom-code:build` first.",
+        id=f"plan-tasks-finish-first-{key}") for key in ("land", "close-out")],
     # A2 positive: uncheckable_condition_does_not_merge
     pytest.param(
         "land", ("do the work asked for", "then ask the acceptance question",

@@ -4,7 +4,8 @@ Confirm first that the close-out request stands, as the land procedure defines
 it. Then run these steps in order without asking another question, unless a
 stop below applies, and note each step's observed result.
 
-1. **Commit** the work the change still owes.
+1. **Commit** the work the change still owes: finish unfinished plan tasks
+   through `loom-code:build` first.
 2. **Verify.** Unless a committed attestation matches the current content, run
    `loom-code:closing-review` before publishing.
 3. **Publish** through the `draft` and `open` procedures. The request also
