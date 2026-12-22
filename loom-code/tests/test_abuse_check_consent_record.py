@@ -4,15 +4,11 @@ from __future__ import annotations
 
 import io
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[5]
-sys.path.insert(0, str(ROOT / "loom-code/scripts"))
-
-import external_review  # noqa: E402
+import external_review
 
 
 def record(root: str) -> dict:

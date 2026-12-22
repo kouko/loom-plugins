@@ -3,15 +3,11 @@
 finalize-review must not demand it as a missing adversarial program."""
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[5]
-sys.path[:0] = [str(ROOT / "loom-code/tests"), str(ROOT / "loom-code/scripts")]
-
-from test_finalize_program_swap import PROBES, item  # noqa: E402
-from test_selection_finalize import PASSING, commit_all, finalize  # noqa: E402
-from test_selection_finalize import make_repo, review_input  # noqa: E402
+from test_finalize_program_swap import PROBES, item
+from test_selection_finalize import PASSING, commit_all, finalize
+from test_selection_finalize import make_repo, review_input
 
 
 def test_finalize_probe_with_conftest_passes(tmp_path: Path) -> None:

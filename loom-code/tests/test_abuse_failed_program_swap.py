@@ -3,16 +3,12 @@
 so finalize-review must not attest the same content with another program."""
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[5]
-sys.path[:0] = [str(ROOT / "loom-code/tests"), str(ROOT / "loom-code/scripts")]
-
-from test_finalize_program_swap import FAILING, OTHER, attested, item, suite_repo  # noqa: E402
-from test_selection_finalize import PASSING, commit_all, finalize, review_input  # noqa: E402
+from test_finalize_program_swap import FAILING, OTHER, attested, item, suite_repo
+from test_selection_finalize import PASSING, commit_all, finalize, review_input
 
 HANGS = "import time\ndef test_defect():\n    time.sleep(60)\n"
 UNDECODABLE = ("import os\ndef test_defect():\n"
