@@ -1,3 +1,4 @@
+// concern: a very long new file makes the diff loader throw, so the pane never leaves "Loading…"
 import { test, describe } from 'node:test'
 import { deepStrictEqual, strictEqual, ok } from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -272,7 +273,16 @@ index abc123..def456 100644
     return { exitCode: 0, stdout: argv.includes('merge-base') ? 'mb1\n' : '', stderr: '' }
   }
 
-  test('untracked-all-added-both-bases: every line is an added row, with the config-safe flags', async () => {
+  test('untracked-all-added-both-bases: every line is an added row, with the config-safe flags', async t => {
+    // One hunk holds every line of a new file; spreading it into one call overflows
+    // the stack (from about 130,000 lines in Node, under 1,000,000 in Claude Code).
+    await t.test('a-million-lines', async () => {
+      const lines = 1_000_000
+      const stdout = `@@ -0,0 +1,${lines} @@\n${'+a\n'.repeat(lines)}`
+      const result = await loadDiff(untrackedRun({ exitCode: 1, stdout, stderr: '' }), 'big.log', 'uncommitted')
+      ok(result.kind === 'ok-rows')
+      strictEqual(result.rows.length, lines)
+    })
     for (const base of ['uncommitted', 'branch'] as const) {
       const calls: string[][] = []
       const git = untrackedRun({

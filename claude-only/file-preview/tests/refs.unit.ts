@@ -1,3 +1,4 @@
+// concern: a reply's code is rewritten, its links are lost, or its drawing stalls, when the scanner disagrees with Markdown about where code starts and ends
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import { strictEqual, deepStrictEqual, ok } from 'node:assert/strict'
 import { findFileRefs, linkifyText } from '../hooks/refs.ts'
@@ -309,6 +310,20 @@ describe('linkifyText', () => {
     strictEqual(await linkify('open src/gone.ts and README.md'), `open src/gone.ts and [README.md](${readme})`)
   })
 
+  const shortLink = '[a.md](file:///p/a.md#L1)'
+  const linkifyShort = async (text: string) => linkifyText(text, await findFileRefs(text, '/p', async p => p === '/p/a.md', Infinity))
+
+  // The scan runs each time a reply is drawn. 32,000 characters took under 10 ms
+  // for prose, lists, tables and fences, and once over 8 seconds for these two.
+  for (const [state, shape] of [['blank-quote-lines', '>\n'.repeat(16000)], ['escaped-backticks-in-open-bracket', '[' + '\\``'.repeat(10600)]] as const) {
+    test(`${state}-within-two-seconds`, async () => {
+      const start = performance.now()
+      await linkifyShort(`a.md\n\n${shape}`)
+      const ms = Math.round(performance.now() - start)
+      ok(ms < 2000, `took ${ms} ms`)
+    })
+  }
+
   // Each text also names the file in prose, so its path is a known reference.
   const unchanged = async (code: string) => strictEqual(await linkify(`README.md\n\n${code}`), `[README.md](${readme})\n\n${code}`)
 
@@ -318,7 +333,18 @@ describe('linkifyText', () => {
     }
   })
 
-  test('indented-long-open-fences-identical', async () => {
+  test('indented-long-open-fences-identical', async t => {
+    // A list or quote that ends also ends its unclosed fence, so the later fence is its own block.
+    for (const [state, open] of [['list', '- ```\n  x\n'], ['quote', '> ```\n> x\n']] as const) {
+      await t.test(`fence-left-open-in-${state}`, async () => {
+        const reply = (path: string) => `${open}\nsee ${path}\n\n\`\`\`\ncat a.md\n\`\`\`\n`
+        strictEqual(await linkifyShort(reply('a.md')), reply(shortLink))
+      })
+    }
+    await t.test('link-target-left-open-before-fence', async () => {
+      const reply = 'call [x](foo\n```\necho $(ls)\n```\n\n```\ncat a.md\n```\n'
+      strictEqual(await linkifyShort(reply), reply)
+    })
     for (const code of [
       '- item\n  ```sh\n  cat README.md\n  ```', '1. ```\n   cat README.md\n   ```', '> ```\n> cat README.md\n> ```',
       '````md\n```\ncat README.md\n```\ncat README.md\n````', '```\n    ```\ncat README.md\n```',
@@ -326,7 +352,14 @@ describe('linkifyText', () => {
     ]) await unchanged(code)
   })
 
-  test('indented-code-identical', async () => {
+  test('indented-code-identical', async t => {
+    // Four-space code needs a blank line before it only after a paragraph.
+    for (const [state, above] of [['fence', '```\nx\n```\n'], ['rule', '***\n'], ['leading-blank-line', '\n']] as const) {
+      await t.test(`indented-code-after-${state}`, async () => {
+        const code = `${above}    cat a.md\n`
+        strictEqual(await linkifyShort(`${code}\nsee a.md`), `${code}\nsee ${shortLink}`)
+      })
+    }
     for (const code of [
       '    cat README.md\n\n    cat README.md', '\tcat README.md', '- item\n\n      cat README.md', '1. item\n\n       cat README.md',
       '| a |\n|---|\n    cat README.md', '> ## Run\n>     cat README.md', '-     cat README.md', '- item\n\n  Run:\n\n      cat README.md',
@@ -354,7 +387,12 @@ describe('linkifyText', () => {
     strictEqual(await linkify('`src/index.ts:12` ``src/index.ts#L12-L14``'), `[\`src/index.ts:12\`](${at12}) [\`\`src/index.ts#L12-L14\`\`](${at12})`)
   })
 
-  test('span-path-after-fence-linked', async () => {
+  test('span-path-after-fence-linked', async t => {
+    // Backticks in two table rows are in separate cells, so they enclose no code.
+    await t.test('stray-backticks-in-two-table-rows', async () => {
+      const table = (path: string) => `| \` ${path} | b |\n|---|---|\n| \` ${path} | c |\n`
+      strictEqual(await linkifyShort(table('a.md')), table(shortLink))
+    })
     for (const before of ['```\ncat `x\n```\n', 'a stray ` here\n\n', '- a stray ` here\n- ', 'an escaped \\` here ']) {
       strictEqual(await linkify(`${before}\`README.md\``), `${before}[\`README.md\`](${readme})`)
     }

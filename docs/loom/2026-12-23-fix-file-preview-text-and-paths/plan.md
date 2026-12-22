@@ -24,6 +24,13 @@ charter: 1.1
 - Test: A6 positive: plugin-listed-versions-synchronized; boundary: existing-registration-suite.
 - Risk: agent-decided: patch bump, the repository default for a fix. READMEs state the new path forms, code left as written, and new files in the diff.
 
+### Wave 3 — probe graduation
+
+**W3-01 Move the adversary's cases into the unit suite**  after: W2-01  acceptance: 1, 2, 3
+- Files: claude-only/file-preview/tests/refs.unit.ts, claude-only/file-preview/tests/diff.unit.ts
+- Test: A1 boundary: fence-left-open-in-list, link-target-left-open-before-fence, indented-code-after-fence, blank-quote-lines-within-two-seconds. A2 boundary: stray-backticks-in-two-table-rows. A3 boundary: a-million-lines.
+- Risk: agent-decided: the cases extend existing tests with every input and limit kept, and are confirmed failing on the hooks at 0d6d81b7a before both programs are deleted.
+
 ## Simplicity check
 - One line scanner in `refs.ts` instead of block regexes or a Markdown parser, because the regexes disagreed with Markdown and were slow — taken
 - Try a link target as written before its decoded form, so names with a literal percent sign keep working — taken
