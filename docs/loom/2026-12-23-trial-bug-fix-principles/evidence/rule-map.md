@@ -27,7 +27,7 @@ test rules, which corrects the attribution; the rules are identical.
 | §3 Phase 4: fix only a confirmed cause | Fixing, Find the cause 2, 3 and 9 |
 | §3 Phase 4: the reproduction becomes the regression test, written under the iron law | Fixing, Test, first point; Baseline §3 keeps §1 and §2 in force |
 | §3 After a falsified hypothesis, revert the speculative change and isolate again | Fixing, Find the cause 5 |
-| §3 After two, search in English and Japanese before a third, and say which known pattern the third rests on | Fixing, Find the cause 8; `loom-code:engineering-research` stays available through Build implementation.md |
+| §3 After two, search in English and Japanese before a third, and say which known pattern the third rests on | Partly Fixing, Find the cause 8. Deleted: the trigger after two falsified hypotheses, the search in two languages, and the statement of the known pattern. The tested standard asks for the search without them, and they fix how to search, not whether the cause is proved. `loom-code:engineering-research` stays available through Build implementation.md |
 | §4 The same error class survives a fix: look upstream | Fixing, This project's rules, first point (stricter: at the second fix) |
 | §4 The fix touches unrelated systems: isolate again or say it is a redesign | Fixing, Fix (separate the structure change) and This project's rules |
 | §4 Each iteration adds a special case | Fixing, Eliminate Special Cases |
@@ -52,14 +52,16 @@ test rules, which corrects the attribution; the rules are identical.
 | fix.md | After every fix: commit, programs, then complete suite | fix.md, unchanged |
 | fix.md | Do not dispatch the adversary again unless a program fails for another reason than a product defect | fix.md, unchanged |
 | fix.md | (new) Main agent consults `fixing`; a decision not to fix never waives a check | fix.md |
-| recovery.md | Whole gate `build.absence-recovery`: absent items, two entries per station, program update after a scope change | Unchanged |
-| integration.md | Steps 1 to 5, including fix findings, commit, run every program until it passes | Unchanged, except that the adversary "commits" its programs instead of "writes and commits" them |
+| recovery.md | Whole gate `build.absence-recovery`: absent items, two entries per station, program update after a scope change | Unchanged, except that a reused test's `concern:` line also shows that the adversary already ran |
+| integration.md | Steps 1 to 5, including fix findings, commit, run every program until it passes | Kept; reused tests are committed and run like programs |
 | implementation.md | Research after repeated failed attempts; RED, GREEN, refactor; an implementer makes the fix | Unchanged |
-| SKILL.md §3 | A failed check is fixed inside Build; the adversary never fixes; every fatal or important finding is fixed; what is unresolved is listed; no hand-off before checks pass | Unchanged |
-| adversarial.md | Each successful attack gets a new program in the change's store | Changed: an existing test that covers the behaviour is extended first; a new program only when none does |
+| SKILL.md §3 | A failed check is fixed inside Build; the adversary never fixes; every fatal or important finding is fixed; what is unresolved is listed; no hand-off before checks pass | Unchanged; the hand-off also names each reused test |
+| SKILL.md §2 | Implementers and the orchestrator never edit an adversarial program | Unchanged; a reused test is not a program, so its file stays editable |
+| adversarial.md | Each successful attack gets a new program in the change's store | Changed: an existing test that covers the behaviour is extended first; a new program only when none does. "Program" means only a probe file this change stored or added to the suite; the extended test is a reused test |
+| adversarial.md | An update to a program carried into the suite needs mutation evidence | Unchanged; adding a case to a reused test is not such an update |
 | adversarial-code.md | Every red case goes to the change's store | Deleted here: adversarial.md alone names the destination |
 | adversarial.md | Commit only what is red against the change as it stands | Kept; why a green one is useless is deleted as explanation |
-| adversarial.md | An update never deletes, skips or xfails a case to make it pass | Unchanged, plus: a case goes when the behaviour it checks goes |
+| adversarial.md | An update never deletes, skips or xfails a case to make it pass | Unchanged, plus: nobody weakens or removes a reused test's added case to get green; when the behaviour goes, only the case goes, never the reused test's file |
 
 ## Review
 
@@ -75,7 +77,8 @@ test rules, which corrects the attribution; the rules are identical.
 | refusal.md | Which refusals need no Build round; all others go back to Build | Unchanged |
 | graduation.md | A program that caught a defect is always moved into the suite, through a plan task, before finalization | Changed: the task extends an existing test and deletes the program; it moves the program only when no existing test covers the behaviour. The case still ends in the suite |
 | graduation.md | A program still in the store when the attestation is written was never graduated | Deleted: explanation. The deadline stays: before §5 runs `finalize-review` |
-| graduation.md | Delete a program that caught no defect, in two cases only; earlier changes' programs stay | Unchanged |
+| graduation.md | Delete a program that caught no defect, in two cases only; earlier changes' programs stay | Unchanged; it cannot reach a reused test, which is not a program |
+| SKILL.md §4 and §5, finalization.md, refusal.md, probe-evidence.md | Programs are run and supplied to `finalize-review` | Same, and reused tests are named with them |
 | absence-recovery.md | Whole gate `review.absence-recovery` | Unchanged |
 
 What the checker does with a replaced program, read from
@@ -84,7 +87,7 @@ What the checker does with a replaced program, read from
 longer demanded. `graduated_probe_programs` lists added files only, so an
 extended test is not demanded either. The adversarial step still needs an
 outcome, and the adversary did find something, so the extended test is supplied
-as the program. The checker accepts it when the package suite collects it, it
+as a reused test. The checker accepts it when the package suite collects it, it
 has a `concern:` line in its first 20 lines, and it passes. It counts toward
 the limit of five.
 
@@ -104,7 +107,7 @@ because it cannot tell that a program once existed.
 | implementer.md 2 | An existing covering test first; never weaken a test; tests go with a removed behaviour; test budget | Unchanged |
 | implementer.md 5 | One commit for the task | Also allows the separate structure commit that Fixing asks for |
 | implementer.md traps | A guard blocks the same command twice | Deleted here: duplicate of Baseline §4, which every implementer reads |
-| adversary.md | Fixes nothing; one program per successful attack, seen RED | Extends an existing test first; the rest is unchanged |
+| adversary.md | Fixes nothing; one program per successful attack, seen RED | Extends an existing test first; a no-program outcome needs no program and no reused test; the rest is unchanged |
 | reviewer.md | Fix rounds: judge own findings on the fix delta, accept or hold a rebuttal, round 3 is terminal | Unchanged |
 
 ## Tests
@@ -113,5 +116,7 @@ because it cannot tell that a program once existed.
 |---|---|---|
 | `loom-code/tests/test_graduation_spares_named_repository_test.py` (2 tests) | Deleted | It only compares sentences. `tests/test_skill_capability_boundaries.py::test_station_rule_in_its_owner[graduation]` pins the same deletion rule word for word and proves that adding a named repository test to it fails |
 | `loom-code/tests/test_adversarial_graduated_probe_classification.py` (3 tests) | Deleted | It only checks that one phrase, already removed from lenses.md, does not come back; two of its three tests test its own matcher |
+| `loom-code/tests/test_adversary_protocol.py` | Extended | By the adversary: no recipe may send a successful attack to the store without the existing-test-first route |
+| `tests/test_skill_capability_boundaries.py`, `loom-code/tests/test_review_convergence_contract.py` | Wording updated | They follow the reused-test wording; what they check is the same |
 | `loom-code/tests/test_engineering_quality_contract.py` | Extended | Covers the new standard and Build's fix.md as a caller |
 | `tests/test_loom_plugin_install_layout.py` | Extended | The new standard must be present in an install |

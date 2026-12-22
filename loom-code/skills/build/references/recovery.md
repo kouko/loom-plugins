@@ -33,8 +33,8 @@ a failure and is fixed under §2. Read `loom-code/contract/manifest.yaml`
 is Build's to produce; this file keeps no second copy of that mapping. This
 lookup covers only an item this rule names: the adversarial programs, the
 acceptance test report or the attestation. Absence
-dispatches the adversary only when no adversarial program is committed;
-committed programs are re-run, never re-dispatched, exactly as after a fix.
+dispatches the adversary only when the change committed no adversarial program
+or `concern:` line in a reused test; committed ones are re-run, never re-dispatched, exactly as after a fix.
 
 ## Program failure after a scope change or trunk sync
 

@@ -137,14 +137,14 @@ fresh authorization for every repeat outside execution; never silently retry.
 Read these only when they apply, before preparing reviewer packets:
 
 - [Which results need a reviewer confirmation](references/probe-evidence.md):
-  a program is neither `.py` nor `.sh`, or its command runs `unittest`.
+  an artifact is neither `.py` nor `.sh`, or its command runs `unittest`.
 - [Native confirmations](references/native-confirmations.md): the handoff
   includes an existing completed Xcode result.
 
 ## 5. Finalize
 
 Closing review dispatches no adversary and creates no adversarial program. It
-passes the path and command of each program Build's hand-off names to
+passes the path and command of each program and reused test Build's hand-off names to
 `finalize-review`, which executes it; do not record a claimed result. Resolve
 any refusal before proceeding.
 

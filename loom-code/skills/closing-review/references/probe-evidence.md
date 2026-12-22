@@ -24,7 +24,7 @@ refused. A zero-test summary from another framework does not override these
 positive lines.
 
 Before preparing the round's packets, run once at HEAD each adversarial
-program that uses a listed runner or meets a case above, writing its
+program or reused test that uses a listed runner or meets a case above, writing its
 combined output to a temporary directory outside the repository. Hand the
 reviewers those output paths together with the commit they ran at, HEAD (the
 packet's `review_target_sha`); a returned confirmation's `reviewed_sha` names

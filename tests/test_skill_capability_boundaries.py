@@ -190,12 +190,12 @@ def test_station_rule_in_its_owner(fixture, monkeypatch):
 
     if fixture.stem == "graduation":
         # The deletion order is safe only while its cases stay closed: an
-        # existing repository test may be this change's program (adversarial.md).
+        # existing repository test may be reused, not added (adversarial.md).
         prose = rule_prose(owner)
         for sentence in GRADUATION_DELETION:
             assert pins_exact_sentence(prose, sentence), ("missing owner rule", owner, sentence)
         order, closed = GRADUATION_DELETION
-        named = "any existing repository test named as this change's program"
+        named = "any existing repository test reused by this change"
         for sentence, damaged in (
             (closed, closed.replace("is reached", "is not reached")),
             (closed, closed.replace(": a program", f": {named}, a program")),
