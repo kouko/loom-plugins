@@ -1,6 +1,6 @@
 # 精簡每天都會用到的三個 loom-workflow skill — 我試了什麼、結果如何
 
-Tried on 2026-12-22, in a clean copy of the project at a9d5f6ab3f47bcbe99953ae7a2a60d09d531d2fa. 我用全新的 agent 在用完即丟的專案裡實際操作，並用修改前的版本做同樣的事來對照；資料全是編造的。
+Tried on 2026-12-22, in a clean copy of the project at a9d5f6ab3f47bcbe99953ae7a2a60d09d531d2fa. 我用全新的 agent 在用完即丟的專案裡實際操作，並用修改前的版本做同樣的事來對照；資料全是編造的。每一條怎麼試、得到什麼：`docs/loom/2026-12-22-trim-everyday-loom-workflow-skills/evidence/acceptance-test-evidence.md`。
 
 ## 你要求的，一條一條看
 
@@ -36,6 +36,7 @@ Tried on 2026-12-22, in a clean copy of the project at a9d5f6ab3f47bcbe99953ae7a
 - **刪掉 handoff 的兩個錯誤示範和各原則的理由** — 規則和正確示範都保留。日後想找理由，要查 git 歷史。
 - **保留偵測程式本身** — 判斷筆記庫時仍需要它，只拿掉畫圖前的那次執行。
 - **版本升為 5.40.0** — 因為 agent 的操作說明有變。
+- **被駁回的重要問題** — 沒有，審查中沒有出現重要等級以上的問題。
 
 ## 你要我跳過的步驟
 
@@ -43,4 +44,4 @@ Tried on 2026-12-22, in a clean copy of the project at a9d5f6ab3f47bcbe99953ae7a
 
 ## 我不確定你是否想要的
 
-- loom-visualization 的總量只少了 1%，大部分是把表格規則移到另一份檔案，不是刪除。文字回覆確實少讀很多，但如果你期待總量明顯變少，這個 skill 還沒有做到。這樣可以接受嗎？
+沒有待回答的問題，但有一點要說清楚：loom-visualization 的總量只少了約 1%，大部分是把表格規則移到另一份檔案，不是刪除；好處來自文字回覆時少讀很多。主 agent 轉述，它在你決定合併前已告訴你這件事，你回覆「檢查沒問題就幫我合併吧」，所以我把它記為已告知，不再當成問題。
