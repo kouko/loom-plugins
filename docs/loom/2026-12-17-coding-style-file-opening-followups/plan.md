@@ -1,5 +1,5 @@
 # coding-style file-opening follow-ups — plan
-intent: 2026-12-17-coding-style-file-opening-followups@203b9e868
+intent: 2026-12-17-coding-style-file-opening-followups@25564164c
 charter: 1.1
 
 ## Current State Evidence
