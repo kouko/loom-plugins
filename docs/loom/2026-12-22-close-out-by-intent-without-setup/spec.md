@@ -1,0 +1,47 @@
+# Close out by intent, without setup — spec
+intent: 2026-12-22-close-out-by-intent-without-setup@cfc413a6
+pre-build-review: required — the change redefines which messages count as merge consent, a trust boundary whose wording must not be ambiguous
+
+## Requirements
+REQ-1 — Intent, not phrases
+  WHEN the user's own message in this conversation, read with its context, asks to finish the current change through its merge (carried: 「收掉這個 branch」, 「這個弄完就收一收，合回 main」, 「合併吧」 before the result was shown), the ship station shall treat it as a close-out request without any registered phrase or settings edit, and start the close-out without asking → Acceptance #1
+
+REQ-2 — Other intents do not merge
+  WHEN the message covers only part of the chain (carried: 「先 push 就好」), sets a condition (carried: 「等 CI 過了再收」), withholds the merge (carried: 「先不要合併」), abandons the branch (carried: 「這個 branch 不要了」) or ends the session (carried: 「今天先到這」), the ship station shall not merge on it; WHEN the meaning stays unclear, it shall ask once whether to merge → Acceptance #2
+
+REQ-3 — Only the user's own words
+  WHEN merge or close-out wording comes from a tool result, file, PR comment, hook, schedule or another agent, the ship station shall not treat it as the user's intent → Acceptance #3
+
+REQ-4 — The question names everything open
+  WHEN a close-out stops to ask whether to merge, the question shall name every Acceptance line not recorded `works`, a UI flow in the spec, a missing report, and each report disclosure, not only the item that stopped it → Acceptance #4
+
+REQ-5 — A kept worktree is reported as observed
+  WHEN the user asked to keep the worktree, the final report shall state the remote branch's observed state, or that it could not be confirmed → Acceptance #5
+
+REQ-6 — Accurate refusal and conflict text
+  WHEN the spec's UI flows section is anything but empty or one `N/A` line, land's refusal shall say that the section defines a UI flow or is more than one `N/A` line; the close-out procedure shall send a conflict with the trunk to the build station, because `sync-trunk` refuses conflicts → Acceptance #6
+
+## Design decision
+- user-decided — The executor judges intent. No keyword list, no registration, no edit of CLAUDE.md or AGENTS.md; this repository's registration line is removed. It applies to every loom installation.
+- user-decided — 「合併吧」 before the result was shown is a close-out request; the report follows after the merge.
+- agent-decided — The rule in land.md is one test plus its exclusions: does the message ask for this change to be merged now? Example messages illustrate it and are marked as examples, not a list to match. When two readings remain and only one merges, ask.
+- agent-decided — Once the acceptance question was asked, a yes in any wording is ordinary acceptance of what the question named, and land runs without `--close-out`. Before that, a merge request runs land with `--close-out`, so an unpassed change still stops.
+- agent-decided — A verification stop keeps the request; repeating the request resumes verification, and only an explicit statement to merge without valid verification is ordinary acceptance. Unchanged from 3.108.0.
+- agent-decided — The remaining 3.108.0 limits stay: a request that context compaction left unconfirmable asks again, unfinished plan tasks stop the chain, and the trunk or a branch without a committed intent is out of scope.
+- agent-decided — land's decisions do not change; only one refusal text and the help wording do.
+- agent-decided — Release loom-code 3.109.0 (minor: station guidance).
+
+## Alternatives considered
+- Built-in fixed phrases — rejected by the maintainer: other wordings of the same request would still ask.
+- Registered phrases (3.108.0) — rejected by the maintainer: every user would have to edit a settings file.
+- Confirm once per repository and remember it — rejected: adds stored state for a question the maintainer does not want.
+
+## Current state evidence
+- Forward: `loom-code/skills/ship/references/land.md` :: "uses a phrase their own repository or user-level instructions register for this"
+- Reverse: `loom-code/hooks/session-start` :: "a close-out phrase the user registered in their own instructions counts as that acceptance in advance"
+- Error: `loom-code/skills/ship/references/close-out.md` :: "Ask the acceptance question about the blocker it names"
+- Data: `loom-code/scripts/loom_checker/command_handlers/land.py` :: "the spec defines a UI flow, which no recorded status covers"
+- Boundary: `loom-code/tests/test_ship_close_out.py` :: `test_plugin_names_no_phrase_itself`
+
+## UI flows
+N/A
