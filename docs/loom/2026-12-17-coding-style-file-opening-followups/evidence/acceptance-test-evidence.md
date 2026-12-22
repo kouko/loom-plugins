@@ -1,16 +1,15 @@
 # coding-style file-opening follow-ups — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 0d317d7259055408386a60bac0308cae50301817.
+Tried on 2026-12-22, in a clean copy of the project at 945df1f074964104c7610f73c8a61b3309be883f.
 
 Setup: fresh `git clone` into a temporary directory outside the repository, detached at that
 commit, no uncommitted files. loom-code there is version 3.107.1. The skill needs no install
 step: a folder of rules plus a standalone checker, run as
 `python3 loom-code/skills/coding-style/scripts/checker_minimal.py <file>`. Interpreters:
 Python 3.9.6 (`/usr/bin/python3`, macOS system) and 3.11.14 (3.11 is what
-`.github/workflows/loom-code-ci.yml:113` pins). Three copies of the checker were compared:
+`.github/workflows/loom-code-ci.yml:113` pins). Two copies of the checker were compared:
 
 - base: origin/main at ff5c2703d6387351fd4c7b52af7ba054fb0c0f1b
-- mid: 7515a56d0, before the fix (the version the first run tested)
 - HEAD: the tested commit
 
 Sections 1 and 2 hold the first run's evidence (2026-12-17, at
@@ -67,7 +66,8 @@ re-run section. Sections 3 to 5 are this run's.
   which the two language references do not list.
 
 ## 4. 在專案支援的最低 Python 版本上，含 NUL 字元的 Python 檔案不會讓檢查程式當掉；解析失敗但以單引號 docstring 開頭的檔案不會被回報缺少說明。
-- How I tried it: ran the base and HEAD checker as a command on each probe file, both versions;
+- How I tried it: ran the base and HEAD checker (its `check_file`, imported in one process) on each probe
+  file, both versions;
   then the criterion's tests in the clean copy:
   `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --no-project --python 3.11 --with pytest --with pyyaml python -m pytest -q loom-code/tests/test_coding_style_file_opening_edges.py loom-code/tests/test_coding_style_contract.py`
   and the edges file alone with `--python /usr/bin/python3`.
@@ -80,15 +80,27 @@ re-run section. Sections 3 to 5 are this run's.
   | `'Purpose.'`, NUL later | crash | reported | not reported |
   | no docstring, NUL | crash | reported | reported |
   | NUL as first byte | crash | reported | reported |
+  | NUL inside `'Purpose.'` | crash | reported | not reported |
   | `'Purpose.'` / `"Purpose."` / `r'Purpose.'` + syntax error | reported | reported | not reported |
   | `'It\'s the purpose.'` + syntax error | reported | reported | not reported |
   | shebang + coding line + `'Purpose.'` + syntax error | reported | reported | not reported |
+  | BOM + `'Purpose.'`; `'Purpose.'  # note`; `'Purpose.'; x = 1`; bad escape inside `'...'`; each + syntax error | reported | reported | not reported |
   | `"Purpose."` + 100000-deep parentheses | reported | reported | not reported |
   | no docstring + 100000-deep parentheses | reported | reported | reported |
   | `''`, `"".join(x)`, `x = 1`, unclosed `'Purpose.` + syntax error | reported | reported | reported |
+  | `' '`, `''` or `""` + backslash continuation, `'P' + x`, `b'P'`, `f'P'`, each + syntax error | reported | reported | reported |
+  | `'One.' 'Two.'`, `('Purpose.')`, `'...'` continued over a line with a backslash, each + syntax error | reported | reported | reported |
+  | no docstring + attribute chain 100000 long | reported | crash (RecursionError) | reported |
+  | docstring + attribute chain 100000 long | not reported | crash (RecursionError) | not reported |
 
-  Tests: 3.11 — 49 passed; 3.9.6 — edges file 21 passed. HEAD never crashed on any input in
-  this section or section 5.
+  The strict check covers one literal on one line, so joined, parenthesized and
+  backslash-continued strings keep base's result.
+- All 699 tracked .py files with the docstring rewritten as its first line in single or double
+  quotes, plus a syntax error: 616 were reported by base and are not reported by HEAD; no file
+  that has an opening was still reported.
+- Tests: 3.11 — 50 passed; 3.9.6 — edges file 22 passed.
+- Note (nit, unchanged from base): on 3.11 an expression of 100000 consecutive `-` signs crashes
+  both base and HEAD with MemoryError; 3.9 does not crash. No NUL byte is involved.
 - The package suite (`python3 scripts/run_package_tests.py --loom-family`) was not run here;
   finalize-review executes it and refuses the attestation when it fails.
 
@@ -105,67 +117,53 @@ re-run section. Sections 3 to 5 are this run's.
   | tracked files | 752 (109 with findings) | 0 |
   | syntax error appended | 699 | 0 |
   | docstring never closed (all later triple quotes removed) | 699 | 0 |
-  | docstring's closing quotes removed, later ones kept | 699 | 16 newly reported |
+  | docstring's closing quotes removed, later ones kept | 699 | 0 |
   | 500-line docstring, closed + syntax error | 699 | 0 |
   | 500-line docstring, unclosed | 699 | 0 |
   | BOM + syntax error; CRLF + syntax error | 699 each | 0 |
   | backslash path text (`C:\\Users\\x`) inserted in docstring; all still parse | 699 | 0 |
   | NUL appended; NUL inside docstring | 699 each | 3.11: 0. 3.9: 699 and 663 base crashes gone |
   | random truncation; random deletion | 3495 each | 0 |
-  | random damage in the first 300 characters | 3495 | 54 newly reported; 3.9: also 509 base crashes gone |
+  | random damage in the first 300 characters | 3495 | 3.11: 0. 3.9: 509 base crashes gone |
+  | generated openings | 22800 | 3.11: 486 no longer reported. 3.9: 324 no longer reported, 7600 base crashes gone |
 
-  The change-narration and restatement findings never differed in any comparison.
-
-- Remaining differences from origin/main, all in Python files that do not parse:
-  1. Intended (line 4): no crash on NUL (3.9); single- and double-quoted docstrings accepted.
-  2. Intended (plan W1-03): an empty or blank triple-quoted string, and a triple-quoted string
-     continued as an expression (`.format(1)`, `+ x`, `% x`, `,`, `[0]`, ` if a else b`), are
-     now reported. The same rule reports any other text after the closing quotes and a blank
-     (` x`, a no-break space).
-  3. Not intended: a docstring that lost its closing quotes is reported when the next triple
-     quote in the file is followed by a character that is not a letter, digit, underscore,
-     quote or line end. 16 of 699 files (663 have two or more triple quotes); next character:
-     backslash 7, `(` 4, backtick 3, `^` 1, `-` 1. Minimal case, base not reported, HEAD reported:
-
-     ```python
-     """Purpose.
-     def f():
-         """`x` says hi."""
-     ```
-
-     The same file with `Say hi.`, CJK text or a line break after the later quotes is not
-     reported. Cause: `(?=[\w"'])` in `STRING_LITERAL_RE`,
-     `loom-code/skills/coding-style/scripts/checker_minimal.py`. The random-damage cases
-     printed (8 of the 54) are stray triple quotes that end the docstring early, the same family.
-  4. Not intended, rare: a blank `''` or `""` followed by a backslash continuation and an empty
-     line was reported and no longer is.
-  5. Not intended, rare: a leading `#` line holding a form feed, U+2028 or U+001C directly
-     followed by a triple-quoted docstring is now reported; base treated that character as a line end.
-
+  Every "no longer reported" case opens with a `'...'` or `"..."` string (checked by the script),
+  which is what line 4 asks for. Nothing is newly reported. HEAD gives the same result on 3.9
+  and 3.11 for every input and never crashed on these. Where base crashed on 3.9, HEAD's result
+  equals base's on 3.11, except for 162 generated openings with an accepted quoted docstring.
+  The change-narration and restatement findings never differed.
+- The three cases the previous run flagged now match base on both versions: an unclosed
+  docstring whose next triple quote is followed by a backtick or `(` (not reported); a blank
+  `''` or `""` followed by a backslash continuation (reported); a `#` line holding a form feed,
+  U+2028 or U+001C before a triple-quoted docstring (not reported). An empty triple-quoted string
+  and `"""P {}""".format(1)` in a file that does not parse are again not reported, as on base.
+- All remaining differences from origin/main:
+  1. A NUL byte no longer crashes the checker on 3.9 (line 4).
+  2. In a file that does not parse, a complete, non-blank `'...'` or `"..."` docstring on one
+     line is accepted (line 4).
+  3. An expression too deep for the parser (attribute chain, 3.11) no longer crashes it with
+     RecursionError. Not asked for by line 4; it replaces a crash with a normal result.
 - Speed (3.11 / 3.9, seconds, checker command):
 
-  | file | base | mid | HEAD |
-  |---|---|---|---|
-  | unclosed docstring, 10,000 lines | 0.03 / 0.03 | 1.92 / 3.54 (and reported) | 0.04 / 0.04 (not reported) |
-  | unclosed docstring, 40,000 lines | 0.03 / 0.04 | not run | 0.07 / 0.09 |
-  | closed docstring + syntax error, 10,000 lines | 0.03 / 0.03 | 1.97 / 3.54 | 0.04 / 0.04 |
-  | 10,000 joined string literals | 0.03 / 0.03 | 2.86 / 3.62 | 0.03 / 0.03 |
+  | file | base | HEAD |
+  |---|---|---|
+  | unclosed docstring, 10,000 lines | 0.03 / 0.03 | 0.03 / 0.03 |
+  | unclosed docstring, 40,000 lines | 0.03 / 0.04 | 0.03 / 0.04 |
+  | closed docstring + syntax error, 40,000 lines | 0.03 / 0.04 | 0.03 / 0.04 |
+  | 40,000 joined string literals | 0.03 / 0.04 | 0.03 / 0.04 |
 
-  A file of 40,000 consecutive `#` lines takes 39 s (3.11) or 67 s (3.9) on both base and HEAD:
-  existing cost in the restatement check, not from this change.
-- Verdict: partly. Real files and the fixed regression's main cases match origin/main; item 3
-  shows a result that changed without being asked for.
+  Many consecutive `#` lines are slow on base too (40,000 lines: 39 s / 67 s on both checkers,
+  measured at 0d317d725, not repeated here): existing cost in the restatement check.
 - Evidence: counts and tables above; the scripts and corpora were temporary and are not committed.
 
-## Re-run on 2026-12-22, at 0d317d7259055408386a60bac0308cae50301817
+## Re-run on 2026-12-22, at 945df1f074964104c7610f73c8a61b3309be883f
 - 1: carried over — `git diff f0eed94a8 7515a56d0 -- loom-code/skills/coding-style` is empty, and
-  `git diff --name-only 7515a56d0 HEAD -- loom-code/skills` lists only `checker_minimal.py`, so
-  SKILL.md and the references are byte-identical to what the first run read; re-read, still as quoted.
+  `git diff --name-only` over `loom-code/skills` lists only `checker_minimal.py` for both
+  7515a56d0..0d317d725 and 0d317d725..945df1f07, so SKILL.md and the references are
+  byte-identical to what the first run read.
 - 2: carried over — the agents read only that unchanged rule text. The fix changes one checker
-  path, used only for Python that does not parse; the six files were reported clean and are not
-  affected by it.
-- 3: re-tested — rule text and checker probes for all four languages, both Python versions.
+  path, used only for Python that does not parse, so it does not affect the six files.
+- 3: re-tested — checker probes for all four languages, both Python versions; rule text unchanged.
 - 4: re-tested — NUL, quoted-docstring and deep-expression probes plus the named tests, both versions.
-- 5: re-tested — base against HEAD over tracked, broken and generated files, plus timing. The
-  first run said "no difference" because its broken corpus only appended a syntax error, which
-  leaves every docstring closed.
+- 5: re-tested — base against HEAD over tracked, broken and generated files, plus timing. The run
+  at 0d317d725 gave "partly" (16 of 699 files newly reported); that result is gone.
