@@ -127,16 +127,22 @@ def test_self_check_names_machine_checks_not_reading_only():
 def _confirms_each_finding(text: str) -> bool:
     return affirms(text, "Check", "each finding against the comment and the code") and affirms(
         text, "Fix only", "a comment that breaks a rule here"
-    ) and affirms(text, "leave", "a false report unchanged", "say which findings were false")
+    ) and affirms(text, "leave", "a false report unchanged", "say which findings were false") and affirms(
+        text, "keeps", "the step still succeeds", "A false report left in place is reported again", "exit code at 1"
+    )
 
 
 def test_finding_confirmation_pin_rejects_negated_sentences():
     rule = (
         "Check each finding against the comment and the code. Fix only a comment that breaks a rule here; "
-        "leave a false report unchanged and say which findings were false."
+        "leave a false report unchanged and say which findings were false. A false report left in place is "
+        "reported again and keeps the exit code at 1, and the step still succeeds."
     )
     assert _confirms_each_finding(rule)
-    for old, new in (("Check", "Do not Check"), ("Fix only", "Never Fix only"), ("leave", "never leave")):
+    for old, new in (
+        ("Check", "Do not Check"), ("Fix only", "Never Fix only"), ("leave", "never leave"),
+        ("and the step still succeeds", "and it is not true that the step still succeeds"),
+    ):
         assert not _confirms_each_finding(rule.replace(old, new, 1)), new
 
 

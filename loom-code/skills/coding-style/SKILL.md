@@ -128,9 +128,11 @@ changed file, in order:
 2. The bundled comment checker: `python3 <skill-dir>/scripts/checker_minimal.py <file>`.
    Check each finding against the comment and the code. Fix only a comment that
    breaks a rule here; leave a false report unchanged and say which findings
-   were false. The checker reads `#` and `//` line comments, and reports a
-   Python, TypeScript, Shell or Swift file with no file opening when it holds
-   content beyond blank lines and a shebang; add the missing opening.
+   were false. A false report left in place is reported again and keeps the
+   exit code at 1, and the step still succeeds. The checker reads `#` and `//`
+   line comments, and reports a Python, TypeScript, Shell or Swift file with no
+   file opening when it holds content beyond blank lines and a shebang; add the
+   missing opening.
 
 For a dbt model, run the after-writing steps in `references/dbt-model.md`: its
 checklist and `python3 <skill-dir>/scripts/validate_header.py <file-or-dir>`.

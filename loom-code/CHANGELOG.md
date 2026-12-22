@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.113.1] — 2026-12-23 — Fewer false comment findings in coding-style
+
+- In files recognised as Python (a `.py` suffix or a python shebang), the coding-style comment checker no longer reports the content of strings as comments. A Python file that cannot be tokenized is still scanned line by line, so its string content can still be reported.
+- A comment wrapped over several lines is judged as one comment and reported at its first line; a line continues the comment above, including one that follows code, when it has the same marker in the same column. So the opening words of a later line no longer cause a finding. As a result, the script no longer finds a violation in the middle of such a comment; the reading pass in Self-check still covers it.
+- coding-style now tells agents to check each finding against the comment and the code, fix only a comment that breaks a rule, and say which findings were false. It previously told them to fix every finding.
+- The coding-style rows in the root README and the three loom-code READMEs now say that dbt model rules are included and plain SQL outside dbt is not covered yet; they still described SQL rules as waiting for dbt integration.
+- The checker's usage, output format, exit codes and missing-opening results are unchanged.
+
 ## [3.113.0] — 2026-12-23 — One standard for fixing
 
 - A new standard, topic `fixing` in `engineering-quality`, says how to handle a failed check or a found defect: find the cause, decide whether to fix, fix, and test. It states established engineering principles and this project's own limits, and replaces the four-phase debugging and wrong-direction sections of the baseline. The main agent reads it before deciding on or assigning a fix, and implementers read it before making one.
