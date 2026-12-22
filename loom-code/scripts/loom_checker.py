@@ -27,7 +27,7 @@ Sub-commands (the CLI contract other stations depend on):
     loom_checker.py pr-floor --body-file <f> --base <sha> --head <sha> [--branch <name>]
     loom_checker.py reviewer-count <change-id> [--json]
     loom_checker.py package-tests <change-id>
-    loom_checker.py finalize-review <change-id> --input <review-input.json>
+    loom_checker.py finalize-review <change-id> --input <review-input.json> [--check]
     loom_checker.py standing <path-to-intent>
     loom_checker.py contract --require <major.minor> [--json]
     loom_checker.py charter [--manifest <path>]
@@ -435,10 +435,20 @@ internal failure. Fix the reported cause and rerun; this grants no review,
 PR-opening or merge authority.
 """,
     "finalize-review": """finalize-review — verify committed content and generate an attestation
-Usage: finalize-review <change-id> --input <review-input.json>
+Usage: finalize-review <change-id> --input <review-input.json> [--check]
 <change-id> identifies the change; it is not a file path. --input names a
 readable JSON file (relative to the working directory or absolute). Keep this
 temporary input outside the repository so the checkout stays clean.
+
+--check validates the input before reviewers are dispatched and reports every
+problem found as its own BLOCK line, exit 1. Verdict rows then name planned
+reviewers: reviewer, vendor and lens, with any verdict ignored. It applies the
+same rules as finalization, also refuses an unknown lens, and prints a NOTICE
+for a command that will need a reviewer confirmation. It runs no package
+suite, adversarial program, native acquisition or reviewer and writes no
+attestation or record; pytest may collect test names, without running tests,
+to see which programs the suite holds. Exit 0 means the input is valid, not that anything passed:
+it is not review evidence.
 
 Run inside the selected repository after committing functional content, intent,
 plan, required acceptance report and adversarial programs. Resolve the trunk
@@ -474,6 +484,11 @@ Use the actual committed probe and supported runner command from Build's
 handoff. Where required, copy the reviewer's probe confirmation as
 "confirmation": {"reviewer": "<id>", "reviewed_sha": "<reviewed commit>",
                  "quote": "<whole output lines naming this probe>"}.
+Supply every program this change stored or graduated into the suite. A program
+that ran and did not pass is listed under the Git common directory in
+loom/failed-programs/<content digest>.json; while the functional content is
+unchanged it must be supplied again, with a corrected command if that was the
+fault, or fixed through Build. Another program cannot replace it.
 If the adversary actually recorded no program, replace the adversarial list
 with [{"no_program": "<observed reason>"}]; never mix it with program rows.
 The reason must be nonblank, single-line, trimmed and contain no HTML comment.
@@ -669,7 +684,9 @@ def main(argv: list[str], out=sys.stdout, err=sys.stderr) -> int:
         result = command(argv[1:], out, err)
         if result != 0 and hint:
             err.write(hint)
-        if not protected and (argv[0] != "delivery" or result not in (0, 1)):
+        # The finalize-review "passed" advice is to commit evidence; a check wrote none.
+        check_passed = argv[0] == "finalize-review" and "--check" in argv and result == 0
+        if not protected and not check_passed and (argv[0] != "delivery" or result not in (0, 1)):
             category = {0: "passed", 1: "blocked"}.get(result, "unclassified")
             if argv[0] in {"plan", "delivery"} and result == 2:
                 category = "usage"  # file/argument errors return usage directly

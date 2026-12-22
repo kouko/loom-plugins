@@ -536,9 +536,11 @@ def graduated_probe_programs(repo: Path, head_sha: str, change_id: str) -> list[
 
 
 def check_adversarial_proportionate(
-    repo: Path, head_sha: str, change_id: str, artifacts: Iterable[str] = ()
+    repo: Path, head_sha: str, change_id: str, artifacts: Iterable[str] = (),
+    graduated: list[str] | None = None,
 ) -> list[tuple[str, str]]:
-    """Recompute the probe-program cap and the `concern:` line from the tree.
+    """Recompute the probe-program cap and the `concern:` line from the tree,
+    and return every breach of either.
 
     The cap keeps the adversary's output proportionate to one change; the
     `concern:` line makes each program say what kind of defect it defends
@@ -554,17 +556,21 @@ def check_adversarial_proportionate(
     A program the change commits somewhere else in its store is still refused
     rather than left uncounted; that check stays scoped to the store, since a
     graduated program's whole point is to live outside it.
+
+    A caller that already holds `graduated_probe_programs`' answer passes it
+    as ``graduated``: that listing collects the suite once per candidate.
     """
     rule = "adversarial.proportionate"
     stored = committed_probe_programs(repo, head_sha, change_id)
     expected = probe_directory(change_id)
-    misplaced = [path for path in stored if not path.startswith(expected)]
-    if misplaced:
-        return [(rule, f"{misplaced[0]} is a program in this change's store outside "
+    problems = [(rule, f"{path} is a program in this change's store outside "
                        f"{expected}, where the cap and the `concern:` line cannot "
-                       f"see it; commit probe programs there")]
+                       f"see it; commit probe programs there")
+                for path in stored if not path.startswith(expected)]
     counted = dict.fromkeys(stored)
-    for path in graduated_probe_programs(repo, head_sha, change_id):
+    if graduated is None:
+        graduated = graduated_probe_programs(repo, head_sha, change_id)
+    for path in graduated:
         counted[path] = None
     for artifact in artifacts:
         artifact = artifact.strip()
@@ -572,15 +578,14 @@ def check_adversarial_proportionate(
             counted[artifact] = None
     programs = sorted(counted)
     if len(programs) > MAX_PROBE_PROGRAMS:
-        return [(rule, f"{len(programs)} probe programs for this change "
-                       f"(committed under its store, executed by finalize-review, "
-                       f"or graduated into the package suite); at most "
-                       f"{MAX_PROBE_PROGRAMS} are allowed")]
-    for path in programs:
-        if not _carries_concern(repo, head_sha, path):
-            return [(rule, f"{path} carries no non-empty `concern:` line in its "
-                           f"first {CONCERN_HEAD_LINES} lines")]
-    return []
+        problems.append((rule, f"{len(programs)} probe programs for this change "
+                               f"(committed under its store, executed by finalize-review, "
+                               f"or graduated into the package suite); at most "
+                               f"{MAX_PROBE_PROGRAMS} are allowed"))
+    problems += [(rule, f"{path} carries no non-empty `concern:` line in its "
+                        f"first {CONCERN_HEAD_LINES} lines")
+                 for path in programs if not _carries_concern(repo, head_sha, path)]
+    return problems
 
 
 def stored_probe_programs(repo: Path, head_sha: str, change_id: str) -> int:

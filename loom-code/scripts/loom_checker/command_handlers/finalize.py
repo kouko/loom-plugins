@@ -7,6 +7,7 @@ from loom_checker.attestation import artifact_path_form_failure
 from loom_checker.attestation import check_attestation_evidence
 from loom_checker.attestation import reused_swift_confirmation_failure
 from loom_checker.xcresult import acquire_native_result, native_result_failure
+from loom_checker.command_handlers.package_tests import _common_dir
 from loom_checker.command_handlers.package_tests import matching_suite_run
 from loom_checker.digest import functional_content_digest
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
@@ -24,8 +25,10 @@ from loom_checker.probes import NO_PACKAGE_TESTS
 from loom_checker.probes import PROBE_RUN_TIMEOUT
 from loom_checker.probes import argv_for
 from loom_checker.probes import check_adversarial_proportionate
+from loom_checker.probes import committed_probe_programs
 from loom_checker.probes import declared_test_command
 from loom_checker.probes import direct_pytest_style_failure
+from loom_checker.probes import graduated_probe_programs
 from loom_checker.probes import missing_adversarial_execution
 from loom_checker.probes import stored_probe_programs
 from loom_checker.probes import probe_directory
@@ -35,10 +38,15 @@ from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import committed_branch_delta
 from loom_checker.reviewers import required_reviewer_count
 from loom_checker.reviewers import attach_outside_receipt
+from loom_checker.reviewers import outside_composition_problems
 from loom_checker.reviewers import selected_outside_family
+from loom_checker.reviewers import unknown_lens_problems
 from loom_checker.rule_checks.evidence_coverage import acceptance_coverage
 from loom_checker.rule_checks.commit_identity import report_tested_commit
+from dataclasses import dataclass
+from dataclasses import field
 from pathlib import Path
+from typing import Iterator
 import json
 import os
 import re
@@ -233,15 +241,307 @@ def _runner_evidence(
 
 
 def cmd_finalize_review(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
-    """Run functional verification once and generate content-bound evidence."""
+    """Run functional verification once and generate content-bound evidence,
+    or, with `--check`, only validate the review input."""
     if not args:
         raise UsageError("finalize-review needs a change-id.")
     change_id, *rest = args
     repo = repo_root(Path.cwd())
-    findings = _finalize(repo, change_id, rest, out, err)
+    if "--check" in rest:
+        rest.remove("--check")
+        findings = _check_input(repo, change_id, rest, out)
+    else:
+        findings = _finalize(repo, change_id, rest, out, err)
     if findings:
         return report(findings, err)
     return 0
+
+
+@dataclass
+class _ValidatedInput:
+    """What `_input_problems` establishes from a review input on its way."""
+
+    head_sha: str
+    manifest: dict = field(default_factory=dict)
+    verdicts: list = field(default_factory=list)
+    reviewers: set[str] = field(default_factory=set)
+    findings: list = field(default_factory=list)
+    package_command: str | None = None
+    no_program: list = field(default_factory=list)
+    supplied: list[str] = field(default_factory=list)
+    adversarial: list[tuple[str, str, dict]] = field(default_factory=list)
+    digest: str = ""
+
+
+def _read_review_input(rest: list[str]) -> dict:
+    if len(rest) != 2 or rest[0] != "--input":
+        raise UsageError("finalize-review expects `--input <review-input.json>`.")
+    try:
+        review_input = json.loads(read_text(Path(rest[1])))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise UsageError(f"cannot read review input: {exc}") from exc
+    if not isinstance(review_input, dict):
+        raise UsageError("review input must be a JSON object.")
+    return review_input
+
+
+def _check_input(repo: Path, change_id: str, rest: list[str], out) -> list[tuple[str, str]]:
+    """Report every problem in a planned review input, executing none of it."""
+    review_input = _read_review_input(rest)
+    valid = _ValidatedInput(git_text(repo, "rev-parse", "HEAD"))
+    problems = list(_input_problems(repo, change_id, review_input, valid, planned=True))
+    for command, artifact, how in valid.adversarial:
+        if how["route"] in {"reviewer", "native"}:
+            out.write(f"NOTICE: `{command}` needs a reviewer confirmation for {artifact} "
+                      f"when finalize-review runs\n")
+    if not problems:
+        out.write("finalize-review --check: the review input is valid. Nothing was executed: "
+                  "no suite, adversarial program or reviewer ran, and no attestation or "
+                  "record was written. "
+                  "This is not review evidence.\n")
+    return problems
+
+
+def _input_problems(
+    repo: Path, change_id: str, review_input: dict, valid: _ValidatedInput, planned: bool,
+) -> Iterator[tuple[str, str]]:
+    """Yield each problem of a review input, filling `valid` along the way.
+
+    The real run stops at the first problem; `--check` (``planned``) drains
+    them all, so code after a `yield` runs only for the check. ``planned``
+    verdict entries are reviewers not yet dispatched, so no verdict or outside
+    execution is asked of them.
+    """
+    head_sha = valid.head_sha
+    if git_text(repo, "status", "--porcelain"):
+        yield "finalize.clean-tree", "commit functional content before finalizing review"
+    if committed_branch_delta(repo, change_id, head_sha) is None:
+        yield ("finalize.delta",
+               "cannot recompute this branch's committed delta, so which "
+               "steps a narrow change would skip cannot be established; "
+               "finalize review in a checkout that resolves the trunk "
+               f"({', '.join(sorted(TRUNK_BRANCH_NAMES))}), or fetch it")
+        return
+    valid.manifest = load_manifest()
+    skip = auto_skipped_steps(repo, change_id, head_sha)
+    for problem in _verdict_problems(repo, change_id, review_input, skip, valid, planned):
+        yield "finalize.verdicts", problem
+    valid.findings = review_input.get("findings", [])
+    adversarial = review_input.get("adversarial", [])
+    if not isinstance(valid.findings, list) or not isinstance(adversarial, list):
+        yield "finalize.schema", "findings and adversarial must be lists"
+        if not isinstance(adversarial, list):
+            return
+    records = [item for item in adversarial if isinstance(item, dict) and "no_program" in item]
+    if any(set(item) != {"no_program"} for item in records):
+        yield "finalize.adversarial", "a no-program record carries only its reason"
+    adversarial = [item for item in adversarial if item not in records]
+    valid.no_program = [item["no_program"] for item in records]
+    missing = missing_adversarial_execution(
+        len(adversarial), skip, valid.no_program,
+        stored_probe_programs(repo, head_sha, change_id) if valid.no_program else 0,
+    )
+    if missing:
+        yield "finalize.adversarial", missing
+    if "package-tests" not in skip:
+        valid.package_command, source = declared_test_command(repo)
+        if (valid.package_command is None
+                or valid.package_command.strip().lower() == NO_PACKAGE_TESTS):
+            yield "finalize.package-tests", f"no executable package command ({source})"
+    for item in adversarial:
+        for problem in _adversarial_item_problems(repo, change_id, item, valid, planned):
+            yield "finalize.adversarial", problem
+    graduated = graduated_probe_programs(repo, head_sha, change_id)
+    yield from check_adversarial_proportionate(
+        repo, head_sha, change_id, valid.supplied, graduated)
+    # finalize only: attestations already written are not re-judged.
+    for command, artifact, how in valid.adversarial:
+        if how["route"] == "direct":
+            source = git_maybe(repo, "show", f"{head_sha}:{artifact}") or ""
+            pytest_style = direct_pytest_style_failure(command, artifact, source)
+            if pytest_style:
+                yield "finalize.adversarial", pytest_style
+    if "adversarial" not in skip:
+        own = {*committed_probe_programs(repo, head_sha, change_id), *graduated}
+        unsupplied = sorted(own.difference(valid.supplied))
+        if unsupplied:
+            yield ("finalize.adversarial",
+                   f"every adversarial program this change stored or graduated must be "
+                   f"supplied; missing: {', '.join(unsupplied)}")
+    digest = functional_content_digest(repo, head_sha, change_id, valid.manifest)
+    if digest is None:
+        yield "finalize.digest", "cannot compute functional content digest"
+        return
+    valid.digest = digest
+    try:
+        dropped = sorted(set(_failed_programs(repo, digest)).difference(valid.supplied))
+    except ValueError as exc:
+        yield "finalize.adversarial", str(exc)
+        return
+    if dropped:
+        yield ("finalize.adversarial",
+               f"{', '.join(dropped)} ran and did not pass on this same content but is not "
+               f"supplied; supply it again or fix it through Build "
+               f"(recorded in {_failed_programs_path(repo, digest)})")
+
+
+def _verdict_problems(
+    repo: Path, change_id: str, review_input: dict, skip: set[str],
+    valid: _ValidatedInput, planned: bool,
+) -> Iterator[str]:
+    verdicts = review_input.get("verdicts", [] if "reviewers" in skip else None)
+    if not isinstance(verdicts, list) or (not verdicts and "reviewers" not in skip):
+        yield "review input has no verdicts"
+        verdicts = []
+    if planned:
+        if any(not isinstance(v, dict) for v in verdicts):
+            yield "every planned reviewer must be an object with reviewer, vendor and lens"
+        verdicts = [v for v in verdicts if isinstance(v, dict)]
+    elif any(not isinstance(v, dict) or v.get("verdict") not in {
+        "PASS", "PASS_WITH_NOTES"
+    } for v in verdicts):
+        yield "every reviewer verdict must pass"
+    valid.reviewers = {str(v.get("reviewer", "")).strip() for v in verdicts}
+    valid.reviewers.discard("")
+    reviewer_floor = (0 if "reviewers" in skip
+                      else required_reviewer_count(repo, change_id, valid.head_sha))
+    if len(valid.reviewers) < reviewer_floor:
+        needed = "two" if reviewer_floor == 2 else "one"
+        yield f"{needed} distinct reviewers are required"
+    family = selected_outside_family(repo, change_id, valid.head_sha)
+    if planned:
+        yield from outside_composition_problems(verdicts, family)
+        yield from unknown_lens_problems(verdicts)
+        return
+    valid.verdicts, outside_failure = attach_outside_receipt(verdicts, family, valid.head_sha)
+    if outside_failure:
+        yield outside_failure
+
+
+def _adversarial_item_problems(
+    repo: Path, change_id: str, item: object, valid: _ValidatedInput, planned: bool,
+) -> Iterator[str]:
+    """Yield one adversarial input's static problems; an input without any is
+    appended to `valid.adversarial` with how its result will be decided."""
+    if not isinstance(item, dict):
+        yield "malformed adversarial input"
+        return
+    command = str(item.get("command", "")).strip()
+    artifact = str(item.get("artifact", "")).strip()
+    if not command or not artifact:
+        yield "adversarial input needs command and artifact"
+        return
+    path_failure = artifact_path_form_failure(artifact)
+    if path_failure:
+        yield path_failure
+        return
+    refused = True
+    try:
+        route, row = adversarial_route(command, artifact, repo)
+    except ValueError as exc:
+        # The real run reports an unreadable argv as an internal error (exit 2).
+        if not planned:
+            raise
+        route, row = "", None
+        yield f"`{command}` cannot run: {exc}"
+    else:
+        if route == "unnamed":
+            yield "command must name its artifact argument"
+        elif route == "not-executed":
+            yield "command must execute the artifact directly"
+        elif route == "not-accepted":
+            yield (f"`{command}` is a {row.name} command but not in its accepted form "
+                   f"for {artifact}: use the documented artifact-bound command and "
+                   f"machine-readable output; a reviewer confirmation "
+                   f"cannot stand in for it")
+        else:
+            refused = False
+    if not git_ok(repo, "cat-file", "-e", f"{valid.head_sha}:{artifact}"):
+        yield "artifact must exist in the selected commit"
+        return
+    valid.supplied.append(artifact)
+    reused_swift = False
+    if not artifact.startswith(probe_directory(change_id)):
+        collected, collection_error = suite_collection(repo, artifact)
+        if collected is None and collection_error:
+            yield f"package suite collection unavailable: {collection_error}"
+            return
+        if collected is False or (collected is None and Path(artifact).suffix != ".swift"):
+            # A graduated test must be collected by the package suite
+            # and counted against the adversarial cap.
+            yield (f"adversarial artifact must be committed under "
+                   f"{probe_directory(change_id)} or be a program the "
+                   f"package suite already runs")
+            return
+        reused_swift = Path(artifact).suffix == ".swift"
+        if reused_swift:
+            route, row = "reviewer", None
+    how = {"route": route, "row": row, "confirmation": item.get("confirmation"),
+           "reused_swift": reused_swift}
+    if "native_result" in item:
+        if command != "native-xcresult" or Path(artifact).suffix != ".swift":
+            yield "native_result requires native-xcresult and a Swift artifact"
+            return
+        how = {"route": "native", "selection": item["native_result"],
+               "confirmation": item.get("confirmation")}
+    if not refused:
+        valid.adversarial.append((command, artifact, how))
+
+
+def _failed_programs_path(repo: Path, digest: str) -> Path:
+    return _common_dir(repo) / "loom" / "failed-programs" / f"{digest}.json"
+
+
+def _failed_programs(repo: Path, digest: str) -> list[str]:
+    """The programs that ran and did not pass on this functional content, in
+    any worktree and under any change-id; ValueError when the list is not
+    readable, so a damaged list never counts as an empty one."""
+    path = _failed_programs_path(repo, digest)
+    try:
+        programs = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError, RecursionError) as exc:
+        raise ValueError(f"cannot read the failed-program list {path}: {exc}") from exc
+    if not isinstance(programs, list) or any(
+        not isinstance(program, str) or not program for program in programs
+    ):
+        raise ValueError(f"the failed-program list {path} is malformed: "
+                         f"it must be a JSON list of program paths")
+    return programs
+
+
+def _failed_run(repo: Path, digest: str, kind: str, artifact: str,
+                reason: str) -> list[tuple[str, str]]:
+    """The findings for a command that ran and did not pass; an adversarial
+    program is also added to its content's failed list.
+
+    Ceiling: two finalizations of the same content that fail different
+    programs in the same instant can lose one entry, never corrupt the list.
+    Upgrade path: hold a file lock across the read and the replace."""
+    findings = [(f"finalize.{kind}", reason)]
+    if kind != "adversarial":
+        return findings
+    path = _failed_programs_path(repo, digest)
+    try:
+        programs = sorted({*_failed_programs(repo, digest), artifact})
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _write_json(path, programs)
+    except (OSError, ValueError) as exc:
+        findings.append(("finalize.adversarial",
+                         f"could not record {artifact} as failed in {path}: {exc}"))
+    return findings
+
+
+def _write_json(target: Path, value: object) -> None:
+    """Replace `target` atomically, so a reader never sees a partial file."""
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=target.parent, prefix=f".{target.name}.", delete=False,
+    ) as handle:
+        json.dump(value, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
+        temporary = Path(handle.name)
+    temporary.replace(target)
 
 
 def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) -> list[tuple[str, str]]:
@@ -252,131 +552,19 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         except OSError:
             pass
 
-    if len(rest) != 2 or rest[0] != "--input":
-        raise UsageError("finalize-review expects `--input <review-input.json>`.")
-    input_path = Path(rest[1])
-    try:
-        review_input = json.loads(read_text(input_path))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise UsageError(f"cannot read review input: {exc}") from exc
-    if not isinstance(review_input, dict):
-        raise UsageError("review input must be a JSON object.")
+    review_input = _read_review_input(rest)
     head_sha = git_text(repo, "rev-parse", "HEAD")
-    status_before = git_text(repo, "status", "--porcelain")
-    if status_before:
-        return [("finalize.clean-tree", "commit functional content before finalizing review")]
-    if committed_branch_delta(repo, change_id, head_sha) is None:
-        return [("finalize.delta",
-                 "cannot recompute this branch's committed delta, so which "
-                 "steps a narrow change would skip cannot be established; "
-                 "finalize review in a checkout that resolves the trunk "
-                 f"({', '.join(sorted(TRUNK_BRANCH_NAMES))}), or fetch it")]
-    manifest = load_manifest()
-    skip = auto_skipped_steps(repo, change_id, head_sha)
-    verdicts = review_input.get("verdicts", [] if "reviewers" in skip else None)
-    findings = review_input.get("findings", [])
-    adversarial = review_input.get("adversarial", [])
-    if not isinstance(verdicts, list) or (not verdicts and "reviewers" not in skip):
-        return [("finalize.verdicts", "review input has no verdicts")]
-    if any(not isinstance(v, dict) or v.get("verdict") not in {
-        "PASS", "PASS_WITH_NOTES"
-    } for v in verdicts):
-        return [("finalize.verdicts", "every reviewer verdict must pass")]
-    reviewers = {str(v.get("reviewer", "")).strip() for v in verdicts}
-    reviewers.discard("")
-    reviewer_floor = 0 if "reviewers" in skip else required_reviewer_count(repo, change_id, head_sha)
-    if len(reviewers) < reviewer_floor:
-        needed = "two" if reviewer_floor == 2 else "one"
-        return [("finalize.verdicts", f"{needed} distinct reviewers are required")]
-    verdicts, outside_failure = attach_outside_receipt(
-        verdicts, selected_outside_family(repo, change_id, head_sha), head_sha
-    )
-    if outside_failure:
-        return [("finalize.verdicts", outside_failure)]
-    if not isinstance(findings, list) or not isinstance(adversarial, list):
-        return [("finalize.schema", "findings and adversarial must be lists")]
-    records = [item for item in adversarial if isinstance(item, dict) and "no_program" in item]
-    if any(set(item) != {"no_program"} for item in records):
-        return [("finalize.adversarial", "a no-program record carries only its reason")]
-    adversarial = [item for item in adversarial if item not in records]
-    no_program = [item["no_program"] for item in records]
-    missing = missing_adversarial_execution(
-        len(adversarial), skip, no_program,
-        stored_probe_programs(repo, head_sha, change_id) if no_program else 0,
-    )
-    if missing:
-        return [("finalize.adversarial", missing)]
     config_before = git_text(repo, "config", "--list", "--null")
-    work: list[tuple[str, str, str, dict]] = []
-    if "package-tests" not in skip:
-        package_command, source = declared_test_command(repo)
-        if package_command is None or package_command.strip().lower() == NO_PACKAGE_TESTS:
-            return [("finalize.package-tests", f"no executable package command ({source})")]
-        reused = matching_suite_run(repo, change_id, head_sha, package_command)
-        work.append(("package-tests", package_command, "", {"reused": reused} if reused else {}))
-    for item in adversarial:
-        if not isinstance(item, dict):
-            return [("finalize.adversarial", "malformed adversarial input")]
-        command = str(item.get("command", "")).strip()
-        artifact = str(item.get("artifact", "")).strip()
-        if not command or not artifact:
-            return [("finalize.adversarial", "adversarial input needs command and artifact")]
-        path_failure = artifact_path_form_failure(artifact)
-        if path_failure:
-            return [("finalize.adversarial", path_failure)]
-        route, row = adversarial_route(command, artifact, repo)
-        if route == "unnamed":
-            return [("finalize.adversarial", "command must name its artifact argument")]
-        if route == "not-executed":
-            return [("finalize.adversarial", "command must execute the artifact directly")]
-        if route == "not-accepted":
-            return [("finalize.adversarial",
-                     f"`{command}` is a {row.name} command but not in its accepted form "
-                     f"for {artifact}: use the documented artifact-bound command and "
-                     f"machine-readable output; a reviewer confirmation "
-                     f"cannot stand in for it")]
-        if not git_ok(repo, "cat-file", "-e", f"{head_sha}:{artifact}"):
-            return [("finalize.adversarial", "artifact must exist in the selected commit")]
-        reused_swift = False
-        if not artifact.startswith(probe_directory(change_id)):
-            collected, collection_error = suite_collection(repo, artifact)
-            if collected is None and collection_error:
-                return [("finalize.adversarial",
-                         f"package suite collection unavailable: {collection_error}")]
-            if collected is False or (collected is None and Path(artifact).suffix != ".swift"):
-                # A graduated test must be collected by the package suite
-                # and counted against the adversarial cap.
-                return [("finalize.adversarial",
-                         f"adversarial artifact must be committed under "
-                         f"{probe_directory(change_id)} or be a program the "
-                         f"package suite already runs")]
-            reused_swift = Path(artifact).suffix == ".swift"
-            if reused_swift:
-                route, row = "reviewer", None
-        if "native_result" in item:
-            if command != "native-xcresult" or Path(artifact).suffix != ".swift":
-                return [("finalize.adversarial", "native_result requires native-xcresult and a Swift artifact")]
-            work.append(("adversarial", command, artifact,
-                         {"route": "native", "selection": item["native_result"],
-                          "confirmation": item.get("confirmation")}))
-            continue
-        work.append(("adversarial", command, artifact,
-                     {"route": route, "row": row, "confirmation": item.get("confirmation"),
-                      "reused_swift": reused_swift}))
-
-    proportionate = check_adversarial_proportionate(
-        repo, head_sha, change_id,
-        [artifact for kind, _command, artifact, _how in work if kind == "adversarial"],
-    )
-    if proportionate:
-        return proportionate
-    # finalize only: attestations already written are not re-judged.
-    for kind, command, artifact, how in work:
-        if kind == "adversarial" and how["route"] == "direct":
-            source = git_maybe(repo, "show", f"{head_sha}:{artifact}") or ""
-            pytest_style = direct_pytest_style_failure(command, artifact, source)
-            if pytest_style:
-                return [("finalize.adversarial", pytest_style)]
+    valid = _ValidatedInput(head_sha)
+    problem = next(_input_problems(repo, change_id, review_input, valid, planned=False), None)
+    if problem:
+        return [problem]
+    manifest, reviewers, digest = valid.manifest, valid.reviewers, valid.digest
+    work = [("adversarial", *entry) for entry in valid.adversarial]
+    if valid.package_command is not None:
+        reused = matching_suite_run(repo, change_id, head_sha, valid.package_command)
+        work.insert(0, ("package-tests", valid.package_command, "",
+                        {"reused": reused} if reused else {}))
 
     executions: list[dict] = []
     for kind, command, artifact, how in work:
@@ -425,10 +613,8 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         suffix = f"\n{detail[-4000:]}" if detail else ""
         if completed.returncode != 0:
             progress(kind, "failed")
-            return [(
-                f"finalize.{kind}",
-                f"`{command}` exited {completed.returncode}{suffix}",
-            )]
+            return _failed_run(repo, digest, kind, artifact,
+                               f"`{command}` exited {completed.returncode}{suffix}")
         execution = {
             "kind": kind, "command": command, "artifact": artifact,
             "result": "pass", "command_digest": _command_digest(command),
@@ -440,32 +626,29 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
             )
             if failure:
                 progress(kind, "failed")
-                return [("finalize.adversarial", f"{failure}{suffix}")]
+                return _failed_run(repo, digest, kind, artifact, f"{failure}{suffix}")
             execution.update(evidence)
         elif pytest_probe:
             failure = _pytest_summary_failure(command, output) or own_pass
             if failure:
                 progress(kind, "failed")
-                return [("finalize.adversarial", f"{failure}{suffix}")]
+                return _failed_run(repo, digest, kind, artifact, f"{failure}{suffix}")
         executions.append(execution)
         progress(kind, "passed")
 
-    executions += [{"kind": "adversarial", "no_program": reason} for reason in no_program]
+    executions += [{"kind": "adversarial", "no_program": reason} for reason in valid.no_program]
 
     if git_text(repo, "rev-parse", "HEAD") != head_sha:
         return [("finalize.stable-tree", "HEAD moved during functional verification")]
-    if git_text(repo, "status", "--porcelain") != status_before:
+    if git_text(repo, "status", "--porcelain"):
         return [("finalize.stable-tree", "working tree or index changed during functional verification")]
     if git_text(repo, "config", "--list", "--null") != config_before:
         return [("finalize.stable-tree", "git configuration changed during functional verification")]
 
-    digest = functional_content_digest(repo, head_sha, change_id, manifest)
-    if digest is None:
-        return [("finalize.digest", "cannot compute functional content digest")]
     attestation = {
         "schema": ATTESTATION_SCHEMA, "change_id": change_id,
         "content_digest": digest, "executions": executions,
-        "verdicts": verdicts, "findings": findings, "selection": None,
+        "verdicts": valid.verdicts, "findings": valid.findings, "selection": None,
         "intent_confirmed_sha": None, "tested_commit": None,
         "reviewed_commit": head_sha, "acceptance_status": [],
     }
@@ -503,12 +686,6 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
 
     target = artifact_path(manifest, "attestation", change_id, repo)
     target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        "w", encoding="utf-8", dir=target.parent, prefix=f".{target.name}.", delete=False,
-    ) as handle:
-        json.dump(attestation, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
-        temporary = Path(handle.name)
-    temporary.replace(target)
+    _write_json(target, attestation)
     out.write(f"wrote {target.relative_to(repo)} for {digest}\n")
     return []
