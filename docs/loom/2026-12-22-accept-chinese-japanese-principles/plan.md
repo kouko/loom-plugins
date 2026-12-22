@@ -4,7 +4,7 @@ charter: 1.1
 
 ## Current State Evidence
 - Forward: `loom-code/scripts/loom_checker/rule_checks/standing.py` `substantive_non_negotiables` drops an item when `len(item.split()) < 3`; `unratified_reason` then reports too few items.
-- Reverse: `check_product_principles` in the same file serves the `standing` command and write-plan intake; `loom-design/scripts/principles/validate_principles_output.py` holds a second copy.
+- Reverse: `check_product_principles` in the same file serves the `standing` command, which write-plan runs in Step 2; intake does not run it; `loom-design/scripts/principles/validate_principles_output.py` holds a second copy.
 - Error: three full Chinese or Japanese sentences report `found 0`, reproduced on 789fdc646; the message states only a three-word minimum.
 - Data: `_normalise_item` turns punctuation into spaces, so two Chinese items differing only in an inner comma normalise to different strings.
 - Boundary: `loom-design/tests/principles/test_principles_checker_parity.py` runs both copies over one fixture table; it compares verdicts, not the expected verdict.
