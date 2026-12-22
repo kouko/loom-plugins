@@ -1,5 +1,5 @@
 # Trim three everyday loom-workflow skills — plan
-intent: 2026-12-22-trim-everyday-loom-workflow-skills@0ad7a9acc
+intent: 2026-12-22-trim-everyday-loom-workflow-skills@bde2d9c4f
 charter: 1.1
 
 ## Current State Evidence
