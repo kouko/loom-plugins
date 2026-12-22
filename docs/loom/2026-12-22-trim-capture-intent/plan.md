@@ -6,17 +6,17 @@ charter: 1.1
 - Forward: `loom-design/skills/capture-intent/SKILL.md` "Step 4" holds 1659 of 3275 words: message content, question rules, record keeping, confirmation, commit and branch handling.
 - Reverse: `loom-design/skills/write-spec/SKILL.md` defers to this skill's branch rule by name; `loom-code/skills/write-plan/references/confirm-intent.md` is a separate copy for hosts without loom-design.
 - Error: `loom-design/skills/capture-intent/SKILL.md` "On yes" carries every branch exception, although most runs start on the trunk.
-- Data: an engineering run reads 5026 words: `SKILL.md`, station summary, `loom-design/skills/capture-intent/references/interview.md` 1052, confirmation template, intent template.
-- Boundary: `loom-code/tests/test_adversarial_product_one_way_door_without_spec.py`, `loom-code/tests/test_probe_existing_change_branch.py` and `loom-design/tests/spec/test_capture_intent_complexity_check.py` freeze text inside `SKILL.md`.
+- Data: an engineering run reads 5027 words: `SKILL.md`, station summary, `loom-design/skills/capture-intent/references/interview.md` 1052, confirmation template, intent template.
+- Boundary: `loom-code/tests/test_adversarial_product_one_way_door_without_spec.py`, `test_probe_existing_change_branch.py` and `test_capture_intent_complexity_check.py` freeze `SKILL.md` text; `test_adversarial_idea_offer_returning_brief.py` freezes `## New idea` in `interview.md`.
 
 ## Task DAG
 
 ### Wave 1 — restructure
 
 **W1-01 One entry in step order, exceptions read on demand**  after: none  acceptance: 1, 2, 3, 4, 5, 6, 7
-- Files: loom-design/skills/capture-intent/SKILL.md, loom-design/skills/capture-intent/README.md, loom-design/skills/capture-intent/references/, loom-design/tests/spec/test_capture_intent_contract.py, loom-code/tests/test_simplified_station_text.py, docs/loom/2026-12-22-trim-capture-intent/evidence/rule-map.md
+- Files: loom-design/skills/capture-intent/SKILL.md, loom-design/skills/capture-intent/README.md, loom-design/skills/capture-intent/references/, loom-design/tests/spec/test_capture_intent_contract.py, docs/loom/2026-12-22-trim-capture-intent/evidence/rule-map.md
 - Test: A1 positive: engineering-read-under-3518; negative: summary-still-required. A2 positive: product-routes-to-product-rules; negative: engineering-route-omits-product-bank. A3 positive: one-message; negative: no-confirm-without-answer. A4 positive: intent-check-passes; negative: missing-needs-design-refused. A5 positive: exception-routes-to-branch-rules; negative: no-commit-on-unrelated-branch. A6 positive: total-words-fewer; negative: no-added-question. A7 positive: every-rule-mapped; negative: unmapped-rule-listed.
-- Risk: agent-decided: field rules live once in the entry because `templates/intent.md` must match loom-code's copy. Two new references: product rules, branch exceptions. `test_capture_intent_contract.py` coverage preserved, pins follow moved text.
+- Risk: agent-decided: field rules live once in the entry; `templates/intent.md` is a shared copy. Two new references: product rules, branch recovery; branch prohibitions and `## New idea` stay. No loom-code file changes. `test_capture_intent_contract.py` coverage preserved.
 
 ### Wave 2 — release
 
