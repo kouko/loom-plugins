@@ -33,7 +33,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "loom-code/scripts"))
 from loom_checker.rule_checks.intake import check_req_grammar  # noqa: E402
-from prose_pin import affirms  # noqa: E402
+from prose_pin import affirms, pins_exact_sentence  # noqa: E402
 
 SKILL = REPO / "loom-design/skills/write-spec/SKILL.md"
 CAPTURE_INTENT = REPO / "loom-design/skills/capture-intent/SKILL.md"
@@ -403,11 +403,22 @@ def test_requirement_ids_are_renumbered_with_their_citations() -> None:
     forms = _flat(_section(_forms(), "## Requirement identifiers"))
     _assert_affirmed(
         forms,
-        "After deleting requirements, renumber the ids and update every citation of a moved id.",
-        "After deleting requirements, do not renumber the ids or update every citation of a moved id.",
-        "renumber", "update every citation of a moved id",
+        "After adding, deleting, splitting or merging, renumber the ids and update every "
+        "citation of a moved id to the requirement it meant.",
+        "After adding, deleting, splitting or merging, do not renumber the ids or update every "
+        "citation of a moved id to the requirement it meant.",
+        "renumber the ids", "update every citation of a moved id to the requirement it meant",
+        "adding, deleting, splitting or merging",
     )
-    assert "contiguous from 1" in _flat(_text())
+    _assert_affirmed(
+        forms,
+        "Remove or rewrite citations of a deleted one.",
+        "Do not Remove or rewrite citations of a deleted one.",
+        "Remove or rewrite", "citations of a deleted one",
+    )
+    assert "Contiguous from 1, in document order." in forms
+    assert "The checker rejects a gap, a repeat or a misplaced id." in forms
+    assert "authored, contiguous from 1" in _flat(_text())
     for text in (forms, _flat(_text())):
         assert not re.search(r"(?i)never (renumbered|reused)|monotonic|retire", text)
 
@@ -418,9 +429,18 @@ def test_spec_changed_by_review_is_confirmed_again_once() -> None:
     step4 = _flat(_section(_text(), "## Step 4 — Commit, conditionally review, hand off"))
     _assert_affirmed(
         step4,
-        "Once it passes, present a product spec changed since its confirmation once more.",
-        "Once it passes, do not present a product spec changed since its confirmation once more.",
-        "Once it passes", "present a product spec", "changed since its confirmation", "once more",
+        "Once it passes, present a product spec changed since its confirmation once more, "
+        'as in Step 3, and commit the new confirmation line on "yes".',
+        "Once it passes, do not present a product spec changed since its confirmation once more, "
+        'as in Step 3, and commit the new confirmation line on "yes".',
+        "Once it passes", "present a product spec changed since its confirmation",
+        "once more, as in Step 3", 'commit the new confirmation line on "yes"',
+    )
+    _assert_affirmed(
+        step4,
+        "If the user corrects it, have that reviewer pass the correction before you present it again.",
+        "If the user corrects it, do not have that reviewer pass the correction before you present it again.",
+        "If the user corrects it", "have that reviewer pass the correction before you present it again",
     )
     _assert_affirmed(
         step4,
@@ -428,11 +448,12 @@ def test_spec_changed_by_review_is_confirmed_again_once() -> None:
         "An unchanged spec never keeps its confirmation.",
         "An unchanged spec", "keeps its confirmation",
     )
+    assert "keeps its confirmation; continue." in step4
     step3 = _flat(_section(_text(), _STEP3))
-    removal = step3.index("remove any earlier `confirmed-behavior:` line")
-    assert removal < step3.index("git hash-object")
+    removal = 'On "yes", remove any earlier `confirmed-behavior:` line, then write'
+    assert removal in step3.split("git hash-object", 1)[0]
     asked = _flat(_section(_text(), "## What you will be asked, in plain words"))
-    assert "if the review changes the spec you confirmed" in asked
+    assert "asked once more only if the review changes the spec you confirmed" in asked
 
 
 def test_engineering_spec_keeps_the_shared_limits_without_a_stop() -> None:
@@ -443,17 +464,38 @@ def test_engineering_spec_keeps_the_shared_limits_without_a_stop() -> None:
         intro,
         "The limits still bind an engineering spec: Acceptance count, order and mapping, "
         "Out of scope, and unauthorised interfaces.",
-        "The limits do not bind an engineering spec: Acceptance count, order and mapping, "
+        "The limits do not still bind an engineering spec: Acceptance count, order and mapping, "
         "Out of scope, and unauthorised interfaces.",
-        "bind", "engineering spec", "Acceptance count, order and mapping",
+        "still bind", "an engineering spec", "Acceptance count, order and mapping",
         "Out of scope", "unauthorised interfaces",
+    )
+    _assert_affirmed(
+        intro,
+        "Always settle missing variant content from evidence.",
+        "Do not settle missing variant content from evidence.",
+        "settle", "missing variant content from evidence",
+    )
+    _assert_affirmed(
+        _flat(_section(_text(), "## Step 2 — Write the spec")),
+        "Apply the semantic-boundary rules, for an engineering spec too.",
+        "Do not Apply the semantic-boundary rules, for an engineering spec too.",
+        "Apply the semantic-boundary rules", ", for an engineering spec too",
     )
 
 
 def test_open_question_is_marked_settled_and_gone_at_confirmation() -> None:
     """A4: the mark has a place, an order of settling, and an end."""
     gate = _flat(_section(_text(), _STEP3)).split(f"<!-- gate: {GATE_IDS[0]} -->", 1)[1]
-    assert "`Open question:` on its UI flows line" in gate
+    assert "mark an `Open question:` on its UI flows line instead of inventing it." in gate
+    _assert_affirmed(
+        gate,
+        "Then ask only what the evidence leaves open, in the decision point ② message.",
+        "Do not ask only what the evidence leaves open, in the decision point ② message.",
+        "ask", "only what the evidence leaves open, in the decision point ② message",
+    )
+    assert pins_exact_sentence(
+        gate, "Writing in the user's answer is not a correction and is not presented again."
+    )
     _assert_affirmed(
         gate,
         "Settle it from existing evidence first.",
@@ -463,8 +505,8 @@ def test_open_question_is_marked_settled_and_gone_at_confirmation() -> None:
     _assert_affirmed(
         gate,
         "Replace every mark with its answer before hashing.",
-        "Replace every mark with its answer, but not before hashing.",
-        "Replace every mark", "before hashing",
+        "Do not Replace every mark with its answer before hashing.",
+        "Replace every mark", "with its answer before hashing",
     )
 
 
@@ -487,4 +529,5 @@ def test_worked_example_is_an_ears_line_the_checker_accepts(tmp_path) -> None:
     assert "UI flow 4" not in _text()
     for text in (_text(), _forms()):
         assert "design-conformance" not in text
+        assert "for checking your own spec." in _flat(text)
     assert "Ten questions" in _forms()
