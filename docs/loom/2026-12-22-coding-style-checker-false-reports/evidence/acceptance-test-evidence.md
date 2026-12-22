@@ -1,22 +1,24 @@
 # Fewer false reports from the coding-style comment checker — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 204486bc9
-(204486bc91b3b9850ee6b685a5ab15aabbe7df3f). Base for comparison: b130ed93d.
+Tried on 2026-12-23, in a clean copy of the project at e705b64ed9931cb941054b4ca24634ac2403bbab.
+Base for comparison: 4c28e78c7 (main, 3.113.0). An earlier run tested
+204486bc9; the results below are all from this run.
 
 Setup: a new detached `git worktree`; the checker ran there with plain
 `python3 loom-code/skills/coding-style/scripts/checker_minimal.py <file>` and
-no installation. "Base" below is the same script taken from b130ed93d.
+no installation. "Base" below is the same script taken from 4c28e78c7.
 
 Tests covering this change, run in the clean copy:
 `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest -q -p no:cacheprovider loom-code/tests/test_coding_style*.py loom-code/tests/test_adversarial_nul_after_indented_block.py loom-code/tests/test_adversarial_wrapped_trailing_comment.py`
-gave `90 passed in 1.62s`. The full package suite was not run here; it belongs to finalize-review.
+gave `90 passed in 2.59s`. The full package suite was not run here; it belongs to finalize-review.
 
 ## 1. Python 字串裡以 `#` 或 `//` 開頭的行，不會被回報為註解問題。
 - How I tried it: hand-made Python files, base and changed checker, Python 3.15.
 - What came back:
   - Triple-quoted string holding `# removed the old parser`, `// changed to use v2`, and an indented `# refactored in PR 12`: base reported 3 findings, exit 1; changed reported none, exit 0.
-  - The same in an f-string and a raw string: base 2 findings; changed none.
+  - The same kind of lines in an f-string and a raw string: base 2 findings; changed none.
   - Control, a real comment `# removed the old parser`: both reported it at line 2, exit 1.
+- Limit confirmed: in a Python file that does not parse, `# removed the old parser` inside a string is still reported. The changelog says so.
 
 ## 2. 一段註解折成連續多行時，不會因為後面某一行的開頭字詞而被回報。
 - How I tried it: a comment wrapped so later lines begin with "removed by the owner" and "updated data", in `.py`, `.ts`, `.sh` and `.swift`, plus a Python comment that starts after code and wraps below it.
@@ -25,7 +27,7 @@ gave `90 passed in 1.62s`. The full package suite was not run here; it belongs t
 - Limit confirmed: `# Reads the config once at start.` / `# removed the old parser in PR 12.` was reported by base and is not reported by changed.
 
 ## 3. 2026-12-22 測得的誤報中，前兩類共 16 個不再出現；當時正確的 5 個仍會被回報。
-- How I tried it: both checkers, one command per file, over `git ls-files *.py *.ts *.tsx *.sh *.swift` (749 files), then compared every output line.
+- How I tried it: both checkers, one command per file, over `git ls-files *.py *.ts *.tsx *.sh *.swift` (747 files), then compared every output line.
 - What came back: comment findings went from 27 to 10; 17 gone, 10 kept, 0 new. No run wrote to stderr.
 - Gone, inside Python strings (11):
   - `docs/loom/2026-09-27-prose-evidence-class/evidence/probes/`: `test_exemption_mixed_delta.py:42` and `:48`, `test_exemption_non_test_py_under_evidence.py:42` and `:48`, `test_exemption_py_under_change_store.py:46` and `:52`, `test_exemption_sh_under_evidence.py:41` and `:47`
@@ -42,21 +44,36 @@ gave `90 passed in 1.62s`. The full package suite was not run here; it belongs t
   2. Checker, exit 1, two findings:
      - line 3 `Fixed delay between attempts, because the server bans clients that speed up.` Judged false: "Fixed" is an adjective and the comment gives a reason. Left unchanged.
      - line 6 `Changed from 3 to 8 after the outage.` Judged true: it records a past change. Replaced with `A sync job gives up after this many tries.`
-  3. Second run, exit 1, only line 3 remains. The text says to leave it and name it as false, so the check ends there although the exit code is 1.
+  3. Second run, exit 1, only line 3 remains. The text now says a false report left in place is reported again and keeps the exit code at 1, and the step still succeeds, so the check ends there.
 - What this proves: the text asks for all three things and can be followed from start to end.
-- What it does not prove: that every agent will follow it, or judge each finding correctly. One tester who knew the intent followed it once; no separate agent was tried blind.
+- What it does not prove: that every agent will follow it, or judge each finding correctly. One tester who knew the intent followed it; no separate agent was tried blind.
 
 ## 5. 缺少檔案開頭說明的檢查結果不變；無法解析的 Python 檔案仍能完成檢查。
-- How I tried it: compared missing-opening lines from the 749-file run; ran ten hand-made Python files on Python 3.9.6, 3.12.11, 3.13.5 and 3.15.3, base and changed.
+- How I tried it: compared missing-opening lines from the 747-file run; ran ten hand-made Python files on Python 3.9.6, 3.12.11, 3.13.5 and 3.15.3, base and changed.
 - What came back:
   - Missing openings: 90 before and 90 after, identical lines in identical order.
-  - Broken files: unclosed bracket, bad indentation, unclosed string, NUL byte, NUL byte after an indented block (with and without an opening), 5000 nested brackets, merge-conflict markers. Every run finished without a traceback on all four versions, with the same output as base, including the real violation placed in each file where one was placed.
+  - Broken files (8): unclosed bracket, bad indentation, unclosed string, NUL byte, NUL byte after an indented block (with and without an opening), 5000 nested brackets, merge-conflict markers. Every run finished without a traceback on all four versions, with the same output as base, including the real violation wherever one was placed.
   - A valid file with no opening was reported; an empty file was not. Both as before.
 
 ## 6. 四處 README 說明 coding-style 已包含 dbt model 規則，且一般 SQL 尚未涵蓋。
 - How I tried it: read the coding-style row in all four files and searched them, and the skill folder, for the old "await dbt integration" wording in English, Japanese and Chinese.
-- What came back: no old wording left. The rows now say:
+- What came back: no old wording left. The rows say:
   - `README.md:135` and `loom-code/README.md:89`: "dbt model rules are included; plain SQL outside dbt is not covered yet."
   - `loom-code/README.ja.md:89`: 「dbt model の規則を含む。dbt 以外の通常の SQL は未対応。」
   - `loom-code/README.zh-TW.md:78`: 「已包含 dbt model 規則，dbt 以外的一般 SQL 尚未涵蓋。」
 - The claim matches the skill: its folder holds `references/dbt-model.md` and SKILL.md says plain SQL outside dbt is not covered yet.
+
+## Re-run on 2026-12-23, at e705b64ed
+
+Changes since 204486bc9: replayed onto main 3.113.0, version 3.113.1, one more
+sentence in Self-check step 2, and a more precise changelog bullet. The diff
+from 204486bc9 to e705b64ed over the checker script and its three test files
+is empty. The version reads 3.113.1 in the root README, the three loom-code
+READMEs and the four manifests.
+
+- 1: re-tested — string cases and the real-comment control; same results.
+- 2: re-tested — five wrapped files, the first-line control and the mid-comment limit; same results.
+- 3: re-tested — the whole tracked file set, now 747 files; same 17 gone, 10 kept, 0 new.
+- 4: re-tested — the new text followed from the start on a fresh copy of the sample file.
+- 5: re-tested — missing openings against the new base, and all ten hand-made files on four Python versions; same results.
+- 6: re-tested — all four README rows and the search for old wording; same results.
