@@ -471,6 +471,7 @@ def test_own_change_branch_reused_at_capture() -> None:
     assert creates and all("HEAD is on the trunk" in s for s in creates), creates
     assert "`-c` included" in hits[0] and "in a worktree" in hits[0], hits[0]
     assert affirms(_branch_recovery(), "detached HEAD", "takes the worktree route")
+    assert 0 <= on_yes.find("`git status --short --branch`") < on_yes.index("reuse it")
     assert affirms(_branch_recovery(), "Resolve it with",
                    "`git worktree add -b <type>/<change-id> <path> <trunk>`",
                    "new worktree")

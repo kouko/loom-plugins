@@ -164,6 +164,7 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 55-70 | Product questions 1-10 | Product, Product question bank |
 | 72-84 | Value questions 1-3, GO rules, preserved reasoning | Product, Value case question bank |
 | 88-93 | Engineering pair | Interview, Engineering question bank |
+| 90-91 | Decide a design fork yourself and note the reason | Covered by Entry Step 1, "decide it yourself later" |
 | 95-106 | Product and value pairs | Product |
 | 110-113 | Acceptance decidable in a clean environment; failing and passing example | Entry, Step 2, Acceptance |
 | 114-116 | No scenarios, UI placement, transitions or steps | Entry, Step 2, Acceptance and Proposed outcome |

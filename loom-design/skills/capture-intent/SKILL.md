@@ -25,7 +25,7 @@ Do not design, plan, or request user quality judgments.
 `kind: engineering` covers internal work, tooling, tests, and docs.
 `<change-id>` is `<start-date YYYY-MM-DD>-<title-in-kebab-case>`.
 `loom-code`'s stations consume the intent and check its format, so preserve
-the required shapes.
+its shape.
 
 ## Station summary
 
@@ -249,7 +249,8 @@ the intent and restate again; there is no limit on rounds here.
    confirmation does not establish a substantive requirements change;
    `loom-code:closing-review`'s `review.bounded-episode` owns episode/task continuity.
 2. **Branch before the first commit.** Before the confirmation commit, make HEAD
-   the change's branch, by the one state that fits:
+   the change's branch: read HEAD with `git status --short --branch`, then take
+   the one state that fits:
    - HEAD is already on this change's branch: reuse it.
    - HEAD is on the trunk, with that branch checked out nowhere: create it with
      `git switch -c <type>/<change-id>`, picking `<type>` from `feat`, `fix`,

@@ -2,12 +2,13 @@
 
 Read when HEAD is on an unrelated branch or detached, or the change's branch is
 checked out in another worktree. Until this is resolved, do not commit, reset,
-discard or `git switch` in the original checkout. A detached HEAD, even at the
-trunk's commit, takes the worktree route below; never `git switch -c` there.
+discard or `git switch` in the original checkout.
 
 - The change's branch is checked out in another worktree: work in that worktree.
-- Otherwise: Resolve it with `git worktree add <path> <type>/<change-id>` when
-  the branch already exists, else
+- Otherwise, an unrelated branch or a detached HEAD, even at the trunk's commit,
+  takes the worktree route. Never run `git switch -c` in the original checkout,
+  detached HEAD included. Resolve it with
+  `git worktree add <path> <type>/<change-id>` when the branch already exists, else
   `git worktree add -b <type>/<change-id> <path> <trunk>`, and continue in that
   new worktree.
 

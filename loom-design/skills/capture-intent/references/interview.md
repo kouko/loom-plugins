@@ -50,6 +50,6 @@ For `kind: engineering` only.
 6. What is explicitly out of scope this time?
 
 Bad: "Should the six scripts share a helper module or a base class?" — the
-user would have to read the scripts to answer; decide that design fork yourself.
+user would have to read the scripts to answer.
 Good: "What goes wrong today when one of those scripts changes?" — they
 can answer from their own experience, and the answer becomes Problem.
