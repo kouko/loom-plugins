@@ -1,3 +1,5 @@
+# concern: the shortened dispatch guide lists a field, failure kind or trigger
+# that the resolver does not accept, or omits one that it does.
 """One-home, gate-registration and packaging checks for Loom's shared dispatch profile.
 
 The profile's routing wording is review-only; its behaviour is proven by
@@ -6,12 +8,19 @@ test_dispatch_profile_resolver.py and test_claude_reviewer.py.
 
 from __future__ import annotations
 
+import re
 import shutil
+import sys
 from pathlib import Path
 
 
 PLUGIN = Path(__file__).resolve().parents[1]
-PROFILE = PLUGIN / "references" / "dispatch-profile.md"
+sys.path.insert(0, str(PLUGIN / "scripts"))
+
+import dispatch_profile  # noqa: E402
+
+
+PROFILE = PLUGIN / "skills" / "write-plan" / "references" / "dispatch-profile.md"
 MECHANISMS = PLUGIN.parent / "docs" / "loom" / "evidence" / "mechanisms.yaml"
 STATIONS = (
     PLUGIN / "skills" / "build" / "SKILL.md",
@@ -87,3 +96,22 @@ def test_shared_routing_gate_is_registered_once_with_executable_eval() -> None:
         "eval: loom-code/tests/test_dispatch_profile_resolver.py::"
         "test_mechanical_route_computes_each_model_tier"
     ) in mechanisms
+
+
+def test_documented_values_equal_the_values_the_resolver_accepts() -> None:
+    """The last code span of a list's intro names it; items read "- `value` — meaning"."""
+    lists = re.findall(
+        r"((?:^(?!- ).+\n)+)\n((?:^- `[^`]+` — .+\n(?:^  .+\n)*)+)", _contract(), re.M
+    )
+    listed = {
+        re.findall(r"`([^`]+)`", intro)[-1]: sorted(re.findall(r"^- `([^`]+)`", items, re.M))
+        for intro, items in lists
+    }
+
+    assert listed == {
+        "mechanical": sorted(dispatch_profile.MECHANICAL_FIELDS),
+        "complex": sorted(dispatch_profile.COMPLEX_FIELDS),
+        "failure_kind": sorted(dispatch_profile.FAILURE_KINDS),
+        "frontier/medium": sorted(dispatch_profile.HIGH_TRIGGERS),
+        "frontier/high": sorted(dispatch_profile.XHIGH_TRIGGERS),
+    }

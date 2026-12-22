@@ -27,6 +27,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
+from ast import literal_eval
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -165,17 +166,41 @@ def _first_line_after_shebang(text: str) -> str | None:
     return None
 
 
+# A closed '...' or "..." literal with only blanks, a comment or `;` after it.
+SINGLE_QUOTED_STATEMENT_RE = re.compile(
+    r"""([rRuU]?(["'])(?:\\.|(?!\2)[^\\])*\2)\s*(?:[#;]|$)"""
+)
+
+
+def _is_single_quoted_docstring(line: str) -> bool:
+    """True when `line` is a statement made of one non-blank '...' or "..." str literal."""
+    statement = SINGLE_QUOTED_STATEMENT_RE.match(line)
+    if statement is None:
+        return False
+    try:
+        return bool(literal_eval(statement[1]).strip())
+    except (SyntaxError, ValueError):
+        # A bad escape or a NUL byte inside the literal: it is not blank.
+        return True
+
+
 def _python_has_docstring(text: str) -> bool:
     try:
         return bool((ast.get_docstring(ast.parse(text)) or "").strip())
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError):
         # Code that does not parse still shows its opening as text: skip the
-        # shebang, encoding and other leading `#` lines.
+        # shebang, encoding and other leading `#` lines. Older Pythons (3.9)
+        # raise ValueError, not SyntaxError, for a NUL byte; a very deep
+        # expression raises RecursionError.
         for line in text.splitlines():
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
-            return re.match(r"[rRuU]?(\"\"\"|''')", stripped) is not None
+            # Triple quotes alone count: where a docstring that broke the parse
+            # was meant to end cannot be known.
+            if re.match(r"[rRuU]?(\"\"\"|''')", stripped):
+                return True
+            return _is_single_quoted_docstring(stripped)
         return False
 
 
@@ -199,7 +224,7 @@ def _has_opening(path: Path, text: str) -> bool:
     """True when the file opens with a description, or its language is unchecked."""
     # Editors on Windows save a UTF-8 byte-order mark; it precedes the opening
     # without being part of it.
-    text = text.removeprefix("﻿")
+    text = text.removeprefix("\ufeff")
     suffix = path.suffix.lower() or _shebang_suffix(text)
     first = _first_line_after_shebang(text)
     if first is None:

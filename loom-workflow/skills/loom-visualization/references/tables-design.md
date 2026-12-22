@@ -2,9 +2,8 @@
 
 Load this when: the user asks for one of these documents: heuristic evaluation, usability test report, content audit, design critique or review feedback log, design tokens table, component state matrix, accessibility (WCAG) audit, journey map or service blueprint, personas or JTBD comparison, design decision log, microcopy change log.
 
-A chat reply about a conversation situation (decision, before and after,
-progress, checklist, confirmed and unconfirmed, findings, risks, support
-matrix) uses `references/plain-language.md` instead of this file.
+A chat reply about a conversation situation uses `references/tables-chat.md`
+instead of this file.
 
 How to read an entry: "When" is the document situation, "Columns" the
 headers, "In chat" whether the table fits a chat reply and, if not, the
@@ -171,4 +170,4 @@ Sources: https://microsoft.github.io/code-with-engineering-playbook/design/desig
 
 ### D12. Microcopy before and after
 
-Pointer: `references/plain-language.md` situation "Before and after"; for a copy review or post-mortem use `Location | Before | After | Result`, with the measured effect (such as a conversion change) in Result. [synthesized: sources show before/after as prose pairs, not tables]. Before/after tables have no authoritative source. https://microcopy.org/case_studies/longcopyshortcopy/, https://www.a8.net/ec/column/?book_id=column_135
+Pointer: `references/tables-chat.md` situation "Before and after"; for a copy review or post-mortem use `Location | Before | After | Result`, with the measured effect (such as a conversion change) in Result. [synthesized: sources show before/after as prose pairs, not tables]. Before/after tables have no authoritative source. https://microcopy.org/case_studies/longcopyshortcopy/, https://www.a8.net/ec/column/?book_id=column_135

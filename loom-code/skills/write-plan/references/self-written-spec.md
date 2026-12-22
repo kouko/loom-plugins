@@ -4,43 +4,24 @@ Loaded by step 4 of `../SKILL.md` when this station writes the spec
 itself. Relative paths here are relative to this file's directory; step
 numbers are that SKILL.md's.
 
-When a task's rationale outgrows its Risk line, write
-`docs/loom/<change-id>/spec.md` from `spec-minimal.md` —
-Requirements one per Acceptance line, Design decision one line per
-agent-decided fork, Alternatives considered, Current state evidence, UI
-flows (N/A unless a carried detail is visible) — carrying the template's five
-sections and leaving the `confirmed-behavior:` line to product changes.
-Decision point ② stays product-only. Declare `pre-build-review: required|not-required — <reason>`
-using the risk classes below; only a required spec gets a pre-build review.
-
-A non-empty carried-details list — from `capture-intent`'s hand-off or your
-own intake — forces that spec even when every Risk line fits; record each
-item per the `Record each carried detail` bullet below. An empty list forces no spec.
-
-**`yes`, spec missing, `loom-design` not installed** — you write a minimal
-spec yourself, from `spec-minimal.md`:
+Write `docs/loom/<change-id>/spec.md` from `spec-minimal.md`, all five sections,
+when a `needs-design: yes` spec is missing and `loom-design` is not installed, a
+task's rationale outgrows its Risk line, or the carried-details list (from `capture-intent`'s hand-off or your own intake) is
+non-empty. An empty list forces no spec. An engineering spec leaves out the
+`confirmed-behavior:` line; decision point ② is product-only. With
+`needs-design: no`, UI flows is `N/A` unless a carried detail is visible.
 
 - Set `intent: <change-id>@<confirmation-sha>` and agent-decide
   `pre-build-review: required|not-required — <reason>`; require review for
   security/privacy, irreversible data, public contracts, cross-system
   architecture, or materially ambiguous requirements.
 - Map each Acceptance line one-to-one to `REQ-<n> — <name> → Acceptance #<n>`.
-- Fill UI flows (action and response, or `N/A`), Design decision,
-  Alternatives considered, and path-anchored Forward/Reverse/Error/Data/Boundary
-  evidence. Do not show those internal sections to the user.
-- UI flows form: a short flow is `<action> → <reaction>` lines; several
-  parallel cases on one surface, a table `case | what the user does | what
-  they see`; states or paths that branch or go back and forth, a Mermaid
-  `stateDiagram-v2` or `flowchart`.
 - Record each carried detail as a UI flows line when visible, else as a clause
-  on a Requirement line — the two parts decision point ② shows; only an
-  engineering change may put one on a Design decision line instead. That
-  clause goes on the Requirement line of the Acceptance line the detail
-  serves, never a new REQ. An agent proposal the user did not agree to is not
-  recorded.
+  on the Requirement line of the Acceptance line it serves, never a new REQ;
+  only an engineering change may put one on a Design decision line instead.
 
-Print one line for the user: installing `loom-design` gets them a fuller
-spec than this one. For `pre-build-review: required`, dispatch one
+When `loom-design` is not installed, print one line for the user: installing it
+gets them a fuller spec than this one. For `pre-build-review: required`, dispatch one
 fresh-context `loom-code:reviewer` with lens `spec+adversarial`, the spec
 commit's parent (`<spec-commit>^`) as `reviewed_sha`, and the intent and
 spec as ground truth; it must pass before planning, with no acceptance testing, adversary, or

@@ -2,10 +2,8 @@ name: loom-workflow CI
 
 # Runs the loom-workflow plugin's shell test suite
 # (loom-workflow/tests/test-*.sh), which previously ran in NO workflow —
-# including the three memory-grep tests
-# (test-memory-grep-match.sh / test-memory-grep-supersedes.sh /
-# test-memory-grep-verify.sh) that pin memory-grep.sh's frozen exit-code
-# contract. A regression there had no CI gate to catch it.
+# including the test-memory-grep-verify*.sh suites that pin memory-grep.sh's
+# exit-code contract. A regression there had no CI gate to catch it.
 #
 # Three jobs: the shell suite (every test-*.sh under the runner's
 # TEST_ROOTS, which live mostly in loom-workflow/tests/),
@@ -18,13 +16,7 @@ name: loom-workflow CI
 # because two different skills can legitimately ship a same-named test
 # file (e.g. test_readmes.py, test_skill_md.py); running them all in one
 # pytest process would trip Python's module-identity check on the
-# collision. The post-merge HEAD-body check
-# (memory-grep.sh --verify-merged) lives in its own workflow file,
-# memory-verify-merged.yml — it needs an unfiltered push-to-main trigger
-# (a memory-worthy PR usually touches paths OTHER than loom-workflow/**),
-# which this file's `paths:`-scoped triggers cannot provide without
-# losing their scoping for this job. See that file's header for the
-# full reasoning.
+# collision.
 #
 # Status: intended for `main` branch protection.
 

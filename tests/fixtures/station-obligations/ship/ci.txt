@@ -1,1 +1,1 @@
-\bchecks again every 10 seconds\b.*\brequired check remains pending\b
+\bkeep\b.*\bfunctional or test repair\b.*\boriginal change\b

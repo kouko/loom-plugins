@@ -157,13 +157,22 @@ def _check_links(skill):
             assert target.is_relative_to(skill) and target.is_file(), (source, ref)
 
 
+GRADUATION_DELETION = (
+    "Name in the review report, and delete from the repository, a program of this "
+    "change that caught no defect.",
+    "This is reached in two cases and no others: a program carried over from an "
+    "earlier dispatch whose case a later fix removed, and a program whose observed "
+    "result Build's hand-off does not give.",
+)
+
+
 # A fixture belongs to its route, independently of the candidate's wording.
 # New routes can opt in by adding their own action and object pattern.
 @pytest.mark.parametrize("fixture", sorted((ROOT / "tests/fixtures/station-obligations").glob("*/*.txt")),
                          ids=lambda path: path.stem)
 def test_station_rule_in_its_owner(fixture, monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "loom-code/scripts"))
-    from prose_pin import has_negation, rule_prose, split_sentences
+    from prose_pin import has_negation, pins_exact_sentence, rule_prose, split_sentences
 
     skill = ROOT / "loom-code/skills" / fixture.parent.name
     _, owner = _routes(skill)[fixture.stem]
@@ -179,15 +188,28 @@ def test_station_rule_in_its_owner(fixture, monkeypatch):
     assert matches("Always " + hits[0])
     assert not matches("Never " + hits[0])
 
+    if fixture.stem == "graduation":
+        # The deletion order is safe only while its cases stay closed: an
+        # existing repository test may be this change's program (adversarial.md).
+        prose = rule_prose(owner)
+        for sentence in GRADUATION_DELETION:
+            assert pins_exact_sentence(prose, sentence), ("missing owner rule", owner, sentence)
+        order, closed = GRADUATION_DELETION
+        named = "any existing repository test named as this change's program"
+        for sentence, damaged in (
+            (closed, closed.replace("is reached", "is not reached")),
+            (closed, closed.replace(": a program", f": {named}, a program")),
+            (order, order.replace("a program of", f"{named} and a program of")),
+        ):
+            assert damaged != sentence
+            assert not pins_exact_sentence(prose.replace(sentence, damaged), sentence)
+
 
 def test_station_copies_and_distinct_procedures():
     skills = ROOT / "loom-code/skills"
     build, review = skills / "build", skills / "closing-review"
     for station in (build, review):
-        guides = ["dispatch-profile", "antigravity-tools", "opencode-tools"]
-        if station == review:
-            guides.append("cli-results")
-        for guide in guides:
+        for guide in ("dispatch-profile", "antigravity-tools", "opencode-tools"):
             path = f"references/{guide}.md"
             assert (station / path).read_bytes() == (skills / "write-plan" / path).read_bytes(), path
 

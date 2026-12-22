@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.109.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.111.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -174,8 +174,9 @@ stderr に追加し、元の診断と Help ヒントを保持します。通過�
 reviewer-count にブロッカー結果はなく、欠落/ダーティリポジトリは使用エラー。
 空配列は `[]` のままです。キー順や人間向けメッセージではなく、フィールドと型を使ってください。
 
-計画とクロージングレビューは、成功プローズを解析したりバリデータを重複させたりせず、
-共有の checked consumer を使います。`<loom-code>` をインストール済みのプラグインディレクトリに置き換え、`<change-id>` を置き換え、機能作業を commit した後の選択されたクリーンリポジトリで
+クロージングレビューは、成功プローズを解析したりバリデータを重複させたりせず、
+checked consumer を通して reviewer 数を読み取ります。この consumer は手動の互換性確認用に
+`contract` も受け付けますが、どのステーションも実行しません。`<loom-code>` をインストール済みのプラグインディレクトリに置き換え、`<change-id>` を置き換え、機能作業を commit した後の選択されたクリーンリポジトリで
 reviewer 呼び出しを実行します。
 
 コア観測を受理した後、元の診断を常に保持し、適用可能な `suggested_next` が**非空白文字列**の場合にのみ助言として元の診断とともに提示します。欠落、null、空文字列、空白のみ、または非文字列の値は無視されます。受理された生 JSON に使えないアドバイスが含まれる可能性があります：コア検証は任意のアドバイスを信頼可能や実行可能にしません。
@@ -188,8 +189,7 @@ reviewer 呼び出しを実行します。
 
 この consumer は `--json` を追加し、バージョン/コマンド、必須型、不変のリクエスト
 アイデンティティと exit/status 合意を検証し、互換性のある追加フィールドを保持します。
-**この helper が結果を受理するまで、計画は継続せず、reviewer も派遣されません**。
-受理された passed かつ true compatibility のみが計画継続を許可し、受理された passed かつ
+**この helper が結果を受理するまで、reviewer は派遣されません**。受理された passed かつ
 正の整数 `data.reviewer_floor` のみが reviewer 派遣を決めます。互換性のない `2.99` はブロック観測；不正な `bad` は有効な
 使用エラーです。無効な出力は空標準出力、`checked-readonly:` 診断、exit 2。エラーも
 無効結果も継続や reviewer デフォルト、テキストフォールバック、自動リトライを許しません。
@@ -203,15 +203,14 @@ checker を 1 回実行します。artifact を書いたり、runtime をイン�
 ポリシー・権限・ホスト信頼を変更したりはしません；外側の launcher の `--repair` は
 必要に応じてキャッシュを準備し、`--ready` がそれを再利用します。構造的検査は計算の真実や
 ワークフロー全体の完了を証明しません。既存の結果分類、必須フィールド、リモート操作の
-調停はそのままです。全 16 checker コマンドが助言的振る舞いを定義し、5 つの直接 JSON
-モードと 2 つの checked station consumer があります。通常のテキストは stderr で
+調停はそのままです。すべての checker コマンドが助言的振る舞いを定義し、5 つの直接 JSON
+モードと 1 つの checked station consumer があります。通常のテキストは stderr で
 `Suggested next step:` を使い、GitHub rules の通常レポートは標準出力を保持します。
 アドバイスのみの OSError/UnicodeError は結果を変更せず、アクションを繰り返しません。
 未知や未同期の exit-zero 結果はそのまま未知・未同期のままです；成功した検査に
 フィラーは不要です。hook ペイロード/ネイティブ hook バイト、セットアップ、CI アノテーション、
 進捗、必須クリーンアップ cwd 引き渡しはそれぞれのプロトコルを保ちます。
-[CLI 結果ガイド](references/cli-results.md) は各コマンド/モードを実行可能な検査に
-マッピングし、例外を説明します。追加の JSON モード、checked consumer、自動アクションは
+追加の JSON モード、checked consumer、自動アクションは
 導入しません。解決率、時間、トークン、コストの向上は測定されていません。
 
 `scripts/loom_checker.py` が決定的な層です。どのルールも宣言を信じずに

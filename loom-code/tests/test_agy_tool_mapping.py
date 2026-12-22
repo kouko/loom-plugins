@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[1]
-REFERENCE = PLUGIN / "references" / "antigravity-tools.md"
+REFERENCE = PLUGIN / "skills" / "write-plan" / "references" / "antigravity-tools.md"
 LINK = "references/antigravity-tools.md"
 STATIONS = ("build", "closing-review", "write-plan")
 AGENTS = ("implementer", "reviewer", "adversary", "acceptance-tester")
@@ -163,7 +163,7 @@ def test_role_dispatch_checks_accept_self_and_reject_plugin_typename() -> None:
 
 # OpenCode v2 mapping reference (W1-02).
 
-OPENCODE = PLUGIN / "references" / "opencode-tools.md"
+OPENCODE = PLUGIN / "skills" / "write-plan" / "references" / "opencode-tools.md"
 OPENCODE_LINK = "references/opencode-tools.md"
 
 

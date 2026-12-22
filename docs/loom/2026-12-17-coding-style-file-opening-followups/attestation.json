@@ -1,0 +1,101 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-17-coding-style-file-opening-followups",
+  "content_digest": "29b689c5169ad03e129c77f5ea5bbeeebd87c954",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "74dbb391fbf35a58a21d4834d43fb6b11a6c2b7e",
+        "ran_at": "2026-12-22T11:55:10.344162+00:00",
+        "content_digest": "29b689c5169ad03e129c77f5ea5bbeeebd87c954"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_coding_style_file_opening_edges.py -q",
+      "artifact": "loom-code/tests/test_coding_style_file_opening_edges.py",
+      "result": "pass",
+      "command_digest": "1c6d7a19c47c7fc7a4b742c1767d57208a9028368525050d529d5e8318e02aae"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code-a43514dc864ad66b4",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:190",
+          "text": "note (non-blocking): Unfixed from Round 2. The RecursionError catch is excess against the intent. Keeping it is accepted, but I have seen no pull request body that discloses it.",
+          "fix": "Name the RecursionError catch as an unrequested extra fix in the pull request body."
+        },
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "loom-code/skills/coding-style/references/typescript.md:7",
+          "text": "note (non-blocking): Unfixed from Round 2. The Jest docblock sentence here, the #compdef sentence in shell.md and the swift-tools-version clause in swift.md go beyond the intent. The acceptance report discloses them, but I have seen no pull request body that does.",
+          "fix": "Keep the three sentences and list them beside the RecursionError catch as unrequested extras in the pull request body."
+        },
+        {
+          "severity": "nit",
+          "dimension": "naming",
+          "anchor": "loom-code/tests/test_coding_style_contract.py:233",
+          "text": "nitpick (non-blocking): Unfixed from Round 2. test_swift_reference_keeps_shebang_first also checks the TypeScript and Shell references and lines that are not shebangs, and the helper _keeps_shebang_first has the same mismatch.",
+          "fix": "In a later change to this file, rename them to test_references_keep_tool_required_line_first and _keeps_tool_line_first. Renaming now would be a functional change that needs a renewed finalization."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-skill-a14181c6daf7f89ca",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "loom-code/skills/coding-style/references/typescript.md:7",
+          "text": "note (non-blocking): Carried from Round 2, unfixed by design. The Jest sentence here and the `#compdef` sentence at shell.md:7 go beyond the intent, whose Acceptance 3 asks only for the Swift shebang position. I still recommend keeping both: each prevents a reproduced failure, and the acceptance report discloses them to the user.",
+          "fix": "Keep both sentences and list them as unrequested extras in the pull request body. If the user declines them, delete the two sentences, their two assertions in test_swift_reference_keeps_shebang_first, and the matching CHANGELOG clause."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "446a41f74c6cf2507332aae5beb4e9942bd95434",
+  "tested_commit": "74dbb391fbf35a58a21d4834d43fb6b11a6c2b7e",
+  "reviewed_commit": "2a4de6dd5074bac6394389ec8f0475e964436cf0",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

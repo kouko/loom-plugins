@@ -291,8 +291,8 @@ def test_placeholder_and_docs_backtick_paths_are_skipped(tmp_path):
 # --- Plugin-level references and bare backtick names -------------------------
 
 def test_plugin_level_references_dead_link_is_reported(tmp_path):
-    """`loom-code/references/*.md` (dispatch-profile.md, ...) is linked by
-    stations; a dead link or backtick path inside it must be reported."""
+    """A dead link or backtick path inside a plugin-level
+    `references/*.md` file must be reported."""
     plugin = tmp_path / "loom-code"
     skills = plugin / "skills"
     _make_skill(skills, "omicron", "No links here.\n")

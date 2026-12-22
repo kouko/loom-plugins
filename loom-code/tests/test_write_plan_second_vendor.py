@@ -127,11 +127,9 @@ def test_direct_request_skip_is_affirmative_and_negation_is_rejected() -> None:
     )
 
 
-def test_policy_host_limits_defaults_and_launcher():
+def test_policy_defaults_and_launcher():
     plugin = REPO / "loom-code"
     policy = _suggest_policy_owner(SKILL).read_text()
-    host = (plugin / "references/antigravity-tools.md").read_text()
-    assert _section(host, "## Second vendor").strip() in policy
     assert (plugin / "contract/templates/KICKOFF-DEFAULTS.md").read_text().strip() in policy
     assert ('"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair '
             '--script second_vendor_policy.py') in policy

@@ -1,7 +1,6 @@
 # Memory Conventions
 
-Shared schema for writing and retrieving memory trailers. The selected
-procedure governs placement and diagram format.
+Shared schema for writing memory trailers. The selected procedure governs placement and diagram format.
 
 ## Memory trailers
 
@@ -18,7 +17,7 @@ procedure governs placement and diagram format.
 All five are **optional**. A typical commit message has none. Memory-worthy
 commits (usually 20–30% of commits) add one or more.
 
-### Supersession & liveness
+### Supersession
 
 Commit messages are **immutable** — you cannot go back and edit an
 earlier `Decision:` when it turns out wrong. So supersession points
@@ -26,19 +25,7 @@ earlier `Decision:` when it turns out wrong. So supersession points
 *new* commit carries `Supersedes: PR #<N>` (or `Supersedes: <sha>`)
 naming the decision it retires.
 
-Liveness is then **computed, never stored**. A recorded decision is
-*live* unless some **later** commit's `Supersedes:` names it — matched by
-the target's PR number (from a `(#N)` in the subject) or by SHA prefix.
-`scripts/memory-grep.sh` builds the superseded-set by forward-scanning
-the log and, by default, **shows live records only**; pass `--history`
-to include superseded ones (tagged `[SUPERSEDED by …]`).
-
-- **One field, no lifecycle states.** There is deliberately no
-  `proposed`/`deprecated` status vocabulary — `Supersedes:` plus
-  computed liveness covers the retire-and-replace case without a
-  half-defined state machine.
-- **Caveat:** a superseding commit outside `memory-grep.sh --since`'s
-  window won't be seen — widen `--since` to resurface old supersessions.
+There is deliberately no `proposed`/`deprecated` status vocabulary.
 
 ### Format rules
 
@@ -156,58 +143,3 @@ Skip diagrams for routine changes. For architecture, flow or state changes,
 prefix any diagram with one sentence explaining it for screen readers.
 Use Mermaid in rendered repository docs. On forges without Mermaid rendering,
 use ASCII where the caller permits it.
-
-## Retrieval expectations
-
-These conventions make retrieval cheap, but use **git's own trailer
-parser** — do not invent a custom delimiter scheme on top of
-`--pretty=format:'%(trailers:...)'`, because trailer values can
-contain any character (pipes in shell snippets, colons in prose,
-etc.) and will collide with any delimiter you choose.
-
-```bash
-# Per commit: extract all memory trailers via git's native parser
-git log -1 --format='%B' "$sha" \
-  | git interpret-trailers --parse --unfold \
-  | grep -E '^(Decision|Learning|Gotcha|Related):'
-
-# All PR bodies with a ## Memory section
-gh pr list --state merged --limit 50 --json number,title,body \
-  | jq '.[] | select(.body | contains("## Memory"))'
-```
-
-**Avoid** patterns like
-`git log --pretty=format:'%h|%s|%(trailers:...)'` followed by
-`IFS='|' read`, because a trailer value containing `|` (e.g.
-`` Gotcha: `wc -l | tr -d ' '` matters here... ``) will split
-the record incorrectly. Always round-trip through
-`git interpret-trailers --parse`.
-
-See `scripts/memory-grep.sh` for the packaged version.
-
-### Pull retrieval (topic recall)
-
-Retrieval is **pull, not push**: recall the few decisions relevant to
-the task at hand, rather than pre-baking every decision into an
-always-loaded file. Evidence for the pull default: a 2026 ETH Zurich
-study found that **auto-generated, always-loaded context files reduced
-agent task success by ~3% and raised inference cost by ~20%** — worse
-than shipping no file at all — because over-detailed auto-generated
-context distracts the agent (InfoQ, "The Value of Context Files for
-Coding Agents", 2026-03; a small human-curated file gave only a ~4%
-gain). On-demand retrieval avoids that. The packaged surface is
-`memory-grep.sh`'s three filters:
-
-| Flag | Scope | Notes |
-|---|---|---|
-| `--match=<regex>` | commits **and** PRs | case-insensitive; searches commit subject + trailer values, PR title + `## Memory` text |
-| `--path=<pathspec>` | commits **only** | "which decisions touched this file?"; PR sections cannot be path-scoped |
-| `--top=<n>` | commit display cap | newest first; the suppressed count is printed, never silently dropped |
-
-**Liveness invariant.** `--match` / `--path` narrow the *view* only —
-the supersession index is always built over full history. So a
-decision retired by a commit that neither matches the topic nor touches
-the path is still correctly hidden by default (add `--history` to see
-it). Ranking is deliberately reverse-chronological with **no fuzzy
-relevance score**, preserving deterministic retrieval (same query →
-same bytes).

@@ -292,7 +292,7 @@ guesses. Without confidence flags it treats everything as equally reliable."
 ## 3 — The Five 共通核心原則
 
 These 5 principles are the normative contract behind the 10 blocks.
-Each has: name, one-line definition, one-line WHY, one short failure-mode example.
+Each has a name and a definition.
 
 The first 4 are sourced from `AI Agent 對話接續綜論` §共通核心：四大原則.
 The 5th (`technical-precision`) is L2-specific, added per the handoff v0.1 brief
@@ -304,14 +304,6 @@ The 5th (`technical-precision`) is L2-specific, added per the handoff v0.1 brief
 
 **Definition**: Use the fixed 10-block structure every time — no free-form summary.
 
-**WHY**: The cold AI reader must find each piece of information in a predictable
-location. A HANDOFF without fixed blocks forces the reader to search for
-the verification commands, potentially missing them and proceeding on stale state.
-
-**Failure mode**: Agent produces a narrative "here's what we were doing"
-paragraph. The cold AI reads it, feels oriented, and starts working — then hits
-a wrong-state assumption because Block 9 (Verification) was omitted.
-
 ---
 
 ### quote-not-paraphrase
@@ -320,32 +312,12 @@ a wrong-state assumption because Block 9 (Verification) was omitted.
 decisions), reproduce original strings exactly — file paths, error messages,
 command names, and user turns are quoted verbatim.
 
-**WHY**: Every LLM pass introduces drift. "the auth module" becomes "session
-management" across two summaries. Forcing direct quotes stops drift at the
-source. Sourced from Anthropic's compaction prompt rule: "Directly quote key
-phrases from the original text rather than paraphrasing."
-
-**Failure mode**: Block 3 says "we decided to restructure the config."
-The actual user constraint was "kill `config/base.py` and split into
-`config/db.py` + `config/app.py` before the Monday deploy."
-The paraphrase drops both the specific file names and the time constraint.
-
 ---
 
 ### all-user-messages
 
 **Definition**: Block 4 lists every user turn verbatim — no LLM filtering.
 The cold AI reader has no other source of user intent.
-
-**WHY**: The user's intent is ground truth. "You cannot let LLM decide which
-user messages are unimportant" (synthesis research §原則 3). At L3 (Recap),
-the reader is the user themselves who lived through the session — verbatim dump
-adds no signal. At L2 (HANDOFF), the cold reader has zero prior context; every
-user message is the only record of constraints the user ever stated.
-
-**Failure mode (L2)**: User said "also keep the old endpoint alive for 30 days."
-HANDOFF agent filtered this turn as "minor clarification." The cold AI in the
-next session deleted the old endpoint on day 3, breaking 6 client integrations.
 
 ---
 
@@ -355,14 +327,6 @@ next session deleted the old endpoint on day 3, breaking 6 client integrations.
 question asking the agent to summarize its understanding and wait for user
 confirmation before continuing.
 
-**WHY**: Sourced from I-PASS's Synthesis by receiver. Without a forced pause,
-the cold AI resumes from its own assumption of alignment. The user's "yes" costs
-3 seconds; the misalignment correction costs 30 minutes and a rollback.
-
-**Failure mode**: Cold AI reads the HANDOFF, runs Verification, then immediately
-begins writing code. User was planning to clarify one constraint first.
-Agent wrote 200 lines based on the wrong assumption.
-
 ---
 
 ### technical-precision
@@ -371,21 +335,6 @@ Agent wrote 200 lines based on the wrong assumption.
 error messages, precise command names. The reader is a cold AI agent (a tool),
 not a human; precision is the value, plain-language softening adds ambiguity.
 Acronyms expanded only when unambiguous.
-
-**WHY**: Mirror-flip of recap's L3-specific `plain-language` principle
-(audience-inheritance lesson). Recap is written for a human who needs 60-second
-readability over completeness. HANDOFF is written for a cold AI that needs exact
-state reconstruction — a vague description of a file path causes wrong-path
-assumptions; an over-simplified description of an error causes the cold reader
-to miss the critical detail that makes the error actionable.
-
-**Failure mode (plain-language-creep — L2-specific anti-pattern)**: HANDOFF
-Block 9 says: "Run the test suite to check things are working."
-The cold AI runs `pytest` with no flags and 3 unrelated test failures from
-unfinished work cause it to stop. The correct command was
-`pytest loom-workflow/tests/handoff/ -v --tb=short`.
-Plain-language softening ("run the test suite") removed the scope constraint
-that made the command safe to execute.
 
 ---
 
@@ -496,115 +445,3 @@ reader is confused by vague descriptions, not helped by them
 | 8 Do Not Touch | ✅ | explicit constraints from brief |
 | 9 Verification | ✅ | commands tested before writing |
 | 10 Confidence | ✅ | meta-block |
-
----
-
-## 5 — Bad Example
-
-The same scenario as the Good Example above, poorly executed.
-Demonstrates **paraphrase-creep** + **plain-language-creep** + missing Verification commands.
-
----
-
-```yaml
----
-handoff_id: HANDOFF-007
-created: 2026-05-28T22:15:00+08:00
-trigger_type: voluntary
-project: monkey-skills
----
-```
-
-> **structured-schema violation**: Missing `chain`, `git`, and `tools` fields.
-> The cold AI cannot check whether the repo state matches — wrong-state
-> assumption failure mode is now possible.
-
-### Situation
-
-Working on the handoff skill implementation. Made good progress today.
-
-> **plain-language-creep**: "made good progress" is vague reassurance for a
-> human reader, not state information for a cold AI. The cold AI needs:
-> which task, which commit, which branch, what is left. Plain-language softening
-> removed all three load-bearing identifiers.
-
-### Background
-
-- Chose to keep things simple without extra scripts
-- Decided the fifth principle should be about accuracy for AI readers
-- Files are in the right place
-
-> **paraphrase-creep**: "keep things simple without extra scripts" paraphrases
-> "pure prompt-template pattern (no Python scripts at v0.1) — agent uses native
-> Bash/Write/Read tools." The actual constraint (Bash/Write/Read tools are the
-> execution surface) is gone. "Files are in the right place" — which files?
-> Which paths? The cold AI cannot act on this.
-> **plain-language-creep**: "about accuracy for AI readers" over-simplifies
-> `technical-precision` (exact identifiers, full file paths, complete error
-> messages, precise command names). The cold AI cannot infer from "about
-> accuracy" what style choices the principle mandates.
-
-### All User Messages
-
-The user gave instructions about TDD and commit discipline.
-
-> **all-user-messages violation**: Block 4 must list every user turn verbatim.
-> A paraphrase summary of user messages defeats the entire purpose of this block.
-> "The user gave instructions about TDD" — the cold AI cannot recover the actual
-> constraints (working directory, specific test command, no-trailer instruction)
-> from this summary.
-
-### Recent Decisions
-
-We decided to trim the schema to 10 blocks to keep things manageable.
-
-> **quote-not-paraphrase violation + plain-language-creep**: Missing the
-> three-part format (Decision / WHY / Rejected alternative). The cold AI sees
-> a conclusion but not why 10 was chosen over 14, not what the rejected
-> alternative was, and not what "manageable" means in terms of the actual
-> deferred blocks. Next session may re-evaluate adding the heavy sections.
-
-### Pending
-
-- Continue with the remaining tasks
-- Do the README work
-- Update the plugin file
-
-> **plain-language-creep + technical-precision violation**: "remaining tasks"
-> — which tasks? "README work" — which READMEs, which format, blocked by what?
-> "Update the plugin file" — which file path, what change, what version bump?
-> The cold AI cannot derive a concrete action plan from these descriptions.
-
-### Critical Files
-
-The main skill files and the test files are important.
-
-> **technical-precision violation**: No paths, no "why it matters", no
-> "recently modified" column. "The main skill files" does not resolve to a
-> filesystem location. The cold AI will read the wrong files or ask the user
-> to enumerate them — defeating the block's entire purpose.
-
-### Do Not Touch
-
-Be careful with the recap skill files.
-
-> **technical-precision violation**: "be careful" is not a guardrail.
-> The cold AI needs an exact path and an exact reason. "Be careful with the
-> recap skill files" — careful how? The cold AI might still edit them,
-> thinking "careful = read first, then edit."
-
-*(Block 9 — Verification Commands: MISSING)*
-
-> **structured-schema violation**: Omitting Block 9 entirely means the cold AI
-> proceeds without verifying repo state. This is the highest-severity omission:
-> the cold AI may act on a stale HANDOFF and modify files that have already
-> changed since the handoff was written.
-
-### Confidence Flags
-
-Everything looks good, I'm fairly confident about most things.
-
-> **structured-schema violation**: "Everything looks good" is not a per-block
-> confidence table. The cold AI cannot identify which sections are ❓-rated
-> and which are ✅. The prose obscures that Block 5 (Recent decisions) was
-> partially reconstructed from memory (warranting ⚠️).

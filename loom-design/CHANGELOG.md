@@ -12,6 +12,13 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.33.0] — 2026-12-22 — Read capture-intent in step order
+
+- The capture-intent entry follows the run: ask, write the intent, restate and confirm, save and hand off. Each field rule is stated once.
+- Product questions, the value case, principles and product one-way doors move to `references/product.md`, read only for a product change.
+- Worktree recovery moves to `references/branch-recovery.md`; the entry still forbids committing, switching, resetting or discarding on another change's branch.
+- An engineering change reads about 3,500 words of guidance instead of about 5,000. The confirmation, the intent format and the questions are unchanged.
+
 ## [2.32.0] — 2026-12-12 — Isolate the portable intent station summary
 
 - Load the complete station summary through a mandatory self-contained reference before capture-intent starts.

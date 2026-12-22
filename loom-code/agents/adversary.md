@@ -42,24 +42,10 @@ in, and the failing program's output.
 
 ## The order you run in
 
-You attack in two parts, and the first part commits no new program.
-
-1. **Attack and report.** Read the change and try to break it. Report each
-   attack point: what you attacked, what you did to it, and whether the change
-   held. When the change held against everything you tried, name one existing
-   repository test that covers the change as this change's program, adding its
-   `concern:` line per the reuse rule in `adversarial.md`, when such a test
-   exists; when none exists, record a no-program outcome and its reason in
-   your report, the record `adversarial.md` describes, and Build hands it to
-   closing review. Your run then ends here with that report.
-2. **Pin what fell.** For each attack that succeeded, and only those, write
-   one program that turns RED against the change as it stands. Run it, see it
-   RED, and commit it; a program that is GREEN the first time you run it is
-   thrown away rather than committed. Build fixes the product afterwards, and
-   the program turns GREEN there.
-
-Your report opens with three counts: attack points tried, attacks that
-succeeded, and programs committed.
+Attack first, committing no new program, then pin what fell, as `adversarial.md`
+defines. For each attack that succeeded, and only those, write one program, run
+it against the change as it stands, see it RED, and commit it; throw away a
+GREEN one.
 
 ## What you return
 

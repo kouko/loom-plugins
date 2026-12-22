@@ -1,4 +1,4 @@
-"""Tests for the plain-language reference.
+"""Tests for the plain-language and chat-table references.
 
 Acceptance 6 (seven rules and five rewrite steps; the steps' wording is left
 to review),
@@ -13,6 +13,7 @@ from pathlib import Path
 SCRIPTS = Path(__file__).resolve().parents[2] / "skills" / "loom-visualization" / "scripts"
 SKILL_DIR = SCRIPTS.parent
 PLAIN = SKILL_DIR / "references" / "plain-language.md"
+CHAT_TABLES = SKILL_DIR / "references" / "tables-chat.md"
 
 SITUATIONS = {
     "Decision consequences": ("Option", "What you gain", "What you give up", "Best if"),
@@ -84,6 +85,10 @@ def table_errors(text):
 
 def _text():
     return PLAIN.read_text(encoding="utf-8")
+
+
+def _tables_text():
+    return CHAT_TABLES.read_text(encoding="utf-8")
 
 
 def test_guide_has_seven_rules_and_rewrite_steps():
@@ -246,12 +251,12 @@ def table_rule_one_errors(text):
 
 def test_rule_one_key_value_exception_stated():
     """A8 positive rule-one-key-value-exception-stated."""
-    assert table_rule_one_errors(_text()) == []
+    assert table_rule_one_errors(_tables_text()) == []
 
 
 def test_rule_one_without_exception_fails():
     """A8 negative: rule 1 reduced to the three-attribute rule alone is caught."""
-    text = _text()
+    text = _tables_text()
     first = numbered(sections(text)["Table-writing rules and common mistakes"])[0]
     broken = text.replace(first, "Use a table only when each item has three or more attributes; "
                                  "otherwise use a list (Google, Microsoft).")
@@ -280,14 +285,14 @@ def test_unsupported_nutt_figures_absent():
 
 
 def test_eight_conversation_situations_present():
-    text = _text()
+    text = _tables_text()
     assert table_errors(text) == []
     body = sections(text)["Conversation situation tables"]
     assert "templates/01-option-comparison.md" in body
 
 
 def test_missing_table_rules_section_fails():
-    text = _text()
+    text = _tables_text()
     broken = text.replace("## Table-writing rules and common mistakes", "## Other notes")
     assert "missing section: Table-writing rules and common mistakes" in table_errors(broken)
 
@@ -295,19 +300,17 @@ def test_missing_table_rules_section_fails():
 IN_CELL_ITEMS = {
     "bar with number": ("████░░░░",),
     "sparkline": ("▁▂▃▄▅▆▇█", "Tufte"),
-    "shape over hue": ("Status symbols",),
-    "colour legend": ("WCAG 1.4.1",),
-    "blank cell": ("rule 6",),
     "heatmap": ("heatmap",),
     "badge": ("shields.io",),
     "progress/meter": ("<progress>", "<meter>", "WHATWG"),
     "svg": ("<svg>", "GitHub"),
 }
+STATUS_PHRASES = ("✓ and ✗", "text legend", "WCAG 1.4.1", "◎ ○ △ ×")
 TIME_PHRASES = ("B22", "templates/10-timeline.md")
 
 
 def in_cell_errors(text):
-    """Return errors in the in-cell visuals and time subsections; empty = valid."""
+    """Return errors in the status, in-cell visuals and time subsections; empty = valid."""
     errors = []
     subs = sections(sections(text).get("Table-writing rules and common mistakes", ""), level=3)
     in_cell = " ".join(subs.get("In-cell visuals", "").split())
@@ -317,6 +320,11 @@ def in_cell_errors(text):
         for item, phrases in IN_CELL_ITEMS.items():
             if not all(p in in_cell for p in phrases):
                 errors.append(f"in-cell visuals misses {item}")
+    status = " ".join(subs.get("Status symbols", "").split())
+    errors += [f"status symbols misses {p}" for p in STATUS_PHRASES if p not in status]
+    rules = numbered(sections(text).get("Table-writing rules and common mistakes", ""))
+    if not any("Never leave a cell blank" in rule for rule in rules):
+        errors.append("table rules miss the blank-cell rule")
     time = " ".join(subs.get("Time in tables", "").split())
     if not time:
         errors.append("missing subsection: Time in tables")
@@ -327,12 +335,12 @@ def in_cell_errors(text):
 
 def test_in_cell_visuals_and_time_axis_guidance_present():
     """A8 positive in-cell-visuals-and-time-axis-guidance-present."""
-    assert in_cell_errors(_text()) == []
+    assert in_cell_errors(_tables_text()) == []
 
 
 def test_removed_in_cell_section_fails():
     """A8 negative removed-in-cell-section-fails: a renamed in-cell heading is caught."""
-    text = _text()
+    text = _tables_text()
     broken = text.replace("### In-cell visuals", "### Other notes")
     assert "missing subsection: In-cell visuals" in in_cell_errors(broken)
 
@@ -367,17 +375,17 @@ def table_criteria_errors(text):
 
 def test_three_earlier_criteria_present():
     """A8 positive three-earlier-criteria-present."""
-    assert table_criteria_errors(_text()) == []
+    assert table_criteria_errors(_tables_text()) == []
 
 
 def test_removed_criterion_source_url_fails():
     """A8 negative: dropping one criterion's source URL is caught."""
-    broken = _text().replace("https://developers.google.com/style/tables", "")
+    broken = _tables_text().replace("https://developers.google.com/style/tables", "")
     assert "missing source URL: Google no table inside numbered steps" in table_criteria_errors(broken)
 
 
 def test_reference_cites_no_repository_records():
-    assert "docs/loom" not in _text()
+    assert "docs/loom" not in _text() + _tables_text()
 
 
 # --- Domain table collections (acceptance 8) and routing (acceptance 9) ---
@@ -421,6 +429,8 @@ LOAD_TYPES = {
     "tables-design": ("heuristic evaluation", "design tokens", "journey map"),
     "tables-business": ("SWOT", "RICE", "go/no-go", "roadmap"),
 }
+SITUATION_NEEDS = ("decision", "before and after", "progress", "checklist",
+                   "confirmed and unconfirmed", "findings", "risks", "support matrix")
 CONVERSATION_WORDS = ("progress", "before and after", "checklist", "findings")
 
 
@@ -464,7 +474,7 @@ def domain_errors(texts):
         pointer = POINTER.search(body or "")
         if body is None:
             errors.append(f"{stem}: missing entry {title}")
-        elif not pointer or "references/plain-language.md" not in pointer.group(1) \
+        elif not pointer or "references/tables-chat.md" not in pointer.group(1) \
                 or situation not in pointer.group(1):
             errors.append(f"{stem}: {title} does not point to general {situation}")
     return errors
@@ -485,7 +495,7 @@ def routing_errors(skill_text):
     errors = []
     rows = re.findall(r"^\| (.+?) \| `(references/[\w.-]+)` \|$", skill_text, flags=re.MULTILINE)
     routes = {path: need for need, path in rows}
-    for stem in ("plain-language", *DOMAINS):
+    for stem in ("plain-language", "tables-chat", *DOMAINS):
         if f"references/{stem}.md" not in routes:
             errors.append(f"routing table misses references/{stem}.md")
     for stem, doc_types in LOAD_TYPES.items():
@@ -496,8 +506,13 @@ def routing_errors(skill_text):
         for word in CONVERSATION_WORDS:
             if word in need.lower():
                 errors.append(f"{stem} row names conversation situation: {word}")
-    if "progress" not in routes.get("references/plain-language.md", "").lower():
-        errors.append("plain-language row does not name progress")
+    table_need = routes.get("references/tables-chat.md", "").lower()
+    prose_need = routes.get("references/plain-language.md", "").lower()
+    for situation in SITUATION_NEEDS:
+        if situation not in table_need:
+            errors.append(f"tables-chat row misses {situation}")
+    if "table" in prose_need or any(w in prose_need for w in CONVERSATION_WORDS):
+        errors.append("plain-language row names a table need")
     return errors
 
 
@@ -602,6 +617,18 @@ def test_conversation_reply_routes_to_general_only():
     broken = text.replace("| `references/tables-software.md` |",
                           "progress report | `references/tables-software.md` |")
     assert "tables-software row names conversation situation: progress" in routing_errors(broken)
+
+
+def test_prose_guide_omits_table_rules():
+    """A3 negative, A6 boundary: each table section and rule lives in tables-chat.md alone."""
+    tables = _tables_text()
+    others = {p.name: p.read_text(encoding="utf-8")
+              for p in [SKILL, *REFS.glob("*.md")] if p != CHAT_TABLES}
+    rules = numbered(sections(tables)["Table-writing rules and common mistakes"])
+    pieces = ["## Conversation situation tables", "## Table-writing rules and common mistakes", *rules]
+    for piece in pieces:
+        assert tables.count(piece) == 1, piece
+        assert [name for name, text in others.items() if piece in text] == [], piece
 
 
 # --- W2-01: node-structure reference (Acceptance #3) ---

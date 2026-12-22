@@ -41,20 +41,9 @@ For a legacy intent, obtain one decision to open the PR and acknowledge it with:
 The `<title>` is a Conventional Commits subject whose type equals the current
 branch's `<type>/` prefix, because it becomes the squash-merge commit.
 
-The command validates the body, identifies the change from the branch
-`<type>/<change-id>` or its one committed intent, and computes the
-verification status locally and prints it. It then derives the origin repository, default
-base, current branch, and exact refspec (destination/refspec safety); performs
-a non-forced push; and opens or reuses one PR, which then awaits merge as a
-separate user decision. Opening the PR proceeds without an
-attestation: an absent or stale one is disclosed, not refused. Before pushing,
-beyond authorization and repository safety, it refuses only a malformed body
-(naming the heading), a `Verification status:` line that differs from the computed status (naming
-the line to carry), a body that omits the
-`Adversarial outcome: no program — <reason>` line when the attestation records
-that the adversarial step's outcome is no program (naming
-the line to carry), an attestation left uncommitted, and an unidentified
-change. Do not run a
+The command checks the body and the change, makes at most one non-forced push,
+only when the remote branch is not already at HEAD, and opens or reuses one PR, which then awaits merge as a separate user decision. An
+absent or stale attestation is disclosed, not refused. Do not run a
 separate attestation preflight, construct Git push or PR-create commands, or
 hand a refused PR-opening command to the user to run; where a refusal names a
 remedy, take it, and where it names none, follow the applicable recovery procedure

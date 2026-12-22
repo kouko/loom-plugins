@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.109.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.111.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -156,8 +156,8 @@ reviewer-count 無 blocker 結果；缺失/髒 repo 為用法錯誤。空陣列�
 | `contract --require <major.minor> --json` | `contract_version`、`required_version` 字串、`compatible` 布林值；最後的 `--require` 為準。提供的要求字串保留，manifest 版本去除前後空白並作為 `data.contract_version` 返回。 |
 | `reviewer-count <change-id> --json` | 不變的 `change_id` 字串（**含至少一個非空白字符**）與整數 `reviewer_floor`（目前 1 或 2）；需乾淨 repo 與一個含至少一個非空白字符的 change ID。 |
 
-規劃與 closing-review 使用共享 checked consumer，而非解析成功文案
-或重複 validator。將 `<loom-code>` 替換為已安裝 plugin 目錄；在 commit
+closing-review 透過 checked consumer 讀取審查者人數，而非解析成功文案
+或重複 validator。此 consumer 也接受 `contract`，供手動檢查相容性；沒有任何站會執行它。將 `<loom-code>` 替換為已安裝 plugin 目錄；在 commit
 功能工作後的選定乾淨 repo 執行 reviewer 呼叫。
 
 ```sh
@@ -167,8 +167,7 @@ reviewer-count 無 blocker 結果；缺失/髒 repo 為用法錯誤。空陣列�
 ```
 
 此 consumer 加入 `--json`，驗證 version/command、必要型別、不變的請求
-identity 與 exit/status 一致，保留相容的額外欄位。僅 accepted passed 且
-true compatibility 允許規劃繼續；僅 accepted passed 正整數 `data.reviewer_floor`
+identity 與 exit/status 一致，保留相容的額外欄位。僅 accepted passed 正整數 `data.reviewer_floor`
 決定 reviewer 派遣。不相容 `2.99` 為 blocked 觀測；malformed `bad` 為有效
 用法錯誤。無效輸出為空 stdout、`checked-readonly:` 診斷、exit 2。錯誤與
 無效結果皆不允許續行、reviewer 預設、文字 fallback、自動重試。接受核心
@@ -181,13 +180,12 @@ true compatibility 允許規劃繼續；僅 accepted passed 正整數 `data.revi
 checker 一次。不寫 artifact、不裝 runtime、不改 policy/authority/host trust；
 外層 launcher `--repair` **在需要時**準備 cache，`--ready` 重用之。結構檢查不證明計算
 真理或整體工作完成。既有結果分類、必要欄位、remote-operation 協調保留。
-全部 16 checker 指令定義建議行為，含 5 直接 JSON 模式與 2 checked station
+所有 checker 指令都定義建議行為，含 5 直接 JSON 模式與 1 checked station
 consumer。一般文字 stderr 用 `Suggested next step:`；GitHub rules 正常報告
 保留 stdout。僅在寫入建議訊息時發生的 OSError 或 UnicodeError，不會改變結果，也不會重複執行動作。未知或
 未同步 exit-zero 結果維持未知/未同步；成功檢查無需填充。hook payloads/
 native-hook bytes、setup、CI annotations、progress、強制 cleanup cwd handoff
-各保留其協定。[CLI 結果指南](references/cli-results.md) 將各指令/模式對應
-可執行檢查並解釋例外。不新增 JSON 模式、checked consumer、自動動作。解決率、
+各保留其協定。不新增 JSON 模式、checked consumer、自動動作。解決率、
 時間、token、成本的改善幅度目前尚未量化。
 
 `scripts/loom_checker.py` 是決定性層：每條規則都從 repo 重算，不採信宣稱，

@@ -34,70 +34,45 @@ attack or no-program outcome.
 | `memory` | none |
 | `docs` | none |
 
-Giving a type a recipe is one new file beside this one plus its own row here;
-no existing recipe file is edited. Taking one away deletes its file, deletes
-the test module named after that kind where it has one, and puts its row back
-to `none`.
-
 ## Two parts: attack, then pin
 
 The adversarial step runs in two parts. The first part reads the change and
-attacks it, and it commits no new program: it may write and run trial cases to
-make its attacks, but leaves them uncommitted, and besides its report it may
-only add a `concern:` line to an existing test it names as its program. The report names
-every attack point it found and what each one did. Only an attack that succeeded opens the second
-part, where a program is written and committed under
-`docs/loom/<change-id>/evidence/probes/` to pin what that attack exposed. A change the
-first part leaves standing ends there, with its report and, when one exists,
-the existing test it names as its program under How many cases.
+attacks it. It may write and run trial cases but leaves them uncommitted;
+besides its report it may only add a `concern:` line to an existing test it
+names as its program. The report names every attack point it found and what each
+one did, including each attack the change survived.
 
-A probe program is committed only when it is red against the change as it
-stands, because a program that is green the moment it is written restates a
-behaviour instead of demonstrating a defect. An attack the change survives is
-still reported as an attempt, and the second part writes no new program for it.
+Only an attack that succeeded opens the second part, which writes a program and
+commits it under `docs/loom/<change-id>/evidence/probes/` to pin what that
+attack exposed. Commit a program only when it is red against the change as it
+stands: one that is green the moment it is written restates a behaviour instead
+of demonstrating a defect.
 
 The report states three numbers: how many attack points the first part found,
 how many of them earned a program, and how many programs were committed.
 
 ## How many cases
 
-This section is the one place that says how many cases a change may commit. A
-recipe, a station, an agent contract or a README may point here; none of them
-states a number of its own.
+This section alone sets the case count; other files may only point here.
+A change commits **at most five** probe programs, whatever its artifact types
+are, and there is no minimum. The ceiling has no written-reason escape: a user
+who wants more programs, or wants this step skipped, says so in plain words. The
+checker rule `adversarial.proportionate` recomputes it from the committed tree.
 
-The count is a ceiling and there is no minimum. A change commits **at most
-five** probe programs, whatever its artifact types are, and that ceiling has
-no written-reason escape: a user who wants more programs, or wants this step
-skipped, says so in plain words. The checker rule
-`adversarial.proportionate` recomputes the ceiling from the committed tree.
+Each program earns its place by the `concern:` line it carries, which says what
+kind of defect it defends against; a program that cannot name one is not worth
+committing. When no attack earned a new program, do not pad one: name one
+existing repository test that covers the change as this change's program, adding
+the `concern:` line the reuse rule below describes. When no such test exists,
+record a no-program outcome and its reason; Build's hand-off carries it to
+closing review as the `no_program` record `finalize-review` accepts in place of
+any program.
 
-Nothing here asks for a number of cases to be reached. Each program earns its
-place by the `concern:` line it carries, which says what kind of defect it
-defends against; a program that cannot name one is a program not worth
-committing. An attack the change survives is still reported as an attempt;
-when no attack earned a new program, the adversary names one existing
-repository test that covers the change as this change's program, adding the
-`concern:` line the reuse rule below describes, when such a test exists,
-rather than padding a new one. When no such test exists either, the adversary
-records a no-program outcome and its reason, and Build's hand-off carries it
-to closing review as the `no_program` record `finalize-review` accepts in place
-of any program. The ceiling counts distinct program paths across this change's
-store, the programs it graduated and the programs supplied to
-`finalize-review`, so re-running a path already counted adds none, while a
-repository test named as this change's program is a path like any other.
-
-Automatic discovery excludes a prerequisite only when another change's
-canonical attestation, committed before this intent first appeared, validates
-at its historical tree and records a passing execution of that program. The
-same path, blob and file mode must persist through every relevant tree after
-that evidence; an unchanged merge preserves identity, while copying, changing
-or changing then restoring a program does not. Missing or invalid evidence
-grants no exclusion. Existing treatment of moves and renames is unchanged.
-Explicitly supplying a prerequisite to `finalize-review` still counts it in
-this change's union. Attribution changes only automatic counting: branch-wide
-review, required reviewers, automatic skips and full package testing retain
-their existing scope, and historical evidence remains unchanged rather than
-becoming this change's passing attestation.
+The ceiling counts distinct program paths across this change's store, the
+programs it graduated and the programs supplied to `finalize-review`: re-running
+a counted path adds none, and a repository test named as this change's program
+counts like any other. The checker leaves out unchanged programs an earlier
+change already proved, unless you supply one to `finalize-review`.
 
 ## Reuse first, update with evidence
 
@@ -119,32 +94,31 @@ When Build re-dispatches it for a widened scope or for trunk content brought
 in by `sync-trunk`, the adversary updates only its own programs and fixes
 nothing in the product. When a failing program caught a product defect, the
 adversary keeps that program unchanged and returns a finding, and Build then
-fixes the product. Every update to a program that was carried into the suite
-that runs on every later change carries mutation evidence run against the
-committed probe program itself: at least one mutation per kind of change the
-update touches, plus one that an over-broad update would wrongly accept, such
-as a generic-word substitution that a global replace with a case-insensitive
-comparison lets through. A copy of the probe's logic proves nothing about that
-program. One mutation restores the original behaviour the stale program
-rejected, and the updated probe must turn RED on it. Each mutation must turn
-the probe RED and is then reverted, and the report gives each one's command,
-observed result and how the mutation was confirmed landed, as
-the consulted `tests` standard §1 requires. The adversary
-commits the updated probe before it makes a copy, because `git worktree add` and
-`git archive` hold only committed content, and an uncommitted update takes the
-edit-tool route in the working tree. The adversary
-applies each mutation in a throwaway copy of the working tree, such as a
-temporary `git worktree add` or a `git archive` extract, and runs the committed
-probe program there unchanged, or applies and undoes the mutation with the
-host's edit tool. Running the unchanged probe inside a copy of the tree still
-exercises its own assertion, unlike a copy of its logic. The adversary undoes
-each mutation in a worktree copy with the host's edit tool before
-`git worktree remove` removes that copy, and prefers a `git archive` extract
-when the copy will be left behind in a temp directory. Discard commands
+fixes the product. An update never deletes, skips or xfails a case to make it pass.
+
+Every update to a program that was carried into the suite that runs on every
+later change carries mutation evidence run against the committed probe program
+itself, because a copy of its logic proves nothing about it:
+
+- at least one mutation per kind of change the update touches;
+- one that an over-broad update would wrongly accept, such as a generic-word
+  substitution that a global replace with a case-insensitive comparison lets
+  through; and
+- one that restores the original behaviour the stale program rejected.
+
+Each mutation must turn the probe RED and is then reverted, and the report gives
+each one's command, observed result and how the mutation was confirmed landed, as
+the consulted `tests` standard §1 requires.
+
+Apply and undo each mutation with the host's edit tool in the working tree, or
+commit the updated probe first and run it unchanged in a throwaway copy of the
+working tree: `git worktree add` and `git archive` hold only committed content.
+In a worktree copy, undo the mutation with the edit tool before
+`git worktree remove` removes that copy; prefer a `git archive` extract when the
+copy will be left behind in a temp directory. Discard commands
 (`git checkout --`, `git restore`, `git reset --hard`, `git clean`,
 `git worktree remove --force`) are never used to undo a mutation, because host
-guards refuse them and they can destroy uncommitted work. An update never deletes, skips or xfails
-a case to make it pass.
+guards refuse them and they can destroy uncommitted work.
 
 ## Recording
 
@@ -216,20 +190,12 @@ is a claimed runner in another form. Any other command (for example
 confirmation that closing review obtains. The `concern:` line may use the
 language's line comment (`//`).
 
-For a reused Swift file on the standalone text route outside the change's store, the same confirmation
-also carries `source_to_test: {suite, test}`, even when collection is known. The
-unknown-collection admission is limited to Swift; unsupported collection
-for other languages still refuses reuse. The
-reviewer inspects the committed source and build membership and maps that
-file to the named suite and test. Its whole-line quote must show the named
-XCTest case passing, or both the named Swift Testing test and suite passing;
-Swift Testing's unqualified test name must have one declaration across the
-committed Swift files. This bounded format rejects display-name and
-parameterized output it cannot bind. The checker checks declarations and
-positive result lines; it does not parse Swift or prove build membership.
-An unsupported collector is unknown, while supported collection errors and
-confirmed non-membership still refuse the artifact. A zero-test summary
-from another framework does not override these positive result lines.
+A reused Swift file outside the change's store on the text route always needs a
+reviewer confirmation. Name an XCTest case, or a Swift Testing test whose
+unqualified name has one declaration across the committed Swift files;
+display-name and parameterized output is refused. Reuse in another language with
+an unsupported collector is refused, and so is any supported collection error or
+confirmed non-membership.
 
 ## Native evidence and hand-off
 

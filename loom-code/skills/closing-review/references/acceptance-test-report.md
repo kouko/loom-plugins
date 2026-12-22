@@ -106,25 +106,9 @@ Tried on <date>, in a clean copy of the project at <short sha>.
 
 ---
 
-## Gate-only's replacement material
-
-Gate-only presents the one-page probe-and-package-test result at decision
-point ③ instead of an acceptance test report, shaped by this same
-`references/acceptance-test-report.md` structure — every adversarial probe
-named, what ran and what it proved, plus the package-test command's own
-recorded result.
-
 ## What makes a report unusable
 
-- An Acceptance line reported as "works" with no evidence anyone can look
-  at. Evidence is a screenshot, a captured output, or a named test in the
-  evidence file — not the runner's word.
-- Evidence pasted into the report. Commands, output and `file:line` belong
-  in the evidence file; the row keeps its verdict and one plain sentence.
-- A carried-over verdict with no reason, or a re-tested row that still
-  carries one.
-- The data paragraph missing. It is fixed because acceptance testing happens in
-  a clean environment and structurally cannot hit the user's real data:
-  that harm is only ever caught by saying out loud what would happen.
-- Decisions folded into prose instead of listed. If the user has to hunt
-  for what was decided for them, it was not disclosed.
+A "works" with no screenshot, captured output or named test in the evidence
+file: the runner's word is not evidence. A missing data paragraph: testing in a
+clean environment cannot touch the user's real data, so only saying what would
+happen catches that harm.

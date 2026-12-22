@@ -9,22 +9,12 @@ authorizes opening a PR, retrying, repairing or merging.
 ## During PR opening
 
 Limit continuous polling to the active PR-opening process.
-The PR-opening command reports the PR URL, inspects required CI immediately,
-and checks again every 10 seconds while any required check remains pending.
-It stops when all required checks pass, a required check fails or is cancelled,
-or GitHub reports that user action is required. Optional checks do not keep the
-command alive. Unchanged pending snapshots produce no per-poll repetition;
-stderr emits a flushed elapsed-wait notice at the first polling opportunity
-after each 60-second interval of unchanged waiting.
-
-If checks remain pending after 360 polling intervals (60 minutes), stop and
-report that a reliable terminal result could not be obtained. Treat an empty
-required-check snapshot, including GitHub CLI's explicit no-checks response,
-as registration delay. Check every 10 seconds for up to 60 seconds; if checks
-are still absent on the final observation, report that no required checks are
-registered and finish successfully. For other observation errors, follow the
-applicable recovery procedure before stopping; errors without a justified recovery
-remain blockers.
+The PR-opening command watches required checks itself; do not run a polling
+loop of your own. It ends when all required checks pass, when one fails, is
+cancelled or needs user action, or after 60 minutes of pending checks, which
+is not a reliable result. "No required checks registered" is a successful
+finish. For other observation errors, follow the applicable recovery procedure
+before stopping; errors without a justified recovery remain blockers.
 
 Do not create a scheduler, daemon, persistent polling record, or restart
 recovery mechanism.

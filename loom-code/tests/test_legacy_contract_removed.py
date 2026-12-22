@@ -112,15 +112,11 @@ def test_no_runtime_file_names_the_retired_step_name() -> None:
 
 
 def test_every_station_honouring_plain_words_skips_maps_the_old_name() -> None:
-    sentence = (
-        "Words that ask to skip independent acceptance testing — "
-        f'"acceptance testing", or the step {FORMER_NAME_PHRASE} — mean the '
-        "`acceptance-test` step."
-    )
+    mapping = f"`acceptance-test`, independent acceptance testing, {FORMER_NAME_PHRASE}"
     for station in ("closing-review", "write-plan", "build", "ship"):
         path = ROOT / f"loom-code/skills/{station}/SKILL.md"
         text = " ".join(path.read_text(encoding="utf-8").split())
-        assert sentence in text, station
+        assert mapping in text, station
 
 
 def test_manifest_declares_no_review_ledger() -> None:
@@ -157,20 +153,6 @@ def test_removed_package_replay_flag_is_rejected() -> None:
     assert diagnostic == "push expects --hook, --install-git-hooks or --remove-git-hooks.\n"
     assert advice.startswith("Suggested next step: ") and advice.removeprefix("Suggested next step: ").strip()
     assert result.stderr.count("Suggested next step:") == 1
-
-
-def test_live_consumers_require_contract_two() -> None:
-    consumers = [
-        ROOT / "loom-code/skills/write-plan/SKILL.md",
-        *(ROOT / "loom-design/skills").glob("*/SKILL.md"),
-        ROOT / "loom-workflow/skills/roadmap/SKILL.md",
-    ]
-    for path in consumers:
-        text = path.read_text(encoding="utf-8")
-        if "contract --require" in text:
-            expected = "2.0" if "loom-workflow" in str(path) else "2.1"
-            assert f"contract --require {expected}" in text, path
-            assert "contract --require 1.0" not in text, path
 
 
 def test_implementer_has_no_per_task_package_suite_wording() -> None:
