@@ -18,9 +18,9 @@ compaction.
 
 ## 1. Establish the content
 
-When an unresolved fact could change a review conclusion, use
-`loom-code:engineering-research`; it returns evidence or uncertainty and
-replaces no independent verification or missing execution evidence.
+When a factual contradiction could change a review conclusion, use
+`loom-code:engineering-research` as needed; it returns evidence or uncertainty
+and replaces no independent verification or missing execution evidence.
 
 Resolve the branch base, read the confirmed intent and retained plan when present, and list the
 cumulative diff. If only publication metadata changed and a matching

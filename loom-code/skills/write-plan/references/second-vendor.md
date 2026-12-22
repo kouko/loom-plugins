@@ -74,8 +74,8 @@ reason it did not return.
 
 ## `second-vendor: suggest`
 
-Run the policy only after the plan's Risk lines exist and the final Step 5
-intake check passes, supplying grounded risk items as `{signal, anchors}`. A
+Run the policy only after the plan's Risk lines exist and both Step 5
+checks pass, supplying grounded risk items as `{signal, anchors}`. A
 suggestion grants no execution authorization.
 
 For `availability`, tell the user that the returned model candidate is
@@ -104,9 +104,9 @@ one-column Markdown table, exactly one heading and one descriptive cell, with
 exactly two blank lines before and after it. The heading means `Independent
 review from a different model family` for availability, the same plus
 `recommended` for recommendation, and `Outside model family unverified` for
-availability-unverified. The cell names the executor, model and provider family
-when returned, grounded reasons, the opt-in cutoff, and
-`continue without waiting`.
+availability-unverified. The cell names the vendor, the executor, model and
+provider family when returned, grounded reasons when present, the opt-in cutoff,
+and `continue without waiting`.
 
 Only when the concrete-candidate reevaluation returns `selection-confirmed`, append
 `user-decided — second-vendor selection-confirmed: <vendor>` to the plan's

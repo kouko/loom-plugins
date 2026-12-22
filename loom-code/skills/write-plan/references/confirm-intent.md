@@ -71,12 +71,13 @@ twice.
 2. **The engineering one-way doors found so far**, in consequence form, per
    `one-way-door.md`; load that file first, it decides what is disclosed and
    what is asked. A pinned user choice is not asked again. Ask for an
-   unresolved outcome preference or missing authorization. A class (e) action
+   unresolved outcome preference only when alternatives materially change what
+   the user receives, or for missing authorization. A class (e) action
    on the user's existing data needs explicit consent even when there is no
    fork; when the user already authorized it, do **not** ask again, but restate
    the handling ("this will rewrite your ___, I am doing it the way you said:
-   ___"). A product change's questions are asked at decision point ② of the
-   station writing its spec (`write-spec`, or this station, step 4). They are
+   ___"). Such questions for a product change are asked at decision point ② of
+   the station writing its spec (`write-spec`, or this station, step 4). They are
    asked in this message instead when no spec will be written; a spec written
    later does not ask them again at ②.
 

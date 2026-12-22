@@ -5,8 +5,8 @@ itself. Relative paths here are relative to this file's directory; step
 numbers are that SKILL.md's.
 
 Write `docs/loom/<change-id>/spec.md` from `spec-minimal.md`, all five sections,
-when a needed spec is missing, a task's rationale outgrows its Risk line, or the
-carried-details list (from `capture-intent`'s hand-off or your own intake) is
+when a `needs-design: yes` spec is missing and `loom-design` is not installed, a
+task's rationale outgrows its Risk line, or the carried-details list (from `capture-intent`'s hand-off or your own intake) is
 non-empty. An empty list forces no spec. An engineering spec leaves out the
 `confirmed-behavior:` line; decision point ② is product-only. With
 `needs-design: no`, UI flows is `N/A` unless a carried detail is visible.

@@ -12,10 +12,10 @@ Every rule or passage deleted by this change, what still carries it, and how tha
 | Root `antigravity-tools.md`, except the next two rows | Same station copies | `diff` before deletion; `test_each_station_points_to_the_reference_and_link_resolves` |
 | Its "Second vendor" section | `write-plan/references/second-vendor.md` (Second vendor) and `closing-review/references/reviewer-dispatch.md` | `test_dispatch_preserves_antigravity_second_vendor_stop` now compares these two directly; flipping "never silently drops" made it fail, restoring made it pass |
 | Its pointer saying the second-vendor reference owns question-tool use | `second-vendor.md`, `ask` section | Read |
-| `cli-results.md`: JSON fields, exits, advice and authority rules | `contract --help`, `reviewer-count --help`, `checked_readonly.py` (`HELP`, `_validate`, `main`), `loom-code/README.md` "The checker" | Ran both helps and read the script; `test_checked_readonly.py` and `test_preparation_json.py` cover the branches but were not run separately |
+| `cli-results.md`: JSON fields, exits, advice and authority rules | `contract --help`, `reviewer-count --help`, `checked_readonly.py` (`HELP`, `_validate`, `main`), `loom-code/README.md` "The checker" | Ran both helps and read the script; `test_checked_readonly.py` and `test_preparation_json.py` cover the branches; both ran and passed |
 | `cli-results.md`: no default reviewer count, retry or text fallback | `reviewer-dispatch.md`, opening paragraphs | Read |
 | `cli-results.md`: observe before repeating an ambiguous remote write | `open-pr --help`, `land --help` ("do not blindly repeat a write") | Ran both |
-| `cli-results.md`: preserved hook, CI and cleanup protocols | `loom-code/README.md` "The checker" and the shared `--help` footer | Read |
+| `cli-results.md`: preserved hook, CI and cleanup protocols | `loom-code/README.md` "The checker" and the shared `--help` footer | Ran `test_hooks_json.py`, `test_pr_floor.py`, `test_land_cleanup.py` |
 | `cli-results.md`: command-to-test map | None; it is a maintainer index, not a rule | n/a |
 | "otherwise omit `task_evidence`" | Replaced in `dispatch-profile.md`, Task classification | Resolver run above |
 | "a partial profile is never claimed"; "cannot be applied atomically" | "Never set `Model` alone" in both guides; `dispatch-profile.md`, Apply the result ("never reconstruct a partial pair") | Read |
@@ -28,7 +28,7 @@ Every rule or passage deleted by this change, what still carries it, and how tha
 |---|---|---|
 | Runner table and command forms | `skills/build/references/adversarial.md` "Probe evidence"; `probe_results.py` `*_accepts`; `attestation.py:86` | `test_listed_runner_without_output_flag_or_extra_file_refused` covers all 13 runners, including the unittest, nextest and minitest refusals the survey had not run; `test_nextest_no_tests_not_fail_refused` |
 | Pytest form, deselected and no-summary refusals | `finalize.py` `_pytest_summary_failure`; `probes.py` `direct_pytest_style_failure` | Survey executions; bare-python case in the demo above |
-| Runner-variable and `env -i` details | `probe_results.py` `_env_split`, `_env_accepts`; `env -i` stays in `probe-evidence.md` | Survey executions |
+| Runner-variable and `env -i` details | `probe_results.py` `_env_split`, `_env_accepts`; the `env` cases stay in `probe-evidence.md` | Ran `adversarial_route`: `env -i` before a `.py` or `.sh` artifact is `not-executed`; before a runner or direct execution of another artifact it is `reviewer` |
 | No reuse for other languages with an unknown collector | `finalize.py` `_finalize` (collection check) | Executed: a reused `.java` artifact was refused |
 | Collection errors and non-membership refuse the artifact | Same | `test_native_result_bound_to_reviewer_run_and_retained_after_bundle_removal` |
 | Skip rule: repeated default and narrow-change sentences | `skills/closing-review/SKILL.md` §1, remaining text | `test_simplified_station_text.py`, `test_adversary_protocol.py`, `test_legacy_contract_removed.py` |
@@ -36,11 +36,11 @@ Every rule or passage deleted by this change, what still carries it, and how tha
 | §5: Build commits programs | `skills/build/SKILL.md:123`, `adversarial.md:151` | Read |
 | Reviewer-count field validation | `checked_readonly.py` `_validate` | Executed: zero, missing, blocked and other-id refused; `error` is accepted, so the exit-0 condition stays |
 | Advice after an accepted count | `cli_advice.py` `suggested_next` | Executed: `None` on `passed` |
-| Floor of two when the delta is unreadable | `reviewers.py:531` | Read; floor cases in `test_loom_attestation.py:984,1000` |
-| Mismatch reported as `stale` | `finalize-review` recomputes the floor; publication validation | Read; `stale` label not executed |
+| Floor of two when the delta is unreadable | `reviewers.py:531` | `test_reviewer_floor_fails_closed_when_branch_base_is_unknown` |
+| Mismatch reported as `stale` | `finalize-review` recomputes the floor; publication validation | `test_loom_attestation.py:294,301,463` refuse one verdict under a floor of two; `test_content_failure_is_stale_with_reason` shows a validation failure reported as `stale` |
 | Acceptance: rechecks, metadata classes, where verdicts live | `attestation.py` `check_attestation_evidence`; `contract/manifest.yaml` | `test_loom_attestation.py` |
 | Memory-lesson rationale | `convergence.md`, last paragraph | `test_adversarial_ship_memory_timing.py`, `test_review_convergence_contract.py` |
-| Graduation: the two named cases | "does not show catching a defect" covers both | Read; `graduation.txt` fixture |
+| Graduation: why the rule exists and where to read each result | Rationale only. The two closed cases are kept: an earlier cut dropped them and also ordered deletion of an existing repository test named as the program | `test_graduation_named_repository_test_is_spared` |
 | No-program reason rules | `probes.py` `missing_adversarial_execution` | `test_a_no_program_outcome_needs_a_reason_and_no_program` |
 | Unusable-report list: pasted evidence, re-run reasons, unlisted decisions | `acceptance-test-report.md` lines 10-60 | Read; `test_acceptance_test_report_shape.py` |
 | `lenses.md` tests row: probe exclusion | "Severity and verdict" section, lines 35-42 | Read |
@@ -62,12 +62,12 @@ Every rule or passage deleted by this change, what still carries it, and how tha
 | Two-hook list, manifest selection, variable name | `hooks/hooks-codex.json` | read; it defines three hooks, so "two" was wrong |
 | Push hook activation and validation description | none needed: descriptive, no agent instruction | read |
 | "Every other command is blocked" | false; replaced by the last paragraph of `ref/codex-first-contact.md` | hook run, three commands |
-| Intake exit detail, list of rules checked, `needs-design: no` note | `SKILL.md:214-217`; `intake --help`; `cmd_intake` | ran no plan (0), bad station (2), open intent (1, stops early), missing spec (1), unconfirmed product spec (1) |
-| Two `plan` command runs | `cmd_intake` calling `check_plan_field_caps_at` | 12 plans through both commands |
-| "A pre-plan pass cannot substitute" and what the second run inspects | `SKILL.md:306-307` | read; `test_loom_checker_intake.py` |
-| Research is optional, small version checks, routine lookups | "consider" at `SKILL.md:324` | read |
+| Intake exit detail, list of rules checked, `needs-design: no` note | `SKILL.md:214-218`; `intake --help`; `cmd_intake` | ran no plan (0), bad station (2), open intent (1, stops early), missing spec (1), unconfirmed product spec (1) |
+| Two `plan` command runs | `cmd_intake` calling `check_plan_field_caps_at` when the plan exists; `SKILL.md`, "make two checks", requires the file | 12 plans through both commands. With the plan missing, `plan <path>` exits 2 but intake exits 0; with an empty Simplicity check, both exit 1 |
+| "A pre-plan pass cannot substitute" and what the second run inspects | `SKILL.md`, "make two checks before committing the plan" | ran intake with no plan (0) and with a broken plan (1) |
+| Research is optional, small version checks, routine lookups | "consider" in `SKILL.md`, "Forks you decided yourself" | read |
 | Research: reference the retained record | `loom-code:engineering-research`, "Return to the owning task" | read in the `apply.py` draft; W2-02 must keep "actual saved record path" |
-| Check decisions first; ask only on a material difference; disclose agent-decided consequences | `ref/one-way-door.md:4-11, 58-59` | read; `test_one_way_door_question_rule.py` |
+| Check decisions first; ask only on a material difference; disclose agent-decided consequences | `ref/one-way-door.md:4-11, 58-59`; the material-difference condition also stays in `ref/confirm-intent.md` item 2 | read; `test_one_way_door_question_rule.py` |
 | Rationale for the question list | none needed: rationale only | read |
 | Carried-details repetitions | `ref/confirm-intent.md`, "Keep a carried-details list" | read against the old text, clause by clause |
 | Evidence format, UI-flow formats, one line per decision | `ref/spec-minimal.md`, matching sections | read |
@@ -90,13 +90,13 @@ Every rule or passage deleted by this change, what still carries it, and how tha
 | Unchanged merge keeps identity; a supplied prerequisite counts; reviewers, skips and old evidence unchanged | Same function, plus `probes.py::check_adversarial_proportionate` | `test_inherited_five_are_excluded_without_changing_scope_or_evidence` |
 | Exclusion needs a recorded passing execution | `prerequisite_probe_programs` (`result == "pass"`) | One-time probe: a failed or missing execution stays counted |
 | Moves and renames unchanged | `probes.py::graduated_probe_programs` | One-time probe: a renamed prerequisite is counted |
-| Full package testing keeps its scope under attribution | No code path: attribution is called only from `graduated_probe_programs` | Read, not executed separately |
+| Full package testing keeps its scope under attribution | No code path: attribution is called only from `graduated_probe_programs` | `test_inherited_five_are_excluded_without_changing_scope_or_evidence` asserts that no step is auto-skipped |
 | Repeated reason for running the unchanged probe in a copy | `A`, "a copy of its logic proves nothing about it" | Read |
 | "The updated probe must turn RED" on the restore mutation | `A`, "Each mutation must turn the probe RED" | `test_moved_rules_stated_once_in_standard_only` (sentence pinned) |
 | "An uncommitted update takes the edit-tool route" | `A`: edit tool in the working tree, or commit first and use a copy | Read |
-| Swift: `source_to_test`, even when collection is known | `PE:13-14`, `loom-code/agents/reviewer.md` | Read; `test_reused_swift_requires_bound_suite_and_passing_test` |
-| Swift: reviewer inspects source and build membership; the checker does not prove membership | `PE:14-16` | Read |
-| Swift: what the quote must show; a zero-test summary does not override it | `PE:16-21` | Read |
+| Swift: `source_to_test`, even when collection is known | `PE`, reused Swift paragraph, `loom-code/agents/reviewer.md` | Read; `test_reused_swift_requires_bound_suite_and_passing_test` |
+| Swift: reviewer inspects source and build membership; the checker does not prove membership | `PE`, reused Swift paragraph | `test_reused_swift_requires_bound_suite_and_passing_test` |
+| Swift: what the quote must show; a zero-test summary does not override it | `PE`, reused Swift paragraph | Read |
 | `adversary.md`: attack report contents, naming an existing test, no-program outcome | `A`, "Two parts" and "How many cases", which the agent must read first | Read |
 | `adversary.md`: report opens with three counts | Its return block, `attack_points` | `test_agent_return_block_carries_the_three_counts` |
 | `adversary.md`: Build fixes the product afterwards | `build/SKILL.md` §3; `adversary.md` Role | Read |
@@ -112,7 +112,7 @@ Every rule or passage deleted by this change, what still carries it, and how tha
 | open.md: missing no-program line refused, line named | `validate_disclosed_outcome`; `draft.md:50-52` | `test_undisclosed_no_program_outcome_refused_naming_the_line`; `test_no_program_outcome_disclosed_whatever_the_status` (both cases); `..._outside_verification_refused` |
 | open.md: uncommitted attestation refused | `command_handlers/publish.py` `_cmd_publish_trusted` ("commit it, then run open-pr again") | `test_uncommitted_attestation_refused_before_network` |
 | open.md: how the change is identified, and refusal when it is not | Same function ("name the branch `<type>/<change-id>` or commit its intent") | `test_unidentified_change_refused_before_network` |
-| open.md: status computed locally and printed | `draft.md:46`; `_cmd_publish_trusted` | Code read; `test_good_body_without_attestation_publishes_with_reminder` covers the stderr reminder |
+| open.md: status computed locally and printed | `draft.md:46`; `_cmd_publish_trusted` | `test_good_body_without_attestation_publishes_with_reminder`; `test_misstated_status_refused_before_network` |
 | open.md: origin, base, branch and refspec derivation | `_cmd_publish_trusted`, `_publish_origin_state` | `test_publish_pushes_exact_head_and_creates_one_pr`; `..._rejects_diverged_remote_before_push`; `..._revalidates_origin_and_branch_before_push`; `..._rejects_cross_repository_pr_match` |
 | open.md: authorization is checked before pushing | open.md's two command forms; `_cmd_publish_trusted` | `test_publish_requires_authorization_and_absolute_body`; `test_legacy_intent_requires_one_publication_decision`; `test_untracked_or_mutated_intent_cannot_authorize` |
 | ship skip rule: "keep the full flow" said twice, separate old-name mapping | `ship/SKILL.md:40-47` | `test_each_station_keeps_the_plain_words_skip_rule`; `test_every_station_honouring_plain_words_skips_maps_the_old_name` |

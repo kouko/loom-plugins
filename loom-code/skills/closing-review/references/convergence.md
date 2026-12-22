@@ -66,8 +66,8 @@ ledger or committed state schema. Wording-only publication edits do not reopen
 When this repository has a `docs/loom/memory/` directory, a durable lesson this
 branch taught belongs there, and now is the last cheap moment. It is functional
 content, so it must ride a fix round already in flight and land in a digest the
-reviewers read; it never justifies exceeding this episode's digests. A later
-lesson rides the next change's branch as a batched passenger, never a branch of
-its own. Zero to one per change is normal: a one-off slip belongs in its commit
+reviewers read; it never justifies exceeding this episode's digests. A lesson
+surfacing once those are spent rides the next change's branch as a batched
+passenger, never a branch of its own. Zero to one per change is normal: a one-off slip belongs in its commit
 message, a verification result in evidence, an unfinished item in an intent.
-This requires no plugin and asks for no decision from the user.
+This invokes nothing, requires no plugin and asks for no decision from the user.

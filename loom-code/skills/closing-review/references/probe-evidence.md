@@ -1,9 +1,12 @@
 Build's hand-off gives each command in its accepted form; `finalize-review`
-refuses a listed runner in any other form. Obtain a reviewer confirmation when:
+refuses a listed runner, or a `.py` or `.sh` artifact, in any other form. Obtain
+a reviewer confirmation when:
 
-- the command is not pytest, shell, direct execution or a listed runner (go,
-  unittest, `node --test`, deno, bun, jest, vitest, mocha, cargo test, nextest,
-  rspec, minitest, phpunit), or an `env` option such as `env -i` precedes it;
+- the artifact is not `.py` or `.sh`, and its command neither executes it
+  directly nor is a listed runner (go, unittest, `node --test`, deno, bun, jest,
+  vitest, mocha, cargo test, nextest, rspec, minitest, phpunit); any `env` before
+  direct execution, or an `env` option such as `env -i` before a runner, makes it
+  such a command;
 - a listed runner's output is unreadable to the checker; or
 - the artifact is a Swift file outside the change's store, reused on the text route.
 

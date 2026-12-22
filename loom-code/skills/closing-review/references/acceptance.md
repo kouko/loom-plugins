@@ -1,7 +1,7 @@
 ## 3. Run acceptance testing
 
 Use acceptance testing when an Acceptance line cannot be settled mechanically,
-and always in a Ship close-out; otherwise omit the report, even for an
+and in a Ship close-out; otherwise omit the report, even for an
 executable, non-narrow change. The checker cannot judge that omission: the
 station and reviewers must require independent evidence when needed.
 Dispatch the `loom-code:acceptance-tester` agent fresh-context, never an agent
@@ -9,8 +9,8 @@ that touched any part of the change. It writes
 `docs/loom/<change-id>/acceptance-test-report.md` and
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. Commit the report
 and its evidence before `finalize-review`, which reads the tested commit from
-the report's `Tried on ... at <sha>` line. Later evidence-only edits keep the
-functional digest.
+the report's `Tried on ... at <sha>` line. Later valid edits to the
+report or non-executable evidence keep the functional digest.
 When `acceptance-test` is skipped by the user's plain-words
 instruction, run no acceptance testing.
 When `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,

@@ -213,8 +213,9 @@ Run this before writing a plan:
 
 Exit 0 means the applicable checks passed. Exit 1 lists `BLOCK <rule>: <reason>`
 failures; `intake.confirmed` stops before later checks. Exit 2, a crash or
-malformed output is no result. Fix and rerun until exit 0, and again after
-inputs change; a pass waives no confirmation, review or acceptance.
+malformed output is no result: recover and rerun. Preserve blockers, and rerun
+after inputs change. Only exit 0 establishes readiness; it neither advances the
+station nor waives confirmation, review or acceptance.
 
 ## Step 5 — Write the plan
 
@@ -303,8 +304,10 @@ restatement stays in the user's language.
 [`references/plan-simplicity.md`](references/plan-simplicity.md). Planned
 filenames cannot establish that the completed change will be narrow.
 
-Then rerun the intake check before committing the plan; now that the plan
-exists, it also checks field caps, test-case pairs and open questions:
+Then make two checks before committing the plan. First,
+`docs/loom/<change-id>/plan.md` exists, because intake exits 0 without it.
+Second, this intake rerun, which now also checks field caps, test-case pairs
+and open questions, exits 0:
 
 ```
 "${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intake write-plan <change-id>
