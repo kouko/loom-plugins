@@ -1,7 +1,7 @@
 # File preview keeps code in replies as written and opens more files — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at e31e26e4b56d0e0230e7da6cae82aea7a0a9df1f.
-Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f40. The full re-run after the fix was at 01df5c659053feca5d78d7a85a9a1af82aba8182; where they differ, the re-run counts. The commit above adds only test and plan changes; the last section is the short check there.
+Tried on 2026-12-23, in a clean copy of the project at 40ebc0ae18021617dbf8110651e7ada4515e7eb8.
+Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f40. The dated sections after them record later runs, each at the commit it names. Where they differ, the later one counts: what earlier sections say about long diffs, including the cut at 1,500 rows, no longer holds.
 
 ## Setup
 - `<scratch>` is a temporary folder. Clean copy: `git clone --no-hardlinks`, then checkout of the commit above.
@@ -50,7 +50,7 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
   6 +export const last = 6
   ```
 - `src/[id].ts` and the ignored `ignored.log`: every line added, in both views.
-- New files of 500, 1000, 2000, 2100, 2200, 2300 and 2400 short lines: drawn from row 1.
+- New files of 500, 1000, 2000, 2100, 2200, 2300 and 2400 short lines: drawn from row 1. Only the top was read, so this does not show that they were drawn in full.
 - 2500, 2600, 2800, 3000, 5000 and 10000 short lines ("Diff: uncommitted"): the pane is blank, with no message and no buttons. The host prints under the conversation: `file-preview: ui.render hook skipped: returned the wrong shape (a tree Pane refuses: more than 20000 nodes)`.
 - New files of 1000, 1500 and 2000 lines, 78 characters a line including the newline: rows are drawn up to line 843 in all three; below that the pane is blank to the end. The pane itself says nothing; the host prints `ui.render (Pane): 104807 characters of text are drawn up to the first 99999`.
 - 6 MB new file: Content says `Cannot preview: file too large or unreadable`; the diff stayed on `Loading…` (watched for over 90 seconds, process idle). Host line: `ui.press hook skipped: threw file-preview: $.state.set: the value is 6079463 …`.
@@ -161,3 +161,45 @@ Sections 1 to 15 record the first run, at 01559d6bb266046fd8a951363d87c7cd3a737f
   - `` `src/long.ts:120` ``, a `%20` link and a `file://` link opened at lines 120, 161 and 201; `~/notes/a.md` opened.
   - Both diff views: `src/new.ts` showed all 6 lines; the 2,500-line new file showed rows 1 to 1,500 and `File truncated`. No host message.
   - Git status, index checksum and modified time, and checksums of 35 files: identical before and after.
+
+## Re-run on 2026-12-23, at 40ebc0ae18021617dbf8110651e7ada4515e7eb8
+- Fix range e31e26e4b56d0e0230e7da6cae82aea7a0a9df1f..40ebc0ae18021617dbf8110651e7ada4515e7eb8: a long diff is now cut while the pane is drawn, at the host's limits for the pane's width. In `refs.ts` only a comment changed, and in `register.tsx` only the diff code.
+- 1, 2, 4, 5, 7 to 12: carried over — the code that reads replies and opens files did not change. Checked briefly anyway: the reply from section 1 was drawn as written; 4,000 generated replies, 0 with altered code; a missing path opened nothing; the backtick, `~/`, `file://` and plain links opened.
+- 6 and 15: re-tested — 64 tracked files with an uncommitted change were scrolled to their end on the real screen, with main and with this commit; main is 4c28e78c765443e9e41e1728472567a2b4e0cf4e. "In full" means the last row is there with its whole text.
+
+  | change (each line ends in ` |`) | main, longest in full | one row more, on main | now, same length | now, one row more |
+  |---|---|---|---|---|
+  | short lines added | 1933, wide and narrow | last row missing, no notice | in full | rows to 1932, `File truncated` |
+  | short lines changed | 1507, wide and narrow | last row cut, no notice | in full | rows to 1506, `File truncated` |
+  | every fourth line changed | 1540, wide and narrow | last row cut, no notice | in full | start, `File truncated` |
+  | 78-character lines added | 850 wide, 829 narrow | last row cut, no notice | in full | rows to 850 / 829, `File truncated` |
+  | Chinese lines added | 1228 wide, 1186 narrow | last row missing or cut, no notice | in full | rows to 1228 / 1186, `File truncated` |
+  | 78-character lines changed | 498 wide, 484 narrow | last row cut, no notice | in full | 499 wide: rows to 498; 485 narrow: rows to 484; `File truncated` |
+
+  Wide is a 200-column terminal, narrow a 110-column one. 40 files served to find and check these edges; 19 of them, right at an edge, were run at the width or widths where that edge lies.
+- The 24 other tracked files (1,401 to 2,601 short rows added, 601 to 1,201 rows of 78 characters added, 1,000 to 2,400 short rows changed, 300 to 900 rows of 78 characters changed), wide and narrow: every one main draws in full is now in full. Every longer one shows its start, the three buttons and `File truncated`, including those that left main's pane blank.
+- "Diff: branch vs main": 8 of those files wide and 6 narrow: in full up to the limit, otherwise start and `File truncated`.
+- 1,500 removed lines: in full. 2,600 removed lines: rows to 1969 and `File truncated`.
+- `src/a.ts` gave the same two ordinary diffs as in section 6. Small modified, staged, staged-new, unchanged and empty tracked files: identical to main (script, both views).
+- One very long line in a tracked file, after a short added first line: with 50,000 characters, unchanged and so shown on both sides, the pane shows the first line and `File truncated` but nothing of the long line. Main draws the left side whole and part of the right, with no notice. With 300,000 characters main's narrow pane is blank.
+- 3 and 13: re-tested — new files, scrolled to the end:
+
+  | new file | wide, both views | narrow, uncommitted view |
+  |---|---|---|
+  | 6 lines | in full | in full |
+  | 2,000 short lines | in full | not tried |
+  | 2,100 short lines (uncommitted view only) | rows to 2007, `File truncated` | not tried |
+  | 10,000 short lines | rows to 2007, `File truncated` | the same |
+  | 1,000 lines of 78 characters | rows to 842, `File truncated` | start, `File truncated` |
+  | 1,200 Chinese lines | start, `File truncated` | the same |
+  | 6 MB, 60,000 lines | start, `File truncated` | the same |
+  | one line of 50,000 characters (uncommitted view only) | in full, to its last characters | in full |
+  | one line of 300,000 characters (end read in the uncommitted view only) | about the first 97,500 characters, `File truncated` | about the first 95,300, `File truncated` |
+
+- 3, verdict: partly. A new file past the pane's limit still does not show its whole content; the notice says so.
+- 14: re-tested — `No changes` in both views. A new file that is not text: `Cannot compare: binary file`.
+- Very narrow terminals, where the pane is a box over the conversation: at 36 and 30 columns the Chinese file, the 78-character file and the 300,000-character line ended with `File truncated`, and the 50,000-character line was in full. At 26 columns the diff buttons do not fit on the screen, so no diff was opened there.
+- No host error message appeared in any of the runs of this commit where the screen was searched for one.
+- Desktop surface: own test, `desktop` and `terminal` -> 2 pass, 0 fail (simulated).
+- User files and git state: `git status`, index checksum and modified time, and checksums of about 100 files were identical before and after the diff views.
+- Marketplace add and install from a fresh clone succeeded. The complete package suite was not run here.
