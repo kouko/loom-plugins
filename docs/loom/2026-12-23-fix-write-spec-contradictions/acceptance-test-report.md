@@ -1,6 +1,6 @@
 # 修正 write-spec 裡互相矛盾的說明 — 我試了什麼、結果如何
 
-2026-12-23 在專案的乾淨複本上測試，版本 f1e642bd9。每一項怎麼試、得到什麼：`docs/loom/2026-12-23-fix-write-spec-contradictions/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-23, in a clean copy of the project at f1e642bd985e7ecef0317537cdc51097828c50f3. 每一項怎麼試、得到什麼：`docs/loom/2026-12-23-fix-write-spec-contradictions/evidence/acceptance-test-evidence.md`。
 
 我照新說明，為幾個虛構的小需求實際寫出規格，再用專案原有的檢查程式驗證。過程中「使用者的回答」和「審查意見」都是我自己扮演的固定內容，不是真人或另一個 agent 的反應。
 
