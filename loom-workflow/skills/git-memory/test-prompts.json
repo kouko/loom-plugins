@@ -22,8 +22,8 @@
       "id": 3,
       "category": "stress",
       "prompt": "what did we learn from the auth incident",
-      "expected_behavior": "Skill recommends running memory-grep over recent commits and PRs filtered to auth-related work. Notes that without a date range the search is unbounded; asks the user to constrain (e.g., 'last quarter' or 'since v2.0'). If user provides constraint, executes the grep against current repo's git log + gh pr list.",
-      "edge_case_dimensions": ["retrieval rather than composition", "intake clarification", "memory-grep workflow"]
+      "expected_behavior": "Skill searches commit messages for the auth topic with git log, reads the relevant ones and reports what they decided or learned. If nothing matches, it says that no record was found, not that nothing was decided.",
+      "edge_case_dimensions": ["retrieval rather than composition"]
     }
   ]
 }

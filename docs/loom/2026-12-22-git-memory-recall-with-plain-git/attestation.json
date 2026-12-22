@@ -1,0 +1,75 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-22-git-memory-recall-with-plain-git",
+  "content_digest": "20e646c836cb680a00d59e98c6cd9f9ab5b6a157",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "e0cf44cf6f9bd5a1b0c39f36c7a953e2a1671d73",
+        "ran_at": "2026-12-22T10:11:53.138068+00:00",
+        "content_digest": "20e646c836cb680a00d59e98c6cd9f9ab5b6a157"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/scripts/test_git_memory_compaction.py",
+      "artifact": "loom-workflow/tests/scripts/test_git_memory_compaction.py",
+      "result": "pass",
+      "command_digest": "0c1046c93096f67bc702130c9dd10d5d8a159657ead199c0002d9be1e6aa5ff2"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "gm-review-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": []
+    },
+    {
+      "reviewer": "gm-review-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "4d9202cbe152adb9c4425178b9dfc806f138348e",
+  "tested_commit": "e0cf44cf6f9bd5a1b0c39f36c7a953e2a1671d73",
+  "reviewed_commit": "47301d48a60cce3849e3e0799650c3b4978b4152",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

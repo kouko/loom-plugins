@@ -68,16 +68,16 @@ else
 fi
 
 # -------------------------------------------------------------------------
-# Check 2 — bare-subject ref exits 4
+# Check 2 — bare-subject ref exits 4 and says why
 
 set +e
-bash "$SCRIPT" --repo="$TMP_REPO" --verify "$SHA_B"
+err="$(bash "$SCRIPT" --repo="$TMP_REPO" --verify "$SHA_B" 2>&1 >/dev/null)"
 rc=$?
 set -e 2>/dev/null || true
-if [ "$rc" -eq 4 ]; then
-  pass "--verify on bare-subject commit B exits 4"
+if [ "$rc" -eq 4 ] && [ "$err" = "No memory trailer found in $SHA_B" ]; then
+  pass "--verify on bare-subject commit B exits 4 with its message"
 else
-  fail "--verify on bare-subject commit B should exit 4 (got $rc)"
+  fail "--verify on bare-subject commit B should exit 4 with its message (got $rc: $err)"
 fi
 
 # -------------------------------------------------------------------------
@@ -94,16 +94,16 @@ else
 fi
 
 # -------------------------------------------------------------------------
-# Check 4 — unresolvable ref exits 2
+# Check 4 — unresolvable ref exits 2 and says why
 
 set +e
-bash "$SCRIPT" --repo="$TMP_REPO" --verify "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+err="$(bash "$SCRIPT" --repo="$TMP_REPO" --verify "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef" 2>&1 >/dev/null)"
 rc=$?
 set -e 2>/dev/null || true
-if [ "$rc" -eq 2 ]; then
-  pass "--verify on unresolvable ref exits 2"
+if [ "$rc" -eq 2 ] && [ "$err" = "Unresolvable ref: deadbeefdeadbeefdeadbeefdeadbeefdeadbeef" ]; then
+  pass "--verify on unresolvable ref exits 2 with its message"
 else
-  fail "--verify on unresolvable ref should exit 2 (got $rc)"
+  fail "--verify on unresolvable ref should exit 2 with its message (got $rc: $err)"
 fi
 
 # -------------------------------------------------------------------------
@@ -118,6 +118,21 @@ if [ "$rc" -eq 4 ]; then
 else
   fail "--verify on Related-only commit C should exit 4 (got $rc)"
 fi
+
+# -------------------------------------------------------------------------
+# Check 6 — a removed flag and a call without a mode are usage errors (exit 1)
+
+for args in "--match=x" ""; do
+  set +e
+  bash "$SCRIPT" ${args:+"$args"} >/dev/null 2>&1
+  rc=$?
+  set -e 2>/dev/null || true
+  if [ "$rc" -eq 1 ]; then
+    pass "arguments '$args' exit 1 (usage error)"
+  else
+    fail "arguments '$args' should exit 1 (got $rc)"
+  fi
+done
 
 # -------------------------------------------------------------------------
 # Summary
