@@ -70,6 +70,8 @@ its reason.
 `docs/loom/<change-id>/acceptance-test-report.md` and
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shapes the
 template gives, with every dismissal the station handed you listed in the report.
+When the station hands you a directory outside the repository, write every file
+there instead and return that report path.
 Evidence files you capture and the probe docstrings you
 read are in English, and each probe is named
 `test_<unit>_<state>_<expected>`; the report itself stays in the user's

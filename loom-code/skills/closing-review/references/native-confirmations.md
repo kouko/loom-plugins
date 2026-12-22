@@ -2,7 +2,10 @@ For an existing completed Xcode result, declare
 `{"command":"native-xcresult","artifact":"<committed Swift source>",
 "native_result":{"bundle":"<xcresult path>","target":"<target>","test_id":"<nodeIdentifier>"}}`
 and copy the reviewer's `native_run` into its confirmation. This internal
-declaration reads results and launches no tests. Supply reviewers the bundle,
+declaration ingests already completed results and launches no tests. For a selected
+outside reviewer, also copy its complete `probe_confirmations` list into the
+attributed verdict unchanged; the receipt rejects native confirmation
+substitution or omission against raw YAML. Supply reviewers the bundle,
 selection and committed build/run provenance artifact; follow the native
 confirmation contract in `../../../agents/reviewer.md` for the shared acquisition
 entry and complete binding fields.

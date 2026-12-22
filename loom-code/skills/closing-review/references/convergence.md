@@ -58,6 +58,13 @@ failure evidence under the shared dispatch contract and stop when that contract
 permits no retry. Report every completed host-native execution before any
 permitted retry, retaining its actual count and effective profile.
 
+Content fixed because `finalize-review` refused is a new functional-content
+digest and must pass the next review round before `finalize-review` runs again.
+No technical design re-look precedes that round unless the episode is stuck.
+Earlier verdicts are never reused for the fixed content. When no round remains,
+the fix would need a fourth distinct digest, so the episode ends as
+`NON_CONVERGENT`.
+
 Keep this episode in the active task context. Do not create a review-round
 ledger or committed state schema. Wording-only publication edits do not reopen
 `closing-review`.

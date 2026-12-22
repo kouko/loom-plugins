@@ -22,3 +22,10 @@ suite passing. An unqualified Swift Testing name must have one declaration
 across the committed Swift files; display-name and parameterized output is
 refused. A zero-test summary from another framework does not override these
 positive lines.
+
+Before preparing the round's packets, run once at HEAD each adversarial
+program whose command is not pytest, shell or direct execution, writing its
+combined output to a temporary directory outside the repository. Hand the
+reviewers those output paths together with the commit they ran at, HEAD (the
+packet's `review_target_sha`); a returned confirmation's `reviewed_sha` names
+that commit, never the packet's diff base.

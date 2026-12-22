@@ -1,52 +1,51 @@
 # Rule map: closing-review and Build
 
-Phase 1 of W2-01: every clause of the two stations at `cd2e15cd6`, before any edit.
+Every clause of the two stations at `cd2e15cd6`, before any edit. closing-review is as built by W2-01; the Build rows are the W2-02 proposal.
 
-## Target layout (proposal)
+## Target layout
 
 `closing-review/SKILL.md` keeps section numbers 1, 2, 3 and 5, because tests and `graduation.md` name them.
 
 | Step | Section | Content, in execution order | Read when met |
 |---|---|---|---|
-| 0 | opening | language, plugin root, profile per dispatch, host map, procedure table | dispatch-profile; antigravity or opencode on that host |
+| 0 | opening | language, procedure table | - |
 | 1 | 1. Establish the content | inputs, re-entry to Ship, the skip rule with its effect per step | - |
-| 2 | 2. Compute review depth | sync-trunk outcomes, Build check confirmation, missing item | absence-recovery |
+| 2 | 2. Compute review depth | profile per dispatch, host map, sync-trunk results, Build check confirmation, missing item | dispatch-profile; antigravity or opencode on that host; absence-recovery |
 | 3 | 3. Run acceptance testing before reviewers | decide, dispatch, commit the report | acceptance |
-| 4 | 4. Dispatch reviewers and handle results | episode limits, planned input and `--check`, reviewers, results | convergence, reviewer-dispatch; external-dispatch, native-confirmations, probe-evidence; fixes |
-| 5 | 5. Finalize | run, commit the attestation, call Ship | finalization, graduation |
+| 4 | 4. Dispatch reviewers within one bounded episode | episode limits, vendor sources, external gate, planned input and `--check` | convergence, reviewer-dispatch; external-dispatch, native-confirmations, probe-evidence; fixes |
+| 5 | 5. Finalize | run, commit the attestation, call Ship | finalization, graduation; refusal |
 | 6 | Handoff | report, late dismissals | - |
 
-Build keeps its four sections. Section 3 points to `integration.md`: sync, adversary, commit, start the suite, acceptance may overlap, programs, results. Fix and recovery stay separate.
+Build keeps its four sections. Section 3 points to `integration.md`: sync, adversary, commit, programs, start the suite, acceptance may overlap, results. Fix and recovery stay separate.
 
-Words are `wc -w`; "after" is an estimate. "Ordinary" = Claude Code host, one passing round, acceptance report needed, pytest programs committed, no outside vendor, Xcode result, absence, skip or finding.
+Words are `wc -w`. "Ordinary" = Claude Code host, one passing round, acceptance report needed, pytest programs committed, no outside vendor, Xcode result, absence, skip or finding.
 
-| closing-review file | Now | After | Ordinary now | Ordinary after |
+| closing-review file | Before | After | Ordinary before | Ordinary after |
 |---|---|---|---|---|
-| SKILL.md | 1178 | 1010 | yes | yes |
+| SKILL.md | 1178 | 1180 | yes | yes |
 | dispatch-profile.md (unchanged copy) | 871 | 871 | yes | yes |
-| convergence.md (gains the round rules of refusal.md) | 688 | 690 | yes | yes |
-| reviewer-dispatch.md (loses vendor and probe-output rules) | 573 | 290 | yes | yes |
-| finalization.md (loses vendor, Xcode and skip rules) | 387 | 280 | yes | yes |
-| acceptance.md (gains the suite overlap) | 258 | 275 | yes | yes |
-| graduation.md | 169 | 165 | yes | yes |
-| probe-evidence.md (gains the probe-output run) | 237 | 275 | yes | no: only for a command that is not pytest, shell or direct |
-| lenses.md | 1926 | 1926 | yes | no: the reviewer reads it; its contract says so |
-| acceptance-test-report.md | 777 | 777 | yes | no: the tester reads it; its contract says so |
-| external-dispatch.md (gains selection, agy and verdict copying) | 912 | 1080 | no | no |
-| native-confirmations.md (gains the finalization clauses) | 119 | 165 | no | no |
-| absence-recovery.md | 401 | 395 | no | no |
-| fixes.md (gains refusal routing) / refusal.md (removed) | 128 / 246 | 285 / 0 | no | no |
-| antigravity-tools.md, opencode-tools.md (unchanged copies), README.md | 1276 | 1276 | no | no |
-| **Ordinary path** | | | **7064** | **3581** |
+| convergence.md (gains the round rules of refusal.md) | 688 | 748 | yes | yes |
+| reviewer-dispatch.md (gains `--check`; loses vendor and probe-output rules) | 573 | 282 | yes | yes |
+| finalization.md (loses vendor, Xcode and skip rules) | 387 | 272 | yes | yes |
+| acceptance.md (gains the suite overlap) | 258 | 337 | yes | yes |
+| graduation.md | 169 | 169 | yes | yes |
+| probe-evidence.md (gains the probe-output run) | 237 | 298 | yes | no: only for a command that is not pytest, shell or direct, or has an `env` prefix |
+| lenses.md | 1926 | 1926 | yes | no: `reviewer.md` tells the reviewer to read it |
+| acceptance-test-report.md | 777 | 777 | yes | no: the tester is handed it |
+| external-dispatch.md (gains selection, agy and verdict copying) | 912 | 1189 | no | no |
+| native-confirmations.md / refusal.md | 119 / 246 | 148 / 194 | no | no |
+| absence-recovery.md, fixes.md (unchanged) | 529 | 529 | no | no |
+| antigravity-tools.md, opencode-tools.md (unchanged copies), README.md | 1276 | 1225 | no | no |
+| **Ordinary path** / all files | 10146 | 10145 | **7064** | **3859** |
 
-Of that 3483-word drop, 2940 come from no longer sending the main agent to three files, and 543 from shorter text.
-Build: SKILL 1014 to 910, integration 289 to 320, fix 177 to 167, implementation 192 to 177, recovery 504 to 499, the rest unchanged; ordinary path 2366 to 2278.
-Both stations: 16979 to about 16490. No new file.
+Of the 3205-word ordinary-path drop, 2940 are files the main agent no longer reads and 265 are shorter files it still reads, mostly text moved to files read when met.
+No new file. `refusal.md` stays its own route: a frozen capability test routes it by name.
 
 ## How to read the rows
 
 531 rows, 30 of them duplicates. A duplicate row names the row that is kept; the clause itself is written there only, unless its target says it is pinned in place. README rows restate station rules for people and stay.
 Source is `path:lines` under `loom-code/skills/`. Trigger is `always` or the condition. Target is the file and, for the entry, the section.
+W2-01 removed the wording of 16 closing-review clauses, wholly or in part; each is marked `TEXT REMOVED` with the kept row. No clause rests on a script alone. Every other closing-review clause is still written at its target.
 Carrier `text` means only the prose holds the rule. `script:` names the function to verify in phase 2 before any text is shortened.
 Pins were measured: the row's lines were deleted in a throwaway clone and the station text tests were run; the tests that failed are listed. `!` marks a file that is never edited (`concern:` or adversarial). `pin not measured` means none of the 40 measured files noticed the deletion and the 18 files below were not measured for that row.
 The measured set is 40 test files that read station text. Seventeen slow recipe add/remove cases in `test_adversary_routing.py` were left out, and checker behaviour tests were not run. A failure can also come from a neighbouring anchor inside the deleted lines.
@@ -120,7 +119,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | CS-49a | `closing-review/SKILL.md:49-51` | a reference to a spec, plan or section applies only when that artifact is retained; intent Constraints replaces plan Risks | if spec/plan omitted | SKILL 1 skip rule | text | pin not measured |
 | CS-51a | `closing-review/SKILL.md:51-52` | missing skipped artifacts need no recovery; all retained verification still applies | if skip | SKILL 1 skip rule | text | pin not measured |
 | CS-54a | `closing-review/SKILL.md:54-56` | before EVERY host-native dispatch, resolve model and effort by the shared dispatch profile and apply its result | always | SKILL opening | script: dispatch_profile.py | T17! |
-| CS-56a | `closing-review/SKILL.md:56-57` | repeat for every reviewer, second-vendor reviewer and acceptance-tester dispatch | always | SKILL opening | text | pin not measured |
+| CS-56a | `closing-review/SKILL.md:56-57` | repeat for every reviewer, second-vendor reviewer and acceptance-tester dispatch | always | SKILL opening | text; TEXT REMOVED in W2-01, kept in CS-54a (reviewers and testers are host-native dispatches; second vendor named there) | pin not measured |
 | CS-57a | `closing-review/SKILL.md:57-59` | `<loom-code>` is ${CLAUDE_PLUGIN_ROOT} on Claude Code, else two levels above this SKILL.md | always | SKILL opening | text | pin not measured |
 | CS-61a | `closing-review/SKILL.md:61-63` | map tool and agent names by the host guide | if Antigravity CLI or OpenCode | SKILL opening | text | pin not measured |
 | CS-65a | `closing-review/SKILL.md:65-67` | run sync-trunk from the change worktree before dispatching Round 1 reviewers | if Round 1 | SKILL 2 | text | T30 |
@@ -135,11 +134,11 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | CS-82a | `closing-review/SKILL.md:82-83` | hand-off reports a check failing: return to Build, dispatch no reviewer | if check failing | SKILL 2 | text | pin not measured |
 | CS-83a | `closing-review/SKILL.md:83-84` | reviewers read only content whose Build mechanical checks passed | always | SKILL 2 | text | T28 |
 | CS-86a | `closing-review/SKILL.md:86` | missing required item: suspend dispatch, follow absence recovery | if item absent | SKILL 2 | text | pin not measured |
-| CS-87a | `closing-review/SKILL.md:87` | stop for an unanswered decision, failed recovery or exhausted entry limit | if item absent | absence-recovery | text; duplicate of AB-29a, AB-36a, AB-22a | pin not measured |
+| CS-87a | `closing-review/SKILL.md:87` | stop for an unanswered decision, failed recovery or exhausted entry limit | if item absent | absence-recovery | text; duplicate of AB-29a, AB-36a, AB-22a; TEXT REMOVED in W2-01, kept in AB-22a, AB-29a, AB-36a | pin not measured |
 | CS-89a | `closing-review/SKILL.md:89` | heading: acceptance testing runs before reviewers | always | SKILL 3 | text | pin not measured |
 | CS-91a | `closing-review/SKILL.md:91` | read each applicable procedure in full before its trigger | always | SKILL opening table | text | pin not measured |
 | CS-91b | `closing-review/SKILL.md:91-92` | section numbers in procedures refer to this entry | always | SKILL opening table | text | pin not measured |
-| CS-92a | `closing-review/SKILL.md:92-93` | resolve profiles for testers and reviewers | always | SKILL opening | text; duplicate of CS-54a | pin not measured |
+| CS-92a | `closing-review/SKILL.md:92-93` | resolve profiles for testers and reviewers | always | SKILL opening | text; duplicate of CS-54a; TEXT REMOVED in W2-01, kept in CS-54a | pin not measured |
 | CS-95a | `closing-review/SKILL.md:95-97` | table: absence procedure whenever a required program, report or attestation is missing, re-entry included | if item absent | SKILL opening table | text | T14! T35! |
 | CS-98a | `closing-review/SKILL.md:98` | table: acceptance procedure before deciding whether to test, skips and re-dispatch included | always | SKILL opening table | text | T35! |
 | CS-99a | `closing-review/SKILL.md:99` | table: convergence before the first review and before resuming or retrying any round | always | SKILL opening table | text | T14! T28 T35! |
@@ -153,7 +152,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | CS-108a | `closing-review/SKILL.md:108-109` | then apply convergence and dispatch with the review lenses | always | SKILL 4 | text | pin not measured |
 | CS-111a | `closing-review/SKILL.md:111-112` | read which results need a reviewer confirmation before preparing packets | if text probes | SKILL 4 | text | pin not measured |
 | CS-114a | `closing-review/SKILL.md:114-116` | read the complete native procedure in full before assembling packets or finalization input | if handoff includes a completed Xcode result | SKILL 4 | text | pin not measured |
-| CS-116a | `closing-review/SKILL.md:116-118` | known negative, incomplete or unsupported native results cannot fall back to text confirmation | if Xcode result | native-confirmations | script: xcresult.native_result_failure; duplicate of NC-11a | pin not measured |
+| CS-116a | `closing-review/SKILL.md:116-118` | known negative, incomplete or unsupported native results cannot fall back to text confirmation | if Xcode result | native-confirmations | script: xcresult.native_result_failure; duplicate of NC-11a; TEXT REMOVED in W2-01, kept in NC-11a | pin not measured |
 | CS-118a | `closing-review/SKILL.md:118` | without a native result, do not load that procedure | if no Xcode result | SKILL 4 | text | pin not measured |
 | CS-120a | `closing-review/SKILL.md:120-127` | gate marker review.external-dispatch: the external conditions form one registered gate in SKILL.md | if outside reviewer selected | SKILL 4 | text | T14! T16 T17! T33! |
 | CS-121a | `closing-review/SKILL.md:121-122` | read the complete external procedure in full before any discovery, probe, dispatch or result validation | if outside reviewer selected | SKILL 4 | text | T14! T33! |
@@ -169,24 +168,24 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | CS-137a | `closing-review/SKILL.md:137` | closing review dispatches no adversary and creates no adversarial program | always | SKILL 5 | text | pin not measured |
 | CS-137b | `closing-review/SKILL.md:137-139` | pass each program's path and command from Build's hand-off to finalize-review, which executes it; record no claimed result | always | SKILL 5 | script (every program supplied): finalize._input_problems | pin not measured |
 | CS-139a | `closing-review/SKILL.md:139-141` | `adversarial` skipped by the user: omit the `adversarial` input | if skip | SKILL 1 skip rule | script: probes.missing_adversarial_execution | pin not measured |
-| CS-143a | `closing-review/SKILL.md:143-144` | once permitted, finalize and hand off to Ship in this turn unless a stop applies | always | SKILL 5 | text; duplicate of FN-51a, FN-63a | pin not measured |
+| CS-143a | `closing-review/SKILL.md:143-144` | once permitted, finalize and hand off to Ship in this turn unless a stop applies | always | SKILL 5 | text; duplicate of FN-51a, FN-63a; TEXT REMOVED in W2-01, kept in FN-51a, FN-63a | pin not measured |
 | CS-144a | `closing-review/SKILL.md:144` | resolve any refusal before proceeding | if refusal | SKILL 5 | text | pin not measured |
 | CS-146a | `closing-review/SKILL.md:146` | heading `## Handoff` | always | SKILL Handoff | text | pin not measured |
 | CS-148a | `closing-review/SKILL.md:148-149` | report reviewers, executed commands, functional digest, unresolved findings | always | SKILL Handoff | text | pin not measured |
 | CS-149a | `closing-review/SKILL.md:149-150` | also report every important-or-worse finding dismissed after the tester's last dispatch, with its reason | if late dismissal | SKILL Handoff | text | pin not measured |
-| CS-150a | `closing-review/SKILL.md:150-151` | on PASS, hand the matching attestation to Ship | always | SKILL Handoff | text | pin not measured |
+| CS-150a | `closing-review/SKILL.md:150-151` | on PASS, hand the matching attestation to Ship | always | SKILL Handoff | text; TEXT REMOVED in W2-01, kept in FN-63a | pin not measured |
 
 ## closing-review/README.md
 
 | Id | Source | Rule | Trigger | Target | Carrier | Pins |
 |---|---|---|---|---|---|---|
-| CR-9a | `closing-review/README.md:9` | review covers the whole branch change, not just the last fix | always | README | text; duplicate of CV-23a | pin not measured |
+| CR-9a | `closing-review/README.md:9` | review covers the whole branch change, not just the last fix | always | README | text; duplicate of CV-23a; TEXT REMOVED in W2-01, kept in CV-23a | pin not measured |
 | CR-13a | `closing-review/README.md:13` | report only when needed; attestation only when the retained steps pass | always | README | text; duplicate of AC-3a, FN-59a | pin not measured |
 | CR-27a | `closing-review/README.md:27` | depth comes from the checker; acceptance testing when a line cannot be settled mechanically and in a close-out | always | README | text; duplicate of RD-3a, AC-3a | pin not measured |
 | CR-28a | `closing-review/README.md:28` | functional fixes return to Build; bounded episode with non-convergence report | if finding | README | text; duplicate of CV-11a, CV-28a | pin not measured |
 | CR-29a | `closing-review/README.md:29` | checker reuses the suite when unchanged, re-executes programs; no hand edits | always | README | text; duplicate of FN-55a, CS-17a | pin not measured |
 | CR-30a | `closing-review/README.md:30` | an authorized skip is disclosed as verification absent, not a passing review | if skip | README | text; duplicate of FN-67a | pin not measured |
-| CR-31a | `closing-review/README.md:31-32` | outside request continues in the turn; host refusal is incomplete, never bypassed; no host approval implied; second answer fails | if outside reviewer selected | README | text; duplicate of ED-46a, ED-56a, ED-49a, ED-54a | pin not measured |
+| CR-31a | `closing-review/README.md:31-32` | outside request continues in the turn; host refusal is incomplete, never bypassed; no host approval implied; second answer fails | if outside reviewer selected | README | text; duplicate of ED-46a, ED-56a, ED-49a, ED-54a; TEXT REMOVED in W2-01, kept in ED-50a, ED-54a, ED-56a (host-request contents and second answer only) | pin not measured |
 
 ## closing-review/references/acceptance.md
 
@@ -222,13 +221,13 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | RD-17a | `closing-review/references/reviewer-dispatch.md:17-20` | record an accepted ask answer or direct request with the exact line in plan Risks, or intent Constraints when plan is skipped, before reviewing | if outside reviewer selected | external-dispatch | text | pin not measured |
 | RD-20a | `closing-review/references/reviewer-dispatch.md:20-21` | plan created later: copy the selection into its Risks before review | if outside reviewer selected | external-dispatch | text | pin not measured |
 | RD-21a | `closing-review/references/reviewer-dispatch.md:21-23` | checker reads plan Risks first, then intent Constraints when plan is absent or has no selection | if outside reviewer selected | external-dispatch | script: reviewers.selected_outside_family | pin not measured |
-| RD-23a | `closing-review/references/reviewer-dispatch.md:23-25` | keep the verbatim quote and target in authorization_source, selected_executor = final user choice | if direct request | external-dispatch | text; duplicate of ED-24a | pin not measured |
+| RD-23a | `closing-review/references/reviewer-dispatch.md:23-25` | keep the verbatim quote and target in authorization_source, selected_executor = final user choice | if direct request | external-dispatch | text; duplicate of ED-24a; TEXT REMOVED in W2-01, kept in ED-24a (now verbatim, with the target) | pin not measured |
 | RD-25a | `closing-review/references/reviewer-dispatch.md:25` | a refused or superseded agent cannot fill the outside slot | if direct request | external-dispatch | text | pin not measured |
 | RD-25b | `closing-review/references/reviewer-dispatch.md:25-26` | the request is not an asked question in Questions asked | if direct request | external-dispatch | text | pin not measured |
 | RD-26a | `closing-review/references/reviewer-dispatch.md:26-27` | purpose: count, finalization and attestation validation can recompute the selection | if outside reviewer selected | external-dispatch | script: reviewers.selected_outside_family | pin not measured |
 | RD-29a | `closing-review/references/reviewer-dispatch.md:29-31` | agy host probes no vendor: suggest and declined ask continue without one | if Antigravity CLI host | external-dispatch (block shared with write-plan) | text | T28 |
 | RD-31a | `closing-review/references/reviewer-dispatch.md:31-33` | fixed CLI or accepted ask on an agy host: report the blocker, never silently drop the vendor | if Antigravity CLI host | external-dispatch | text | T28 |
-| RD-35a | `closing-review/references/reviewer-dispatch.md:35` | with no selection, do not start external execution | if no selection | SKILL 4 | text; duplicate of CS-122a | pin not measured |
+| RD-35a | `closing-review/references/reviewer-dispatch.md:35` | with no selection, do not start external execution | if no selection | SKILL 4 | text; duplicate of CS-122a; TEXT REMOVED in W2-01, kept in CS-122a | pin not measured |
 | RD-35b | `closing-review/references/reviewer-dispatch.md:35-38` | selected model family equal to a known host family: not independent, must not run as the outside reviewer | if outside reviewer selected | external-dispatch | text | pin not measured |
 | RD-38a | `closing-review/references/reviewer-dispatch.md:38-39` | retain at least one incumbent reviewer and dispatch an additional outside reviewer | if outside reviewer selected | external-dispatch | script: reviewers.outside_verdict_failure | pin not measured |
 | RD-40a | `closing-review/references/reviewer-dispatch.md:40` | a floor of one rises to two | if outside reviewer selected | external-dispatch | script: reviewers.required_reviewer_count | pin not measured |
@@ -261,7 +260,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | ED-24a | `closing-review/references/external-dispatch.md:24-27` | read the full request with refusals and corrections, quote it, bind selected_executor and executor to the final choice, show disclosures, record flags as shown | if direct request | external-dispatch | text | T33! |
 | ED-27a | `closing-review/references/external-dispatch.md:27-29` | immediately before each owner call, re-evaluate the latest user choice across all turns | if outside reviewer selected | external-dispatch | text | T33! |
 | ED-29a | `closing-review/references/external-dispatch.md:29-30` | refresh the record, or invalidate a stale approved one after cancellation, replacement or ambiguity | if choice changed | external-dispatch | text | T33! |
-| ED-30a | `closing-review/references/external-dispatch.md:30-31` | a clear direct request needs no second confirmation | if direct request | external-dispatch | text; duplicate of ED-22a | T33! |
+| ED-30a | `closing-review/references/external-dispatch.md:30-31` | a clear direct request needs no second confirmation | if direct request | external-dispatch | text; duplicate of ED-22a; TEXT REMOVED in W2-01, kept in ED-22a | T33! |
 | ED-31a | `closing-review/references/external-dispatch.md:31-32` | one execution call runs discovery, preflight and review consecutively | if outside reviewer selected | external-dispatch | script: external_review.execute | T33! |
 | ED-32a | `closing-review/references/external-dispatch.md:32-33` | handle a new user turn received during it before the next outside call; sent material cannot be recalled | if new turn during call | external-dispatch | text | T33! |
 | ED-33a | `closing-review/references/external-dispatch.md:33-35` | the working directory confines neither reads nor writes | if outside reviewer selected | external-dispatch | text | pin not measured |
@@ -275,7 +274,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | ED-48a | `closing-review/references/external-dispatch.md:48` | reuse the existing authorization, do not wait for another answer | if direct request | external-dispatch | text | T33! |
 | ED-49a | `closing-review/references/external-dispatch.md:49-50` | keep the consent record distinct from host execution approval; it grants none | if outside reviewer selected | external-dispatch | text | T33! |
 | ED-50a | `closing-review/references/external-dispatch.md:50-52` | carry original request, exact target, vendor and minimized scope into any host execution request via the host mechanism | if host asks | external-dispatch | text | T33! |
-| ED-52a | `closing-review/references/external-dispatch.md:52-53` | respect the host's decision; consent JSON alone never establishes host approval | if host asks | external-dispatch | text | T33! |
+| ED-52a | `closing-review/references/external-dispatch.md:52-53` | respect the host's decision; consent JSON alone never establishes host approval | if host asks | external-dispatch | text; TEXT REMOVED in W2-01, kept in ED-49a (second half only; the host's decision is still respected in place) | T33! |
 | ED-54a | `closing-review/references/external-dispatch.md:54-55` | report a required second user answer as failed uninterrupted-execution acceptance, even when the host requires it | if second answer required | external-dispatch | text | T33! |
 | ED-56a | `closing-review/references/external-dispatch.md:56-57` | do not end the turn at disclosure, ask whether to send, or make a second answer a condition | if direct request | external-dispatch | text | T33! |
 | ED-57a | `closing-review/references/external-dispatch.md:57-58` | report a host refusal as an incomplete review; preserve it, never bypass | if host refuses | external-dispatch | text | T33! |
@@ -291,10 +290,10 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | ED-73a | `closing-review/references/external-dispatch.md:73-76` | copy the full score string into the attributed verdict; use only the token for consistency | if outside result | external-dispatch | script: reviewers._review_yaml_failure | pin not measured |
 | ED-76a | `closing-review/references/external-dispatch.md:76-77` | the overall verdict stays a bare canonical token | if outside result | external-dispatch | script: reviewers._review_yaml_failure | pin not measured |
 | ED-77a | `closing-review/references/external-dispatch.md:77-78` | blank or ambiguous scores and duplicate YAML keys at any depth are rejected | if outside result | external-dispatch | script: reviewers._canonical_score, _UniqueKeyLoader | pin not measured |
-| ED-79a | `closing-review/references/external-dispatch.md:79-83` | transient failure or malformed output may be retried once per digest and reviewer; every repeat is a newly authorized review with a fresh preflight; no silent retry | if outside failure | external-dispatch | text | T14! |
+| ED-79a | `closing-review/references/external-dispatch.md:79-83` | transient failure or malformed output may be retried once per digest and reviewer; every repeat is a newly authorized review with a fresh preflight; no silent retry | if outside failure | external-dispatch | text; TEXT REMOVED in W2-01, kept in CS-125b, CV-45a (only the words forbidding a silent retry; the rest stays in place) | T14! |
 | ED-83a | `closing-review/references/external-dispatch.md:83-85` | after a probe- or review-rapid-refill-breaker, report incomplete and inspect private diagnostics before requesting authorization | if refill breaker | external-dispatch | text | T14! |
-| ED-85a | `closing-review/references/external-dispatch.md:85-86` | a second outside failure ends the episode as EXECUTION_FAILED | if second failure | external-dispatch | text; duplicate of CV-49a | pin not measured |
-| ED-86a | `closing-review/references/external-dispatch.md:86-87` | a rejected explicit model or effort never triggers a default-model retry | if profile rejected | external-dispatch | text; duplicate of ED-14a, ED-15a | pin not measured |
+| ED-85a | `closing-review/references/external-dispatch.md:85-86` | a second outside failure ends the episode as EXECUTION_FAILED | if second failure | external-dispatch | text; duplicate of CV-49a; TEXT REMOVED in W2-01, kept in CV-49a | pin not measured |
+| ED-86a | `closing-review/references/external-dispatch.md:86-87` | a rejected explicit model or effort never triggers a default-model retry | if profile rejected | external-dispatch | text; duplicate of ED-14a, ED-15a; TEXT REMOVED in W2-01, kept in ED-14a, ED-15a | pin not measured |
 | ED-88a | `closing-review/references/external-dispatch.md:88-92` | the accepted verdict carries the runner result; finalize-review checks it against raw YAML and stores a digest-bound receipt | if outside result | external-dispatch | script: reviewers.attach_outside_receipt | pin not measured |
 | ED-92a | `closing-review/references/external-dispatch.md:92-93` | a vendor label without this receipt is not a completed outside review | if outside reviewer selected | external-dispatch | script: reviewers.outside_verdict_failure | pin not measured |
 
@@ -314,14 +313,14 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 
 | Id | Source | Rule | Trigger | Target | Carrier | Pins |
 |---|---|---|---|---|---|---|
-| RF-3a | `closing-review/references/refusal.md:3-5` | content and programs unchanged AND the only causes are the two listed: no Build round and no new review round (closed list) | if refusal | fixes | text | pin not measured |
-| RF-7a | `closing-review/references/refusal.md:7-9` | cause 1, reviewer confirmation: missing; malformed; reviewer gave no verdict; reviewed_sha lacks HEAD's content; or quote mismatch | if refusal | fixes | script: finalize._runner_evidence | T28 T35! |
-| RF-9a | `closing-review/references/refusal.md:9-10` | in each case obtain a fresh confirmation from the round's reviewers and re-run finalize-review | if refusal | fixes | text | T28 T35! |
-| RF-11a | `closing-review/references/refusal.md:11-12` | cause 2, the typed command: form not accepted, or could not start because of a typing mistake | if refusal | fixes | text | pin not measured |
-| RF-12a | `closing-review/references/refusal.md:12-14` | correct it to Build's hand-off command, or the build skill's probe-evidence form if that is wrong; re-run | if refusal | fixes | text | pin not measured |
-| RF-14a | `closing-review/references/refusal.md:14-15` | it must run the same committed program, not a narrower or different one | if refusal | fixes | script: finalize._input_problems (unsupplied or dropped program) | pin not measured |
-| RF-15a | `closing-review/references/refusal.md:15-16` | if it needs a reviewer confirmation, obtain a fresh one | if refusal | fixes | text | pin not measured |
-| RF-18a | `closing-review/references/refusal.md:18-20` | ANY other cause (program ran and failed, suite failure): return the fix to Build, which repeats its end checks | if refusal | fixes | text | T28 |
+| RF-3a | `closing-review/references/refusal.md:3-5` | content and programs unchanged AND the only causes are the two listed: no Build round and no new review round (closed list) | if refusal | refusal | text | pin not measured |
+| RF-7a | `closing-review/references/refusal.md:7-9` | cause 1, reviewer confirmation: missing; malformed; reviewer gave no verdict; reviewed_sha lacks HEAD's content; or quote mismatch | if refusal | refusal | script: finalize._runner_evidence | T28 T35! |
+| RF-9a | `closing-review/references/refusal.md:9-10` | in each case obtain a fresh confirmation from the round's reviewers and re-run finalize-review | if refusal | refusal | text | T28 T35! |
+| RF-11a | `closing-review/references/refusal.md:11-12` | cause 2, the typed command: form not accepted, or could not start because of a typing mistake | if refusal | refusal | text | pin not measured |
+| RF-12a | `closing-review/references/refusal.md:12-14` | correct it to Build's hand-off command, or the build skill's probe-evidence form if that is wrong; re-run | if refusal | refusal | text | pin not measured |
+| RF-14a | `closing-review/references/refusal.md:14-15` | it must run the same committed program, not a narrower or different one | if refusal | refusal | script: finalize._input_problems (unsupplied or dropped program) | pin not measured |
+| RF-15a | `closing-review/references/refusal.md:15-16` | if it needs a reviewer confirmation, obtain a fresh one | if refusal | refusal | text | pin not measured |
+| RF-18a | `closing-review/references/refusal.md:18-20` | ANY other cause (program ran and failed, suite failure): return the fix to Build, which repeats its end checks | if refusal | refusal | text | T28 |
 | RF-20a | `closing-review/references/refusal.md:20-22` | the fixed content is a new digest and must pass the next review round before finalize-review runs again (CV-24a does not say this for a refusal) | if refusal | convergence | text | pin not measured |
 | RF-22a | `closing-review/references/refusal.md:22-23` | no technical design re-look precedes that round unless the episode is stuck | if refusal | convergence | text | pin not measured |
 | RF-23a | `closing-review/references/refusal.md:23` | earlier verdicts are never reused for the fixed content | if refusal | convergence | text | pin not measured |
@@ -381,7 +380,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | FN-27a | `closing-review/references/finalization.md:27-28` | `findings` carries every unresolved adversarial finding Build lists | if unresolved finding | finalization | text | T35! |
 | FN-30a | `closing-review/references/finalization.md:30-31` | copy each returned probe_confirmations entry into its item as confirmation {reviewer, reviewed_sha, quote} | if confirmation returned | finalization | script: finalize._runner_evidence | T35! |
 | FN-32a | `closing-review/references/finalization.md:32-33` | preserve source_to_test or native_run unchanged; obtain from the reviewer, never invent it | if confirmation returned | finalization; native_run half to native-confirmations | text | pin not measured |
-| FN-33a | `closing-review/references/finalization.md:33-35` | the text route requires source_to_test for reused Swift outside the store; other confirmations for unlisted runners or unreadable results | if confirmation needed | probe-evidence | script: attestation.reused_swift_confirmation_failure; duplicate of PE-16a, PE-5a, PE-10a, PE-11a | pin not measured |
+| FN-33a | `closing-review/references/finalization.md:33-35` | the text route requires source_to_test for reused Swift outside the store; other confirmations for unlisted runners or unreadable results | if confirmation needed | probe-evidence | script: attestation.reused_swift_confirmation_failure; duplicate of PE-16a, PE-5a, PE-10a, PE-11a; TEXT REMOVED in W2-01, kept in PE-5a, PE-10a, PE-11a, PE-16a | pin not measured |
 | FN-38a | `closing-review/references/finalization.md:38-40` | outside reviewer: copy dimension_scores and notes into the attributed verdict too | if outside reviewer selected | external-dispatch | script: reviewers._review_yaml_failure | pin not measured |
 | FN-41a | `closing-review/references/finalization.md:41-43` | with native confirmations, copy its complete probe_confirmations list unchanged; substitution or omission is rejected | if outside reviewer and Xcode result | native-confirmations | script: reviewers._review_yaml_failure | pin not measured |
 | FN-45a | `closing-review/references/finalization.md:45-49` | run finalize-review with that input | always | finalization | text | pin not measured |

@@ -44,7 +44,7 @@ charter: 1.1
 
 ## Simplicity check
 - Keep failed programs as one plain path list per content digest, without signature, state or clearing — taken
-- Fold `refusal.md` into `fixes.md` and point to `convergence.md` for round rules — taken
+- Fold `refusal.md` into `fixes.md` and point to `convergence.md` for round rules — declined: a frozen capability test routes refusal.md by name
 
 ## Questions asked
 ① — what — 可以評估是否要同時重構 或是整理敘述結構嗎（使用者提出；回覆提案後確認）

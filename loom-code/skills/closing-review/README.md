@@ -6,8 +6,7 @@ Independently review completed work and generate evidence tied to the content th
 
 ## When to use
 
-Use this after Build finishes its required checks, or when functional changes have made earlier review evidence stale. The review uses the whole branch change, not just the last fix.
-
+Use this after Build finishes its required checks, or when functional changes have made earlier review evidence stale.
 ## What you get
 
 Reviewer findings, an independent acceptance test report when needed, and generated `docs/loom/<change-id>/attestation.json` when the retained verification steps pass. The attestation records which content and evidence were reviewed.
@@ -26,10 +25,9 @@ Re-run closing review after the functional fixes changed the reviewed content.
 
 - Review depth comes from the checker; acceptance testing is required when an acceptance condition cannot be settled mechanically, and when a request to finish the change through its merge still needs its report.
 - Functional fixes return to Build. Review proceeds within a bounded episode and stops with a non-convergence report when that limit is reached.
-- During finalization the checker reuses Build's passing package suite run when content is unchanged, re-runs it otherwise, and re-executes the adversarial programs. Agents never hand-edit the attestation.
+- Finalization re-executes the adversarial programs, and the package suite when content changed since Build. Agents never hand-edit the attestation.
 - An authorized skip of required verification is disclosed as verification absent; it is not reported as a passing review.
-- A clear request naming an outside reviewer continues in the same active turn after disclosure, through execution and verdict validation. A host refusal is reported as incomplete and is never bypassed.
-- User authorization does not grant host execution approval; any required host request carries the original request, target, receiving vendor and minimized packet scope. Requiring a second user answer fails uninterrupted execution.
+- A clear request naming an outside reviewer runs in the same active turn after disclosure. It grants no host execution approval; a host refusal is reported as incomplete and is never bypassed.
 
 ## Related skills
 

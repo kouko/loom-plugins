@@ -23,8 +23,25 @@ CONTRACT = " ".join((REVIEW + "\n" + REVIEWER).split())
 def test_dispatch_preserves_antigravity_second_vendor_stop() -> None:
     policy = (ROOT / "loom-code/skills/write-plan/references/second-vendor.md").read_text(encoding="utf-8")
     block = policy.split("## Second vendor\n", 1)[1].split("\n## ", 1)[0].strip()
-    selection = PROCEDURES["dispatch"].split("Unless reviewers are skipped", 1)[1]
-    assert block and block in selection.split("With no selection", 1)[0]
+    # The stop lives in the one procedure that is read for a selected vendor.
+    route = re.search(r"gate: review\.external-dispatch -->.*?\]\((references/[^)]+)\)", ENTRY, re.S)
+    assert route
+    assert block and block in (SKILL / route.group(1)).read_text(encoding="utf-8")
+
+
+def test_planned_input_checked_before_reviewers_are_dispatched() -> None:
+    dispatch = PROCEDURES["dispatch"]
+    check = dispatch.index("finalize-review <change-id> --check --input")
+    assert check < dispatch.index("Dispatch nobody until it exits 0")
+
+
+def test_report_enters_worktree_only_after_running_suite_passes() -> None:
+    acceptance = _flat_procedure("acceptance")
+    overlap = acceptance.split("complete package suite still running", 1)[1]
+    assert "Until the suite ends, write nothing in the worktree, make no commit and do not move HEAD" in overlap
+    assert affirms(overlap, "place", "commit", "When the suite passes")
+    assert affirms(overlap, "return", "to Build", "On any other end")
+    assert "a suite still running has not passed" in " ".join(ENTRY.split())
 
 
 def test_review_episode_has_three_distinct_content_rounds_and_no_identity_reset() -> None:
@@ -253,7 +270,8 @@ def test_ready_review_continues_through_finalize_and_ship() -> None:
         r"unless a stated stop condition applies",
         finalize,
     )
-    assert "skip `finalize-review` and leave the change unattested" in finalize
+    assert re.search(r"skip `finalize-review` and its early check, leave the change unattested",
+                     " ".join(ENTRY.split()))
     converge = _flat_procedure("convergence")
     assert "repeat execution requires a newly authorized review" in converge
 
@@ -279,7 +297,11 @@ def test_failed_finalization_keeps_its_existing_routes() -> None:
     finalize = _flat_procedure("refusal")
     assert "obtain a fresh confirmation" in finalize
     assert "return the fix to Build" in finalize
-    assert "NON_CONVERGENT" in finalize
+    # Round rules after a refusal live with the other round rules.
+    after = _flat_procedure("convergence").split("because `finalize-review` refused", 1)[1]
+    assert "must pass the next review round before `finalize-review` runs again" in after
+    assert "Earlier verdicts are never reused for the fixed content." in after
+    assert "NON_CONVERGENT" in after
 
 
 def test_reviewer_contract_does_not_tie_relook_to_round3() -> None:
