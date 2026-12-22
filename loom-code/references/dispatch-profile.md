@@ -1,29 +1,15 @@
 # Shared dispatch profile
 
 This is the normative, host-neutral contract for choosing a Loom subagent's
-model and reasoning effort. Product model names stay in host adapters; role
-names and agent frontmatter stay outside the routing decision. Routing must come
-from this contract alone; a static model or effort pin in an agent contract is
-invalid.
+model and reasoning effort. Routing must come from this contract alone; a
+static model or effort pin in an agent contract is invalid. You observe and
+judge the inputs; the resolver computes the route. Do not ask the user to
+choose a model or effort.
 
-## Inputs and record
+## Run the resolver
 
-The dispatcher receives an observable main model, observable main effort,
-task evidence, retained failure evidence, redispatch count, and the selected
-model's verified host capabilities. It records the task class, uncertainty,
-target profile, execution mode, effective profile, outcome, and one
-evidence-grounded reason in active task context only.
-
-If either main-profile component is unavailable, the dispatcher uses the
-atomic fallback in this contract instead of inferring a portable baseline.
-
-## Executable resolver
-
-Before every host-native dispatch, a station must classify the task from its
-evidence and resolve the atomic model-and-effort profile against the selected
-model's verified host capabilities. To resolve it, the station invokes the
-packaged standard-library oracle by its absolute plugin root and supplies
-exactly one observed-state JSON object on standard input:
+Before every host-native dispatch, pass exactly one JSON object on standard
+input:
 
 ```text
 # Claude Code
@@ -37,9 +23,11 @@ exactly one observed-state JSON object on standard input:
 on any other host it is the directory that holds this file's `references/`
 directory — two levels above the invoking station's SKILL.md.
 
-The initial event has this shape (the five complex predicates are
-`changed_consumed_interface`, `multiple_plausible_causes`, `trust_boundary`,
-`irreversible_decision`, and `inconsistent_evidence`):
+Malformed input, including any unknown top-level or `task_evidence` field,
+exits non-zero without a decision. Keep each returned record in active task
+context only.
+
+## Initial event
 
 ```json
 {
@@ -56,179 +44,128 @@ The initial event has this shape (the five complex predicates are
 }
 ```
 
-`capabilities` is fresh host-adapter input for the portable model tiers, not a
-universal product-model table. A verified host-native effort may appear in the
-selected model's array only so an observed main value can be inherited. The
-resolver never generates such a value.
+- `main_profile`: the observed main model tier (`economy`, `standard` or
+  `frontier`) and effort. Send `null` for a component you cannot observe;
+  never guess it.
+- `capabilities`: the model-effort combinations the host adapter has verified
+  immediately before this dispatch, not a copy of the example. Leave out
+  unknown ones. Add a host-native effort only when verified for that model.
+- `inheritance_guaranteed`: true only when the host currently guarantees that
+  a spawn without overrides inherits the parent profile.
+- `completed_redispatches`: this task's completed executions after the first,
+  packet repairs included. Changing model or effort does not reset it.
 
-The station must feed every completed host-native result, including a successful
-final attempt, back as an `after-execution` event before redispatching or ending
-the task. After an execution, use `"event": "after-execution"` and add `last_attempt`
-with typed `completed`, `success`, and `conforming` observations plus the
-effective `profile`. `success` reports whether the completed work satisfied
-its acceptance conditions. `conforming` reports whether the output is
-structurally usable and contains enough evidence to classify its result;
-`conforming: false` means the output cannot be graded and receives no routing
-escalation. A completed capability-quality or reasoning-depth failure therefore
-uses `success: false` and `conforming: true` plus its `failure_kind`.
-
-Feed back the dispatched `effective_profile`, never an unsupported
-`requested_profile`. `last_attempt.profile` accepts exactly the symbolic labels
-`inherited` and `host-default/unverified`, or an object containing exactly
-`model` and `effort`. An explicit pair requires a portable model tier and a
-nonempty string effort that is either portable or verified in `capabilities`
-for that exact model. Nulls, scalar/list profiles, incomplete pairs and
-unverified native efforts are malformed input, rejected before any result
-branch; they cannot be treated as unknown settings. A successful conforming
-symbolic attempt returns `routed`, null requested/override fields and the exact
-retained label, regardless of current inheritance guarantees or count.
-
-When `failure_kind` identifies completed non-conforming output as
-`malformed-response`, retry without model or effort escalation, preserving an
-explicit effective pair or omitting both overrides for a symbolic profile.
-That retry consumes the shared completed-redispatch budget. A
-missing kind or another known kind returns `execution-failed`; an unknown kind
-is malformed input and exits non-zero.
-
-For a symbolic profile, this legal retry omits both overrides, derives its new
-effective label from the current `inheritance_guaranteed` value and returns
-`next_redispatch = completed_redispatches + 1`. A completed attempt's retained
-label describes past execution; success and terminal failure preserve that
-historical label. A new invocation records `inherited` only when the host
-currently guarantees inheritance, otherwise `host-default/unverified`.
-Replaying an override-free invocation does not establish that the unknown
-backend model stays the same. Symbolic capability-quality or reasoning-depth
-failures return
-`execution-failed` with `no-legal-escalation`: an unknown baseline cannot justify
-an escalation. Incomplete attempts, exhausted budgets and non-routing failures
-retain their existing terminal behavior; this adds no new failure kind or retry
-policy.
-
-A capability-quality failure means the completed task omitted a checkable
-obligation, produced an oracle-verifiable wrong result, or failed to connect
-required system relationships; it is not a provider error. Describe an omitted
-obligation or wrong result as a post-execution capability-quality failure only
-when it meets this checkable definition; describe rejected routing parameters
-as a pre-execution host rejection, which selects the one atomic fallback instead
-of model escalation. `failure_trigger`
-is required only for a transition into `high` or `xhigh`; low-to-medium and
-non-routing failures omit it.
-
-For a pre-execution host rejection, use `"event": "host-rejection"`, the same
-`inheritance_guaranteed` and `completed_redispatches` fields, and
-`"rejection_retried": false`. This event does not require `capabilities`.
-Apply the returned override-free replacement in the same task attempt. If that
-replacement is also rejected, repeat with `rejection_retried` set to true; the
-resolver returns `execution-failed`.
-
-The resolver emits one deterministic JSON object. `overrides` is either the
-complete portable pair or `null`; a station must never reconstruct a partial
-pair. The station must pass the resolver's deterministic JSON result to the
-host-native spawn and apply the resolved overrides at invocation time. At that
-spawn, apply both fields from `overrides`, or apply neither when it is `null`.
-`outcome` is `dispatch`, `routed`, or `execution-failed`. Unknown fields,
-unknown events, malformed types, and malformed JSON exit non-zero without a
-decision. The caller retains the returned record in active task context. A
-redispatch decision includes `next_redispatch`; only after that task execution
-completes does the caller pass this value as `completed_redispatches` in the
-next event. A pre-execution rejection keeps the earlier completed count.
-
-## Task classification and initial route
+## Task classification
 
 <!-- gate: dispatch-profile.relative-routing -->
-Classification precedence is `mechanical > complex > ordinary`:
+Set a `task_evidence` field to true only when checkable evidence supports it.
+Repair missing evidence before execution when you can; otherwise omit
+`task_evidence`. Role names and round labels are not routing evidence.
 
-1. `mechanical` requires an exact transformation, bounded targets, and a
-   mechanical oracle.
-2. Otherwise, `complex` requires at least one checkable condition: a changed
-   interface consumed by another module, two plausible causes after initial
-   diagnosis, a security or privacy trust boundary, an irreversible
-   architecture or data decision, or mutually inconsistent evidence.
-3. `ordinary` covers every remaining task.
+All three fields together make a task `mechanical`:
 
-For `mechanical`, the dispatcher must lower the model by one tier and preserve
-effort.
-For `complex`, the dispatcher must raise the model by one tier and preserve
-effort.
-For `ordinary`, the dispatcher must preserve both model and effort.
-Model changes clamp at `economy` and `frontier`. At the `frontier` ceiling, a
-complex route raises effort by one portable tier, subject to the initial and
-expensive-effort limits below.
+- `exact_transformation` — the change is an exact transformation.
+- `bounded_targets` — the places to change are a known, closed set.
+- `mechanical_oracle` — a mechanical check decides correctness.
 
-When task evidence needed for classification can be repaired internally,
-repair it before execution. Otherwise route as `ordinary` and record
-`insufficient-task-evidence`. Role names and round labels are not routing
-evidence.
+Otherwise, any one of these makes it `complex`:
 
-## Portable tiers and inheritance
+- `changed_consumed_interface` — an interface another module consumes changes.
+- `multiple_plausible_causes` — two or more remain after initial diagnosis.
+- `trust_boundary` — a security or privacy trust boundary is involved.
+- `irreversible_decision` — an architecture or data decision is irreversible.
+- `inconsistent_evidence` — pieces of evidence contradict each other.
 
-The portable model ladder is `economy < standard < frontier`. The portable
-effort ladder is `low < medium < high < xhigh < max`. A host adapter maps each
-portable value to the selected model only after verifying that exact
-model-effort combination.
+## Apply the result
 
-An initial dispatch may newly enter only `low` or `medium`. If the main agent
-already carries `high`, `xhigh`, `max`, or a host-native effort outside the
-portable ladder, the dispatcher must preserve the inherited effort unchanged.
-For a host-native inherited value, the dispatcher must preserve an inherited
-host-native effort unchanged. Inherited effort is baseline preservation rather
-than escalation.
+Spawn only when `outcome` is `dispatch`. At that spawn, apply both fields from
+`overrides`, or neither when it is `null`; never reconstruct a partial pair.
+If the host cannot apply both, omit both and record `inherited` when
+inheritance is guaranteed, otherwise `host-default/unverified`.
 
-Portable arithmetic must use `xhigh` as its generation ceiling. A host-native
-effort and `max` must remain inheritance-only values.
-An inherited `max` remains `max`; a host-native value such as Codex `ultra`
-remains host-native and inheritance-only.
+If the host rejects the profile before execution, send this event, then apply
+its override-free replacement in the same task attempt:
 
-## Evidence-gated effort escalation
+```json
+{
+  "event": "host-rejection",
+  "inheritance_guaranteed": true,
+  "completed_redispatches": 0,
+  "rejection_retried": false
+}
+```
 
-Reasoning-depth escalation moves from `low` to `medium` on the current model.
-Further escalation to `high` or `xhigh` is allowed only on `frontier`. Before
-each expensive-effort move, the dispatcher must retain the matching failure
-trigger.
+If the replacement is also rejected, resend with `rejection_retried` true. A
+rejection is not a capability-quality failure and does not raise the count.
 
-Below `frontier`, a capability-quality failure raises the model one tier and
-preserves effort. At `frontier`, capability-quality uses the same effort
-handling as reasoning-depth: `low` raises to `medium`, and the transition does
-not bypass the `high` or `xhigh` evidence gates.
+## After execution
 
-Entering `high` requires a completed `frontier/medium` attempt and one of:
+Feed back every completed host-native result, including a successful final
+attempt, before redispatching or ending the task:
 
-- the same blocker survived a substantive fix;
-- mutually exclusive conclusions were reached over identical evidence;
-- medium failed to settle a high-risk decision;
-- a technical design re-look requires adjudication; or
-- a multi-step security chain remains unresolved.
+```json
+{
+  "event": "after-execution",
+  "capabilities": {"frontier": ["low", "medium", "high"]},
+  "inheritance_guaranteed": true,
+  "completed_redispatches": 0,
+  "last_attempt": {
+    "completed": true,
+    "success": false,
+    "conforming": true,
+    "profile": {"model": "frontier", "effort": "medium"},
+    "failure_kind": "reasoning-depth",
+    "failure_trigger": "high-risk-decision-unsettled"
+  }
+}
+```
 
-Entering `xhigh` requires a completed `frontier/high` attempt plus either a
-checkable artifact showing the same high-risk blocker or mutually exclusive
-independent conclusions over identical evidence. The only newly generated
-high-effort sequence is
-`frontier/medium` → `frontier/high` → `frontier/xhigh`.
+- `completed`: the execution ran to its end.
+- `success`: the completed work satisfied its acceptance conditions.
+- `conforming`: the output is structurally usable and has enough evidence to
+  classify its result.
+- `profile`: the dispatched `effective_profile`, never `requested_profile`:
+  either the complete pair or the exact label `inherited` or
+  `host-default/unverified`. A host-native effort must also appear in this
+  event's `capabilities`.
 
-Missing inputs, role names, round labels, additional search, and transient
-executor failures are insufficient escalation evidence. `max` and
-host-native extensions are inherited only.
+When the result includes `next_redispatch`, pass it as
+`completed_redispatches` only after that redispatch completes.
 
-## Atomic host fallback
+An unsuccessful or non-conforming attempt needs the observed `failure_kind`:
 
-Immediately before dispatch, the host adapter must verify the selected model
-accepts the requested effort.
-Unknown capability or an unsupported model, effort, or model-effort
-combination is unsupported. In every unsupported or unobservable case, the
-dispatcher must omit both overrides. It records `inherited` only when the host
-guarantees parent inheritance; otherwise it records
-`host-default/unverified`.
+- `capability-quality` — completed work omitted a checkable obligation, was
+  wrong by an oracle, or failed to connect required system relationships.
+- `reasoning-depth` — completed work did not reason far enough to settle the
+  task.
+- `malformed-response` — completed output is non-conforming; send
+  `conforming: false`.
+- `missing-input` — the packet lacked something the task needed.
+- `host-unavailable` — the host could not run the agent.
+- `timeout` — the execution ran out of time.
+- `transient-executor` — a temporary executor error.
 
-If the host rejects a supposedly supported profile before task execution,
-retry once with both overrides omitted. This replacement occupies the same
-task attempt. The dispatcher must preserve an atomic profile. A partial profile
-is never claimed as the effective profile, and routing completes without a
-user model-or-effort decision.
+Only a capability-quality or reasoning-depth failure at the two profiles below
+takes a `failure_trigger`. The resolver trusts it, so send one only when
+retained evidence shows it; missing inputs, role names, round labels,
+additional search and transient executor failures are not such evidence.
 
-One task permits at most two completed redispatches after its initial
-completed execution. Packet repair and capability escalation consume this
-shared budget when task execution occurs; changing model or effort does not
-reset it. The dispatcher must ensure that every successful execution returns
-`routed` regardless of its position in the budget. When no legal transition
-remains or another completed execution would exceed the budget, return
-`execution-failed` and record the last verifiable effective profile.
+After a completed attempt at `frontier/medium`:
+
+- `blocker-survived-substantive-fix` — the same blocker survived a substantive
+  fix.
+- `mutually-exclusive-conclusions` — identical evidence led to mutually
+  exclusive conclusions.
+- `high-risk-decision-unsettled` — medium failed to settle a high-risk
+  decision.
+- `round-3-redesign-adjudication` — a technical design re-look requires
+  adjudication.
+- `unresolved-multi-step-security-chain` — a multi-step security chain remains
+  unresolved.
+
+After a completed attempt at `frontier/high`:
+
+- `same-high-risk-blocker-with-artifact` — a checkable artifact shows the same
+  high-risk blocker.
+- `mutually-exclusive-frontier-high-conclusions` — independent conclusions
+  over identical evidence are mutually exclusive.
