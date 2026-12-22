@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-17-coding-style-file-opening-followups",
-  "content_digest": "8565ac20b49ba1678c7e0f15f802e1386f533d6f",
+  "content_digest": "29b689c5169ad03e129c77f5ea5bbeeebd87c954",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa",
-        "ran_at": "2026-12-22T02:52:36.497495+00:00",
-        "content_digest": "8565ac20b49ba1678c7e0f15f802e1386f533d6f"
+        "head_sha": "74dbb391fbf35a58a21d4834d43fb6b11a6c2b7e",
+        "ran_at": "2026-12-22T11:55:10.344162+00:00",
+        "content_digest": "29b689c5169ad03e129c77f5ea5bbeeebd87c954"
       }
     },
     {
@@ -35,22 +35,22 @@
           "severity": "nit",
           "dimension": "deletion-first",
           "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:190",
-          "text": "The RecursionError catch is excess against the intent. Keeping it is accepted, but the pull request body should disclose it.",
+          "text": "note (non-blocking): Unfixed from Round 2. The RecursionError catch is excess against the intent. Keeping it is accepted, but I have seen no pull request body that discloses it.",
           "fix": "Name the RecursionError catch as an unrequested extra fix in the pull request body."
         },
         {
           "severity": "nit",
           "dimension": "deletion-first",
           "anchor": "loom-code/skills/coding-style/references/typescript.md:7",
-          "text": "The Jest docblock sentence, the #compdef sentence in shell.md and the swift-tools-version clause in swift.md go beyond the intent, which asks only for the Swift shebang position.",
+          "text": "note (non-blocking): Unfixed from Round 2. The Jest docblock sentence here, the #compdef sentence in shell.md and the swift-tools-version clause in swift.md go beyond the intent. The acceptance report discloses them, but I have seen no pull request body that does.",
           "fix": "Keep the three sentences and list them beside the RecursionError catch as unrequested extras in the pull request body."
         },
         {
           "severity": "nit",
           "dimension": "naming",
           "anchor": "loom-code/tests/test_coding_style_contract.py:233",
-          "text": "test_swift_reference_keeps_shebang_first now also checks the TypeScript and Shell references and lines that are not shebangs. The helper _keeps_shebang_first has the same mismatch.",
-          "fix": "Rename them to test_references_keep_tool_required_line_first and _keeps_tool_line_first, and update the test name in the plan's W1-01 and W1-05 Test lines."
+          "text": "nitpick (non-blocking): Unfixed from Round 2. test_swift_reference_keeps_shebang_first also checks the TypeScript and Shell references and lines that are not shebangs, and the helper _keeps_shebang_first has the same mismatch.",
+          "fix": "In a later change to this file, rename them to test_references_keep_tool_required_line_first and _keeps_tool_line_first. Renaming now would be a functional change that needs a renewed finalization."
         }
       ]
     },
@@ -65,8 +65,8 @@
           "severity": "nit",
           "dimension": "deletion-first",
           "anchor": "loom-code/skills/coding-style/references/typescript.md:7",
-          "text": "The Jest sentence here and the #compdef sentence at shell.md:7 go beyond the intent, whose Acceptance 3 asks only for the Swift shebang position. Each prevents a reproduced failure.",
-          "fix": "Keep both sentences. If the user declines the addition, delete them, their two assertions in test_swift_reference_keeps_shebang_first, and the matching CHANGELOG clause."
+          "text": "note (non-blocking): Carried from Round 2, unfixed by design. The Jest sentence here and the `#compdef` sentence at shell.md:7 go beyond the intent, whose Acceptance 3 asks only for the Swift shebang position. I still recommend keeping both: each prevents a reproduced failure, and the acceptance report discloses them to the user.",
+          "fix": "Keep both sentences and list them as unrequested extras in the pull request body. If the user declines them, delete the two sentences, their two assertions in test_swift_reference_keeps_shebang_first, and the matching CHANGELOG clause."
         }
       ]
     }
@@ -74,8 +74,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "446a41f74c6cf2507332aae5beb4e9942bd95434",
-  "tested_commit": "e9cc9ce7eeb548d9ae6dcd682631f3486aa1daaa",
-  "reviewed_commit": "a969eab1a8e346c8bc78fbbcf7011d65c421c2c3",
+  "tested_commit": "74dbb391fbf35a58a21d4834d43fb6b11a6c2b7e",
+  "reviewed_commit": "2a4de6dd5074bac6394389ec8f0475e964436cf0",
   "acceptance_status": [
     {
       "acceptance": 1,
