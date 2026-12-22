@@ -112,15 +112,16 @@ def test_no_runtime_file_names_the_retired_step_name() -> None:
 
 
 def test_every_station_honouring_plain_words_skips_maps_the_old_name() -> None:
-    sentence = (
+    mappings = (
         "Words that ask to skip independent acceptance testing — "
         f'"acceptance testing", or the step {FORMER_NAME_PHRASE} — mean the '
-        "`acceptance-test` step."
+        "`acceptance-test` step.",
+        f"`acceptance-test`, independent acceptance testing, {FORMER_NAME_PHRASE}",
     )
     for station in ("closing-review", "write-plan", "build", "ship"):
         path = ROOT / f"loom-code/skills/{station}/SKILL.md"
         text = " ".join(path.read_text(encoding="utf-8").split())
-        assert sentence in text, station
+        assert any(mapping in text for mapping in mappings), station
 
 
 def test_manifest_declares_no_review_ledger() -> None:

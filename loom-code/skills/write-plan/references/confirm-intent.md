@@ -69,22 +69,16 @@ twice.
    informed yes; an opt-out leaves the field absent.
 
 2. **The engineering one-way doors found so far**, in consequence form, per
-   `one-way-door.md` — load that file before deciding whether a question is
-   needed. Check existing decisions and evidence first: ask for the unresolved
-   outcome preference only when alternatives materially change what the user
-   receives, or ask for missing authorization. A pinned user choice is not
-   asked again. Disclose material consequences even when the technical choice
-   is agent-decided. A class (e) action on the user's existing data needs
-   explicit consent even when there is no fork, unless the user already
-   authorized that action. A product change's unresolved outcome or
-   authorization questions are asked at decision point ② of the station
-   writing its spec — `write-spec`, or this station (step 4) — when a spec
-   will be written. They are asked in this message instead when no spec will
-   be written (step 4 forces none); a spec written later in step 4 does not
-   ask them again at ②. When the intent already authorizes how existing
-   data is handled, do **not** ask again — restate the handling in consequence
-   form inside this same message ("this will rewrite your ___, I am doing it
-   the way you said: ___").
+   `one-way-door.md`; load that file first, it decides what is disclosed and
+   what is asked. A pinned user choice is not asked again. Ask for an
+   unresolved outcome preference or missing authorization. A class (e) action
+   on the user's existing data needs explicit consent even when there is no
+   fork; when the user already authorized it, do **not** ask again, but restate
+   the handling ("this will rewrite your ___, I am doing it the way you said:
+   ___"). A product change's questions are asked at decision point ② of the
+   station writing its spec (`write-spec`, or this station, step 4). They are
+   asked in this message instead when no spec will be written; a spec written
+   later does not ask them again at ②.
 
 3. **Applicable policy questions.** Follow Planning policies in the entry
    before composing this message. Include only required questions, using
@@ -118,23 +112,16 @@ and it returns NEEDS_REVISION when it finds one. Ask nothing about spec
 quality, task splitting, or review verdicts.
 
 **Write down every question you asked.** Keep a running list from this
-point — every question put to the user at ①, and at ② if you run it here —
+point (every question put to the user at ①, and at ② if you run it here)
 as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
-`done` / `consequence`. It goes into the plan's `## Questions asked`
-section at step 5. The list shows how often loom interrupts the user; a
-question asked and not
-recorded makes the flow look quieter than it is.
+`done` / `consequence`, for the plan's `## Questions asked` section.
 
-**Keep a carried-details list** too: only details the user stated or
-explicitly agreed to. Only an explicit yes from the user counts as
-agreement: a proposal left unanswered, deferred ("later"), or answered about
-something else is dropped. Never carry an agent proposal the user did not
-agree to, or detail you inferred. Carry only details about what the command
-or screen does or how it reacts. A remark about background or usage context,
-such as when or where the user runs it, is not a carried detail. Quote the
-user's words for each carried detail — for an agreed proposal, quote the
-proposal the user said yes to. Add no explanation, implication, or inference
-of your own. It never enters the intent file.
+**Keep a carried-details list** too: only what the command or screen does or
+how it reacts, and only what the user stated or answered with an explicit yes.
+A proposal left unanswered, deferred, or answered about something else is
+dropped; so are inferred detail and background or usage remarks. Quote the
+user's words, or the proposal they said yes to, with nothing added. It never
+enters the intent file.
 
 **On "yes":**
 
