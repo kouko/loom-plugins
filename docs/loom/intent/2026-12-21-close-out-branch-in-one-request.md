@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — 調整出貨流程的合併同意條件與先後順序，合併指令多一個供執行者使用的收尾模式；審查證明的格式、使用者輸入的指令、PR 格式與交付行為不變
-status: confirmed 2026-12-21
+status: confirmed 2026-12-22
 publication: automatic — authorized 2026-12-21 by kouko
 intent_confirmed_sha: 0f2b792e4e65f3b1825e8176c71202f348202d22
 
