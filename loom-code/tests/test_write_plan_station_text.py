@@ -6,7 +6,7 @@ instead of restating its caps or its edits-after policy list.
 from __future__ import annotations
 
 # Version sync constant - updated only on releases
-CURRENT_VERSION = "3.109.0"
+CURRENT_VERSION = "3.110.0"
 
 # One literal is load-bearing and pinned here: the SKILL.md sentence naming
 # `artifacts.plan.charter`.
@@ -386,8 +386,3 @@ def test_planning_owns_local_guides_and_templates():
         "that holds this file's `references/`\ndirectory — two levels", "two levels"
     )
     assert (local / "dispatch-profile.md").read_text() == profile
-    result = (guides / "cli-results.md").read_text()
-    expected = "".join(_section(result, "## " + topic) for topic in (
-        "Common consumption principles", "Suggested next steps", "Checked read-only calls"
-    )).replace("[consumer](../scripts/checked_readonly.py)", "`checked_readonly.py` consumer")
-    assert (local / "cli-results.md").read_text() == expected

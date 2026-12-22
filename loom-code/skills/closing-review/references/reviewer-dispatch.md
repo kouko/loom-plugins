@@ -1,8 +1,7 @@
 # Determine reviewer count and prepare packets
 
-After Build commits completed functional content, run the `--ready`
-`checked_readonly.py reviewer-count <change-id>` command under
-[Checked read-only calls](cli-results.md#checked-read-only-calls).
+After Build commits completed functional content, run
+`"<loom-code>/scripts/loom-python" --ready --script checked_readonly.py reviewer-count <change-id>`.
 
 Use only accepted JSON with exit 0 and `status: passed`: its positive integer
 `data.reviewer_floor`, tied to the unchanged `data.change_id`, determines how
