@@ -166,31 +166,19 @@ def _first_line_after_shebang(text: str) -> str | None:
     return None
 
 
-# One str literal plus the blanks after it, read in a single pass. `unclosed` is
-# set when a triple-quoted literal runs to the end of the file, or when text
-# touches its closing quotes: those quotes then most likely open a later string.
-STRING_LITERAL_RE = re.compile(
-    r"""[rRuU]?(?:
-        (?P<quote>"{3}|'{3})(?:\\.|[^\\])*?
-        (?:(?P<unclosed>(?P=quote)(?=[\w"'])|\\?\Z)|(?P=quote))
-        |"(?:\\.|[^"\\\n])*"
-        |'(?:\\.|[^'\\\n])*'
-    )(?:[ \t\f]|\\\n)*""",
-    re.DOTALL | re.VERBOSE,
+# A closed '...' or "..." literal with only blanks, a comment or `;` after it.
+SINGLE_QUOTED_STATEMENT_RE = re.compile(
+    r"""([rRuU]?(["'])(?:\\.|(?!\2)[^\\])*\2)\s*(?:[#;]|$)"""
 )
 
 
-def _opens_with_docstring(text: str) -> bool:
-    """True when the first statement of `text` is only a non-blank str literal."""
-    end = 0
-    while literal := STRING_LITERAL_RE.match(text, end):
-        if literal["unclosed"] is not None:
-            return True
-        end = literal.end()
-    if end == 0 or text[end:end + 1] not in ("", "\n", "#", ";"):
+def _is_single_quoted_docstring(line: str) -> bool:
+    """True when `line` is a statement made of one non-blank '...' or "..." str literal."""
+    statement = SINGLE_QUOTED_STATEMENT_RE.match(line)
+    if statement is None:
         return False
     try:
-        return bool(literal_eval(text[:end]).strip())
+        return bool(literal_eval(statement[1]).strip())
     except (SyntaxError, ValueError):
         # A bad escape or a NUL byte inside the literal: it is not blank.
         return True
@@ -204,7 +192,16 @@ def _python_has_docstring(text: str) -> bool:
         # shebang, encoding and other leading `#` lines. Older Pythons (3.9)
         # raise ValueError, not SyntaxError, for a NUL byte; a very deep
         # expression raises RecursionError.
-        return _opens_with_docstring(text[re.match(r"(?:\s|#.*)*", text).end():])
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            # Triple quotes alone count: where a docstring that broke the parse
+            # was meant to end cannot be known.
+            if re.match(r"[rRuU]?(\"\"\"|''')", stripped):
+                return True
+            return _is_single_quoted_docstring(stripped)
+        return False
 
 
 def _shebang_suffix(text: str) -> str:

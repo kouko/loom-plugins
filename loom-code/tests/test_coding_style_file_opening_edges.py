@@ -95,7 +95,8 @@ def test_unparseable_single_quoted_docstring_not_reported(tmp_path, opening, rep
 
 @pytest.mark.parametrize("opening", ["''", '"".join(parts)'])
 def test_unparseable_empty_or_expression_string_reported(tmp_path, opening):
-    """An empty string or a string expression is no docstring, whether the file parses or not."""
+    """An empty single-quoted string, or an expression that starts with one, is no
+    docstring, whether the file parses or not."""
     p = tmp_path / "tool.py"
     p.write_text(f"{opening}\ndef broken(:\n", encoding="utf-8")
     assert MISSING in _run(p).stdout
@@ -105,11 +106,12 @@ def test_unparseable_empty_or_expression_string_reported(tmp_path, opening):
     '"""Print the greeting the deploy hook expects.\nx = 1\n',
     "'''Print the greeting the deploy hook expects.\nx = 1\n",
     '"""Print the greeting the deploy hook expects.\ndef greet():\n    """Say hi."""\n',
+    '"""Print the greeting the deploy hook expects.\ndef greet():\n    """`greet` says hi."""\n',
     '"""Read the config from C:\\Users\\deploy."""\nx = 1\n',
 ])
 def test_unclosed_triple_quoted_opening_not_reported(tmp_path, body):
-    """A docstring whose own quotes or escapes break the parse (never closed, closed
-    only by a later docstring's quotes, a bad escape) is still an opening."""
+    """In a file that does not parse, triple quotes alone count as an opening, whether
+    they never close, close only at a later docstring's quotes, or hold a bad escape."""
     p = tmp_path / "tool.py"
     p.write_text(body, encoding="utf-8")
     assert MISSING not in _run(p).stdout
