@@ -50,4 +50,4 @@ Wave 1 — rule text and checker edge fixes touch disjoint files and share no sy
 ## Risks
 1. A2 is behavioural; tests pin the rule text, acceptance testing proves a fresh agent keeps the first line unwrapped.
 2. user-decided — first line is one complete sentence, no wrap; length follows the project setting, else PEP 8's 72 characters as reference; the checker does not measure it (kouko, 2026-12-17).
-3. agent-decided — release loom-code 3.107.1, above trunk 3.107.0 (patch: rule clarification and checker bug fixes) at Build's last fix round, before finalize-review.
+3. agent-decided — release loom-code 3.110.1, above trunk 3.110.0 (patch: rule clarification and checker bug fixes) at Build's last fix round, before finalize-review.

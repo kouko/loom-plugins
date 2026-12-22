@@ -202,3 +202,11 @@ All are carried over to the tested commit; the re-run section gives the check.
 - 3: carried over — rule text and checker are identical.
 - 4: carried over — the checker is identical, and the short run above agrees.
 - 5: carried over — the HEAD checker and the base checker are both identical.
+
+## Carried over after syncing trunk 551897420 (added by the orchestrator, not the tester)
+
+The branch merged trunk again after the user accepted, because the release number
+conflicted; the release is now loom-code 3.110.1. Nothing was re-tested. The results
+above are carried over because `git diff --stat a541ecf9a HEAD` prints nothing for
+`loom-code/skills/coding-style`, `loom-code/tests/test_coding_style_contract.py` and
+`loom-code/tests/test_coding_style_file_opening_edges.py`.
