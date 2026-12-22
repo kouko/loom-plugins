@@ -210,8 +210,7 @@ checker を 1 回実行します。artifact を書いたり、runtime をイン�
 未知や未同期の exit-zero 結果はそのまま未知・未同期のままです；成功した検査に
 フィラーは不要です。hook ペイロード/ネイティブ hook バイト、セットアップ、CI アノテーション、
 進捗、必須クリーンアップ cwd 引き渡しはそれぞれのプロトコルを保ちます。
-[CLI 結果ガイド](references/cli-results.md) は各コマンド/モードを実行可能な検査に
-マッピングし、例外を説明します。追加の JSON モード、checked consumer、自動アクションは
+追加の JSON モード、checked consumer、自動アクションは
 導入しません。解決率、時間、トークン、コストの向上は測定されていません。
 
 `scripts/loom_checker.py` が決定的な層です。どのルールも宣言を信じずに

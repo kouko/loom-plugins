@@ -227,7 +227,6 @@ REMOVED_OFFERS = re.compile(r"expert[- ]mode|selection (show|record-failure|prop
 def test_no_current_surface_offers_expert_mode() -> None:
     surfaces = [*(ROOT / "loom-code").glob("skills/**/*.md"),
                 *(ROOT / "loom-design").glob("skills/**/*.md"),
-                *(ROOT / "loom-code/references").glob("*.md"),
                 *(ROOT / "loom-code").glob("README*.md"), ROOT / "README.md"]
     hits = [str(p.relative_to(ROOT)) for p in surfaces
             if REMOVED_OFFERS.search(p.read_text(encoding="utf-8"))]

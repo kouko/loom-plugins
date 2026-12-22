@@ -185,8 +185,7 @@ consumer。一般文字 stderr 用 `Suggested next step:`；GitHub rules 正常�
 保留 stdout。僅在寫入建議訊息時發生的 OSError 或 UnicodeError，不會改變結果，也不會重複執行動作。未知或
 未同步 exit-zero 結果維持未知/未同步；成功檢查無需填充。hook payloads/
 native-hook bytes、setup、CI annotations、progress、強制 cleanup cwd handoff
-各保留其協定。[CLI 結果指南](references/cli-results.md) 將各指令/模式對應
-可執行檢查並解釋例外。不新增 JSON 模式、checked consumer、自動動作。解決率、
+各保留其協定。不新增 JSON 模式、checked consumer、自動動作。解決率、
 時間、token、成本的改善幅度目前尚未量化。
 
 `scripts/loom_checker.py` 是決定性層：每條規則都從 repo 重算，不採信宣稱，

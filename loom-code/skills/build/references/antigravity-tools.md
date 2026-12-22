@@ -68,19 +68,12 @@ items in one `Subagents` array run concurrently is unverified on agy 1.2.2.
 
 ## Model and effort overrides
 
-`invoke_subagent` has no effort parameter, so a resolved
-`dispatch_profile.py` profile cannot be applied atomically on agy. Follow the
-shared dispatch profile's atomic host fallback: omit both overrides, leave
-`Model` unset or `inherit`, and record the effective profile as
-`host-default/unverified`, because effort inheritance is unverified on agy
-1.2.2. Never set `Model` alone; a partial profile is never claimed.
+`invoke_subagent` has no effort parameter, and effort inheritance is unverified
+on agy 1.2.2. Omit both overrides, leave `Model` unset or `inherit`, and record
+`host-default/unverified`. Never set `Model` alone.
 
 ## Plugin root
 
 agy substitutes no variables in skill text. `<loom-code>` is the plugin
 directory two levels above a station's `SKILL.md`; after
 `agy plugin install` that is `~/.gemini/config/plugins/loom-code/`.
-
-## Hooks
-
-loom-code's root hooks.json adapter enforces the push gate, session context and language reminder on agy; stations do not invoke hooks.

@@ -215,11 +215,9 @@ direct JSON modes and one checked station consumer. Ordinary text uses
 Advice-only OSError/UnicodeError does not alter the result or repeat an action.
 Unknown or unsynced exit-zero results stay unknown or unsynced; successful
 checks need no filler. Hook payloads/native-hook bytes, setup, CI annotations,
-progress and mandatory cleanup cwd handoffs preserve their protocols. The
-[CLI result guide](references/cli-results.md) maps each command/mode to its
-executable checks and explains the exceptions. No additional JSON modes,
-checked consumers or automatic actions are introduced. No gain in resolution
-rate, time, tokens or cost has been measured.
+progress and mandatory cleanup cwd handoffs preserve their protocols. No
+additional JSON modes, checked consumers or automatic actions are introduced. No gain in
+resolution rate, time, tokens or cost has been measured.
 
 `scripts/loom_checker.py` is the deterministic layer: every rule recomputes
 from the repository instead of trusting a claim, and `--list-rules` is the
