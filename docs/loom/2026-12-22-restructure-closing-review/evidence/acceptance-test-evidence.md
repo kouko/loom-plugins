@@ -1,11 +1,11 @@
 # Restructure closing-review checks and guidance — acceptance test evidence
 
-Tried on 2026-12-22, in a clean copy of the project at 78ede52b115ea20a33f952d9b7e61115b12c8616.
+Tried on 2026-12-22, in a clean copy of the project at 4136ff92dcd582e12c5008c3afa01b0933120618.
 
-Sections 1 to 10 record the first run, at 3ecf39f668d581acba322d34aa8d223d056a6f9e. The section
-"Re-run on 2026-12-22, at 78ede52b1" says for each line whether it was tried again; where the two differ, the re-run holds.
+Sections 1 to 10 record the first run, at 3ecf39f668d581acba322d34aa8d223d056a6f9e. The two sections
+"Re-run on 2026-12-22", at 78ede52b1 and then at 4136ff92d, say for each line whether it was tried again; where they differ, the latest holds.
 
-Base for every comparison: `origin/main`, 8b9f4e31a. The rule map was written at cd2e15cd6, whose
+Base for every comparison before the last re-run: `origin/main`, 8b9f4e31a. The last re-run uses b3d9398cd. The rule map was written at cd2e15cd6, whose
 `loom-code/skills` tree is identical to the base (`git diff --stat` between them is empty).
 
 ## Setup
@@ -241,3 +241,37 @@ The stand-ins were on PATH for every test and script of this re-run that could s
   - The station says any remaining suite run of this change will hide `agy` so the test skips, and `finalize-review` reuses the recorded pass while the content is unchanged.
 - Existing data: carried over — the code that reads and writes it is identical.
 - Commits: no commit on the branch now changes `loom-code/scripts` together with a skill or agent `.md`. The two mixed commits were re-split: eeb82c7f2 and 41b626b86 hold the code, 4b0612a20 and 19379d9c7 the guidance.
+
+## Re-run on 2026-12-22, at 4136ff92d
+Main moved to b3d9398cd (#241, Chinese and Japanese principles) and was merged. Diff checked: `git diff 78ede52b1 4136ff92d`.
+Besides this change's own report and evidence, it holds #241's change folder and intent, version lines, both changelogs,
+`loom-code/scripts/loom_checker/rule_checks/standing.py`, the same rule in `loom-design/scripts`, and two `loom-design` test files.
+
+Setup check repeated: fresh checkout at the commit, clean `git status`, `contract --require 2.1` passed (contract 2.3.1).
+`agy`, `codex` and `claude` were all absent from PATH in every run of this re-run.
+
+Merge check, nothing lost from either side:
+- Main's side: b3d9398cd is an ancestor of the commit. Of the files main changed, only 10 differ from main at the merge: the root README, four manifests, three plugin READMEs, the changelog and `test_write_plan_station_text.py`. All 10 are files this change also edits.
+- This change's side: the added and removed lines of `git diff 8b9f4e31a 78ede52b1` and `git diff b3d9398cd 4136ff92d` are the same, except that removed version lines now say 3.111.1 instead of 3.111.0.
+- `loom-code` is 3.112.0 in all four manifests and `loom-design` 2.33.1 in all four. The `loom-code` changelog holds 3.112.0, 3.111.1 and 3.111.0 in that order. No conflict markers in the changelog or READMEs.
+
+What the merge can reach: `git diff --quiet 78ede52b1 4136ff92d` reports no difference in `loom-code/skills`, `agents`, `contract` and `hooks`,
+nor in `loom-code/tests` and `tests`. The one changed checker file, `rule_checks/standing.py`, is imported only by the handler of the
+separate `standing` command (searched by module and function name), not by `finalize-review`, the consent check or the attestation code.
+
+- 1: carried over — the review-input check does not use the changed file; `reviewer-dispatch.md` is identical.
+- 2: carried over — `external_review.py` and `skills/external-review` are identical.
+- 3: carried over — `finalize-review`, the attestation code and the failed-program list are identical.
+- 4: carried over — both stations' guidance, the tester contract and the report and suite-reuse code are identical.
+- 5: carried over — step 7, `acceptance.md` and the report check are identical. This re-run is a further real use: eight rows carried over, two re-tested.
+- 6: carried over — no guidance file changed.
+- 7: re-tested, because the base moved. `loom-code/skills` and `loom-code/agents` are identical in 8b9f4e31a and b3d9398cd. The script was run again on exports of b3d9398cd and 4136ff92d: skills 53,979 to 53,963; agents 4,505 to 4,517; both 58,484 to 58,480; ordinary path 7,063 to 3,828; the same 7 files 4,124 to 3,828; closing-review 10,145 to 10,146; build 6,833 to 6,790.
+- 8: carried over — the two stations' guidance, the rule map and every checker file except `standing.py` are identical, and the rule map does not name `standing`.
+- 9: carried over — the guidance and code for decision points, consent, reviewers and rounds are identical, in main as well as in this change.
+- 10: re-tested, because merged code is new here. All runs started at the repository root:
+  - 19 files under `loom-code/tests` for `finalize-review`, consent, attestation, suite reuse, `standing`, station text and version numbers: 551 passed.
+  - six files under `tests/`: 176 passed, 3 skipped with "agy CLI not on PATH".
+  - `loom-design/tests/principles`: 71 passed. `loom-design/tests/spec/test_capture_intent_contract.py`: 34 passed.
+  - The complete suite was still running for this commit when this was written; its result was not seen.
+- Constraint "測試時不執行 agy": the count stays at nine from the earlier runs. The station says the complete suite now running has `agy` hidden from PATH.
+- Existing data: carried over — the code that reads and writes it is identical.
