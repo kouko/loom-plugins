@@ -108,10 +108,36 @@ def _text(key: str) -> str:
     pytest.param(
         "close-out", ("names everything still open", "the refusal's own reason",
                       "every Acceptance line that lacks a recorded `works`",
-                      "UI flow", "missing acceptance test report", "each disclosure"),
+                      "UI flow", "missing acceptance test report", "each existing-data disclosure",
+                      "every open question in the report", "those step 5 lets pass included"),
         "The question names everything still open: the refusal's own reason, every Acceptance "
         "line that lacks a recorded `works`, any UI flow, a missing acceptance test report, "
-        "and each disclosure.", id="question-names-everything"),
+        "each existing-data disclosure and every open question in the report, those step 5 lets "
+        "pass included.", id="question-names-everything"),
+    # A1 boundary: only these open questions stop the merge
+    pytest.param(
+        "close-out", ("It is also spent when an open question", "(a) bears on an Acceptance line",
+                      "(b) reports that something that worked before the change has stopped working",
+                      "or (c) names a harm the change introduces", "data loss or a security risk"),
+        "It is also spent when an open question (a) bears on an Acceptance line, (b) reports that "
+        "something that worked before the change has stopped working, or (c) names a harm the "
+        "change introduces, such as data loss or a security risk.", id="open-question-stops"),
+    pytest.param(
+        "close-out", ("unclear whether an open question bears on an Acceptance line",
+                      "ask the acceptance question"),
+        "When it is unclear whether an open question bears on an Acceptance line, ask the "
+        "acceptance question.", id="unclear-question-asks"),
+    # A1 positive: any other open question lets the merge go on and is reported afterwards
+    pytest.param(
+        "close-out", ("Continue to the merge", "past every other open question",
+                      "an input outside every Acceptance line",
+                      "a failure that existed before the change", "list each one in the final report"),
+        "Continue to the merge past every other open question, such as an input outside every "
+        "Acceptance line or a failure that existed before the change, and list each one in the "
+        "final report.", id="other-questions-continue"),
+    pytest.param(
+        "close-out", ("List", "every open question that step 5 let pass"),
+        "List every open question that step 5 let pass.", id="final-report-lists-questions"),
     # A5 positive: kept_worktree_reports_observed_remote; A5 negative: unconfirmed_remote_is_said
     pytest.param(
         "close-out", ("report", "the state you observe", "remote branch", "unconfirmed"),
@@ -155,8 +181,8 @@ def test_close_out_rule_is_affirmed(key: str, pin, sample: str) -> None:
 
 # A4 positive: step-5-reads-ui-flows, pinned whole because the rule itself carries a negation
 def test_step_5_reads_ui_flows() -> None:
-    rule = ("When either report section discloses something, or the spec's UI flows section is "
-            "neither empty nor one `N/A` line, the request is spent: ask the acceptance question.")
+    rule = ("The request is spent, so ask the acceptance question, when the existing-data section "
+            "discloses something or the spec's UI flows section is neither empty nor one `N/A` line.")
     assert pins_exact_sentence(rule, rule)
     assert not pins_exact_sentence(f"Never assume: {rule}", rule)
     assert pins_exact_sentence(_text("close-out"), rule)

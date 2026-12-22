@@ -24,9 +24,16 @@ step's observed result.
 5. **Read the report.** When an acceptance test report exists, read its
    existing-data section (`對你既有的資料做了什麼`) and its open-questions
    section (`Things I am not sure you want`). When a spec exists, read its UI
-   flows section too. When either report section discloses something, or
-   the spec's UI flows section is neither empty nor one `N/A` line, the
-   request is spent: ask the acceptance question.
+   flows section too. The request is spent, so ask the acceptance question,
+   when the existing-data section discloses something or the spec's UI flows
+   section is neither empty nor one `N/A` line. It is also spent when an open
+   question (a) bears on an Acceptance line, (b) reports that something that
+   worked before the change has stopped working, or (c) names a harm the change
+   introduces, such as data loss or a security risk. When it is unclear whether
+   an open question bears on an Acceptance line, ask the acceptance question.
+   Continue to the merge past every other open question, such as an input
+   outside every Acceptance line or a failure that existed before the change,
+   and list each one in the final report.
 6. **Merge** with the land procedure's command plus `--close-out`. It also
    removes the remote and local branch.
 7. **Return to the trunk** in the checkout land's `next:` line names, or the
@@ -59,7 +66,8 @@ Whichever step stopped the close-out, look up every item listed here before
 composing the acceptance question. It presents the result as decision point ③
 does and names everything still open: the refusal's own reason, every Acceptance
 line that lacks a recorded `works`, any UI flow in the spec, a missing acceptance
-test report, and each disclosure in the report's two step 5 sections.
+test report, each existing-data disclosure, and every open question in the
+report, those step 5 lets pass included.
 On ordinary acceptance, run land without `--close-out`.
 
 ### Obstacles
@@ -72,15 +80,16 @@ release version already taken by moving to the next free one. A repair that
 commits a file returns to step 2.
 
 Stop only for a blocker you cannot repair or a decision that belongs to the
-maintainer. Name the step you stopped at, the steps already done, and what the
-maintainer has to decide or supply.
+maintainer; an open question that step 5 lets pass is neither. Name the step you
+stopped at, the steps already done, and what the maintainer has to decide or
+supply.
 
 ### Final report
 
 State the observed result of each step: commit, verification, push, PR, checks,
 merge, removal of the remote branch, removal of the local branch, and the
 return to the trunk. Attach the acceptance test report when one exists, and
-name each skipped step.
+name each skipped step. List every open question that step 5 let pass.
 
 Report the close-out as complete only when every step is finished and
 confirmed or was left out at the maintainer's request; otherwise report it as incomplete and name each open step.
