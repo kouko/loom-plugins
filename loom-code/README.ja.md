@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.111.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.112.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -53,7 +53,8 @@ flowchart TD
   最小 spec。
 - **ビルドとレビュー** — `build` は全タスクに implementer を割り当て、テストから
   書き、最後に独立した adversary の敵対プログラムと package テスト一式を
-  走らせます。これらが通るまで引き渡しません。`closing-review` はその確認済みの
+  走らせます。これらが通るまでレビューは始まりません。テスト一式の実行中に
+  始められるのは acceptance testing だけです。`closing-review` はその確認済みの
   内容にクロージングレビューを 1 回行います。`NEEDS_REVISION` は
   指摘を `build` に戻し、合格した証拠は、レビューされた機能内容に結び付く
   attestation として生成されます。
@@ -77,7 +78,7 @@ flowchart TD
 | Skill | 役割 |
 |---|---|
 | [`write-plan`](skills/write-plan/README.md) | 確認済みの intent を `docs/loom/<change-id>/plan.md` に変える：ファイル、担当する Acceptance 行、テストケース、リスクを持つ wave 分けされたタスク。`loom-design` がなければ ① を自分で行う。 |
-| [`build`](skills/build/README.md) | タスクごとに implementer を 1 つ割り当て、テストファーストで plan を実装し、最後に adversary と package テスト一式を走らせる。これらが通るまで引き渡さない。 |
+| [`build`](skills/build/README.md) | タスクごとに implementer を 1 つ割り当て、テストファーストで plan を実装し、最後に adversary と package テスト一式を走らせる。これらが通るまでレビューは始めない。 |
 | [`closing-review`](skills/closing-review/README.md) | Build の確認を通った内容にクロージングレビュー（レビュアー、必要に応じて acceptance testing）を行い、`docs/loom/<change-id>/attestation.json` を生成する。 |
 | [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理、またはマージまで仕上げる依頼の後に land でマージする。 |
 | [`maintain`](skills/maintain/README.md) | 進行中の未マージ変更の外で起きた障害を再現し、一致する open な intent に結び付けるか新しく作り、`write-plan` に渡す。 |

@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.112.0] — 2026-12-22 — Earlier review checks, no swapped programs
+
+- `finalize-review --check` validates the review input before any reviewer is dispatched and lists every problem at once, such as a combination of reviewers that finalization would refuse. It runs no suite, adversarial program or reviewer and writes no attestation; passing it is not review evidence.
+- `finalize-review` now refuses an input that leaves out an adversarial program this change stored or added to the package suite. A new suite test with a `concern:` line counts as one, so supply it with its command.
+- `finalize-review` also refuses when a program ran and failed and is no longer supplied while the functional content is unchanged. Supply it again, with a corrected command if that was the fault, or fix the failure through Build; another program cannot take its place. Known limit: when a reused repository test never ran because its command was mistyped, swapping it for another test is not detected.
+- `external_review.py --check-consent` checks the consent record for an outside review and names the first failing field and what it must be. It launches nothing and grants no authorization; the consent rules are unchanged.
+- closing-review and Build guidance now follows the order of the work, and procedures for rare situations are read only when the situation occurs.
+- Build runs the adversarial programs before the complete package suite. When acceptance testing is needed, it may start while that suite still runs; no reviewer starts before the suite passes, and a suite failure returns the change to Build.
+- The adversarial test guide (`adversarial.md`) now says what the checker does with `env`: pytest and shell commands may not start with it, and an option such as `env -i` is refused for a `.py` or `.sh` program and otherwise needs a reviewer confirmation. The checker's behaviour here is unchanged.
+
 ## [3.111.0] — 2026-12-22 — Shorter guidance, correctable probe commands
 
 - Station, reference and agent guidance is shorter: a rule is stated once, without repeating it in neighbouring text or restating what the checker enforces. Apart from the changes below, station behaviour and guarantees are unchanged; no file was added to the skills or references.

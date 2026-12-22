@@ -15,7 +15,7 @@ Claude Code-only mod, `file-preview`:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.33.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.111.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-code`](loom-code/README.md) | 3.112.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.40.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](claude-only/file-preview/README.md) | 0.2.2 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
@@ -56,7 +56,8 @@ flowchart TD
   for product changes you confirm the visible behaviour before planning.
 - **Build and review** — `build` implements each planned task test-first and
   ends with an independent adversary's adversarial programs and the complete
-  package suite, which must pass before hand-off.
+  package suite, which must pass before review; only acceptance testing may
+  start while the suite still runs.
   `closing-review` then dispatches the checker-computed number of fresh-context
   reviewers (two unless the change is narrow and low-risk) and an acceptance
   tester when an acceptance line cannot be checked mechanically or a request to
@@ -108,7 +109,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.111.0. Five stations carry one change from plan to PR with
+Version 3.112.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All CLI commands define optional advisory next steps; five have direct
 JSON modes and one has a checked station consumer. Advice changes neither
