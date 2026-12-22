@@ -76,12 +76,7 @@ export async function loadDiff(
     return { kind: 'unavailable', reason: 'binary file' }
   }
 
-  const hunks = parseHunks(stdout)
-  const rows: DiffRow[] = []
-
-  for (const hunk of hunks) {
-    rows.push(...alignHunk(hunk))
-  }
+  const rows = parseHunks(stdout).flatMap(alignHunk)
 
   if (rows.length === 0) {
     return { kind: 'no-changes' }

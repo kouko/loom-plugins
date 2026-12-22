@@ -10,7 +10,7 @@ charter: 1.1
 **W1-01 Leave code untouched and recognise more path forms**  after: none  acceptance: 1, 2, 4, 5, 6
 - Files: claude-only/file-preview/hooks/refs.ts, claude-only/file-preview/hooks/register.tsx, claude-only/file-preview/tests/refs.unit.ts, claude-only/file-preview/tests/local/pane.test.tsx
 - Test: A1 positive: command-span-identical; boundary: indented-long-open-fences-identical, indented-code-identical. A2 positive: span-path-line-linked; boundary: span-path-after-fence-linked. A4 positive: home-path-linked; negative: missing-home-path-plain. A5 positive: space-encoded-file-url-linked; boundary: cited-line. A6 positive: code-label-link-kept; boundary: literal-percent-target-kept.
-- Risk: REQ-1, REQ-2, REQ-4, REQ-5. agent-decided: entries stay `findFileRefs` and `linkifyText`; the present ordered pattern gains code alternatives after whole links, with no splitter. `refs.unit.ts` cases are preserved; coverage widens.
+- Risk: REQ-1, REQ-2, REQ-4, REQ-5. agent-decided: entries stay `findFileRefs` and `linkifyText`; one line scanner cuts a reply into code and paragraphs; links and spans match inside one paragraph. `refs.unit.ts` cases are preserved; coverage widens.
 
 **W1-02 Show an untracked file as added**  after: none  acceptance: 3, 6
 - Files: claude-only/file-preview/hooks/diff.ts, claude-only/file-preview/tests/diff.unit.ts
@@ -25,7 +25,7 @@ charter: 1.1
 - Risk: agent-decided: patch bump, the repository default for a fix. READMEs state the new path forms, code left as written, and new files in the diff.
 
 ## Simplicity check
-- Extend the one ordered pattern in `linkifyText` instead of adding a splitter — taken
+- One line scanner in `refs.ts` instead of block regexes or a Markdown parser, because the regexes disagreed with Markdown and were slow — taken
 - Try a link target as written before its decoded form, so names with a literal percent sign keep working — taken
 - No separate stale-version test; the registration test already fails on one — taken
 
@@ -40,5 +40,5 @@ charter: 1.1
 4. Git runs stay read-only, with the existing flags against repository-configured commands kept on the new call; its exit code 1 means "differs", not failure.
 5. A link target is tried as written first and decoded only when that file is missing; a decode failure means no match, never an exception in the reply's drawing.
 6. Without commits, an untracked file shows as added in the uncommitted view; a staged one keeps "no commit to compare yet"; the branch view keeps "no main branch found".
-7. Four-space indented code counts as a code block, except where the indentation continues a list item, which stays prose and stays clickable.
+7. Text indented four columns past its list item or quote, outside a paragraph, counts as code; an ambiguous line counts as code too, because an unclickable path is better than altered code.
 8. The home folder reaches the finder from `register.tsx`; the engine suite holds the case that proves it, because unit tests cannot.

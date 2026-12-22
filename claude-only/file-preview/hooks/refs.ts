@@ -8,38 +8,161 @@ export interface FileRef {
   sources?: string[]
 }
 
-const LIST_MARK = String.raw`(?:[-*+]|\d+[.)])[ \t]`
-// A line break that ends a paragraph, and with it any open code span or link label.
-const BREAK = String.raw`\n[ \t>]*(?:\n|\x60{3}|~{3}|#{1,6} |${LIST_MARK})`
-// Backticks closed by a run of the same length. A regex cannot reuse a group
-// name, so each use brings its own.
-const span = (name: string): string => {
-  const close = String.raw`(?<!\x60)\k<${name}>(?!\x60)`
-  return String.raw`(?<${name}>\x60+)(?!\x60)(?:(?!${BREAK}|${close})[\s\S])+${close}`
-}
-// A fence runs to a closing one at least as long, or to the end of an unfinished reply.
-const FENCE = String.raw`^(?<open>(?:[ \t>]|${LIST_MARK})*)(?<fence>\x60{3,}(?!.*\x60)|~{3,})[\s\S]*?(?:^(?!\k<open>(?: {4}|\t))[ \t>]*\k<fence>[\x60~]*[ \t]*$|(?![\s\S]))`
-// After a blank line, code is four columns past where the previous line's text
-// starts; a bullet moves that start by two columns, a number by three.
-const INDENTED = [
-  { name: 'plain', mark: `(?!${LIST_MARK})`, indent: String.raw`(?: {4}|\t)` },
-  { name: 'bullet', mark: String.raw`[-*+][ \t]`, indent: String.raw`(?: {6}|\t\t)` },
-  { name: 'number', mark: String.raw`\d+[.)][ \t]`, indent: String.raw`(?: {7}|\t\t)` },
-].map(({ name, mark, indent }) => {
-  const above = String.raw`^(?<${name}>[ \t>]*)${mark}[^\s>][^\n]*\n(?:[ \t>]*\n)+`
-  const line = String.raw`\k<${name}>${indent}[^\n]*`
-  return String.raw`(?=[ \t>])(?<=${above})${line}(?:(?:\n[ \t>]*(?=\n))*\n${line})*`
-})
-// Code may also open a reply, or follow a heading directly.
-const INDENTED_FIRST = String.raw`(?<=(?<![\s\S])|^#{1,6} [^\n]*\n)(?: {4}|\t)[^\n]*(?:(?:\n[ \t]*(?=\n))*\n(?: {4}|\t)[^\n]*)*`
-const LINK = String.raw`\[(?<label>(?:(?!${BREAK})[^[\]\\\x60]|\\[^\n]|${span('inLabel')}|(?!${span('notSpan')})\x60+(?!\x60))+)\]\((?<target><[^<>\n]+>|[^)]+)\)`
+type Block = { isCode: boolean; text: string }
 
-// Reads a reply left to right: code blocks, whole links and code spans are each
-// taken whole, so nothing inside one is matched as a path in prose. Escaped or
-// unpaired backticks come last and open no span.
-function replyPattern(sources: string[] = []): RegExp {
-  const loose = String.raw`(?<loose>\\[\\\x60]|\x60+)`
-  return new RegExp([INDENTED_FIRST, ...INDENTED, FENCE, LINK, span('ticks'), ...sources, loose].join('|'), 'gmu')
+const RULE = /^ {0,3}([-*_])(?: *\1){2,}$/
+const HEADING = /^ {0,3}(?:#{1,6}(?: |$)|(?:=+|-+)$)/
+// The line under a table's header, such as `|---|---|`.
+const TABLE_RULE = /^ {0,3}(?=.*-)(?=.*\|)[|:-][ |:-]*$/
+const LIST_MARK = /^( {0,3}(?:[-+*]|\d{1,9}[.)]))( +|$)/
+// Inside a paragraph only a bullet or a `1.` with text after it starts a list.
+const LIST_MARK_AFTER_TEXT = /^ {0,3}(?:[-+*]|1[.)]) +\S/
+
+// Tabs as the spaces they stand for, up to the next column that is a multiple of four.
+function expandTabs(line: string): string {
+  const cells = line.split('\t')
+  const last = cells.pop() ?? ''
+  return cells.map(cell => cell.padEnd((Math.floor(cell.length / 4) + 1) * 4)).join('') + last
+}
+
+// Cuts a reply, line by line, into code blocks and the paragraphs, headings and
+// table cells between them; joined, the blocks are the reply. It follows
+// Markdown's block rules, and calls a line code when in doubt.
+function splitBlocks(text: string): Block[] {
+  const blocks: Block[] = []
+  // The open quotes (0) and list items (the columns their text is indented by).
+  let containers: number[] = []
+  let fence = ''
+  let isParagraph = false
+  let isTable = false
+  let isEmptyItem = false
+  let previous = ''
+
+  for (const line of text.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+    const add = (isCode: boolean, joins = false) => {
+      const last = blocks.at(-1)
+      if (joins && last) last.text += line
+      else blocks.push({ isCode, text: line })
+    }
+    // A table row is one block a cell: a stray backtick pairs only inside its cell.
+    const addRow = (row: string) => {
+      for (const cell of row.split(/(?<!\\)(?=\|)/)) blocks.push({ isCode: false, text: cell })
+    }
+    let rest = expandTabs(line.trimEnd())
+    let depth = 0
+    for (const width of containers) {
+      const quote = width ? null : /^ {0,3}> ?/.exec(rest)
+      if (width ? rest && !rest.startsWith(' '.repeat(width)) : !quote) break
+      rest = rest.slice(width || quote?.[0].length)
+      depth++
+    }
+    const isInside = depth === containers.length
+
+    if (fence && isInside) {
+      add(true, true)
+      const close = /^ {0,3}(`+|~+)$/.exec(rest)?.[1]
+      if (close?.startsWith(fence)) fence = ''
+      continue
+    }
+    // A fence ends with the quote or list item it is in.
+    fence = ''
+
+    let continues = isParagraph
+    // A blank line right after a bare list marker ends that item.
+    const open = containers.slice(0, isEmptyItem && !rest ? -1 : depth)
+    for (;;) {
+      const quote = /^ {0,3}> ?/.exec(rest)
+      const mark = RULE.test(rest) ? null : LIST_MARK.exec(rest)
+      if (!quote && (!mark || (continues && isInside && !LIST_MARK_AFTER_TEXT.test(rest)))) break
+      const [, marker = '', gap = ''] = mark ?? []
+      // Five or more spaces after a marker: one belongs to it, the rest indent code.
+      const width = marker.length + (gap.length > 4 ? 1 : gap.length || 1)
+      open.push(quote ? 0 : width)
+      rest = rest.slice(quote ? quote[0].length : width)
+      continues = false
+    }
+    isEmptyItem = !rest && open.length > depth && open.at(-1) !== 0
+    isTable &&= isInside && open.length === depth
+
+    const opened = /^ {0,3}(`{3,}(?!.*`)|~{3,})/.exec(rest)?.[1]
+    const isBlock = !rest || opened || RULE.test(rest) || HEADING.test(rest)
+    // A paragraph's next line may leave out its quote marks and list indentation.
+    if (isBlock || !continues) containers = open
+    if (isBlock) {
+      fence = opened ?? ''
+      add(!!opened)
+      isParagraph = isTable = false
+    } else if (!continues && rest.startsWith('    ')) {
+      add(true)
+      isTable = false
+    } else if (continues && TABLE_RULE.test(rest) && previous.includes('|')) {
+      // A table's second line: the line above is its header, not a paragraph's.
+      const last = blocks.at(-1)
+      if (last) last.text = last.text.slice(0, -previous.length)
+      addRow(previous)
+      addRow(line)
+      isTable = true
+      isParagraph = false
+    } else if (isTable) {
+      addRow(line)
+    } else {
+      add(false, continues)
+      isParagraph = true
+    }
+    previous = line
+  }
+  return blocks
+}
+
+type Piece = { kind: 'code' | 'prose' | 'span' | 'link'; text: string; label?: string; target?: string }
+
+// The code spans of one paragraph, as [start, end]: backticks up to the next run
+// of the same length. An escaped backtick opens none.
+function findSpans(text: string): Array<[number, number]> {
+  const spans: Array<[number, number]> = []
+  const lastRun = new Map<number, number>()
+  for (const run of text.matchAll(/`+/g)) lastRun.set(run[0].length, run.index)
+  const opener = /\\[\\`]|`+/g
+  const closer = /`+/g
+  for (let open = opener.exec(text); open; open = opener.exec(text)) {
+    const size = open[0].length
+    if (open[0].startsWith('\\') || (lastRun.get(size) ?? 0) <= open.index) continue
+    closer.lastIndex = opener.lastIndex
+    while (closer.exec(text)?.[0].length !== size);
+    spans.push([open.index, closer.lastIndex])
+    opener.lastIndex = closer.lastIndex
+  }
+  return spans
+}
+
+const LINK_REGEX = /\[((?:[^[\]\\]|\\[\s\S])+)\]\((<[^<>\n`]+>|(?:(?!\]\()[^)\n`])+)\)/g
+
+// Cuts one paragraph into whole links, code spans and the prose between them.
+function splitInline(text: string): Piece[] {
+  const spans = findSpans(text)
+  // Links are looked for with each span blanked out, so its brackets are not theirs.
+  let blanked = ''
+  for (const [start, end] of spans) blanked += text.slice(blanked.length, start) + '`'.repeat(end - start)
+  blanked += text.slice(blanked.length)
+  const links = [...blanked.matchAll(LINK_REGEX)].map(({ 0: { length }, 1: label = '', 2: target, index }) => ({
+    kind: 'link' as const, start: index, end: index + length, label: text.slice(index + 1, index + 1 + label.length), target,
+  }))
+  const found = [...links, ...spans.map(([start, end]) => ({ kind: 'span' as const, start, end }))].sort((a, b) => a.start - b.start)
+
+  const pieces: Piece[] = []
+  let at = 0
+  for (const { start, end, ...piece } of found) {
+    // A span in a link's label is part of the link.
+    if (start < at) continue
+    pieces.push({ kind: 'prose', text: text.slice(at, start) }, { ...piece, text: text.slice(start, end) })
+    at = end
+  }
+  pieces.push({ kind: 'prose', text: text.slice(at) })
+  return pieces
+}
+
+function splitReply(text: string): Piece[] {
+  return splitBlocks(text).flatMap(block => (block.isCode ? [{ kind: 'code', text: block.text }] : splitInline(block.text)))
 }
 
 // A path's characters are letters and digits of any script, so a CJK file name is whole.
@@ -92,7 +215,7 @@ function stripWrappers(token: string): string {
   for (let prev = ''; prev !== t; ) {
     prev = t
     t = t.replace(/^[()[\]{}<>"']+/, '').replace(/[()[\]{}<>"'.,;:]+$/, '')
-    const emphasis = /^([*_]+)(.+?)([*_]+)$/.exec(t)
+    const emphasis = /^([*_]+)([^*_](?:.*[^*_])?)([*_]+)$/.exec(t)
     if (emphasis && emphasis[1] === emphasis[3]) t = emphasis[2] ?? ''
   }
   return t
@@ -191,56 +314,37 @@ export async function findFileRefs(
     return refs.length >= limit
   }
 
-  const tokens = [...text.matchAll(replyPattern())]
-  // Code and links hold no prose; a backtick stands in for each.
-  const prose = text.replace(replyPattern(), (match, ...args) => (args.at(-1).loose ? match : '`'))
+  const pieces = splitReply(text)
+  // Code and links hold no prose; a backtick stands in for one inside a paragraph.
+  const prose = pieces.map(p => (p.kind === 'prose' ? p.text : p.kind === 'code' ? '\n' : '`')).join('')
 
   // 1. Markdown links: [label](target)
-  for (const { 0: source, groups } of tokens) {
-    if (!groups?.target) continue
-    const cited = splitLine(groups.target.replace(/^<(.+)>$/, '$1'))
+  for (const { text: source, target } of pieces) {
+    if (!target) continue
+    const cited = splitLine(target.replace(/^<(.+)>$/, '$1'))
     const ref = cited && (await resolveTarget(cited.path, resolve))
     if (ref && push({ ...cited, ...ref, source })) return refs
   }
 
-  // 2. Path with line (colon syntax): path:line, path:line-end
-  for (const match of prose.matchAll(PATH_LINE_COLON_REGEX)) {
-    const fullMatch = match[0]
-    const pathPart = fullMatch.match(/^(.+?):\d/)
-    if (!pathPart) continue
-    const path = pathPart[1] ?? ''
-    const line = Number(match[2])
-    const end = match[3] ? Number(match[3]) : line
-    if (!isValidLine(line)) continue
-
-    const ref = await resolveLineRefPath(path, resolve)
-    if (ref && push({ ...ref, line, end, source: sourceOf(fullMatch, path, ref) })) return refs
+  // 2. Path with line: path:line, path:line-end, then path#Lline, path#Lline-Lend
+  for (const regex of [PATH_LINE_COLON_REGEX, PATH_LINE_HASH_REGEX]) {
+    for (const [source] of prose.matchAll(regex)) {
+      const cited = splitLine(source)
+      const ref = cited && (await resolveLineRefPath(cited.path, resolve))
+      if (ref && push({ ...cited, ...ref, source: sourceOf(source, cited.path, ref) })) return refs
+    }
   }
 
-  // 3. Path with line (hash syntax): path#Lline, path#Lline-Lend
-  for (const match of prose.matchAll(PATH_LINE_HASH_REGEX)) {
-    const fullMatch = match[0]
-    const pathPart = fullMatch.match(/^(.+?)#L\d/)
-    if (!pathPart) continue
-    const path = pathPart[1] ?? ''
-    const line = Number(match[2])
-    const end = match[3] ? Number(match[3]) : line
-    if (!isValidLine(line)) continue
-
-    const ref = await resolveLineRefPath(path, resolve)
-    if (ref && push({ ...ref, line, end, source: sourceOf(fullMatch, path, ref) })) return refs
-  }
-
-  // 4. Code spans holding one path, with or without a line: `path`, `path:line`
-  for (const { 0: source, groups } of tokens) {
-    if (!groups?.ticks) continue
+  // 3. Code spans holding one path, with or without a line: `path`, `path:line`
+  for (const { kind, text: source } of pieces) {
+    if (kind !== 'span') continue
     const cited = splitLine(source.replace(/^`+|`+$/g, '').trim().replace(CJK_EDGE_REGEX, ''))
     if (!cited || (cited.line === undefined && !isLikelyFilePath(cited.path))) continue
     const ref = await resolve(cited.path)
     if (ref && push({ ...cited, ...ref, source })) return refs
   }
 
-  // 5. Bare paths in prose - tokens containing / or known extension
+  // 4. Bare paths in prose - tokens containing / or known extension
   // Split text into tokens at whitespace and CJK punctuation/brackets
   for (const token of prose.split(PROSE_SEPARATOR_REGEX)) {
     // Drop wrappers (e.g. "(README.md)," or "**package.json**")
@@ -296,11 +400,15 @@ export function linkifyText(text: string, refs: FileRef[]): string {
   if (!hrefBySource.size) return text
 
   const sources = [...hrefBySource.keys()].sort((a, b) => b.length - a.length).map(sourcePattern)
-  return text.replace(replyPattern(sources), (match, ...args) => {
-    const href = hrefBySource.get(match)
-    if (!href) return match
-    const { label, ticks } = args.at(-1)
-    // A code span keeps its characters literal; bare text is escaped.
-    return `[${label ?? (ticks ? match : escapeLinkLabel(match))}](${href})`
-  })
+  const pattern = new RegExp(sources.join('|'), 'gu')
+  const link = (source: string, label: string): string => {
+    const href = hrefBySource.get(source)
+    return href ? `[${label}](${href})` : source
+  }
+  return splitReply(text).map(piece => {
+    if (piece.kind === 'code') return piece.text
+    if (piece.kind === 'prose') return piece.text.replace(pattern, source => link(source, escapeLinkLabel(source)))
+    // A code span is its link's label as it is, so its characters stay literal.
+    return link(piece.text, piece.label ?? piece.text)
+  }).join('')
 }

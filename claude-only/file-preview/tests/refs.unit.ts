@@ -329,7 +329,11 @@ describe('linkifyText', () => {
   test('indented-code-identical', async () => {
     for (const code of [
       '    cat README.md\n\n    cat README.md', '\tcat README.md', '- item\n\n      cat README.md', '1. item\n\n       cat README.md',
+      '| a |\n|---|\n    cat README.md', '> ## Run\n>     cat README.md', '-     cat README.md', '- item\n\n  Run:\n\n      cat README.md',
+      'Run:\r\n\r\n    cat README.md\r\n', '```sh\r\ncat README.md\r\n```\r\n', '-\n\n    cat README.md', 'Title\n--\n    cat README.md',
+      '| a | b |\n|---|---|\n| ` x | `cat README.md` |\n',
     ]) await unchanged(code)
+    strictEqual(await linkify('```\r\nx\r\n```\r\nREADME.md\r\n'), `\`\`\`\r\nx\r\n\`\`\`\r\n[README.md](${readme})\r\n`)
     strictEqual(await linkify('- item\n\n    README.md'), `- item\n\n    [README.md](${readme})`)
     strictEqual(await linkify('    cat README.md\n\nREADME.md'), `    cat README.md\n\n[README.md](${readme})`)
   })

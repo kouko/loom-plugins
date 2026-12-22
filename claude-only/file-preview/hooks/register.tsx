@@ -350,7 +350,7 @@ function renderDiff(
       // empty; a changed side is marked - or + and coloured.
       const { rows } = diffResult
       const half = Math.max(Math.floor((columns - 1) / 2), 2)
-      const gutter = String(Math.max(...rows.flatMap(r => [r.leftLine ?? 0, r.rightLine ?? 0]))).length + 1
+      const gutter = String(rows.reduce((max, r) => Math.max(max, r.leftLine ?? 0, r.rightLine ?? 0), 0)).length + 1
       const textColumns = Math.max(half - gutter, 1)
       const cell = (key: string, lines: string[], height: number, line?: number, color?: string) => (
         <Box width={half} height={height} flexDirection="row" {...(color ? { backgroundColor: color } : {})}>
