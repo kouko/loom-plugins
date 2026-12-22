@@ -35,6 +35,7 @@ Use loom-design:capture-intent for this bug: saved filters disappear after resta
 - [Intent template](templates/intent.md)
 - [Interview guidance](references/interview.md)
 - [Product questions and principles](references/product.md)
+- [Branch recovery](references/branch-recovery.md)
 
 ## Related skills
 

@@ -18,7 +18,8 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 10 | Paths use the skill's directory | Entry, What this station does |
 | 12, 37 | Read the station summary in full first | Entry, same place |
 | 14-19 | Document path delivery | Entry, unchanged |
-| 21-24 | Ask until clear, write, restate, hand on; roadmap owns planning; no design, plan or quality judgments | Entry, unchanged |
+| 21-24 | Ask only until clear; roadmap owns planning; no design, plan or quality judgments | Entry, What this station does |
+| 21-23 | Write the file, restate it in the user's words, hand on a confirmed intent | Covered by Entry Steps 2, 4 and 5, and `confirmation-ready-template.md` ("in the user's plain language") |
 | 28-33 | `kind:` meanings, change-id form, preserve shapes | Entry, What this station does |
 | 41-42 | Give the list when the user asks; legacy intent or changed requirements can add a stop | Entry, Decision points |
 | 44-47 | ① is one message: restatement, engineering one-way doors, new principles | Covered by Entry Decision points ① and Step 4 items 1-2, Product "Product principles" |
@@ -55,7 +56,7 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 101-102 | Omit for obvious engineering value | Entry, Step 2 |
 | 103-104 | Out of scope limits | Entry, Step 2 |
 | 105-107 | Open questions content; both kinds block; downstream questions go in the hand-off | Entry, Step 2 |
-| 109-114 | Tables and Mermaid allowed; Acceptance stays a list; diagrams at intent altitude; no identifiers in a product Problem, node ids included; text diagrams in chat | Entry, Step 2 |
+| 109-114 | Tables and Mermaid allowed; Acceptance stays a list; diagrams at intent altitude; no identifiers in a product Problem, node ids included; text diagrams in chat | Entry, Step 2; the ban on UI reactions and state transitions is stated for a diagram in any section |
 
 ## SKILL.md, Steps 2 and 3
 
@@ -112,12 +113,13 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 283-284 | List and flows stay outside the intent | Entry, "never in the intent"; Proposed outcome bars scenarios |
 | 287 | No `confirmed` without an answer | Entry, Step 4 gate |
 | 288-291 | One altitude pass; creates nothing new | Entry, Step 4 gate |
-| 293-295 | Authorisation text stays out of sections; `publication:` holds it | Entry, Step 4 gate |
+| 293-294 | Authorisation text stays out of sections | Entry, Step 4 gate |
+| 294-295 | `publication:` frontmatter holds the authorisation | Covered by Entry Step 5 item 1 and `templates/intent.md` |
 | 295-299 | One Constraints exception; direct request details go to JSON | Entry, Step 4 gate |
 | 299-300 | Only actual questions in the hand-off | Entry, question list, "and only those" |
 | 302-303 | Unknown surface needs `needs-design: yes`; internal files alone do not | Entry, Step 2 |
 | 305-306 | Only user-supplied product claims | Entry, Step 2 |
-| 306-308 | Open questions content; downstream in the hand-off | Entry, Step 2 (stated once) |
+| 306-308 | Open questions content; downstream in the hand-off | Entry, Step 2; the Step 5 hand-off list names them |
 | 309 | Altitude pass before confirmation | Entry, Step 4 gate, "Before sending the message" |
 | 309-314 | Material fork needs an explicit answer; reopen, stay `open`; `user-decided` versus `agent-decided` | Entry, Step 4 gate |
 | 315-317 | Never confirm for the user; rewrite on no; no limit on rounds | Entry, Step 4 gate |
@@ -166,7 +168,7 @@ Unchanged files, so not listed row by row: `references/second-vendor.md`,
 | 95-106 | Product and value pairs | Product |
 | 110-113 | Acceptance decidable in a clean environment; failing and passing example | Entry, Step 2, Acceptance |
 | 114-116 | No scenarios, UI placement, transitions or steps | Entry, Step 2, Acceptance and Proposed outcome |
-| 118-119 | Keep the list of questions with types | Entry, question list |
+| 118-119 | Keep the list of questions with types while asking | Interview, opening; format in Entry, question list |
 
 ## Unmapped, listed openly
 

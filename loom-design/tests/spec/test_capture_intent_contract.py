@@ -183,6 +183,8 @@ def test_product_rules_are_read_only_for_a_product_change() -> None:
     routes = [s for s in re.split(r"(?<=[.;])\s+", _flat(_text()))
               if "`references/product.md`" in s]
     assert routes and all("`kind: product`" in s for s in routes), routes
+    assert affirms(_flat(_section(_text(), STEP_1)), "`kind: product`",
+                   "`references/product.md`", "read")
     engineering_run = _text() + INTERVIEW.read_text(encoding="utf-8")
     assert "Product question bank" not in engineering_run
     assert "Value case question bank" not in engineering_run

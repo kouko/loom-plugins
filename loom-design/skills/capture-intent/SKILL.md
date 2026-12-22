@@ -18,9 +18,7 @@ basename) and absolute targets; otherwise show full absolute paths. Enclose
 targets with spaces in angle brackets: `[doc.md](</worktree name/doc.md>)`. Preserve bundled references, stored
 relative paths, quoted examples and incidental filenames.
 
-Ask only until the wanted outcome is clear, write
-`docs/loom/intent/<change-id>.md`, restate it in the user's words, then hand a
-confirmed intent onward. Planning owner: `loom-workflow:roadmap`.
+Ask only until the wanted outcome is clear. Planning owner: `loom-workflow:roadmap`.
 Do not design, plan, or request user quality judgments.
 
 `kind: product` changes what a user reads, types, or sees happen;
@@ -114,9 +112,10 @@ Use only user-supplied product claims: add no product nouns, interfaces, states,
 scope dimensions, or guarantees.
 
 Any section may use a Markdown table or a Mermaid `flowchart` when it reads more
-easily. Acceptance stays a numbered list, a diagram keeps its section's limits,
-and a product Problem's Mermaid node ids hold no identifiers either. In chat,
-show text tables or text diagrams, not Mermaid: a terminal shows it as raw code.
+easily. Acceptance stays a numbered list, a diagram in any section shows no UI
+reactions or state transitions, and a product Problem's Mermaid node ids hold no
+identifiers either. In chat, show text tables or text diagrams, not Mermaid: a
+terminal shows it as raw code.
 
 <!-- gate: capture-intent.product-problem-plain-words -->
 <!-- `gate:` markers are prose gates this station must follow, not checker rule ids. -->
@@ -225,9 +224,8 @@ Open questions, stop confirmation, and the intent must remain `open`. Only an
 explicit answer makes it `user-decided`. Implementation-only choices defer as
 `agent-decided`.
 
-Publication and second-reviewer authorisation never enter the intent's sections;
-publication lives in the `publication:` frontmatter line. The sole exception, in
-Constraints when plan is skipped, is
+Publication and second-reviewer authorisation never enter the intent's sections.
+The sole exception, in Constraints when plan is skipped, is
 `- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
 selected family; a direct request's verbatim quote, target and final
 `selected_executor` belong in JSON `authorization_source` at dispatch.
@@ -285,5 +283,6 @@ hand-off message holds:
   record in the spec. With `needs-design: no`, a non-empty list still makes
   `loom-code:write-plan` write a spec (`spec-minimal`); an empty list forces no
   spec and adds nothing here;
-- where decision point ② happens. An engineering change has no further stop
+- any downstream spec or engineering questions;
+- where decision point ② happens, or that an engineering change has no stop
   until acceptance.

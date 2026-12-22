@@ -2,7 +2,8 @@
 
 Ask one question at a time and let the answer choose the next one. Reject
 an aspiration offered as an answer: when the reply stays abstract, ask for
-an example rather than accepting confidence as evidence.
+an example rather than accepting confidence as evidence. As you ask, keep the
+two lists Step 4 describes.
 
 A question bank fills gaps; it is not a checklist or a quota. Existing
 conversation and evidence may already be sufficient.
