@@ -588,10 +588,15 @@ def check_adversarial_proportionate(
     return problems
 
 
+def collected_nothing(returncode: int, output: str) -> bool:
+    """Whether a pytest run reports 0 tests, with none skipped or deselected."""
+    return returncode == 5 and bool(re.search(r"(?m)^(collecting \.{3} )?collected 0 items *$", output))
+
+
 def declared_tests(repo: Path, path: str, source: str | None, command: str) -> bool | None:
     """Whether pytest collects a test from a Python file that only imports,
     defines and assigns (or is a conftest.py), so running it bare checks
-    nothing; False makes it a support file, which can never pass. None: the
+    nothing; False makes it a support file, which need not be supplied. None: the
     file does more, or pytest could not tell. Pytest runs under the interpreter
     of the Python `command`; it imports the file and runs no test.
     Accepted limit: a check hidden in an assignment's call is not noticed."""
@@ -613,8 +618,9 @@ def declared_tests(repo: Path, path: str, source: str | None, command: str) -> b
             text=True, errors="replace", timeout=60)
     except (SyntaxError, ValueError, RecursionError, OSError, subprocess.TimeoutExpired):
         return None
-    none = result.returncode == 5 and re.search(r"\bcollected 0 items *$", result.stdout, re.M)
-    return False if none else True if result.returncode == 0 else None
+    if collected_nothing(result.returncode, result.stdout):
+        return False
+    return True if result.returncode == 0 else None
 
 
 def stored_probe_programs(repo: Path, head_sha: str, change_id: str) -> int:

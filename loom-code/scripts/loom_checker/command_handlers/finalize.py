@@ -25,6 +25,7 @@ from loom_checker.probes import NO_PACKAGE_TESTS
 from loom_checker.probes import PROBE_RUN_TIMEOUT
 from loom_checker.probes import argv_for
 from loom_checker.probes import check_adversarial_proportionate
+from loom_checker.probes import collected_nothing
 from loom_checker.probes import committed_probe_programs
 from loom_checker.probes import declared_test_command
 from loom_checker.probes import declared_tests
@@ -365,15 +366,12 @@ def _input_problems(
             elif not runs_pytest(command) and declared_tests(repo, artifact, source, command):
                 yield ("finalize.adversarial", f"{artifact} holds tests that a bare python run "
                        f"never calls; record `python -m pytest {artifact}`")
-    python = next((command for command, artifact, how in valid.adversarial
-                   if how["route"] == "direct" and artifact.endswith(".py")), "python3")
-
-    def demanded(paths: list[str]) -> list[str]:  # unsupplied and not a support file
-        return [path for path in sorted(set(paths).difference(valid.supplied)) if declared_tests(
-            repo, path, git_maybe(repo, "show", f"{head_sha}:{path}"), python) is not False]
-
     if "adversarial" not in skip:
-        unsupplied = demanded([*committed_probe_programs(repo, head_sha, change_id), *graduated])
+        python = next((command for command, artifact, how in valid.adversarial
+                       if how["route"] == "direct" and artifact.endswith(".py")), "python3")
+        own = {*committed_probe_programs(repo, head_sha, change_id), *graduated}
+        unsupplied = [path for path in sorted(own.difference(valid.supplied)) if declared_tests(
+            repo, path, git_maybe(repo, "show", f"{head_sha}:{path}"), python) is not False]
         if unsupplied:
             yield ("finalize.adversarial",
                    f"every adversarial program this change stored or graduated must be "
@@ -385,8 +383,7 @@ def _input_problems(
         return
     valid.digest = digest
     try:
-        # A support file supplied by mistake fails, yet could never pass if demanded.
-        dropped = demanded(_failed_programs(repo, digest))
+        dropped = sorted(set(_failed_programs(repo, digest)).difference(valid.supplied))
     except ValueError as exc:
         yield "finalize.adversarial", str(exc)
         return
@@ -557,7 +554,7 @@ def _write_json(target: Path, value: object) -> None:
 
 
 class _NeverStarted(Exception):
-    """The command could not be launched, so it says nothing about its program."""
+    """The command was not launched or collected no test: it judged no program."""
 
 
 def _run_command(
@@ -565,8 +562,8 @@ def _run_command(
     kind: str, command: str, artifact: str, how: dict,
 ) -> tuple[dict, str | None]:
     """Run one command and judge it: its evidence fields, and why it did not
-    pass or None. Raises `_NeverStarted` when the launch itself failed; any
-    other exception happened after the program started."""
+    pass or None. Raises `_NeverStarted` when the launch failed or pytest found
+    no test; any other exception happened after the program started."""
     try:
         holder = tempfile.TemporaryDirectory()
     except OSError as exc:
@@ -589,6 +586,8 @@ def _run_command(
         output = completed.stdout or ""
         evidence: dict = {}
         failure = None
+        if pytest_probe and collected_nothing(completed.returncode, output):
+            raise _NeverStarted(f"`{command}` exited 5: pytest collected no test")
         if completed.returncode != 0:
             failure = f"`{command}` exited {completed.returncode}"
         elif kind == "adversarial" and how["route"] != "direct":

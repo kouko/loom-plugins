@@ -60,19 +60,24 @@ def failed_lists(repo: Path) -> list[Path]:
     return sorted((repo / ".git/loom/failed-programs").glob("*"))
 
 
-@pytest.mark.parametrize("replacement", [[item(OTHER)], [NO_PROGRAM]], ids=["swapped", "dropped"])
-def test_failed_program_replaced_refused(tmp_path: Path, replacement: list) -> None:
+@pytest.mark.parametrize("failing, replacement", [
+    (item(FAILING), [item(OTHER)]), (item(FAILING), [NO_PROGRAM]),
+    (item(f"{PROBES}/own.py", "python3 -m pytest -o python_functions=check_ {}"), [item(OTHER)]),
+], ids=["swapped", "dropped", "own-test-names"])
+def test_failed_program_replaced_refused(tmp_path: Path, failing: dict, replacement: list) -> None:
     repo = suite_repo(tmp_path)
-    first = finalize(repo, review_input(tmp_path, PASSING, [item(FAILING)]))
+    if failing != item(FAILING):
+        land(repo, failing["artifact"], "# concern: x\ndef check_value():\n    assert 1 == 2\n")
+    first = finalize(repo, review_input(tmp_path, PASSING, [failing]))
     assert first.returncode == 1 and "exited 1" in first.stderr
 
     swapped = finalize(repo, review_input(tmp_path, PASSING, replacement))
 
     assert swapped.returncode == 1, "a failed program was swapped for a passing one"
     assert "BLOCK finalize.adversarial" in swapped.stderr
-    assert FAILING in swapped.stderr and "supply it again or fix it through Build" in swapped.stderr
-    assert "started" not in swapped.stderr
-    assert not attested(repo)
+    assert f"{failing['artifact']} ran and did not pass on this same content" in swapped.stderr
+    assert "supply it again or fix it through Build" in swapped.stderr
+    assert "started" not in swapped.stderr and not attested(repo)
 
 
 def test_failed_native_result_dropped_refused(tmp_path: Path, monkeypatch) -> None:
