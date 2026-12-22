@@ -1,0 +1,125 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-22-simplify-loom-code-skills",
+  "content_digest": "1aa74d797f6459f7c15f4e22527bd6b7a40cd373",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
+        "ran_at": "2026-12-22T10:15:43.242921+00:00",
+        "content_digest": "1aa74d797f6459f7c15f4e22527bd6b7a40cd373"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python3 -m pytest loom-code/tests/test_dispatch_profile_contract.py",
+      "artifact": "loom-code/tests/test_dispatch_profile_contract.py",
+      "result": "pass",
+      "command_digest": "29ff4fdfc37a54988fcecd4ad96a0dd34a787983b8ab9108120f898aa3c97c8f"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "a0642c94642a5a24f",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "3ac512b58a2fb9671466da19c9c9ed5000905019",
+      "review_target_sha": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/references/dispatch-profile.md :: Repair missing evidence before execution when you can; otherwise omit",
+          "text": "'otherwise omit task_evidence' can be read as dropping proven predicates too.",
+          "fix": "Say to leave out the unsupported fields and omit the object only when no field can be established."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/build/references/antigravity-tools.md:73",
+          "text": "Host guides still name the profile's 'atomic host fallback', whose heading was removed.",
+          "fix": "Point to the 'Apply the result' section in every copy."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/skills/write-plan/SKILL.md:119",
+          "text": "The station starts at Step 0b although Step 0 was deleted; the instruction still works.",
+          "fix": "Rename the heading to Step 0 and update its mention."
+        }
+      ]
+    },
+    {
+      "reviewer": "a51fcb388b6bea90d",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "3ac512b58a2fb9671466da19c9c9ed5000905019",
+      "review_target_sha": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-code/skills/write-plan/SKILL.md:119",
+          "text": "The station starts at Step 0b although Step 0 was deleted; the instruction still works.",
+          "fix": "Rename the heading to Step 0 and update its mention."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "868d5076cc5c3e73826476b9378fd0a7e13f624c",
+  "tested_commit": "4074421cd19ca355cd88da3bf66c3269b9bd4ef7",
+  "reviewed_commit": "daa7e1d443e92d7d5122a90c9cf40a8cabbe1d22",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    },
+    {
+      "acceptance": 10,
+      "status": "works"
+    }
+  ]
+}
