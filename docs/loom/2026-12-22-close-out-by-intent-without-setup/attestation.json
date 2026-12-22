@@ -1,0 +1,90 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-22-close-out-by-intent-without-setup",
+  "content_digest": "3ac20d5e4ef61efff9e5a06f984b8beb16ada494",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "a371677e98e2b5aa570a09422acf0dcb12b5931a",
+        "ran_at": "2026-12-22T08:37:16.903893+00:00",
+        "content_digest": "3ac20d5e4ef61efff9e5a06f984b8beb16ada494"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_ship_close_out.py",
+      "artifact": "loom-code/tests/test_ship_close_out.py",
+      "result": "pass",
+      "command_digest": "bd6ac45a6ce24f38644f782b1ac7814ca0863e9df8fd6a555ac7a1a1614fa648"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "final-skill-reviewer",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/skills/ship/references/close-out.md :: On ordinary acceptance, run land without `--close-out`.",
+          "text": "suggestion (non-blocking): The text does not say that step 7 and the final report still follow once the maintainer answers yes. A careful reader continues in order, and land still removes the branches, so nothing merges wrongly.",
+          "fix": "Extend the sentence: 'On ordinary acceptance, run land without `--close-out`, then continue with step 7 and the final report.'"
+        },
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/skills/closing-review/references/acceptance.md :: except in a Ship close-out, which requires it; this differs from a user skip or automatic narrow simplification",
+          "text": "nitpick (non-blocking): 'this' can refer to the omission or to the close-out exception. close-out.md step 2 settles it, because it exempts a recorded skip and the narrow-change rule.",
+          "fix": "Write: 'except in a Ship close-out, which requires it unless its skip is recorded or the narrow-change rule applies.'"
+        }
+      ]
+    },
+    {
+      "reviewer": "final-code-reviewer",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "0a1d7d0f4b4c2a9751d8a48d849b78fe30e1312c",
+  "tested_commit": "a371677e98e2b5aa570a09422acf0dcb12b5931a",
+  "reviewed_commit": "704032b2ea934abfa0247090b2410f7fc6243524",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "partly"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

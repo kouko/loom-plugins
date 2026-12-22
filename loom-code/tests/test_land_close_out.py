@@ -21,6 +21,7 @@ from test_land_merge import REMINDER, git, invoke
 SKIP = "skipped-by-instruction: acceptance-test 2026-12-21"
 STORE = "docs/loom/change"
 REVIEW_NEXT = "; next: Obtain missing or stale verification through loom-code:closing-review"
+REPORT_NEXT = "; next: Run loom-code:closing-review with acceptance testing for the missing report"
 ASK_NEXT = "; next: Stop before the merge and ask the maintainer the acceptance question"
 
 
@@ -118,8 +119,8 @@ def test_land_close_out_merges_when_recorded_facts_pass(
                          ("prose", "The user runs `tool` and sees a greeting."),
                          ("short-arrow", "- 輸入 q → 離開"))],
     pytest.param(change(risks=f"```\n{SKIP}\n```"), "no acceptance test report and no recorded skip",
-                 ASK_NEXT, id="quoted-skip"),
-    pytest.param(change(), "no acceptance test report and no recorded skip", ASK_NEXT,
+                 REPORT_NEXT, id="quoted-skip"),
+    pytest.param(change(), "no acceptance test report and no recorded skip", REPORT_NEXT,
                  id="no-report"),
 ])
 def test_land_close_out_refuses_each_recorded_blocker(
@@ -130,6 +131,16 @@ def test_land_close_out_refuses_each_recorded_blocker(
     assert err.startswith(f"BLOCK land.merge: close-out refused: {reason}"), err
     assert hint in err, err
     assert calls.calls == []
+
+
+# A6 positive: wrapped_na_reason_is_not_called_a_flow
+def test_wrapped_na_reason_is_not_called_a_flow(tmp_path: Path, monkeypatch) -> None:
+    prepare = change(verdicts=("works",), spec="N/A — the change edits prose, so there is\nno interface")
+    rc, _out, err, calls = close_out(tmp_path, monkeypatch, prepare)
+    assert rc == 1 and calls.calls == []
+    assert ("close-out refused: the spec defines a UI flow or its UI flows section is more than "
+            "one `N/A` line") in err, err
+    assert "naming everything still open" in err, err
 
 
 def test_land_close_out_reads_the_committed_skip_only(tmp_path: Path, monkeypatch) -> None:

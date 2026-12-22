@@ -230,9 +230,9 @@ including non-required checks, with at most 360 pending 10-second waits; network
 calls and other stages add elapsed time. Failed/cancelled/action-required checks
 refuse the merge. Absent/stale local verification is disclosed after merge,
 not a gate that prevents it; no registered checks is not proof of testing.
---close-out, for a registered close-out request, also refuses before the PR
-lookup unless verification is valid, the spec defines no UI flow, and the
-attestation records at least one Acceptance status, all works, or, with no
+--close-out, for a close-out request, also refuses before the PR lookup unless
+verification is valid, the spec's UI flows section is empty or one `N/A` line,
+and the attestation records at least one Acceptance status, all works, or, with no
 report, the acceptance test was skipped by a recorded instruction or the
 narrow-change rule. It reads facts committed at HEAD, never the report's Markdown.
 See open-pr --help for the body heading order and content requirements.

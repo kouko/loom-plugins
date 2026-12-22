@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.108.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.109.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -59,9 +59,14 @@ flowchart TD
   attestation として生成されます。
 - **Ship** — ブランチを push し、PR を開き、必須チェックを確認します（③）。
   PR を開いただけではマージされません。Ship は、あなたが結果を受理した
-  後にだけ land コマンドでマージします。自分の指示ファイルに登録した締めくくりの
-  言い回しは、その受理を前もって伝えたものとして扱われ、足りない検証を済ませて
-  からマージと後片付けまで進みます。登録がなければ何も変わりません。
+  後にだけ land コマンドでマージします。変更をマージまで仕上げてほしいと
+  頼めば、言い回しを問わず、設定なしで、その受理を前もって伝えたものとして
+  扱われ、残りのステップをすべて済ませてからマージと後片付けまで進みます。
+  チェックの失敗は Ship が修復します。意図がはっきりしないとき、合格していない
+  Acceptance 行があるとき、仕様に UI フローがあるとき、またはレポートが既存データへの
+  影響、動かなくなった機能、変更がもたらす害、Acceptance 行に関する疑問を示すときは、
+  先に確認します。レポートの疑問がこれらに当たるかどうか判断できないときも確認します。
+  レポートのその他の疑問は、マージ後に一覧で伝えます。
 - **Maintain** — 進行中の未マージ変更の外で起き、ユーザーからのバグ修正依頼
   ではないアラート・CI やリグレッションの失敗・障害を、一致する open な
   intent に結び付けるか新しい intent を作り、`write-plan` に渡します。
@@ -74,7 +79,7 @@ flowchart TD
 | [`write-plan`](skills/write-plan/README.md) | 確認済みの intent を `docs/loom/<change-id>/plan.md` に変える：ファイル、担当する Acceptance 行、テストケース、リスクを持つ wave 分けされたタスク。`loom-design` がなければ ① を自分で行う。 |
 | [`build`](skills/build/README.md) | タスクごとに implementer を 1 つ割り当て、テストファーストで plan を実装し、最後に adversary と package テスト一式を走らせる。これらが通るまで引き渡さない。 |
 | [`closing-review`](skills/closing-review/README.md) | Build の確認を通った内容にクロージングレビュー（レビュアー、必要に応じて acceptance testing）を行い、`docs/loom/<change-id>/attestation.json` を生成する。 |
-| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理または登録済みの締めくくりの言い回しの後に land でマージする。 |
+| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理、またはマージまで仕上げる依頼の後に land でマージする。 |
 | [`maintain`](skills/maintain/README.md) | 進行中の未マージ変更の外で起きた障害を再現し、一致する open な intent に結び付けるか新しく作り、`write-plan` に渡す。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 一般的な Loom の依頼に合うステーションを選ぶ任意のルーター。各ステーションは引き続き直接呼び出せる。 |
 | [`external-review`](skills/external-review/README.md) | 同意を得た外部レビューを明示的なモデルと effort で実行する。呼び出し元の review skill が基準と verdict の検証を保つ。 |
@@ -98,7 +103,8 @@ flowchart TD
 reviewer-count` がブランチ全体の差分から計算します — 狭く低リスクな変更なら
 1 人、それ以外や判定できないときは 2 人です。**closing-review はこの検証済みの
 reviewer-count 結果を使用します**。acceptance testing が行われるのは、Acceptance
-行を機械的に判定できないときだけです。
+行を機械的に判定できないときと、マージまで仕上げる依頼に必要なレポートがまだ
+ないときだけです。
 
 ## 訊かれる 3 つの質問
 

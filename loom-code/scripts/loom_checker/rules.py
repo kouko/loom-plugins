@@ -190,8 +190,8 @@ RULES: list[tuple[str, str]] = [
         "headings, one open PR whose head is HEAD, every check passed (not only required "
         "ones), and a MERGEABLE state other than BLOCKED, DIRTY, BEHIND, UNSTABLE, or DRAFT. "
         "No attestation is required; an absent or stale one is printed after the merge. "
-        "With --close-out, land also refuses unless verification is valid, the spec defines no "
-        "UI flow, and the attestation records at least one Acceptance status, all works, or, "
+        "With --close-out, land also refuses unless verification is valid, the spec's UI "
+        "flows section is empty or one `N/A` line, and the attestation records at least one Acceptance status, all works, or, "
         "with no report, the acceptance test was skipped by a recorded instruction or the "
         "narrow-change rule.",
     ),

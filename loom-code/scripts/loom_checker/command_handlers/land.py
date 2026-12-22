@@ -1003,9 +1003,14 @@ CLOSE_OUT_REVIEW_NEXT = (
     "Obtain missing or stale verification through loom-code:closing-review, then run land "
     "again; never merge outside land."
 )
+CLOSE_OUT_NO_REPORT = "no acceptance test report and no recorded skip"
+CLOSE_OUT_REPORT_NEXT = (
+    "Run loom-code:closing-review with acceptance testing for the missing report, then run "
+    "land again; never merge outside land."
+)
 CLOSE_OUT_ASK_NEXT = (
-    "Stop before the merge and ask the maintainer the acceptance question about this "
-    "blocker; never merge outside land."
+    "Stop before the merge and ask the maintainer the acceptance question, naming "
+    "everything still open; never merge outside land."
 )
 
 
@@ -1027,7 +1032,7 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
     manifest = load_manifest()
     if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
         if not _acceptance_test_skipped(repo, change_id, head):
-            return "no acceptance test report and no recorded skip"
+            return CLOSE_OUT_NO_REPORT
     else:
         attestation = json.loads(
             artifact_text(manifest, "attestation", change_id, repo, commit=head) or "{}")
@@ -1041,7 +1046,8 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
     flows = HTML_COMMENT.sub(" ", parse_document(spec)[1].get("UI flows", "")).strip()
     # Anything beyond one `N/A` line may describe a flow, so the maintainer decides.
     if flows and not re.fullmatch(r"(?:[-*+]\s+)?N/A\b.*", flows):
-        return "the spec defines a UI flow, which no recorded status covers"
+        return ("the spec defines a UI flow or its UI flows section is more than one `N/A` "
+                "line; no recorded status covers it")
     return None
 
 
@@ -1089,7 +1095,9 @@ def _merge_preconditions(
             return _block(f"close-out refused: verification {status}", err, CLOSE_OUT_REVIEW_NEXT)
         blocker = _close_out_blocker(repo, change_id, head)
         if blocker:
-            return _block(f"close-out refused: {blocker}", err, CLOSE_OUT_ASK_NEXT)
+            next_step = (CLOSE_OUT_REPORT_NEXT if blocker == CLOSE_OUT_NO_REPORT
+                         else CLOSE_OUT_ASK_NEXT)
+            return _block(f"close-out refused: {blocker}", err, next_step)
 
     # (3) exactly one open PR for this branch against the default base
     base_result = _read(

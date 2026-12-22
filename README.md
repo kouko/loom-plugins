@@ -15,7 +15,7 @@ Claude Code-only mod, `file-preview`:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.32.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.108.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-code`](loom-code/README.md) | 3.109.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.38.1 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](file-preview/README.md) | 0.2.1 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
@@ -59,13 +59,14 @@ flowchart TD
   package suite, which must pass before hand-off.
   `closing-review` then dispatches the checker-computed number of fresh-context
   reviewers (two unless the change is narrow and low-risk) and an acceptance
-  tester when an acceptance line cannot be checked mechanically. Passing
+  tester when an acceptance line cannot be checked mechanically or a request to
+  finish the change through its merge still needs the report. Passing
   evidence becomes an attestation bound to the reviewed content.
 - **③ Acceptance** — `ship` pushes the branch, opens the PR and verifies
   checks; you accept the change, through the acceptance test report when one was
-  required. Opening the PR never merges it. A close-out phrase you registered in
-  your own instructions counts as that acceptance in advance: `ship` then
-  verifies, merges and cleans up in one request.
+  required. Opening the PR never merges it. Asking, in any words, to
+  finish the change through its merge counts as that acceptance in advance:
+  `ship` then runs the remaining steps, merges and cleans up in one request.
 - **Maintain** — `maintain` attaches an incident to a matching open intent, or
   creates one, and hands it to `write-plan`.
 
@@ -77,7 +78,7 @@ points or run on demand.
 | Tool | When it is used in the flow | What it does |
 | --- | --- | --- |
 | [`roadmap`](loom-workflow/skills/roadmap/README.md) | On demand for staged project work | Owns optional ordinary project planning and its evidence-backed current summary. |
-| [`git-memory`](loom-workflow/skills/git-memory/README.md) | Before every commit at any station (intent, plan, build, attestation); at [`ship`](loom-code/skills/ship/README.md) when the PR is created; and before [`ship`](loom-code/skills/ship/README.md) merges the PR through land, after your acceptance or a registered close-out phrase | Classifies decision, learning and gotcha memory for commits and the PR body. |
+| [`git-memory`](loom-workflow/skills/git-memory/README.md) | Before every commit at any station (intent, plan, build, attestation); at [`ship`](loom-code/skills/ship/README.md) when the PR is created; and before [`ship`](loom-code/skills/ship/README.md) merges the PR through land, after your acceptance or your request to finish and merge the change | Classifies decision, learning and gotcha memory for commits and the PR body. |
 | [`loom-memory`](loom-workflow/skills/loom-memory/README.md) | Before the branch closes, when a lesson is worth keeping (on request or by agent judgment; no station calls it) | Records a durable lesson the branch taught in the repository memory store. |
 | [`independent-advisor`](loom-workflow/skills/independent-advisor/README.md), [`handoff`](loom-workflow/skills/handoff/README.md), [`recap-state`](loom-workflow/skills/recap-state/README.md) | On demand, not tied to a station | Second opinions, cross-session handoff and in-session recaps. |
 | [`project-retro`](loom-workflow/skills/project-retro/README.md), [`skill-retro`](loom-workflow/skills/skill-retro/README.md) | On demand, not tied to a station | [`project-retro`](loom-workflow/skills/project-retro/README.md) reviews one coding session for project development improvements; [`skill-retro`](loom-workflow/skills/skill-retro/README.md) mines multiple sessions for skill improvement proposals. |
@@ -107,7 +108,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.108.0. Five stations carry one change from plan to PR with
+Version 3.109.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All sixteen CLI commands define optional advisory next steps; five have direct
 JSON modes and two have checked station consumers. Advice changes neither

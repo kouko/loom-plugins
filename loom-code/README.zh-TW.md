@@ -10,7 +10,7 @@
 > 自己決定並記下理由。品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是
 > 審的 agent。
 
-**版本**：3.108.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.109.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -51,9 +51,12 @@ flowchart TD
   對這份已檢查的內容跑一次收尾審查；`NEEDS_REVISION` 把發現退回 `build`，通過的證據會產生為一份
   綁定受審功能內容的 attestation。
 - **Ship** —— push 分支、開 PR、確認必要的 checks（③）。開 PR 本身不會合併：
-  Ship 只在你接受結果之後，才透過 land 指令合併。你在自己的指示檔登記過的收尾
-  說法，等於預先接受：流程會先補做缺少的驗證，再做到合併與清理完成。沒有登記
-  說法時，一切照舊。
+  Ship 只在你接受結果之後，才透過 land 指令合併。你要求把這次變更
+  做到合併，不論怎麼說、也不用任何設定，都等於預先接受：流程會走完剩下的每個
+  步驟，再合併並清理。檢查沒通過時流程會自行修復；意思不清楚、有 Acceptance
+  沒通過、規格定義了介面流程，或報告指出既有資料受影響、原本能用的功能壞了、變更帶來
+  危害，或有關於 Acceptance 的疑問時，會先問你；
+  無法判斷報告中的疑問是否屬於這些情況時，也會先問。報告中的其他疑問會在合併後列出。
 - **Maintain** —— 在進行中未合併變更之外發生、且不是使用者要求修 bug 的告警、
   CI 或回歸失敗、事故，會掛到相符的 open intent 上，沒有就新建一份，再交給
   `write-plan`。使用者要求修 bug 時從入口站開始。
@@ -65,7 +68,7 @@ flowchart TD
 | [`write-plan`](skills/write-plan/README.md) | 把確認過的 intent 變成 `docs/loom/<change-id>/plan.md`：分 wave 的任務，各帶檔案、負責的 Acceptance 行、測試案例與風險。沒裝 `loom-design` 時自己跑 ①。 |
 | [`build`](skills/build/README.md) | 每個任務派一個 implementer，以測試先行實作 plan，最後跑 adversary 與完整 package 測試，全數通過才交出。 |
 | [`closing-review`](skills/closing-review/README.md) | 對通過 Build 檢查的內容跑收尾審查——審查者，視需要加 acceptance testing——並產生 `docs/loom/<change-id>/attestation.json`。 |
-| [`ship`](skills/ship/README.md) | 驗證 attestation、push、開 PR、確認必要的 checks（決策點 ③）。開 PR 不等於合併；在你接受或說出登記過的收尾說法之後，才透過 land 合併。 |
+| [`ship`](skills/ship/README.md) | 驗證 attestation、push、開 PR、確認必要的 checks（決策點 ③）。開 PR 不等於合併；在你接受結果或要求把變更做到合併之後，才透過 land 合併。 |
 | [`maintain`](skills/maintain/README.md) | 重現發生在進行中未合併變更之外的事故，掛到相符的 open intent 或新建一份，再交給 `write-plan`。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 選配的入口路由，替一般 Loom 請求挑站；每個站仍可直接呼叫。 |
 | [`external-review`](skills/external-review/README.md) | 經同意後，以明確的模型與 effort 執行外部審查；呼叫它的審查 skill 保留自己的標準與 verdict 檢查。 |
@@ -86,7 +89,8 @@ flowchart TD
 
 審查者人數不是 agent 自己選的：`loom_checker.py reviewer-count` 依整條分支的
 差異計算 —— 範圍窄且低風險的變更一位，其他情況或無法判斷時兩位。**closing-review 使用這個已驗證的
-reviewer-count 結果**。只有當某行 Acceptance 無法機械判定時才會做 acceptance testing。
+reviewer-count 結果**。只有當某行 Acceptance 無法機械判定，
+或你要求把變更做到合併、但還缺驗收報告時，才會做 acceptance testing。
 
 ## 會問你的三個問題
 

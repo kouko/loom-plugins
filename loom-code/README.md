@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.108.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.109.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -58,10 +58,15 @@ from this change flow; see their descriptions below.
   bound to the reviewed functional content.
 - **Ship** — pushes the branch, opens the PR and verifies required checks
   (③). Opening the PR never merges it: Ship merges, through the land
-  command, only after you accept the result. A close-out phrase you registered
-  in your own instructions counts as that acceptance in advance: Ship obtains
-  any missing verification, then merges and cleans up; without a registered
-  phrase, nothing changes.
+  command, only after you accept the result. Asking, in any words, to
+  finish the change through its merge counts as that acceptance in advance, with
+  no setup: Ship runs every remaining step, then merges and cleans up. It
+  repairs failed checks itself, and asks first when your meaning is unclear, an
+  Acceptance line has not passed, the spec defines a UI flow, or the report shows
+  an effect on your existing data, something that stopped working, a harm the
+  change introduces, or a question about an Acceptance line. It also asks when
+  it is unclear whether a question in the report is one of these, and lists the
+  report's other questions after the merge.
 - **Maintain** — outside an active unmerged change, an alert, CI or regression
   failure, or incident that arrives without a user's request to fix a bug is
   attached to a matching open intent, or a new one is created, and handed to
@@ -74,7 +79,7 @@ from this change flow; see their descriptions below.
 | [`write-plan`](skills/write-plan/README.md) | Turn a confirmed intent into `docs/loom/<change-id>/plan.md`: waved tasks with files, owned Acceptance lines, test cases and risk. Runs ① itself when `loom-design` is absent. |
 | [`build`](skills/build/README.md) | Implement the plan test-first, dispatching one implementer per task, then run the adversary and the complete package suite, which must pass before hand-off. |
 | [`closing-review`](skills/closing-review/README.md) | Run the closing review — reviewers and acceptance testing as needed — on content that passed Build's checks, and generate `docs/loom/<change-id>/attestation.json`. |
-| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or a registered close-out phrase. |
+| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or your request to finish and merge the change. |
 | [`maintain`](skills/maintain/README.md) | Reproduce an incident outside an active unmerged change, attach it to a matching open intent or create one, and hand it to `write-plan`. |
 | [`using-loom-code`](skills/using-loom-code/README.md) | Optional router that picks the station for a general Loom request; every station stays directly callable. |
 | [`external-review`](skills/external-review/README.md) | Run a consented outside review with an explicit model and effort; the calling review skill keeps its criteria and verdict checks. |
@@ -96,7 +101,8 @@ The stations dispatch these agents; none reviews its own work.
 The checker computes the reviewer count from the whole branch delta; closing
 review uses its checked `reviewer-count` observation — one for a narrow,
 low-risk change, two otherwise or when it cannot tell. Acceptance testing happens
-only when an Acceptance line cannot be settled mechanically.
+only when an Acceptance line cannot be settled mechanically, or when a request
+to finish the change through its merge still needs the report.
 
 ## The three questions you are asked
 
