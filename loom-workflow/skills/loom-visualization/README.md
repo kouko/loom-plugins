@@ -10,7 +10,7 @@ Use this for prose explanations and reports, and when a comparison, decision, fl
 
 ## What you get
 
-Common plain-language guidance preserves necessary context, exact payloads, role distinctions and verification limits before shortening. Real decisions retain meaningful alternatives; routine replies need no artificial menu. Requested recaps and required progress/confirmation remain. Useful visuals still follow the information and client; a separate page mode can turn already documented reasoning into a standalone HTML page.
+Common plain-language guidance preserves necessary context, exact payloads, role distinctions and verification limits before shortening. Real decisions retain meaningful alternatives; routine replies need no artificial menu. Requested recaps and required progress/confirmation remain. Useful visuals follow the information and its destination; a separate page mode can turn already documented reasoning into a standalone HTML page.
 
 ## How to use
 
