@@ -250,9 +250,11 @@ The file package.json has config
 
 describe('linkifyText', () => {
   const cwd = '/home/user/project'
-  const existing = new Set(['/home/user/project/README.md', '/home/user/project/src/index.ts', '/home/user/project/package.json'])
+  const existing = new Set(['/home/user/project/README.md', '/home/user/project/src/index.ts', '/home/user/project/package.json',
+    '/home/user/project/my docs/a b.md', '/home/user/project/a (1).md', '/home/user/project/100%.md', '/home/user/project/a%20b.md',
+    '/home/user/notes/a.md'])
   const stat = async (p: string) => existing.has(p)
-  const linkify = async (text: string) => linkifyText(text, await findFileRefs(text, cwd, stat))
+  const linkify = async (text: string) => linkifyText(text, await findFileRefs(text, cwd, stat, undefined, '/home/user'))
   const readme = 'file:///home/user/project/README.md#L1'
 
   test('four-forms-linked-label-unchanged', async () => {
@@ -305,5 +307,71 @@ describe('linkifyText', () => {
 
   test('missing-path-left-plain', async () => {
     strictEqual(await linkify('open src/gone.ts and README.md'), `open src/gone.ts and [README.md](${readme})`)
+  })
+
+  // Each text also names the file in prose, so its path is a known reference.
+  const unchanged = async (code: string) => strictEqual(await linkify(`README.md\n\n${code}`), `[README.md](${readme})\n\n${code}`)
+
+  test('command-span-identical', async () => {
+    for (const code of ['`git diff README.md HEAD`', '``cat README.md:3 `x` ``', '`cat\nREADME.md`', '`[x](README.md)`', '[0, 5) `a[i](README.md)`']) {
+      await unchanged(code)
+    }
+  })
+
+  test('indented-long-open-fences-identical', async () => {
+    for (const code of [
+      '- item\n  ```sh\n  cat README.md\n  ```', '1. ```\n   cat README.md\n   ```', '> ```\n> cat README.md\n> ```',
+      '````md\n```\ncat README.md\n```\ncat README.md\n````', '```\n    ```\ncat README.md\n```',
+      '```sh\ncat README.md', '~~~\n```\ncat README.md\n',
+    ]) await unchanged(code)
+  })
+
+  test('indented-code-identical', async () => {
+    for (const code of [
+      '    cat README.md\n\n    cat README.md', '\tcat README.md', '- item\n\n      cat README.md', '1. item\n\n       cat README.md',
+    ]) await unchanged(code)
+    strictEqual(await linkify('- item\n\n    README.md'), `- item\n\n    [README.md](${readme})`)
+    strictEqual(await linkify('    cat README.md\n\nREADME.md'), `    cat README.md\n\n[README.md](${readme})`)
+  })
+
+  test('span-path-line-linked', async () => {
+    const at12 = 'file:///home/user/project/src/index.ts#L12'
+    strictEqual(await linkify('`src/index.ts:12` ``src/index.ts#L12-L14``'), `[\`src/index.ts:12\`](${at12}) [\`\`src/index.ts#L12-L14\`\`](${at12})`)
+  })
+
+  test('span-path-after-fence-linked', async () => {
+    for (const before of ['```\ncat `x\n```\n', 'a stray ` here\n\n', '- a stray ` here\n- ', 'an escaped \\` here ']) {
+      strictEqual(await linkify(`${before}\`README.md\``), `${before}[\`README.md\`](${readme})`)
+    }
+  })
+
+  test('home-path-linked', async () => {
+    const note = 'file:///home/user/notes/a.md'
+    strictEqual(await linkify('~/notes/a.md `~/notes/a.md:3` [n](~/notes/a.md)'),
+      `[~/notes/a.md](${note}#L1) [\`~/notes/a.md:3\`](${note}#L3) [n](${note}#L1)`)
+  })
+
+  test('missing-home-path-plain', async () => {
+    strictEqual(await linkify('~/notes/gone.md'), '~/notes/gone.md')
+    deepStrictEqual(await findFileRefs('~/notes/a.md', cwd, async () => true), [])
+  })
+
+  test('space-encoded-file-url-linked', async () => {
+    const spaced = 'file:///home/user/project/my%20docs/a%20b.md'
+    for (const target of ['<my docs/a b.md:7>', 'my%20docs/a%20b.md#L7', `${spaced}#L7`]) {
+      strictEqual(await linkify(`[x](${target})`), `[x](${spaced}#L7)`)
+    }
+    strictEqual(await linkify('[x](<a (1).md>)'), '[x](file:///home/user/project/a%20%281%29.md#L1)')
+  })
+
+  test('code-label-link-kept', async () => {
+    const index = 'file:///home/user/project/src/index.ts'
+    strictEqual(await linkify('[`src/index.ts`](src/index.ts) [the `a` file](src/index.ts:3)'), `[\`src/index.ts\`](${index}#L1) [the \`a\` file](${index}#L3)`)
+    strictEqual(await linkify('[`README.md`](https://e.com) README.md'), `[\`README.md\`](https://e.com) [README.md](${readme})`)
+  })
+
+  test('literal-percent-target-kept', async () => {
+    strictEqual(await linkify('[x](100%.md) [y](a%20b.md) [z](gone%.md)'),
+      '[x](file:///home/user/project/100%25.md#L1) [y](file:///home/user/project/a%2520b.md#L1) [z](gone%.md)')
   })
 })

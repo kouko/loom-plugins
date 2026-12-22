@@ -151,14 +151,14 @@ export const register: Register = on => {
       }
     }
 
-    const refs = await findFileRefs(text, cwd, stat, Infinity)
+    const refs = await findFileRefs(text, cwd, stat, Infinity, await $.env.get('HOME'))
     if (!refs.length) return drawn
 
     // The engine's drawing is an opaque handle (`{ type: 'engine' }`), so its
     // Markdown leaf cannot be swapped: the reply is redrawn as the one Markdown
     // element every surface draws reply text with, each found path a link.
     const linked = linkifyText(text, refs)
-    const hrefs = [...new Set([...linked.matchAll(/\]\((file:\/\/[^)\s]+)\)/g)].map(m => m[1]!))]
+    const hrefs = [...new Set(refs.map(fileHref))]
     const { Markdown, Text } = $.ui.resolve(e)
     return withGutter(
       $,

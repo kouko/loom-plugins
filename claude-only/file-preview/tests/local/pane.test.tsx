@@ -43,6 +43,7 @@ function fakeEngine(
     gone.clear()
     return { value: '/proj' }
   })
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/me' : undefined }))
   on('fs.stat', (_, e) => {
     const present = files[e.path] !== undefined || tooLarge.includes(e.path) || (deleted.includes(e.path) && !gone.has(e.path))
     if (!present) throw new Error(`ENOENT: no such file '${e.path}'`)
@@ -64,8 +65,8 @@ function fakeEngine(
   on('process.run', async (_, e) => {
     const [program, ...args] = e.argv
     if (program !== 'git') return ran(127, '', `${program}: command not found`)
-    // `-c key=value` options come before the git command.
-    while (args[0] === '-c') args.splice(0, 2)
+    // Global options (`-c key=value`, `--literal-pathspecs`) come before the git command.
+    while (args[0]?.startsWith('-')) args.splice(0, args[0] === '-c' ? 2 : 1)
     const [command, ...rest] = args
     // A failing merge base models a repository with no `main`, as git answers.
     if (command === 'rev-parse' && rest.includes('--is-inside-work-tree')) return ran(0, 'true\n')
@@ -446,6 +447,21 @@ test('a file name with # or ? opens that file', async ($, on) => {
   await pane.unmount()
 })
 
+test('A4 A5 a home-folder path and a name with spaces and parentheses open', async ($, on) => {
+  fakeEngine(on, { '/home/me/notes/a.md': '# FROM_HOME', '/proj/my docs/a (1).md': '# FROM_SPACED' })
+  for (const [text, href, shown] of [
+    ['See ~/notes/a.md', 'file:///home/me/notes/a.md#L1', /FROM_HOME/],
+    ['See [x](<my docs/a (1).md>)', 'file:///proj/my%20docs/a%20%281%29.md#L1', /FROM_SPACED/],
+  ] as const) {
+    const reply = await mountReply($, text)
+    expect((await reply.find({ key: REPLY }))?.props.pressableLinks).toEqual([href])
+    await reply.unmount()
+    const pane = await pressLink($, 'terminal', text, href)
+    expect(await pane.find({ type: 'Markdown', text: shown })).toBeDefined()
+    await pane.unmount()
+  }
+})
+
 test('a file deleted after the reply says it is gone', async ($, on) => {
   fakeEngine(on, {}, { deleted: ['/proj/src/gone.ts'] })
   for (const surface of SURFACES) {
@@ -468,6 +484,7 @@ test('A2 positive: press-opens-pane-scrolled-to-line', async ($, on) => {
   // Mock session.cwd and fs.stat to find a file
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: '/tmp' }))
+  on('env.get', () => ({ value: '/home/me' }))
   on('fs.stat', () => ({ value: { kind: 'file', size: 100, mtimeMs: 0, isLink: false } }))
   on('fs.read', () => ({ value: 'line 1\nline 2\nline 3\nline 4' }))
 
@@ -497,6 +514,7 @@ test('A2 positive: press-opens-pane-scrolled-to-line', async ($, on) => {
 test('A2 positive: the same flow mounted on desktop', async ($, on) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: '/tmp' }))
+  on('env.get', () => ({ value: '/home/me' }))
   on('fs.stat', () => ({ value: { kind: 'file', size: 100, mtimeMs: 0, isLink: false } }))
   on('fs.read', () => ({ value: 'line 1\nline 2\nline 3\nline 4' }))
 
@@ -523,6 +541,7 @@ test('A2 positive: the same flow mounted on desktop', async ($, on) => {
 test('A2 boundary: reply-without-files-no-row', async ($, on) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: '/tmp' }))
+  on('env.get', () => ({ value: '/home/me' }))
   on('fs.stat', () => ({ value: null }))
   on('fs.read', () => ({ value: '' }))
 
@@ -548,6 +567,7 @@ test('A2 boundary: reply-without-files-no-row', async ($, on) => {
 test('A3 negative: unknown-surface-draws-nothing-extra', async ($, on) => {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: '/tmp' }))
+  on('env.get', () => ({ value: '/home/me' }))
   on('fs.stat', () => ({ value: { kind: 'file', size: 100, mtimeMs: 0, isLink: false } }))
   on('fs.read', () => ({ value: 'line 1\nline 2' }))
 
