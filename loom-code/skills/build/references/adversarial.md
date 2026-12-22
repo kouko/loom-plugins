@@ -152,11 +152,11 @@ For another runner, record the command in exactly one of these forms
 (`<A>` = the artifact; `[w]` = an optional `npx`, `npx --yes`, `pnpm exec`,
 `pnpm` or `yarn` launcher, or `bundle exec` for rspec and minitest; a runner
 or launcher is recognised by its file name, so a full path such as
-`/opt/homebrew/bin/go` counts as `go`; any form may start with
-`env NAME=value...`, except that an assignment to a runner-configuration
-variable such as `GOFLAGS`, `NODE_OPTIONS` or `PYTEST_ADDOPTS` is refused,
-while an `env` option such as `env -i` makes the command one no row claims,
-so it needs a reviewer confirmation):
+`/opt/homebrew/bin/go` counts as `go`; any form below, but no pytest or shell
+command, may start with `env NAME=value...`, except that an assignment to a
+runner-configuration variable such as `GOFLAGS`, `NODE_OPTIONS` or
+`PYTEST_ADDOPTS` is refused, while an `env` option such as `env -i` is refused
+for a `.py` or `.sh` artifact and otherwise needs a reviewer confirmation):
 
 | Runner | Accepted command |
 |---|---|
@@ -230,6 +230,4 @@ unknown formats and incomplete results cannot fall back to text confirmation.
   user deliberately defeating one of loom's own internal rules (a budget, a
   cap, a check) could trigger is rated `nit` and so recorded as a known
   limitation; a finding reachable by untrusted input, including a deliberate
-  attacker, or without that intent keeps its severity. Build fixes every fatal or
-  important finding before hand-off and lists any left unresolved in its
-  hand-off, and closing review passes those into the `findings` input of `finalize-review`.
+  attacker, or without that intent keeps its severity.

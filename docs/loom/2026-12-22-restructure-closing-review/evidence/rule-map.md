@@ -1,6 +1,6 @@
 # Rule map: closing-review and Build
 
-Every clause of the two stations at `cd2e15cd6`, before any edit. closing-review is as built by W2-01; the Build rows are the W2-02 proposal.
+Every clause of the two stations at `cd2e15cd6`, before any edit. Targets are as built by W2-01 (closing-review) and W2-02 (Build).
 
 ## Target layout
 
@@ -16,7 +16,7 @@ Every clause of the two stations at `cd2e15cd6`, before any edit. closing-review
 | 5 | 5. Finalize | run, commit the attestation, call Ship | finalization, graduation; refusal |
 | 6 | Handoff | report, late dismissals | - |
 
-Build keeps its four sections. Section 3 points to `integration.md`: sync, adversary, commit, programs, start the suite, acceptance may overlap, results. Fix and recovery stay separate.
+Build keeps its four sections. Section 3 points to `integration.md`: sync, adversary, fix findings and commit, programs, suite, and acceptance testing while the suite runs. Fix and recovery stay separate. Build words, before and after: SKILL 1014/1014, integration 289/304, implementation 192/168, fix 177/173, adversarial 2175/2155, README 207/205; the rest unchanged.
 
 Words are `wc -w`. "Ordinary" = Claude Code host, one passing round, acceptance report needed, pytest programs committed, no outside vendor, Xcode result, absence, skip or finding.
 
@@ -45,7 +45,7 @@ No new file. `refusal.md` stays its own route: a frozen capability test routes i
 
 531 rows, 30 of them duplicates. A duplicate row names the row that is kept; the clause itself is written there only, unless its target says it is pinned in place. README rows restate station rules for people and stay.
 Source is `path:lines` under `loom-code/skills/`. Trigger is `always` or the condition. Target is the file and, for the entry, the section.
-W2-01 removed the wording of 16 closing-review clauses, wholly or in part; each is marked `TEXT REMOVED` with the kept row. No clause rests on a script alone. Every other closing-review clause is still written at its target.
+W2-01 removed the wording of 17 closing-review clauses, wholly or in part; each is marked `TEXT REMOVED` with the kept row. W2-02 did the same for 6 Build clauses and marks 10 whose wording or order changed as `CHANGED`. No clause rests on a script alone. Every other clause is still written at its target.
 Carrier `text` means only the prose holds the rule. `script:` names the function to verify in phase 2 before any text is shortened.
 Pins were measured: the row's lines were deleted in a throwaway clone and the station text tests were run; the tests that failed are listed. `!` marks a file that is never edited (`concern:` or adversarial). `pin not measured` means none of the 40 measured files noticed the deletion and the 18 files below were not measured for that row.
 The measured set is 40 test files that read station text. Seventeen slow recipe add/remove cases in `test_adversary_routing.py` were left out, and checker behaviour tests were not run. A failure can also come from a neighbouring anchor inside the deleted lines.
@@ -183,7 +183,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | CR-13a | `closing-review/README.md:13` | report only when needed; attestation only when the retained steps pass | always | README | text; duplicate of AC-3a, FN-59a | pin not measured |
 | CR-27a | `closing-review/README.md:27` | depth comes from the checker; acceptance testing when a line cannot be settled mechanically and in a close-out | always | README | text; duplicate of RD-3a, AC-3a | pin not measured |
 | CR-28a | `closing-review/README.md:28` | functional fixes return to Build; bounded episode with non-convergence report | if finding | README | text; duplicate of CV-11a, CV-28a | pin not measured |
-| CR-29a | `closing-review/README.md:29` | checker reuses the suite when unchanged, re-executes programs; no hand edits | always | README | text; duplicate of FN-55a, CS-17a | pin not measured |
+| CR-29a | `closing-review/README.md:29` | checker reuses the suite when unchanged, re-executes programs; no hand edits | always | README | text; duplicate of FN-55a, CS-17a; TEXT REMOVED in W2-01, kept in FN-55a (only the explicit reuse wording; the README still states the rerun condition) | pin not measured |
 | CR-30a | `closing-review/README.md:30` | an authorized skip is disclosed as verification absent, not a passing review | if skip | README | text; duplicate of FN-67a | pin not measured |
 | CR-31a | `closing-review/README.md:31-32` | outside request continues in the turn; host refusal is incomplete, never bypassed; no host approval implied; second answer fails | if outside reviewer selected | README | text; duplicate of ED-46a, ED-56a, ED-49a, ED-54a; TEXT REMOVED in W2-01, kept in ED-50a, ED-54a, ED-56a (host-request contents and second answer only) | pin not measured |
 
@@ -609,17 +609,17 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | BS-87a | `build/SKILL.md:87` | run focused tests after each task | always | Build SKILL 2 | text | T34! |
 | BS-89a | `build/SKILL.md:89` | heading `## 3. Verify integration` | always | Build SKILL 3 | text | T11! |
 | BS-91a | `build/SKILL.md:91-92` | after all tasks land, run the relevant integration checks once | always | Build SKILL 3 | text | pin not measured |
-| BS-92a | `build/SKILL.md:92-95` | fixed order: sync, adversary with its recipes, commit, complete suite, programs | always | integration | text | T11! |
+| BS-92a | `build/SKILL.md:92-95` | fixed order: sync, adversary with its recipes, commit, complete suite, programs | always | integration | text; TEXT REMOVED in W2-02, kept in BI-3a, BI-10a, BI-18a, BI-20a (the order is now stated once, in integration) | T11! |
 | BS-95a | `build/SKILL.md:95-96` | on reruns apply the dispatch limits for the trigger | if rerun | Build SKILL 3 | text | pin not measured |
-| BS-98a | `build/SKILL.md:98-100` | `adversarial` skipped: dispatch no adversary, run no program | if skip | Build SKILL 1 skip rule | text | pin not measured |
-| BS-100a | `build/SKILL.md:100-101` | `package-tests` skipped: run no complete suite | if skip | Build SKILL 1 skip rule | text | pin not measured |
+| BS-98a | `build/SKILL.md:98-100` | `adversarial` skipped: dispatch no adversary, run no program | if skip | Build SKILL 1 skip rule | text; CHANGED in W2-02: stated once in the skip rule | pin not measured |
+| BS-100a | `build/SKILL.md:100-101` | `package-tests` skipped: run no complete suite | if skip | Build SKILL 1 skip rule | text; CHANGED in W2-02: stated once in the skip rule | pin not measured |
 | BS-103a | `build/SKILL.md:103-104` | a failing check is fixed inside Build; the adversary never fixes what it breaks | if check failing | Build SKILL 3 | text | pin not measured |
 | BS-104a | `build/SKILL.md:104-106` | fix every fatal or important adversary finding before hand-off; list any left unresolved | if adversary finding | Build SKILL 3 | text | T34! |
-| BS-106a | `build/SKILL.md:106-111` | no hand-off until the complete suite passed and every program passed, or that step skipped by the user, each skip waiving only its own check | always | Build SKILL 3 | text | T34! |
+| BS-106a | `build/SKILL.md:106-111` | no hand-off until the complete suite passed and every program passed, or that step skipped by the user, each skip waiving only its own check | always | Build SKILL 3 | text; CHANGED in W2-02: acceptance testing alone may start while the suite runs, after every program passed; no reviewer earlier | T34! |
 | BS-113a | `build/SKILL.md:113` | heading `## 4. Hand off to closing-review` | always | Build SKILL 4 | text | T10 T34! |
 | BS-115a | `build/SKILL.md:115` | commit functional changes normally | always | Build SKILL 4 | text | pin not measured |
-| BS-115b | `build/SKILL.md:115-118` | report base, HEAD, sync result and warning, changed paths, focused results, suite command and result, each program's path, command and observed result or the no-program outcome, each re-dispatch with reason, unresolved findings, station sequence after recovery, remaining risk | always | Build SKILL 4 | text | pin not measured |
-| BS-118a | `build/SKILL.md:118-119` | call closing-review once over the cumulative branch | always | Build SKILL 4 | text | pin not measured |
+| BS-115b | `build/SKILL.md:115-118` | report base, HEAD, sync result and warning, changed paths, focused results, suite command and result, each program's path, command and observed result or the no-program outcome, each re-dispatch with reason, unresolved findings, station sequence after recovery, remaining risk | always | Build SKILL 4 | text; CHANGED in W2-02: may report the suite still running | pin not measured |
+| BS-118a | `build/SKILL.md:118-119` | call closing-review once over the cumulative branch | always | Build SKILL 4 | text; CHANGED in W2-02: if already called for acceptance testing, give the suite's result instead | pin not measured |
 | BS-119a | `build/SKILL.md:119-120` | Build never writes attestation.json or edits it afterwards | always | Build SKILL 4 | text | T10 |
 | BS-121a | `build/SKILL.md:121-123` | committed and section 3 satisfied: call closing-review in the same turn | always | Build SKILL 4 | text | T10 |
 | BS-123a | `build/SKILL.md:123` | a progress report does not complete the hand-off | always | Build SKILL 4 | text | T10 |
@@ -643,7 +643,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | BM-14a | `build/references/implementation.md:14` | smallest failing test, observe RED | always | implementation | text | T35! |
 | BM-15a | `build/references/implementation.md:15-16` | minimum change to GREEN; refactor only while the focused suite is green | always | implementation | text | pin not measured |
 | BM-18a | `build/references/implementation.md:18-20` | unless `implementer` is skipped, dispatch is mandatory for EVERY implementation task | always | implementation | text | pin not measured |
-| BM-20a | `build/references/implementation.md:20-21` | skipped: the main agent implements the task itself | if skip | Build SKILL 1 skip rule | text | pin not measured |
+| BM-20a | `build/references/implementation.md:20-21` | skipped: the main agent implements the task itself | if skip | Build SKILL 1 skip rule | text; CHANGED in W2-02: stated once in the skip rule | pin not measured |
 | BM-21a | `build/references/implementation.md:21-23` | concurrency is optional, only for independent file sets; no dispatch ledger | always | implementation | text | pin not measured |
 | BM-23a | `build/references/implementation.md:23-25` | unless skipped, the main agent must not substitute itself as implementer | always | implementation | text | pin not measured |
 | BM-25a | `build/references/implementation.md:25-26` | an implementation agent never acts as its own closing reviewer | always | implementation | text | pin not measured |
@@ -657,16 +657,16 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | BI-5a | `build/references/integration.md:5-7` | BLOCK: fix the cause inside Build; a conflict is implementation work in a new round, never the command's | if sync BLOCK | integration | text | pin not measured |
 | BI-7a | `build/references/integration.md:7-8` | WARN: continue unsynced | if sync WARN | integration | text | pin not measured |
 | BI-8a | `build/references/integration.md:8-9` | any other result, exit 2 included: do not continue, report the message | if sync other | integration | text | pin not measured |
-| BI-10a | `build/references/integration.md:10-12` | step 2: on the first run, or a rerun needing dispatch, dispatch the adversary fresh-context with a resolved profile | if first run or dispatch needed | integration | text | pin not measured |
+| BI-10a | `build/references/integration.md:10-12` | step 2: on the first run, or a rerun needing dispatch, dispatch the adversary fresh-context with a resolved profile | if first run or dispatch needed | integration | text; TEXT REMOVED in W2-02, kept in BS-15a (only the profile words; the dispatch stays in place) | pin not measured |
 | BI-12a | `build/references/integration.md:12-13` | never an agent that implemented any part of the change | always | integration | text | pin not measured |
 | BI-13a | `build/references/integration.md:13-15` | give it ONLY change id, HEAD, intent and plan paths, changed paths with artifact types; never an implementer's explanation | always | integration | text | pin not measured |
 | BI-15a | `build/references/integration.md:15-17` | it commits its programs or records a no-program outcome with reason | always | integration | text | pin not measured |
-| BI-18a | `build/references/integration.md:18-20` | step 3: commit, run the complete suite on the clean tree via package-tests, which records a pass | always | integration | script: package_tests._run_and_record | T11! T29 T35! |
-| BI-20a | `build/references/integration.md:20` | then run each committed program | always | integration | text | T35! |
+| BI-18a | `build/references/integration.md:18-20` | step 3: commit, run the complete suite on the clean tree via package-tests, which records a pass | always | integration | script: package_tests._run_and_record; CHANGED in W2-02: now step 4, after the programs | T11! T29 T35! |
+| BI-20a | `build/references/integration.md:20` | then run each committed program | always | integration | text; CHANGED in W2-02: now step 3, before the suite, after findings are fixed and committed | T35! |
 | BI-21a | `build/references/integration.md:21-24` | suite command: the `package-tests:` value, else the first TEST_COMMAND_MARKERS row whose marker is committed and not ignored | always | integration | script: probes.declared_test_command | T11! |
 | BI-24a | `build/references/integration.md:24-26` | when it is `none` the suite is skipped; Ship unattested, PR discloses `absent` | if no suite | integration | text | pin not measured |
-| BI-28a | `build/references/integration.md:28-30` | finalize-review reuses an unchanged passing run and always reruns programs | always | integration | script: package_tests.matching_suite_run; duplicate of FN-55a | pin not measured |
-| BI-31a | `build/references/integration.md:31-32` | user skipped suite or adversary: closing-review hands to Ship unattested | if skip | Build SKILL 1 skip rule | text; duplicate of FN-67a | pin not measured |
+| BI-28a | `build/references/integration.md:28-30` | finalize-review reuses an unchanged passing run and always reruns programs | always | integration | script: package_tests.matching_suite_run; duplicate of FN-55a; TEXT REMOVED in W2-02, kept in FN-55a | pin not measured |
+| BI-31a | `build/references/integration.md:31-32` | user skipped suite or adversary: closing-review hands to Ship unattested | if skip | Build SKILL 1 skip rule | text; duplicate of FN-67a; TEXT REMOVED in W2-02, kept in FN-67a (closing-review SKILL 1) | pin not measured |
 
 ## build/references/fix.md
 
@@ -675,7 +675,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | BF-3a | `build/references/fix.md:3-9` | before ANY fix, whoever found it, name the class and search every file the change touches plus every surface of the mapped Acceptance line | if fix | fix | text | pin not measured |
 | BF-9a | `build/references/fix.md:9-10` | the search is bounded by those files and surfaces | if fix | fix | text | pin not measured |
 | BF-10a | `build/references/fix.md:10-13` | hand-off lists every instance; hand-off and commit message state class and places searched, even for one instance | if fix | fix | text | pin not measured |
-| BF-15a | `build/references/fix.md:15-16` | after EVERY fix repeat the end checks: commit, complete suite, existing programs | if fix | fix | text | T34! T35! |
+| BF-15a | `build/references/fix.md:15-16` | after EVERY fix repeat the end checks: commit, complete suite, existing programs | if fix | fix | text; TEXT REMOVED in W2-02, kept in BI-18a (only the package-tests command; the repeat stays in place); CHANGED in W2-02: programs now run before the suite | T34! T35! |
 | BF-16a | `build/references/fix.md:16-18` | programs still pass, or fail only for a product defect: do not dispatch the adversary again | if fix | fix | text | pin not measured |
 
 ## build/references/recovery.md
@@ -723,7 +723,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | BA-125a | `build/references/adversarial.md:125-138` | hand-off names every program; Build re-runs each on every fix loop; entry shapes for store and graduated paths | if adversary | adversarial | text | T23 |
 | BA-142a | `build/references/adversarial.md:142-144` | pytest command names only its artifact; deselected, no pass or no summary is refused | if pytest program | adversarial | script: finalize._pytest_summary_failure | pin not measured |
 | BA-145a | `build/references/adversarial.md:145-149` | a file defining tests runs as `-m pytest <artifact>`; bare python3 is refused | if pytest program | adversarial | script: probes.direct_pytest_style_failure | T5 |
-| BA-151a | `build/references/adversarial.md:151-159` | other runners in exactly one listed form; launcher and env rules | if other runner | adversarial | script: attestation.adversarial_route | pin not measured |
+| BA-151a | `build/references/adversarial.md:151-159` | other runners in exactly one listed form; launcher and env rules | if other runner | adversarial | script: attestation.adversarial_route; CHANGED in W2-02: env wording corrected to the checker: no env prefix on pytest or shell; an env option is refused for .py and .sh, else needs a reviewer | pin not measured |
 | BA-161a | `build/references/adversarial.md:161-175` | accepted command table, 13 runners | if other runner | adversarial | script: probe_attribution / attestation.adversarial_route | pin not measured |
 | BA-177a | `build/references/adversarial.md:177-185` | store location; Go package mode; skipped parent does not count; cargo and nextest graduate | if other runner | adversarial | script: probes.suite_collection | pin not measured |
 | BA-185a | `build/references/adversarial.md:185-191` | unshown option, filter or other subcommand is refused; any other command needs a reviewer confirmation | if other runner | adversarial | script: attestation.adversarial_route | pin not measured |
@@ -734,7 +734,7 @@ Not measured for any row except CS-34a, CS-44a and CS-65a: loom-code/tests/test_
 | BA-215a | `build/references/adversarial.md:215-217` | every program carries a concern line among its first lines | if adversary | adversarial | script: probes._carries_concern; duplicate of BA-62a | pin not measured |
 | BA-218a | `build/references/adversarial.md:218-227` | artifact is where the case lives; promote only through a plan task; exactly two homes | if adversary | adversarial | script: finalize._finalize | pin not measured |
 | BA-228a | `build/references/adversarial.md:228-233` | what matters becomes a finding with anchor and fix; deliberate self-defeat of a loom rule is a nit; untrusted input keeps severity | if adversary | adversarial | text | pin not measured |
-| BA-233a | `build/references/adversarial.md:233-235` | Build fixes every fatal or important before hand-off, lists the rest; closing review passes them to findings | if adversary finding | adversarial | text; duplicate of BS-104a, FN-27a | pin not measured |
+| BA-233a | `build/references/adversarial.md:233-235` | Build fixes every fatal or important before hand-off, lists the rest; closing review passes them to findings | if adversary finding | adversarial | text; duplicate of BS-104a, FN-27a; TEXT REMOVED in W2-02, kept in BS-104a, BS-115b, FN-27a | pin not measured |
 
 ## build/references/adversarial-code.md
 

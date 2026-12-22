@@ -15,12 +15,9 @@ covers only code written before the flow began
 2. Implement the minimum change and run it to GREEN.
 3. Refactor only while the focused suite stays green.
 
-Unless `implementer` is skipped by the user's plain-words
-instruction, implementer dispatch is mandatory for every
-implementation task; when it is skipped, the main agent implements the task
-itself. Scheduling
+Unless `implementer` is skipped, implementer dispatch is mandatory for every
+implementation task, and the main agent must not substitute itself as
+implementer. Scheduling
 multiple implementers concurrently is optional and used only for genuinely
-independent file sets; no dispatch ledger is created. Unless `implementer` is skipped by the user's plain-words
-instruction,
-the main agent must not substitute itself as implementer. An implementation agent never acts as its own closing
+independent file sets; no dispatch ledger is created. An implementation agent never acts as its own closing
 reviewer.
