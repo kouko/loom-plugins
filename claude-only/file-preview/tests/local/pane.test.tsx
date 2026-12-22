@@ -316,6 +316,35 @@ test('each diff base shows its own diff, loading until it arrives', async ($, on
   }
 })
 
+// The host refuses a tree of over 20,000 nodes or a box over 10,000 high, and
+// draws 99,999 characters: the notice is drawn last, so it shows all of it fits.
+const hunk = (n: number, lines: string[]) => `@@ -9000000,${n} +9000000,${n} @@\n${lines.map(line => `${line}\n`.repeat(n)).join('')}`
+for (const [name, uncommittedDiff, kept] of [
+  ['added rows', hunk(3000, ['+x']), 1500],
+  ['blank unchanged rows', hunk(3000, [' ']), 1451],
+  ['short replaced rows', hunk(3000, ['-x', '+x']), 1363],
+  ['long replaced rows', hunk(3000, [`-${'x'.repeat(77)}`, `+${'x'.repeat(77)}`]), 243],
+  ['very long lines of tabs', hunk(3, [`-${'\t'.repeat(5000)}`, `+${'\t'.repeat(5000)}`]), 2],
+] as const) {
+  test(`a diff cut at its limits draws its rows, the buttons and the notice: ${name}`, async ($, on) => {
+    fakeEngine(on, { '/proj/src/a.ts': A_TS }, { uncommittedDiff })
+    for (const bodyColumns of [5, 60]) {
+      const pane = await $.ui.mount({
+        plugin: 'file-preview', surface: 'terminal', component: 'Pane', requestId: 'file-preview', props: { ...PANE_PROPS, bodyColumns },
+      })
+      const reply = await mountReply($, 'See src/a.ts')
+      await reply.press({ key: REPLY, link: { href: 'file:///proj/src/a.ts#L1' } })
+      await reply.unmount()
+      await pane.press({ key: 'Diff: uncommitted' })
+      expect((await pane.findAll({ type: 'Button' })).length).toBe(3)
+      expect(await pane.find({ key: `diff-${kept - 1}` })).toBeDefined()
+      expect(await pane.find({ key: `diff-${kept}` })).toBeUndefined()
+      expect(JSON.stringify(await pane.drawn())).toContain('File truncated')
+      await pane.unmount()
+    }
+  })
+}
+
 // REQ-5: row N on the left is row N on the right; the side a line is missing
 // from draws an empty cell of the same one-line height.
 test('a removed-only and an added-only line keep both diff columns aligned', async ($, on) => {

@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { loadDiff, type DiffResult, type RunFn } from '../hooks/diff.ts'
+import { capRows, loadDiff, type DiffResult, type DiffRow, type RunFn } from '../hooks/diff.ts'
 
 describe('loadDiff', () => {
   // A5 positive: hunk with context, -2 lines, +3 lines → rows include 'replace' pairs and 'add'-only row
@@ -367,5 +367,31 @@ index abc123..def456 100644
     const result = await loadDiff(run, '/r/img.png', 'uncommitted')
     ok(result.kind === 'unavailable')
     strictEqual(result.reason, 'binary file')
+  })
+})
+
+describe('capRows', () => {
+  const added = (n: number, text: string): DiffRow[] => Array.from({ length: n }, (_, i) => ({ kind: 'add', rightLine: i + 1, rightText: text }))
+  const replaced = (n: number, text: string): DiffRow[] =>
+    Array.from({ length: n }, (_, i) => ({ kind: 'replace', leftLine: i + 1, leftText: text, rightLine: i + 1, rightText: text }))
+
+  test('row-limit: 1,500 short rows are kept whole, one more is cut', () => {
+    deepStrictEqual(capRows(added(1500, 'x')), { rows: added(1500, 'x'), truncated: false })
+    deepStrictEqual(capRows(added(1501, 'x')), { rows: added(1500, 'x'), truncated: true })
+  })
+
+  // By hand: an added row costs 38 + 10 + 2 * (201 + 1) = 452 and 90,000 / 452 = 199.1;
+  // a replaced one costs 38 + 2 * (10 + 404) = 866 and 90,000 / 866 = 103.9.
+  test('character-limit: a replaced row counts both sides', () => {
+    const text = 'x'.repeat(201)
+    deepStrictEqual(capRows(added(199, text)), { rows: added(199, text), truncated: false })
+    deepStrictEqual(capRows(added(200, text)), { rows: added(199, text), truncated: true })
+    deepStrictEqual(capRows(replaced(103, text)), { rows: replaced(103, text), truncated: false })
+    deepStrictEqual(capRows(replaced(104, text)), { rows: replaced(103, text), truncated: true })
+  })
+
+  test('long-line: a line past 2,000 characters is cut and marked', () => {
+    deepStrictEqual(capRows(replaced(1, 'x'.repeat(2000))), { rows: replaced(1, 'x'.repeat(2000)), truncated: false })
+    deepStrictEqual(capRows(replaced(1, 'x'.repeat(300_000))), { rows: replaced(1, 'x'.repeat(2000)), truncated: true })
   })
 })

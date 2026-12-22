@@ -18,6 +18,20 @@ const LIST_MARK = /^( {0,3}(?:[-+*]|\d{1,9}[.)]))( +|$)/
 // Inside a paragraph only a bullet or a `1.` with text after it starts a list.
 const LIST_MARK_AFTER_TEXT = /^ {0,3}(?:[-+*]|1[.)]) +\S/
 
+// HTML whose content is not Markdown, by how it opens and what closes it.
+const RAW_HTML = [
+  [/^ {0,3}<!--/, /-->/],
+  [/^ {0,3}<(?:pre|script|style|textarea)(?:[\s>]|$)/i, /<\/(?:pre|script|style|textarea)>/i],
+] as const
+
+// What ends the code block a line opens: a fence at least as long, or the close
+// of an HTML block. Undefined for a line that opens none.
+function codeEnd(rest: string): RegExp | undefined {
+  const fence = /^ {0,3}(`{3,}(?!.*`)|~{3,})/.exec(rest)?.[1]
+  if (fence) return new RegExp(`^ {0,3}${fence[0]}{${fence.length},}$`)
+  return RAW_HTML.find(([open]) => open.test(rest))?.[1]
+}
+
 // Tabs as the spaces they stand for, up to the next column that is a multiple of four.
 function expandTabs(line: string): string {
   const cells = line.split('\t')
@@ -32,7 +46,8 @@ function splitBlocks(text: string): Block[] {
   const blocks: Block[] = []
   // The open quotes (0) and list items (the columns their text is indented by).
   let containers: number[] = []
-  let fence = ''
+  // What ends the open fence or HTML block, while one is open.
+  let end: RegExp | undefined
   let isParagraph = false
   let isTable = false
   let isEmptyItem = false
@@ -58,14 +73,13 @@ function splitBlocks(text: string): Block[] {
     }
     const isInside = depth === containers.length
 
-    if (fence && isInside) {
+    if (end && isInside) {
       add(true, true)
-      const close = /^ {0,3}(`+|~+)$/.exec(rest)?.[1]
-      if (close?.startsWith(fence)) fence = ''
+      if (end.test(rest)) end = undefined
       continue
     }
-    // A fence ends with the quote or list item it is in.
-    fence = ''
+    // Either also ends with the quote or list item it is in.
+    end = undefined
 
     let continues = isParagraph
     // A blank line right after a bare list marker ends that item.
@@ -84,12 +98,13 @@ function splitBlocks(text: string): Block[] {
     isEmptyItem = !rest && open.length > depth && open.at(-1) !== 0
     isTable &&= isInside && open.length === depth
 
-    const opened = /^ {0,3}(`{3,}(?!.*`)|~{3,})/.exec(rest)?.[1]
+    const opened = codeEnd(rest)
     const isBlock = !rest || opened || RULE.test(rest) || HEADING.test(rest)
     // A paragraph's next line may leave out its quote marks and list indentation.
     if (isBlock || !continues) containers = open
     if (isBlock) {
-      fence = opened ?? ''
+      // An HTML block may close on the line that opens it.
+      end = opened?.test(rest) && !/^ {0,3}[`~]/.test(rest) ? undefined : opened
       add(!!opened)
       isParagraph = isTable = false
     } else if (!continues && rest.startsWith('    ')) {

@@ -14,7 +14,7 @@ export type DiffRow = {
 }
 
 export type DiffResult =
-  | { kind: 'ok-rows'; rows: DiffRow[] }
+  | { kind: 'ok-rows'; rows: DiffRow[]; truncated?: boolean }
   | { kind: 'no-changes' }
   | { kind: 'unavailable'; reason: string }
 
@@ -83,6 +83,41 @@ export async function loadDiff(
   }
 
   return { kind: 'ok-rows', rows }
+}
+
+// What the pane can draw. The host refuses a tree of over 20,000 nodes, at 11 a
+// row, and draws 99,999 characters, counting each element's key as well.
+const MAX_ROWS = 1_500
+const MAX_CHARS = 90_000
+const MAX_LINE = 2_000
+const KEY_CHARS = 38
+const LINE_NUMBER_CHARS = 10
+
+// The most characters a side can take: its line number, its mark and text with
+// each tab as four spaces, and in the narrowest pane a line break after each.
+function sideChars(text: string | undefined): number {
+  return text === undefined ? 0 : LINE_NUMBER_CHARS + 2 * (1 + text.replaceAll('\t', '    ').length)
+}
+
+// The rows from the start of a diff that the pane can draw at any width, with
+// a line past 2,000 characters cut; `truncated` says that something was left out.
+export function capRows(rows: DiffRow[]): { rows: DiffRow[]; truncated: boolean } {
+  const kept: DiffRow[] = []
+  let truncated = false
+  let chars = 0
+  for (const row of rows) {
+    const capped = { ...row }
+    for (const side of ['leftText', 'rightText'] as const) {
+      const text = row[side]
+      if (text === undefined || text.length <= MAX_LINE) continue
+      capped[side] = text.slice(0, MAX_LINE)
+      truncated = true
+    }
+    chars += KEY_CHARS + sideChars(capped.leftText) + sideChars(capped.rightText)
+    if (kept.length === MAX_ROWS || chars > MAX_CHARS) return { rows: kept, truncated: true }
+    kept.push(capped)
+  }
+  return { rows: kept, truncated }
 }
 
 // --- internal helpers ---

@@ -15,7 +15,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 - The path in a finished Read, Write, Edit, MultiEdit or NotebookEdit tool row (for example `Write(src/a.ts)`) is a link too, and opens this preview instead of Claude Code's built-in viewer.
 - Clicking a link opens a preview pane beside the conversation at the widest width the host allows, scrolled to the cited line when there is one. The pane's text is in English.
 - Markdown files are shown rendered (headings, lists, tables, code blocks); other text files are shown as code.
-- A code file can switch to a side-by-side diff against uncommitted changes or against the current branch versus `main` (this view also includes changes not yet committed); with no change, the pane says so. A file not yet in git shows every line as added in both views.
+- A code file can switch to a side-by-side diff against uncommitted changes or against the current branch versus `main` (this view also includes changes not yet committed); with no change, the pane says so. A file not yet in git shows every line as added in both views. A long diff shows only its start, up to 1,500 rows and fewer when lines are long, followed by "File truncated".
 - A file that is not text (an image, a PDF) shows a note instead of its bytes.
 
 It only reads files and git information; it changes no file and sends nothing off the machine.

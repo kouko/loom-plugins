@@ -3,7 +3,7 @@ import { atom, read, update } from 'claude-code'
 import { escapeLinkLabel, fileHref, findFileRefs, linkifyText } from './refs'
 import { loadPreview } from './preview'
 import type { Preview } from './preview'
-import { loadDiff } from './diff'
+import { capRows, loadDiff } from './diff'
 import type { DiffResult, RunFn } from './diff'
 
 const PANE = 'file-preview'
@@ -100,7 +100,10 @@ async function showDiff($: EngineInterface, view: DiffView): Promise<void> {
   await update($, currentView, () => view)
   const path = await read($, currentPath)
   const base = baseOf(view)
-  const result = await loadDiff(gitIn($, dirOf(path)), path, base)
+  const loaded = await loadDiff(gitIn($, dirOf(path)), path, base)
+  // The host keeps the first 4 MiB of git's output. That is always more than
+  // capRows keeps, so a diff the host cut is marked truncated here as well.
+  const result = loaded.kind === 'ok-rows' ? { ...loaded, ...capRows(loaded.rows) } : loaded
   await update($, diffs, loaded => ({ ...loaded, [base]: { path, result } }))
 }
 
@@ -375,6 +378,7 @@ function renderDiff(
               </Box>
             )
           })}
+          {diffResult.truncated && <Text dimColor>File truncated</Text>}
         </Box>
       )
     }

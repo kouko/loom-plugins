@@ -338,6 +338,17 @@ describe('linkifyText', () => {
     strictEqual(await linkify('    cat README.md\n\nREADME.md'), `    cat README.md\n\n[README.md](${readme})`)
   })
 
+  test('comment-and-pre-blocks-identical', async () => {
+    for (const code of [
+      '<!-- note -->\n    cat README.md', '<!--\nREADME.md\n\nREADME.md\n-->', '<pre>\ncat README.md\n\ncat README.md\n</pre>',
+      '- item\n  <script>\n  README.md\n  </script>', '<PRE class="x">README.md</PRE>', '<style>\nREADME.md',
+    ]) await unchanged(code)
+    const linked = `[README.md](${readme})`
+    for (const before of ['<!-- note -->\n', '<pre>\nx\n</pre>\n', '- <pre>\n  x\n\n', '<details>\n', '<div>\n', '<prefix> ', 'text <!-- note --> ']) {
+      strictEqual(await linkify(`${before}README.md`), before + linked)
+    }
+  })
+
   test('span-path-line-linked', async () => {
     const at12 = 'file:///home/user/project/src/index.ts#L12'
     strictEqual(await linkify('`src/index.ts:12` ``src/index.ts#L12-L14``'), `[\`src/index.ts:12\`](${at12}) [\`\`src/index.ts#L12-L14\`\`](${at12})`)
