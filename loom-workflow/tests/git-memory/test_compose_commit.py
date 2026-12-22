@@ -1,3 +1,4 @@
+# concern: a trimmed commit entry lets a memory-bearing commit skip its procedure or loses a rule that routine commits need
 from pathlib import Path
 import sys
 
