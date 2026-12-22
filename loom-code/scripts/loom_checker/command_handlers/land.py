@@ -1004,8 +1004,8 @@ CLOSE_OUT_REVIEW_NEXT = (
     "again; never merge outside land."
 )
 CLOSE_OUT_ASK_NEXT = (
-    "Stop before the merge and ask the maintainer the acceptance question about this "
-    "blocker; never merge outside land."
+    "Stop before the merge and ask the maintainer the acceptance question, naming "
+    "everything still open; never merge outside land."
 )
 
 
@@ -1041,7 +1041,8 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
     flows = HTML_COMMENT.sub(" ", parse_document(spec)[1].get("UI flows", "")).strip()
     # Anything beyond one `N/A` line may describe a flow, so the maintainer decides.
     if flows and not re.fullmatch(r"(?:[-*+]\s+)?N/A\b.*", flows):
-        return "the spec defines a UI flow, which no recorded status covers"
+        return ("the spec defines a UI flow or its UI flows section is more than one `N/A` "
+                "line; no recorded status covers it")
     return None
 
 

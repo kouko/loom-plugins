@@ -132,6 +132,16 @@ def test_land_close_out_refuses_each_recorded_blocker(
     assert calls.calls == []
 
 
+# A6 positive: wrapped_na_reason_is_not_called_a_flow
+def test_wrapped_na_reason_is_not_called_a_flow(tmp_path: Path, monkeypatch) -> None:
+    prepare = change(verdicts=("works",), spec="N/A — the change edits prose, so there is\nno interface")
+    rc, _out, err, calls = close_out(tmp_path, monkeypatch, prepare)
+    assert rc == 1 and calls.calls == []
+    assert ("close-out refused: the spec defines a UI flow or its UI flows section is more than "
+            "one `N/A` line") in err, err
+    assert "naming everything still open" in err, err
+
+
 def test_land_close_out_reads_the_committed_skip_only(tmp_path: Path, monkeypatch) -> None:
     real = land.verification_status
 
