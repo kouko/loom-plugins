@@ -30,7 +30,7 @@ def test_manifest_version_is_current(manifest: str) -> None:
 
 def test_changelog_has_current_entry() -> None:
     changelog = (PLUGIN / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert f"## [{CURRENT}]" in changelog
+    assert re.search(r"^## \[([^\]]+)\]", changelog, re.M).group(1) == CURRENT
     assert "## [5.9.0]" in changelog
     assert "Migration: `retro` → `project-retro`; `distill-sessions` → `skill-retro`." in changelog
 
