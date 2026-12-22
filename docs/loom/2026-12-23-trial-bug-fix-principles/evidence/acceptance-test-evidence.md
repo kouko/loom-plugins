@@ -1,6 +1,8 @@
 # Replace the detailed fix rules with industry principles — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 0ff6cbed5 (full: 0ff6cbed595f9ee52849fb87296228229acf5a31), base f23dca675742fc900958d783ec039cda9e59f694.
+Tried on 2026-12-23, in a clean copy of the project at 6aa617c81; the results for that commit are in the last section, "Re-run on 2026-12-23, at 6aa617c81".
+
+Sections 1 to 8 are the first run, at 0ff6cbed5 (full: 0ff6cbed595f9ee52849fb87296228229acf5a31), base f23dca675742fc900958d783ec039cda9e59f694.
 
 Setup: `git clone` of the change worktree into a new directory; HEAD matched and the tree was clean. Tests ran with `uv run --isolated --with-requirements requirements-package-tests.lock python3 -m pytest`. `tests/`, which includes the plugin install-layout tests, passed there. The real agy was never started.
 
@@ -84,3 +86,31 @@ Setup: `git clone` of the change worktree into a new directory; HEAD matched and
 - How I tried it: read the log and the recorded result of the run the station started; I did not run the suite myself.
 - What came back: `package-tests: passed`. The record has `"result": "pass"`, `head_sha` 0ff6cbed595f9ee52849fb87296228229acf5a31, content digest cda2f92a2c35f70b021aa5bb393e9d230292492f, ran at 2026-12-22T17:28:52Z (01:28 on 12-23 in Taipei), command `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`.
 - Limit: the log starts with "agy hidden" and gives no test counts.
+
+## Re-run on 2026-12-23, at 6aa617c81
+
+Fresh clone of the change worktree; HEAD 6aa617c81f9a555654aff1a97ef15939ca99443b, tree clean. Base for counts and comparisons: b130ed93d221e996760cb84493da37af5c5863dd (origin/main, merged into the branch). Delta since the first run: a95ed588a, f291aee49, 59508e3a1, 6aa617c81.
+
+- 1: re-tested — the 30 answers, 3 rubrics and 4 score files are still in the record verbatim. The shipped `fixing` standard is identical to the one at 0ff6cbed5. Weak points now holds the strictest reading: case A 7.67 against 8.67, case B 6.33 against 4.00, mean 7.00 against 6.33 (current rules first); this matches my own calculation in section 1. The plan's Risks records the user's decision of 2026-12-23 to keep the clauses. The changelog no longer claims higher scores.
+- 2: re-tested — same counting script, new base:
+
+| Part | Lines | Words |
+|---|---|---|
+| Guidance: loom-code skills and agents, without READMEs | 6761 -> 6751 (-10) | 56252 -> 56137 (-115) |
+| Scripts and hooks: loom-code | 18350 -> 18350 (0) | +10 |
+| Tests: loom-code | 46974 -> 46912 (-62) | -315 |
+| Tests: elsewhere | 38505 -> 38504 (-1) | +1 |
+| Total of the above | -73 | |
+| loom-code READMEs and other .md | 0 | +2 |
+| CI workflow | +2 | +12 |
+| Changelog, apart | +8 | +303 |
+| docs/loom, apart (includes the first report and evidence) | +2456 | +29363 |
+
+- 3: re-tested — read the whole guidance delta against the updated `rule-map.md`. The three gaps from the first run are closed. The map has entries for the reused-test definition, the `recovery.md` change and the hand-off wording. No rule without a carrier or a stated reason was found. The wording search again found the retired debugging terms only in the changelog.
+- 4: re-tested — the set of gate names equals the base. Scripts, contract, hooks and CI are unchanged since 0ff6cbed5. In the scope compared in section 4, the delta touches `recovery.md` (a `concern:` line in a reused test also shows that the adversary ran), `refusal.md` ("same committed program" became "same artifact") and closing-review's `SKILL.md` (reused tests named beside programs); none lets a failed check pass. The six weakened sentences gave the same results: unchanged 511 passed; hand-off before checks 1 failed; graduation's closed cases 1 failed; Round 4, four digests, "waives" and the removed ask-the-user line 511 passed each. Clone clean afterwards.
+- 5: re-tested — stand-in `agy`, variable unset: `tests/` plus the same 12 loom-code files 768 passed, 3 skipped; `loom-design/tests` 255 passed; the two shell tests 13 and 9 PASS; no call logged. With `LOOM_AGY_LIVE=1`: 36 passed, 3 calls logged. CI was not observed, and the complete suite was not run with the stand-in.
+- 6: re-tested — `adversarial.md` adds the case to an existing test first and otherwise commits a program; `adversary.md` and `graduation.md` agree. An extended test is now a "reused test", and "When its behaviour is removed, only the case goes, never the file"; `fixing-standard.md` still says "A test goes when the behaviour it checks goes".
+  - Wording nit: the reuse rule says a test that "receives" a case gets a `concern:` line "and nothing else in the test changes", although the case itself is added.
+  - Known limit confirmed on this change's own extended test, `loom-code/tests/test_adversary_protocol.py`: the checker's functions list no graduated program, count 0 stored, and give no refusal for a no-program record. The changelog discloses this. With no record at all they do refuse.
+- 7: re-tested — the three corrected texts are unchanged since 0ff6cbed5; the live help and the small-file trials gave the same results as in section 7.
+- 8: re-tested — new run started by the station; I waited for it to end and ran no suite. Output: `package-tests: passed`. Record: `"result": "pass"`, `head_sha` 6aa617c81f9a555654aff1a97ef15939ca99443b, content digest adc5388ca9598faf0dbbe6e8e4ea6e51079caf6e, ran at 2026-12-22T18:32:35Z (02:32 on 12-23 in Taipei), same command as section 8. agy was hidden and the output gives no test counts.
