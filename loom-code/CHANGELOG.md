@@ -1,10 +1,16 @@
 # Changelog
 
-## [3.114.0] — 2026-12-23 — write-plan in step order
+## [3.115.0] — 2026-12-23 — write-plan in step order
 
-- write-plan now starts with what the station does and then follows its six steps. For a confirmed engineering intent with the default `suggest` setting, an agent reads about a quarter less of it before handing off to Build.
-- The rules for asking about another vendor's review are split by setting: an agent reads the shared part and only the file for `suggest`, `ask` or a fixed CLI. Rare branch states, skipped steps and missing product principles are also read only when they occur.
+- write-plan now starts with what the station does and then follows its six steps. For a confirmed engineering intent with the default `suggest` setting, an agent reads at least a quarter less of it before handing off to Build, on Claude Code, Codex, OpenCode and Antigravity CLI, and also when a repository uses loom for the first time.
+- The rules for asking about another vendor's review are split by setting: an agent reads the shared part and only the file for `suggest`, `ask` or a fixed CLI. Rare branch states, skipped steps, missing product principles and the steps after a user accepts a suggested reviewer are also read only when they occur.
 - What the user is asked, the consent needed before another vendor sees anything, and the plan format are unchanged.
+
+## [3.113.2] — 2026-12-23 — One definition for each open-pr re-check
+
+- While opening or updating a PR, `open-pr` re-checks that HEAD, origin and the remote branch have not changed. Each of these checks is now defined once instead of being copied into every phase.
+- A test now covers origin changing after an existing PR is updated; the check existed but was untested.
+- The order of the checks, the commands run, the messages and the exit codes are unchanged.
 
 ## [3.113.1] — 2026-12-23 — Fewer false comment findings in coding-style
 
