@@ -17,16 +17,24 @@ is not an exact reference. If the faithful proposal cannot fit, skip
 Anthropic's published Claude Code package defines the `condition`, its
 500-character maximum, `ask_user` default and direct-set path, and the result
 shape in
-[`sdk-tools.d.ts`](https://unpkg.com/@anthropic-ai/claude-code@2.1.227/sdk-tools.d.ts).
+[`sdk-tools.d.ts`](https://unpkg.com/@anthropic-ai/claude-code@2.1.356/sdk-tools.d.ts).
 
 Call `ProposeGoal` with `ask_user: false` only when the user's own words state
-the exact Outcome. Otherwise use its confirmation path and report the Goal as
-pending, not active, until the host confirms kickoff.
+the exact Outcome. Otherwise use its confirmation path. The host's result, not
+the requested `ask_user` value, decides the row below: while a Goal is active,
+the approval dialog appears even for `ask_user: false`.
 
-When the current session does not expose `ProposeGoal`, or native activation
-returns a non-success result, say the Goal is not active and user action is
-required. Emit one copyable `/goal <condition>` command in a code block containing the
-complete condition, not the compact proposal, and disclose that submitting it
-replaces any active Goal. Do not invoke `claude -p`, inject keystrokes, launch
-another process, or install a custom Stop hook.
+| Outcome | Report | Manual command |
+|---|---|---|
+| Result has `askUser: false`, or the user approved | active | no |
+| Result has `askUser: true`, and no approval, decline or host error has been seen, even if the user is silent or changes topic | waiting for approval | no |
+| User declined | not active | no |
+| No `ProposeGoal`, no faithful proposal within 500 characters, or the host rejected it | not active | yes |
 
+Manual fallback, only for a "yes" row: emit one copyable code block that starts
+with the literal `/goal ` prefix and holds the complete condition, not the
+compact proposal. Say that user action is required and that submitting it
+replaces any active Goal.
+
+Do not invoke `claude -p`, inject keystrokes, launch another process, or
+install a custom Stop hook.

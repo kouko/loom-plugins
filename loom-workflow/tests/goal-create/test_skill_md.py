@@ -4,7 +4,9 @@ Structural tests for the SESSION-only skill, reference/script seams,
 activation gate and actual offer-site count. Retired ARC authoring and
 PURPOSE scaffold no longer form part of this skill's contract.
 
-The rules' wording is review-only.
+The rules' wording is review-only, except the Claude Code activation
+table: its cells are compared exactly, because each one decides a report
+or an action.
 
 The reference-path check (`test_reference_pointers_resolve`) finds
 every `references/*` and `scripts/*` path in SKILL.md regardless of
@@ -230,6 +232,33 @@ def test_session_activation_rules_are_one_registered_gate():
         (SKILL_DIR / "references" / "input-floor.md").read_text(),
         "goal-create.session-activation",
     )
+
+
+def test_claude_activation_table_gives_each_outcome_one_report_and_action():
+    text = (SKILL_DIR / "references" / "claude-activation.md").read_text(encoding="utf-8")
+    table = [
+        [_normalize_ws(cell) for cell in line.strip().strip("|").split("|")]
+        for line in text.splitlines()
+        if line.lstrip().startswith("|")
+    ]
+    assert table == [
+        ["Outcome", "Report", "Manual command"],
+        ["---", "---", "---"],
+        ["Result has `askUser: false`, or the user approved", "active", "no"],
+        [
+            "Result has `askUser: true`, and no approval, decline or host error has"
+            " been seen, even if the user is silent or changes topic",
+            "waiting for approval",
+            "no",
+        ],
+        ["User declined", "not active", "no"],
+        [
+            "No `ProposeGoal`, no faithful proposal within 500 characters, or the"
+            " host rejected it",
+            "not active",
+            "yes",
+        ],
+    ]
 
 
 def _scan_offer_sites() -> set[str]:
