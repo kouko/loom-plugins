@@ -1,0 +1,90 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-22-coding-style-checker-false-reports",
+  "content_digest": "fe2fe366d756fe117cf6e3dfe00e532967625217",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "2bdec1e90db7387274400800a1b0da7687766c2d",
+        "ran_at": "2026-12-23T01:17:29.319744+00:00",
+        "content_digest": "fe2fe366d756fe117cf6e3dfe00e532967625217"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python -m pytest loom-code/tests/test_adversarial_wrapped_trailing_comment.py",
+      "artifact": "loom-code/tests/test_adversarial_wrapped_trailing_comment.py",
+      "result": "pass",
+      "command_digest": "fa3996784b4fa1de21328d9aaf2a4730e08372cdd740cafe7bc4ec41d2b25567"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python -m pytest loom-code/tests/test_adversarial_nul_after_indented_block.py",
+      "artifact": "loom-code/tests/test_adversarial_nul_after_indented_block.py",
+      "result": "pass",
+      "command_digest": "64955e9d1387dd47ec599ba03e67c7662fe79e6b7d388bccd64d36c2fd7524a8"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "a4acddc6f80567322",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/skills/coding-style/scripts/checker_minimal.py:93",
+          "text": "note (non-blocking): unfixed from Round 1. _line_comment accepts `#` in every language, so a TypeScript private field such as `#count = 0;` is reported as a restatement comment. It is older than this change and outside the two false-report classes this intent fixes.",
+          "fix": "In a follow-up change, accept only `//` as a line-comment marker when the suffix is in TYPESCRIPT_SUFFIXES, with one CLI case for a `#private` field."
+        }
+      ]
+    },
+    {
+      "reviewer": "a947c7934bedc9259",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "d937987c9a36512109baf55d08b65b7cbccd8127",
+  "tested_commit": "2bdec1e90db7387274400800a1b0da7687766c2d",
+  "reviewed_commit": "536cb5a788240cb9d08f0fa375013dd1274c6608",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

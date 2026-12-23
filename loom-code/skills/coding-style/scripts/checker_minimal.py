@@ -6,7 +6,14 @@ Scope (spec REQ-5): exactly two prohibited comment patterns:
      removed/updated/changed/refactored/WIP-style history comments)
   2. comments that merely restate what the code does
 
-Those two patterns are read from line comments only (`#` and `//`).
+Those two patterns are read from lines holding only a `#` or `//` comment.
+A comment line continues the comment above when it has the same marker in the
+same column. The whole comment is judged once and reported at its first line;
+lines continuing a comment that follows code are not judged, as that comment is
+not. An empty comment line ends a comment, and a leading shebang is not part of
+one. In Python only real comments count, not string content; Python that does
+not tokenize is scanned like the other languages, where every line starting
+with a marker counts.
 
 check_file also reports a Python, TypeScript, Shell or Swift file that does
 not open with a description: a module docstring for Python, a leading comment
@@ -17,16 +24,19 @@ only that the opening exists, never how it is worded.
 SQL-specific checks are deferred per spec REQ-5; formatting is delegated to
 each language's existing formatter, so neither is checked here.
 
-Importable API: check_text(text) -> list[Finding] and check_file(path) ->
-list[Finding], each Finding carrying line_number (1-indexed) plus reason.
+Importable API: check_text(text, suffix="") -> list[Finding] and
+check_file(path) -> list[Finding], each Finding carrying line_number
+(1-indexed) plus reason.
 Thin CLI prints check_file's findings and exits 1 when any are found, 0 when
 clean.
 """
 from __future__ import annotations
 
 import ast
+import io
 import re
 import sys
+import tokenize
 from ast import literal_eval
 from dataclasses import dataclass
 from pathlib import Path
@@ -116,34 +126,89 @@ def _restates_code(comment: str, code: str) -> bool:
     return all(w in code_words or w in RESTATEMENT_VERBS for w in c_words)
 
 
-def check_text(text: str) -> list[Finding]:
-    """Scan `text` for prohibited comment patterns, oldest finding first."""
-    lines = text.splitlines()
+def _python_comment_columns(text: str) -> dict[int, int] | None:
+    """Map each 0-indexed row to its comment's column, or None if `text` does not tokenize."""
+    try:
+        return {
+            token.start[0] - 1: token.start[1]
+            for token in tokenize.generate_tokens(io.StringIO(text).readline)
+            if token.type == tokenize.COMMENT
+        }
+    except (tokenize.TokenError, SyntaxError, ValueError, SystemError):
+        # Which of these a broken file raises differs between Python versions:
+        # 3.12 and 3.13 raise SystemError for a NUL byte after an indented block.
+        return None
+
+
+def _comment_lines(text: str, suffix: str) -> list[tuple[str | None, bool]]:
+    """Return each line's comment text and whether it continues the comment above.
+
+    The text is None for a line that is not only a comment. A comment continues
+    the one above when both have the same marker in the same column; the one
+    above may follow code. Outside tokenized Python, a marker inside a string
+    in that column of the code above is taken for a comment.
+    """
+    tokens = _python_comment_columns(text) if suffix in PYTHON_SUFFIXES else None
+    result: list[tuple[str | None, bool]] = []
+    above, above_column = "", None
+    # Newline only, as the tokenizer counts lines: splitlines() also splits on
+    # a form feed, which would shift every later line number.
+    for row, line in enumerate(text.split("\n")):
+        if row == 0 and line.startswith("#!"):
+            result.append((None, False))
+            continue
+        column = len(line) - len(line.lstrip())
+        comment = _line_comment(line.strip())
+        if tokens is not None and tokens.get(row) != column:
+            comment = None
+        continues = (
+            bool(comment)
+            and above_column in (None, column)
+            and above[column:column + 1] == line[column]
+            and bool(_line_comment(above[column:].strip()))
+        )
+        result.append((comment, continues))
+        above = line
+        # None: the column of a comment after code is unknown without tokens.
+        above_column = column if comment is not None else None
+        if tokens is not None:
+            above_column = tokens.get(row, -1)
+    return result
+
+
+def check_text(text: str, suffix: str = "") -> list[Finding]:
+    """Scan `text` for prohibited comment patterns, oldest finding first.
+
+    A `.py` suffix limits the scan to real Python comments; any other value
+    reads every line that starts with a comment marker.
+    """
+    lines = text.split("\n")
+    comments = _comment_lines(text, suffix)
     findings: list[Finding] = []
-    for i, line in enumerate(lines):
-        stripped = line.strip()
-        comment = _line_comment(stripped)
-        if comment is None:
+    for start, (first, continues) in enumerate(comments):
+        if not first or continues:
             continue
-        if not comment:
-            continue
+        end = start + 1
+        while end < len(lines) and comments[end][1]:
+            end += 1
+        # splitlines() keeps a finding on one output line even when the
+        # comment holds a form feed or another line separator.
+        comment = " ".join("\n".join(c for c, _ in comments[start:end] if c).splitlines())
 
         if CHANGE_NARRATION_RE.search(comment):
             findings.append(
-                Finding(i + 1, f"change-narration comment: {comment}")
+                Finding(start + 1, f"change-narration comment: {comment}")
             )
             continue
 
-        next_code = None
-        for j in range(i + 1, len(lines)):
-            tail = lines[j].strip()
-            if not tail or tail.startswith("#") or tail.startswith("//"):
-                continue
-            next_code = tail
-            break
+        next_code = next(
+            (lines[j].strip() for j in range(end, len(lines))
+             if comments[j][0] is None and lines[j].strip()),
+            None,
+        )
         if next_code is not None and _restates_code(comment, next_code):
             findings.append(
-                Finding(i + 1, f"restatement comment: {comment}")
+                Finding(start + 1, f"restatement comment: {comment}")
             )
     return findings
 
@@ -187,11 +252,11 @@ def _is_single_quoted_docstring(line: str) -> bool:
 def _python_has_docstring(text: str) -> bool:
     try:
         return bool((ast.get_docstring(ast.parse(text)) or "").strip())
-    except (SyntaxError, ValueError, RecursionError):
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         # Code that does not parse still shows its opening as text: skip the
         # shebang, encoding and other leading `#` lines. Older Pythons (3.9)
         # raise ValueError, not SyntaxError, for a NUL byte; a very deep
-        # expression raises RecursionError.
+        # expression raises RecursionError or MemoryError.
         for line in text.splitlines():
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
@@ -220,12 +285,8 @@ def _shebang_suffix(text: str) -> str:
     return ""
 
 
-def _has_opening(path: Path, text: str) -> bool:
+def _has_opening(suffix: str, text: str) -> bool:
     """True when the file opens with a description, or its language is unchecked."""
-    # Editors on Windows save a UTF-8 byte-order mark; it precedes the opening
-    # without being part of it.
-    text = text.removeprefix("\ufeff")
-    suffix = path.suffix.lower() or _shebang_suffix(text)
     first = _first_line_after_shebang(text)
     if first is None:
         return True
@@ -243,8 +304,12 @@ def _has_opening(path: Path, text: str) -> bool:
 def check_file(path: Path) -> list[Finding]:
     """Scan the file at `path`: its file opening first, then check_text's findings."""
     text = path.read_text(encoding="utf-8", errors="replace")
-    opening = [] if _has_opening(path, text) else [Finding(1, MISSING_OPENING)]
-    return opening + check_text(text)
+    # Editors on Windows save a UTF-8 byte-order mark; it precedes the file's
+    # first line without being part of it.
+    text = text.removeprefix("\ufeff")
+    suffix = path.suffix.lower() or _shebang_suffix(text)
+    opening = [] if _has_opening(suffix, text) else [Finding(1, MISSING_OPENING)]
+    return opening + check_text(text, suffix)
 
 
 def main() -> int:

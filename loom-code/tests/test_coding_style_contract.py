@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from prose_pin import affirms
+from prose_pin import affirms, pins_exact_sentence
 
 PLUGIN = Path(__file__).resolve().parents[1]
 PROVIDER = PLUGIN / "skills" / "coding-style"
@@ -122,6 +122,74 @@ def test_self_check_names_machine_checks_not_reading_only():
     assert "do not reformat files" in flat
     assert "write mode" not in flat
     assert "Report each step's result" in text
+
+
+def _confirms_each_finding(text: str) -> bool:
+    return affirms(text, "Check", "each finding against the comment and the code") and affirms(
+        text, "Fix only", "a comment that breaks a rule here"
+    ) and affirms(text, "leave", "a false report unchanged", "say which findings were false") and affirms(
+        text, "keeps", "the step still succeeds", "A false report left in place is reported again", "exit code at 1"
+    )
+
+
+def test_finding_confirmation_pin_rejects_negated_sentences():
+    rule = (
+        "Check each finding against the comment and the code. Fix only a comment that breaks a rule here; "
+        "leave a false report unchanged and say which findings were false. A false report left in place is "
+        "reported again and keeps the exit code at 1, and the step still succeeds."
+    )
+    assert _confirms_each_finding(rule)
+    for old, new in (
+        ("Check", "Do not Check"), ("Fix only", "Never Fix only"), ("leave", "never leave"),
+        ("and the step still succeeds", "and it is not true that the step still succeeds"),
+    ):
+        assert not _confirms_each_finding(rule.replace(old, new, 1)), new
+
+
+def test_self_check_confirms_each_finding():
+    """A4 positive: self-check-confirms-each-finding."""
+    flat = " ".join(_self_check().split())
+    assert _confirms_each_finding(flat)
+    assert pins_exact_sentence(
+        flat, "Report each step's result: passed, findings fixed, findings judged false, or not run and why."
+    )
+
+
+def test_self_check_fix_every_finding_absent():
+    """A4 negative: fix-every-finding-absent."""
+    assert "fix every finding" not in " ".join(_self_check().split()).lower()
+
+
+# Each page: the row's dbt and plain-SQL statement, then the retired deferral.
+README_ROWS = {
+    "README.md": (
+        "dbt model rules are included; plain SQL outside dbt is not covered yet. |", "await dbt integration"),
+    "loom-code/README.md": (
+        "dbt model rules are included; plain SQL outside dbt is not covered yet. |", "await dbt integration"),
+    "loom-code/README.ja.md": (
+        "dbt model の規則を含む。dbt 以外の通常の SQL は未対応。 |", "dbt 統合まで保留"),
+    "loom-code/README.zh-TW.md": (
+        "已包含 dbt model 規則，dbt 以外的一般 SQL 尚未涵蓋。 |", "保留給 dbt 整合"),
+}
+
+
+def _coding_style_row(page: str) -> str:
+    lines = (PLUGIN.parent / page).read_text(encoding="utf-8").splitlines()
+    rows = [line for line in lines if line.startswith("| [`coding-style`]")]
+    assert len(rows) == 1, page
+    return rows[0]
+
+
+@pytest.mark.parametrize("page", README_ROWS)
+def test_readme_rows_name_dbt_and_plain_sql(page):
+    """A6 positive: readme-rows-name-dbt-and-plain-sql."""
+    assert _coding_style_row(page).endswith(README_ROWS[page][0])
+
+
+@pytest.mark.parametrize("page", README_ROWS)
+def test_readme_rows_await_dbt_absent(page):
+    """A6 negative: await-dbt-absent."""
+    assert README_ROWS[page][1] not in _coding_style_row(page)
 
 
 def test_checker_flags_change_narration_comment(tmp_path):
