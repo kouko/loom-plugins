@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from prose_pin import flat_prose, split_sentences  # noqa: E402
+from prose_pin import affirms, flat_prose, split_sentences  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = (
@@ -230,6 +230,39 @@ def test_section3_tells_user_skipped_steps_when_acceptance_test_skipped():
         r"[^.]*in plain words",
         section,
     ), "§3 has no chat fallback for skipped steps"
+
+
+# --- the parts finalize-review reads stay in English ------------------------
+
+
+def _names_fixed_english(text: str) -> bool:
+    """One affirmative sentence keeps the tested-commit line and the verdicts English."""
+    # `not verified` is a verdict word, so it must not count as a negation.
+    return affirms(
+        text.replace("`not verified`", "`not_verified`"),
+        "stay in the template's English",
+        "Tried on <date>, in a clean copy of the project at <short sha>.",
+        "each Verdict cell", "holds only", "`works`", "`partly`", "`not_verified`", "`fails`",
+    )
+
+
+def test_template_and_contract_name_the_words_that_stay_english():
+    good = (
+        "Two parts stay in the template's English: "
+        '"Tried on <date>, in a clean copy of the project at <short sha>.", and '
+        "each Verdict cell, which holds only `works`, `partly`, `not verified` or `fails`."
+    )
+    assert _names_fixed_english(good)
+    assert not _names_fixed_english(good.replace("parts stay", "parts do not stay"))
+
+    template = flat_prose(TEMPLATE)
+    assert _names_fixed_english(template)
+    assert "Write both as plain text: no backticks or bold" in template
+    assert affirms(template, "Everything else", "is in the user's language")
+    assert affirms(
+        flat_prose(TESTER), "the report itself stays in the user's language",
+        "except the words the template fixes in English",
+    ), "tester contract gives the report's language without its exception"
 
 
 # --- graduated adversarial probes ---------------------------------------------

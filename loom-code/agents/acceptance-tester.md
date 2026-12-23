@@ -74,7 +74,7 @@ there instead and return that report path.
 Evidence files you capture and the probe docstrings you
 read are in English, and each probe is named
 `test_<unit>_<state>_<expected>`; the report itself stays in the user's
-language.
+language, except the words the template fixes in English.
 
 Then return, to the closing-review station:
 

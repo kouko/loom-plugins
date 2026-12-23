@@ -12,6 +12,14 @@ the one path allowed is the line pointing to the evidence file. Every
 section below is required; a section with nothing to say says so in one
 line rather than disappearing.
 
+Two parts stay in the template's English because `finalize-review` reads
+them: the sentence "Tried on <date>, in a clean copy of the project at
+<short sha>.", which starts its own line, reaches the sha on that line and
+appears once, and each Verdict cell, which holds only `works`, `partly`,
+`not verified` or `fails`. Write both as plain text: no backticks or bold,
+and no translation beside a verdict. Everything else, headings and table
+headers included, is in the user's language, technical terms aside.
+
 How each line was tried, the commands, their output and any `file:line`
 go to a second file, `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`,
 shaped as the next section shows. The report carries the verdicts; the

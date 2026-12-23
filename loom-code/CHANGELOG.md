@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.122.0] — 2026-12-23 — Name the acceptance report words that stay English
+
+- The acceptance report template now names the two parts that stay in English, the "Tried on" sentence and the verdict words, and the acceptance tester's contract points to it. The rest of the report is still written in the user's language. Before, a report with those parts translated was blocked at `finalize-review`.
+- What `finalize-review` accepts did not change.
+
 ## [3.121.0] — 2026-12-23 — external-review in execution order
 
 - `external-review` now reads in the order an agent acts: read the executor's procedure, disclose, authorize, write the consent record, re-evaluate the user's latest choice, select a model, check the record, execute, report.

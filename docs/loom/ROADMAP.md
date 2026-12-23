@@ -16,18 +16,11 @@ or explicitly dropped with a reason.
 |---|---|---|
 | Keep the worktree when landing | `land --accepted-by <name> --keep-worktree` merges with the same gates and keeps the worktree and both branches | PR #173, loom-code 3.88.0 |
 | Record kept worktrees | the keep is recorded in git config; `land --sweep` lists kept changes on a `kept` line it never removes; ship asks before cleaning earlier work | PR #177, loom-code 3.89.0 |
+| Acceptance report commit line gets translated | the report template names the two parts that stay in English, the "Tried on" sentence and the verdict words, and the tester contract points to it | change `2026-12-23-acceptance-report-fixed-english`, loom-code 3.122.0 |
 
 ### Next
 
-**Acceptance report commit line gets translated (do next).** The acceptance
-report template and `loom-code/agents/acceptance-tester.md` tell the tester to
-write in the user's language, but `finalize-review` only accepts the English
-`Tried on <date>, in a clean copy of the project at <sha>.` line, so a
-translated line blocks with `intake.commit-identity` (raised at
-`loom-code/scripts/loom_checker/command_handlers/finalize.py` ~446-448 through
-`report_tested_commit` in `loom-code/scripts/loom_checker/rule_checks/commit_identity.py`).
-Affects every non-English user. Current workaround: tell the tester to keep
-that one line in English. Ride these small fixes on the same branch:
+**Small fixes.** Three independent small fixes remain:
 
 - `docs/loom/memory/a-graduated-probe-keeps-its-concern-line.md`: the "Why"
   paragraph credits graduation discovery; the refusal actually comes from the
