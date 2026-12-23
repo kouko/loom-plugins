@@ -44,7 +44,7 @@ Lines count the function only.
 | test_adversary_protocol.py | test_reuse_is_counted_by_distinct_program_paths | 6 | 0 | "counts distinct program paths" reversed; removed; "A reused test spends nothing" added | None. Loss: the agent may submit too many programs. Small: `finalize-review` refuses them with a count. |
 | test_adversary_protocol.py | test_pytest_command_form_matches_the_checker | 6 | 0 | the refusal of a bare run reversed; the accepted forms narrowed to `python3` | None. Loss: the agent records a wrong command. Small: `finalize-review` refuses it and names the right form. |
 | test_adversary_routing.py | test_contract_routes_through_the_protocol_to_each_recipe, path half | 10 for both halves | 1, in the chain test | guide path removed from the contract; "Read" made "Do not read"; made "Read nothing and never open" | Chain test, all three. The old test missed both reversals. |
-| test_adversary_routing.py | the same test, review half | see above | 0 | the reviewer contract names `adversarial.md`; it says "Read `adversarial.md` before you judge." | None, both. Loss: a reviewer may be pointed at the attack guide. Small: an extra read. |
+| test_adversary_routing.py | the same test, review half | see above | 0 | the reviewer contract names `adversarial.md`; it says "Read `adversarial.md` before you judge." | None, both. Loss: a reviewer may be pointed at the attack guide. Small: an extra read. Also unnoticed now: an `adversarial-extra.md` added under the closing-review references; small, because no routing row points to it. |
 | test_adversary_routing.py | test_review_uses_the_same_native_result_declaration | 8 | 0 | `test_id` renamed in the review guide; its command changed to `native-text`; the guide's link to `swift-evidence.md` removed | None. Loss: one guide shows a wrong key, or the Swift page is harder to find. Small: `finalize-review` validates the declaration. |
 | test_adversary_recipe_code.py | test_recipe_names_every_class_to_draw_cases_from | 3 | 5, as test_recipe_table_keeps_every_case_class | each of the five rows removed, five runs; the table header removed; a class made "Hostile input (skip)", "Out of scope: hostile input", "Everything except wrong order", "Failure of a dependency (optional)", "Friendly input", "Not hostile input"; two rows swapped | The new test fails for every edit except the swap, which passes as intended. It compares the exact class names. An earlier version counted five rows and rejected negation words; that was not enough, because a class switched off in other words leaves five rows and no negation. Accepted cost: a renamed class now fails, so renaming one means updating the test. |
 | test_adversary_recipe_code.py | test_case_class_helper_synthetic | 5 | 0 | none: it tests only the deleted helper | No guidance rule lost. |
@@ -75,6 +75,9 @@ still passes, as it did before.
 | Do not try the input one character different. | A gate that misses a near match passes. |
 
 ## Kept against the list
+
+The number scanner in `test_adversary_protocol.py` stays whole because the three kept case-count checks use it,
+so the 37-line form in `recheck.md` was not used.
 
 `test_procedure_fragments_protocol_text_all_present` had no row of its own in `recheck.md`. It was the
 only test that failed for three edits with serious harm, so two of its five phrases stay in

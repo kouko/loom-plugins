@@ -55,7 +55,7 @@ unedited, at the start and at the end. "Unnoticed" means none of those 481 faile
 
 ## 6. 測試總行數減少，並寫明實際行數。
 - How I tried it: counted lines of all committed Python files under a `tests` folder at both commits, and `git diff --shortstat` on `loom-code/tests`.
-- What came back: 65,773 to 64,902; 17 files, 55 insertions, 926 deletions, net -871. The per-file tables in the removal records add up to the same: -262, -614 and +5.
+- What came back: 71,943 to 71,072, the root `tests` folder included (the first count, 65,773 to 64,902, left out its 6,170 lines and was corrected after review); 17 files, 55 insertions, 926 deletions, net -871. The per-file tables in the removal records add up to the same: -262, -614 and +5.
 
 ## 7. 完整測試通過，包含實際呼叫 agy 的測試。
 - Complete suite: run by the coordinator with `LOOM_AGY_LIVE=1`, not by the tester. I read its raw log ("package-tests: passed", exit code 0) and its run record: result `pass`, `head_sha` 8cfaceb08932d1e5d0f17bf5fae556afec9b40d5, command `scripts/run_package_tests.py --loom-family -q`.
