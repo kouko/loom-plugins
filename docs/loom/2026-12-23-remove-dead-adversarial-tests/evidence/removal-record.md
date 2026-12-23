@@ -90,7 +90,8 @@ not valid UTF-8, passed the adversary and module-criteria tests at the previous 
 #### Module criteria
 
 - change: rule scan (every file but the recipe itself and the change records) and rehearsal. add: rehearsal and the
-  two addition tests. remove: name scan and rehearsal.
+  two addition tests. remove: name scan and rehearsal. `ENFORCED_BY` registers the rehearsal under add only;
+  for change and remove it is extra protection.
 - locate: its checks in test_adversary_layout.py were never deleted. The shape cases above also fail for a rule in the wrong file.
 - The rehearsal copies `loom-code` and `AGENTS.md` once per routed recipe and takes about 5 seconds in all; the old
   test module took 114 seconds.
@@ -325,13 +326,13 @@ test; a dash means the lines are counted in the row above or are shared with res
 | FP/probe-preview-markdown-nul.unit.ts | markdown with embedded NUL | 13 | duplicate | a NUL makes Markdown binary too | preview.unit.ts markdown with a NUL renders as markdown with NULs removed |
 | FP/probe-refs-cjk-prose.unit.ts | bare path with CJK trailing period | 28 | duplicate | only the CJK full stop taken out of the separators | refs.unit.ts bare paths in CJK prose are isolated at full-width punctuation and brackets |
 | FP/probe-refs-cjk-prose.unit.ts | bare path inside full-width parens | - | duplicate | only the full-width parentheses taken out of the separators | same test |
-| LD/spec/test_adversarial_idea_offer_returning_brief.py | synthetic affirmative; synthetic negated | 6 | cannot-fail | only target is the matcher private to the deleted file | - |
+| LD/spec/test_adversarial_idea_offer_returning_brief.py | test_affirms_returning_brief_synthetic_affirmative_accepted; test_affirms_returning_brief_synthetic_negated_rejected | 6 | cannot-fail | only target is the matcher private to the deleted file | - |
 | LV/test_adversarial_ascii_connectors.py | test_align_parallel_trunks_misaligned_flagged | 4 | duplicate | a trunk one column right of its arrowhead is accepted | test_ascii_checks.py::test_ascii_v_on_box_drawing_run_keeps_its_stem |
 | LV/test_adversarial_probes.py | test_detect_client_cwd_in_vault_without_target_reports_null | 11 | duplicate | without a target, the working directory is searched for a vault | test_detect_client.py::test_detect_client_cwd_in_vault_without_target_reports_null; ::test_cli_without_target_reports_null_vault |
 | LV/test_adversarial_probes.py | test_detect_client_hostile_env_mermaid_never_true [empty env] | - | duplicate | Mermaid on for an empty environment only | test_detect_client.py::test_unrecognised_env_falls_back_table_ascii |
 | LV/test_adversarial_probes.py | test_detect_client_obsidian_plain_file_not_vault | 4 | duplicate | exists instead of isdir | test_detect_client.py::test_obsidian_file_not_directory_is_not_vault |
 | LS/test_adversarial_description_ab_probes.py | test_report_errored_b_session_holds | - | duplicate | loom-visualization/SKILL.md: 'description: \|' became 'description: >' | tests/test_loom_skill_description_catalog.py::test_candidate_rendered_description_total_counts_router_overhead |
-| LS/test_adversarial_description_ab_probes.py | the other seven run_ab cases (decide, five parse_stream, set_output) and helpers | 84 with the row above | cannot-fail | only target is run_ab.py in the closed change 2026-09-14-loom-visualization-description-trigger, shipped in no plugin | - |
+| LS/test_adversarial_description_ab_probes.py | test_decide_equal_and_zero_counts_hold; test_set_output_case_variant_of_old_change_refused; test_parse_stream_near_miss_skill_names_not_counted; test_parse_stream_truncated_before_result_reports_error; test_parse_stream_empty_file_reports_error; test_parse_stream_malformed_invocation_line_reports_error; test_parse_stream_wrong_type_input_not_silent_invoke; and helpers | 84 with the row above | cannot-fail | only target is run_ab.py in the closed change 2026-09-14-loom-visualization-description-trigger, shipped in no plugin | - |
 | LS/test_adversarial_hook_probes.py | test_visualization_card_missing_assets_exits_zero_valid_json | 7 | duplicate | the Claude path prints nothing when no card is found | test_visualization_card_hook.py::test_unreadable_card_exits_zero_with_empty_context |
 | LS/test_adversarial_visualization_card_hosts.py | test_visualization_card_codex_hooks_json_command_uses_plugin_root | 19 | duplicate | --host=codex dropped from the command; a second command added to the hook | tests/test_loom_plugin_install_layout.py::test_codex_manifest_points_at_prompt_submit_card_hook; loom-code/tests/test_check_mechanisms.py::TestChecks::test_real_repo_checks_are_green |
 | LS/test_adversarial_visualization_card_hosts.py | test_visualization_card_codex_manifest_hooks_path_resolves | 7 | duplicate | Codex manifest points at hooks.json; hooks.json runs --host=codex on another event | tests/test_loom_plugin_install_layout.py::test_codex_manifest_points_at_prompt_submit_card_hook; loom-code/tests/test_check_mechanisms.py::TestChecks::test_real_repo_checks_are_green |
@@ -340,8 +341,8 @@ test; a dash means the lines are counted in the row above or are shared with res
 | tests/test_adversarial_agy_sync.py | test_drifthook_claude_side_edit_with_root_drift_blocks | 8 | duplicate | single --check skips the root manifest | tests/hooks/test_check_codex_manifest_drift.py::test_drift_message_names_both_manifests_on_agy_root_drift |
 | tests/test_adversarial_flatness_committed_nested_missed.py | test_flatness_committed_nested_path_fails [leading-newline-name] | 3 | duplicate | a path holding a newline is skipped | test_skill_folder_flatness.py::test_nested_path_fails[newline-leading-name] |
 | tests/test_adversarial_flatness_committed_nested_missed.py | test_flatness_committed_nested_path_fails [dangling-symlink] | - | duplicate | a symlink on disk with no target is skipped | test_skill_folder_flatness.py::test_skill_scope_symlink_fails_until_removed[file-link-untracked], [file-link-staged] |
-| tests/test_adversarial_flatness_nested_repository_missed.py | [cloned-uncommitted], [committed-gitlink] | 58 | duplicate | a nested repository is not listed | test_skill_folder_flatness.py::test_nested_git_repository_fails[repository-is-nested-untracked], [repository-is-nested-gitlink] |
-| tests/test_adversarial_flatness_non_plugin_false_alarm.py | [tests] | 32 | duplicate | tests/ counted as a plugin folder | test_skill_folder_flatness.py::test_flat_ignored_and_non_plugin_paths_pass |
+| tests/test_adversarial_flatness_nested_repository_missed.py | test_flatness_nested_git_repository_fails [cloned-uncommitted], [committed-gitlink] | 58 | duplicate | a nested repository is not listed | test_skill_folder_flatness.py::test_nested_git_repository_fails[repository-is-nested-untracked], [repository-is-nested-gitlink] |
+| tests/test_adversarial_flatness_non_plugin_false_alarm.py | test_flatness_non_plugin_skills_folder_passes [tests] | 32 | duplicate | tests/ counted as a plugin folder | test_skill_folder_flatness.py::test_flat_ignored_and_non_plugin_paths_pass |
 
 #### Restored
 
@@ -372,9 +373,9 @@ fails on the mutation and passes without it.
 | tests/test_adversarial_agy_sync.py | test_syncagy_extra_key_single_plugin_check_fails | an extra "hooks" key in the root manifest is ignored | test_sync_codex_manifests.py::test_root_manifest_extra_key_is_drift[hooks] |
 | tests/test_adversarial_agy_sync.py | test_syncagy_missing_root_all_check_fails_single_plugin_passes | single --check requires the root manifest of a published plugin | test_sync_codex_manifests.py::test_all_check_fails_on_drifted_or_missing_root_manifest (assertion) |
 | tests/test_adversarial_flatness_committed_nested_missed.py | test_flatness_committed_nested_path_fails [node-modules] | only files exactly one level too deep are reported | test_skill_folder_flatness.py::test_nested_path_fails[two-levels-down] |
-| tests/test_adversarial_flatness_nested_repository_missed.py | [fresh-repository] | files of a nested repository taken from its git list | test_skill_folder_flatness.py::test_nested_git_repository_without_a_commit_fails |
-| tests/test_adversarial_flatness_non_plugin_false_alarm.py | [docs], [scripts] | docs/ and scripts/ counted as plugin folders | test_skill_folder_flatness.py::test_flat_ignored_and_non_plugin_paths_pass (two paths) |
-| tests/test_adversarial_flatness_removed_still_fails.py | [committed], [staged] | a listed file whose folder is gone is still reported | test_skill_folder_flatness.py::test_removed_nested_folder_passes[committed], [staged] |
+| tests/test_adversarial_flatness_nested_repository_missed.py | test_flatness_nested_git_repository_fails [fresh-repository] | files of a nested repository taken from its git list | test_skill_folder_flatness.py::test_nested_git_repository_without_a_commit_fails |
+| tests/test_adversarial_flatness_non_plugin_false_alarm.py | test_flatness_non_plugin_skills_folder_passes [docs], [scripts] | docs/ and scripts/ counted as plugin folders | test_skill_folder_flatness.py::test_flat_ignored_and_non_plugin_paths_pass (two paths) |
+| tests/test_adversarial_flatness_removed_still_fails.py | test_flatness_removed_nested_folder_passes [committed], [staged] | a listed file whose folder is gone is still reported | test_skill_folder_flatness.py::test_removed_nested_folder_passes[committed], [staged] |
 
 The [staged] case also fails alone when only a staged, never committed file is still reported.
 

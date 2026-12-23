@@ -36,7 +36,7 @@ charter: 1.1
 - Risk: agent-decided — patch versions, because only tests change. Version tests move with the release.
 
 ## Simplicity check
-- One static scan for the `change` criterion instead of repository copies — taken
+- One static scan plus one rehearsal copy per routed recipe instead of per-kind repository copies — taken
 - The kept unrouted-kind shape test enforces `add` — taken
 - The kept hand-list scan, widened to recipe test-module names, enforces `remove` — taken
 
@@ -48,4 +48,4 @@ charter: 1.1
 2. user-decided — merge without asking again when acceptance, reviews and CI all pass; stop and report when any Acceptance line fails; no outside review (2026-12-23).
 3. A mutation shows one defect; another could still separate a duplicate pair. Entries without a clear result are kept.
 4. Deleted tests can be restored from git history.
-5. agent-decided — the static `change` scan covers more files and rules than the old test, but misses pins under four words, regex pins and split strings.
+5. agent-decided — the static `change` scan covers more files and rules than the old test, but misses pins under four words, regex pins and split strings; the rehearsal catches these only in the test modules it runs.
