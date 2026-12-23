@@ -1,5 +1,5 @@
 # Put write-spec in execution order and load product confirmation on demand — plan
-intent: 2026-12-23-restructure-write-spec@76408d65b
+intent: 2026-12-23-restructure-write-spec@74a0ddb33
 charter: 1.1
 
 ## Current State Evidence

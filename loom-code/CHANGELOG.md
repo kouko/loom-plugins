@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.117.1] — 2026-12-23 — Follow the moved write-spec one-way-door text
+
+- The test that keeps the three copies of the one-way-door rule in step now reads write-spec's copy from `references/product-confirmation.md`, where loom-design 2.35.0 moved it.
+- Only a test changed; runtime behaviour is unchanged.
+
 ## [3.117.0] — 2026-12-23 — Repeated fixes: the cause decides how far to go
 
 - The `fixing` standard now defines three levels of a fix, taken from the SWEBOK Guide v4.0a: Requirements; High-level design; Detailed design and construction. They replace the old rule for a second fix, "change the design or remove the feature", which did not say what counted as design.
