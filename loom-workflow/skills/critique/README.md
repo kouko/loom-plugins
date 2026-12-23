@@ -42,8 +42,9 @@ second.
 **Pick the mode first.** Name a mode and only that one runs. Otherwise one
 change, whatever reasons come with it → `complexity`; a list or plan →
 `proposal`. Three or more proposals, a request for both views, or a go/no-go
-that rests on an unproven reason: `proposal` first, then `complexity`, with one
-combined conclusion per change.
+that rests on an unproven reason: `proposal` first, then `complexity` on each
+survivor or on the single change, which gets one combined conclusion. Other
+list items keep their `DEFER` or `DROP`.
 
 ### mode: proposal
 

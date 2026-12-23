@@ -18,10 +18,11 @@ Run only the mode the caller names. Otherwise take the first match:
 3. `proposal`: any other list, plan, or P0/P1/P2 backlog.
 
 When both run, `complexity` runs separately on each survivor of a list, and on
-a single change even if its reasons fail. Give one combined conclusion per
-change in the four `complexity` verdict words. Failed reasons may make a single
-change REJECT, still naming the smaller alternative; a list item that does not
-survive is REJECT, keeping any re-trigger.
+a single change even if its reasons fail. Give each one combined conclusion in
+the four `complexity` verdict words; failed reasons may make a single change
+REJECT, naming the smaller alternative. Other list items keep their
+`proposal` result (DROP, or DEFER with its re-trigger) and get no `complexity`
+verdict.
 
 Judge by outcome, not document shape: edits that jointly create one outcome are
 one change; independent outcomes that could each ship alone are a list. Never
@@ -54,7 +55,7 @@ capabilities after the verdict, never instead of it.
 
 Before evaluating, read the full procedure of the mode about to run, and no other.
 
-| Mode | Full procedure |
+| Mode | Procedure |
 |---|---|
 | `proposal` | [Proposal](references/proposal.md) |
 | `complexity` | [Complexity](references/complexity.md) |

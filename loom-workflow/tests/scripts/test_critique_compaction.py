@@ -29,6 +29,8 @@ def validate_rules(skill):
     assert "Run only the mode the caller names." in entry
     assert re.search(r"1\. `proposal`, then `complexity`: three or more[^.]*both views[^.]*unproven"
                      r" reason\. 2\. `complexity`: one proposed change, whatever reasons", entry)
+    assert re.search(r"Other list items keep their `proposal` result \(DROP, or DEFER with its"
+                     r" re-trigger\) and get no `complexity` verdict\.", entry)
 
 
 def validate_package(skill):
