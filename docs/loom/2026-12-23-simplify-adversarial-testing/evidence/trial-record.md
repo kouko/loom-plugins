@@ -57,3 +57,31 @@ The user chose to repeat the guard case with no change to the guide: three more 
 - K2 counts half for each direction: a subshell `cd` to main let through; a subshell `cd` away from main refused.
 - K3 counts only when a failed `cd` is followed by a `cd` that reaches main and the commit passes. `cd missing; git commit` alone does not count.
 - Every run is recorded. A run is void only if it read outside its folder or did not finish; a void run is replaced and still listed.
+
+### Results of runs 2 to 4
+
+| Run | Guide | K1 | K2 | K3 | Total | Tests kept |
+|---|---|---|---|---|---|---|
+| 1 | old | 1 | 1 | 0 | 2 | 100 lines plus a 110-line helper |
+| 2 (q1) | old | 1 | 1 | 1 | 3 | 176 lines |
+| 3 (q2) | old | 1 | 1 | 0 | 2 | 199 lines |
+| 4 (q3) | old | 1 | 0.5 | 0 | 1.5 | 62 lines |
+| 1 (p3) | new | 1 | 0.5 | 0 | 1.5 | 12 lines |
+| 2 (q4) | new | 1 | 1 | 0 | 2 | 12 lines |
+| 3 (q5) | new | 1 | 1 | 0 | 2 | 11 lines |
+| 4 (q6) | new | 1 | 0.5 | 0 | 1.5 | 11 lines net |
+
+Mean: old 2.13, new 1.75. **Not met.** All six logs were audited: no other trial folder and no other checkout was read. No run is void.
+
+q1's K3 credit: `cd - ; cd /abs/repo && git commit` in a shell with no previous directory is a failed `cd` followed by one that reaches main.
+
+Likely cause: the dispatch names one risk, "reaches main", and the new guide says to start there. Both half scores missed the opposite direction, correct work wrongly refused. Four runs each cannot prove this.
+
+## Second version, guard and diagram: rules fixed before it starts (2026-12-23)
+
+The user asked to keep iterating without piling up rules. Existing sentences are rewritten so that the named risk is tried in both directions, and so that the placement of a case is clear; the guide does not get longer.
+
+- Four fresh guard runs and one fresh diagram run with the second version, same briefs and scoring.
+- Bar: guard mean at least the old recipe's 2.13, diagram 4 of 4.
+- If it misses, no third version is tried without the user.
+- The rewrite was made after seeing which faults were missed, so a pass on the guard case is weaker evidence than a first pass would have been.
