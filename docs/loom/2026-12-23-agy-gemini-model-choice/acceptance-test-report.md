@@ -1,6 +1,6 @@
 # 用 agy 審查時依風險選 Gemini 模型 — 我試了什麼、結果如何
 
-2026-12-23 在專案的乾淨副本（ce59f90dc）上試過。每一條怎麼試、得到什麼：`docs/loom/2026-12-23-agy-gemini-model-choice/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-23, in a clean copy of the project at ce59f90dc6161f98c23e5d7360657dd0bb983045. 每一條怎麼試、得到什麼：`docs/loom/2026-12-23-agy-gemini-model-choice/evidence/acceptance-test-evidence.md`。
 
 這次沒有真的執行任何 agy 審查，因為那會花錢並把內容送到外部。我請三個沒看過這次變更的 agent 只讀說明，再各自決定要用哪個模型。模型清單是 2026-12-23 取得的 `agy models` 結果。
 
@@ -22,6 +22,7 @@ Nothing — 沒有動到你既有的資料。這次只改了給 agent 讀的說�
 - **說明只寫系列名稱，不寫完整模型名稱** — 選這個是因為清單更新時不必跟著改說明。若系列改名，說明會過時，要再改一次文字。
 - **沒有合適的模型時，回報而不是改用別的系列** — 選這個是為了不讓審查悄悄換成另一個等級。要改的話，調整一句說明即可。
 - **以 3.119.0 發布** — 選次版號是因為說明內容有變。改版號只需重新同步版本資訊。
+- **說明沒有明講預設排除 Orchestrator** — 主 agent 維持原文，因為測試中沒有 agent 選它。不過三個 agent 都注意到 `gemini-pro-orchestrator-neon` 的名稱也含有 Neon。要明講的話，補一句即可。
 
 沒有被駁回的重要問題。
 
@@ -32,5 +33,4 @@ Nothing — 沒有跳過任何步驟。
 ## 我不確定你是否想要的
 
 - 名稱和 effort 是否一致，目前只靠 agent 照說明做；執行審查的程式不會比對。我用 `gemini-4-neon-low` 配 effort high 試過，執行前的檢查沒有擋下。修改程式不在這次範圍內，你接受這個限制嗎？
-- 清單上的 `gemini-pro-orchestrator-neon` 名稱也含有 Neon。這次沒有 agent 選它，但三個都指出說明沒有明講要排除。要補一句嗎？
 - 目前 host 是 Gemini 時，說明只要求選獲准家族的模型。測試的 agent 選了 `claude-opus-5-5-high`，並說 Sonnet 也同樣符合。這樣可以嗎？
