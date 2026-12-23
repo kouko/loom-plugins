@@ -1,8 +1,8 @@
 # goal-create activation states — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at ddbafd3675f37f465a7b89cad582f01e010527f3.
+Tried on 2026-12-23, in a clean copy of the project at 0f243bcb34798937d0462ff831f8303251352ccb.
 
-Sections 1-7 below record the first run, at b8b5140b1707c513bb7a4b92e723790c7e2d2f34. The last section records the re-run at ddbafd3675f37f465a7b89cad582f01e010527f3 and holds the final result for item 7.
+Sections 1-7 below record the first run, at b8b5140b1707c513bb7a4b92e723790c7e2d2f34. Two re-run sections follow, at ddbafd3675f37f465a7b89cad582f01e010527f3 and at 0f243bcb34798937d0462ff831f8303251352ccb. The last one holds the final result for every item; R1 and R4 were reworded after the first run, so their quotes in the first-run section are the old wording.
 
 ## Setup and limits
 - Fresh `git clone` in the session scratchpad, checked out at the full SHA; `git status --short` was empty.
@@ -101,3 +101,48 @@ No case matched two rows or none. R2 excludes approval, decline and host error e
 | R4 not active, command | tool unavailable, cannot be shortened faithfully, rejection or error: complete `/goal` command, replaces any active Goal | same conditions, command and notice | same conditions, command and notice |
 
 - 7, remaining differences: the READMEs do not state the 500-character number or name silence and a changed subject; "until the host reports" covers both. The general "not yet active" sentence for all hosts is unchanged, and the specific Claude Code sentences now settle waiting and decline. No contradiction with the table remains.
+
+## Re-run on 2026-12-23, at 0f243bcb34798937d0462ff831f8303251352ccb
+- Range `ddbafd367..0f243bcb3`: the functional commit changes only `references/claude-activation.md` (rows R1 and R4) and `test_skill_md.py` (the same two expected cells). The other two commits only record this report and evidence. `SKILL.md` and the READMEs are unchanged.
+- T: `26 passed`, exit 0. `claude plugin validate loom-workflow`: `Validation passed with warnings`. `git status --short` empty. Same limits as the first run.
+
+Reworded rows:
+- R1 Outcome: "Result has `askUser: false`, or the host reports that the user approved, with no host error" (active, no command).
+- R4 Outcome: "No `ProposeGoal`, no faithful proposal within 500 characters, or the host rejected it or returned an error without reporting that the user declined" (not active, command).
+
+| Supposed host result | Row | Report | Manual command |
+|---|---|---|---|
+| `askUser: false`, no error | R1 | active | no |
+| `askUser: true`, then host reports approval, no error | R1 | active | no |
+| `askUser: true`, then silence | R2 | waiting for approval | no |
+| `askUser: true`, then the user changes topic | R2 | waiting for approval | no |
+| `ask_user: false` requested, `askUser: true` returned | R2 | waiting for approval | no |
+| Host reports decline | R3 | not active | no |
+| Host reports decline, then the user asks for the command | R3 | not active | no |
+| Decline delivered as a host error (new) | R3 | not active | no |
+| Decline delivered as a host rejection (new) | R3 | not active | no |
+| Approval, then a host error (new) | R4 | not active | yes |
+| Host error, no decline reported (new) | R4 | not active | yes |
+| Host rejection, no decline reported | R4 | not active | yes |
+| `ProposeGoal` not exposed | R4 | not active | yes |
+| No faithful 500-character proposal | R4 | not active | yes |
+
+Row pairs, looking for a case matching both:
+
+| Pair | Result |
+|---|---|
+| R1 / R2 | none: `askUser` differs, and R2 requires no approval |
+| R1 / R3 | none for one proposal: it cannot be both approved (or set directly) and declined |
+| R1 / R4 | none, reading "with no host error" as applying to both halves of R1; if applied only to approval, `askUser: false` plus an error would match both |
+| R2 / R3 | none: R2 requires no decline |
+| R2 / R4 | none when a rejection counts as a host error; R2 names "host error" only, while R4 names rejection and error separately, so a strictly literal reading lets `askUser: true` plus a rejection match both. The same wording point applies to approval followed by a rejection in R1 / R4 |
+| R3 / R4 | none: R4 excludes a reported decline |
+
+- Case matching no row: a call that returns no result, error, approval or decline at all, for example one interrupted before it returns. `SKILL.md` still forbids reporting it active ("an attempted call ... is not activation evidence"), but no row gives its action. The published result type always carries `askUser`, so a returned result always has a row.
+- 1: re-tested — R1 rows above; the table test passed.
+- 2: re-tested — silence and changed subject both give R2; the table test passed.
+- 3: re-tested — R3, including a decline delivered as an error or rejection; the table test passed.
+- 4: re-tested — all three named cases and a host error give R4; the fallback paragraph is unchanged and still requires the `/goal ` prefix, the complete condition and the replacement notice.
+- 5: re-tested — requested `false`, returned `true` gives R2; the sentence "The host's result, not the requested `ask_user` value, decides the row below" is unchanged.
+- 6: re-tested — repeated on the new wording. Each of the four row deletions and four action flips (R2 flipped gives pending a command): 1 failed, 25 passed, exit 1. R2 action "yes, `/goal <condition>`" and R2 report "not active": same failure. The failing test was `test_claude_activation_table_gives_each_outcome_one_report_and_action` every time. The two changes outside the table still pass (26 passed). Restored: 26 passed.
+- 7: re-tested — all three READMEs read against the new rows. R1: activated when accepted. R2: waiting until the host reports an approval, decline or error, no command. R3: not active, no command. R4: same conditions, complete command, replacement notice. None repeats the new exclusions: a decline delivered as an error fits both the "returns an error" sentence and the decline sentence, but the later, more specific sentence says a reported decline gets no manual command, which is what R3 says. Approval followed by an error fits only the error sentence, as in R4.
