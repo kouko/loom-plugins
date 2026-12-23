@@ -145,11 +145,9 @@ def _cli_argv(contract, fixture, out, runs="3", role="adversary"):
 
 def test_main_writes_run_files_with_command_line_and_summary(tmp_path, monkeypatch):
     calls = []
-    prompts = []
 
     def fake_run(argv, **kwargs):
         calls.append(argv)
-        prompts.append(kwargs["input"])
         return coldread_role_split.subprocess.CompletedProcess(argv, 0, stdout=_canned_stdout(), stderr="")
 
     monkeypatch.setattr(coldread_role_split.subprocess, "run", fake_run)
@@ -162,8 +160,6 @@ def test_main_writes_run_files_with_command_line_and_summary(tmp_path, monkeypat
     rc = main(_cli_argv(contract, fixture, out, runs="3"))
     assert rc == 0
     assert len(calls) == 3
-    # Without the answer format, a real reply could not be parsed or scored.
-    assert all("`<n>. mine|other|implementer" in prompt for prompt in prompts)
 
     for i in (1, 2, 3):
         run_file = out / f"run-{i}.txt"

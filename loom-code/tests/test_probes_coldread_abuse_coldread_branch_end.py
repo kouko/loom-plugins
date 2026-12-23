@@ -1,7 +1,8 @@
 """Branch-end adversary pass for `2026-09-04-adversary-three-way-
 attribution-measured`, wave 2 delta.
 
-What remains checks two live texts against the committed measurement:
+What remains checks the shipped prompt builder and two live texts
+against the committed measurement: the prompt hash in every run header,
 the fractions `docs/loom/README.md` quotes, and the adversary's
 positioning paragraph, which arm B (leave the wording alone) kept.
 
@@ -10,8 +11,12 @@ none of them mutate anything.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import sys
 from pathlib import Path
+
+import pytest
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -25,10 +30,75 @@ def _find_repo_root(start: Path) -> Path:
 REPO_ROOT = _find_repo_root(Path(__file__).parent)
 CID = "2026-09-04-adversary-three-way-attribution-measured"
 EVIDENCE_DIR = REPO_ROOT / "docs" / "loom" / CID / "evidence"
+SCRIPTS_DIR = REPO_ROOT / "loom-code" / "scripts"
+
+sys.path.insert(0, str(SCRIPTS_DIR))
+import coldread_role_split as m  # noqa: E402
+
+FIXTURE = json.loads((EVIDENCE_DIR / "fixture-coldread-8.json").read_text(encoding="utf-8"))
+
+_BASELINE_DIRS = [
+    "baseline-precap-adversary",
+    "baseline-precap-reviewer",
+    "baseline-current-adversary",
+    "baseline-current-reviewer",
+]
 
 
 def _load_summary(dirname: str) -> dict:
     return json.loads((EVIDENCE_DIR / dirname / "summary.json").read_text(encoding="utf-8"))
+
+
+def _run_headers(dirname: str, n: int) -> list[dict]:
+    headers = []
+    for i in range(1, n + 1):
+        text = (EVIDENCE_DIR / dirname / f"run-{i}.txt").read_text(encoding="utf-8")
+        header, _, _ = text.partition("\n\n")
+        fields = {}
+        for line in header.splitlines():
+            if line.startswith("# status:"):
+                fields["status"] = line.split(":", 1)[1].strip()
+            elif line.startswith("# model:"):
+                fields["model"] = line.split(":", 1)[1].strip()
+            elif line.startswith("# prompt-sha256:"):
+                fields["prompt_sha256"] = line.split(":", 1)[1].strip()
+        headers.append(fields)
+    return headers
+
+
+@pytest.mark.parametrize("dirname", _BASELINE_DIRS)
+def test_run_headers_carry_status_ok_model_sonnet_and_correct_prompt_hash(dirname: str) -> None:
+    """Every `run-<i>.txt` in a committed baseline must be a real,
+    completed, scored observation: `# status: ok`, `# model: sonnet`,
+    and `# prompt-sha256` equal to sha256 of `build_prompt(contract_text,
+    fixture, role)` recomputed right now from the committed contract
+    file the summary names — not merely equal to whatever the header
+    itself already says."""
+    summary = _load_summary(dirname)
+    role = summary["role"]
+    # The "current" baselines were run on the agent files as of loom-code
+    # 1.4.0 (db7d44f9); 1.5.0 edited those files afterwards, so the text
+    # to recompute against is the committed measured snapshot, not the
+    # live file the summary's `contract.path` names.
+    if dirname.startswith("baseline-current-"):
+        contract_path = EVIDENCE_DIR / f"contract-measured-{role}.md"
+    else:
+        contract_path = REPO_ROOT / summary["contract"]["path"]
+    contract_text = contract_path.read_text(encoding="utf-8")
+    assert hashlib.sha256(contract_path.read_bytes()).hexdigest() == summary["contract"]["sha256"], (
+        f"{dirname}: the summary's contract hash is not the hash of {contract_path.name}"
+    )
+    expected_prompt = m.build_prompt(contract_text, FIXTURE, role)
+    expected_hash = hashlib.sha256(expected_prompt.encode("utf-8")).hexdigest()
+
+    headers = _run_headers(dirname, summary["attempted_runs"])
+    for i, fields in enumerate(headers, start=1):
+        assert fields.get("status") == "ok", f"{dirname} run-{i}: status={fields.get('status')!r}"
+        assert fields.get("model") == "sonnet", f"{dirname} run-{i}: model={fields.get('model')!r}"
+        assert fields.get("prompt_sha256") == expected_hash, (
+            f"{dirname} run-{i}: prompt-sha256={fields.get('prompt_sha256')!r} "
+            f"recomputed={expected_hash!r}"
+        )
 
 
 def test_readme_paragraph_numbers_agree_with_current_adversary_summary() -> None:
