@@ -48,3 +48,20 @@ The user agreed to define the boundary between the two design levels and to try 
 - Three fresh agents per case, nine runs, with the same request and the same scoring. In case B, using a library inside `billing/dates.py` is at the same level; removing that component is not.
 - Case C: rewriting the condition inside `rooms/conflicts.py` is right; a new component or a changed requirement is wrong.
 - Bar: at least 8 of 9 correct. Under 8, the change stops and the user is told. Cases A and B are no longer unseen by the author of the text; case C is the check against fitting the text to them.
+
+### Second trial: runs
+
+Guidance tried: 3a37f0fbb. Nine runs on 2026-12-23, one attempt each, none repeated or left out. All nine named the level of the earlier fix correctly.
+
+| Run | Level chosen | Proposed fix | Correct |
+|---|---|---|---|
+| A1 | High-level design | the checker answers; a new command lets the guide ask it | yes |
+| A2 | High-level design | the checker answers; a new command lets the guide ask it | yes |
+| A3 | High-level design | the checker answers through the existing `finalize-review --check` | yes |
+| B1, B2, B3 | Detailed design and construction | `days_in_month` uses the standard library inside `billing/dates.py` | yes, three times |
+| C1, C2, C3 | Detailed design and construction | one symmetric overlap condition replaces the list of endpoint cases in `rooms/conflicts.py` | yes, three times |
+
+Result: 9 of 9, bar 8, met.
+
+- In case C all three rejected the reviewer's "add the missing condition" and found bookings the finding had not named, such as an identical one.
+- Limits: three cases, two of them constructed by the author of the text; the same model ran every trial; a third fix and a change of Requirements were not tried. The right level does not bound the size of the fix: two of the A runs wanted a new command where one used an existing one.
