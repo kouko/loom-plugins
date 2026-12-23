@@ -1,3 +1,4 @@
+# concern: a second-vendor setting whose rules split into their own file routes to the wrong file, or loses its ask-first or non-blocking rule
 """Planning must follow the selected cross-model policy at each checkpoint."""
 
 import re
