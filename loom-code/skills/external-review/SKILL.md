@@ -28,6 +28,29 @@ is unclear or unlisted, return to the owner for a choice before proceeding.
 | Claude Code | `claude` | [Procedure](references/claude.md) |
 | Antigravity | `agy` | [Procedure](references/agy.md) |
 
+## Disclose
+
+Show cost, vendor data transfer, the actual filesystem limits, and local CLI
+execution before discovery, probe or dispatch. CLI startup and caches may write
+files outside the root even when model tools are restricted.
+
+Continue in the same active turn after disclosure for a clear direct request,
+through discovery, preflight, execution and the owning review's result validation.
+Reuse the existing authorization instead of waiting for another user answer.
+Do not end the turn at disclosure or ask whether to send the scoped material.
+Report a required second user answer as failed uninterrupted-execution acceptance,
+even when the host requires that answer before execution.
+Cancellation, ambiguity and material scope expansion still follow the choice
+rules below; this continuation rule grants no additional access or retry.
+
+Keep the consent record distinct from host execution approval; it does not
+grant that approval. Carry the original user request, exact review target,
+destination vendor and minimized packet scope into any required narrowly scoped
+host execution request through the host's existing request mechanism. Respect
+the host's decision.
+Report an actual host refusal as an incomplete review and preserve the refusal
+instead of attempting a bypass.
+
 ## Authorize
 
 A direct user request with the final selected executor and an unambiguous
@@ -47,29 +70,6 @@ setting alone.
 If the selected executor or root changes, obtain a new choice at the owning
 flow's authorization point. A change outside the authorized bounds needs a new
 choice.
-
-## Disclose
-
-Show cost, vendor data transfer, the actual filesystem limits, and local CLI
-execution before discovery, probe or dispatch. CLI startup and caches may write
-files outside the root even when model tools are restricted.
-
-Continue in the same active turn after disclosure for a clear direct request,
-through discovery, preflight, execution and the owning review's result validation.
-Reuse the existing authorization instead of waiting for another user answer.
-Do not end the turn at disclosure or ask whether to send the scoped material.
-Report a required second user answer as failed uninterrupted-execution acceptance,
-even when the host requires that answer before execution.
-Cancellation, ambiguity and material scope expansion still follow the choice
-rules above; this continuation rule grants no additional access or retry.
-
-Keep the consent record distinct from host execution approval; it does not
-grant that approval. Carry the original user request, exact review target,
-destination vendor and minimized packet scope into any required narrowly scoped
-host execution request through the host's existing request mechanism. Respect
-the host's decision.
-Report an actual host refusal as an incomplete review and preserve the refusal
-instead of attempting a bypass.
 
 ## Write the consent record
 
