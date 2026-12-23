@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.122.1] — 2026-12-23 — Trim tests that only compare wording
+
+- Tests that only compared the wording of guidance were removed or shortened. Behaviour and guidance are unchanged.
+
 ## [3.122.0] — 2026-12-23 — Name the acceptance report words that stay English
 
 - The acceptance report template now names the two parts that stay in English, the "Tried on" sentence and the verdict words, and the acceptance tester's contract points to it. The rest of the report is still written in the user's language. Before, a report with those parts translated was blocked at `finalize-review`.
