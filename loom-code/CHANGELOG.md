@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.113.2] — 2026-12-23 — One definition for each open-pr re-check
+
+- While opening or updating a PR, `open-pr` re-checks that HEAD, origin and the remote branch have not changed. Each of these checks is now defined once instead of being copied into every phase.
+- A test now covers origin changing after an existing PR is updated; the check existed but was untested.
+- The order of the checks, the commands run, the messages and the exit codes are unchanged.
+
 ## [3.113.1] — 2026-12-23 — Fewer false comment findings in coding-style
 
 - In files recognised as Python (a `.py` suffix or a python shebang), the coding-style comment checker no longer reports the content of strings as comments. A Python file that cannot be tokenized is still scanned line by line, so its string content can still be reported.
