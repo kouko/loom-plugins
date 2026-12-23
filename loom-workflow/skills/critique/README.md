@@ -44,8 +44,8 @@ change, whatever reasons come with it → `complexity`; a list or plan →
 `proposal`. Three or more proposals, a request for both views, or asking whether
 to do a change at all for an unproven reason that would flip the answer if
 false: `proposal` first, then `complexity` on each survivor or on the single
-change, which gets one combined conclusion. Other list items keep their `DEFER`
-or `DROP`.
+change, each of which gets one combined conclusion. Other list items keep their
+`DEFER` or `DROP`.
 
 ### mode: proposal
 
