@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parents[2]
 REFERENCE = REPO / "loom-code" / "skills" / "write-plan" / "references" / "one-way-door.md"
 COPIES = [
     REPO / "loom-design" / "skills" / "capture-intent" / "SKILL.md",
-    REPO / "loom-design" / "skills" / "write-spec" / "SKILL.md",
+    REPO / "loom-design" / "skills" / "write-spec" / "references" / "product-confirmation.md",
 ]
 
 # The four gates, in the order the reference gives them. The copies write
@@ -39,7 +39,7 @@ COPIES = [
 GATE_NAMES = ("check", "measure", "threshold", "merge")
 
 
-@pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.parent.name)
+@pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.relative_to(REPO).parts[2])
 def test_copies_use_the_narrow_question_rule(copy: Path):
     text = normalise(copy.read_text(encoding="utf-8"))
     for phrase in (
@@ -83,7 +83,7 @@ def test_the_reference_still_defines_five_classes():
     )
 
 
-@pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.parent.name)
+@pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.relative_to(REPO).parts[2])
 @pytest.mark.parametrize("letter", ["a", "b", "c", "d", "e"])
 def test_every_copy_carries_the_same_class_title(copy: Path, letter: str):
     title = REFERENCE_TITLES[letter]
@@ -97,7 +97,7 @@ def test_every_copy_carries_the_same_class_title(copy: Path, letter: str):
     )
 
 
-@pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.parent.name)
+@pytest.mark.parametrize("copy", COPIES, ids=lambda p: p.relative_to(REPO).parts[2])
 @pytest.mark.parametrize("gate", GATE_NAMES)
 def test_every_copy_names_all_four_gates(copy: Path, gate: str):
     haystack = normalise(copy.read_text(encoding="utf-8"))
