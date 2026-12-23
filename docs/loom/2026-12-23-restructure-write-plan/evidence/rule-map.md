@@ -19,15 +19,15 @@ only some runs open (spec, rare states, skipped steps, an opt-in's selection).
 
 | Route | Base | Now | Change |
 |---|---|---|---|
-| `suggest`, Claude Code | 6010 | 4288 | -28.7% |
-| `suggest`, first use, settings template opened | 6010 | 4469 | -25.6% |
-| `suggest`, Codex (adds codex-first-contact) | 6214 | 4492 | -27.7% |
-| `suggest`, OpenCode (adds opencode-tools) | 6347 | 4625 | -27.1% |
-| `suggest`, Antigravity CLI (adds antigravity-tools) | 6637 | 4915 | -25.9% |
-| `ask`, Claude Code | 6010 | 4467 | -25.7% |
-| fixed CLI, Claude Code | 6010 | 4119 | -31.5% |
-| loom-code alone, no intent, `suggest` | 8434 | 6736 | -20.1% |
-| all Markdown files of the skill | 10681 | 10228 | -4.2% |
+| `suggest`, Claude Code | 6010 | 4291 | -28.6% |
+| `suggest`, first use, settings template opened | 6010 | 4472 | -25.6% |
+| `suggest`, Codex (adds codex-first-contact) | 6214 | 4495 | -27.7% |
+| `suggest`, OpenCode (adds opencode-tools) | 6347 | 4628 | -27.1% |
+| `suggest`, Antigravity CLI (adds antigravity-tools) | 6637 | 4918 | -25.9% |
+| `ask`, Claude Code | 6010 | 4472 | -25.6% |
+| fixed CLI, Claude Code | 6010 | 4122 | -31.4% |
+| loom-code alone, no intent, `suggest` | 8434 | 6739 | -20.1% |
+| all Markdown files of the skill | 10681 | 10233 | -4.2% |
 
 ## SKILL.md
 
@@ -228,7 +228,7 @@ only some runs open (spec, rare states, skipped steps, an opt-in's selection).
 
 | Base clause | Now |
 |---|---|
-| `## second-vendor: ask`, all four paragraphs | second-vendor-ask.md, same words; "the separate machine line above" is now a link to the selection record |
+| `## second-vendor: ask`, all four paragraphs | second-vendor-ask.md, same words; "the separate machine line above" is now a link to the selection record, and the last sentence links it too |
 | `## Fixed CLI`, whole | second-vendor-fixed.md, same words |
 
 ## references/self-written-spec.md

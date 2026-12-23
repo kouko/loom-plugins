@@ -6,8 +6,8 @@ absent, initialize it without a question as
 missing file, copy `KICKOFF-DEFAULTS.md` from
 `${CLAUDE_PLUGIN_ROOT}/contract/templates/`, replacing its example selection so
 the file has just one line for this key. `${CLAUDE_PLUGIN_ROOT}` is the plugin
-root; on any other host, the directory three levels above this reference's
-directory.
+root on Claude Code; on any other host, the directory three levels above this
+reference's directory.
 
 Read this file, then only the configured setting's file, both in full before
 probing or invoking the resolver:

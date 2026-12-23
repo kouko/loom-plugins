@@ -40,8 +40,8 @@ def test_each_setting_routes_to_exactly_its_own_file() -> None:
 
 
 def _all_policy_text() -> str:
-    return "\n".join([SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8"),
-                      *map(_setting, SETTING_FILES)])
+    files = sorted(SECOND_VENDOR_REFERENCE.parent.glob("second-vendor*.md"))
+    return "\n".join(f.read_text(encoding="utf-8") for f in files)
 
 
 def test_second_vendor_reference_drops_second_reader_wording() -> None:
@@ -127,8 +127,8 @@ def test_named_direct_request_bypasses_duplicate_second_vendor_ask() -> None:
 def test_suggestion_only_keeps_ask_and_suggest_does_not_block() -> None:
     ask, suggest = _setting("`ask`"), _setting("`suggest`")
     assert "suggestion alone" in ask
-    assert "ask one" in ask
-    assert "continue without waiting" in suggest
+    assert "ask one per-change question" in ask
+    assert "continue without waiting in every case" in suggest
 
 
 def test_direct_request_skip_is_affirmative_and_negation_is_rejected() -> None:

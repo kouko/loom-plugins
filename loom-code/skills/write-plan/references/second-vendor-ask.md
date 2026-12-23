@@ -41,5 +41,5 @@ fabricated recommendation. When no eligible or unverified executor is runnable,
 state that no such review tool is currently available and continue without asking.
 
 Add the question to the running list kept in step 3, so it lands in the
-plan's `## Questions asked` section and the intent's decision record. That
-answer names a CLI or declines cross-model review for this change.
+plan's `## Questions asked` section and the intent's decision record. That answer
+names a CLI ([record it](second-vendor-record.md)) or declines cross-model review for this change.

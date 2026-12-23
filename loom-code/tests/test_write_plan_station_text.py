@@ -226,7 +226,7 @@ def test_committed_passing_plan_enters_build_in_same_turn() -> None:
 
 def test_intent_on_trunk_allowance_absent() -> None:
     """A4 negative: no sentence lets the intent (or anything) stay on trunk."""
-    text = " ".join(SKILL.read_text(encoding="utf-8").split())
+    text = " ".join((SKILL.read_text(encoding="utf-8") + _branch_rule()).split())
     assert "intent on trunk" not in text.lower()
     assert "if still on trunk" not in text.lower()
 
