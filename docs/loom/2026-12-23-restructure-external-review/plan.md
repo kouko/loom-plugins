@@ -1,5 +1,5 @@
 # Put external-review in execution order and state shared outside-run rules once — plan
-intent: 2026-12-23-restructure-external-review@386a277bb
+intent: 2026-12-23-restructure-external-review@4cbc1de08
 charter: 1.1
 
 ## Current State Evidence
@@ -20,7 +20,7 @@ charter: 1.1
 
 ### Wave 2 — release
 
-**W2-01 Release loom-code 3.121.0 and loom-workflow 5.43.1**  after: W1-01  acceptance: 3
+**W2-01 Release loom-code 3.121.0 and loom-workflow 5.43.2**  after: W1-01  acceptance: 3
 - Files: loom-code/.claude-plugin/plugin.json and loom-workflow/.claude-plugin/plugin.json, both CHANGELOG.md, loom-code/README*.md, loom-workflow/README*.md, README.md, loom-code/tests/test_write_plan_station_text.py, loom-workflow/tests/scripts/test_release_metadata.py, derived manifests
 - Test: A3 positive: release-metadata-synchronized; negative: stale-version-rejected.
 - Risk: agent-decided: loom-code minor because station guidance changes, loom-workflow patch because only its test changes; a repository release rule, not proof of Acceptance 3; derived manifests come from `scripts/sync_codex_manifests.py --all`.
