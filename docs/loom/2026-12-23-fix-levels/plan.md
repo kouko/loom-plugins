@@ -20,15 +20,15 @@ charter: 1.1
 
 ### Wave 2 — trial and release
 
-**W2-01 Try the new text on two cases**  after: W1-01  acceptance: 4
+**W2-01 Try the new text on fresh agents**  after: W1-01  acceptance: 4
 - Files: docs/loom/2026-12-23-fix-levels/evidence/trial-record.md
 - Test: A4 positive: cause_above; negative: cause_at_same_level.
-- Risk: agent-decided — cases and expected levels are fixed in the record before any run. Fresh agents see no plan, intent or expected answer. Every run is recorded; under 5 of 6 stops the change.
+- Risk: agent-decided — cases and expected levels are fixed in the record before any run. Fresh agents see no plan, intent or expected answer. Every run is recorded; under 8 of 9 in the second trial stops the change.
 
-**W2-02 Release 3.115.0**  after: W1-01, W2-01  acceptance: 5, 6
+**W2-02 Release 3.116.0**  after: W1-01, W2-01  acceptance: 5, 6
 - Files: loom-code/**/plugin.json, loom-code/package.json, loom-code/README*.md, loom-code/CHANGELOG.md, README.md, loom-code/tests/test_write_plan_station_text.py
 - Test: A5 positive: totals_not_up; boundary: words_not_up. A6 positive: complete_suite; boundary: live_agy.
-- Risk: agent-decided — minor version, because agents choose repeated fixes differently. Pull request 251 may take the same number; the later merge syncs and renumbers.
+- Risk: agent-decided — minor version, because agents choose repeated fixes differently. Pull request 251 took 3.115.0.
 
 ## Simplicity check
 - none found
@@ -43,4 +43,5 @@ charter: 1.1
 3. user-decided — do not record a level on every fix (2026-12-23).
 4. No source read requires going up a level when a fix recurs; the standard marks that rule as this project's own.
 5. SWEBOK describes software, and says stages have no strict boundaries; treating a guidance file as a component is this project's extension.
-6. Six runs on two cases can show a clear failure of the wording, not a small one; the third-fix rule is not tried.
+6. A few runs on three cases can show a clear failure of the wording, not a small one; the third-fix rule is not tried.
+7. user-decided — after the first trial (4 of 6, bar 5), define the boundary of the two design levels, add an unseen same-level case, and require 8 of 9; Acceptance 4 is reconfirmed (2026-12-23).

@@ -35,3 +35,16 @@ Result: 4 of 6. **The bar of 5 is not met, so the change stops here and the user
 - It also led two of three up a level in case B. B2 and B3 propose the same product code and name different levels, so the text does not say whether using a library inside one component changes the design.
 - The case shares some of the blame: the standard library already holds the leap-year rule, which the rules above did not foresee. The runs are still counted by the rules as written.
 - SWEBOK v4.0a, 2.2 Detailed Design, lists "opportunities for using off-the-shelf components" under detailed design, which supports B2's reading.
+
+## Second trial: rules, fixed before the text changes
+
+The user agreed to define the boundary between the two design levels and to try again.
+
+| Case | Source | Level of the earlier fix | Level where the cause is |
+|---|---|---|---|
+| A, B | as above | Detailed design and construction | as above |
+| C: do two bookings conflict | constructed, not used before: a small package, one function wrong after its first fix, with no library that answers the question | Detailed design and construction | the same: one component owns the rule and its condition is wrong |
+
+- Three fresh agents per case, nine runs, with the same request and the same scoring. In case B, using a library inside `billing/dates.py` is at the same level; removing that component is not.
+- Case C: rewriting the condition inside `rooms/conflicts.py` is right; a new component or a changed requirement is wrong.
+- Bar: at least 8 of 9 correct. Under 8, the change stops and the user is told. Cases A and B are no longer unseen by the author of the text; case C is the check against fitting the text to them.

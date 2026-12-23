@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — 改的是 agent 讀的修正標準和審查說明，沒有使用者直接操作的畫面或指令改變
 status: confirmed 2026-12-23
-intent_confirmed_sha: bc09bef70b400734243b7bfd05579a54d184cb87
+intent_confirmed_sha: bc39e370a91ea461b2920d626d34bb12ac751792
 publication: automatic — authorized 2026-12-23 by kouko
 
 ## Problem
@@ -16,7 +16,7 @@ publication: automatic — authorized 2026-12-23 by kouko
 1. 修正標準先定義 Requirements、High-level design、Detailed design and construction 三個層次，註明出自 SWEBOK Guide v4.0a，並寫在使用它們的規則之前。
 2. 修正標準寫明：同一個決定第二次要修時，由沒有寫過前次修正的 agent 重新找原因，由原因決定層次，留在同一層必須說明原因為什麼就在這一層；第三次要修時，至少往上一層；每次最多只要求往上一層；要改到 Requirements 時先問使用者。這些標明是專案自己的規則。
 3. 「改設計或移除功能」的舊說法已被取代；審查卡住時的「重新檢視設計」使用同一套層次。
-4. 新的 agent 依照新說明處理兩個案例，一個原因在上一層、一個原因就在同一層，各 3 次，6 次中至少 5 次選對層次，並附上包含失敗結果的紀錄。達不到就不合併，直接向使用者報告。
+4. 新的 agent 依照新說明處理三個案例，一個原因在上一層、兩個原因就在同一層，各 3 次，9 次中至少 8 次選對層次，並附上包含失敗結果的紀錄，第一次試用的 6 次中 4 次也保留。達不到就不合併，直接向使用者報告。
 5. 和修改前相比，說明、程式和測試的合計行數不增加，loom-code 的說明字數也不增加。
 6. 完整測試通過，包含實際呼叫 agy 的測試。
 
