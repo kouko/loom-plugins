@@ -9,7 +9,7 @@ charter: 1.1
 
 **W1-01 Scroll only the view below the buttons, and release 0.2.4**  after: none  acceptance: 1, 2, 3
 - Files: claude-only/file-preview/hooks/register.tsx, claude-only/file-preview/hooks/diff.ts, claude-only/file-preview/tests, claude-only/file-preview/.claude-plugin/plugin.json, claude-only/file-preview/CHANGELOG.md, claude-only/file-preview/README*.md, README.md, tests/test_file_preview_registration.py
-- Test: A1 positive: terminal-buttons-outside-scroller; boundary: diff-at-node-limit-whole, view-press-asks-for-start. A2 positive: cited-element-inside-scroller; boundary: cited-first-line. A3 positive: desktop-no-scroller; negative: refused-prop-draws-plain-tree.
+- Test: A1 positive: terminal-buttons-outside-scroller; boundary: diff-at-node-limit-whole. A2 positive: cited-element-inside-scroller; boundary: cited-first-line. A3 positive: desktop-no-scroller; negative: refused-prop-draws-plain-tree.
 - Risk: REQ-1, REQ-2, REQ-3. agent-decided: one Box and one `.catch` in the pane hook; `PANE.nodes` in `diff.ts` grows by one. Existing `pane.test.tsx` and `diff.unit.ts` cases are preserved; coverage widens.
 
 ## Simplicity check
