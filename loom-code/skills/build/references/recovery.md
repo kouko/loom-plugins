@@ -53,6 +53,7 @@ failing program's output. The adversary updates only its own programs.
 After the update, Build repeats the end-of-Build checks.
 
 The task that makes a defect impossible, not merely handled, removes this
-change's program or case for it, and the hand-off gives the reason.
+change's program or case for it, and the hand-off gives the reason, as the
+no-program outcome when no case is left.
 
 <!-- /gate -->

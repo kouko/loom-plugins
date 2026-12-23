@@ -34,13 +34,6 @@ file name, so `/opt/homebrew/bin/go` counts as `go`.
   discovers names such as `Test`, `Test1` and `TestΩ`, and permits an alias for
   the `testing` import. A skipped parent does not count even if a child passes.
 - The `concern:` line may use the language's line comment (`//`).
-
-## Where the file goes
-
 - A cargo or nextest case never goes in the store. Put it straight at
   `tests/<n>.rs` or `tests/<n>/main.rs`, or at the `[[test]]` path Cargo.toml
   names. List each `required-features` entry directly in `[features] default`.
-- For every other runner, a suite path is accepted only when `finalize-review`
-  can confirm that the declared suite collects the file. It refuses an
-  unsupported collector (Swift excepted), a collection error and a file the suite
-  does not collect; put the case in the change's store then.

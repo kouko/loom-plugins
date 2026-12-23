@@ -1,14 +1,14 @@
 # Adversarial — attack the change, then keep what matters
 
-Make the change fail. The adversary attacks and reports; Build fixes.
+The adversary attacks and reports; Build fixes.
 
 ## Which recipe to read
 
-Read this protocol and the recipe the table names for every artifact type among
-the changed paths. For a type marked `none`, attack with this protocol alone and
-say so in the report. Before attacking, consult `loom-code:engineering-quality`
-on `tests`. An incomplete consultation is a blocker, not a completed attack or a
-no-program outcome.
+Read the recipe the table names for every artifact type among the changed paths.
+For a type marked `none`, attack with this protocol alone and say so in the
+report. Before attacking, consult `loom-code:engineering-quality` on `tests`. An
+incomplete consultation is a blocker, not a completed attack or a no-program
+outcome.
 
 | Artifact type | Recipe file |
 |---|---|
@@ -64,20 +64,22 @@ What to keep:
 - Total test lines do not grow. The report names duplicate or dead tests; Build
   removes them first, or asks the user.
 
-Where a case goes, taking the first that fits:
+Where a case goes: the first of 1 and 2 that fits, if `finalize-review` can
+confirm that the package-test command collects the file; otherwise 3. Except for
+Swift, it confirms only direct pytest, go and cargo commands and
+`run_package_tests.py`, not `make test`, `uv run pytest` or `pytest --cov`.
 
-1. The feature's one table test. If the feature has several tests, use the one
-   that fits best; if only an ordinary test, use that. Never start a second table.
+1. The feature's one table test. Of several, use the best fit; if only an
+   ordinary test, use that. Never start a second table.
 2. A new test in the repository's suite, at most one per feature.
-3. The change's store, `docs/loom/<change-id>/evidence/probes/`, only when the
-   suite cannot collect the file.
+3. The change's store, `docs/loom/<change-id>/evidence/probes/`.
 
 How to commit a case:
 
 - It fails against the change as it stands, without editing the product.
-- Its file has a `concern:` comment near the top naming the kind of defect it
-  guards against; the checker refuses a file without one. In an existing test,
-  add only the case and, if missing, that comment.
+- Its file's first 20 lines must hold a `concern:` comment naming the kind of
+  defect it guards against. In an existing test, add only the case and any
+  missing comment.
 - It uses the repository's test helpers, and its command runs in a clean tree.
 - A new test file, in the suite or the store, is a program. A change has **at
   most five** programs; only the user can allow more. The ceiling counts distinct
@@ -93,12 +95,12 @@ On a re-dispatch, update only your own programs and cases. If one failed because
 the product is wrong, leave it unchanged and return a finding.
 
 - An update never deletes, skips or weakens a case to make it pass.
-- An update shows it can still fail, as the consulted `tests` standard §1
+- An update shows it can still fail, as the `tests` standard §1
   requires. Mutate what the committed program tests, not a copy of its logic:
   restore the behaviour the old case rejected, and try one change a careless
   update would let through.
 - Undo a mutation with the edit tool, never a discard command such as
-  `git checkout --` or `git restore`, which can destroy uncommitted work.
+  `git checkout --` or `git restore`.
 
 ## Commands
 
@@ -112,7 +114,7 @@ and `finalize-review` runs each:
 - A Python file that defines tests must be recorded as any supported Python
   invocation followed by `-m pytest <artifact>`; `python3.12`, a full path,
   `uv run` and `conda run -n <env>` all work. `finalize-review` refuses a bare
-  `python3 <artifact>` run of it, which skips its tests.
+  `python3 <artifact>` run of it.
 - A pytest command names only the artifact. Its output must include the summary,
   with a passed test and none deselected; a doubled `-q` hides it.
 - A Python script without tests runs as `python3 <artifact>`, a shell script as
@@ -125,6 +127,6 @@ and `finalize-review` runs each:
 ## Severity
 
 Rate a finding `nit` when only a loom agent or user deliberately defeating one of
-loom's internal rules could trigger it; it is then recorded as a known
+loom's internal rules could trigger it; it is recorded as a known
 limitation. A finding that untrusted input or a deliberate attacker can reach, or
 that needs no such intent, keeps its severity.
