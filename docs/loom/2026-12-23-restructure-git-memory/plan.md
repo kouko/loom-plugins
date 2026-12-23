@@ -1,5 +1,5 @@
 # Put git-memory in execution order and split conditional rules — plan
-intent: 2026-12-23-restructure-git-memory@234786a62
+intent: 2026-12-23-restructure-git-memory@8da803d81
 charter: 1.1
 
 ## Current State Evidence
