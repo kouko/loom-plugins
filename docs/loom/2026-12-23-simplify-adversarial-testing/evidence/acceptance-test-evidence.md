@@ -1,8 +1,8 @@
 # Simplify adversarial testing and control how many tests stay — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 0ca48469a26eb5939366e9d66467734d94c570b7.
+Tried on 2026-12-23, in a clean copy of the project at 2b45742fb3ff71e1de21824cd0273713e77b5071.
 
-Sections 1-10 record the first run, at d618155c72208ce95dab5636e19264f5113de58f against base 114e7b7be. The change was then rebased and fixed; "Re-run" at the end gives the results at the commit above and replaces sections 5, 9 and 10.
+Sections 1-10 record the first run, at d618155c72208ce95dab5636e19264f5113de58f against base 114e7b7be. The change was then rebased and fixed; The first "Re-run" at the end, at 0ca48469a26eb5939366e9d66467734d94c570b7, replaces sections 5, 9 and 10. The second "Re-run" gives the results at the commit above.
 
 Setup: `git clone --no-hardlinks` of the change worktree, detached at d618155c7; clean `git status`. A second clone of the same commit was used for the mutations and the finalize run. Base for comparisons: 114e7b7be. Dependencies came from `uv run --isolated --with-requirements requirements-package-tests.lock`, as the README describes; setup worked. `agy` was hidden from PATH in every test run of mine.
 
@@ -146,3 +146,49 @@ The focused run was repeated at this commit, with `agy` hidden: `290 passed in 2
   - Run by the main agent, not by me: `PYTEST_ADDOPTS=-rs LOOM_AGY_LIVE=1 loom-python --repair package-tests 2026-12-23-simplify-adversarial-testing`; reported "package-tests: passed", exit 0.
   - I read the record: `"result": "pass"`, `"head_sha": "0ca48469a26eb5939366e9d66467734d94c570b7"` (the commit tested here), content digest 585bf0dd5fd229fa2ce6bb7f27c02956b5f168fa, ran at 2026-12-23T03:07:17Z, with the declared suite command. The record does not show environment variables and the run prints no counts.
   - Live agy tests: enabled at the user's request (plan Risk 10, which replaces the Constraint). The main agent also ran the three alone on the same commit with `LOOM_AGY_LIVE=1` and reported 3 passed, 0 skipped. I did not run them or see that output.
+
+## Re-run on 2026-12-23, at 2b45742fb3ff71e1de21824cd0273713e77b5071
+
+Same clean clones, fetched and detached at this commit; base 928941996. Since 0ca48469a the change gained 66d930063 (review round 1 fixes) and a merge of the trunk's 3.113.2, an unrelated open-pr cleanup.
+
+Focused run, with `agy` hidden: `test_adversary_protocol.py`, `test_review_convergence_contract.py`, `test_build_mechanical_checks.py`, `test_simplified_station_text.py`, `test_probe_language_commands.py`, `test_runner_ignored_refused.py`, `test_adversarial_no_program_beside_stored.py`: `232 passed in 20.81s`.
+
+- 1: re-tested — read again; the "What to keep" rules are byte-identical to 0ca48469a, and "Never start a second table" is still there.
+- 2: re-tested — read again; the same rules are identical and `integration.md` is unchanged.
+- 3: re-tested — read again; `integration.md` and the "Attack" section are unchanged, and `adversary.md` still has the single `failed_attacks` summary.
+- 4: re-tested — the same case at this commit: exit 0, attestation valid and holding the full reason; missing and empty reasons refused with exit 1.
+- 5: re-tested.
+  - Reader: both Python forms are in the main guide; its pointer to the runner file is still only for other languages.
+  - Table: the 12 rows equal the base's 13 without the unittest row, in the same order.
+  - The eight unittest and env commands of the previous re-run gave the same exits through `finalize-review`: 0 for the three accepted forms, 1 for the five refused ones.
+  - The 32 route decisions are identical at the base, at this commit and in the previous re-run. Checker scripts against the base: only docstrings and one rule description differ.
+- 4 and 5, the new "Where a case goes" steps followed literally in throwaway repositories. A real defect on empty input was committed; the case was added as a row of the existing table test, seen RED (`1 failed, 1 passed`), committed, and checked with `loom-python --repair finalize-review <change-id> --check --input <json>` with empty `verdicts`. Then the defect was fixed and the full `finalize-review` was run.
+
+  | Package suite | What `--check` said about the case | Where it ended | Final finalize-review |
+  |---|---|---|---|
+  | `python3 -m pytest` | no `finalize.adversarial` line, only the verdict refusals the guide says to ignore | the row in `tests/test_feature.py` | exit 0, recorded `pass`, attestation valid |
+  | `make test` | `BLOCK finalize.adversarial: adversarial artifact must be committed under docs/loom/<change-id>/evidence/probes/ or be a program the package suite already runs` | moved to the store; a second `--check` had no `finalize.adversarial` line | exit 0, recorded `pass`, attestation valid |
+
+  With the cases above: `12 passed in 28.93s`.
+- 6: carried over, still fails — no new trial. The "Attack" section is byte-identical to the trialled b0391bdf2. The trial record and the changelog both say that later wording was not trialled again.
+- 7: carried over — `convergence.md` and `test_review_convergence_contract.py` are unchanged, so the mutations were not repeated; the test passes in the focused run. `reviewer.md` no longer names any round number, so the limit has one less copy.
+- 8: carried over — checked against the diff: `earned_a_case`, the `recovery.md` sentence, the "add only the case and any missing comment" rule and `test_adversary_protocol.py` are all unchanged.
+- 9: re-tested against 928941996.
+
+  | Group | Added | Deleted | Net |
+  |---|---|---|---|
+  | Tests | 51 | 452 | -401 |
+  | Guidance (skills and agents) | 192 | 263 | -71 |
+  | Code | 6 | 10 | -4 |
+  | **Guidance, code and tests** | 249 | 725 | **-476** |
+  | Changelog | 11 | 1 | +10 |
+  | READMEs | 8 | 8 | 0 |
+  | Version manifests | 4 | 4 | 0 |
+  | docs/loom without the two acceptance files | 271 | 3 | +268 |
+  | The two acceptance files as committed | 192 | 0 | +192 |
+
+  Everything together: +735 -741, net -6. Words in loom-code skills and agents: 58,420 to 57,562 (-858). All loom-code Markdown: 172,743 to 172,237 (-506). `adversarial.md`: 2,063 to 897; `runner-commands.md`: 427.
+- 10: re-tested, works.
+  - Run by the main agent, not by me: `PYTEST_ADDOPTS=-rs LOOM_AGY_LIVE=1 loom-python --repair package-tests 2026-12-23-simplify-adversarial-testing`; reported as passed, exit 0.
+  - I read the record: `"result": "pass"`, `"head_sha": "2b45742fb3ff71e1de21824cd0273713e77b5071"` (the commit tested here), content digest a5501f080a67b5b2b1f1bbd83f84b955fcf9ef18, ran at 2026-12-23T03:38:23Z, with the declared suite command. The record does not show environment variables and the run prints no counts.
+  - Live agy tests: the main agent also ran the three alone on the same commit and reported 3 passed, 0 skipped. I did not run them or see that output.
