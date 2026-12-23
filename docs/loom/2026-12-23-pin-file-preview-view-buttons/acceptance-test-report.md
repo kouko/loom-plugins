@@ -2,11 +2,11 @@
 
 結論：在終端機版裡，不管捲到哪裡，三個切換選項都留在最上方，也都能點；有行號的路徑仍然停在那一行。桌面版沒有真的視窗可以試，舊版 Claude Code 只能用模擬的方式試，所以第 3 條只算部分確認。
 
-Tried on 2026-12-23, in a clean copy of the project at 94acb970c. 每一條怎麼試、得到什麼結果：`docs/loom/2026-12-23-pin-file-preview-view-buttons/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-23, in a clean copy of the project at 69c2d8656. 每一條怎麼試、得到什麼結果：`docs/loom/2026-12-23-pin-file-preview-view-buttons/evidence/acceptance-test-evidence.md`。
 
 滑鼠點擊和滾輪都是用程式模擬的，畫面是 Claude Code 2.1.355 和 2.1.337 真正畫出來的。對話內容是事先寫好的，沒有用到真的模型。
 
-分支與 main 同步後，檔案預覽的內容和先前測試的版本（3912fce17）完全相同，所以沒有整套重測。這次只對第 1、2 條做了簡短的重新確認：在兩個 Claude Code 版本中，把長檔案捲到最後、在那裡點一次切換選項，再點一個有行號的路徑，結果都正常。其他各列都沿用先前的結果，沒有重測。
+實際測試是在較早的版本做的：完整測試在 3912fce17，第 1、2 條的簡短重新確認在 94acb970c。這兩個版本的檔案預覽和 69c2d8656 完全相同，所以這次與 main 同步後沒有再重測任何一條。簡短確認的做法：在兩個 Claude Code 版本中，把長檔案捲到最後、在那裡點一次切換選項，再點一個有行號的路徑，結果都正常。所有列都沿用先前的結果。
 
 ## 你要求的事，逐條說明
 

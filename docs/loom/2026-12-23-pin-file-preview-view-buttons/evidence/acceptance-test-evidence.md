@@ -1,6 +1,6 @@
 # Keep the preview's view buttons in place while scrolling — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 94acb970c. The full run was at 3912fce17, compared with main at b32121c89; the last section says what was run again at 94acb970c.
+Tried on 2026-12-23, in a clean copy of the project at 69c2d8656. Nothing was run at 69c2d8656 itself: the full run was at 3912fce17, compared with main at b32121c89, and a short check of lines 1 and 2 ran at 94acb970c. The plugin is identical at all three commits; see the last two sections.
 
 ## Setup
 
@@ -139,3 +139,7 @@ content, wheel to the end           | buttons on top row: True | 569 ... 600 | "
 pressed Diff: uncommitted there     | buttons on top row: True | 1 ... 32    | "↓ 568 more"
 link src/long.ts:300                | buttons on top row: True | 300 ... 331 | "↑ 299 more · ↓ 269 more"
 ```
+
+## Re-run on 2026-12-23, at 69c2d8656
+- Why: the branch was rebased again, after #247 (loom-workflow only). `git rev-parse HEAD:claude-only/file-preview` still gives fa459ff1d19a6f50e69db1860873ffb74b3aae15.
+- 1 to 3 and UI 1 to UI 11: carried over, because the plugin is identical. Nothing was run again for this sync.
