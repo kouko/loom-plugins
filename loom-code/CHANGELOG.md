@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.119.0] — 2026-12-23 — Choose the agy review model by risk
+
+- An outside review through Antigravity CLI now has a default model choice by review risk: Gemini Carbon for high risk, Neon for ordinary reviews, Helium for small and low-risk ones. Before, the guidance only said to pick one listed model.
+- The name comes from the current `agy models` list, and its effort suffix must equal the chosen effort. A listed model the user names still wins, and when nothing listed matches, the agent reports it.
+- The rule that the reviewer's model family differs from the host's is unchanged, and so is the script that runs the review.
+
 ## [3.118.0] — 2026-12-23 — Dispatch guide in work order, failure rules on demand
 
 - The guide an agent reads before a dispatch, `dispatch-profile.md`, is 504 words instead of 871 and follows the work: judge the task, fill in the event, run the resolver, apply the result.

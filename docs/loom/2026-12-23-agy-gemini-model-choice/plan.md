@@ -13,7 +13,7 @@ charter: 1.1
 
 ### Wave 1 — guidance and release
 
-**W1-01 Choose the agy model by review risk and release 3.118.0**  acceptance: 1, 2, 3, 4
+**W1-01 Choose the agy model by review risk and release 3.119.0**  acceptance: 1, 2, 3, 4
 - Files: loom-code/skills/external-review/references/agy.md, loom-code/tests/test_external_review_agy.py, loom-code/tests/test_write_plan_station_text.py, loom-code/**/plugin.json, loom-code/package.json, loom-code/README*.md, loom-code/CHANGELOG.md, README.md
 - Test: A1 positive: three_series_with_risk; negative: excluded_defaults. A2 positive: live_list_choice; boundary: helium_without_4. A3 positive: suffix_equals_effort; negative: carbon_xhigh. A4 positive: user_named_model; boundary: same_family_named.
 - Risk: agent-decided — name series, not full slugs, so a new list needs no edit. `test_external_review_agy.py` coverage is preserved and widened. Minor version, because station guidance changes.
