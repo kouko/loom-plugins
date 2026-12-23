@@ -32,9 +32,9 @@ def _setting(name: str) -> str:
 
 
 def test_each_setting_routes_to_exactly_its_own_file() -> None:
-    rows = re.findall(r"^- (.+?), .+?: \[.+?\]\((.+?)\)$",
+    rows = re.findall(r"^- (.+?), (.+?): \[.+?\]\((.+?)\)$",
                       SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8"), re.M)
-    assert dict(rows) == SETTING_FILES and len(rows) == 3
+    assert rows == [(n, "after both Step 5 checks pass" if "suggest" in n else "with this file", f) for n, f in SETTING_FILES.items()]
     for name in SETTING_FILES:
         assert not [f for f in SETTING_FILES.values() if f in _setting(name)], name
 

@@ -18,11 +18,11 @@ steps, an opt-in's selection record) are in neither column.
 
 | Route | Base | Now | Change |
 |---|---|---|---|
-| `suggest`, confirmed intent | 6010 | 4501 | -25.1% |
-| `ask`, confirmed intent | 6010 | 4570 | -24.0% |
-| fixed CLI, confirmed intent | 6010 | 4222 | -29.8% |
-| loom-code alone, no intent, `suggest` | 8434 | 6925 | -17.9% |
-| all Markdown files of the skill | 10681 | 10283 | -3.7% |
+| `suggest`, confirmed intent | 6010 | 4507 | -25.0% |
+| `ask`, confirmed intent | 6010 | 4576 | -23.9% |
+| fixed CLI, confirmed intent | 6010 | 4228 | -29.7% |
+| loom-code alone, no intent, `suggest` | 8434 | 6931 | -17.8% |
+| all Markdown files of the skill | 10681 | 10289 | -3.7% |
 
 ## SKILL.md
 
@@ -84,7 +84,7 @@ steps, an opt-in's selection record) are in neither column.
 
 | Base clause | Now |
 |---|---|
-| Read each policy in full before listing decision points or starting intake | Kept, S2; second-vendor.md names when each setting's own file is read |
+| Read each policy in full before listing decision points or starting intake | Kept, S2, and S1 puts that reading before the no-intent interview; second-vendor.md names when each setting's own file is read |
 | Follow each at its checkpoint, including absent settings; apply authorization and recordkeeping rules first | Kept, S2 |
 | Table: second-vendor, docs-lint | Kept, S2 |
 | Codex only: read and follow `codex-first-contact.md` | Kept, Intro |

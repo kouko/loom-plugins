@@ -56,8 +56,8 @@ tooling, tests, and docs.
 
 - `loom-design` is installed → this is not your station. Tell the user the
   change starts at `capture-intent`, and stop.
-- `loom-design` is not installed → read `references/no-intent-interview.md`
-  and follow it with `references/intent.md`.
+- `loom-design` is not installed → after reading step 2's Planning policies, read
+  `references/no-intent-interview.md` and follow it with `references/intent.md`.
 
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 **No plan is written without a confirmed intent.** If `status:` is not
