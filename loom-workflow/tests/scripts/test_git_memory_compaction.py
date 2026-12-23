@@ -1,15 +1,24 @@
 # concern: the recall procedure loses a search command or flag, so past decisions silently stop being found
 from pathlib import Path
 
+import pytest
+
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SKILL = REPO_ROOT / "loom-workflow/skills/git-memory/SKILL.md"
 POINTERS = (
     "protocols/recall.md",
+    "protocols/non-loom-pr.md",
     "standards/memory-conventions.md",
 )
-STRUCTURAL_TOKENS = ("BLOCKED", "`git log --grep`", "memory-grep.sh --verify <ref>")
+STRUCTURAL_TOKENS = ("BLOCKED",)
 PROTOCOL_TOKENS = {
+    "protocols/non-loom-pr.md": [
+        "`git log --grep`",
+        "memory-grep.sh --verify <ref>",
+        "--verify-merged <ref>",
+        "--verify-strict <ref>",
+    ],
     "protocols/recall.md": [
         "git log -i -E --grep=",
         "--date=short --format='%h %ad %s' -n 20",
@@ -42,6 +51,32 @@ def test_entrypoint_pointers_resolve_and_structural_tokens_stay():
         contract_text = (SKILL.parent / relative).read_text(encoding="utf-8")
         missing = [token for token in tokens if token not in contract_text]
         assert not missing, f"{relative} no longer names: {missing}"
+
+
+@pytest.mark.parametrize("relative, steps", [
+    ("SKILL.md", (
+        "## Invocation policy", "## What to capture", "## Durable Loom lessons",
+        "## Compose at each git boundary", "## Privacy gate — fail-closed",
+        "](protocols/non-loom-pr.md)", "## Recall routing")),
+    ("protocols/compose-commit.md", (
+        "### `Supersedes:`", "### Good example", "### Bad examples", "split the commit",
+        "**Privacy gate (fail-closed).**", "### All other calls — confirm before finalizing")),
+    ("protocols/compose-pr.md", (
+        "Identify the caller", "Decide if the PR is memory-worthy", "Choose the diagram format",
+        "Draft the durable contribution", "**Privacy gate (fail-closed).**",
+        "Apply caller-owned consent")),
+])
+def test_guides_read_in_execution_order(relative, steps):
+    text = " ".join((SKILL.parent / relative).read_text(encoding="utf-8").split())
+    assert [text.count(step) for step in steps] == [1] * len(steps)
+    assert sorted(steps, key=text.index) == list(steps)
+
+
+def test_entry_leaves_merge_checks_to_the_non_loom_procedure():
+    entry = SKILL.read_text(encoding="utf-8")
+    assert "Merge and capture verification" not in entry
+    assert "Squash-merge caveat" not in entry
+    assert "memory-grep.sh" not in entry
 
 
 def test_contract_regression_checks_do_not_pin_whole_file_hashes():

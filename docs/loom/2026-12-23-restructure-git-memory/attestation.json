@@ -1,0 +1,112 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-restructure-git-memory",
+  "content_digest": "235f39ab51248c0129f78d1745dce77f7a77a4c9",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "6972f6f29a5faac1327602da57d5c84a29d43720",
+        "ran_at": "2026-12-23T05:03:02.759264+00:00",
+        "content_digest": "235f39ab51248c0129f78d1745dce77f7a77a4c9"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/git-memory/test_compose_commit.py",
+      "artifact": "loom-workflow/tests/git-memory/test_compose_commit.py",
+      "result": "pass",
+      "command_digest": "7c7290bb42be9f9fdf7cc1be33e89ae348f45cfc2003b8df97c85a3198f6993f"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "skill-reviewer-aa17378dc1caa4d9f",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "loom-workflow/skills/git-memory/protocols/compose-pr.md:53",
+          "text": "Lead-with-the-point rule now covers PR prose, wider than the base trailer scope; disclosed in the acceptance report."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-workflow/skills/git-memory/protocols/non-loom-pr.md:207",
+          "text": "The squash caveat is no longer routed to Loom callers; no current step goes wrong."
+        },
+        {
+          "severity": "nit",
+          "anchor": "docs/loom/memory/github-ui-squash-appends-coauthor-and-wraps-body.md:22",
+          "text": "Memory entry still points at compose-pr.md Step 4 for the raw footer mandate."
+        }
+      ]
+    },
+    {
+      "reviewer": "code-docs-reviewer-ae116b096994d3551",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "loom-workflow/skills/git-memory/protocols/non-loom-pr.md:207",
+          "text": "Authors of memory-bearing commits no longer read the squash caveat."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-workflow/skills/git-memory/protocols/compose-pr.md:53",
+          "text": "Lead-with-the-point rule is slightly wider than base; disclosed."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-workflow/skills/git-memory/protocols/compose-pr.md:14",
+          "text": "Non-Loom read instruction sits under a sentence scoped to memory-worthy PRs."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-workflow/tests/test-git-memory-raw-footer-mandate.sh:96",
+          "text": "The 18-line window ends exactly on the pinned phrase, a false-red risk."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "2de0cfecea28b2ecef6016cfbf7156465813ead9",
+  "tested_commit": "6972f6f29",
+  "reviewed_commit": "c56493bd3998f4371514b53858be4fd5fbcf24a8",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

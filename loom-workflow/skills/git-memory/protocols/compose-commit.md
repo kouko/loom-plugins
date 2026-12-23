@@ -10,6 +10,23 @@ signal. Put trailers alongside `Co-Authored-By:` in the last paragraph,
 separated from the body by one blank line. Follow the shared trailer schema
 and folding rules in `standards/memory-conventions.md`.
 
+### Quick reference — minimum viable memory commit
+
+```
+<type>(<scope>): <subject, imperative, ≤72 chars>
+
+<one or two paragraphs of WHY, 72-char wrap>
+
+Decision: <one or two sentences>
+Learning: <one sentence>
+Gotcha: <one sentence>
+Related: PR #<N>
+Co-Authored-By: Claude <version> <noreply@anthropic.com>
+```
+
+Omit any trailer that doesn't earn its line. A commit with only
+`Decision:` + `Co-Authored-By:` is a valid memory-worthy commit.
+
 ### `Decision:`
 
 One or two sentences answering: **why this approach, not the obvious
@@ -27,26 +44,16 @@ Decision: Chose git-trailer-based memory over a separate MEMORY.md
 A surprise, constraint, or insight. Prefer concrete specifics over
 general statements.
 
-```
-Learning: Google Auth Platform Console (2025-01 UI refresh) localizes
-  to ブランディング / 対象 / クライアント in JP — keep untranslated
-  in walkthroughs so users see the same strings.
-```
-
 ### `Gotcha:`
 
 A specific trap with enough context to recognize it. Include the
 misleading surface feature, not just the correct answer.
 
-```
-Gotcha: gws flag `-s` is a service filter, not a scope specifier;
-  use `--scopes=<URL>,<URL>` for scope elevation.
-```
-
 ### `Related:`
 
 Link to an earlier PR when the current commit builds on its context.
-Validate this target just as for `Supersedes:` below. Use a PR number only.
+Validate this target just as for `Supersedes:` below. Use a PR number only,
+because rebase rewrites SHAs.
 
 ```
 Related: PR #135
@@ -73,6 +80,54 @@ Supersedes: PR #135
   not invalidate a target with `## Decisions`. It needs a **git-resolvable
   ref**: resolve `PR #135` to its merge/squash commit SHA first (e.g.
   `gh pr view 135 --json mergeCommit`) and verify that.
+
+### Good example
+
+```
+refactor(slides-toolkit): i18n — EN-native tech + trilingual design
+
+API surface is natively English, so forcing CJK into technical skills
+hurts LLM readability. Design layer, in contrast, benefits from
+trilingual anchors to align with the user's spoken language.
+
+Decision: Two-layer i18n split — technical EN-native, design trilingual,
+  docs kept in origin language (ZH). The alternative of single-policy
+  (full-EN or full-trilingual) was rejected because the two layers have
+  fundamentally different language needs.
+Learning: Google Auth Platform Console (2025-01 UI refresh) localizes
+  to ブランディング / 対象 / クライアント in JP — keep untranslated
+  in walkthroughs so users see the same strings.
+Gotcha: gws flag `-s` is a service filter, not a scope specifier;
+  use `--scopes=<URL>,<URL>` for scope elevation.
+Related: PR #135
+Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>
+```
+
+### Bad examples
+
+```
+# Bad: what, not why
+Decision: Added new i18n policy.
+
+# Bad: redundant with diff
+Learning: Changed 25 files, 2189 insertions.
+
+# Bad: too vague to be useful later
+Gotcha: Be careful with scopes.
+
+# Bad: ALL CAPS
+MEMORY: Two-layer split adopted.
+
+# Bad: X- prefix
+X-Decision: ...
+```
+
+### When one commit holds too much
+
+If the change is so large that a single commit can't capture the
+memory cleanly, that's a signal to split the commit. One decision per
+commit scales better than one commit with five decisions crammed into
+one `Decision:` trailer.
 
 ## Step 2 — Privacy gate (fail-closed)
 
@@ -123,79 +178,3 @@ tell the user what you are about to add and give them a chance to edit or veto:
 
 > "I'm going to add `Decision:` + `Gotcha:` trailers about the gws
 > scope-flag issue. OK to commit?"
-
-## Quick reference — minimum viable memory commit
-
-```
-<type>(<scope>): <subject, imperative, ≤72 chars>
-
-<one or two paragraphs of WHY, 72-char wrap>
-
-Decision: <one or two sentences>
-Learning: <one sentence>
-Gotcha: <one sentence>
-Related: PR #<N>
-Co-Authored-By: Claude <version> <noreply@anthropic.com>
-```
-
-Omit any trailer that doesn't earn its line. A commit with only
-`Decision:` + `Co-Authored-By:` is a valid memory-worthy commit.
-
-### Good examples
-
-```
-refactor(slides-toolkit): i18n — EN-native tech + trilingual design
-
-API surface is natively English, so forcing CJK into technical skills
-hurts LLM readability. Design layer, in contrast, benefits from
-trilingual anchors to align with the user's spoken language.
-
-Decision: Two-layer i18n split — technical EN-native, design trilingual,
-  docs kept in origin language (ZH). The alternative of single-policy
-  (full-EN or full-trilingual) was rejected because the two layers have
-  fundamentally different language needs.
-Learning: Google Auth Platform Console (2025-01 UI refresh) localizes
-  to ブランディング / 対象 / クライアント in JP — keep untranslated
-  in walkthroughs so users see the same strings.
-Gotcha: gws flag `-s` is a service filter, not a scope specifier;
-  use `--scopes=<URL>,<URL>` for scope elevation.
-Related: PR #135
-Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>
-```
-
-### Bad examples
-
-```
-# Bad: what, not why
-Decision: Added new i18n policy.
-
-# Bad: redundant with diff
-Learning: Changed 25 files, 2189 insertions.
-
-# Bad: too vague to be useful later
-Gotcha: Be careful with scopes.
-
-# Bad: ALL CAPS
-MEMORY: Two-layer split adopted.
-
-# Bad: X- prefix
-X-Decision: ...
-```
-
-## Anti-patterns
-
-- **Filling all three trailers to look thorough** — each trailer must
-  carry real signal; empty ritualism dilutes the grep output later
-- **Restating the diff in a trailer** — if it's visible in the diff,
-  it does not need a trailer
-- **Vague trailers** — `Gotcha: Be careful with scopes.` is noise;
-  specify the actual trap
-- **Trailer chains referencing SHAs** — SHAs get rewritten by rebase;
-  always use `Related: PR #N`, never `Related: abc1234`
-
-## Escalation
-
-If the change is so large that a single commit can't capture the
-memory cleanly, that's a signal to split the commit. One decision per
-commit scales better than one commit with five decisions crammed into
-one `Decision:` trailer.

@@ -15,14 +15,18 @@ def test_pr_composition_contract() -> None:
     assert "Privacy-Bypass-Reason:" in MEMORY_PR
     for pin in (("classify", "entire change", "independently of individual commits"),
                 ("Apply", "protocols/privacy-judge-spec.md", "Privacy-Bypass-Reason:",
-                 "exact PR body being scanned")):
+                 "exact PR body being scanned"),
+                ("read", "`protocols/non-loom-pr.md`", "For a non-Loom caller",
+                 "and `standards/memory-conventions.md` as part of this procedure")):
         assert affirms(" ".join(MEMORY_PR.split()), *pin)
         sample = " ".join(pin) + "."
         assert affirms(sample, *pin)
         assert not affirms("Never " + sample, *pin)
     assert "local publication record" not in " ".join(MEMORY_PR.split())
+    non_loom = (ROOT / "protocols/non-loom-pr.md").read_text(encoding="utf-8")
+    assert "Non-Loom placement and anchoring" in non_loom
     for path in ROOT.rglob("*.md"):
-        if path.name != "compose-pr.md" and not path.name.startswith("README"):
+        if path.name != "non-loom-pr.md" and not path.name.startswith("README"):
             assert "Non-Loom placement and anchoring" not in path.read_text(encoding="utf-8")
 
 
