@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — 改的是 agent 讀的修正標準和審查說明，沒有使用者直接操作的畫面或指令改變
-status: confirmed 2026-12-23
+status: open
 intent_confirmed_sha: bc39e370a91ea461b2920d626d34bb12ac751792
 publication: automatic — authorized 2026-12-23 by kouko
 
