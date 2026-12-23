@@ -80,6 +80,6 @@ Spawn only when `outcome` is `dispatch`. At that spawn, apply both fields from
 If the host cannot apply both, omit both and record `inherited` when
 inheritance is guaranteed, otherwise `host-default/unverified`.
 
-When the host rejects the profile, or an attempt is incomplete, unsuccessful,
-non-conforming, or later found wrong or unsettled, read and follow
+When the host rejects the profile, or a host-native attempt is incomplete,
+unsuccessful, non-conforming, or later found wrong or unsettled, read and follow
 [Dispatch failure](dispatch-failure.md) before redispatching or ending the task.
