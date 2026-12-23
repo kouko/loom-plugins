@@ -1,6 +1,6 @@
 # Keep the preview's view buttons in place while scrolling — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 3912fce17 (full: 3912fce17db961d7293a24bdfc490ba3cab32bc9). Compared with main at b32121c89.
+Tried on 2026-12-23, in a clean copy of the project at 94acb970c. The full run was at 3912fce17, compared with main at b32121c89; the last section says what was run again at 94acb970c.
 
 ## Setup
 
@@ -126,3 +126,16 @@ Going straight from `Diff: branch vs main` to `Diff: uncommitted`, rows whose te
 
 ## Left behind
 Every tmux server I started was closed. Their dead socket files, `/private/tmp/tmux-501/pin-tester-*`, remain: a guard asks the user to approve deleting them.
+
+## Re-run on 2026-12-23, at 94acb970c
+- Why: the branch was rebased onto main 2ca097473. `git rev-parse <commit>:claude-only/file-preview` gives the same tree, fa459ff1d19a6f50e69db1860873ffb74b3aae15, at 3912fce17 and at 94acb970c, so all 21 files of the plugin are identical.
+- Not compared again: main's own behaviour at 2ca097473.
+- 1: carried over, with a short check run again. A fresh `git archive` copy of 94acb970c, on 2.1.355 and 2.1.337: `src/long.ts` wheeled to the end, the three buttons on the top row and line 600 the last line shown; `Diff: uncommitted` pressed there showed the diff from line 1. Not run again: `long.md`, the scroll keys, the middle position, the other buttons.
+- 2: carried over, with a short check run again. Same copy, both versions: `src/long.ts:300` showed line 300 directly below the buttons. Not run again: the other links.
+- 3 and UI 1 to UI 11: carried over, not run again, because the plugin is identical.
+
+```
+content, wheel to the end           | buttons on top row: True | 569 ... 600 | "↑ 568 more"
+pressed Diff: uncommitted there     | buttons on top row: True | 1 ... 32    | "↓ 568 more"
+link src/long.ts:300                | buttons on top row: True | 300 ... 331 | "↑ 299 more · ↓ 269 more"
+```
