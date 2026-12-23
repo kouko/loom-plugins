@@ -1,0 +1,115 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-fix-levels",
+  "content_digest": "252c79c745f24e3c03825cbd0ca23b9006c06d83",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "2a5e4d5c91bf1fb973660eef8e76ad6806fcab53",
+        "ran_at": "2026-12-23T05:46:20.366184+00:00",
+        "content_digest": "252c79c745f24e3c03825cbd0ca23b9006c06d83"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "The adversary found one important and five minor defects, all in guidance wording: the second-fix rule still let the agent that decided the earlier fix diagnose again, later fixes were undefined, and four rules were lost or loosened while shortening. All were corrected in place, so no test is kept; it broke no checker or test behaviour."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "r1-code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "reviewed_sha": "4e607e4e86f3784bccc2ef1e77f1d913519a3303",
+      "review_target_sha": "eaf6616f7cbebca9cc1bd5e44b76bd86b4f6686a",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "principles-conformance": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "external-surface-grounding": "N/A — no call into an external API, SDK, MCP tool, CLI flag or sibling contract is added",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-code/CHANGELOG.md :: Later small wording changes and the rule for a third or later fix were not tried.",
+          "text": "nitpick (non-blocking): nine later runs on the final text were 9 of 9 right, so the entry understates the testing; it misleads no executor.",
+          "fix": "Say that nine more runs on the final wording were all right and the third-or-later rule was not tried."
+        }
+      ]
+    },
+    {
+      "reviewer": "r2-skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "reviewed_sha": "4e607e4e86f3784bccc2ef1e77f1d913519a3303",
+      "review_target_sha": "eaf6616f7cbebca9cc1bd5e44b76bd86b4f6686a",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "loom-code/CHANGELOG.md :: Later small wording changes and the rule for a third or later fix were not tried.",
+          "text": "nitpick (non-blocking): nine later runs on the final text were 9 of 9 right, so the entry understates the testing; it misleads no executor.",
+          "fix": "Say that nine more runs on the final text were all right; the third-or-later rule, a change of Requirements and the stuck-review path were not tried."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "bc39e370a91ea461b2920d626d34bb12ac751792",
+  "tested_commit": "2a5e4d5c91bf1fb973660eef8e76ad6806fcab53",
+  "reviewed_commit": "791e6001a60ea21982cfcc657490acf2cb4a49c7",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
