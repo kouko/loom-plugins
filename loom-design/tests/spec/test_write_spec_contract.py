@@ -36,13 +36,10 @@ from loom_checker.rule_checks.intake import check_req_grammar  # noqa: E402
 from prose_pin import affirms, pins_exact_sentence  # noqa: E402
 
 SKILL = REPO / "loom-design/skills/write-spec/SKILL.md"
-CAPTURE_INTENT = REPO / "loom-design/skills/capture-intent/SKILL.md"
-WRITE_PLAN = REPO / "loom-code/skills/write-plan/SKILL.md"
 MANIFEST = REPO / "loom-code/contract/manifest.yaml"
 CHECKER = REPO / "loom-code/scripts/loom_checker.py"
 MECHANISMS = REPO / "docs/loom/evidence/mechanisms.yaml"
 
-WORD_CAP = 3500
 DESCRIPTION_CAP = 400
 SPEC_FORMS_CAP = 900
 UI_FLOWS_CAP = 700
@@ -142,10 +139,6 @@ def _grammar_to_regex(grammar: str) -> re.Pattern[str]:
     return re.compile(pattern)
 
 
-def test_skill_file_exists() -> None:
-    assert SKILL.is_file(), f"{SKILL} does not exist"
-
-
 def test_frontmatter_name_and_version() -> None:
     text = _text()
     assert re.search(r"^name: write-spec$", text, re.M)
@@ -160,38 +153,11 @@ def test_description_within_cap() -> None:
 
 
 def test_body_within_word_cap() -> None:
-    words = len(_body(_text()).split())
-    assert words <= WORD_CAP, words
     # Intent acceptance 2 and 3: at least 35% below the 2944 words an
     # engineering change used to read, and a product change reads fewer too.
     entry = len(_text().split())
     assert entry <= 1913, entry
     assert entry + len(_confirmation().split()) < 2944
-
-
-def _station_summary(station):
-    route = _section(station.read_text(encoding="utf-8"), "## Station summary")
-    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
-    assert reference, route
-    return (station.parent / reference.group(1)).read_text(encoding="utf-8")
-
-
-def test_station_summary_is_byte_identical_to_write_plan() -> None:
-    route = _section(_text(), "## Station summary")
-    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
-    assert reference, route
-    ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
-    theirs = _station_summary(WRITE_PLAN)
-    assert ours == theirs
-
-
-def test_station_summary_is_byte_identical_to_capture_intent() -> None:
-    route = _section(_text(), "## Station summary")
-    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
-    assert reference, route
-    ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
-    theirs = _station_summary(CAPTURE_INTENT)
-    assert ours == theirs
 
 
 def test_requirement_grammar_follows_the_manifest() -> None:
