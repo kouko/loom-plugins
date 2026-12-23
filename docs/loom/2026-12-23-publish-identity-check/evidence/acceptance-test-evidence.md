@@ -23,7 +23,7 @@ Test command, `<file>` varying:
   | remote branch | 5 | 1 (line 870, `remote_moved`) |
 
 - Evidence: every phase now calls those three functions. The initial `ls-remote` (line 916) remains: it reads the starting state to decide whether a push is needed.
-- Limit: `observe_delivery` in the same file still has its own HEAD and origin comparisons (lines 390, 453, 493, 494, 556, 562, 567), unchanged. The intent lists that function under Out of scope.
+- Limit: `observe_delivery` (lines 390, 453, 493, 494) and the read-only `_delivery_stop` (lines 556, 562, 567) in the same file still have their own HEAD and origin comparisons, unchanged. The intent puts the observe-only delivery code out of scope.
 
 ## 2. 開 PR 時，檢查的時機和順序、對外執行的指令、錯誤訊息和結束代碼都和修改前相同。
 - How I tried it: a scratch script loaded old and new `publish.py` side by side and ran both through creating a PR, updating a ready PR, and updating a draft PR then marking it ready. It recorded, in order, every HEAD read, origin read and external command. Before each recorded event it injected one change: HEAD moved, pushurl added, origin URL changed, remote branch moved, external command failing, or external command raising a timeout (the last two only at external commands). It compared exit code, stdout, stderr and the ordered trace. The random temporary body-file path was masked.

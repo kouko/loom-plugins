@@ -1,6 +1,8 @@
 # 開 PR 前後的身分檢查只維護一處 — 我試了什麼、結果如何
 
-2026-12-23 在專案的乾淨副本（b7648ef4c）上測試。每一條怎麼試、得到什麼結果：`docs/loom/2026-12-23-publish-identity-check/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-23, in a clean copy of the project at b7648ef4c.
+
+每一條怎麼試、得到什麼結果：`docs/loom/2026-12-23-publish-identity-check/evidence/acceptance-test-evidence.md`。
 
 全程使用模擬的 GitHub，沒有真的推送或開 PR。
 
