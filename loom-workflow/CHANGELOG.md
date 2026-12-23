@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.43.2] — 2026-12-23 — Follow the single copy of the outside-run rules
+
+- The `second-opinion` test no longer requires loom-code's `closing-review` to carry its own copy of the rules for running an outside review. It still checks `second-opinion` and `external-review`.
+- Only a test changed; no skill text changed.
+
 ## [5.43.1] — 2026-12-23 — Remove duplicate and dead adversarial tests
 
 - Adversarial tests that duplicated another test or could not fail were removed. Behaviour and guidance are unchanged.

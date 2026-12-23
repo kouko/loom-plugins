@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.121.0] — 2026-12-23 — external-review in execution order
+
+- `external-review` now reads in the order an agent acts: read the executor's procedure, authorize, disclose, write the consent record, re-evaluate the user's latest choice, select a model, check the record, execute, report.
+- The outside-review step of `closing-review` has the agent read `external-review` before disclosing anything to the user, and keeps only its own rules instead of a second copy of the shared ones.
+- An outside closing review reads 2,019 words across those two files instead of 2,524.
+- When authorization is needed, what is disclosed, when a retry is allowed, the script that runs the review and the supported tools are unchanged.
+
 ## [3.120.1] — 2026-12-23 — Remove duplicate and dead adversarial tests
 
 - Adversarial tests that duplicated another test or could not fail were removed. Behaviour and guidance are unchanged.
