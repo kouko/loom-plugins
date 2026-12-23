@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-22-coding-style-checker-false-reports",
-  "content_digest": "771c9b9620cd03f5e38531519003252a57d55c68",
+  "content_digest": "fe2fe366d756fe117cf6e3dfe00e532967625217",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "e705b64ed9931cb941054b4ca24634ac2403bbab",
-        "ran_at": "2026-12-22T18:52:10.682602+00:00",
-        "content_digest": "771c9b9620cd03f5e38531519003252a57d55c68"
+        "head_sha": "2bdec1e90db7387274400800a1b0da7687766c2d",
+        "ran_at": "2026-12-23T01:17:29.319744+00:00",
+        "content_digest": "fe2fe366d756fe117cf6e3dfe00e532967625217"
       }
     },
     {
@@ -59,8 +59,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "d937987c9a36512109baf55d08b65b7cbccd8127",
-  "tested_commit": "e705b64ed9931cb941054b4ca24634ac2403bbab",
-  "reviewed_commit": "91ce5c96ae42268c25aa82b396a58798a7e6605e",
+  "tested_commit": "2bdec1e90db7387274400800a1b0da7687766c2d",
+  "reviewed_commit": "536cb5a788240cb9d08f0fa375013dd1274c6608",
   "acceptance_status": [
     {
       "acceptance": 1,
