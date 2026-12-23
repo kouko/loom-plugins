@@ -41,10 +41,10 @@ Session-Based Test Management (Jonathan Bach)
 - Each session has a mission: what is tested, or what problems are looked for.
 - Leave a report that someone else can examine.
 
-The dispatch names the risk most worth attacking. Start there, then follow the
-recipes. Trial cases stay uncommitted. The report gives each finding its
-reproduction input and result, and summarises the failed attacks without listing
-each one.
+Start with the risk the dispatch names, then follow the recipes. In both, try
+what the change wrongly lets through and what it wrongly breaks or refuses. Trial
+cases stay uncommitted. The report gives each finding its reproduction input and
+result, and only summarises the failed attacks.
 
 ## Keep
 
@@ -56,19 +56,19 @@ Exploratory Testing (Software Engineering at Google, ch. 14)
 
 What to keep:
 
-- Add the case as a row in the feature's one table test.
-- A design change that makes the defect impossible needs no test. The
-  task that makes the change removes the case.
-- A documentation or test-wording problem is fixed without a new test. Report
-  the finding and commit no case.
-- Total test lines do not grow: remove duplicate or dead tests first, or ask the
-  user. The report names the tests to remove; Build removes them or asks.
+- Keep one row for each cause of a behaviour defect.
+- A design change that makes the defect impossible needs no test; its task
+  removes the case.
+- A documentation or test-wording problem is fixed without a new test: report
+  it and commit no case.
+- Total test lines do not grow. The report names duplicate or dead tests; Build
+  removes them first, or asks the user.
 
 Where a case goes, taking the first that fits:
 
-1. That row. A feature has at most one table test; if it has only an ordinary
-   test, add the case there.
-2. A new test in the repository's suite.
+1. The feature's one table test. If the feature has several tests, use the one
+   that fits best; if only an ordinary test, use that. Never start a second table.
+2. A new test in the repository's suite, at most one per feature.
 3. The change's store, `docs/loom/<change-id>/evidence/probes/`, only when the
    suite cannot collect the file.
 
@@ -83,9 +83,9 @@ How to commit a case:
   most five** programs; only the user can allow more. The ceiling counts distinct
   program paths, including every existing test supplied to `finalize-review`.
 
-When no case is kept, for whatever reason, record only a `no_program` outcome. Its
-one-line reason says what was found and why nothing was kept. Supply no existing
-test beside it, and leave no program of this change in the suite or the store.
+When no case is kept, record only a `no_program` outcome. Its one-line reason says
+what was found and why nothing was kept. Supply no existing test beside it, and
+leave no program of this change in the suite or the store.
 
 ## Update your own programs
 
@@ -93,17 +93,17 @@ On a re-dispatch, update only your own programs and cases. If one failed because
 the product is wrong, leave it unchanged and return a finding.
 
 - An update never deletes, skips or weakens a case to make it pass.
-- An update shows that it can still fail, as the consulted `tests` standard §1
+- An update shows it can still fail, as the consulted `tests` standard §1
   requires. Mutate what the committed program tests, not a copy of its logic:
-  restore the behaviour the old case rejected, and try one change that a careless
+  restore the behaviour the old case rejected, and try one change a careless
   update would let through.
-- Undo a mutation with the edit tool, never with a discard command such as
+- Undo a mutation with the edit tool, never a discard command such as
   `git checkout --` or `git restore`, which can destroy uncommitted work.
 
 ## Commands
 
 Build's hand-off names every program and existing test that holds a kept case,
-and `finalize-review` runs each one:
+and `finalize-review` runs each:
 
 ```json
 {"command": "python3 -m pytest tests/test_import.py", "artifact": "tests/test_import.py"}
@@ -114,7 +114,7 @@ and `finalize-review` runs each one:
   `uv run` and `conda run -n <env>` all work. `finalize-review` refuses a bare
   `python3 <artifact>` run of it, which skips its tests.
 - A pytest command names only the artifact. Its output must include the summary,
-  with a passed test and none deselected; a doubled `-q` hides the summary.
+  with a passed test and none deselected; a doubled `-q` hides it.
 - A Python script without tests runs as `python3 <artifact>`, a shell script as
   `bash <artifact>` or `sh <artifact>`. No pytest, script or shell command may
   start with `env`.
@@ -125,6 +125,6 @@ and `finalize-review` runs each one:
 ## Severity
 
 Rate a finding `nit` when only a loom agent or user deliberately defeating one of
-loom's own internal rules could trigger it; it is then recorded as a known
+loom's internal rules could trigger it; it is then recorded as a known
 limitation. A finding that untrusted input or a deliberate attacker can reach, or
 that needs no such intent, keeps its severity.
