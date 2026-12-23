@@ -1,6 +1,6 @@
 # 反覆修正時，依原因決定要改哪一層 — 我試了什麼、結果如何
 
-2026-12-23 在 2a5e4d5c9 的乾淨副本中試用。每一條怎麼試、得到什麼結果：`docs/loom/2026-12-23-fix-levels/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-23, in a clean copy of the project at 2a5e4d5c91bf1fb973660eef8e76ad6806fcab53. 每一條怎麼試、得到什麼結果：`docs/loom/2026-12-23-fix-levels/evidence/acceptance-test-evidence.md`。
 
 ## 你要求的事，逐條結果
 
