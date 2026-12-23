@@ -242,7 +242,7 @@ def _names_fixed_english(text: str) -> bool:
         text.replace("`not verified`", "`not_verified`"),
         "stay in the template's English",
         "Tried on <date>, in a clean copy of the project at <short sha>.",
-        "each Verdict cell", "`works`", "`partly`", "`not_verified`", "`fails`",
+        "each Verdict cell", "holds only", "`works`", "`partly`", "`not_verified`", "`fails`",
     )
 
 
@@ -250,13 +250,14 @@ def test_template_and_contract_name_the_words_that_stay_english():
     good = (
         "Two parts stay in the template's English: "
         '"Tried on <date>, in a clean copy of the project at <short sha>.", and '
-        "each Verdict cell: `works`, `partly`, `not verified` or `fails`."
+        "each Verdict cell, which holds only `works`, `partly`, `not verified` or `fails`."
     )
     assert _names_fixed_english(good)
     assert not _names_fixed_english(good.replace("parts stay", "parts do not stay"))
 
     template = flat_prose(TEMPLATE)
     assert _names_fixed_english(template)
+    assert "Write both as plain text: no backticks or bold" in template
     assert affirms(template, "Everything else", "is in the user's language")
     assert affirms(
         flat_prose(TESTER), "the report itself stays in the user's language",
