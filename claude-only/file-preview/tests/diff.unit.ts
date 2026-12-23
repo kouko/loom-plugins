@@ -1,6 +1,11 @@
+// concern: a very long new file makes the diff loader throw, so the pane never leaves "Loading…"
 import { test, describe } from 'node:test'
-import { strictEqual, ok } from 'node:assert/strict'
-import { loadDiff, type DiffResult, type RunFn } from '../hooks/diff.ts'
+import { deepStrictEqual, strictEqual, ok } from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { capRows, layoutDiff, loadDiff, type DiffResult, type DiffRow, type RunFn } from '../hooks/diff.ts'
 
 describe('loadDiff', () => {
   // A5 positive: hunk with context, -2 lines, +3 lines → rows include 'replace' pairs and 'add'-only row
@@ -259,19 +264,104 @@ index abc123..def456 100644
     }
   })
 
-  // Real git: `git diff HEAD -- <untracked>` prints nothing and exits 0;
-  // `git ls-files --error-unmatch -- <untracked>` exits 1.
-  test('untracked-file-unavailable: an empty diff of an untracked file is not no-changes', async () => {
+  // Captured from real git: `ls-files -t` tags an untracked file `?`; `diff --no-index`
+  // against /dev/null exits 1 when the two differ.
+  const newFileHeader = 'diff --git a/r/new.txt b/r/new.txt\nnew file mode 100644\nindex 0000000..45b983b\n'
+  const untrackedRun = (noIndex: { exitCode: number; stdout: string; stderr: string }): RunFn => async (argv) => {
+    if (argv.includes('--no-index')) return noIndex
+    if (argv.includes('ls-files')) return { exitCode: 0, stdout: '? new.txt\n', stderr: '' }
+    return { exitCode: 0, stdout: argv.includes('merge-base') ? 'mb1\n' : '', stderr: '' }
+  }
+
+  test('untracked-all-added-both-bases: every line is an added row, with the config-safe flags', async t => {
+    // One hunk holds every line of a new file; spreading it into one call overflows
+    // the stack (from about 130,000 lines in Node, under 1,000,000 in Claude Code).
+    await t.test('a-million-lines', async () => {
+      const lines = 1_000_000
+      const stdout = `@@ -0,0 +1,${lines} @@\n${'+a\n'.repeat(lines)}`
+      const result = await loadDiff(untrackedRun({ exitCode: 1, stdout, stderr: '' }), 'big.log', 'uncommitted')
+      ok(result.kind === 'ok-rows')
+      strictEqual(result.rows.length, lines)
+    })
     for (const base of ['uncommitted', 'branch'] as const) {
-      const run: RunFn = async (argv) => {
-        if (argv.includes('ls-files')) {
-          return { exitCode: 1, stdout: '', stderr: "error: pathspec '/r/new.txt' did not match any file(s) known to git\n" }
-        }
-        return { exitCode: 0, stdout: argv.includes('merge-base') ? 'mb1\n' : '', stderr: '' }
+      const calls: string[][] = []
+      const git = untrackedRun({
+        exitCode: 1,
+        stdout: `${newFileHeader}--- /dev/null\n+++ b/r/new.txt\n@@ -0,0 +1,2 @@\n+one\n+two\n`,
+        stderr: '',
+      })
+      const result = await loadDiff(async (argv) => { calls.push(argv); return git(argv) }, '/r/new.txt', base)
+
+      deepStrictEqual(result, {
+        kind: 'ok-rows',
+        rows: [
+          { kind: 'add', rightLine: 1, rightText: 'one' },
+          { kind: 'add', rightLine: 2, rightText: 'two' },
+        ],
+      }, base)
+      const noIndex = calls.find(a => a.includes('--no-index')) ?? []
+      for (const flag of ['core.fsmonitor=false', '--no-ext-diff', '--no-textconv']) ok(noIndex.includes(flag), flag)
+    }
+  })
+
+  test('untracked-without-rows: empty, binary and failed runs are told apart', async () => {
+    const cases: [number, string, DiffResult][] = [
+      [1, newFileHeader, { kind: 'no-changes' }],
+      [1, `${newFileHeader}Binary files /dev/null and b/r/new.txt differ\n`, { kind: 'unavailable', reason: 'binary file' }],
+      [1, '', { kind: 'unavailable', reason: 'git diff failed' }],
+      [128, newFileHeader, { kind: 'unavailable', reason: 'git diff failed' }],
+    ]
+    for (const [exitCode, stdout, expected] of cases) {
+      const result = await loadDiff(untrackedRun({ exitCode, stdout, stderr: '' }), '/r/new.txt', 'uncommitted')
+      deepStrictEqual(result, expected)
+    }
+  })
+
+  // A host timeout reaches loadDiff as exit 1 with no output.
+  test('tracked-check-failed-unavailable: a failed ls-files is neither a new file nor no-changes', async () => {
+    const run: RunFn = async (argv) => ({ exitCode: argv.includes('ls-files') ? 1 : 0, stdout: '', stderr: '' })
+    const result = await loadDiff(run, '/r/a.txt', 'uncommitted')
+    deepStrictEqual(result, { kind: 'unavailable', reason: 'git diff failed' })
+  })
+
+  // `[n].txt` is also a glob matching the changed, tracked `n.txt`.
+  test('untracked-real-git: new files show as added without touching git status', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'fp-diff-'))
+    const git: RunFn = async (argv) => {
+      const ran = spawnSync('git', argv, { cwd: dir, encoding: 'utf8' })
+      return { exitCode: ran.status ?? 1, stdout: ran.stdout, stderr: ran.stderr }
+    }
+    const must = async (...argv: string[]) => {
+      const ran = await git(argv)
+      strictEqual(ran.exitCode, 0, ran.stderr)
+      return ran.stdout
+    }
+    const added: DiffResult = { kind: 'ok-rows', rows: [{ kind: 'add', rightLine: 1, rightText: 'new' }] }
+    try {
+      await must('init', '-q', '-b', 'main')
+      const file = join(dir, '[n].txt')
+      writeFileSync(file, 'new\n')
+      writeFileSync(join(dir, 'n.txt'), 'old\n')
+      deepStrictEqual(await loadDiff(git, file, 'uncommitted'), added, 'no commits, untracked')
+      await must('add', 'n.txt')
+      deepStrictEqual(
+        await loadDiff(git, join(dir, 'n.txt'), 'uncommitted'),
+        { kind: 'unavailable', reason: 'no commit to compare yet' },
+      )
+
+      await must('-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'x')
+      writeFileSync(join(dir, 'n.txt'), 'changed\n')
+      const before = await must('status', '--porcelain')
+      for (const base of ['uncommitted', 'branch'] as const) {
+        deepStrictEqual(await loadDiff(git, file, base), added, base)
+        deepStrictEqual(await loadDiff(git, join(dir, 'n.txt'), base), {
+          kind: 'ok-rows',
+          rows: [{ kind: 'replace', leftLine: 1, leftText: 'old', rightLine: 1, rightText: 'changed' }],
+        }, `tracked ${base}`)
       }
-      const result = await loadDiff(run, '/r/new.txt', base)
-      ok(result.kind === 'unavailable', base)
-      strictEqual(result.reason, 'file is not tracked by git')
+      strictEqual(await must('status', '--porcelain'), before)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
     }
   })
 
@@ -287,5 +377,65 @@ index abc123..def456 100644
     const result = await loadDiff(run, '/r/img.png', 'uncommitted')
     ok(result.kind === 'unavailable')
     strictEqual(result.reason, 'binary file')
+  })
+})
+
+describe('long diffs', () => {
+  const added = (n: number, text: string): DiffRow[] => Array.from({ length: n }, (_, i) => ({ kind: 'add', rightLine: i + 1, rightText: text }))
+  const both = (kind: 'same' | 'replace', n: number, text: string, first = 1): DiffRow[] =>
+    Array.from({ length: n }, (_, i) => ({ kind, leftLine: first + i, leftText: text, rightLine: first + i, rightText: text }))
+
+  test('capRows: keeps 2,500 rows and the row that passes 100,000 characters', () => {
+    deepStrictEqual(capRows(added(2500, 'x')), { rows: added(2500, 'x'), truncated: false })
+    deepStrictEqual(capRows(added(2501, 'x')), { rows: added(2500, 'x'), truncated: true })
+    deepStrictEqual(capRows(both('replace', 12, 'x'.repeat(5000))), { rows: both('replace', 11, 'x'.repeat(5000)), truncated: true })
+    deepStrictEqual(capRows(added(1, 'x'.repeat(300_000))), { rows: added(1, 'x'.repeat(100_000)), truncated: true })
+  })
+
+  // By hand, for the most rows drawn whole. The pane itself takes 6 nodes and 44
+  // characters, the notice 14; a row's three keys take 38 characters from row 1,000 on.
+  test('layoutDiff: a diff at the host limits is whole, one row more is cut', () => {
+    const cases: [string, (n: number) => DiffRow[], number, number, number][] = [
+      // 45 a row, less 3,330 for the shorter keys: 45 * 2295 - 3286 = 99,989; with the notice only 2294 fit.
+      ['added', n => added(n, 'x'), 200, 2295, 2294],
+      // 11 nodes a row: 6 + 11 * 1817 = 19,993, and 2 for the notice.
+      ['unchanged', n => both('same', n, ''), 200, 1817, 1817],
+      // Two sides of 4 + 78 and keys of 35, less 330: 199 * 503 - 286 = 99,811.
+      ['replaced', n => both('replace', n, 'x'.repeat(77)), 200, 503, 503],
+      // Ten columns hold five wide characters: 16 lines, so sides of 8 + 78 + 15: 237 * 423 - 286 = 99,965.
+      ['wide', n => both('replace', n, '字'.repeat(77), 9_000_000), 37, 423, 423],
+    ]
+    for (const [name, rows, columns, most, kept] of cases) {
+      const whole = layoutDiff(rows(most), columns)
+      deepStrictEqual([whole.rows.length, whole.truncated], [most, false], name)
+      const cut = layoutDiff(rows(most + 1), columns)
+      deepStrictEqual([cut.rows.length, cut.truncated], [kept, true], name)
+    }
+  })
+
+  // By hand, five columns: 40 lines of 2 make a removed row 4 + 78 + 77 breaks + keys.
+  // Only the empty right cell's key passes the limit, so no text is lost.
+  test('layoutDiff: a last row whose text fits is whole', () => {
+    const removed = (n: number): DiffRow[] => Array.from({ length: n }, (_, i) => ({ kind: 'remove', leftLine: i + 1, leftText: 'x'.repeat(77) }))
+    deepStrictEqual(layoutDiff(removed(517), 5).truncated, false)
+    deepStrictEqual(layoutDiff(removed(518), 5).truncated, true)
+  })
+
+  test('layoutDiff: a first line past the limits shows its start', () => {
+    // One text column: a line of 10,000 rows is the highest box the host takes.
+    deepStrictEqual(layoutDiff(added(1, 'x'.repeat(9_999)), 5).truncated, false)
+    const high = layoutDiff(added(1, 'x'.repeat(10_000)), 5)
+    deepStrictEqual([high.rows[0]?.right.length, high.rows[0]?.height, high.truncated], [10_000, 10_000, true])
+    // 98,906 with its mark and 1,019 line breaks, 44, 29 for keys and 2 for the number: exactly 100,000.
+    deepStrictEqual(layoutDiff(added(1, 'x'.repeat(98_905)), 200).truncated, false)
+    deepStrictEqual(layoutDiff(added(1, 'x'.repeat(98_906)), 200).truncated, true)
+    // Less 14 for the notice that leaves 99,911: 1,019 lines of 97 and their line breaks.
+    const long = layoutDiff(added(1, 'x'.repeat(100_000)), 200)
+    deepStrictEqual([long.rows[0]?.right.length, long.truncated], [1_019, true])
+    // 98,896 with its mark and 1,019 line breaks: 99,915 fits alone, but not with the notice.
+    const first = added(1, 'x'.repeat(98_895))
+    deepStrictEqual(layoutDiff(first, 200).truncated, false)
+    const two = layoutDiff([...first, ...added(1, 'x')], 200)
+    deepStrictEqual([two.rows.length, two.rows[0]?.right.length, two.truncated], [1, 1_019, true])
   })
 })

@@ -1,3 +1,4 @@
+// concern: a reply's code is rewritten, its links are lost, or its drawing stalls, when the scanner disagrees with Markdown about where code starts and ends
 import { test, describe, beforeEach, afterEach } from 'node:test'
 import { strictEqual, deepStrictEqual, ok } from 'node:assert/strict'
 import { findFileRefs, linkifyText } from '../hooks/refs.ts'
@@ -250,9 +251,11 @@ The file package.json has config
 
 describe('linkifyText', () => {
   const cwd = '/home/user/project'
-  const existing = new Set(['/home/user/project/README.md', '/home/user/project/src/index.ts', '/home/user/project/package.json'])
+  const existing = new Set(['/home/user/project/README.md', '/home/user/project/src/index.ts', '/home/user/project/package.json',
+    '/home/user/project/my docs/a b.md', '/home/user/project/a (1).md', '/home/user/project/100%.md', '/home/user/project/a%20b.md',
+    '/home/user/notes/a.md'])
   const stat = async (p: string) => existing.has(p)
-  const linkify = async (text: string) => linkifyText(text, await findFileRefs(text, cwd, stat))
+  const linkify = async (text: string) => linkifyText(text, await findFileRefs(text, cwd, stat, undefined, '/home/user'))
   const readme = 'file:///home/user/project/README.md#L1'
 
   test('four-forms-linked-label-unchanged', async () => {
@@ -305,5 +308,123 @@ describe('linkifyText', () => {
 
   test('missing-path-left-plain', async () => {
     strictEqual(await linkify('open src/gone.ts and README.md'), `open src/gone.ts and [README.md](${readme})`)
+  })
+
+  const shortLink = '[a.md](file:///p/a.md#L1)'
+  const linkifyShort = async (text: string) => linkifyText(text, await findFileRefs(text, '/p', async p => p === '/p/a.md', Infinity))
+
+  // The scan runs each time a reply is drawn. 32,000 characters took under 10 ms
+  // for prose, lists, tables and fences, and once over 8 seconds for these two.
+  for (const [state, shape] of [['blank-quote-lines', '>\n'.repeat(16000)], ['escaped-backticks-in-open-bracket', '[' + '\\``'.repeat(10600)]] as const) {
+    test(`${state}-within-two-seconds`, async () => {
+      const start = performance.now()
+      await linkifyShort(`a.md\n\n${shape}`)
+      const ms = Math.round(performance.now() - start)
+      ok(ms < 2000, `took ${ms} ms`)
+    })
+  }
+
+  // Each text also names the file in prose, so its path is a known reference.
+  const unchanged = async (code: string) => strictEqual(await linkify(`README.md\n\n${code}`), `[README.md](${readme})\n\n${code}`)
+
+  test('command-span-identical', async () => {
+    for (const code of ['`git diff README.md HEAD`', '``cat README.md:3 `x` ``', '`cat\nREADME.md`', '`[x](README.md)`', '[0, 5) `a[i](README.md)`']) {
+      await unchanged(code)
+    }
+  })
+
+  test('indented-long-open-fences-identical', async t => {
+    // A list or quote that ends also ends its unclosed fence, so the later fence is its own block.
+    for (const [state, open] of [['list', '- ```\n  x\n'], ['quote', '> ```\n> x\n']] as const) {
+      await t.test(`fence-left-open-in-${state}`, async () => {
+        const reply = (path: string) => `${open}\nsee ${path}\n\n\`\`\`\ncat a.md\n\`\`\`\n`
+        strictEqual(await linkifyShort(reply('a.md')), reply(shortLink))
+      })
+    }
+    await t.test('link-target-left-open-before-fence', async () => {
+      const reply = 'call [x](foo\n```\necho $(ls)\n```\n\n```\ncat a.md\n```\n'
+      strictEqual(await linkifyShort(reply), reply)
+    })
+    for (const code of [
+      '- item\n  ```sh\n  cat README.md\n  ```', '1. ```\n   cat README.md\n   ```', '> ```\n> cat README.md\n> ```',
+      '````md\n```\ncat README.md\n```\ncat README.md\n````', '```\n    ```\ncat README.md\n```',
+      '```sh\ncat README.md', '~~~\n```\ncat README.md\n',
+    ]) await unchanged(code)
+  })
+
+  test('indented-code-identical', async t => {
+    // Four-space code needs a blank line before it only after a paragraph.
+    for (const [state, above] of [['fence', '```\nx\n```\n'], ['rule', '***\n'], ['leading-blank-line', '\n']] as const) {
+      await t.test(`indented-code-after-${state}`, async () => {
+        const code = `${above}    cat a.md\n`
+        strictEqual(await linkifyShort(`${code}\nsee a.md`), `${code}\nsee ${shortLink}`)
+      })
+    }
+    for (const code of [
+      '    cat README.md\n\n    cat README.md', '\tcat README.md', '- item\n\n      cat README.md', '1. item\n\n       cat README.md',
+      '| a |\n|---|\n    cat README.md', '> ## Run\n>     cat README.md', '-     cat README.md', '- item\n\n  Run:\n\n      cat README.md',
+      'Run:\r\n\r\n    cat README.md\r\n', '```sh\r\ncat README.md\r\n```\r\n', '-\n\n    cat README.md', 'Title\n--\n    cat README.md',
+      '| a | b |\n|---|---|\n| ` x | `cat README.md` |\n',
+    ]) await unchanged(code)
+    strictEqual(await linkify('```\r\nx\r\n```\r\nREADME.md\r\n'), `\`\`\`\r\nx\r\n\`\`\`\r\n[README.md](${readme})\r\n`)
+    strictEqual(await linkify('- item\n\n    README.md'), `- item\n\n    [README.md](${readme})`)
+    strictEqual(await linkify('    cat README.md\n\nREADME.md'), `    cat README.md\n\n[README.md](${readme})`)
+  })
+
+  test('comment-and-pre-blocks-identical', async () => {
+    for (const code of [
+      '<!-- note -->\n    cat README.md', '<!--\nREADME.md\n\nREADME.md\n-->', '<pre>\ncat README.md\n\ncat README.md\n</pre>',
+      '- item\n  <script>\n  README.md\n  </script>', '<PRE class="x">README.md</PRE>', '<style>\nREADME.md',
+    ]) await unchanged(code)
+    const linked = `[README.md](${readme})`
+    for (const before of ['<!-- note -->\n', '<pre>\nx\n</pre>\n', '- <pre>\n  x\n\n', '<details>\n', '<div>\n', '<prefix> ', 'text <!-- note --> ']) {
+      strictEqual(await linkify(`${before}README.md`), before + linked)
+    }
+  })
+
+  test('span-path-line-linked', async () => {
+    const at12 = 'file:///home/user/project/src/index.ts#L12'
+    strictEqual(await linkify('`src/index.ts:12` ``src/index.ts#L12-L14``'), `[\`src/index.ts:12\`](${at12}) [\`\`src/index.ts#L12-L14\`\`](${at12})`)
+  })
+
+  test('span-path-after-fence-linked', async t => {
+    // Backticks in two table rows are in separate cells, so they enclose no code.
+    await t.test('stray-backticks-in-two-table-rows', async () => {
+      const table = (path: string) => `| \` ${path} | b |\n|---|---|\n| \` ${path} | c |\n`
+      strictEqual(await linkifyShort(table('a.md')), table(shortLink))
+    })
+    for (const before of ['```\ncat `x\n```\n', 'a stray ` here\n\n', '- a stray ` here\n- ', 'an escaped \\` here ']) {
+      strictEqual(await linkify(`${before}\`README.md\``), `${before}[\`README.md\`](${readme})`)
+    }
+  })
+
+  test('home-path-linked', async () => {
+    const note = 'file:///home/user/notes/a.md'
+    strictEqual(await linkify('~/notes/a.md `~/notes/a.md:3` [n](~/notes/a.md)'),
+      `[~/notes/a.md](${note}#L1) [\`~/notes/a.md:3\`](${note}#L3) [n](${note}#L1)`)
+  })
+
+  test('missing-home-path-plain', async () => {
+    strictEqual(await linkify('~/notes/gone.md'), '~/notes/gone.md')
+    deepStrictEqual(await findFileRefs('~/notes/a.md', cwd, async () => true), [])
+  })
+
+  test('space-encoded-file-url-linked', async () => {
+    const spaced = 'file:///home/user/project/my%20docs/a%20b.md'
+    for (const target of ['<my docs/a b.md:7>', 'my%20docs/a%20b.md#L7', `${spaced}#L7`]) {
+      strictEqual(await linkify(`[x](${target})`), `[x](${spaced}#L7)`)
+    }
+    strictEqual(await linkify('[x](<a (1).md>)'), '[x](file:///home/user/project/a%20%281%29.md#L1)')
+  })
+
+  test('code-label-link-kept', async () => {
+    const index = 'file:///home/user/project/src/index.ts'
+    strictEqual(await linkify('[`src/index.ts`](src/index.ts) [the `a` file](src/index.ts:3)'), `[\`src/index.ts\`](${index}#L1) [the \`a\` file](${index}#L3)`)
+    strictEqual(await linkify('[`README.md`](https://e.com) README.md'), `[\`README.md\`](https://e.com) [README.md](${readme})`)
+  })
+
+  test('literal-percent-target-kept', async () => {
+    strictEqual(await linkify('[x](100%.md) [y](a%20b.md) [z](gone%.md)'),
+      '[x](file:///home/user/project/100%25.md#L1) [y](file:///home/user/project/a%2520b.md#L1) [z](gone%.md)')
   })
 })

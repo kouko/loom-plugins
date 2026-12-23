@@ -21,7 +21,7 @@ declare module 'claude-code' {
     rightText?: string
   }
 
-  interface DiffOkRows { kind: 'ok-rows'; rows: DiffRow[] }
+  interface DiffOkRows { kind: 'ok-rows'; rows: DiffRow[]; truncated?: boolean }
   interface DiffNoChanges { kind: 'no-changes' }
   interface DiffUnavailable { kind: 'unavailable'; reason: string }
   type DiffResult = DiffOkRows | DiffNoChanges | DiffUnavailable

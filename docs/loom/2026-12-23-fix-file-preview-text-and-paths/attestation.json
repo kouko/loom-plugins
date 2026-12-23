@@ -1,0 +1,91 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-fix-file-preview-text-and-paths",
+  "content_digest": "7c5376960c0f6c32b1255d90dec0967a98c121cf",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "40ebc0ae18021617dbf8110651e7ada4515e7eb8",
+        "ran_at": "2026-12-22T20:30:01.875206+00:00",
+        "content_digest": "7c5376960c0f6c32b1255d90dec0967a98c121cf"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "bash claude-only/file-preview/tests/test-file-preview-unit.sh",
+      "artifact": "claude-only/file-preview/tests/test-file-preview-unit.sh",
+      "result": "pass",
+      "command_digest": "25ffb43c93fab60d06142c7b15ac23e516e986ef9b4bc736c6f7f22b15bef4b5"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "fp-review-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "claude-only/file-preview/hooks/diff.ts :: layoutDiff",
+          "text": "Only a first row that does not fit is drawn in part; a very long line after it is left out whole, with the notice shown. Disclosed in report row 15.",
+          "fix": "Append startOf(that row, the characters left) when the row that does not fit is not the first."
+        }
+      ]
+    },
+    {
+      "reviewer": "fp-review-docs",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "docs",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "spec-conformance",
+          "anchor": "docs/loom/2026-12-23-fix-file-preview-text-and-paths/spec.md:58",
+          "text": "REQ-3 promises every line of a new file, while a file past the host's limit shows only its start. Disclosed in the report and put to the user before merge.",
+          "fix": "Record the user's answer in the pull request as an accepted gap in REQ-3; if rejected, send it back as a changed requirement."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "d1738cbb8adc7f518901507b356375e2aad19e05",
+  "tested_commit": "40ebc0ae18021617dbf8110651e7ada4515e7eb8",
+  "reviewed_commit": "c443e98734ad603460603d216b0f35dcfe419b56",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "partly"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "partly"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
