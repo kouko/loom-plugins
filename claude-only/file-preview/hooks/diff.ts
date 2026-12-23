@@ -116,8 +116,9 @@ export function capRows(rows: DiffRow[]): { rows: DiffRow[]; truncated: boolean 
 const MAX_NODES = 20_000
 const MAX_CHARS = 100_000
 const MAX_HEIGHT = 10_000
-// What the pane draws besides the rows (its boxes and three buttons), and the notice.
-const PANE = { nodes: 6, chars: 'ContentDiff: uncommittedDiff: branch vs main'.length }
+// What the pane draws besides the rows (its boxes, the terminal's
+// scrolling one among them, and three buttons), and the notice.
+const PANE = { nodes: 7, chars: 'ContentDiff: uncommittedDiff: branch vs main'.length }
 const NOTICE = { nodes: 2, chars: 'File truncated'.length }
 
 // A character's cells in the terminal: two for East Asian wide and full-width

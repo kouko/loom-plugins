@@ -392,13 +392,13 @@ describe('long diffs', () => {
     deepStrictEqual(capRows(added(1, 'x'.repeat(300_000))), { rows: added(1, 'x'.repeat(100_000)), truncated: true })
   })
 
-  // By hand, for the most rows drawn whole. The pane itself takes 6 nodes and 44
+  // By hand, for the most rows drawn whole. The pane itself takes 7 nodes and 44
   // characters, the notice 14; a row's three keys take 38 characters from row 1,000 on.
   test('layoutDiff: a diff at the host limits is whole, one row more is cut', () => {
     const cases: [string, (n: number) => DiffRow[], number, number, number][] = [
       // 45 a row, less 3,330 for the shorter keys: 45 * 2295 - 3286 = 99,989; with the notice only 2294 fit.
       ['added', n => added(n, 'x'), 200, 2295, 2294],
-      // 11 nodes a row: 6 + 11 * 1817 = 19,993, and 2 for the notice.
+      // 11 nodes a row: 7 + 11 * 1817 = 19,994, and 2 for the notice.
       ['unchanged', n => both('same', n, ''), 200, 1817, 1817],
       // Two sides of 4 + 78 and keys of 35, less 330: 199 * 503 - 286 = 99,811.
       ['replaced', n => both('replace', n, 'x'.repeat(77)), 200, 503, 503],
@@ -411,6 +411,13 @@ describe('long diffs', () => {
       const cut = layoutDiff(rows(most + 1), columns)
       deepStrictEqual([cut.rows.length, cut.truncated], [kept, true], name)
     }
+  })
+
+  // By hand, 8 nodes for an added row: 7 + 11 * 1811 + 8 * 9 = 20,000, and
+  // 7 + 11 * 1814 + 8 * 5 = 20,001.
+  test('layoutDiff: the last node the host draws is used, the next is not', () => {
+    deepStrictEqual(layoutDiff([...both('same', 1811, ''), ...added(9, '')], 200).truncated, false)
+    deepStrictEqual(layoutDiff([...both('same', 1814, ''), ...added(5, '')], 200).truncated, true)
   })
 
   // By hand, five columns: 40 lines of 2 make a removed row 4 + 78 + 77 breaks + keys.

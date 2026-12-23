@@ -451,6 +451,78 @@ test('a second line of the same file is a new scroll target at that line', async
   await pane.unmount()
 })
 
+// The one Box the terminal scrolls by itself. The kit lays out no rows, so these
+// check which elements are inside it, not what stays on screen.
+async function drawnInScroller<S extends RenderSurface>(pane: Mounted<S, 'Pane'>) {
+  const found = (await pane.findAll({ type: 'Box' })).filter(b => b.props.overflowY === 'scroll')
+  expect(found.length).toBe(1)
+  return JSON.stringify(found[0]?.children)
+}
+
+test('terminal-buttons-outside-scroller / cited-element-inside-scroller / cited-first-line', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  // At line 1 nothing is drawn above the cited element.
+  for (const line of [12, 1]) {
+    const pane = await pressLink($, 'terminal', `See src/a.ts:${line}`, `file:///proj/src/a.ts#L${line}`)
+    const inside = await drawnInScroller(pane)
+    expect(inside).toContain(`cited-line:/proj/src/a.ts#L${line}`)
+    expect(inside).not.toContain('Diff: uncommitted')
+    expect((await pane.findAll({ type: 'Button' })).length).toBe(3)
+    await pane.unmount()
+  }
+})
+
+// By hand: 7 nodes for the pane, 11 for an unchanged row, 8 for an added one.
+// 7 + 11 * 1811 + 8 * 9 = 20,000, the host's limit; 7 + 11 * 1814 + 8 * 5 is one more.
+for (const [name, same, added, isCut] of [
+  ['diff-at-node-limit-whole', 1811, 9, false],
+  ['a diff one node past the limit is cut and still scrolls below the buttons', 1814, 5, true],
+] as const) {
+  test(name, async ($, on) => {
+    fakeEngine(on, { '/proj/src/a.ts': A_TS }, { uncommittedDiff: `${fromLineOne(same, ' ')}${'+\n'.repeat(added)}` })
+    const pane = await openDiff($, 200)
+    const inside = await drawnInScroller(pane)
+    expect(inside.includes(`"diff-${same + added - 1}"`)).toBe(!isCut)
+    expect(inside.includes('File truncated')).toBe(isCut)
+    await pane.unmount()
+  })
+}
+
+test('desktop-no-scroller', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  const pane = await pressLink($, 'desktop', 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+  expect(JSON.stringify(await pane.drawn())).not.toContain('overflowY')
+  expect(await findCited(pane)).toBeDefined()
+  await pane.unmount()
+})
+
+// This Claude Code accepts `overflowY`, so a preview without its result, read
+// once, stands for the refusal of an older version: the hook fails either way.
+test('refused-prop-draws-plain-tree', async ($, on) => {
+  fakeEngine(on, { '/proj/src/a.ts': A_TS })
+  let isFailing = false
+  let failures = 0
+  on('state.get', (_, e, next) => {
+    if (!isFailing || e.key !== 'preview') return next(e)
+    isFailing = false
+    failures++
+    return { value: { value: { shape: 'preview-2', value: { path: '/proj/src/a.ts' } }, version: 1 } }
+  })
+  // Each drawing gets its own press handles.
+  const drawn = async <S extends RenderSurface>(pane: Mounted<S, 'Pane'>) =>
+    JSON.stringify(await pane.drawn()).replace(/"handle":\d+/g, '"handle":0')
+  const desktop = await pressLink($, 'desktop', 'See src/a.ts:12', 'file:///proj/src/a.ts#L12')
+  const plain = await drawn(desktop)
+  await desktop.unmount()
+  isFailing = true
+  const pane = await $.ui.mount({
+    plugin: 'file-preview', surface: 'terminal', component: 'Pane', requestId: 'file-preview', props: PANE_PROPS,
+  })
+  expect(await drawn(pane)).toBe(plain)
+  expect(failures).toBe(1)
+  await pane.unmount()
+})
+
 test('a cited line in a truncated Markdown window starts the scroll target', async ($, on) => {
   const big = Array.from({ length: 6000 }, (_, i) => `line ${i + 1} ${'x'.repeat(30)}`).join('\n\n')
   fakeEngine(on, { '/proj/big.md': big })
