@@ -1,6 +1,6 @@
 # Keep the preview's view buttons in place while scrolling — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 69c2d8656. Nothing was run at 69c2d8656 itself: the full run was at 3912fce17, compared with main at b32121c89, and a short check of lines 1 and 2 ran at 94acb970c. The plugin is identical at all three commits; see the last two sections.
+Tried on 2026-12-23, in a clean copy of the project at 69c2d8656. Nothing was run at 69c2d8656 itself: the full run was at 3912fce17, compared with main at b32121c89, and a short check of lines 1 and 2 and an added check of a narrow pane ran on a copy of 94acb970c. The plugin is identical at all three commits; see the last two sections.
 
 ## Setup
 
@@ -107,7 +107,7 @@ Clicking another path switched the file. Esc closed the pane; clicking `src/long
 ## Narrow panes, compared with main
 - Windows of 80 and 100 columns: Claude Code draws the pane as a box above the prompt. The buttons stayed on its top row while scrolling; `Diff: uncommitted` was pressed there and worked. On main they scroll away.
 - Pane of 48 columns: all three labels fit.
-- Pane under 48 columns (reached by dragging the divider; 45, 40 and 30 tried): the third label wraps, and its other lines are drawn over the empty space of the rows below. On main the same happens only at the top and scrolls away. With this change it stays while scrolling. At 40 and 30 columns the third button was pressed at the top of the diff and worked. In the screens read, only blank cells were used.
+- Pane under 48 columns (reached by dragging the divider; 45, 40 and 30 tried): the third label wraps, and its other lines are drawn over the empty space of the rows below. On main the same happens only at the top and scrolls away. With this change it stays while scrolling. At 40 and 30 columns the third button was pressed at the top of the diff and worked. In the screens read, only blank cells were used. A later check at 40 columns with long code lines is in the last section.
 
 ```
 pane 40 columns, scrolled, this change      pane 30 columns, scrolled, this change
@@ -142,4 +142,15 @@ link src/long.ts:300                | buttons on top row: True | 300 ... 331 | "
 
 ## Re-run on 2026-12-23, at 69c2d8656
 - Why: the branch was rebased again, after #247 (loom-workflow only). `git rev-parse HEAD:claude-only/file-preview` still gives fa459ff1d19a6f50e69db1860873ffb74b3aae15.
-- 1 to 3 and UI 1 to UI 11: carried over, because the plugin is identical. Nothing was run again for this sync.
+- 1 to 3 and UI 1 to UI 11: carried over, because the plugin is identical. Nothing was run again because of this sync.
+
+## Added check on 2026-12-23: all three buttons in a scrolled 40-column pane
+- Why: the earlier narrow checks did not press every button from a scrolled view of long code lines.
+- How: the 94acb970c copy (same plugin tree as 69c2d8656), 2.1.355 and 2.1.337. `src/wide.ts`, 200 lines of about 145 characters, was added to the sample project: committed on the branch, then every third line changed. The divider was dragged to a pane of 40 columns. From each of the three views, scrolled down with the wheel, each of the three buttons was pressed on the top row (simulated).
+- What came back: 9 of 9 presses on each version showed the chosen view from line 1. In the scrolled screens the code filled the rows and was drawn whole; the wrapped "vs main" was not visible there.
+
+```
+│Content  Diff: uncommitted  Diff: branch
+│  37 export const w0037 = 'abcdefghijbc…
+│  38 export const w0038 = 'abcdefghijbc…
+```
