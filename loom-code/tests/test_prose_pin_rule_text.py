@@ -23,7 +23,8 @@ _REPO_RESULT = subprocess.run(
 REPO = Path(_REPO_RESULT.stdout.strip())
 
 ADVERSARY_MD = REPO / "loom-code" / "agents" / "adversary.md"
-BASELINE_MD = REPO / "loom-code" / "skills" / "engineering-quality" / "references" / "engineering-baseline.md"
+# The baseline's backfill rules; the frozen adversarial pins patch this name.
+BASELINE_MD = REPO / "loom-code" / "skills" / "engineering-quality" / "references" / "backfill-rules.md"
 TESTS_STANDARD_MD = REPO / "loom-code" / "skills" / "engineering-quality" / "references" / "tests-standard.md"
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")

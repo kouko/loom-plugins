@@ -48,13 +48,13 @@ RULE_SENTENCES = (
     "choice — is a finding.",
     "A module or function hiding any of those is outside this rule, and so is a re-export that declares "
     "the module's entry (a package `__init__`, a TS `index` barrel).",
-    "Remove duplication and smells;",
-    "under the Rule of Three, three sites doing the same thing are an extraction candidate, extracted only when "
-    "the three change for the same reason;",
-    "a split or extraction defaults to a non-exported function inside the module, and becomes its own "
-    "module with an entry only when another module needs to call it or its behaviour is unreachable "
-    "from the existing entry — wanting to test it alone is no reason for a new entry;",
-    "a shared extraction across modules stays acceptable as its own module whose entry its callers import.",
+    "Remove duplication and smells.",
+    "Under the Rule of Three, three sites doing the same thing are an extraction candidate, extracted only when "
+    "the three change for the same reason.",
+    "A split or extraction defaults to a non-exported function inside the module.",
+    "It becomes its own module with an entry only when another module needs to call it or its behaviour is unreachable "
+    "from the existing entry — wanting to test it alone is no reason for a new entry.",
+    "A shared extraction across modules stays acceptable as its own module whose entry its callers import.",
     "A module whose interface is nearly as complex as what it does gives its callers little: they learn "
     "almost as much to call it as to do the work themselves.",
     "Prefer a small interface that hides substantial behaviour.",
@@ -68,9 +68,8 @@ RULE_SENTENCES = (
     'an annotation saying "later" or "someday" names no ceiling and is a finding.',
 )
 BASELINE_POINTERS = (
-    "Code-design rules, the abstraction threshold among them, live in "
-    "[`code-design-standard.md`](code-design-standard.md);",
-    "read it before writing code: the reviewer judges the design against it.",
+    "Code-design rules live in [`code-design-standard.md`](code-design-standard.md);",
+    "read it before writing code.",
 )
 LENS_SECTIONS = {
     "naming": "§1", "refactoring": "§4", "deliberate-simplification": "§7",

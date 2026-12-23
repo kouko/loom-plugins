@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.116.0] — 2026-12-23 — Quality standards read by need
+
+- `engineering-quality` gives an agent only the standards its work needs. An implementer that writes only code reads over a third fewer words, or over a quarter fewer when the backfill rules apply, and a consultation on tests, code design, docs, or code plus docs reads at least 15% fewer, with or without the backfill rules.
+- `baseline` brings in the `docs` standard only when the work writes docs, a SKILL.md, an agent contract, a reference or rule text. The steps for assessing existing code and the backfill rules, for code without tests or older than its tests, moved to their own files, which are read when they apply.
+- The baseline now follows the order of the work: before starting, write the test, write the code, refactor, on a failure, report. Long sentences about module entries and extraction are split.
+- The rules, their conditions and their strictness are unchanged, and an assessment of existing code is still read-only.
+
 ## [3.115.0] — 2026-12-23 — write-plan in step order
 
 - write-plan now starts with what the station does and then follows its six steps. For a confirmed engineering intent with the default `suggest` setting, an agent reads at least a quarter less of it before handing off to Build, on Claude Code, Codex, OpenCode and Antigravity CLI.

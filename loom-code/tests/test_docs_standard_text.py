@@ -81,9 +81,7 @@ def _polarity_rule(text: str) -> bool:
 
 
 def _baseline_points(text: str) -> bool:
-    return affirms(
-        text, "Read", "docs-standard.md", "SKILL.md", "rule text", "the reviewer judges that prose against it"
-    )
+    return affirms(text, "Read", "docs-standard.md", "before writing docs", "SKILL.md", "agent contract", "rule text")
 
 
 def _docs_rows() -> dict[str, str]:
@@ -107,8 +105,8 @@ def test_standard_exists_and_is_cited() -> None:
 def test_baseline_matcher_rejects_missing_pointer() -> None:
     """A1 negative (missing), on synthetic text."""
     pointer = (
-        "Read [`docs-standard.md`](docs-standard.md) before writing docs, a SKILL.md, a reference or "
-        "rule text: the reviewer judges that prose against it."
+        "Read [`docs-standard.md`](docs-standard.md) before writing docs, a SKILL.md, an agent contract, "
+        "a reference or rule text."
     )
     assert _baseline_points(pointer)
     assert not _baseline_points("Docs and SKILL.md files are reviewed as rule text.")
