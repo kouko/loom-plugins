@@ -260,3 +260,35 @@ the two settings files kept the same size, time and hash.
 - Covering tests, same list, clean clone at e414a9325: 99 passed.
 - Complete package suite at e414a9325: run by the main agent through `package-tests`, passed in 239 s, with both outside CLIs off PATH.
 - The plugin-root nit from the previous re-run is fixed.
+
+## Re-run on 2026-12-23, at ecfe30c1e
+
+ecfe30c1e merges main 7ba620399 into the content tested at e414a9325.
+`git diff --stat e414a9325 ecfe30c1e -- loom-code/skills/write-plan`: empty. No
+fresh agent walked the text again. Fresh export: `new4/`.
+
+- 1: re-tested — `run5/measure.py`: suggest 6010 to 4291 (-28.60%), first use
+  4472 (-25.59%), Codex 6214 to 4495 (-27.66%), OpenCode 6347 to 4628 (-27.08%),
+  Antigravity CLI 6637 to 4918 (-25.90%). Same as at e414a9325.
+- 2: carried over from e414a9325 — write-plan text and the resolver script are
+  unchanged.
+- 3: carried over from b57230b2e — write-plan text is unchanged.
+- 4: re-tested — with the export's own `loom-python`, `plan` and
+  `intake write-plan` exit 0 on three plans written in earlier walks: d3262c3
+  (alone), 9b8f7f3 (ask, decline), and the "absent" plan at e62163b. The
+  damaged-plan refusal was not repeated: in the checker, main changed only
+  comments in `probes.py` and one rule description in `rules.py`; the contract
+  is unchanged.
+  Build side, read as a diff: the plan is still consumed through
+  `--repair plan`, its path, Files and Current State Evidence. The one new input
+  is "one sentence naming the risk most worth attacking" for the adversary,
+  which Build writes itself; the plan's Risk lines and Risks section already
+  give it material. No new plan field. Build was not run.
+- 5: carried over from b57230b2e — write-plan text is unchanged.
+- 6: re-tested — 10681 to 10233 words (-4.19%); no text change since e414a9325.
+  Lines over skills, scripts and tests against main 7ba620399: 407 added, 416
+  deleted.
+- 7: carried over from b57230b2e — write-plan text is unchanged since e414a9325,
+  where the 20 clauses of the last large fix were found again.
+- Covering tests, same list, clean clone at ecfe30c1e: 99 passed.
+- Complete package suite at ecfe30c1e: run by the main agent through `package-tests`, passed in 232 s, with both outside CLIs off PATH.
