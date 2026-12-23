@@ -1,6 +1,6 @@
 # 反覆修正時，依原因決定要改哪一層 — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 2a5e4d5c9 (full: 2a5e4d5c91bf1fb973660eef8e76ad6806fcab53). The numbered sections record the first run, at 8598668dd against base f3ecebff3; the re-runs at the end record what was tried at 15906aee2 and at 2a5e4d5c9, both against origin/main 4e607e4e8.
+Tried on 2026-12-23, in a clean copy of the project at 868ceef135777521f0d9ada35e609f8d1265cea1. The numbered sections record the first run, at 8598668dd against base f3ecebff3; the re-runs at the end record what was tried at 15906aee2 and 2a5e4d5c9, both against origin/main 4e607e4e8, and at 868ceef13 against origin/main bca0255a1.
 
 ## Setup
 - How I tried it: `git clone --no-hardlinks` of the repository into an empty scratch folder, `git checkout --detach 8598668dd`; parsed the four loom-code manifests with `python3 -m json.tool`; followed the route from the `engineering-quality` skill's topic table to the `fixing` standard.
@@ -90,3 +90,14 @@ Fix range 403fbfb71..2a5e4d5c9, one commit: the stuck paragraph of `convergence.
   - Not tried: a third or later fix, a change of Requirements, and the stuck-review path. The cases were used before, two of the three are constructed, and one model ran every trial.
 - 5: re-tested against origin/main 4e607e4e8 - guidance, code and tests: 78 lines added, 85 removed, net -7 (`convergence.md` 80 to 65 lines, `fixing-standard.md` 48 to 56, every other file 0). Four of these lines come from the earlier rewrapping. loom-code Markdown without the changelog: 94805 to 94805 words, 11330 to 11323 lines; the two changed files 728 to 596 and 433 to 565 words, net 0. The changelog (+7 lines) and `docs/loom` are counted outside the total.
 - 6: re-tested - the main agent ran package-tests with LOOM_AGY_LIVE=1 on 2a5e4d5c9: exit 0, "package-tests: passed", with the live agy tests run and not skipped. The same run had passed on 15906aee2 and 8598668dd. I did not run the complete suite myself; this result is the main agent's.
+
+## Re-run on 2026-12-23, at 868ceef13
+Since 2a5e4d5c9: the merge of origin/main bca0255a1 (#253, which restructured the `engineering-quality` skill and released 3.116.0), the move of this release to 3.117.0, the changelog's known limit and the plan's release number. The clean copy was moved to 868ceef13; the four loom-code manifests, the READMEs and the version test say 3.117.0. `git diff 2a5e4d5c9 HEAD` on `fixing-standard.md` and `convergence.md` is empty.
+- Route to the standard, read in the clean copy after #253: `SKILL.md` maps the topic `fixing` to `references/fixing-standard.md` and gives it to an implementer before any fix; `engineering-baseline.md` §5 says to read and follow it before any fix; `build/references/fix.md`, `agents/implementer.md` and `convergence.md` name the `fixing` topic. All relative links in the skill's reference files and the seven references named in `SKILL.md` resolve to existing files, including `tests-standard.md`, whose §6 still holds the rule the fixing standard points to.
+- Conflicts with #253: none found after reading all of the skill's references. Baseline §5 keeps "§1 to §4 still apply, except where it says not to force a test", which matches the standard's "never force one". No other loom-code skill or agent text states a rule for a second or third fix.
+- 1: carried over - `fixing-standard.md` is byte-identical to 2a5e4d5c9.
+- 2: carried over - the same file, byte-identical.
+- 3: re-tested - the old rule still appears only as a quote in the changelog; the stuck paragraph is unchanged and the topic it names still leads to the standard. The same five test files: `104 passed in 0.76s`.
+- 4: carried over - the nine runs at 2a5e4d5c9 used a standard byte-identical to this one (sha1 594279dd...), and each agent was given that file directly, not through the skill.
+- 5: re-tested against origin/main bca0255a1 - guidance, code and tests: 78 lines added, 85 removed, net -7. loom-code Markdown without the changelog: 94630 to 94630 words, 11324 to 11317 lines; skills and agents only: 56959 to 56959 words, 7006 to 6999 lines (counted with `wc`). The changelog (+7 lines) and `docs/loom` are counted outside the total.
+- 6: re-tested - the main agent ran package-tests with LOOM_AGY_LIVE=1 on 868ceef13: exit 0, "package-tests: passed", with the live agy tests run and not skipped. The same run had passed on 2a5e4d5c9, 15906aee2 and 8598668dd. I did not run the complete suite myself; this result is the main agent's.
