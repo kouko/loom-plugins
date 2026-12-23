@@ -26,10 +26,10 @@ the approval dialog appears even for `ask_user: false`.
 
 | Outcome | Report | Manual command |
 |---|---|---|
-| Result has `askUser: false`, or the host reports that the user approved | active | no |
+| Result has `askUser: false`, or the host reports that the user approved, with no host error | active | no |
 | Result has `askUser: true`, and no approval, decline or host error has been seen, even if the user is silent or changes topic | waiting for approval | no |
 | The host reports that the user declined | not active | no |
-| No `ProposeGoal`, no faithful proposal within 500 characters, or the host rejected it or returned an error | not active | yes |
+| No `ProposeGoal`, no faithful proposal within 500 characters, or the host rejected it or returned an error without reporting that the user declined | not active | yes |
 
 Manual fallback, only for a "yes" row: emit one copyable code block that starts
 with the literal `/goal ` prefix and holds the complete condition, not the

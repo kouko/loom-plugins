@@ -245,7 +245,12 @@ def test_claude_activation_table_gives_each_outcome_one_report_and_action():
     assert table == [
         ["Outcome", "Report", "Manual command"],
         ["---", "---", "---"],
-        ["Result has `askUser: false`, or the host reports that the user approved", "active", "no"],
+        [
+            "Result has `askUser: false`, or the host reports that the user approved,"
+            " with no host error",
+            "active",
+            "no",
+        ],
         [
             "Result has `askUser: true`, and no approval, decline or host error has"
             " been seen, even if the user is silent or changes topic",
@@ -255,7 +260,7 @@ def test_claude_activation_table_gives_each_outcome_one_report_and_action():
         ["The host reports that the user declined", "not active", "no"],
         [
             "No `ProposeGoal`, no faithful proposal within 500 characters, or the"
-            " host rejected it or returned an error",
+            " host rejected it or returned an error without reporting that the user declined",
             "not active",
             "yes",
         ],
