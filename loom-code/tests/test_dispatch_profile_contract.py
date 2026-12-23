@@ -29,7 +29,8 @@ STATIONS = (
 
 
 def _contract() -> str:
-    return PROFILE.read_text(encoding="utf-8")
+    guides = (PROFILE, PROFILE.with_name("dispatch-failure.md"))
+    return "\n".join(guide.read_text(encoding="utf-8") for guide in guides)
 
 
 def _flat(text: str) -> str:
@@ -77,11 +78,12 @@ def test_packaged_station_reference_resolves_after_isolated_install(tmp_path: Pa
     for station in STATIONS:
         isolated = tmp_path / station.parent.name
         shutil.copytree(station.parent, isolated, symlinks=True)
-        link = "references/dispatch-profile.md"
-        assert f"]({link})" in (isolated / "SKILL.md").read_text(encoding="utf-8")
-        target = (isolated / link).resolve()
-        assert target.is_relative_to(isolated.resolve())
-        assert target.is_file()
+        source = isolated / "SKILL.md"
+        for link in ("references/dispatch-profile.md", "dispatch-failure.md"):
+            assert f"]({link})" in source.read_text(encoding="utf-8")
+            source = (source.parent / link).resolve()
+            assert source.is_relative_to(isolated.resolve())
+            assert source.is_file()
 
 
 def test_shared_routing_gate_is_registered_once_with_executable_eval() -> None:

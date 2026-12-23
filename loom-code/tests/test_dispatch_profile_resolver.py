@@ -599,15 +599,16 @@ def test_unknown_failure_kind_fails_closed() -> None:
 
 
 def test_contract_defines_the_executable_json_boundary() -> None:
-    text = (PLUGIN / "skills/write-plan/references/dispatch-profile.md").read_text(encoding="utf-8")
+    references = PLUGIN / "skills/write-plan/references"
+    text = (references / "dispatch-profile.md").read_text(encoding="utf-8")
+    failure = (references / "dispatch-failure.md").read_text(encoding="utf-8")
     assert '"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair --script dispatch_profile.py' in text
     assert '"<loom-code>/scripts/loom-python" --repair --script dispatch_profile.py' in text
     assert "injected loom-code plugin root" not in text
-    assert '"event": "initial"' in text
-    assert '"event": "after-execution"' in text
-    assert '"event": "host-rejection"' in text
-    assert "capabilities" in text
-    assert "completed_redispatches" in text
+    for guide, events in ((text, ["initial"]), (failure, ["host-rejection", "after-execution"])):
+        examples = [json.loads(part.split("```")[0]) for part in guide.split("```json")[1:]]
+        assert [example["event"] for example in examples] == events
+        assert all(dispatch_profile.resolve(example) for example in examples)
 
 
 @pytest.mark.parametrize("station", ["build", "closing-review"])
