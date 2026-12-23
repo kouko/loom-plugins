@@ -13,7 +13,8 @@ of the change are not theirs to judge, and putting them in the message
 turns a behaviour confirmation into a quality review the user cannot do.
 <!-- /gate -->
 
-1. **The behaviour, one sentence per operation**, from the UI flows:
+1. **The behaviour, one sentence per operation, led by a table or text
+   diagram when a flow has parallel cases or branches**, from the UI flows:
 
    > 你下 ___ 會看到 ___；___ 的情況會 ___。對嗎？
    >

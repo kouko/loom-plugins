@@ -17,7 +17,7 @@ is the whole record. Their version numbers never continued here —
 - The write-spec entry follows the run: intake, write, confirm, hand off. The drafting rules now sit in Step 2, before the confirmation step, still inside their gate.
 - The product confirmation at decision point ② moves to `references/product-confirmation.md`, read only for a product change. The entry still forbids sending a product spec to review or planning before the user's yes.
 - The opening "What you will be asked" section is removed because the confirmation step repeats it; its rules with no other home are kept.
-- The entry is 1,814 words instead of 2,944, which is what an engineering change reads of the two files. The entry plus the confirmation is 2,884 words, and all write-spec guidance is 4,961 instead of 5,021. Token use, run time and spec quality were not measured for this entry.
+- The entry is 1,814 words instead of 2,944, which is what an engineering change reads of the two files. The entry plus the confirmation is 2,899 words, and all write-spec guidance is 4,976 instead of 5,021. Token use, run time and spec quality were not measured for this entry.
 - The questions, their conditions and the spec format are unchanged.
 
 ## [2.34.0] — 2026-12-23 — Resolve contradictions in write-spec
