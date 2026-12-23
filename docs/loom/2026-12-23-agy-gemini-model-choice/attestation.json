@@ -1,0 +1,120 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-agy-gemini-model-choice",
+  "content_digest": "63d26168a899cb66864bc421f1605217fb592234",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "ce59f90dc6161f98c23e5d7360657dd0bb983045",
+        "ran_at": "2026-12-23T07:38:26.354880+00:00",
+        "content_digest": "63d26168a899cb66864bc421f1605217fb592234"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Two important ambiguities and two nits, all in guidance or test wording; both important ones were fixed in ce59f90dc. A documentation problem is fixed without a new test, so no case was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill-1",
+      "lens": "skill",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "reviewed_sha": "3ccfaa907241296ba0c77f603a74fe95068492db",
+      "review_target_sha": "b2e10c238c4503c799e0a23a227af099fce393ff",
+      "verdict": "PASS_WITH_NOTES",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — release versions, quoted guidance and script-behaviour claims match their sources; the live agy model list and the readers' answers exist only as summaries, so they were not independently checked",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/skills/external-review/references/agy.md:26",
+          "text": "suggestion (non-blocking): 'Ordinary: Neon.' names a series, but the listed name gemini-pro-orchestrator-neon also contains 'neon'. All three acceptance readers noticed the overlap; none chose that model.",
+          "fix": "After the three bullets, add: 'An Orchestrator name is not one of these series, even when it contains a series word.'"
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-code-1",
+      "lens": "code",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "reviewed_sha": "3ccfaa907241296ba0c77f603a74fe95068492db",
+      "review_target_sha": "b2e10c238c4503c799e0a23a227af099fce393ff",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "architecture-conformance": "N/A — the repo has no ARCHITECTURE.md"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/skills/external-review/references/agy.md:25",
+          "text": "suggestion (non-blocking): 'Ordinary: Neon.' does not say whether the listed gemini-pro-orchestrator-neon belongs to the Neon series. All three acceptance readers noticed this, but none chose it.",
+          "fix": "Change the lead-in to 'choose the Gemini series by review risk (Orchestrator models are not part of these series):'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_external_review_agy.py:13",
+          "text": "nitpick (non-blocking): the new pins are bare fragments, so they detect deletion or a swapped tier but not a reversed rule.",
+          "fix": "In the existing tuple, pin 'Use a listed model the user explicitly named' and 'Otherwise, when `google` is an authorized family'; add no new test."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/scripts/external_review.py",
+      "text": "Unresolved adversary finding, out of scope by the intent: the script does not compare the effort in a model name with --effort, so the match depends on the agent following agy.md."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "dfbd821753902ecbcd69ec19786be0db722091ad",
+  "tested_commit": "ce59f90dc6161f98c23e5d7360657dd0bb983045",
+  "reviewed_commit": "b2e10c238c4503c799e0a23a227af099fce393ff",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
