@@ -28,7 +28,8 @@ instead of that artifact. Require no replacement plan or spec. Other
 requirements in this contract remain in force unless explicitly skipped.
 
 Before writing any code, load `loom-code:engineering-quality` for standards
-consultation on `baseline`, including all its dependencies. Use the host's named
+consultation on `baseline`, including all its dependencies (`docs` only when the
+task writes docs, a SKILL.md, an agent contract, a reference or rule text). Use the host's named
 skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
 If consultation is incomplete, return `BLOCKED` before implementation.
