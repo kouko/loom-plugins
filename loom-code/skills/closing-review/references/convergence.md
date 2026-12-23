@@ -45,7 +45,7 @@ dispatch failure; while rounds remain, return its defects to Build. An
 execution-boundary result remains excluded and does not automatically become
 `malformed-response`; classify it from its actual failure evidence under
 [Dispatch failure](dispatch-failure.md) and stop when it permits no retry.
-Report every failed host-native attempt before any permitted retry,
+Report every completed, failed host-native attempt before any permitted retry,
 retaining its actual count and effective profile.
 
 Content fixed because `finalize-review` refused must pass the next review round

@@ -19,9 +19,9 @@ rejection is not a capability-quality failure and does not raise the count.
 
 ## After execution
 
-Feed back every incomplete, unsuccessful or non-conforming attempt, including
-one accepted first and later found wrong, before redispatching or ending the
-task:
+Feed back every completed attempt that is unsuccessful or non-conforming,
+including one accepted first and later found wrong, before redispatching or
+ending the task:
 
 ```json
 {"event": "after-execution", "inheritance_guaranteed": true,
