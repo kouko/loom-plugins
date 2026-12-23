@@ -46,7 +46,7 @@ of ~6,000 tokens (~4,500 words). As of 2026-11-21 no repo-wide check
 enforces it; some per-skill tests do, each with its own cap and counting
 convention. Examples:
 `loom-workflow/tests/loom-memory/test_skill_contract.py` (`WORD_HARD_CAP`),
-`loom-workflow/tests/scripts/test_independent_advisor_compaction.py`,
+`loom-workflow/tests/scripts/test_second_opinion_compaction.py`,
 `loom-workflow/tests/scripts/test_loom_visualization_compaction.py:78`,
 `loom-design/tests/spec/test_capture_intent_contract.py:164` (body only),
 and the chars/4 body-token checks in

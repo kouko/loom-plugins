@@ -6,14 +6,14 @@ import pytest
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SKILL_PATH = REPO_ROOT / "loom-workflow/skills/independent-advisor/SKILL.md"
+SKILL_PATH = REPO_ROOT / "loom-workflow/skills/second-opinion/SKILL.md"
 REFERENCES = (
     "references/executor-detection.md",
     "references/dispatch-protocol.md",
     "references/report-contract.md",
 )
 STRUCTURAL_TOKENS = [
-    "name: independent-advisor",
+    "name: second-opinion",
     "version: 0.1.0",
     "`mode_basis`",
     "`mode_override`",

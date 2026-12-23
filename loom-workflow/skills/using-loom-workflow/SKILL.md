@@ -23,7 +23,7 @@ The selected skill owns its procedure, permissions, and output contract.
 | Save state for another session or resume a saved HANDOFF | [handoff](../handoff/SKILL.md) |
 | Choose the next action for the current goal, reconsider direction after a blocker or new evidence, avoid ending with advice while authorized work remains, or check work before claiming it complete outside a Loom change | [whats-next](../whats-next/SKILL.md) |
 | Operate herdr panes, agents or conversations, when the user explicitly names herdr | [loom-herdr](../loom-herdr/SKILL.md) |
-| Ask for a second opinion from another model, higher effort, or another vendor | [independent-advisor](../independent-advisor/SKILL.md) |
+| Ask for a second opinion from another model, higher effort, or another vendor | [second-opinion](../second-opinion/SKILL.md) |
 | Remember, recall, reconcile, or forget a durable repository lesson; or a task needs a prior lesson; or you are saving a lesson to your own host memory | [loom-memory](../loom-memory/SKILL.md) |
 | Write a clear, concise and complete prose reply in coding chat; use tables, ASCII or Mermaid for useful comparisons, flows, decisions, states or reasoning chains; or render documented reasoning as a standalone page | [loom-visualization](../loom-visualization/SKILL.md) |
 | Create or validate a diagram file that the user and agent edit in an external editor | [loom-interactive-diagram](../loom-interactive-diagram/SKILL.md) |
@@ -32,7 +32,7 @@ The selected skill owns its procedure, permissions, and output contract.
 
 Do not select `goal-create` from an inferred need or an unnamed goal request.
 Changing a critique lens selects `critique`; changing who answers selects
-`independent-advisor`. A built-in `/recap` away-summary is not `recap-state`.
+`second-opinion`. A built-in `/recap` away-summary is not `recap-state`.
 Trivial one-line answers can use the per-turn reminder directly. Other prose
 replies and useful diagrams in coding chat select `loom-visualization`;
 Obsidian notes do not. A single

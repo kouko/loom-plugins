@@ -15,8 +15,8 @@ Claude Code-only mod, `file-preview`:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.35.1 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.119.1 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
-| [`loom-workflow`](loom-workflow/README.md) | 5.41.1 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`independent-advisor`](loom-workflow/skills/independent-advisor/README.md)), editable diagrams for standalone or Loom discussions. |
+| [`loom-code`](loom-code/README.md) | 3.120.1 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-workflow`](loom-workflow/README.md) | 5.42.1 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`second-opinion`](loom-workflow/skills/second-opinion/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](claude-only/file-preview/README.md) | 0.2.5 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -81,7 +81,7 @@ points or run on demand.
 | [`roadmap`](loom-workflow/skills/roadmap/README.md) | On demand for staged project work | Owns optional ordinary project planning and its evidence-backed current summary. |
 | [`git-memory`](loom-workflow/skills/git-memory/README.md) | Before every commit at any station (intent, plan, build, attestation); at [`ship`](loom-code/skills/ship/README.md) when the PR is created; and before [`ship`](loom-code/skills/ship/README.md) merges the PR through land, after your acceptance or your request to finish and merge the change | Classifies decision, learning and gotcha memory for commits and the PR body. |
 | [`loom-memory`](loom-workflow/skills/loom-memory/README.md) | Before the branch closes, when a lesson is worth keeping (on request or by agent judgment; no station calls it) | Records a durable lesson the branch taught in the repository memory store. |
-| [`independent-advisor`](loom-workflow/skills/independent-advisor/README.md), [`handoff`](loom-workflow/skills/handoff/README.md), [`recap-state`](loom-workflow/skills/recap-state/README.md) | On demand, not tied to a station | Second opinions, cross-session handoff and in-session recaps. |
+| [`second-opinion`](loom-workflow/skills/second-opinion/README.md), [`handoff`](loom-workflow/skills/handoff/README.md), [`recap-state`](loom-workflow/skills/recap-state/README.md) | On demand, not tied to a station | Second opinions, cross-session handoff and in-session recaps. |
 | [`project-retro`](loom-workflow/skills/project-retro/README.md), [`skill-retro`](loom-workflow/skills/skill-retro/README.md) | On demand, not tied to a station | [`project-retro`](loom-workflow/skills/project-retro/README.md) reviews one coding session for project development improvements; [`skill-retro`](loom-workflow/skills/skill-retro/README.md) mines multiple sessions for skill improvement proposals. |
 
 [Roadmap](loom-workflow/skills/roadmap/README.md) uses an optional root ROADMAP.md
@@ -109,7 +109,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.119.1. Five stations carry one change from plan to PR with
+Version 3.120.1. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All CLI commands define optional advisory next steps; five have direct
 JSON modes and one has a checked station consumer. Advice changes neither
@@ -139,7 +139,7 @@ agents that the stations dispatch.
 
 ## loom-workflow
 
-Version 5.41.1. Workflow tools used around the stations; most work without
+Version 5.42.1. Workflow tools used around the stations; most work without
 `loom-code`. Explicitly requested outside
 code, plan or decision reviews need it. See
 [Where loom-workflow plugs in](#where-loom-workflow-plugs-in) for how they
@@ -151,7 +151,7 @@ attach to the flow.
 | [`git-memory`](loom-workflow/skills/git-memory/README.md) | Classify commit and PR memory before committing; recall why a past decision was made. |
 | [`critique`](loom-workflow/skills/critique/README.md) | Judge a proposal or look for a simpler version of a change. |
 | [`roadmap`](loom-workflow/skills/roadmap/README.md) | Own optional ordinary project planning and its evidence-backed current summary. |
-| [`independent-advisor`](loom-workflow/skills/independent-advisor/README.md) | Get a second opinion from another model, effort level or vendor. |
+| [`second-opinion`](loom-workflow/skills/second-opinion/README.md) | Get a second opinion from another model, effort level or vendor. |
 | [`recap-state`](loom-workflow/skills/recap-state/README.md) | In-session recap of where the work stands. |
 | [`whats-next`](loom-workflow/skills/whats-next/README.md) | Next-action judgment on request, changed direction or an impending advice-only stop with authorized work remaining; resume the chosen authorized action in the same turn. Before claiming work complete outside a Loom change, run a minimum check for the artifact type and report what ran and what was skipped or downgraded. Preserve advice-only requests and human decisions. No repeated interruption of viable plans or installed-host triggering guarantee. |
 | [`handoff`](loom-workflow/skills/handoff/README.md) | Save or resume state across sessions. |

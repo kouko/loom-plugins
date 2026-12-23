@@ -90,7 +90,7 @@ mindset は `domain-teams:code-team/standards/` の canonical 版を追随する
 
 ## 関連スキル
 
-- [loom-workflow:independent-advisor](../independent-advisor/README.ja.md)
+- [loom-workflow:second-opinion](../second-opinion/README.ja.md)
 - [loom-code:write-plan](https://github.com/kouko/loom-plugins/blob/main/loom-code/skills/write-plan/README.md)
 
 実行時の手順: [SKILL.md](SKILL.md).

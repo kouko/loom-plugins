@@ -2,7 +2,7 @@ import re
 import sys
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parents[2] / "skills" / "independent-advisor"
+SKILL = Path(__file__).resolve().parents[2] / "skills" / "second-opinion"
 sys.path.insert(0, str(SKILL.parents[2] / "loom-code/scripts"))
 from prose_pin import affirms  # noqa: E402
 

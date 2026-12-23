@@ -8,7 +8,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 
 > Workflow tools around the Loom stations for Claude Code and Codex: optional staged project roadmaps, git memory, repository memory, critique, recap, handoff, single-session retro, recurring skill retrospective, clear and complete prose replies, useful chat visualizations and reasoning pages, and second opinions.
 
-**Version**: 5.41.1 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
+**Version**: 5.42.1 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
 
 ## Name migration
 
@@ -57,7 +57,7 @@ These tools are selected by need; the rows are not steps to execute in order.
 | You commit, create a PR or merge | `git-memory` | Classify memory before every commit at any station, at PR creation and before merge. |
 | You end a session or resume in another | `handoff` | Save state to a file or verify it before resuming. |
 | You want to learn from sessions | `project-retro`, `skill-retro` | Review one session for project improvements, or selected snapshots for recurring skill issues. Propose changes without applying them. |
-| You want another executor's review | `independent-advisor` | Get a second opinion with authorization for cost and material sent off the machine. |
+| You want another executor's review | `second-opinion` | Get a second opinion with authorization for cost and material sent off the machine. |
 | A reply needs clear prose or a useful visual explanation | `loom-visualization`, `loom-interactive-diagram` | Write a concise, complete chat reply; show a useful table or diagram, or create an editable diagram. |
 | You explicitly ask for a goal | `goal-create` | Draft a session goal; runs only when named. |
 | You are unsure which tool to use | `using-loom-workflow` | Route your request; each tool can also be invoked directly. |
@@ -89,7 +89,7 @@ Seventeen skills: sixteen tools and one optional router.
 | [`handoff`](skills/handoff/README.md) | Save session state to a HANDOFF file under `.claude/handoffs/`, or resume from one in a new session. |
 | [`skill-retro`](skills/skill-retro/README.md) | Review selected past or current Claude Code and Codex session snapshots against readable target skill sources or related plugin integration; return source-linked proposals without applying changes. Current snapshots exclude events after capture; source paths need no local installation. Two distinct sessions promote a proposal; one remains pending. |
 | [`project-retro`](skills/project-retro/README.md) | On request, review the current or one specified coding session for source-backed project development improvements. Report possible skill issues separately as candidates; do not edit files. |
-| [`independent-advisor`](skills/independent-advisor/README.md) | Route an explicitly requested outside code, plan or decision review through `loom-code:external-review`, preserving the owning review's criteria; also get an open-ended second opinion from another model tier, effort or vendor. Spending money or sending material off the machine needs approval. |
+| [`second-opinion`](skills/second-opinion/README.md) | Route an explicitly requested outside code, plan or decision review through `loom-code:external-review`, preserving the owning review's criteria; also get an open-ended second opinion from another model tier, effort or vendor. Spending money or sending material off the machine needs approval. |
 | [`loom-visualization`](skills/loom-visualization/README.md) | Write clear, concise and complete prose replies in coding chat, preserving necessary context and verification limits. Use tables, ASCII diagrams or Mermaid when useful for comparisons, flows, decisions, states or reasoning chains; a reasoning page mode renders documented reasoning as a standalone page. Its shared plain-language reference and conversation tables remain available alongside software, design and business table collections. Not for Obsidian notes or artifact-writing conventions. |
 | [`loom-interactive-diagram`](skills/loom-interactive-diagram/README.md) | Create and validate editable draw.io diagrams during Loom changes or standalone discussions. Ask before editing an existing external diagram whether to copy it into the project; report the selected file path. |
 | [`loom-herdr`](skills/loom-herdr/README.md) | Operate herdr panes, agents and conversations: loads the installed herdr's own instructions, then adds conversation search across open panes, led agent-to-agent conversations and Codex sandbox help. Selected only when you name herdr. |
@@ -121,12 +121,12 @@ loom-workflow/
 │   ├── git-memory/
 │   ├── goal-create/
 │   ├── handoff/
-│   ├── independent-advisor/
 │   ├── loom-herdr/
 │   ├── loom-memory/
 │   ├── loom-visualization/
 │   ├── project-retro/
 │   ├── recap-state/
+│   ├── second-opinion/
 │   ├── skill-on-demand/
 │   ├── skill-retro/
 │   ├── using-loom-workflow/
@@ -250,7 +250,8 @@ skill; `goal-create` runs only when named. For example:
 "Plan this project across sessions"          → roadmap
 "wrap up" / "save state"                      → handoff
 "where were we" / "我跟丟了"                  → recap-state
-"second opinion" / "ask another model"        → independent-advisor
+"second opinion from another model"           → second-opinion
+"ask another model"                           → second-opinion
 ```
 
 ## Development

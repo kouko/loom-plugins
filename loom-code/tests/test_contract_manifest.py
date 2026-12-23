@@ -142,7 +142,7 @@ def test_tools_count_and_owner(manifest):
         **dict.fromkeys({"product-principles", "design-system", "architecture-design", "design-research", "prototype"}, "loom-design"),
         **dict.fromkeys({"roadmap", "handoff", "recap-state", "loom-visualization",
                          "loom-interactive-diagram", "skill-retro", "git-memory",
-                         "independent-advisor", "critique", "goal-create",
+                         "second-opinion", "critique", "goal-create",
                          "dbt-model-style", "project-retro"}, "loom-workflow"),
     }
 
