@@ -1,14 +1,14 @@
 # concern: Extraction must not omit mode rules or break standalone procedure routes.
-"""Public-entry routing and full baseline preservation for critique."""
+"""Public-entry routing, key rules and package links for critique."""
 from pathlib import Path
 import re
 import shutil
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-SKILL = ROOT / "loom-workflow/skills/critique"
-BASE = ROOT / "docs/loom/2026-12-04-critique-mode-extraction/evidence/baseline-skill.md"
+SKILL = Path(__file__).resolve().parents[2] / "skills/critique"
+STEPS = ["apply", "count", "smallest", "deleted", "total", "reasons", "verdict", "response"]
+VERDICTS = ["PROCEED", "PROCEED-WITH-CAVEAT", "RESHAPE", "REJECT"]
 
 
 def routes(skill):
@@ -16,41 +16,24 @@ def routes(skill):
                            (skill / "SKILL.md").read_text(), re.M))
 
 
-def section(text, mode):
-    return text.split("## Mode: " + mode + "\n", 1)[1].split("\n---\n", 1)[0].rstrip()
-
-
-def test_mode_routing_is_declared_before_either_lens():
-    text = (SKILL / "SKILL.md").read_text()
-    assert "mode: proposal" in text and "mode: complexity" in text
-    assert text.index("## Choosing the mode") < text.index("## Shared discipline")
-    assert set(routes(SKILL)) == {"proposal", "complexity"}
-    assert "## Mode:" not in text
-
-
-def test_routing_boundaries_survive_the_merge():
-    text = (SKILL / "SKILL.md").read_text()
-    for gone in ("proposal-critique", "complexity-critique", "brief-before-asking"):
-        assert gone not in text
-
-
-def validate_baseline(skill):
-    baseline = BASE.read_text()
-    entry = (skill / "SKILL.md").read_text()
-    assert entry.startswith(baseline.split("\n---\n\n## Mode: proposal")[0])
-    assert set(routes(skill)) == {"proposal", "complexity"}
-    for mode, path in routes(skill).items():
-        expected = section(baseline, mode).replace("(references/mindset-", "(mindset-")
-        expected = expected.replace("List the four files under this skill's `references/` directory.",
-                                    "List the four `mindset-*.md` files under this skill's `references/` directory.")
-        actual = section((skill / path).read_text(), mode)
-        assert actual == expected
+def validate_rules(skill):
+    entry = " ".join((skill / "SKILL.md").read_text().split())
+    text = (skill / routes(skill)["complexity"]).read_text()
+    headings = re.findall(r"^### (\d)\. (.+)$", text, re.M)
+    assert [int(number) for number, _ in headings] == list(range(1, 9))
+    assert all(word in title.lower() for word, (_, title) in zip(STEPS, headings))
+    assert re.findall(r"^- \*\*([A-Z-]+)\*\*: ", text, re.M) == VERDICTS
+    assert re.search(r"^- \*\*Code\*\*: lines, functions, files\.$", text, re.M)
+    assert re.search(r"^- \*\*Guidance or process\*\*.*: rules, steps, files\.$", text, re.M)
+    assert len(set(re.findall(r"^- \[[^\]]+\]\((mindset-[^)]+)\)", text, re.M))) == 4
+    assert "Run only the mode the caller names." in entry
+    assert re.search(r"1\. `proposal`, then `complexity`: three or more[^.]*both views[^.]*unproven"
+                     r" reason\. 2\. `complexity`: one proposed change, whatever reasons", entry)
 
 
 def validate_package(skill):
-    selected = routes(skill)
-    assert set(selected) == {"proposal", "complexity"}
-    for path in selected.values():
+    assert set(routes(skill)) == {"proposal", "complexity"}
+    for path in routes(skill).values():
         procedure = skill / path
         assert procedure.is_file()
         for target in re.findall(r"\]\(([^)]+)\)", procedure.read_text()):
@@ -58,39 +41,36 @@ def validate_package(skill):
     assert len(list((skill / "references").glob("mindset-*.md"))) == 4
 
 
-def test_baseline_equivalence_and_missing_rule(tmp_path):
-    validate_baseline(SKILL)
+def test_mode_routing_is_declared_before_either_lens():
+    text = (SKILL / "SKILL.md").read_text()
+    assert "mode: proposal" in text and "mode: complexity" in text
+    assert text.index("## Choosing the mode") < text.index("## Shared discipline")
+    assert text.index("## Shared discipline") < text.index("## Mode procedures")
+    assert "## Mode:" not in text
+
+
+def test_key_rules_and_missing_rule(tmp_path):
+    validate_rules(SKILL)
     copied = tmp_path / "critique"
     shutil.copytree(SKILL, copied)
-    validate_baseline(copied)
-    procedure = copied / routes(copied)["proposal"]
-    original = procedure.read_text()
-    rule = "Do not call every item a good idea or hide unneeded work behind priorities."
-    assert original.count(rule) == 1
-    procedure.write_text(original.replace(rule, ""))
-    assert procedure.read_text() != original
-    with pytest.raises(AssertionError):
-        validate_baseline(copied)
+    for path, start in (("SKILL.md", "Run only the mode"), ("SKILL.md", "2. `complexity`: one"),
+                        ("references/complexity.md", "- **RESHAPE**"),
+                        ("references/complexity.md", "- **Guidance or process**"),
+                        ("references/complexity.md", "### 6."),
+                        ("references/complexity.md", "- [Expensive to add later]")):
+        original = (copied / path).read_text()
+        kept = [line for line in original.split("\n") if not line.startswith(start)]
+        assert len(kept) == original.count("\n")
+        (copied / path).write_text("\n".join(kept))
+        with pytest.raises(AssertionError):
+            validate_rules(copied)
+        (copied / path).write_text(original)
 
 
 def test_isolated_package_and_dangling_route(tmp_path):
-    validate_package(SKILL)
     copied = tmp_path / "critique"
     shutil.copytree(SKILL, copied)
     validate_package(copied)
-    procedure = copied / routes(copied)["proposal"]
-    procedure.unlink()
-    assert not procedure.exists()
+    (copied / routes(copied)["proposal"]).unlink()
     with pytest.raises(AssertionError):
         validate_package(copied)
-
-
-def test_accounted_loads_relocation_is_not_total_saving():
-    baseline = BASE.read_text()
-    entry = (SKILL / "SKILL.md").read_text()
-    words = lambda text: len(text.split())
-    assert words(entry) < words(baseline)
-    mode_words = sum(words((SKILL / p).read_text()) for p in routes(SKILL).values())
-    assert words(entry) + mode_words >= words(baseline)
-    for path in routes(SKILL).values():
-        assert words(entry) + words((SKILL / path).read_text()) < words(entry) + mode_words

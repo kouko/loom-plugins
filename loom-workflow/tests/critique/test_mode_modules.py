@@ -49,7 +49,7 @@ def policy_mentions(skill, mode):
     for line in (skill / "SKILL.md").read_text().splitlines():
         if line.startswith("#"):
             section = line
-        if re.search(r"`" + mode + r"`|mode: " + mode + r"\b|read and run " + mode + r"\b", line):
+        if re.search(r"`" + mode + r"`|mode: " + mode + r"\b", line):
             found.add(section)
     return found
 
@@ -63,16 +63,11 @@ def retire_policy(skill, mode):
                    else "Judge proposals (mode: proposal).")
     assert text.count(old_description) == 1
     text = text.replace(old_description, description)
-    # Choosing rows and combined sequencing are public policy, not mode rules.
+    # The selection list and combined sequencing are public policy, not mode rules.
     text = "\n".join(line for line in text.split("\n") if f"| `{mode}` |" not in line)
-    sequence = ("Three or more distinct proposals: run `proposal` first, then run `complexity`\n"
-                "separately on each survivor. ")
-    assert text.count(sequence) == 1
-    text = text.replace(sequence, "")
-    start = text.index("Before evaluating,")
-    end = text.index("\n\n| Mode |", start)
-    text = text[:start] + "Before evaluating, read the full procedure for the selected mode below." + text[end:]
-    entry.write_text(text)
+    start = text.index("Run only the mode the caller names.")
+    end = text.index("Judge by outcome,", start)
+    entry.write_text(text[:start] + text[end:])
 
 
 def copy_skill(tmp_path):
@@ -122,8 +117,7 @@ def test_add_actual_procedure_requires_file_and_route(tmp_path):
         validate_modules(copied)
     # Shared selector already names complexity: adding a new mode would also
     # require selection/host-description policy, outside procedure independence.
-    assert policy_mentions(copied, "complexity") == {
-        "frontmatter", "## Choosing the mode", "## Mode procedures"}
+    assert policy_mentions(copied, "complexity") == {"frontmatter", "## Choosing the mode"}
     entry.write_text(entry.read_text() + row)
     assert not procedure.exists()
     with pytest.raises(AssertionError):
@@ -147,8 +141,7 @@ def test_remove_actual_procedure_exposes_shared_policy_dependency(tmp_path, mode
     with pytest.raises(AssertionError):
         validate_modules(copied)
     assert mode not in routes(copied)
-    expected_policy = {"frontmatter", "## Choosing the mode", "## Mode procedures"}
-    assert policy_mentions(copied, mode) == expected_policy
+    assert policy_mentions(copied, mode) == {"frontmatter", "## Choosing the mode"}
     survivor = next(iter(routes(copied).values()))
     sibling_before = (copied / survivor).read_bytes()
     retire_policy(copied, mode)

@@ -38,11 +38,11 @@ codebase はエントロピーへ向かう——ファイルが増え、未知�
 
 ## 動作
 
-**まず mode を選ぶ。** list・plan、または 2 つ以上の supporting claim を
-持つ prose 推奨 → `proposal`。1 つの具体的な変更（refactor、既存 code への
-feature 追加、技術的負債の掃除、名前の付いた greenfield feature）→
-`complexity`。3 つ以上の独立した提案なら、先に triage し、生き残りに
-`complexity` を個別に当てる。
+**まず mode を選ぶ。** mode を指定すれば、その mode だけを実行する。指定が
+なければ、1 つの変更は理由がいくつ付いていても `complexity`、list や plan は
+`proposal`。3 つ以上の提案、両方の観点の依頼、または実施の可否が未証明の理由に
+かかっている場合は、`proposal`、`complexity` の順に実行し、変更ごとに 1 つの
+統合した結論を出す。
 
 ### mode: proposal
 
@@ -54,15 +54,8 @@ feature 追加、技術的負債の掃除、名前の付いた greenfield featur
 
 ### mode: complexity
 
-[`references/`](references/) から mindset を 1 つ読み、名前を挙げてから
-3 つの質問を順に：
-
-1. **Q1 — 最小の end state。** 最小の変更ではなく、変更後の codebase の
-   あるべき姿。「作らない」も選択肢に含める。
-2. **Q2 — 総コード量は減るか。** 行・関数・ファイルの before / after。
-   増加は許されるが、名前と costs を明示すること。
-3. **Q3 — 何を消せるか。** 提案に含まれる実際の削除であって、後日の
-   約束ではない。
+適用の判断から verdict までの手順は
+[`references/complexity.md`](references/complexity.md) にある。
 
 verdict は `PROCEED` / `PROCEED-WITH-CAVEAT` / `RESHAPE` / `REJECT` の
 いずれか 1 つ。

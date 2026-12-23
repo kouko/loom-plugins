@@ -4,6 +4,14 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.43.0] — 2026-12-23 — critique checks complexity in judging order
+
+- critique: one complexity check now reads 1,311 words (`SKILL.md` plus `references/complexity.md`) instead of at least 2,625. The four design principles are stated in short form there; a full mindset file is opened only when the short form does not settle the case, and naming one is no longer required.
+- critique: the steps run in the order the judgement is made: does it apply, what to count, smallest end state, deletions, total, reasons, verdict, response. The total now comes after the deletions, and the reasons are checked before the verdict.
+- critique: guidance and process changes are counted in rules, steps and files; code still in lines, functions and files.
+- critique: a mode you name is the only one that runs. Otherwise one change goes to `complexity` whatever reasons come with it. Three or more proposals, a request for both views, or a go/no-go that rests on an unproven reason run `proposal`, then `complexity`, and end in one combined conclusion per change.
+- The four verdicts keep their meaning. `references/proposal.md` and the four mindset files are unchanged.
+
 ## [5.42.0] — 2026-12-23 — `independent-advisor` is now `second-opinion`
 
 - The skill `independent-advisor` is renamed to `second-opinion`, the words people use when they ask for another model's view.

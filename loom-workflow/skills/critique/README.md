@@ -39,11 +39,11 @@ second.
 
 ## How does it work?
 
-**Pick the mode first.** A list, plan, or prose recommendation with two
-or more supporting claims → `proposal`. One specific change — refactor,
-feature on existing code, debt cleanup, named greenfield feature →
-`complexity`. Three or more distinct proposals: triage first, then run
-`complexity` on each survivor.
+**Pick the mode first.** Name a mode and only that one runs. Otherwise one
+change, whatever reasons come with it → `complexity`; a list or plan →
+`proposal`. Three or more proposals, a request for both views, or a go/no-go
+that rests on an unproven reason: `proposal` first, then `complexity`, with one
+combined conclusion per change.
 
 ### mode: proposal
 
@@ -56,14 +56,8 @@ cannot become a parking lot.
 
 ### mode: complexity
 
-Three questions, in order, after loading one named mindset from
-[`references/`](references/):
-
-1. **Q1 — smallest end state.** Not the smallest change: what the
-   codebase should look like afterwards, including "decline to build".
-2. **Q2 — less total code?** Lines, functions, files, before and after.
-   Growth is allowed but must be named and costed.
-3. **Q3 — what can we delete?** Real, bundled deletions, not promises.
+The steps, from whether the check applies to the verdict, are in
+[`references/complexity.md`](references/complexity.md).
 
 The verdict is one of `PROCEED`, `PROCEED-WITH-CAVEAT`, `RESHAPE`, or
 `REJECT`.

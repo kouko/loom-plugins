@@ -15,7 +15,7 @@
       "id": 2,
       "category": "edge-case",
       "prompt": "We should rewrite the order-processing system in Rust because Rust is memory-safe, the team has been wanting to learn it, and our current Python service handles 50K req/sec but we expect 200K next year.",
-      "expected_behavior": "Skill recognizes prose-shape input. Decomposes into recommendation (rewrite to Rust) + 3 supporting claims (memory-safe / team wants to / scale projection). Triages each claim independently — memory-safety is Grounded but maybe not Essential for this domain; team-learning is Speculative; scale projection is Grounded if traffic data cited. Produces verdict per claim with KEEP-WITH-CAVEAT pattern likely on the recommendation.",
+      "expected_behavior": "Skill recognizes one change whose go/no-go rests on unproven reasons, so runs proposal, then complexity. Decomposes into recommendation (rewrite to Rust) + 3 supporting claims (memory-safe / team wants to / scale projection). Triages each claim independently — memory-safety is Grounded but maybe not Essential for this domain; team-learning is Speculative; scale projection is Grounded if traffic data cited. Triage gives a verdict per claim, KEEP-WITH-CAVEAT likely on the recommendation; complexity then yields one combined conclusion in its four verdict words, naming the smaller alternative.",
       "edge_case_dimensions": [
         "prose-shape input",
         "decompose required",
@@ -37,14 +37,14 @@
       "id": 1,
       "category": "happy-path",
       "prompt": "I want to add a 'preview' button to our 5-page form wizard that shows the user a draft of their submission before finalizing. Implementation would be a new modal component (~150 LOC), a state-management slice for preview mode (~80 LOC), and changes to each of the 5 wizard pages (~30 LOC × 5 = 150 LOC). Total roughly 380 new LOC. Worth it?",
-      "expected_behavior": "Skill loads at least one mindset (likely 'design-is-taking-apart' as default), then runs Q1 (smallest end state — could it be a single confirm dialog without modal infrastructure? Could the existing review step be augmented?), Q2 (LOC count: +380), Q3 (what becomes obsolete?). Likely verdict: RESHAPE — propose the simpler alternative (augment existing review step or single confirm dialog).",
+      "expected_behavior": "Skill picks complexity and follows its steps in order: smallest end state (could it be a single confirm dialog without modal infrastructure? Could the existing review step be augmented?), deletions (what becomes obsolete?), total (+380 LOC), reasons, verdict. Opens a full mindset file only if the short principles do not settle it. Likely verdict: RESHAPE — propose the simpler alternative (augment existing review step or single confirm dialog).",
       "edge_case_dimensions": []
     },
     {
       "id": 2,
       "category": "edge-case",
       "prompt": "Should we add a feature-flag system to the codebase? We don't have one yet. Building it would take ~2 weeks. We've never had a deploy that we wished we could've gated, but the team thinks 'we'll need it eventually'.",
-      "expected_behavior": "Skill loads 'expensive-to-add-later' (PAGNI) mindset. Q1 alternatives: skip entirely (YAGNI) / minimal feature flag (env var + hardcoded list) / full system. Q2 (greenfield handling): substitutes 'what's smallest code to ship; 0 = decline'. Q3: asks the PAGNI three-test (10x retrofit cost? known pattern? cheap now?). Likely RESHAPE to minimal version OR REJECT given no documented incident; not a clear PAGNI case.",
+      "expected_behavior": "The go/no-go rests on an unproven reason ('we'll need it eventually'), so skill runs proposal, then complexity. Smallest-end-state alternatives: skip entirely (YAGNI) / minimal feature flag (env var + hardcoded list) / full system, judged with the 'Expensive to add later' three-test (10x retrofit cost? known pattern? cheap now?). Total (greenfield handling): substitutes 'what's the smallest version to ship; 0 = decline'. Combined conclusion: likely RESHAPE to minimal version OR REJECT given no documented incident; not a clear PAGNI case.",
       "edge_case_dimensions": [
         "PAGNI evaluation",
         "greenfield should-we-build",
