@@ -43,6 +43,12 @@ def _case_classes_found(text: str) -> list[str]:
     return [c for c in CASE_CLASSES if f"| {c} |" in text]
 
 
+def test_case_class_helper_synthetic() -> None:
+    table = "| Class | The question | |---|---| | Empty and absent | zero items | | Boundary | one less |"
+    assert _case_classes_found(table) == ["Empty and absent", "Boundary"]
+    assert _case_classes_found("Draw them from the usual classes.") == []
+
+
 def test_recipe_names_every_class_to_draw_cases_from() -> None:
     found = _case_classes_found(ADVERSARIAL_CODE)
     assert found == list(CASE_CLASSES), found
@@ -59,6 +65,13 @@ PROCEDURE_FRAGMENTS = (
 
 def _procedure_fragments_in_both(agent: str, ref: str) -> list[str]:
     return [f for f in PROCEDURE_FRAGMENTS if f in agent and f in ref]
+
+
+def test_procedure_fragments_helper_synthetic() -> None:
+    ref = "Write at least three executable abuse or boundary cases: a wrong type, an empty input."
+    assert _procedure_fragments_in_both("Read the reference first.", ref) == []
+    duplicated = "Feed it the wrong type and see what happens."
+    assert _procedure_fragments_in_both(duplicated, ref) == ["wrong type"]
 
 
 def test_procedure_sentence_in_both_files_rejected() -> None:

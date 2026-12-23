@@ -41,5 +41,12 @@ def _procedure_fragments_in_both(agent: str, ref: str) -> list[str]:
     return [f for f in PROCEDURE_FRAGMENTS if f in agent and f in ref]
 
 
+def test_procedure_fragments_helper_synthetic() -> None:
+    ref = "Read the instruction as an agent under time pressure."
+    assert _procedure_fragments_in_both("Read the reference first.", ref) == []
+    duplicated = "Read it as an agent under time pressure would."
+    assert _procedure_fragments_in_both(duplicated, ref) == ["under time pressure"]
+
+
 def test_procedure_sentence_in_both_files_rejected() -> None:
     assert _procedure_fragments_in_both(ADVERSARY_PROSE, ADVERSARIAL_SKILL_GATE) == []

@@ -41,5 +41,12 @@ def _procedure_fragments_in_both(agent: str, ref: str) -> list[str]:
     return [f for f in PROCEDURE_FRAGMENTS if f in agent and f in ref]
 
 
+def test_procedure_fragments_helper_synthetic() -> None:
+    ref = "Name a behaviour the requirement permits that the author clearly did not want."
+    assert _procedure_fragments_in_both("Read the reference first.", ref) == []
+    duplicated = "Name what the author did not want."
+    assert _procedure_fragments_in_both(duplicated, ref) == ["did not want"]
+
+
 def test_procedure_sentence_in_both_files_rejected() -> None:
     assert _procedure_fragments_in_both(ADVERSARY_PROSE, ADVERSARIAL_SPEC) == []

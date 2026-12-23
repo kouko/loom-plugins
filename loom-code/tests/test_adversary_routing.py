@@ -6,24 +6,23 @@ Acceptance 4, 5 and 7 of
 The cases this module makes:
 
 - protocol-plus-kind-is-complete (A7 positive): the adversary contract names
-  the protocol; that each recipe points back at it is
-  `test_adversary_recipe_shape.py`'s check;
+  the protocol, the recipe points back at it, and that pair needs no third
+  file;
+- add-kind-one-file-one-row (A4): giving a kind a recipe is one new file plus
+  one row of the routing table, made on a copy of the reference folder;
 - unrouted-kind-detected (A7 negative): every artifact type of the
   repository's own vocabulary has a row, a type with no recipe says so in
   its own row rather than being absent, and a row naming a file that is not
   there is caught;
 - no-file-hand-lists-a-recipe (A5 boundary): nothing outside the reference
   folder, the recipe's own test module and the change records writes the name
-  of a routed recipe or of its test module, so a kind's removal leaves no
-  reference behind.
-
-That giving a kind a recipe is one file plus one row (A4) is performed on a
-copy of the reference folder in `test_adversary_recipe_shape.py`, with the
-helpers defined here.
+  of any kind's recipe or of its test module, routed or not, so a kind's
+  removal leaves no reference behind.
 """
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -146,6 +145,10 @@ def _artifact_types() -> set[str]:
     return types
 
 
+def _snapshot(folder: Path) -> dict[str, bytes]:
+    return {p.name: p.read_bytes() for p in sorted(folder.iterdir()) if p.is_file()}
+
+
 def _add_kind(folder: Path, kind: str, recipe: str, body: str) -> None:
     """Give `kind` a recipe: write the file, and point its row at it."""
     (folder / recipe).write_text(body, encoding="utf-8")
@@ -155,6 +158,94 @@ def _add_kind(folder: Path, kind: str, recipe: str, body: str) -> None:
     old = next(line for line in rows if _cell(line.strip().strip("|").split("|")[0]) == kind)
     new = f"| `{kind}` | [`{recipe}`]({recipe}) |"
     protocol.write_text(text.replace(old, new), encoding="utf-8")
+
+
+# --- helper self-tests -----------------------------------------------------
+
+# The synthetic fixtures name no recipe file that the routing table routes:
+# a literal here would be a reference
+# to a real file, and `test_no_new_file_hand_lists_a_routed_recipe` counts
+# this module like any other.
+_SYNTHETIC_RECIPE = "adversarial-synthetic-one.md"
+_SYNTHETIC_OTHER = "adversarial-synthetic-two.md"
+
+_SYNTHETIC = (
+    "# Title\n\n## Which recipe to read\n\n"
+    "| Artifact type | Recipe file |\n|---|---|\n"
+    f"| `code` | [`{_SYNTHETIC_RECIPE}`]({_SYNTHETIC_RECIPE}) |\n"
+    "| `plan` | none |\n\n"
+    f"## Recording\n\n| `docs` | [`{_SYNTHETIC_OTHER}`]({_SYNTHETIC_OTHER}) |\n"
+)
+
+
+def test_routing_row_helper_synthetic() -> None:
+    assert _routing_rows(_SYNTHETIC) == {"code": _SYNTHETIC_RECIPE, "plan": NO_RECIPE}
+    assert _routing_rows("# Title\n\n## Recording\n\n| `code` | x.md |\n") == {}
+
+
+def test_routed_recipe_reader_synthetic() -> None:
+    """The reader groups the rows by file, so a recipe two rows share is one
+    entry carrying both types, and every file it names is there."""
+    grouped = routed_recipes()
+    assert grouped, "the routing table names no recipe file"
+    rows = _routing_rows(PROTOCOL.read_text(encoding="utf-8"))
+    for recipe, kinds in grouped.items():
+        assert kinds, recipe
+        for kind in kinds:
+            assert rows[kind] == recipe, (kind, recipe)
+    assert sorted(grouped) == sorted(p.name for p in routed_recipe_files())
+    # A synthetic name, for the reason the fixtures above give: a kind whose
+    # name carries a hyphen is the case that a naive split would get wrong.
+    assert recipe_kind(_SYNTHETIC_RECIPE) == "synthetic-one"
+
+
+def test_recipe_test_module_synthetic() -> None:
+    """A recipe's test module is named from the recipe."""
+    assert recipe_test_module(_SYNTHETIC_RECIPE) == f"{RECIPE_TEST_STEM}synthetic_one.py"
+
+
+def test_cell_helper_synthetic() -> None:
+    assert _cell(f" [`{_SYNTHETIC_OTHER}`]({_SYNTHETIC_OTHER}) ") == _SYNTHETIC_OTHER
+    assert _cell(" `spec` ") == "spec"
+    assert _cell(" none ") == NO_RECIPE
+
+
+def test_artifact_type_helper_synthetic() -> None:
+    assert _TYPE.match('  - {glob: "docs/loom/*/plan.md",        type: plan}').group("type") == "plan"
+    assert _TYPE.match("  - {name: package-tests, grammar: none}") is None
+
+
+def test_add_kind_helper_synthetic(tmp_path: Path) -> None:
+    (tmp_path / "adversarial.md").write_text(_SYNTHETIC, encoding="utf-8")
+    _add_kind(tmp_path, "plan", _SYNTHETIC_OTHER, "# Adversarial — plan\n")
+    rows = _routing_rows((tmp_path / "adversarial.md").read_text(encoding="utf-8"))
+    assert rows["plan"] == _SYNTHETIC_OTHER
+    assert rows["code"] == _SYNTHETIC_RECIPE
+
+
+# --- A4: one new file and one new row, and no existing recipe touched -------
+
+def test_adding_a_kind_is_one_file_and_one_row(tmp_path: Path) -> None:
+    """add-kind-one-file-one-row."""
+    folder = tmp_path / "references"
+    shutil.copytree(REFERENCES, folder)
+    before = _snapshot(folder)
+    kind = next(k for k, target in _routing_rows(PROTOCOL.read_text(encoding="utf-8")).items()
+                if target == NO_RECIPE)
+    recipe = f"adversarial-{kind}.md"
+    _add_kind(folder, kind, recipe, f"# Adversarial — {kind}\n\nSee [`adversarial.md`](adversarial.md).\n")
+    after = _snapshot(folder)
+
+    assert set(after) - set(before) == {recipe}, set(after) - set(before)
+    assert set(before) - set(after) == set()
+    changed = [name for name in before if before[name] != after[name]]
+    assert changed == ["adversarial.md"], changed
+    old_lines = before["adversarial.md"].decode().splitlines()
+    new_lines = after["adversarial.md"].decode().splitlines()
+    assert len(old_lines) == len(new_lines)
+    differing = [i for i, (a, b) in enumerate(zip(old_lines, new_lines)) if a != b]
+    assert len(differing) == 1, [old_lines[i] for i in differing]
+    assert _routing_rows(after["adversarial.md"].decode())[kind] == recipe
 
 
 # --- A7: contract, protocol and recipe are one followable chain -------------
@@ -179,6 +270,21 @@ def test_review_uses_the_same_native_result_declaration() -> None:
     declaration = re.search(r'`\{"command":"native-xcresult",[^`]+`',
                             PROTOCOL.with_name(evidence).read_text(encoding="utf-8"))
     assert declaration and declaration.group() in native
+
+
+def test_protocol_plus_the_matching_recipe_is_the_whole_procedure() -> None:
+    """protocol-plus-kind-is-complete, second half: the pair needs no third file."""
+    protocol_text = PROTOCOL.read_text(encoding="utf-8")
+    rows = _routing_rows(protocol_text)
+    recipes = {target for target in rows.values() if target != NO_RECIPE}
+    assert recipes, "the routing table names no recipe file"
+    for recipe in sorted(recipes):
+        path = REFERENCES / recipe
+        assert path.is_file(), path
+        text = path.read_text(encoding="utf-8")
+        assert "[`adversarial.md`](adversarial.md)" in text, recipe
+        siblings = {m.group("target") for m in _LINK.finditer(text)}
+        assert siblings <= {"adversarial.md", recipe}, (recipe, siblings)
 
 
 def test_every_artifact_type_is_routed_or_says_it_has_no_recipe() -> None:
@@ -248,8 +354,9 @@ def added_recipe(kind: str) -> str:
 # --- A5 boundary: no file hand-lists a routed recipe ------------------------
 
 def test_no_new_file_hand_lists_a_routed_recipe() -> None:
-    """Nothing outside the three allowed places writes a routed recipe's name
-    or the name of its test module.
+    """Nothing outside the three allowed places writes a recipe's name or the
+    name of its test module. An unrouted kind's names count too: they are what
+    a past removal would have left behind.
 
     A file that writes one would be left dangling by that kind's removal. The
     reference folder holds the routing table itself, a recipe's own test file
@@ -257,8 +364,8 @@ def test_no_new_file_hand_lists_a_routed_recipe() -> None:
     a commit already made. Everywhere else the count is zero, so a file that
     starts hand-listing one fails here.
     """
-    recipes = routed_recipes()
-    assert recipes, "the routing table names no recipe file"
+    assert routed_recipes(), "the routing table names no recipe file"
+    recipes = [*routed_recipes(), *(f"{RECIPE_STEM}{kind}.md" for kind in unrouted_types())]
     references = f"{REFERENCES.relative_to(ROOT)}/"
     hand_listing = {
         rel

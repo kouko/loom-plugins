@@ -306,6 +306,108 @@ def shape_violations(folder: Path) -> list[Violation]:
     return found
 
 
+# --- helper self-tests -----------------------------------------------------
+
+# A synthetic folder, so that no fixture here writes the name of a recipe the
+# routing table routes: such a name would be a hand-listed reference that the
+# removal of that kind would leave dangling.
+_ONE = f"{RECIPE_STEM}synthetic-one.md"
+_TWO = f"{RECIPE_STEM}synthetic-two.md"
+
+_PROTOCOL = (
+    "# Adversarial\n\nA shared rule long enough to be counted as one rule here.\n\n"
+    f"{ROUTING_HEADING}\n\n| Artifact type | Recipe file |\n|---|---|\n"
+    f"| `one` | [`{_ONE}`]({_ONE}) |\n| `two` | [`{_TWO}`]({_TWO}) |\n"
+    "| `three` | none |\n\n"
+    "## Recording\n\nRecord every attempt that failed to break anything at all.\n"
+)
+
+
+def _synthetic(folder: Path, *, protocol: str = _PROTOCOL) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / PROTOCOL_NAME).write_text(protocol, encoding="utf-8")
+    for name, heading in ((_ONE, "One"), (_TWO, "Two")):
+        (folder / name).write_text(
+            f"# Adversarial — {heading}\n\n"
+            f"Read it together with the shared protocol in [`{PROTOCOL_NAME}`]({PROTOCOL_NAME}).\n\n"
+            f"## {heading}\n\nAttack the {heading.lower()} artifact until something of it fails.\n",
+            encoding="utf-8",
+        )
+    return folder
+
+
+def test_prose_helper_drops_headings_and_table_rows_synthetic() -> None:
+    text = "# Title\n\nA rule.\n\n| Class | The question |\n|---|---|\n| Empty | does it? |\n"
+    assert _prose(text) == "A rule."
+    assert _rules("Too short.") == []
+    assert _rules("A sentence with enough words in it to count as a rule of its own.") == [
+        "A sentence with enough words in it to count as a rule of its own."
+    ]
+
+
+def test_section_helper_synthetic() -> None:
+    assert _sections("# T\n\nlead\n\n## A\n\nfirst\n\n## B\n\nsecond\n") == {
+        "A": "\nfirst\n",
+        "B": "\nsecond",
+    }
+    assert _sections("# T\n\nno sections here\n") == {}
+
+
+def test_routing_section_is_cut_out_synthetic() -> None:
+    cut = _without_routing(_PROTOCOL)
+    assert "## Recording" in cut and ROUTING_HEADING not in cut
+    assert _ONE not in cut
+    assert _without_routing("# T\n\n## Recording\n\nbody\n").count("## Recording") == 1
+
+
+def test_synthetic_folder_keeps_the_shape(tmp_path: Path) -> None:
+    folder = _synthetic(tmp_path / "synthetic")
+    assert shape_violations(folder) == []
+    assert sorted(p.name for p in recipe_files(folder)) == sorted([_ONE, _TWO])
+    assert routed_kinds(folder) == {_ONE: ("one",), _TWO: ("two",)}
+
+
+def test_synthetic_folder_rejects_each_broken_part(tmp_path: Path) -> None:
+    """Each part is broken once on the synthetic folder too, so the checker is
+    exercised on recipes that are nobody's real file."""
+    base = _synthetic(tmp_path / "synthetic")
+
+    dangling = _synthetic(tmp_path / "dangling")
+    (dangling / _ONE).write_text(
+        _read(dangling / _ONE).replace(f"({PROTOCOL_NAME})", "(adversarial-gone.md)"),
+        encoding="utf-8",
+    )
+    assert {v.part for v in shape_violations(dangling)} == {BACK_POINTER}
+
+    unrouted = _synthetic(tmp_path / "unrouted")
+    (unrouted / PROTOCOL_NAME).write_text(
+        _read(unrouted / PROTOCOL_NAME).replace(f"[`{_TWO}`]({_TWO})", NO_RECIPE),
+        encoding="utf-8",
+    )
+    assert {v.part for v in shape_violations(unrouted)} == {ROUTED}
+
+    two_kinds = _synthetic(tmp_path / "two-kinds")
+    (two_kinds / _ONE).write_text(
+        _read(two_kinds / _ONE) + "\n## Two\n\nAttack the two artifact until something fails.\n",
+        encoding="utf-8",
+    )
+    assert {v.part for v in shape_violations(two_kinds)} == {ONE_KIND}
+
+    copied = _synthetic(tmp_path / "copied")
+    (copied / _ONE).write_text(
+        _read(copied / _ONE) + f"\n{protocol_rules(base)[0]}\n", encoding="utf-8"
+    )
+    assert {v.part for v in shape_violations(copied)} == {PROTOCOL_RULE_IN_RECIPE}
+
+    addressed = _synthetic(
+        tmp_path / "addressed",
+        protocol=_PROTOCOL.replace(
+            "## Recording\n", "## Recording\n\nFor a `one` artifact, record the attempt twice.\n"
+        ),
+    )
+    assert {v.part for v in shape_violations(addressed)} == {KIND_RULE_IN_PROTOCOL}
+
+
 # --- A10 positive: every recipe keeps the shape -----------------------------
 
 def test_every_recipe_keeps_the_shape() -> None:

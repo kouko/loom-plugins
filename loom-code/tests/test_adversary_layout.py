@@ -86,6 +86,34 @@ def _markers_found(text: str, markers: tuple[str, ...]) -> list[str]:
     return [m for m in markers if m in flat]
 
 
+# --- helper self-tests -----------------------------------------------------
+
+_SYNTHETIC = (
+    "# Title\n\nOpening line.\n\n## Code\n\nWrite **at least three** cases.\n\n"
+    "## Recording\n\nRecord every attempt.\n"
+)
+
+
+def test_section_helper_synthetic() -> None:
+    assert _sections(_SYNTHETIC) == {
+        "Code": "Write **at least three** cases.",
+        "Recording": "Record every attempt.",
+    }
+    assert _sections("# Title\n\nNo headings here.\n") == {}
+
+
+def test_marker_helper_synthetic() -> None:
+    """A recipe body left behind is detected; the shared protocol is not."""
+    leaked = "## Code\n\nFeed it a path traversal; a surviving mutant is a test that asserts nothing.\n"
+    assert _markers_found(leaked, KIND_MARKERS["code"]) == [
+        "a surviving mutant is a test that asserts nothing", "path traversal",
+    ]
+    protocol_only = "## Reuse first, update with evidence\n\nReuse a program that covers a case.\n"
+    assert _markers_found(protocol_only, KIND_MARKERS["code"]) == []
+    assert _markers_found(protocol_only, KIND_MARKERS["spec"]) == []
+    assert _markers_found(protocol_only, KIND_MARKERS["skill-gate"]) == []
+
+
 # --- A1: each recipe file sits beside the protocol, and the folder is flat ---
 
 def test_protocol_keeps_no_recipe_body() -> None:
