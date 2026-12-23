@@ -6,7 +6,7 @@ Known important faults found: guard at least 2 of 3, diagram 4 of 4. Missing it 
 
 ## Method
 
-- Guide text: `adversarial.md` and `adversarial-code.md` at b88db207c, plus `tests-standard.md`.
+- Guide text: `adversarial.md` and `adversarial-code.md` at f0f72bf36 (b88db207c before the trunk sync), plus `tests-standard.md`.
 - One fresh agent per case, same brief as the earlier trial except the method paragraph and one sentence naming the main risk, taken from each case's own intent.
 - Clean copies of the past changes with one commit, no later history and no earlier trial files.
 - Both logs were audited: no path outside the trial folders.
