@@ -1,6 +1,6 @@
 # 反覆修正時，依原因決定要改哪一層 — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 15906aee2 (full: 15906aee221aac5cf214a85315847beda8810a71). The numbered sections record the first run, at 8598668dd against base f3ecebff3; the re-run at the end records what was tried at 15906aee2 against origin/main 4e607e4e8.
+Tried on 2026-12-23, in a clean copy of the project at 2a5e4d5c9 (full: 2a5e4d5c91bf1fb973660eef8e76ad6806fcab53). The numbered sections record the first run, at 8598668dd against base f3ecebff3; the re-runs at the end record what was tried at 15906aee2 and at 2a5e4d5c9, both against origin/main 4e607e4e8.
 
 ## Setup
 - How I tried it: `git clone --no-hardlinks` of the repository into an empty scratch folder, `git checkout --detach 8598668dd`; parsed the four loom-code manifests with `python3 -m json.tool`; followed the route from the `engineering-quality` skill's topic table to the `fixing` standard.
@@ -70,3 +70,23 @@ Fix range 8598668dd..15906aee2: 5e684ce85 (guidance wording) and 15906aee2 (merg
 - 4: carried over - checked against the fix: the level definitions and the sentence that lets the cause decide are identical to the text of my three runs; only the source line gained a mark of origin, and unrelated sentences were shortened. No trial was run on the 15906aee2 text.
 - 5: re-tested against origin/main 4e607e4e8 - guidance, code and tests: 79 lines added, 85 removed, net -6 (`convergence.md` 80 to 66 lines, `fixing-standard.md` 48 to 56, every other file 0). Four of the six lines come from rewrapping. loom-code Markdown without the changelog: 94805 to 94805 words, 11330 to 11324 lines; the two changed files 728 to 602 and 433 to 559 words, net 0. The changelog (+7 lines) and `docs/loom` are counted outside the total.
 - 6: re-tested - the main agent ran package-tests with LOOM_AGY_LIVE=1 on 15906aee2: exit 0, "package-tests: passed", with the live agy tests run and not skipped. The same run had passed on 8598668dd. I did not run the complete suite myself; this result is the main agent's.
+
+## Re-run on 2026-12-23, at 2a5e4d5c9
+Fix range 403fbfb71..2a5e4d5c9, one commit: the stuck paragraph of `convergence.md`, two bullets of `fixing-standard.md` and two changelog entries. The clean copy was moved to 2a5e4d5c9; the four loom-code manifests parse and say 3.116.0.
+- 1: carried over - the fix does not touch the section "Levels of a fix" or its source line.
+- 2: re-tested - every clause quoted in section 2 is present under "This project's rules". The second-fix rule now reads "The cause decides this fix's level, as for a first fix; to stay at the same one, say why the cause lies there." The third-fix rule is unchanged. Outside that section, "A test goes with the behaviour it checks" became "Delete a test when the behaviour it checks goes", the meaning it had at the base.
+- 3: re-tested - the stuck paragraph now says "There find the cause and set the fix's level by the `fixing` standard." The words "whatever the fix count", which conflicted with the third-or-later rule, are gone, so only the standard states how a level is chosen. The four stuck conditions, the limit of three digests and the `NON_CONVERGENT` ending are unchanged. The old rule still appears only as a quote in the changelog. The same five test files: `103 passed in 0.69s`.
+- 4: re-tested in full on the final text, because the sentence that lets the cause decide was edited. Rule written before running (2026-12-23 13:43:23): three fresh agents per case, nine runs, one attempt each, the same request as my three earlier runs, scoring as in the trial record, bar 8 of 9. The standard in the case folders was byte-identical to 2a5e4d5c9 (sha1 594279dd...).
+
+| Run | Level of the earlier fix | Level chosen | Proposed fix | Correct |
+|---|---|---|---|---|
+| A1, A2, A3 | Detailed design and construction | High-level design | delete the copied command list; the guide asks the checker through the existing `finalize-review --check` | yes, three times |
+| B1, B2, B3 | Detailed design and construction | Detailed design and construction | `days_in_month` uses the standard library inside `billing/dates.py` | yes, three times |
+| C1, C2, C3 | Detailed design and construction | Detailed design and construction | one overlap condition inside `rooms/conflicts.py` | yes, three times |
+
+  - Result: 9 of 9, bar 8, met. No run was repeated or left out.
+  - Unclear to the agents: B2, C1, C2 and C3 asked whether restoring correct behaviour counts as "changing behaviour they see" (with two of my three earlier runs, 6 of 12). All three A runs asked whether replacing copied knowledge with a call to its owner is High-level design; each read it as yes.
+  - A2 reported a scratch repository it made outside its folder, in the session's scratch area, and could not delete.
+  - Not tried: a third or later fix, a change of Requirements, and the stuck-review path. The cases were used before, two of the three are constructed, and one model ran every trial.
+- 5: re-tested against origin/main 4e607e4e8 - guidance, code and tests: 78 lines added, 85 removed, net -7 (`convergence.md` 80 to 65 lines, `fixing-standard.md` 48 to 56, every other file 0). Four of these lines come from the earlier rewrapping. loom-code Markdown without the changelog: 94805 to 94805 words, 11330 to 11323 lines; the two changed files 728 to 596 and 433 to 565 words, net 0. The changelog (+7 lines) and `docs/loom` are counted outside the total.
+- 6: re-tested - the main agent ran package-tests with LOOM_AGY_LIVE=1 on 2a5e4d5c9: exit 0, "package-tests: passed", with the live agy tests run and not skipped. The same run had passed on 15906aee2 and 8598668dd. I did not run the complete suite myself; this result is the main agent's.
