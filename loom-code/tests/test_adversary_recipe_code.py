@@ -3,14 +3,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from prose_pin import has_negation
-
 RECIPE = Path(__file__).resolve().parents[2] / "loom-code/skills/build/references/adversarial-code.md"
+# Accepted cost: renaming or adding a class means updating this set.
+CLASSES = {"Empty and absent", "Boundary", "Hostile input", "Wrong order", "Failure of a dependency"}
 
 
 def test_recipe_table_keeps_every_case_class() -> None:
-    """Five classes to draw cases from; the count is checked, not their wording."""
-    _, header, rest = RECIPE.read_text(encoding="utf-8").partition("| Class | The question |\n|---|---|\n")
+    """Exact names, in any order: a class switched off in any words is a changed name."""
+    _, _, rest = RECIPE.read_text(encoding="utf-8").partition("| Class | The question |\n|---|---|\n")
     rows = rest.split("\n\n", 1)[0].splitlines()
-    assert header and len(rows) >= 5, rows
-    assert not [row for row in rows if has_negation(row.split("|")[1])], rows
+    assert {row.split("|")[1].strip() for row in rows} == CLASSES

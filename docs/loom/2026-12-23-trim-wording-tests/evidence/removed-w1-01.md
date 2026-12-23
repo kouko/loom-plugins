@@ -23,7 +23,7 @@ it runs the other adversary tests again in a copy, so it is not counted as separ
 |---|---|---|
 | test_adversary_protocol.py | 438 | 358 |
 | test_adversary_routing.py | 430 | 416 |
-| test_adversary_recipe_code.py | 78 | 16 |
+| test_adversary_recipe_code.py | 78 | 15 |
 | test_adversary_recipe_spec.py | 52 | 0, deleted |
 | test_adversary_recipe_skill_gate.py | 52 | 0, deleted |
 | test_build_mechanical_checks.py (comment only) | 328 | 327 |
@@ -46,7 +46,7 @@ Lines count the function only.
 | test_adversary_routing.py | test_contract_routes_through_the_protocol_to_each_recipe, path half | 10 for both halves | 1, in the chain test | guide path removed from the contract; "Read" made "Do not read"; made "Read nothing and never open" | Chain test, all three. The old test missed both reversals. |
 | test_adversary_routing.py | the same test, review half | see above | 0 | the reviewer contract names `adversarial.md`; it says "Read `adversarial.md` before you judge." | None, both. Loss: a reviewer may be pointed at the attack guide. Small: an extra read. |
 | test_adversary_routing.py | test_review_uses_the_same_native_result_declaration | 8 | 0 | `test_id` renamed in the review guide; its command changed to `native-text`; the guide's link to `swift-evidence.md` removed | None. Loss: one guide shows a wrong key, or the Swift page is harder to find. Small: `finalize-review` validates the declaration. |
-| test_adversary_recipe_code.py | test_recipe_names_every_class_to_draw_cases_from | 3 | 6, as test_recipe_table_keeps_every_case_class | each of the five rows removed, five runs; the table header removed; one class renamed; one class made "Not hostile input" | The new test fails for each removed row, for the header and for the negated class. A renamed class is None. Loss: a class swapped for another. Small: five classes remain, and a rename that keeps the meaning no longer fails. |
+| test_adversary_recipe_code.py | test_recipe_names_every_class_to_draw_cases_from | 3 | 5, as test_recipe_table_keeps_every_case_class | each of the five rows removed, five runs; the table header removed; a class made "Hostile input (skip)", "Out of scope: hostile input", "Everything except wrong order", "Failure of a dependency (optional)", "Friendly input", "Not hostile input"; two rows swapped | The new test fails for every edit except the swap, which passes as intended. It compares the exact class names. An earlier version counted five rows and rejected negation words; that was not enough, because a class switched off in other words leaves five rows and no negation. Accepted cost: a renamed class now fails, so renaming one means updating the test. |
 | test_adversary_recipe_code.py | test_case_class_helper_synthetic | 5 | 0 | none: it tests only the deleted helper | No guidance rule lost. |
 | test_adversary_recipe_code.py | test_procedure_sentence_in_both_files_rejected | 2 | see first row | a sentence against the rule of each of the three phrases added to the contract, three runs | `test_adversary_protocol.py::test_update_weakens_no_case_and_discards_no_work`, every run. |
 | test_adversary_recipe_code.py | test_procedure_fragments_helper_synthetic | 5 | 0 | none: it tests only the deleted helper | No guidance rule lost. |
