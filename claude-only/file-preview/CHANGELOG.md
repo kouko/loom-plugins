@@ -4,6 +4,10 @@ All notable changes to the file-preview plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.5] — 2026-12-23 — Remove duplicate adversarial tests
+
+- Adversarial tests that duplicated another test were removed. The preview itself is unchanged.
+
 ## [0.2.4] — 2026-12-23 — view buttons stay at the top while scrolling in the terminal
 
 - In the terminal, the three view buttons (`Content`, `Diff: uncommitted`, `Diff: branch vs main`) now stay at the top of the preview pane while you scroll; before, they scrolled away with the content.

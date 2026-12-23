@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from sync_codex_manifests import CLAUDE_ONLY  # noqa: E402
 
 PLUGIN = REPO / "claude-only/file-preview"
-CURRENT = "0.2.4"
+CURRENT = "0.2.5"
 SHARED = {"loom-code", "loom-design", "loom-workflow"}
 
 

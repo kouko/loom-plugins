@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.118.1] — 2026-12-23 — Remove duplicate and dead adversarial tests
+
+- Adversarial tests that duplicated another test or could not fail were removed. Behaviour and guidance are unchanged.
+
 ## [3.118.0] — 2026-12-23 — Dispatch guide in work order, failure rules on demand
 
 - The guide an agent reads before a dispatch, `dispatch-profile.md`, is 504 words instead of 871 and follows the work: judge the task, fill in the event, run the resolver, apply the result.

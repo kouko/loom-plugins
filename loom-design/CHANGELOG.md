@@ -12,6 +12,10 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.35.1] — 2026-12-23 — Remove duplicate and dead adversarial tests
+
+- Adversarial tests that duplicated another test or could not fail were removed. Behaviour and guidance are unchanged.
+
 ## [2.35.0] — 2026-12-23 — Read write-spec in step order
 
 - The write-spec entry follows the run: intake, write, confirm, hand off. The drafting rules now sit in Step 2, before the confirmation step, still inside their gate.
