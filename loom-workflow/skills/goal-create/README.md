@@ -30,7 +30,10 @@ This skill drafts a goal for the current run when invoked by name.
   when `ProposeGoal` is unavailable, the condition cannot be shortened
   faithfully, or the host rejects it or returns an error, the skill provides
   one complete manual `/goal` command and states that submitting it replaces
-  any active Goal.
+  any active Goal. After approval is requested, the skill reports the Goal as
+  waiting for approval until the host reports an approval, decline or error,
+  and as not active when the host reports that the user declined; neither case
+  gets a manual command.
 
 This README is a human-facing overview. `SKILL.md` in this folder is the
 operational contract — the source SESSION mode and both reference files
