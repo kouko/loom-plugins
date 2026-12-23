@@ -110,14 +110,6 @@ acknowledged each one. An accepted suggestion or `ask` answer uses
 `{"kind":"accepted-selection","selection":"<executor>","target":"<review target>"}`
 as its source.
 
-## Check the record
-
-The [Execute](#execute) options with `--check-consent` and no packet only check
-the record and options: they name the first failing field, launch nothing and
-grant no authorization. The script checks required source fields and their
-binding to the selected executor, review root, disclosures, model, and effort;
-the quote remains audit evidence.
-
 ## Re-evaluate before each script call
 
 Immediately before each owner call to the script for discovery or execution,
@@ -143,6 +135,14 @@ observation, not a promise that the account has entitlement or quota.
 The selected model's provider family must match the requested independent
 vendor family. Unknown model families require another explicit choice.
 Do not guess.
+
+## Check the record
+
+The [Execute](#execute) options with `--check-consent` and no packet only check
+the record and options: they name the first failing field, launch nothing and
+grant no authorization. The script checks required source fields and their
+binding to the selected executor, review root, disclosures, model, and effort;
+the quote remains audit evidence.
 
 ## Execute
 
