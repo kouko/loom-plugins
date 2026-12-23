@@ -8,7 +8,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - goal-create: on Claude Code, each activation outcome now has one report and one action, in one table. A Goal still waiting for approval is reported as waiting, with no manual `/goal` command, even when the user is silent or changes topic. Before, the same outcome could also be treated as a failure, so the Goal could be set twice.
 - goal-create: a declined proposal is reported as not active and gives no manual command. The complete condition shown earlier can still be copied.
-- goal-create: the manual `/goal` command is given only when `ProposeGoal` is unavailable, the condition cannot be shortened faithfully to 500 characters, or the host rejects it. The three READMEs say the same.
+- goal-create: the manual `/goal` command is given only when `ProposeGoal` is unavailable, the condition cannot be shortened faithfully to 500 characters, or the host rejects it or returns an error. The three READMEs say the same.
 - Not verified: the real approval dialog was not exercised. The published tool types do not show how the host reports a later approval or decline.
 
 ## [5.40.0] — 2026-12-22 — Read less for everyday commits, replies and handoffs

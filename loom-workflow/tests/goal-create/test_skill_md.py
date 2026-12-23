@@ -237,15 +237,15 @@ def test_session_activation_rules_are_one_registered_gate():
 
 def test_claude_activation_table_gives_each_outcome_one_report_and_action():
     text = (SKILL_DIR / "references" / "claude-activation.md").read_text(encoding="utf-8")
+    block = re.split(r"\n\s*\n", text[text.index("| Outcome |"):], maxsplit=1)[0]
     table = [
         [_normalize_ws(cell) for cell in line.strip().strip("|").split("|")]
-        for line in text.splitlines()
-        if line.lstrip().startswith("|")
+        for line in block.splitlines()
     ]
     assert table == [
         ["Outcome", "Report", "Manual command"],
         ["---", "---", "---"],
-        ["Result has `askUser: false`, or the user approved", "active", "no"],
+        ["Result has `askUser: false`, or the host reports that the user approved", "active", "no"],
         [
             "Result has `askUser: true`, and no approval, decline or host error has"
             " been seen, even if the user is silent or changes topic",
@@ -255,7 +255,7 @@ def test_claude_activation_table_gives_each_outcome_one_report_and_action():
         ["User declined", "not active", "no"],
         [
             "No `ProposeGoal`, no faithful proposal within 500 characters, or the"
-            " host rejected it",
+            " host rejected it or returned an error",
             "not active",
             "yes",
         ],
