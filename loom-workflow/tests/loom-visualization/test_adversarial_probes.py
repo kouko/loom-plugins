@@ -28,6 +28,17 @@ VALIDATOR = HERE.parents[2] / "tests" / "mermaid" / "validate_mermaid.mjs"
 
 # ---------- detect_client ----------
 
+@pytest.mark.parametrize("env", [
+    {"CLAUDECODE": "1 "},
+    {"CLAUDECODE": "1", "CLAUDE_CODE_ENTRYPOINT": "../../etc/passwd\nmermaid=true"},
+    {"CLAUDECODE": "1", "CODEX_THREAD_ID": "x", "GEMINI_CLI": "1"},
+    {"CLAUDECODE": "\u0661"},  # Arabic-Indic digit one
+])
+def test_detect_client_hostile_env_mermaid_never_true(env):
+    """No environment value, however malformed, may switch mermaid on."""
+    assert detect(env)["mermaid"] is False
+
+
 def test_detect_client_whitespace_marker_not_claude_code():
     """CLAUDECODE='1 ' is not an exact marker, so the client is not Claude Code."""
     assert detect({"CLAUDECODE": "1 "})["client"] == "unknown"
@@ -117,6 +128,11 @@ def test_render_cot_html_unclosed_fence_contained_in_code():
     assert rch.leftover_markdown(out) == []
 
 
+def test_render_cot_html_leftover_heading_inside_tag_detected():
+    """A literal heading marker that survived into a paragraph is reported."""
+    assert rch.leftover_markdown("<p>## not converted</p>") != []
+
+
 def test_render_cot_html_deep_nested_list_no_crash():
     """A 400-level nested list renders without raising."""
     rch.render_body("".join("  " * i + "- a\n" for i in range(400)))
@@ -146,6 +162,12 @@ def test_validate_mermaid_empty_block_fails(tmp_path):
 def test_validate_mermaid_init_directive_only_fails(tmp_path):
     """A block holding only an init directive is a failure."""
     assert _validate(tmp_path, '```mermaid\n%%{init: {"theme":"dark"}}%%\n```\n').returncode == 1
+
+
+def test_validate_mermaid_indented_bad_fence_fails(tmp_path):
+    """An indented fence around a broken diagram is still parsed and fails."""
+    text = "    ```mermaid\n    flowchart TD\n    A -> B\n    ```\n"
+    assert _validate(tmp_path, text).returncode == 1
 
 
 def test_validate_mermaid_no_blocks_fails(tmp_path):

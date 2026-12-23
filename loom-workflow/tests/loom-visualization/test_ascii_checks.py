@@ -150,6 +150,9 @@ def test_cjk_row_sized_by_char_count_is_flagged():
     assert len(issues) >= 1
     flagged_line_numbers = {ln for ln, _col, _msg in issues}
     assert 3 in flagged_line_numbers
+    # One extra padding cell (width 9 against 8) is already drift.
+    lines[2] = "│ 中文  │"
+    assert [ln for ln, _col, _msg in table_find_issues(lines)] == [3]
 
 
 def test_display_width_aligned_table_has_no_issues():
@@ -444,6 +447,9 @@ def test_side_by_side_boxes_each_checked_in_its_own_columns():
         "└────┘",
     ]
     assert [(ln, col) for ln, col, _msg in nodes_find_issues(boxes)] == [(3, 7)]
+    # A layer label left of the box does not hide the same defect.
+    labelled = ["mart ┌────┐", "     │ B  │", "     ├────┤", "     └────┘"]
+    assert [(ln, col) for ln, col, _msg in nodes_find_issues(labelled)] == [(3, 5)]
 
 
 def test_nodes_issue_tuple_shape():
@@ -482,6 +488,8 @@ def test_prose_pipe_over_v_word_no_issue():
     assert analyze("see ^x\n    | y")[1] == []
     # A v beside a ^ is an arrowhead, not a word: the ^ still caps its lane.
     assert analyze("A\n|B\nv^\nC|\n D")[1] == []
+    # So are two v side by side.
+    assert analyze("AB\n||\nvv\nCD")[1] == []
     # A word letter v or ^ ends a stem like any label, below or above it.
     box = "+-------+\n| build |\n+---+---+\n"
     assert analyze(box + "    |\n    via ssh")[1] == []

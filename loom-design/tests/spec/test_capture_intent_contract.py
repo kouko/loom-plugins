@@ -167,6 +167,7 @@ def test_returning_brief_skips_only_the_offer() -> None:
     offer = _flat(_section(
         (SKILL.parent / "references/interview.md").read_text(encoding="utf-8"), "## New idea"))
     assert re.search(r"brief or result skips only the offer", offer)
+    assert "A request that brings a concept prototype brief" in offer
     assert re.search(r"still asks any required question the brief leaves unanswered", offer)
     assert "straight to drafting" not in offer
     assert re.search(r"one exception to asking only for missing required fields", offer)

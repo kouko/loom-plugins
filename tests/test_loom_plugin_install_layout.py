@@ -1159,3 +1159,4 @@ def test_codex_card_falls_back_to_full_card(tmp_path: Path, claude_config: str) 
 
     proc = _run_hook_command(codex_command, "PLUGIN_ROOT", root, home, consumer)
     assert _card_context(proc) == _card_text(root, "trigger-card.md")
+    assert _codex_output_problems(proc.stdout) == []

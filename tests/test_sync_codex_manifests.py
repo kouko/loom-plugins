@@ -66,6 +66,7 @@ def _stale_codex() -> dict:
         "license": "MIT",
         "keywords": ["a"],
         "skills": "./skills/",
+        "hooks": "./hooks/hooks-codex.json",
         "interface": _interface(),
     }
 
@@ -100,6 +101,7 @@ def test_sync_copies_shared_fields_preserving_interface(tmp_path):
     written = json.loads(_codex_path(plugin).read_text(encoding="utf-8"))
     for field in SHARED_FIELDS:
         assert written[field] == _claude_ssot()[field], f"{field} not synced from SSOT"
+    assert written["hooks"] == "./hooks/hooks-codex.json"  # Codex-only key kept
     # interface block byte-identical (preserved verbatim, not merged with SSOT)
     assert written["interface"] == interface_before
     assert written["interface"] == _interface()
@@ -492,13 +494,14 @@ def test_drifted_root_manifest_fails_check(tmp_path):
     assert _agy_path(plugin).read_text(encoding="utf-8") == before
 
 
-def test_root_manifest_extra_key_is_drift(tmp_path):
+@pytest.mark.parametrize("key", ["skills", "hooks"])
+def test_root_manifest_extra_key_is_drift(tmp_path, key):
     import sync_codex_manifests as m
 
     plugin = _build_plugin(tmp_path / "demo-plugin", _claude_ssot(), _stale_codex())
     m.sync_agy_manifest(plugin)
     extra = json.loads(_agy_path(plugin).read_text(encoding="utf-8"))
-    extra["skills"] = "./skills/"
+    extra[key] = f"./{key}/"
     _agy_path(plugin).write_text(json.dumps(extra, indent=2) + "\n", encoding="utf-8")
 
     assert m.sync_agy_manifest(plugin, check=True) is False
@@ -517,6 +520,8 @@ def test_all_check_fails_on_drifted_or_missing_root_manifest(tmp_path):
     missing = _run_all(["--check"], tmp_path)
     assert missing.returncode != 0 and "MISSING" in missing.stderr, missing.stderr
     assert "Traceback" not in missing.stderr
+    # The single-plugin check (the edit hook) tolerates an absent root manifest.
+    assert _run(["--check"], dirs["loom-design"]).returncode == 0
 
 
 def test_codex_manifests_unchanged_by_root_manifest_sync(tmp_path):

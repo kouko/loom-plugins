@@ -87,6 +87,17 @@ def test_visualization_card_unrecognised_host_form_claude_shape_exit0(tmp_path, 
     assert set(data) == {"hookSpecificOutput", "additional_context", "additionalContext"}
 
 
+def test_visualization_card_codex_assets_missing_empty_context_exit0(tmp_path):
+    """A hook copied away from its assets with no plugin-root env still exits 0
+    with the single Codex key (empty context, never a traceback)."""
+    lonely = tmp_path / "plugin" / "hooks" / "visualization-card"
+    lonely.parent.mkdir(parents=True)
+    lonely.write_bytes(HOOK.read_bytes())
+    proc = _run(["--host=codex"], _env(tmp_path), hook=lonely)
+    assert _codex_payload(proc) == ""
+    assert proc.stderr == b""
+
+
 def _base_hook(tmp_path):
     shown = subprocess.run(["git", "-C", str(PLUGIN_ROOT), "show",
                             f"{BASE}:loom-workflow/hooks/visualization-card"],

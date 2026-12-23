@@ -213,6 +213,8 @@ The file package.json has config
         '/home/user/project/src/index.ts:12',
         '/home/user/project/筆記.md:3',
       ])
+      // A CJK full stop ends a hash line reference.
+      deepStrictEqual((await findFileRefs('see src/index.ts#L5。', cwd, stat)).map(r => r.line), [5])
     })
 
     test('backtick path followed by CJK punctuation inside the span', async () => {

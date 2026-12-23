@@ -62,6 +62,14 @@ def test_visualization_card_deeply_nested_installed_json_prints_full_card(tmp_pa
     assert _run(config, project) == FULL
 
 
+def test_visualization_card_huge_installed_json_prints_full_card(tmp_path):
+    """A ~20 MB installed_plugins.json without the toolkit yields the full card."""
+    config, project = _dirs(tmp_path)
+    plugins = {f"p{i}@m": [{"scope": "user", "pad": "x" * 200}] for i in range(90000)}
+    _write(config / "plugins" / "installed_plugins.json", {"plugins": plugins})
+    assert _run(config, project) == FULL
+
+
 @pytest.mark.parametrize("plugins", [[KEY], "ascii-graph-toolkit@x", None, 7])
 def test_visualization_card_non_dict_plugins_prints_full_card(tmp_path, plugins):
     """A non-object `plugins` value yields the full card."""

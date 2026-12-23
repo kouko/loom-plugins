@@ -35,6 +35,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -191,8 +192,9 @@ def _link(root: Path, path: str, target: str) -> None:
         ("loom-code/skills/x/assets/sub/f.md", False),
         ("loom-code/skills/x/scripts/node_modules/f.js", True),
         ("loom-code/skills/x/assets/sub/\nf.md", True),
+        ("loom-code/skills/x/scripts/node_modules/pkg/index.js", True),
     ],
-    ids=["uncommitted", "force-added-ignored-dir", "newline-leading-name"],
+    ids=["uncommitted", "force-added-ignored-dir", "newline-leading-name", "two-levels-down"],
 )
 def test_nested_path_fails(tmp_path, nested, committed):
     repo = _git_repo(tmp_path)
@@ -231,6 +233,30 @@ def test_nested_git_repository_fails(tmp_path, outer_committed, repository, inne
     with pytest.raises(AssertionError) as failure:
         assert_skill_folders_flat(repo)
     assert nested in str(failure.value)
+
+
+def test_nested_git_repository_without_a_commit_fails(tmp_path):
+    repo = _git_repo(tmp_path)
+    nested = "loom-code/skills/x/assets/vendor"
+    _git_repo(repo / nested)
+    _write(repo / nested / "f.md")
+
+    with pytest.raises(AssertionError) as failure:
+        assert_skill_folders_flat(repo)
+    assert nested in str(failure.value)
+
+
+@pytest.mark.parametrize("committed", [True, False], ids=["committed", "staged"])
+def test_removed_nested_folder_passes(tmp_path, committed):
+    repo = _git_repo(tmp_path)
+    _write(repo / "loom-code/skills/x/assets/sub/f.md")
+    if committed:
+        _commit_all(repo)
+    else:
+        subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+    shutil.rmtree(repo / "loom-code/skills/x/assets/sub")
+
+    assert_skill_folders_flat(repo)
 
 
 @pytest.mark.parametrize("committed", [False, True], ids=["untracked", "staged"])
@@ -313,7 +339,8 @@ def test_flat_ignored_and_non_plugin_paths_pass(tmp_path):
     _write(repo / "loom-code/skills/x/SKILL.md")
     _write(repo / "loom-code/skills/x/assets/f.md")
     _write(repo / "loom-code/skills/x/assets/cache/f.md")
-    _write(repo / "tests/skills/x/assets/sub/f.md")
+    for folder in ("tests", "docs", "scripts"):
+        _write(repo / folder / "skills/x/assets/sub/f.md")
     _git_repo(repo / "loom-code/skills/y")
     _write(repo / "loom-code/skills/y/references/f.md")
     _commit_all(repo / "loom-code/skills/y")
