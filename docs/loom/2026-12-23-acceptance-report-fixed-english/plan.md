@@ -1,5 +1,5 @@
 # Name the acceptance report words that stay English — plan
-intent: 2026-12-23-acceptance-report-fixed-english@d9d8f8288
+intent: 2026-12-23-acceptance-report-fixed-english@09ee40c44
 charter: 1.1
 
 ## Current State Evidence
