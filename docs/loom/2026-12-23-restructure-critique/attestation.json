@@ -1,0 +1,109 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-restructure-critique",
+  "content_digest": "2b87f7e713863bf25e61b6ccfb328f9f8440458f",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "d4f5043db297513c7e88f716a9228d5072086984",
+        "ran_at": "2026-12-23T10:18:30.675935+00:00",
+        "content_digest": "2b87f7e713863bf25e61b6ccfb328f9f8440458f"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "three findings in rule wording, all fixed; outcomes depend on model judgement, so a test would only pin prose"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "crit-review-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-workflow/skills/critique/references/complexity.md :: The code part decides whether the total grows; report the other beside it.",
+          "text": "issue (non-blocking): Guidance growth beside a small code cut can still count as 'smaller'.",
+          "fix": "Append: 'if the guidance part grows, name that growth as a trade-off in the verdict.'"
+        },
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-workflow/skills/critique/SKILL.md :: A missing measurement alone does not qualify; weigh it in the verdict.",
+          "text": "issue (non-blocking): An untested forecast fits both categories.",
+          "fix": "Replace with: 'A stated need whose size is merely unmeasured does not qualify; weigh it in the verdict.'"
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-design/skills/capture-intent/SKILL.md :: Never paste critique's full response, its mindset or",
+          "text": "issue (non-blocking): It describes the old response shape.",
+          "fix": "Reword to 'Never paste critique's full response or its step-by-step shape'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/2026-12-23-restructure-critique/evidence/acceptance-test-evidence.md :: nit, `dogfood-comparison.md` lines 6 and 7",
+          "text": "issue (non-blocking): It and the 'Limit of the record' bullet quote wording removed in e97c8a1a6.",
+          "fix": "Add to both places: 'corrected in e97c8a1a6', or list it as a PR follow-up."
+        }
+      ]
+    },
+    {
+      "reviewer": "crit-review-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "8004df51789d92bcc3b06b5725d487f52f9e2b9d",
+  "tested_commit": "d4f5043db",
+  "reviewed_commit": "bba39adea462b08f3c271570a73c79e285b4841c",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "partly"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}
