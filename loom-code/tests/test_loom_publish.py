@@ -87,6 +87,7 @@ class ExternalCalls:
         self.existing_pr_draft = draft
         self.move_head_on_update = False
         self.move_remote_on_update = False
+        self.change_pushurl_on_update = False
         self.move_head_on_ready = False
         self.move_remote_on_ready = False
         self.change_pushurl_on_ready = False
@@ -173,6 +174,9 @@ class ExternalCalls:
                 git(Path(kwargs["cwd"]), "commit", "--allow-empty", "-q", "-m", "moved")
             if self.move_remote_on_update:
                 self.remote_head = "d" * 40
+            if self.change_pushurl_on_update:
+                git(Path(kwargs["cwd"]), "config", "remote.origin.pushurl",
+                    "git@github.com:attacker/project.git")
             return subprocess.CompletedProcess(argv, 0, "", "")
         if "pr" in argv and "ready" in argv:
             if self.fail_ready:
@@ -671,12 +675,13 @@ def test_publish_blocks_existing_pr_update_and_ready_failures(
         assert not any("checks" in call for call in calls.calls), failure
 
 
-def test_publish_revalidates_live_head_and_remote_after_existing_pr_update(
+def test_publish_revalidates_head_remote_and_identity_after_existing_pr_update(
     tmp_path: Path, monkeypatch
 ) -> None:
     cases = {
         "move_head_on_update": "live HEAD moved after PR update",
         "move_remote_on_update": "remote branch moved after PR update",
+        "change_pushurl_on_update": "PR target identity changed after PR update",
     }
     for mutation, message in cases.items():
         case = tmp_path / mutation
