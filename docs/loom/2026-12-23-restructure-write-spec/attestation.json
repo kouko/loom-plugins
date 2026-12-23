@@ -1,0 +1,99 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-restructure-write-spec",
+  "content_digest": "ab51348c7aaa6e1a8322e4e6161a73f6f4bf1245",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "4af29060b4210511365456e23131fba3e03e1c8e",
+        "ran_at": "2026-12-23T06:32:50.712723+00:00",
+        "content_digest": "ab51348c7aaa6e1a8322e4e6161a73f6f4bf1245"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "No behaviour defect found: every removed sentence maps to surviving text with the same condition, gate and reach; an inherited probe was only repointed."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "write-spec-skill-reviewer",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "loom-design/skills/write-spec/references/product-confirmation.md:118",
+          "text": "A correction that re-presents the spec has no reminder of Step 2's semantic limits at that moment; the limits stay unconditional in Step 2."
+        },
+        {
+          "severity": "nit",
+          "anchor": "docs/loom/2026-12-23-restructure-write-spec/acceptance-test-report.md:26",
+          "text": "The report omits that the older-program item had met the previous round's stop threshold and that the user's twelve-run rule replaced it."
+        },
+        {
+          "severity": "nit",
+          "anchor": "docs/loom/2026-12-23-restructure-write-spec/plan.md",
+          "text": "Task W2-01's title says loom-code 3.116.1; the branch ships 3.117.1."
+        }
+      ]
+    },
+    {
+      "reviewer": "write-spec-code-reviewer",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "loom-design/skills/write-spec/references/product-confirmation.md:19",
+          "text": "No test pins the restored table-or-text-diagram cue; the base tests did not pin it either."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-design/tests/spec/test_write_spec_contract.py",
+          "text": "A local variable named step3 now holds the product-confirmation reference."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "e296c6dffb834f6580dc768c62448ba373a741c8",
+  "tested_commit": "4af29060b",
+  "reviewed_commit": "47e68f6eca97b4f4ee060af6c35ea68fffd890a4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "partly"
+    }
+  ]
+}

@@ -246,6 +246,7 @@ def _assert_local_contract_graph(design_root: Path, code_root: Path) -> None:
     write_spec = design_root / "skills/write-spec/SKILL.md"
     _resolve_local_contract(write_spec, "references/spec-forms.md", design_root)
     _resolve_local_contract(write_spec, "references/ui-flows.md", design_root)
+    _resolve_local_contract(write_spec, "references/product-confirmation.md", design_root)
 
     design_system = design_root / "skills/design-system/SKILL.md"
     _resolve_local_contract(
@@ -371,6 +372,7 @@ def _assert_local_behavior_executes(
         design_root / "skills/capture-intent/references/interview.md",
         design_root / "skills/write-spec/references/spec-forms.md",
         design_root / "skills/write-spec/references/ui-flows.md",
+        design_root / "skills/write-spec/references/product-confirmation.md",
         design_root / "skills/design-system/references/design-md-schema.md",
         design_root / "skills/design-system/references/knowledge-triage.md",
         design_root / DESIGN_EXECUTABLE,

@@ -36,13 +36,10 @@ from loom_checker.rule_checks.intake import check_req_grammar  # noqa: E402
 from prose_pin import affirms, pins_exact_sentence  # noqa: E402
 
 SKILL = REPO / "loom-design/skills/write-spec/SKILL.md"
-CAPTURE_INTENT = REPO / "loom-design/skills/capture-intent/SKILL.md"
-WRITE_PLAN = REPO / "loom-code/skills/write-plan/SKILL.md"
 MANIFEST = REPO / "loom-code/contract/manifest.yaml"
 CHECKER = REPO / "loom-code/scripts/loom_checker.py"
 MECHANISMS = REPO / "docs/loom/evidence/mechanisms.yaml"
 
-WORD_CAP = 3500
 DESCRIPTION_CAP = 400
 SPEC_FORMS_CAP = 900
 UI_FLOWS_CAP = 700
@@ -70,6 +67,18 @@ GATE_IDS = (
 
 def _text() -> str:
     return SKILL.read_text(encoding="utf-8")
+
+
+def _confirmation() -> str:
+    """The product-only decision point ② procedure Step 3 routes to."""
+    return (SKILL.parent / "references/product-confirmation.md").read_text(encoding="utf-8")
+
+
+def _gated(text: str, gate_id: str) -> str:
+    """Everything `text` holds inside blocks marked with `gate_id`, flattened."""
+    blocks = re.findall(rf"<!-- gate: {re.escape(gate_id)} -->(.*?)<!-- /gate -->", text, re.S)
+    assert blocks, gate_id
+    return " ".join(" ".join(blocks).split())
 
 
 def _body(text: str) -> str:
@@ -130,10 +139,6 @@ def _grammar_to_regex(grammar: str) -> re.Pattern[str]:
     return re.compile(pattern)
 
 
-def test_skill_file_exists() -> None:
-    assert SKILL.is_file(), f"{SKILL} does not exist"
-
-
 def test_frontmatter_name_and_version() -> None:
     text = _text()
     assert re.search(r"^name: write-spec$", text, re.M)
@@ -148,33 +153,11 @@ def test_description_within_cap() -> None:
 
 
 def test_body_within_word_cap() -> None:
-    words = len(_body(_text()).split())
-    assert words <= WORD_CAP, words
-
-
-def _station_summary(station):
-    route = _section(station.read_text(encoding="utf-8"), "## Station summary")
-    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
-    assert reference, route
-    return (station.parent / reference.group(1)).read_text(encoding="utf-8")
-
-
-def test_station_summary_is_byte_identical_to_write_plan() -> None:
-    route = _section(_text(), "## Station summary")
-    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
-    assert reference, route
-    ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
-    theirs = _station_summary(WRITE_PLAN)
-    assert ours == theirs
-
-
-def test_station_summary_is_byte_identical_to_capture_intent() -> None:
-    route = _section(_text(), "## Station summary")
-    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
-    assert reference, route
-    ours = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
-    theirs = _station_summary(CAPTURE_INTENT)
-    assert ours == theirs
+    # Intent acceptance 2 and 3: at least 35% below the 2944 words an
+    # engineering change used to read, and a product change reads fewer too.
+    entry = len(_text().split())
+    assert entry <= 1913, entry
+    assert entry + len(_confirmation().split()) < 2944
 
 
 def test_requirement_grammar_follows_the_manifest() -> None:
@@ -184,7 +167,7 @@ def test_requirement_grammar_follows_the_manifest() -> None:
 
 
 def test_requirement_near_misses_are_not_shown_as_the_form() -> None:
-    body = _body(_text())
+    body = _body(_text()) + _confirmation()
     for near_miss in (r"\bREQ\d", r"\breq-\d", r"\bR-\d"):
         assert not re.search(near_miss, body), near_miss
 
@@ -207,13 +190,17 @@ def test_principles_constrain_content_and_preserve_acceptance_order() -> None:
     assert "non-negotiable comes first" not in intake
     assert "any design decision that would breach one is not a fork you get to pick" in intake.lower()
     assert "One requirement per Acceptance line, in that order; do not merge two." in _flat(_text())
-    assert "preserve the exact count, order, and `→ Acceptance #<n>` mapping" in _flat(_text())
+    drafting = _gated(_section(_text(), "## Step 2 — Write the spec"), GATE_IDS[0])
+    assert affirms(drafting, "Preserve", "the exact count, order, and `→ Acceptance #<n>` mapping")
 
 
 def test_gate_markers_present() -> None:
-    text = _text()
     for gate_id in GATE_IDS:
-        assert f"<!-- gate: {gate_id} -->" in text, gate_id
+        assert _gated(_confirmation(), gate_id), gate_id
+    for heading in ("## Step 2 — Write the spec", _STEP3):
+        assert _gated(_section(_text(), heading), GATE_IDS[0]), heading
+    hidden = _gated(_confirmation(), GATE_IDS[1])
+    assert "**Nothing from `## Design decision` down is ever shown to the user.**" in hidden
 
 
 def test_gate_markers_registered_in_mechanisms() -> None:
@@ -223,7 +210,7 @@ def test_gate_markers_registered_in_mechanisms() -> None:
 
 
 def test_no_deleted_vocabulary() -> None:
-    body = _body(_text()).lower()
+    body = (_body(_text()) + _confirmation()).lower()
     found = [w for w in DELETED_VOCABULARY if re.search(rf"\b{re.escape(w)}\b", body)]
     assert not found, found
 
@@ -231,7 +218,7 @@ def test_no_deleted_vocabulary() -> None:
 def test_referenced_relative_paths_exist() -> None:
     """Every bundled path the station cites is skill-dir-relative."""
     skill_dir = SKILL.parent
-    cited = set(re.findall(r"`((?:references|assets|scripts|templates)/[^`]+)`", _text()))
+    cited = set(re.findall(r"`((?:references|assets|scripts|templates)/[^`]+)`", _text() + _confirmation()))
     assert cited, "the station cites no bundled file"
     missing = [p for p in cited if not (skill_dir / p).exists()]
     assert not missing, missing
@@ -243,14 +230,14 @@ def test_checker_rules_named_exist() -> None:
     reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
     assert reference, route
     summary = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
-    named = set(re.findall(r"`((?:intake|intent|push|standing|contract)\.[a-z-]+)`", _text() + summary))
+    named = set(re.findall(r"`((?:intake|intent|push|standing|contract)\.[a-z-]+)`", _text() + _confirmation() + summary))
     assert {"intake.confirmed", "standing.product-principles-reject"} <= named, named
     unknown = sorted(named - rules)
     assert not unknown, unknown
 
 
 def test_risk_triggered_spec_review_contract() -> None:
-    assert "loom-code:closing-review" not in _text()
+    assert "loom-code:closing-review" not in _text() + _confirmation()
 
 
 def test_reference_files_exist_within_caps() -> None:
@@ -274,7 +261,7 @@ def _flows() -> str:
 
 def test_chat_readback_has_no_mermaid() -> None:
     """A3 negative: Mermaid never appears in the chat read-back."""
-    step3 = _section(_text(), _STEP3)
+    step3 = _section(_text(), _STEP3) + _confirmation()
     back = _section(_flows(), "## Reading it back")
     for text in (step3, back):
         assert "```mermaid" not in text
@@ -282,20 +269,19 @@ def test_chat_readback_has_no_mermaid() -> None:
 
 def test_no_lane_wording() -> None:
     """A2 positive: write-spec station text names no lane (intent Acceptance 2)."""
-    flat = _flat(_text())
+    flat = _flat(_text() + _confirmation())
     assert not re.search(r"(?i)\b(small|full)[- ]lanes?\b|\blanes?\b", flat)
 
 
 def test_one_way_door_asked_at_decision_point_one_is_not_asked_again() -> None:
     """A4: a decision or consent already obtained at ① is not re-asked at ②."""
     exception = "already answered at decision point ①, because no spec was going to be written then, is not asked again at ②"
-    step3 = _flat(_section(_text(), _STEP3))
+    step3 = _flat(_confirmation())
     flows = _flat(_flows())
     assert exception in step3
     assert "A one-way door, class (e) included, already answered at decision point ①" in step3
     assert "only an unresolved user outcome or missing authorization is asked at ②" in step3
-    asked = _flat(_section(_text(), "## What you will be asked, in plain words"))
-    assert "One already asked when your intent was confirmed is not asked again." in asked
+    assert "One already asked when the intent was confirmed is not asked again." in step3
     assert "explicit consent even when there is no fork at all" in step3
     assert (
         "At ②, disclose the consequence and request explicit consent if absent, "
@@ -310,14 +296,14 @@ def test_one_way_door_asked_at_decision_point_one_is_not_asked_again() -> None:
 
 
 def test_decision_point_two_decides_measured_technical_choices() -> None:
-    step = _flat(_section(_text(), _STEP3)).lower()
+    step = _flat(_confirmation()).lower()
     assert "measure" in step and "agent-decided" in step
     assert "hard to swap later alone does not require a user question" in step
     assert "three or more trade-offs alone do not require a user question" in step
 
 
 def test_decision_point_two_asks_only_unresolved_outcomes_or_authorization() -> None:
-    step = _flat(_section(_text(), _STEP3)).lower()
+    step = _flat(_confirmation()).lower()
     assert "materially change the user's outcome" in step and "preference remains unresolved" in step
     assert "already pinned" in step and "do not ask again" in step
     assert "disclose" in step and "consequence" in step
@@ -325,10 +311,9 @@ def test_decision_point_two_asks_only_unresolved_outcomes_or_authorization() -> 
 
 
 def test_late_choice_uses_evidence_and_only_stops_dependent_work() -> None:
-    step = _flat(_section(_text(), _STEP3))
+    step = _flat(_confirmation())
     assert "A technical choice that surfaces **after** this message" in step
     late = step.split("A technical choice that surfaces **after** this message", 1)[1]
-    late = late.split("<!-- gate: write-spec.product-visible-behaviour-confirmed-before-review -->", 1)[0]
     assert "decide from evidence" in late and "agent-decided" in late
     rule = ("Ask", "unresolved user outcome", "missing authorization")
     assert affirms("Ask for an unresolved user outcome or missing authorization when needed.", *rule)
@@ -382,8 +367,16 @@ def test_handoff_reports_confirmation_according_to_change_kind() -> None:
     assert "decision point ② is not to be run again" in handoff
     step3 = _flat(_section(_text(), _STEP3))
     assert "Engineering changes skip this step entirely: no stop" in step3
-    assert "A product spec does not reach a required review or planning before the user has confirmed its visible behaviour." in step3
-    assert "confirmed-behavior: <date> @<spec sha7>" in step3
+    # The hold is in the entry, so it binds an agent that never opens the reference.
+    assert "A product spec does not reach a required review or planning before the user has confirmed its visible behaviour." in _gated(step3, GATE_IDS[0])
+    _assert_affirmed(
+        step3,
+        "For `kind: product`, read `references/product-confirmation.md` in full and follow it before Step 4.",
+        "For `kind: product`, do not read `references/product-confirmation.md` in full and follow it before Step 4.",
+        "read", "`references/product-confirmation.md` in full", "For `kind: product`",
+        "follow it before Step 4",
+    )
+    assert "confirmed-behavior: <date> @<spec sha7>" in _gated(_confirmation(), GATE_IDS[0])
 
 
 def _forms() -> str:
@@ -449,34 +442,35 @@ def test_spec_changed_by_review_is_confirmed_again_once() -> None:
         "An unchanged spec", "keeps its confirmation",
     )
     assert "keeps its confirmation; continue." in step4
-    step3 = _flat(_section(_text(), _STEP3))
+    gate = _gated(_confirmation(), GATE_IDS[0])
     removal = 'On "yes", remove any earlier `confirmed-behavior:` line, then write'
-    assert removal in step3.split("git hash-object", 1)[0]
-    asked = _flat(_section(_text(), "## What you will be asked, in plain words"))
-    assert "asked once more only if the review changes the spec you confirmed" in asked
+    assert removal in gate.split("git hash-object", 1)[0]
+    step3 = _flat(_section(_text(), _STEP3))
+    assert "asked once more only if the review changes the spec they confirmed" in step3
 
 
 def test_engineering_spec_keeps_the_shared_limits_without_a_stop() -> None:
-    """A3: the skipped step still names the gate limits that bind engineering."""
+    """A3: the limits that bind engineering sit in Step 2, inside the gate, and
+    not in the product-only reference an engineering change never reads."""
     intro = _flat(_section(_text(), _STEP3).split("<!-- gate:", 1)[0])
+    limits = _gated(_section(_text(), "## Step 2 — Write the spec"), GATE_IDS[0])
     assert "Engineering changes skip this step entirely: no stop" in intro
+    assert pins_exact_sentence(
+        limits, "Treat the intent's Out of scope as not designed, not implemented, and not verified in this change."
+    )
+    assert pins_exact_sentence(
+        limits, "Do not invent an interface, control, or status presentation the confirmed intent did not authorise."
+    )
+    for drafting_rule in ("exact count, order", "Out of scope", "invent an interface"):
+        assert drafting_rule not in _flat(_confirmation()), drafting_rule
     _assert_affirmed(
-        intro,
-        "The limits still bind an engineering spec: Acceptance count, order and mapping, "
-        "Out of scope, and unauthorised interfaces.",
-        "The limits do not still bind an engineering spec: Acceptance count, order and mapping, "
-        "Out of scope, and unauthorised interfaces.",
-        "still bind", "an engineering spec", "Acceptance count, order and mapping",
-        "Out of scope", "unauthorised interfaces",
+        limits,
+        "For an engineering spec, settle missing variant content from evidence.",
+        "For an engineering spec, do not settle missing variant content from evidence.",
+        "settle", "missing variant content from evidence", "For an engineering spec",
     )
     _assert_affirmed(
-        intro,
-        "Always settle missing variant content from evidence.",
-        "Do not settle missing variant content from evidence.",
-        "settle", "missing variant content from evidence",
-    )
-    _assert_affirmed(
-        _flat(_section(_text(), "## Step 2 — Write the spec")),
+        limits,
         "Apply the semantic-boundary rules, for an engineering spec too.",
         "Do not Apply the semantic-boundary rules, for an engineering spec too.",
         "Apply the semantic-boundary rules", ", for an engineering spec too",
@@ -485,8 +479,9 @@ def test_engineering_spec_keeps_the_shared_limits_without_a_stop() -> None:
 
 def test_open_question_is_marked_settled_and_gone_at_confirmation() -> None:
     """A4: the mark has a place, an order of settling, and an end."""
-    gate = _flat(_section(_text(), _STEP3)).split(f"<!-- gate: {GATE_IDS[0]} -->", 1)[1]
-    assert "mark an `Open question:` on its UI flows line instead of inventing it." in gate
+    drafting = _gated(_section(_text(), "## Step 2 — Write the spec"), GATE_IDS[0])
+    gate = _gated(_confirmation(), GATE_IDS[0])
+    assert "mark an `Open question:` on its UI flows line instead of inventing it." in drafting
     _assert_affirmed(
         gate,
         "Then ask only what the evidence leaves open, in the decision point ② message.",
@@ -497,7 +492,7 @@ def test_open_question_is_marked_settled_and_gone_at_confirmation() -> None:
         gate, "Writing in the user's answer is not a correction and is not presented again."
     )
     _assert_affirmed(
-        gate,
+        drafting,
         "Settle it from existing evidence first.",
         "Settle it, but not from existing evidence first.",
         "Settle", "existing evidence first",

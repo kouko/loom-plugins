@@ -40,25 +40,6 @@ is one good way to produce them. The shapes below are not negotiable.
 
 Read `references/station-summary.md` for the station summary.
 
-## What you will be asked, in plain words
-
-This station makes **one** stop, and only for a product change; you are
-asked once more only if the review changes the spec you confirmed:
-
-1. **"You type ___ and you see ___"** — decision point ②. I read back the
-   Requirements and the UI flows in your own words, one sentence per
-   operation, led by a table or text diagram when a flow has parallel cases or
-   branches, and you say yes or correct me. There is no limit on how many
-   sentences; there is a limit on what they may be about.
-2. **Any choice that is expensive to undo**, folded into that same message
-   as a consequence — never as jargon, never as an extra stop. One already
-   asked when your intent was confirmed is not asked again.
-
-An engineering change is not stopped here at all: everything below the
-Requirements is decided by me, with the reason written down, and you can
-overturn any of it later. Nothing about how the work is split, reviewed or
-verified is ever put to you, at this station or any other.
-
 ## Step 1 — Intake
 
 Read the intent's `status:` line. Unless it reads `confirmed <date>`,
@@ -107,6 +88,27 @@ EARS forms (`WHEN <trigger>, the <system> shall <response>`, `WHILE
 decision point ② below is still presented to the user in the user's
 language, since it is spoken to them rather than read by a checker.
 
+<!-- gate: write-spec.product-visible-behaviour-confirmed-before-review -->
+Apply the semantic-boundary rules in this block, for an engineering spec too.
+
+Preserve the exact count, order, and `→ Acceptance #<n>` mapping from the
+confirmed intent. A continuing observable result may use temporal language:
+keep the original action as the `WHEN` trigger and put subsequent effects in
+its response. Do not invent a named state, lifecycle, storage, or persistence
+mechanism to explain it.
+
+Treat the intent's Out of scope as not designed, not implemented, and not
+verified in this change. Do not promote Out of scope into a claim that the
+capability does not exist, is prohibited, irreversible, or one-way.
+
+Do not invent an interface, control, or status presentation the confirmed
+intent did not authorise. When it authorises a surface, still give it the four
+variants `references/ui-flows.md` requires where they apply; when a variant's content is
+unsupplied, mark an `Open question:` on its UI flows line instead of
+inventing it. Settle it from existing evidence first. For an engineering spec,
+which skips decision point ②, settle missing variant content from evidence.
+<!-- /gate -->
+
 - **`intent: <change-id>@<sha>`** — the sha of the commit that confirmed
   the intent, not of HEAD. It is the version of the ask this spec answers.
 - **`pre-build-review: required|not-required — <reason>`** — write
@@ -129,9 +131,6 @@ language, since it is spoken to them rather than read by a checker.
     beside its title → Acceptance #2
   ```
 
-  Apply the semantic-boundary rules in the confirmation gate below, for an
-  engineering spec too.
-
 - **`## Design decision`** — what you are doing, what you are not, and
   why. Every fork you resolved yourself carries one sentence of reason and
   the tag `agent-decided`; every one-way door the user answered carries
@@ -146,8 +145,7 @@ language, since it is spoken to them rather than read by a checker.
   `Forward: N/A — nothing exists yet` — rather than deleting it.
 - **`## UI flows`** — every operation and the system's reaction, in the
   user's words. Grammar, the four variants every surface owes, and the
-  `N/A` form are in `references/ui-flows.md`. Apply the gate below before
-  presenting them.
+  `N/A` form are in `references/ui-flows.md`.
   For a shared editable diagram, use `loom-workflow:loom-interactive-diagram`.
 
 **Carried details.** Read the carried-details list from `capture-intent`'s
@@ -165,152 +163,32 @@ carries ten completeness questions for checking your own spec.
 
 ## Step 3 — Decision point ②, product changes only
 
-Engineering changes skip this step entirely: no stop, everything
-`agent-decided`, reasons written down. The confirmation gate's limits on
-Acceptance count, order and mapping, Out of scope, and unauthorised interfaces
-still bind an engineering spec; settle missing variant content from evidence.
-For `kind: product`, compose **one** message.
+This station makes **one** stop, and only for a product change; the user is
+asked once more only if the review changes the spec they confirmed. Nothing
+about how the work is split, reviewed or verified is ever put to the user, at
+this station or any other.
 
-<!-- gate: write-spec.no-design-decision-shown-to-user -->
-**Nothing from `## Design decision` down is ever shown to the user.**
-Requirements and UI flows only. Alternatives, evidence and the mechanism
-of the change are not theirs to judge, and putting them in the message
-turns a behaviour confirmation into a quality review the user cannot do.
-<!-- /gate -->
+Engineering changes skip this step entirely: no stop, everything below the
+Requirements `agent-decided`, reasons written down, and the user can overturn
+any of it later.
 
-1. **The behaviour, one sentence per operation**, from the UI flows:
-
-   > 你下 ___ 會看到 ___；___ 的情況會 ___。對嗎？
-   >
-   > (You type ___ and you see ___; when ___ happens it will ___. Is that
-   > right?)
-
-   When a flow has parallel cases or branches, lead with a table or a text
-   (ASCII) diagram of it, then the per-case sentences. Never put Mermaid in
-   this message: a terminal shows it as raw code. A short flow gets the
-   sentences only.
-
-   Then the Requirements in the same plain register — what they will be
-   able to do, not what the code will contain.
-
-2. **The one-way doors of this change**, in consequence form, in this same
-   message. A one-way door is a choice that is expensive or impossible to
-   undo. The classes are the same ones `loom-code:write-plan` uses:
-   **(a)** hard to swap later — framework, language, database,
-   authentication, hosting, package manager; **(b)** creates money or a
-   standing obligation — paid services, third-party APIs needing an
-   account, infrastructure to maintain; **(c)** limits what the user can do
-   in future — data formats, export, platform lock-in; **(d)** sets the
-   ceiling on output quality — model, algorithm or data source, when candidates
-   differ on an axis the user feels (accuracy, speed, cost per run,
-   coverage, privacy); **(e)** an irreversible action on the user's
-   existing state — rewriting or deleting their data in place, changing a
-   file format with no backup, sending their data off their machine. These
-   classes flag consequences to disclose, not automatic user questions.
-   Hard to swap later alone does not require a user question. Three or more
-   trade-offs alone do not require a user question. Rewriting, deleting, or
-   sending the user's existing data off their machine requires explicit consent
-   even when there is no fork at all. Class (e) still yields to
-   the **check** gate below: when the intent's Constraints or
-   `PRINCIPLES.md` already pin how that existing data is handled and authorize
-   the action, do **not**
-   ask — restate the handling in consequence form inside this same message
-   ("this will rewrite your ___, I am doing it the way you said: ___"), so
-   the user sees it without being stopped for it. A one-way door, class (e)
-   included, already answered at decision point ①, because no spec was going to
-   be written then, is not asked again at ②.
-
-   Four gates, in order: **check** the intent's Acceptance and Constraints
-   and `PRINCIPLES.md` first — if the choice is already pinned there, do not ask again;
-   you pick what complies and say which line pinned it; **measure** first
-   when the candidates can be compared quickly on the user's own samples,
-   then make the technical choice `agent-decided` and record the reason; **threshold** — for
-   class (d), any axis differing by at least 20%, or the presence versus
-   absence of money, privacy or coverage flags a consequence, not a question;
-   **merge** — only an unresolved user outcome or missing authorization is asked at ②:
-   ask when alternatives materially change the user's outcome and the user's
-   preference remains unresolved after checking, or when an action requires
-   authorization. Fold that question into this message.
-   Never open an extra stop.
-
-   For an unresolved user choice, the shape carries no mechanism vocabulary:
-
-   > Option A: from then on it only runs on ___, it costs ___ per month,
-   > and swapping it out means rewriting ___. Option B: ___. I suggest A,
-   > because ___.
-
-   With no fork — class (e) — the same shape states the consequence and the
-   safeguard: "this will rewrite your
-   ___ into a new format and the old program will not read it; I will keep
-   a backup at ___ first. Is that OK?"
-
-**Every question in this message must be one of three types, or the
-consequence form for an unresolved user outcome or authorization**: what do
-you want, what will you see (this station's own type), did it work. A
-question fitting none of them is a question the user cannot answer —
-"should the state live in the store or the component?" is not a behaviour
-question however it is phrased. The closing-review station has a dimension
-for exactly this, `user-judgment-leak`, and returns NEEDS_REVISION when it
-finds one.
-
-A technical choice that surfaces **after** this message: check existing
-decisions, project evidence, tests, and applicable external sources; decide
-from evidence, record the reason as `agent-decided`, and disclose material
-consequences in the acceptance test report at decision point ③. Ask for an
-unresolved user outcome or missing authorization when needed; continue
-independent work while awaiting the answer. For classes (b), (c) and (e),
-when authorization is missing, take a zero-obligation, reversible option that
-touches no existing data if it meets the user's outcome. Record
-`agent-decided — not authorised, took the conservative option`. If none
-does, ask for the missing preference or authorization. A committing option
-needs prior authorization.
+For `kind: product`, read `references/product-confirmation.md` in full and
+follow it before Step 4.
 
 <!-- gate: write-spec.product-visible-behaviour-confirmed-before-review -->
-Before presenting the behaviour, preserve the exact count, order, and
-`→ Acceptance #<n>` mapping from the confirmed intent. A continuing observable result may use temporal
-language: keep the original action as the `WHEN` trigger and put subsequent
-effects in its response. Do not invent a named state, lifecycle, storage, or
-persistence mechanism to explain it.
-
-Treat the intent's Out of scope as not designed, not implemented, and not
-verified in this change. Do not promote Out of scope into a claim that the
-capability does not exist, is prohibited, irreversible, or one-way.
-
-Do not invent an interface, control, or status presentation the confirmed
-intent did not authorise. When it authorises a surface, still give it the four
-variants `references/ui-flows.md` requires where they apply; when a variant's content is
-unsupplied, mark an `Open question:` on its UI flows line instead of
-inventing it. Settle it from existing evidence first; ask only what the
-evidence leaves open, in the decision point ② message. Replace every mark
-with its answer before hashing. Writing in the user's answer is not a
-correction and is not presented again.
-
 **A product spec does not reach a required review or planning before the
-user has confirmed its visible behaviour.** On "yes", remove any earlier
-`confirmed-behavior:` line, then write
-
-```
-confirmed-behavior: <date> @<spec sha7>
-```
-
-into the spec frontmatter, where `<spec sha7>` is the first seven
-characters of `git hash-object docs/loom/<change-id>/spec.md` **run after
-the spec's last edit and before writing this line** — it pins which text
-the user actually said yes to, so a later edit is visibly a different
-spec. On a correction, rewrite the spec, present it again, and recompute
-the hash — there is no limit on rounds, and you never write that line on
-the user's behalf.
+user has confirmed its visible behaviour.**
 <!-- /gate -->
+
+## Step 4 — Commit, conditionally review, hand off
 
 **Record every question you asked**, as `{decision_point, text, type}` with
 `type` one of `what` / `behaviour` / `done` / `consequence`. The spec has
 no section for this list and inventing one would put a second schema next
 to the contract's. The canonical carrier is the plan's `## Questions asked`
-section. Carry the list forward **verbatim in your hand-off message** in step
-4, together with anything `capture-intent` handed you, and say it belongs in
-that section.
-
-## Step 4 — Commit, conditionally review, hand off
+section. Carry the list forward **verbatim in your hand-off message** in item 4
+below, together with anything `capture-intent` handed you, and say it belongs
+in that section.
 
 1. Commit the spec with the message `docs(loom): spec <change-id>`.
 2. If `pre-build-review: required`, dispatch one fresh-context
