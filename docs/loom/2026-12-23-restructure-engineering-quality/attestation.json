@@ -1,0 +1,117 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-restructure-engineering-quality",
+  "content_digest": "2678c4ea3d9a952572df544b6cc128772980b1c6",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "1702daf82ec1b90e43d351971d11554dedaa156c",
+        "ran_at": "2026-12-23T05:43:41.041865+00:00",
+        "content_digest": "2678c4ea3d9a952572df544b6cc128772980b1c6"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Found three reading-condition gaps in guidance prose, all fixed; a documentation problem is fixed without a new test, so no case was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "eq-review-skill",
+      "vendor": "claude",
+      "lens": "skill",
+      "model": "claude-opus-5-6",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/engineering-quality/references/engineering-baseline.md:4",
+          "text": "nitpick (non-blocking): 'each standard it names' also covers fixing-standard.md, for which the base had no such clause.",
+          "fix": "Name the tests, code-design and docs standards instead, and update the pin."
+        },
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/2026-12-23-restructure-engineering-quality/evidence/rule-map.md:86",
+          "text": "nitpick (non-blocking): the row quotes the base introduction as the current one.",
+          "fix": "Quote the shipped introduction."
+        }
+      ]
+    },
+    {
+      "reviewer": "eq-review-code",
+      "vendor": "claude",
+      "lens": "code",
+      "model": "claude-opus-5-6",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "tests/test_loom_plugin_install_layout.py:263",
+          "text": "suggestion (non-blocking): the installed-dependency check does not list the two new reference files.",
+          "fix": "Add backfill-rules.md and existing-code-assessment.md to both lists."
+        },
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "loom-code/agents/implementer.md:31",
+          "text": "suggestion (non-blocking): the parenthetical repeats the docs-dependency condition SKILL.md owns, and no test pins this copy.",
+          "fix": "Point to the dependencies the skill names for the task."
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "docs/loom/2026-12-23-restructure-engineering-quality/evidence/rule-map.md:86",
+          "text": "nitpick (non-blocking): the quotation of the introduction is stale.",
+          "fix": "Quote the shipped introduction."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "576c64b4c0b2a9211f877696f23311fe785c0ce3",
+  "tested_commit": "1702daf82",
+  "reviewed_commit": "32927a9c7b712a8f7bbb592eef84763353664540",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}
