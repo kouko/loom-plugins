@@ -6,7 +6,7 @@ instead of restating its caps or its edits-after policy list.
 from __future__ import annotations
 
 # Version sync constant - updated only on releases
-CURRENT_VERSION = "3.114.0"
+CURRENT_VERSION = "3.115.0"
 
 # One literal is load-bearing and pinned here: the SKILL.md sentence naming
 # `artifacts.plan.charter`.
@@ -24,12 +24,20 @@ SKILL = REPO / "loom-code" / "skills" / "write-plan" / "SKILL.md"
 CONFIRM_INTENT_REFERENCE = (
     REPO / "loom-code" / "skills" / "write-plan" / "references" / "confirm-intent.md"
 )
+STEP3 = "## Step 3 — Decision point ①: restate and confirm"
 
 
 def _section(text: str, heading: str) -> str:
     match = re.search(rf"^{re.escape(heading)}$.*?(?=^## |\Z)", text, re.M | re.S)
     assert match, f"section {heading!r} missing"
     return match.group(0)
+
+
+def _branch_rule() -> str:
+    """Step 3's branch rule plus the rare-states reference it routes to."""
+    step3 = _section(SKILL.read_text(encoding="utf-8"), STEP3)
+    assert affirms(" ".join(step3.split()), "read", "`references/branch-states.md`")
+    return step3 + (SKILL.parent / "references/branch-states.md").read_text(encoding="utf-8")
 
 
 def test_decision_boundary_owns_implementation_not_product_behaviour() -> None:
@@ -118,7 +126,7 @@ def test_runtime_tree_names_no_lane() -> None:
 
 
 def test_write_plan_names_typed_branch_and_types() -> None:
-    section = _section(SKILL.read_text(encoding="utf-8"), "## Workflow setup")
+    section = _branch_rule()
     # The type list in the branch rule matches implementer.md: every sentence
     # listing branch types lists exactly the implementer's set.
     types = {"feat", "fix", "docs", "refactor", "test", "chore", "ci"}
@@ -172,7 +180,7 @@ def test_bare_branch_re_ignores_typed_and_path(line: str) -> None:
 
 
 def test_write_plan_bare_switch_absent() -> None:
-    section = _section(SKILL.read_text(encoding="utf-8"), "## Workflow setup")
+    section = _branch_rule()
     assert not _BARE_BRANCH_RE.search(section), _BARE_BRANCH_RE.search(section)
 
 
@@ -184,18 +192,19 @@ _RULE = "Branch before the first commit"
 
 
 def test_branch_rule_precedes_confirmation_and_skip_record_commits() -> None:
-    """A4 positive: the rule is stated once, at entry, ahead of the skip
-    record, and names every change-owned commit; Step 3 and confirm-intent
+    """A4 positive: the rule is stated once, binds the skip record's
+    commit, and names every change-owned commit; Step 3 and confirm-intent
     point at it."""
     text = SKILL.read_text(encoding="utf-8")
-    setup = " ".join(_section(text, "## Workflow setup").split())
+    setup = " ".join(_section(text, STEP3).split())
     assert text.count(_SWITCH) == 1 and _SWITCH in setup
-    assert setup.index(_SWITCH) < setup.index("`skipped-by-instruction: <step>")
+    skip = " ".join((SKILL.parent / "references/skipped-steps.md").read_text(encoding="utf-8").split())
+    assert affirms(skip, "`skipped-by-instruction: <step>", "commit it", _RULE)
     assert affirms(
         setup, "first commit", "make HEAD the change's branch",
         "intent confirmation", "needs-design:", "skipped-by-instruction", "plan",
     )
-    assert _RULE in _section(text, "## Step 3 — Decision point ①: restate and confirm")
+    assert affirms(setup, _RULE, "--repair intent", "then run")
     assert _RULE in _section(text, "## Step 6 — Commit and hand off")
     confirm = CONFIRM_INTENT_REFERENCE.read_text(encoding="utf-8")
     on_yes = " ".join(
@@ -217,7 +226,7 @@ def test_committed_passing_plan_enters_build_in_same_turn() -> None:
 
 def test_intent_on_trunk_allowance_absent() -> None:
     """A4 negative: no sentence lets the intent (or anything) stay on trunk."""
-    text = " ".join(SKILL.read_text(encoding="utf-8").split())
+    text = " ".join((SKILL.read_text(encoding="utf-8") + _branch_rule()).split())
     assert "intent on trunk" not in text.lower()
     assert "if still on trunk" not in text.lower()
 
@@ -225,9 +234,7 @@ def test_intent_on_trunk_allowance_absent() -> None:
 def test_own_change_branch_reused() -> None:
     """A5 positive: HEAD already on this change's branch is reused; on the
     trunk the branch is created."""
-    setup = " ".join(
-        _section(SKILL.read_text(encoding="utf-8"), "## Workflow setup").split()
-    )
+    setup = " ".join(_branch_rule().split())
     assert affirms(setup, "already on", "this change's branch", "reuse it")
     assert affirms(setup, "on the trunk", "create it")
     assert affirms(setup, "switch to it", "`git switch <type>/<change-id>`",
@@ -239,7 +246,7 @@ def test_own_change_branch_reused() -> None:
 def test_unrelated_branch_or_detached_head_resolved_before_commit() -> None:
     """A5 boundary: an unrelated branch or detached HEAD gets no commit until
     resolved, and existing work is preserved."""
-    setup = _section(SKILL.read_text(encoding="utf-8"), "## Workflow setup")
+    setup = _section(SKILL.read_text(encoding="utf-8"), STEP3)
     hits = [
         s for s in _flat_sentences(setup)
         if "unrelated branch" in s and "detached HEAD" in s
@@ -249,7 +256,7 @@ def test_unrelated_branch_or_detached_head_resolved_before_commit() -> None:
     assert {"resolve", "first", "preserve", "existing", "work"} <= words, hits[0]
     assert all(re.search(rf"\b(?:no|not|never)\s+{w}\b", hits[0])
                for w in ("commit", "reset", "discard")), hits[0]
-    assert affirms(" ".join(setup.split()), "Resolve it with",
+    assert affirms(" ".join(_branch_rule().split()), "Resolve it with",
                    "`git worktree add -b <type>/<change-id> <path> <trunk>`",
                    "new worktree", "move", "intent draft")
 
@@ -258,9 +265,7 @@ def test_worktree_moves_carry_every_uncommitted_change_file() -> None:
     """A6 positive: a move to another worktree, existing or new, carries every
     uncommitted change file, `PRINCIPLES.md` included, onto the change branch.
     A6 negative: no route moves only the intent draft."""
-    setup = " ".join(
-        _section(SKILL.read_text(encoding="utf-8"), "## Workflow setup").split()
-    )
+    setup = " ".join(_branch_rule().split())
     assert affirms(setup, "move", "every uncommitted file this change produced",
                    "another worktree", "intent draft", "`PRINCIPLES.md`",
                    "commit", "change branch")
@@ -271,9 +276,7 @@ def test_existing_branch_off_trunk_gets_worktree_without_b() -> None:
     """A5 positive: off the trunk, an existing change branch checked out
     nowhere gets `git worktree add <path> <type>/<change-id>`; an absent one
     keeps `-b`. A5 negative: `git switch` is offered only on the trunk."""
-    setup = " ".join(
-        _section(SKILL.read_text(encoding="utf-8"), "## Workflow setup").split()
-    )
+    setup = " ".join(_branch_rule().split())
     assert affirms(setup, "Resolve it with",
                    "`git worktree add <path> <type>/<change-id>`", "exists",
                    "`git worktree add -b <type>/<change-id> <path> <trunk>`")

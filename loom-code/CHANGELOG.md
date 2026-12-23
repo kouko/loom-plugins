@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.115.0] — 2026-12-23 — write-plan in step order
+
+- write-plan now starts with what the station does and then follows its six steps. For a confirmed engineering intent with the default `suggest` setting, an agent reads at least a quarter less of it before handing off to Build, on Claude Code, Codex, OpenCode and Antigravity CLI.
+- The rules for asking about another vendor's review are split by setting: an agent reads the shared part and only the file for `suggest`, `ask` or a fixed CLI. Rare branch states, skipped steps, missing product principles and the steps after a user accepts a suggested reviewer are also read only when they occur.
+- What the user is asked, the consent needed before another vendor sees anything, and the plan format are unchanged.
+
 ## [3.114.0] — 2026-12-23 — Shorter adversarial testing guide, fewer kept tests
 
 - The main adversarial testing guide (`adversarial.md`) is about half as long. It names the norms it adopts, from the ISTQB Foundation Level Syllabus, Session-Based Test Management and Software Engineering at Google, and lists this project's own rules separately.
