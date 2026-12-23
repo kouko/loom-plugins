@@ -38,7 +38,7 @@ def test_delegated_heading_precedes_direct_heading_in_commit_protocol_only() -> 
     ("Apply", "shared privacy gate to every final text", "routine changes with empty memory"),
     ("match", "row below", "memory-bearing commit or any PR", "follow the procedure in full"),
     ("reads", "standards/memory-conventions.md",
-     "Only a memory-bearing commit or a non-Loom PR with memory"),
+     "Only a memory-bearing commit or any non-Loom PR also reads"),
     ("classify memory", "\"Non-Loom PRs and merges\"", "At `gh pr merge`",
      "for a non-Loom PR using the generic carriers"),
 ])

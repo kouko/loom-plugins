@@ -11,8 +11,8 @@ never add `## Memory`, a second footer contract, or another confirmation.
 Preserve Ship's complete headings. Do not add a competing Summary/Test-plan
 hierarchy.
 
-For a non-Loom caller, read `protocols/non-loom-pr.md` as part of this
-procedure, and `standards/memory-conventions.md` when the PR carries memory.
+For a non-Loom caller, read `protocols/non-loom-pr.md` and
+`standards/memory-conventions.md` as part of this procedure.
 
 Do not rewrite or reorder a caller-owned body merely to carry memory.
 

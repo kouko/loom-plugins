@@ -17,7 +17,7 @@ def test_pr_composition_contract() -> None:
                 ("Apply", "protocols/privacy-judge-spec.md", "Privacy-Bypass-Reason:",
                  "exact PR body being scanned"),
                 ("read", "`protocols/non-loom-pr.md`", "For a non-Loom caller",
-                 "as part of this procedure")):
+                 "and `standards/memory-conventions.md` as part of this procedure")):
         assert affirms(" ".join(MEMORY_PR.split()), *pin)
         sample = " ".join(pin) + "."
         assert affirms(sample, *pin)

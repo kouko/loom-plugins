@@ -32,20 +32,23 @@ chance to catch an empty memory-worthy branch.
 The diff already shows what changed. Capture why it changed when at least one
 of these applies:
 
-- **Decision** — a non-obvious choice had a real alternative that future
-  readers could reasonably reopen. Say why this approach won.
-- **Learning** — the work revealed a surprising constraint or behavior that
-  readers cannot infer from the code. State the specific discovery.
+- **Decision** — a non-obvious choice had a real alternative. Say why this
+  approach won.
+- **Learning** — the work revealed a surprising constraint or behavior. State
+  the specific discovery.
 - **Gotcha** — a concrete trap would otherwise catch a future contributor.
   Name the misleading surface and the correct path.
 
 Two links may accompany them: `Related:` names an earlier PR whose context this
 change extends; `Supersedes:` names the earlier decision it replaces.
 
-Classify each boundary independently. For a PR, include its procedure's full
-criteria. If none apply, leave memory empty: routine typos, formatting, version
-bumps and obvious implementation changes earn none. Do not record restatements
-of the diff, generic advice, or user preferences unrelated to the repository.
+Ask whether the work made a choice future readers could reasonably reopen,
+discovered a constraint they cannot infer from the code, or exposed a named
+failure mode. Classify each boundary independently. For a PR, include its
+procedure's full criteria. If none apply, leave memory empty: routine typos,
+formatting, version bumps and obvious implementation changes earn none. Do not
+record restatements of the diff, generic advice, or user preferences unrelated
+to the repository.
 
 Use the minimum earned set; do not fill every field as a completeness ritual.
 One precise `Decision:` is better than three vague trailers. A useful entry
@@ -76,8 +79,8 @@ Every commit follows these rules:
 
 Finish a commit with empty memory from this file alone. For a memory-bearing
 commit or any PR, match the action to a row below and follow the procedure in
-full before drafting or finalizing. Only a memory-bearing commit or a non-Loom
-PR with memory also reads `standards/memory-conventions.md` before drafting.
+full before drafting or finalizing. Only a memory-bearing commit or any non-Loom
+PR also reads `standards/memory-conventions.md` before drafting.
 If the row is missing or its procedure is unavailable, report the gap and stop
 before drafting or publishing. Never invent a substitute or infer publication
 consent from classification.
