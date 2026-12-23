@@ -4,6 +4,13 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.41.0] — 2026-12-23 — git-memory in execution order, with non-Loom rules split out
+
+- git-memory: `SKILL.md`, the commit guide and the PR guide now read in the order the agent acts. The privacy gate comes after composing and before committing or publishing. Its text, stops and exceptions are unchanged.
+- git-memory: a Loom PR is composed from `SKILL.md` and `protocols/compose-pr.md` alone, 1,638 words instead of 4,326. The trailer conventions are read only for a commit that records a decision, learning or gotcha, and for a non-Loom PR with memory.
+- git-memory: the non-Loom PR layout, capture checks before and after merge, and the squash caveat moved to the new `protocols/non-loom-pr.md`. A routine commit no longer reads them: 980 words instead of 1,533.
+- git-memory: repeated skip lists, placement rules, squash caveats and examples are stated once. `SKILL.md`, `protocols/` and `standards/` together went from 6,628 to 6,101 words.
+
 ## [5.40.1] — 2026-12-23 — One table for goal-create activation on Claude Code
 
 - goal-create: on Claude Code, each activation outcome now has one report and one action, in one table. A Goal still waiting for approval is reported as waiting, with no manual `/goal` command, even when the user is silent or changes topic. Before, the same outcome could also be treated as a failure, so the Goal could be set twice.
