@@ -54,3 +54,4 @@ charter: 1.1
 7. Leftover 3: `recovery.md` must not dispatch the adversary again when a reused test already carried a `concern:` line.
 8. Leftovers 4-5: `test_adversary_protocol.py` `_store_only_destinations` misses "the change's store"; its docstring wrongly says no protocol sentence is pinned.
 9. user-decided — accept the second guide version although Acceptance 6 is not met: guard mean 2.0 against 2.125, diagram 4 of 4. The runs prove neither worse nor equal; disclose it in the report and the PR (2026-12-23).
+10. user-decided — run the live agy tests in the complete suite, replacing the Constraint that tests do not run agy (2026-12-23). They only validate that agy loads the three plugins.
