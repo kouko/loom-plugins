@@ -23,6 +23,7 @@
 set -u
 
 SKILL_MD="$(cd "$(dirname "$0")/.." && pwd)/skills/git-memory/SKILL.md"
+NON_LOOM_MD="$(dirname "$SKILL_MD")/protocols/non-loom-pr.md"
 DEV_WORKFLOW_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 PASS_COUNT=0
@@ -83,9 +84,9 @@ fi
 # Check 4 — squash-caveat / retrieval-table neighborhood no longer frames
 # git log --grep / trailers as the reliable or durable retrieval path
 
-WIN4="$(window_after "Squash-merge caveat" 25 "$SKILL_MD")"
+WIN4="$(window_after "Squash-merge caveat" 25 "$NON_LOOM_MD")"
 if [ -z "$WIN4" ]; then
-  fail "anchor 'Squash-merge caveat' not found in SKILL.md"
+  fail "anchor 'Squash-merge caveat' not found in non-loom-pr.md"
 elif echo "$WIN4" | grep -qF "Reliable retrieval"; then
   fail "retrieval-path table still labeled 'Reliable retrieval' (durable framing survives)"
 elif echo "$WIN4" | grep -qF "durable carrier"; then
