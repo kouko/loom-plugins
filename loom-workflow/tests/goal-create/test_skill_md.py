@@ -252,7 +252,7 @@ def test_claude_activation_table_gives_each_outcome_one_report_and_action():
             "waiting for approval",
             "no",
         ],
-        ["User declined", "not active", "no"],
+        ["The host reports that the user declined", "not active", "no"],
         [
             "No `ProposeGoal`, no faithful proposal within 500 characters, or the"
             " host rejected it or returned an error",
