@@ -1,16 +1,16 @@
 # Fewer false reports from the coding-style comment checker — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at e705b64ed9931cb941054b4ca24634ac2403bbab.
-Base for comparison: 4c28e78c7 (main, 3.113.0). An earlier run tested
-204486bc9; the results below are all from this run.
+Tried on 2026-12-23, in a clean copy of the project at 2bdec1e90db7387274400800a1b0da7687766c2d.
+Base for comparison: b32121c89 (origin/main). Earlier runs tested 204486bc9 and
+e705b64ed. Sections 1, 2, 3, 5 and 6 are from this run; section 4 is carried over.
 
 Setup: a new detached `git worktree`; the checker ran there with plain
 `python3 loom-code/skills/coding-style/scripts/checker_minimal.py <file>` and
-no installation. "Base" below is the same script taken from 4c28e78c7.
+no installation. "Base" below is the same script taken from b32121c89.
 
 Tests covering this change, run in the clean copy:
 `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest -q -p no:cacheprovider loom-code/tests/test_coding_style*.py loom-code/tests/test_adversarial_nul_after_indented_block.py loom-code/tests/test_adversarial_wrapped_trailing_comment.py`
-gave `90 passed in 2.59s`. The full package suite was not run here; it belongs to finalize-review.
+gave `90 passed in 2.31s`. The full package suite was not run here; it belongs to finalize-review.
 
 ## 1. Python 字串裡以 `#` 或 `//` 開頭的行，不會被回報為註解問題。
 - How I tried it: hand-made Python files, base and changed checker, Python 3.15.
@@ -34,10 +34,11 @@ gave `90 passed in 2.59s`. The full package suite was not run here; it belongs t
   - `loom-code/scripts/loom_checker.py:540`, `loom-code/tests/test_loom_checker_intake.py:1214`, `loom-code/tests/test_loom_checker_intent.py:19`
 - Gone, wrapped comments (5): `second_vendor_policy.py:38`, `test_probes_coldread_abuse_coldread_wave1.py:173`, `test_abuse_coldread_wave1.py:173`, `verify_cot_html.py:713`, `check-memory-store-integrity.sh:39`
 - Gone, one more: `loom-code/tests/test_adversary_routing.py:1079`, counted in the third category of the intent but also a wrapped line.
-- Kept, correct (5): `test_propose.py:712` and `:719`, `classify-test-files.py:1146`, `refs.unit.ts:224`, `test_references.py:659`
+- Kept, correct (5): `test_propose.py:712` and `:719`, `classify-test-files.py:1146`, `refs.unit.ts:225` (line 224 before main moved it; same comment, "Add to existingFiles"), `test_references.py:659`
 - Kept, false (5): `test_probe_maintenance_abuse.py:298`, `memory-grep.sh:91`, `test_handoff_skill_md.py:164`, `test_skill_md.py:142` (recap-state), `test_independent_advisor_compaction.py:77`
 
 ## 4. coding-style 要求 agent 逐項確認檢查程式的回報，只修正確實違規的註解，並說明判定為誤報的項目。
+- Carried over from the run at e705b64ed; reason in the last section.
 - How I tried it: read the changed Self-check and followed it literally on a small Python file. The base text said "Fix every finding it reports"; that sentence is gone from the skill folder.
 - What came back:
   1. Formatter: skipped; the scratch file belongs to no project with a formatter.
@@ -51,7 +52,7 @@ gave `90 passed in 2.59s`. The full package suite was not run here; it belongs t
 ## 5. 缺少檔案開頭說明的檢查結果不變；無法解析的 Python 檔案仍能完成檢查。
 - How I tried it: compared missing-opening lines from the 747-file run; ran ten hand-made Python files on Python 3.9.6, 3.12.11, 3.13.5 and 3.15.3, base and changed.
 - What came back:
-  - Missing openings: 90 before and 90 after, identical lines in identical order.
+  - Missing openings: 88 before and 88 after, identical lines in identical order.
   - Broken files (8): unclosed bracket, bad indentation, unclosed string, NUL byte, NUL byte after an indented block (with and without an opening), 5000 nested brackets, merge-conflict markers. Every run finished without a traceback on all four versions, with the same output as base, including the real violation wherever one was placed.
   - A valid file with no opening was reported; an empty file was not. Both as before.
 
@@ -75,5 +76,20 @@ READMEs and the four manifests.
 - 2: re-tested — five wrapped files, the first-line control and the mid-comment limit; same results.
 - 3: re-tested — the whole tracked file set, now 747 files; same 17 gone, 10 kept, 0 new.
 - 4: re-tested — the new text followed from the start on a fresh copy of the sample file.
-- 5: re-tested — missing openings against the new base, and all ten hand-made files on four Python versions; same results.
+- 5: re-tested — 90 missing openings, identical to base, and all ten hand-made files on four Python versions; same results.
 - 6: re-tested — all four README rows and the search for old wording; same results.
+
+## Re-run on 2026-12-23, at 2bdec1e90
+
+Changes since e705b64ed: a merge of main (file-preview 0.2.3, its documents,
+one root-level test and two file-preview lines in the root README), plus this
+change's own report, evidence and attestation. `git diff --quiet e705b64ed
+2bdec1e90 -- loom-code` exits 0: everything under `loom-code/` is identical.
+Setup check: the new clean copy ran the checker and the 90 tests.
+
+- 1: re-tested — string cases, the real-comment control and the unparsable-file limit; same results.
+- 2: re-tested — five wrapped files, the first-line control and the mid-comment limit; same results.
+- 3: re-tested — the whole tracked file set, 747 files, base b32121c89: 27 to 10; same 17 gone, 10 kept, 0 new. One kept finding moved from `refs.unit.ts:224` to `:225`.
+- 4: carried over — the skill text and the checker it runs are both under `loom-code/`, which is identical, and the sample file came from no project file.
+- 5: re-tested — missing openings are now 88, identical in base and changed (90 before this merge, because main changed the file-preview files); all ten hand-made files on four Python versions gave the same results.
+- 6: re-tested — all four README rows and the search for old wording; the merge changed only file-preview lines in the root README.

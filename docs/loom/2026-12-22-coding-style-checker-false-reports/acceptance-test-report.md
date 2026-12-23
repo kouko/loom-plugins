@@ -1,8 +1,8 @@
 # coding-style 註解檢查程式減少誤報 — 我試了什麼、結果如何
 
-Tried on 2026-12-23, in a clean copy of the project at e705b64ed9931cb941054b4ca24634ac2403bbab. 每一條怎麼試、得到什麼：`docs/loom/2026-12-22-coding-style-checker-false-reports/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-23, in a clean copy of the project at 2bdec1e90db7387274400800a1b0da7687766c2d. 每一條怎麼試、得到什麼：`docs/loom/2026-12-22-coding-style-checker-false-reports/evidence/acceptance-test-evidence.md`。
 
-六條都符合。掃描這個 repo 的 747 個檔案，註解回報從 27 個降到 10 個，沒有新增任何回報。這次是接到最新主線後的重試，六條全部重新試過。
+六條都符合。掃描這個 repo 的 747 個檔案，註解回報從 27 個降到 10 個，沒有新增任何回報。這次是再接上最新主線後的重試：第 4 條沿用上次結果，其餘五條重新試過。
 
 ## 你要求的項目，逐條說明
 
@@ -11,8 +11,8 @@ Tried on 2026-12-23, in a clean copy of the project at e705b64ed9931cb941054b4ca
 | 1 | Python 字串裡以 `#` 或 `//` 開頭的行，不會被回報為註解問題。 | works | 三種字串寫法都不再被回報；真正的違規註解仍會被回報。 | re-tested |
 | 2 | 一段註解折成連續多行時，不會因為後面某一行的開頭字詞而被回報。 | works | Python、TypeScript、Shell、Swift 都不再誤報，接在程式碼後面再折行的 Python 註解也是；第一行就違規的仍會被回報。 | re-tested |
 | 3 | 2026-12-22 測得的誤報中，前兩類共 16 個不再出現；當時正確的 5 個仍會被回報。 | works | 16 個全部消失，5 個正確的全部保留；第三類也有 1 個一併消失。 | re-tested |
-| 4 | coding-style 要求 agent 逐項確認檢查程式的回報，只修正確實違規的註解，並說明判定為誤報的項目。 | works | 規則寫明這三件事。我照文字處理一個小檔案，修正了 1 個真違規，保留並說明了 1 個誤報。這證明規則可以照做，不保證每個 agent 都會照做或判斷正確。 | re-tested |
-| 5 | 缺少檔案開頭說明的檢查結果不變；無法解析的 Python 檔案仍能完成檢查。 | works | 缺少開頭說明的 90 個回報前後完全相同；8 種故意寫壞的檔案在 4 個 Python 版本上都能檢查完。 | re-tested |
+| 4 | coding-style 要求 agent 逐項確認檢查程式的回報，只修正確實違規的註解，並說明判定為誤報的項目。 | works | 規則寫明這三件事。我照文字處理一個小檔案，修正了 1 個真違規，保留並說明了 1 個誤報。這證明規則可以照做，不保證每個 agent 都會照做或判斷正確。 | carried over — 規則文字和檢查程式與上次試用時完全相同 |
+| 5 | 缺少檔案開頭說明的檢查結果不變；無法解析的 Python 檔案仍能完成檢查。 | works | 缺少開頭說明的 88 個回報前後完全相同；8 種故意寫壞的檔案在 4 個 Python 版本上都能檢查完。 | re-tested |
 | 6 | 四處 README 說明 coding-style 已包含 dbt model 規則，且一般 SQL 尚未涵蓋。 | works | 四處都是這個說法，舊說法已不存在。 | re-tested |
 
 我也執行了與這次變更相關的 90 個測試，全部通過。完整的自動測試會在變更被接受前執行，失敗就會擋下變更。
