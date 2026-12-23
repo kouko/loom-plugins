@@ -1,5 +1,5 @@
 # Put write-spec in execution order and load product confirmation on demand — plan
-intent: 2026-12-23-restructure-write-spec@255a80131
+intent: 2026-12-23-restructure-write-spec@76408d65b
 charter: 1.1
 
 ## Current State Evidence
@@ -20,10 +20,10 @@ charter: 1.1
 
 ### Wave 2 — release
 
-**W2-01 Release loom-design 2.35.0**  after: W1-01  acceptance: 5
-- Files: loom-design/.claude-plugin/plugin.json, loom-design/CHANGELOG.md, loom-design/README.md, loom-design/README.ja.md, loom-design/README.zh-TW.md, README.md, loom-design/tests/spec/test_capture_intent_contract.py, derived manifests
+**W2-01 Release loom-design 2.35.0 and loom-code 3.116.1**  after: W1-01  acceptance: 5
+- Files: loom-design/.claude-plugin/plugin.json and loom-code/.claude-plugin/plugin.json, loom-design/CHANGELOG.md and loom-code/CHANGELOG.md, loom-design/README*.md, loom-code/README*.md, README.md, loom-design/tests/spec/test_capture_intent_contract.py, loom-code/tests/test_write_plan_station_text.py, derived manifests
 - Test: A5 positive: release-metadata-synchronized; negative: stale-version-rejected.
-- Risk: agent-decided: minor bump because station guidance changes; a repository release rule, not proof of Acceptance 5; derived manifests come from `scripts/sync_codex_manifests.py --all`.
+- Risk: agent-decided: loom-design minor because station guidance changes, loom-code patch because only its test changes; a repository release rule, not proof of Acceptance 5; derived manifests come from `scripts/sync_codex_manifests.py --all`.
 
 ## Simplicity check
 - Leave ui-flows.md and spec-forms.md unedited; change only the entry, the new file and tests — taken

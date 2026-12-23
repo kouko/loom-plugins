@@ -92,7 +92,7 @@ acceptance. Existing maps remain readable history without migration or rewriting
 
 ## loom-design
 
-Version 2.34.0. Turns a rough idea into a confirmed intent and a risk-declared
+Version 2.35.0. Turns a rough idea into a confirmed intent and a risk-declared
 spec, and provides product-definition tools and optional design research and prototyping. Requires `loom-code` for
 planning onward; intent and spec work alone.
 
