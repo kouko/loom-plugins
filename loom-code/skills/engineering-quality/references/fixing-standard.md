@@ -2,6 +2,12 @@
 
 Decide what to do by these, then act.
 
+## Levels of a fix
+Guide to the Software Engineering Body of Knowledge (SWEBOK Guide) v4.0a, highest first
+1. Requirements: what the software must do to solve the real-world problem.
+2. High-level design: which components exist, each one's role and interfaces, and how they interact with one another and the environment.
+3. Detailed design and construction: the inside of one component, its algorithms, data and code.
+
 ## Find the cause
 Debugging: The 9 Indispensable Rules (David J. Agans)
 1. Understand the system.
@@ -22,7 +28,7 @@ Bug triage: fix, defer or won't fix, with the reason written down.
 
 ## Fix
 Preparatory Refactoring (Martin Fowler)
-- Make the change easy, then make the easy change. Commit the two separately, and fix one thing at a time.
+- Make the change easy, then make the easy change. Commit the two separately.
 
 Four Rules of Simple Design (Kent Beck), in priority order
 1. Passes all the tests.
@@ -43,6 +49,8 @@ Strive for Unchanging Tests (Software Engineering at Google, ch. 12), with this 
 - A test goes when the behaviour it checks goes.
 
 ## This project's rules
-- The same decision needs a second fix: stop patching, and change the design or remove the feature. A decision is the question the code answers, whichever line or file changes.
+- A decision is the question the code answers, whichever line or file changes. A guidance file counts as a component.
+- Second fix of the same decision: an agent that wrote no earlier fix finds the cause and names the earlier fix's level. The cause decides this fix's level; to stay at the same one, say why the cause lies there.
+- Third fix: go at least one level above the second. No fix has to go up more than one level. Removing the code or feature stays possible.
 - Guidance, code and tests together should not grow; when they must, say why.
-- Ask the user before leaving a bug they reported, changing behaviour they see, or rolling back.
+- Ask the user before changing Requirements or behaviour they see, leaving a bug they reported, or rolling back.
