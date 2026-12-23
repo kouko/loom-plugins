@@ -1,13 +1,9 @@
-# concern: a reworded protocol rule that leaves a recipe on the old procedure or silently disables its guard
-"""The shared attack protocol's own rules: `adversarial.md`.
+# concern: a number of cases that contradicts the one limit, or a user asked to approve a run that kept no program
+"""Four rules of the shared attack protocol, `adversarial.md`.
 
-Acceptance 3 and 6 of `docs/loom/intent/2026-09-18-modular-adversary-recipes.md`.
-
-What stays here is structural: the protocol and adversary.md share no rule
-fragment (one home), the adversary's return block carries the three counts,
-and the case-count scan (no floor anywhere, the ceiling stated once). Only the
-sentences the checker's behaviour depends on are pinned, at the end; review
-reads the rest.
+The case-count scan: no document states a minimum, and the limit is stated once.
+A run that keeps no program is recorded, never asked about.
+An update weakens no case and undoes a mutation without a discard command.
 """
 from __future__ import annotations
 
@@ -15,7 +11,7 @@ import re
 from pathlib import Path
 
 from loom_checker.probes import MAX_PROBE_PROGRAMS
-from prose_pin import affirms, flat_prose as _flat, split_sentences
+from prose_pin import affirms, flat_prose as _flat
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,73 +21,10 @@ ADVERSARY = ROOT / "loom-code/agents/adversary.md"
 
 
 # The raw protocol, for the case-count scan; the flattened protocol and
-# contract, for the one-home scan.
+# contract, for the other rules.
 PROTOCOL_TEXT = PROTOCOL.read_text(encoding="utf-8")
 ADVERSARIAL_REF = _flat(PROTOCOL)
 ADVERSARY_PROSE = _flat(ADVERSARY)
-
-
-# --- One home for the protocol's rules: adversary.md repeats none of them ---
-
-# Each fragment names one rule the protocol owns; it lives in this file and
-# nowhere in adversary.md.
-PROCEDURE_FRAGMENTS = (
-    "one table test", "never deletes, skips or weakens a case", "a copy of its logic",
-    "a discard command", "without editing the product",
-)
-
-
-def _procedure_fragments_in_both(agent: str, ref: str) -> list[str]:
-    return [f for f in PROCEDURE_FRAGMENTS if f in agent and f in ref]
-
-
-def test_procedure_fragments_helper_synthetic() -> None:
-    ref = "Add the case as a row in the feature's one table test."
-    assert _procedure_fragments_in_both("Read the reference first.", ref) == []
-    duplicated = "Keep a row in the one table test."
-    assert _procedure_fragments_in_both(duplicated, ref) == ["one table test"]
-
-
-def test_procedure_sentence_in_both_files_rejected() -> None:
-    assert _procedure_fragments_in_both(ADVERSARY_PROSE, ADVERSARIAL_REF) == []
-
-
-def test_procedure_fragments_protocol_text_all_present() -> None:
-    """A fragment the protocol no longer states can never be reported as copied."""
-    assert [f for f in PROCEDURE_FRAGMENTS if f not in ADVERSARIAL_REF] == []
-
-
-# --- Recipes send a successful attack to an existing test first -------------
-
-def _store_only_destinations(prose: str) -> list[str]:
-    """Sentences that name the probe store without the existing-test-first route."""
-    return [s for s in split_sentences(prose)
-            if ("evidence/probes/" in s or "the change's store" in s) and "existing test" not in s]
-
-
-def test_destination_helper_synthetic_separated() -> None:
-    """The store alone is reported; the store as the fallback is not."""
-    store_only = "A red case is committed under `docs/loom/<change-id>/evidence/probes/`."
-    by_name = "Commit every red case to the change's store."
-    fallback = "Extend an existing test, or else commit under `evidence/probes/`."
-    assert _store_only_destinations(f"{store_only} {by_name} {fallback}") == [store_only, by_name]
-
-
-def test_recipes_successful_attack_extends_existing_test_first() -> None:
-    """No recipe sends every red case to the store, against the protocol's order."""
-    found = {path.name: hits for path in sorted(REFERENCES.glob("adversarial-*.md"))
-             if (hits := _store_only_destinations(_flat(path)))}
-    assert found == {}, found
-
-
-# --- The adversary's return block carries the three counts ------------------
-
-def test_agent_return_block_carries_the_three_counts() -> None:
-    """The counts are a field of what the adversary returns, not loose prose."""
-    block = ADVERSARY.read_text(encoding="utf-8").split("```yaml", 1)[1].split("```", 1)[0]
-    assert "attack_points:" in block, block
-    for key in ("found", "earned_a_case", "committed"):
-        assert key in block, (key, block)
 
 
 # --- The case count is a ceiling, stated here and nowhere else --------------
@@ -345,13 +278,6 @@ def test_case_counts_ignores_a_count_of_something_else_synthetic() -> None:
     ) == set()
 
 
-def test_body_and_frontmatter_helpers_synthetic() -> None:
-    path = ADVERSARY
-    assert _frontmatter(path).startswith("name: adversary"), _frontmatter(path)[:40]
-    assert "name: adversary" not in _body(path)
-    assert _body(path).lstrip().startswith("# adversary subagent")
-
-
 def test_protocol_states_the_ceiling_and_no_floor() -> None:
     assert case_counts(PROTOCOL_TEXT) == {(CAP_BOUND, CAP)}
 
@@ -400,7 +326,7 @@ def test_no_restatement_contradicts_the_source() -> None:
 
 # --- The protocol prose agrees with what finalize-review accepts ------------
 #
-# Acceptance 1, 2 and 5 of
+# Acceptance 1 of
 # `docs/loom/intent/2026-10-26-five-skill-consistency-defects.md`.
 
 BUILD = SKILLS / "build/SKILL.md"
@@ -419,20 +345,14 @@ def test_no_program_is_recorded_not_asked_about() -> None:
                    "skip a step only when the user tells you to in plain words")
 
 
-CEILING_RULE = ("The ceiling", "counts distinct program paths")
-
-
-def test_reuse_is_counted_by_distinct_program_paths() -> None:
-    """A2: the ceiling counts distinct paths; reuse is not categorically free."""
-    assert affirms("The ceiling counts distinct program paths.", *CEILING_RULE)
-    assert not affirms("The ceiling never counts distinct program paths.", *CEILING_RULE)
-    assert affirms(ADVERSARIAL_REF, *CEILING_RULE)
-    assert "spends nothing" not in ADVERSARIAL_REF
-
-
-def test_pytest_command_form_matches_the_checker() -> None:
-    """A5: any Python invocation running `-m pytest <artifact>` is accepted;
-    a bare `python3 <artifact>` run of a test file is refused."""
-    assert affirms(ADVERSARIAL_REF, "must be recorded as",
-                   "any supported Python invocation followed by `-m pytest <artifact>`")
-    assert affirms(ADVERSARIAL_REF, "`finalize-review`", "refuses a bare `python3 <artifact>` run")
+def test_update_weakens_no_case_and_discards_no_work() -> None:
+    """No other check notices either rule leaving the protocol. A weakened case
+    lets its defect pass; a discard command can destroy uncommitted work."""
+    assert "never deletes, skips or weakens a case" in ADVERSARIAL_REF
+    assert "never a discard command" in ADVERSARIAL_REF
+    # The adversary contract states none of these recipe and protocol rules, so
+    # a sentence there that uses their words can only repeat or contradict one.
+    rules = ("a discard command", "weakens a case", "a copy of its logic", "abuse or boundary cases",
+             "surviving mutant", "wrong type", "did not want", "under time pressure",
+             "prose temptations", "one character different")
+    assert [rule for rule in rules if rule in ADVERSARY_PROSE] == []

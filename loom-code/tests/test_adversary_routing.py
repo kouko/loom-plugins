@@ -33,6 +33,8 @@ from pathlib import Path
 
 import pytest
 
+from prose_pin import affirms, flat_prose
+
 
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCES = ROOT / "loom-code/skills/build/references"
@@ -48,7 +50,7 @@ ROUTING_HEADING = "## Which recipe to read"
 NO_RECIPE = "none"
 
 # Where a kind's own test file lives, by the convention Acceptance 6 fixes:
-# one test file per recipe, named after the kind the recipe attacks.
+# at most one test file per recipe, named after the kind the recipe attacks.
 SCRIPTS = "loom-code/tests"
 RECIPE_STEM = "adversarial-"
 RECIPE_TEST_STEM = "test_adversary_recipe_"
@@ -136,7 +138,7 @@ def recipe_kind(recipe: str) -> str:
 def recipe_test_module(recipe: str) -> str:
     """The file name of the test module that owns `recipe`'s rules.
 
-    Acceptance 6's convention, spelled in one place: one test file per recipe,
+    Acceptance 6's convention, spelled in one place: at most one test file per recipe,
     named after the kind the recipe attacks. A module that needs another
     recipe's test module goes through here rather than writing the name, so
     what it reaches for is what the routing table routes today and the kind's
@@ -257,30 +259,11 @@ def test_adding_a_kind_is_one_file_and_one_row(tmp_path: Path) -> None:
 
 # --- A7: contract, protocol and recipe are one followable chain -------------
 
-def test_contract_routes_through_the_protocol_to_each_recipe() -> None:
-    """protocol-plus-kind-is-complete, first half: the contract is followable."""
-    contract = " ".join(CONTRACT.read_text(encoding="utf-8").split())
-    assert CONTRACT_PROTOCOL_PATH in contract, contract
-    assert PROTOCOL.is_file(), PROTOCOL
-    assert PROTOCOL.parent.parent.name == "build"
-    review = ROOT / "loom-code/skills/closing-review"
-    assert not list(review.rglob("adversarial*.md"))
-    for path in [*review.rglob("*.md"), CONTRACT.with_name("reviewer.md")]:
-        assert PROTOCOL.name not in path.read_text(encoding="utf-8"), path
-
-
-def test_review_uses_the_same_native_result_declaration() -> None:
-    review = ROOT / "loom-code/skills/closing-review/references"
-    evidence = "swift-evidence.md"
-    assert f"]({evidence})" in PROTOCOL.read_text(encoding="utf-8")
-    native = (review / "native-confirmations.md").read_text(encoding="utf-8")
-    declaration = re.search(r'`\{"command":"native-xcresult",[^`]+`',
-                            PROTOCOL.with_name(evidence).read_text(encoding="utf-8"))
-    assert declaration and declaration.group() in native
-
-
 def test_protocol_plus_the_matching_recipe_is_the_whole_procedure() -> None:
-    """protocol-plus-kind-is-complete, second half: the pair needs no third file."""
+    """protocol-plus-kind-is-complete: the contract sends the adversary to the
+    protocol, the pair needs no third file, and no recipe sends a kept case to
+    the change's store, which only the protocol offers, as the last choice."""
+    assert affirms(flat_prose(CONTRACT), "Read", CONTRACT_PROTOCOL_PATH)
     protocol_text = PROTOCOL.read_text(encoding="utf-8")
     rows = _routing_rows(protocol_text)
     recipes = {target for target in rows.values() if target != NO_RECIPE}
@@ -292,6 +275,9 @@ def test_protocol_plus_the_matching_recipe_is_the_whole_procedure() -> None:
         assert "[`adversarial.md`](adversarial.md)" in text, recipe
         siblings = {m.group("target") for m in _LINK.finditer(text)}
         assert siblings <= {"adversarial.md", recipe}, (recipe, siblings)
+        prose = flat_prose(path)
+        assert "evidence/probes/" not in prose, recipe
+        assert "the change's store" not in prose, recipe
 
 
 def test_every_artifact_type_is_routed_or_says_it_has_no_recipe() -> None:

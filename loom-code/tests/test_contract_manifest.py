@@ -223,6 +223,11 @@ def test_restate_action_routes_only_ask_at_decision_point_one(manifest):
     action = next(a for a in manifest["actions"] if a["name"] == "restate-and-confirm")
     assert "second-vendor: ask" in action["summary"]
     assert "once-per-change second-vendor suggestion" not in action["summary"]
+    # Consent: engineering one-way doors are asked here. The text before each
+    # clause is pinned too, so a negated or dropped clause fails.
+    assert "; merge engineering one-way doors (" in action["summary"]
+    agents = (REPO / "AGENTS.md").read_text(encoding="utf-8")
+    assert "①覆述並確認 intent（含 engineering 單向門" in agents
 
 
 def test_manifest_declares_publication_only_paths(manifest):
