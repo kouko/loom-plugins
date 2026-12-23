@@ -6,6 +6,9 @@ numbers are that SKILL.md's. `${CLAUDE_PLUGIN_ROOT}` is substituted by Claude
 Code; on any other host substitute `<loom-code>`, the directory three levels
 above this file.
 
+`kind: product` changes what a user reads, types, or sees happen;
+`kind: engineering` covers internal work, tooling, tests, and docs.
+
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 When this station performs code-only intake, use the same capture boundary:
 ask only for missing required-field content, never a fixed intake question

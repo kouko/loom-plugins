@@ -1,3 +1,4 @@
+# concern: a second-vendor setting whose rules split into their own file routes to the wrong file, or loses its ask-first or non-blocking rule
 """Planning must follow the selected cross-model policy at each checkpoint."""
 
 import re
@@ -10,6 +11,11 @@ from prose_pin import affirms
 REPO = Path(__file__).resolve().parents[2]
 SKILL = REPO / "loom-code" / "skills" / "write-plan" / "SKILL.md"
 SECOND_VENDOR_REFERENCE = SKILL.parent / "references" / "second-vendor.md"
+SETTING_FILES = {
+    "`suggest`": "second-vendor-suggest.md",
+    "`ask`": "second-vendor-ask.md",
+    "a fixed CLI": "second-vendor-fixed.md",
+}
 CONFIRM_INTENT_REFERENCE = (
     REPO / "loom-code" / "skills" / "write-plan" / "references" / "confirm-intent.md"
 )
@@ -21,8 +27,25 @@ def _section(text: str, heading: str) -> str:
     return match.group(0)
 
 
+def _setting(name: str) -> str:
+    return (SECOND_VENDOR_REFERENCE.parent / SETTING_FILES[name]).read_text(encoding="utf-8")
+
+
+def test_each_setting_routes_to_exactly_its_own_file() -> None:
+    rows = re.findall(r"^- (.+?), (.+?): \[.+?\]\((.+?)\)$",
+                      SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8"), re.M)
+    assert rows == [(n, "after both Step 5 checks pass" if "suggest" in n else "with this file", f) for n, f in SETTING_FILES.items()]
+    for name in SETTING_FILES:
+        assert not [f for f in SETTING_FILES.values() if f in _setting(name)], name
+
+
+def _all_policy_text() -> str:
+    files = sorted(SECOND_VENDOR_REFERENCE.parent.glob("second-vendor*.md"))
+    return "\n".join(f.read_text(encoding="utf-8") for f in files)
+
+
 def test_second_vendor_reference_drops_second_reader_wording() -> None:
-    text = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
+    text = _all_policy_text()
     assert "第二位讀者" not in text
     assert "second reader" not in text.lower()
 
@@ -47,7 +70,7 @@ def _policy_accepted_fields() -> set[str]:
 
 def _suggest_policy_owner(entry):
     section = _section(
-        entry.read_text(encoding="utf-8"), "## Planning policies"
+        entry.read_text(encoding="utf-8"), "### Planning policies"
     )
     route = re.search(r"^\| second-vendor \| .*\]\((references/second-vendor\.md)\) \|$", section, re.M)
     assert route, "suggest procedure must route directly to its policy authority"
@@ -59,7 +82,7 @@ def test_suggest_station_names_every_policy_input_key(tmp_path) -> None:
     import shutil
 
     owner = _suggest_policy_owner(SKILL)
-    section = _section(SKILL.read_text(encoding="utf-8"), "## Planning policies")
+    section = _section(SKILL.read_text(encoding="utf-8"), "### Planning policies")
     section += owner.read_text(encoding="utf-8")
     named = set(re.findall(r"`([a-z_]+)`", section))
     assert _policy_accepted_fields() <= named
@@ -73,7 +96,7 @@ def test_suggest_station_names_every_policy_input_key(tmp_path) -> None:
     assert {p.relative_to(copied) for p in copied.rglob("*") if p.is_file()
             and p.read_bytes() != before[p.relative_to(copied)]} == {owner.relative_to(copied)}
     text = entry.read_text(encoding="utf-8")
-    heading = "## Planning policies"
+    heading = "### Planning policies"
     assert text.count(heading) == 1
     entry.write_text(text.replace(heading, heading + "\n\nRequire `contract_version` here.", 1), encoding="utf-8")
     assert entry.read_text(encoding="utf-8") != text
@@ -82,14 +105,14 @@ def test_suggest_station_names_every_policy_input_key(tmp_path) -> None:
 
 
 def test_reference_has_no_none_mode_or_per_change_none_answer() -> None:
-    text = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
+    text = _all_policy_text()
     assert "second-vendor: <cli> | none" not in text
     assert "`<cli>` / `none`" not in text
 
 
 def test_named_direct_request_bypasses_duplicate_second_vendor_ask() -> None:
     confirm = CONFIRM_INTENT_REFERENCE.read_text(encoding="utf-8")
-    routing = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
+    routing = _setting("`ask`")
     station = SKILL.read_text(encoding="utf-8")
     assert "Planning policies" in confirm
     assert "Planning policies" in _section(station, "## Step 3 — Decision point ①: restate and confirm")
@@ -102,19 +125,14 @@ def test_named_direct_request_bypasses_duplicate_second_vendor_ask() -> None:
 
 
 def test_suggestion_only_keeps_ask_and_suggest_does_not_block() -> None:
-    routing = SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8")
-    ask = _section(routing, "## `second-vendor: ask`")
-    suggest = _section(routing, "## `second-vendor: suggest`")
+    ask, suggest = _setting("`ask`"), _setting("`suggest`")
     assert "suggestion alone" in ask
-    assert "ask one" in ask
-    assert "continue without waiting" in suggest
+    assert "ask one per-change question" in ask
+    assert "continue without waiting in every case" in suggest
 
 
 def test_direct_request_skip_is_affirmative_and_negation_is_rejected() -> None:
-    ask = _section(
-        SECOND_VENDOR_REFERENCE.read_text(encoding="utf-8"),
-        "## `second-vendor: ask`",
-    )
+    ask = _setting("`ask`")
     sentence = (
         "Skip the per-change question when a direct user request names an "
         "outside coding agent and an unambiguous active review target."
@@ -130,6 +148,8 @@ def test_direct_request_skip_is_affirmative_and_negation_is_rejected() -> None:
 def test_policy_defaults_and_launcher():
     plugin = REPO / "loom-code"
     policy = _suggest_policy_owner(SKILL).read_text()
-    assert (plugin / "contract/templates/KICKOFF-DEFAULTS.md").read_text().strip() in policy
+    assert (plugin / "contract/templates/KICKOFF-DEFAULTS.md").is_file()
+    assert affirms(" ".join(policy.split()), "copy `KICKOFF-DEFAULTS.md`",
+                   "`${CLAUDE_PLUGIN_ROOT}/contract/templates/`", "missing file")
     assert ('"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair '
             '--script second_vendor_policy.py') in policy

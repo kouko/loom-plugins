@@ -232,7 +232,7 @@ def test_product_gate_and_merge_gate_skip_doors_asked_at_one() -> None:
     assert _says_no_reask(_product_gate())
     merge = ONE_WAY_DOOR.read_text(encoding="utf-8").split("**Merge.**", 1)[1]
     assert _says_no_reask(merge.split("\n## ", 1)[0])
-    asked = _text().split("## What you will be asked", 1)[1]
+    asked = (CONFIRM_INTENT.parent / "decision-points.md").read_text(encoding="utf-8")
     item2 = re.sub(r"\s+", " ", asked.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
     assert "unresolved product outcome or authorization questions not asked at ①" in item2
 

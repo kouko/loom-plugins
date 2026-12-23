@@ -21,7 +21,7 @@ non-empty. An empty list forces no spec. An engineering spec leaves out the
   only an engineering change may put one on a Design decision line instead.
 
 When `loom-design` is not installed, print one line for the user: installing it
-gets them a fuller spec than this one. For `pre-build-review: required`, dispatch one
+gets them a fuller spec than this one. For `pre-build-review: required`, follow `dispatch-profile.md`, then dispatch one
 fresh-context `loom-code:reviewer` with lens `spec+adversarial`, the spec
 commit's parent (`<spec-commit>^`) as `reviewed_sha`, and the intent and
 spec as ground truth; it must pass before planning, with no acceptance testing, adversary, or
@@ -46,5 +46,6 @@ frontmatter, where `<spec sha7>` is the first seven characters of
 `git hash-object docs/loom/<change-id>/spec.md` after the spec's last
 edit, pinning the text the user approved. On a correction, rewrite,
 present again, and recompute the hash. Engineering changes skip this.
+<!-- /gate -->
 
 When done, return to step 4's intake check.
