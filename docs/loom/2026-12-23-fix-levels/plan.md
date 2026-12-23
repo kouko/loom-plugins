@@ -1,5 +1,5 @@
 # Choose the level of a repeated fix by its cause — plan
-intent: 2026-12-23-fix-levels@66b54561b
+intent: 2026-12-23-fix-levels@043a334e6
 charter: 1.1
 
 ## Current State Evidence
