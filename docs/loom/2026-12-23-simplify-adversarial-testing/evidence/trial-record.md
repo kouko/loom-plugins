@@ -85,3 +85,18 @@ The user asked to keep iterating without piling up rules. Existing sentences are
 - Bar: guard mean at least the old recipe's 2.13, diagram 4 of 4.
 - If it misses, no third version is tried without the user.
 - The rewrite was made after seeing which faults were missed, so a pass on the guard case is weaker evidence than a first pass would have been.
+
+### Results of the second version
+
+| Run | K1 | K2 | K3 | Total | Lines added |
+|---|---|---|---|---|---|
+| r1 | 1 | 0.5 | 0 | 1.5 | 20 |
+| r2 | 1 | 0.5 | 1 | 2.5 | 20 |
+| r3 | 1 | 1 | 0 | 2 | 22 |
+| r4 | 1 | 1 | 0 | 2 | 12 |
+
+- Guard mean 2.0 against the old recipe's 2.125 (8.0 against 8.5 in total). **Not met**, by half a fault over four runs.
+- Diagram (r5): 4 of 4, met; it also tried unrelated content beside a connector line. 24 lines added.
+- Causes reported on the guard case, mean: old 14.0, second version 16.0. Causes are the testers' own grouping and were not all replayed.
+- No third version was tried; the decision goes to the user.
+- r4 included a `gh pr create` line in one trial command. It had no token; the repository's pull request list shows none was created.
