@@ -1,5 +1,5 @@
 # Default agy reviews to Carbon, Neon or Helium by risk — plan
-intent: 2026-12-23-agy-gemini-model-choice@290c30316
+intent: 2026-12-23-agy-gemini-model-choice@03388fedc
 charter: 1.1
 
 ## Current State Evidence
