@@ -232,7 +232,8 @@ OpenCode 的限制：
 「建立跨 session 的專案階段規劃」       → roadmap
 「wrap up」/「save state」             → handoff
 「剛剛講到哪」/「我跟丟了」             → recap-state
-「second opinion」/「換一個模型看看」   → second-opinion
+「請另一個模型給第二意見」              → second-opinion
+「換一個模型看看」                      → second-opinion
 ```
 
 ## 開發

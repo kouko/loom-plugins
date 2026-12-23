@@ -8,7 +8,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - The skill `independent-advisor` is renamed to `second-opinion`, the words people use when they ask for another model's view.
 - Migration: `independent-advisor` → `second-opinion`. The old name stops working after this update and has no alias. Where you typed `loom-workflow:independent-advisor`, or named it in your own instructions, use `loom-workflow:second-opinion`.
-- Only the name changed. When the skill applies, what it asks you to authorize, what it tells you about cost and material sent off the machine, and how it reports are the same.
+- The skill itself changed only its name. When it applies, what it asks you to authorize, what it tells you about cost and material sent off the machine, and how it reports are the same.
+- The README examples now name another model, effort level, vendor or outside agent. Asking only for a "second opinion" is not a request for this skill.
 
 ## [5.41.0] — 2026-12-23 — git-memory in execution order, with non-Loom rules split out
 

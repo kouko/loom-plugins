@@ -49,9 +49,9 @@ machine, it is the wrong tool when a lens change is what you actually want.
 
 ## Example invocation phrases
 
-- "second opinion"
+- "second opinion from another model"
 - "ask a stronger model"
-- "get an independent read on this plan"
+- "get an independent read on this plan from an outside agent"
 - "have another vendor's model check this"
 - "run this by a higher effort level"
 

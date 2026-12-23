@@ -244,7 +244,8 @@ UserPromptSubmit hook で、メッセージを送るたびに agent に届ける
 「wrap up」/「save state」                     → handoff
 「今どこだっけ」/「今の進捗を振り返って」         → recap-state
 「開発の進め方を振り返って改善点を探して」       → project-retro
-「second opinion」/「別のモデルに聞いて」       → second-opinion
+「別のモデルのセカンドオピニオンが欲しい」      → second-opinion
+「別のモデルに聞いて」                          → second-opinion
 ```
 
 ## 開発

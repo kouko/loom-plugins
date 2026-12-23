@@ -250,7 +250,8 @@ skill; `goal-create` runs only when named. For example:
 "Plan this project across sessions"          → roadmap
 "wrap up" / "save state"                      → handoff
 "where were we" / "我跟丟了"                  → recap-state
-"second opinion" / "ask another model"        → second-opinion
+"second opinion from another model"           → second-opinion
+"ask another model"                           → second-opinion
 ```
 
 ## Development
