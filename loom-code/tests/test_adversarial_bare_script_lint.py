@@ -65,26 +65,30 @@ def test_bare_script_rule_line_continued_fence_flagged() -> None:
 
 @pytest.mark.parametrize(
     "line",
-    ["uv run scripts/x.py", "node scripts/x.js", "python3 scripts\\x.py"],
-    ids=["uv-run", "node", "backslash-sep"],
+    ["uv run scripts/x.py", "node scripts/x.js", "python3 scripts\\x.py",
+     "zsh scripts/x.sh", "my-python scripts/x.py", "python3 loom-code/scripts/loom_checker.py",
+     "The bundled Python scripts/ folder holds the helpers.",
+     "Bash scripts/ live beside the skill."],
+    ids=["uv-run", "node", "backslash-sep", "zsh", "hyphen", "plugin-rel",
+         "prose-python", "prose-bash"],
 )
 def test_bare_script_rule_out_of_contract_runner_not_flagged(line: str) -> None:
-    """Contract boundary (python/python3/bash/sh on `scripts/`): other runners
-    and Windows separators are outside it today. A widening of the rule is
-    expected to update this test."""
+    """Contract boundary (python/python3/bash/sh on `scripts/`): other runners,
+    Windows separators, repo-relative paths and capitalised prose are outside
+    it today. A widening of the rule is expected to update this test."""
     assert checker.find_bare_script_paths(line + "\n") == []
 
 
 def test_bare_script_scan_skill_template_and_agent_in_scope(tmp_path: Path) -> None:
     """Nested skill templates, skill-local agent prompts, loom-code agents and
-    plugin references are all scanned."""
+    plugin references are all scanned; a bundled script's docstring is not."""
     rels = [
         "loom-workflow/skills/v/templates/01-x.md",
         "loom-workflow/skills/d/agents/prompt.md",
         "loom-code/agents/worker.md",
         "loom-workflow/references/r.md",
     ]
-    for rel in rels:
+    for rel in [*rels, "loom-workflow/skills/v/scripts/tool.py"]:
         path = tmp_path / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("x\npython3 scripts/x.py\n", encoding="utf-8")

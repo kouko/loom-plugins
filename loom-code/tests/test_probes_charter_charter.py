@@ -215,5 +215,24 @@ def test_charter_row_missing_entirely_blocked(tmp_path):
     assert "intent" in result.stderr
 
 
+# --- 6. a complete manifest, one row carrying CJK, an emoji and long text ---
+
+def test_charter_command_renders_complete_rows_on_valid_manifest(tmp_path):
+    """Every artifact gets one table row with no empty column, and a very
+    long non-ASCII `answers` value is rendered whole."""
+    answers = "配置與稽核 🔥 " * 625 + "非ASCII結尾"
+
+    def mutate(data):
+        data["artifacts"]["plan"]["charter"]["answers"] = answers
+
+    result = run_charter(_manifest_with_charter(tmp_path, mutate=mutate))
+    assert result.returncode == 0, result.stderr
+    assert answers in result.stdout
+    rows = [[col.strip() for col in line.strip("|").split("|")]
+            for line in result.stdout.splitlines() if line.startswith("|")][2:]
+    assert len(rows) == len(ALL_ROWS)
+    assert all(len(row) >= 5 and all(row) for row in rows), rows
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))

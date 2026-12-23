@@ -20,6 +20,12 @@ import check_contract_citations as ccc  # noqa: E402
 REPO_ROOT = HERE.parents[1]
 
 
+def test_pluginrootlint_levels_up_marker_accepted():
+    """The "two levels up" wording gives the root's location, as "levels above" does."""
+    text = "Use `${CLAUDE_PLUGIN_ROOT}` on Claude Code.\nOn any\n   other HOST it is two levels up."
+    assert not ccc.lacks_other_host_fallback(text)
+
+
 def test_pluginrootlint_marker_in_unrelated_sentence_flags():
     """A marker phrase that gives no plugin-root location must not satisfy the lint."""
     text = ("Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x.py`.\n\n"

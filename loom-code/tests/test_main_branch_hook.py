@@ -80,6 +80,7 @@ def _pair(tmp_path: Path) -> tuple[Path, Path]:
     "git push origin HEAD:heads/main", "git switch main && git commit -m change",
     "cd ../repo && git commit -m \"$(cat <<'EOF'\nx\nEOF\n)\"",
     "git push --repo origin main", "git push --repo=origin HEAD:main",
+    "(cd {repo} && git merge feature)", "cd -; cd {repo} && git commit -m change",
 ])
 def test_main_spellings_from_feature_worktree_denied(tmp_path, command):
     repo, feature = _pair(tmp_path)
@@ -98,6 +99,7 @@ def test_main_spellings_from_feature_worktree_denied(tmp_path, command):
     "git switch -c fix/x && git commit -am m", "git checkout -b x; git push -u origin HEAD",
     "(cd ../wt && git commit -m change)",
     "git switch feature 2>/dev/null; git commit -m x",
+    "git checkout -b fix/x && git commit -am m",
 ])
 def test_feature_targets_from_main_allowed(tmp_path, command):
     repo, _feature = _pair(tmp_path)

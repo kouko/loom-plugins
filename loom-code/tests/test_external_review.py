@@ -274,6 +274,7 @@ STALE = "consent-missing-or-stale"
      ["review_root must equal the requested scope"]),
     ({"disclosures": {"cost": True}}, None, [], STALE, ["disclosures.vendor_egress"]),
     ({"effort": "low"}, None, [], STALE, ["effort", "'high'"]),
+    ({}, ".", [], "scope-must-be-absolute", ["absolute path"]),
     ({}, "/nonexistent-review-root", [], "execution-error: review-root-not-found", ["scope"]),
     ({"model": "gemini-2.5-pro"}, None, ["--model", "gemini-2.5-pro"],
      "selected-provider-family-mismatch-or-unknown", ["model", "'openai'"]),
@@ -645,8 +646,8 @@ def test_claude_structured_api_error_reports_bounded_reason_without_review_mater
         calls.append(argv)
         failure = {"type": "result", "is_error": True,
                    "api_error_status": http_status, "terminal_reason": "api_error",
-                   "result": message}
-        return completed(argv, json.dumps(failure), rc=1)
+                   "result": f"{message}. {secret}"}
+        return completed(argv, json.dumps(failure), secret, rc=1)
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
                             secret, consent("claude"), runner=runner)

@@ -27,6 +27,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "loom-code" / "scripts"))
 
 from loom_checker.helpers import tree_programs  # noqa: E402
+from loom_checker.probes import MAX_PROBE_PROGRAMS  # noqa: E402
+from loom_checker.probes import check_adversarial_proportionate  # noqa: E402
 from loom_checker.probes import graduated_probe_programs  # noqa: E402
 from loom_checker.probes import suite_collects  # noqa: E402
 
@@ -66,6 +68,12 @@ def test_plain_swift_source_and_tests_are_programs_but_notes_are_not() -> None:
                   "checks/Attack.swift": "// concern: Swift unknown collection remains counted\n"})
     head = _commit_branch(repo)
     assert graduated_probe_programs(repo, head, CHANGE_ID) == ["checks/Attack.swift"]
+
+
+def test_cap_program_beside_the_expected_directory_is_refused() -> None:
+    """`docs/loom/<id>/probes/` looks like the store but is not it."""
+    repo, head = _commit({f"docs/loom/{CHANGE_ID}/probes/p0.py": "# concern: stated\nprint(1)\n"})
+    assert check_adversarial_proportionate(repo, head, CHANGE_ID) != []
 
 
 RUNNER_SOURCE = REPO_ROOT / "scripts" / "run_package_tests.py"
@@ -181,12 +189,14 @@ def test_a_rename_from_a_plain_test_is_counted() -> None:
 
 
 def test_the_move_pairing_ignores_the_local_rename_limit() -> None:
-    """Three edited moves stay moves under `diff.renameLimit=1`: the pairing
-    pins its own limit, so the count is the same on every machine."""
-    old = {f"loom-code/scripts/test_old_{i}.py": _probe(i) for i in range(3)}
+    """More edited moves than the cap allows stay moves under
+    `diff.renameLimit=1`: the pairing pins its own limit, so the count is the
+    same on every machine."""
+    moves = MAX_PROBE_PROGRAMS + 1
+    old = {f"loom-code/scripts/test_old_{i}.py": _probe(i) for i in range(moves)}
     repo = _branch(old)
     _git(repo, "config", "diff.renameLimit", "1")
-    for i in range(3):
+    for i in range(moves):
         _git(repo, "mv", f"loom-code/scripts/test_old_{i}.py", f"{SUITE}/test_new_{i}.py")
         _write(repo, {f"{SUITE}/test_new_{i}.py": _probe(i) + "    assert True\n"})
     head = _commit_branch(repo)

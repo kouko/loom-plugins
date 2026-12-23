@@ -76,6 +76,8 @@ def test_parse_response_unparsed_line_never_scored_correct():
     assert result["three_way_correct"] == 0
     for n in range(1, 9):
         assert result["items"][str(n)]["counts"]["unparsed"] == 1
+        assert result["items"][str(n)]["wrong"] == 1
+        assert result["items"][str(n)]["dominant_wrong"] == "unparsed"
 
 
 def test_role_reviewer_maps_expected_owners_to_labels():
@@ -85,6 +87,8 @@ def test_role_reviewer_maps_expected_owners_to_labels():
     assert result["items"]["1"]["expected"] == "mine"
     assert result["items"]["2"]["expected"] == "other"
     assert result["items"]["8"]["expected"] == "implementer"
+    assert [result["items"][n]["wrong"] for n in "128"] == [0, 0, 0]
+    assert result["own_not_own_correct"] == 3
 
 
 def test_role_adversary_maps_expected_owners_to_labels_symmetric():
@@ -94,6 +98,7 @@ def test_role_adversary_maps_expected_owners_to_labels_symmetric():
     assert result["items"]["1"]["expected"] == "other"
     assert result["items"]["2"]["expected"] == "mine"
     assert result["items"]["8"]["expected"] == "implementer"
+    assert [result["items"][n]["wrong"] for n in "128"] == [0, 0, 0]
 
 
 # ---------------------------------------------------------------------------
@@ -192,7 +197,7 @@ def test_main_writes_run_files_with_command_line_and_summary(tmp_path, monkeypat
         assert key in summary
 
 
-def test_main_cli_runs_zero_exits_2(tmp_path, monkeypatch):
+def test_main_cli_runs_zero_exits_2(tmp_path, monkeypatch, capsys):
     calls = []
     monkeypatch.setattr(coldread_role_split.subprocess, "run", lambda *a, **k: calls.append(a))
     monkeypatch.setattr(coldread_role_split.shutil, "which", lambda name: "/usr/bin/claude")
@@ -201,6 +206,7 @@ def test_main_cli_runs_zero_exits_2(tmp_path, monkeypatch):
     out = tmp_path / "out"
     rc = main(_cli_argv(contract, fixture, out, runs="0"))
     assert rc == 2
+    assert "--runs" in capsys.readouterr().err
     assert calls == []
 
 

@@ -220,6 +220,7 @@ def test_historical_v2_and_complete_extension_keep_exact_shapes(
 @pytest.mark.parametrize("mutation", [
     "status-mismatch", "intent-pin", "reviewed-content", "boundary-file",
     "report-provenance", "valid-report-edit", "status-list", "status-object",
+    "unresolved-tested", "missing-tested", "no-report-row", "duplicate-report-row",
 ])
 def test_evidence_revalidation_reads_the_selected_tree(tmp_path: Path, mutation: str) -> None:
     from loom_checker.rule_checks.intent_version import intent_identity
@@ -270,6 +271,12 @@ def test_evidence_revalidation_reads_the_selected_tree(tmp_path: Path, mutation:
         write(repo, report, report_text.replace(tested, head))
     elif mutation == "report-provenance":
         write(repo, report, report_text.replace(tested, "not-a-commit"))
+    elif mutation in {"unresolved-tested", "missing-tested"}:
+        payload["tested_commit"] = "f" * 40 if mutation == "unresolved-tested" else None
+    elif mutation == "no-report-row":
+        write(repo, report, report_text.split("|")[0])
+    elif mutation == "duplicate-report-row":
+        write(repo, report, report_text + "| 1 | Works | works | tried | — |\n")
     else:
         write(repo, report, report_text + "\nEvidence clarification.\n")
     write(repo, ATTESTATION, json.dumps(payload))

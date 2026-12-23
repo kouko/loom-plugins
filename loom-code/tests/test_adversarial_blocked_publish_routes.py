@@ -123,7 +123,7 @@ def _blocks(stderr: str, *, advice: bool = False) -> list[tuple[str, str]]:
 # --------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("count", [0, 2])
+@pytest.mark.parametrize("count", [0, 2, 3])
 def test_probe_land_refusal_keeps_rule_exit_and_reason_prefix(tmp_path, count) -> None:
     """Attack: the same, through `land`'s own earlier refusal site. `land` no
     longer refuses on the attestation count; what remains is its unidentified-

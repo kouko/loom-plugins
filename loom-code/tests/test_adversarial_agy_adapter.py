@@ -101,7 +101,26 @@ def test_pushgate_crashing_checker_push_allows_and_says_so(crashing_checker_adap
     assert out["reason"].endswith("; allowing."), out
 
 
-@pytest.mark.parametrize("stdin", ["not json", "", "[]", "null", '{"toolCall": "x"}',
+def test_pushgate_crashing_checker_git_dash_c_status_allows(crashing_checker_adapter, change_repo, tmp_path):
+    """The fallback still allows a read-only command (``git -C dir status``)."""
+    out = _run("push-gate", _push(f"git -C {change_repo} status --short", ".", [str(change_repo)]),
+               tmp_path, adapter=crashing_checker_adapter)
+    assert out["decision"] == "allow"
+
+
+@pytest.mark.parametrize("code, decision", [(0, "allow"), (2, "deny")])
+def test_pushgate_checker_answer_passes_its_stderr_reason_only(
+        crashing_checker_adapter, change_repo, tmp_path, code, decision):
+    """The checker's stderr line is the exact reason; its stdout JSON never joins it."""
+    line = "BLOCK example.rule: a refusal reason"
+    (crashing_checker_adapter.parents[1] / "scripts" / "loom_checker.py").write_text(
+        f"import sys\nprint('{{}}')\nprint({line!r}, file=sys.stderr)\nsys.exit({code})\n")
+    out = _run("push-gate", _push("git push origin feat", ".", [str(change_repo)]), tmp_path,
+               adapter=crashing_checker_adapter)
+    assert out == {"decision": decision, "reason": line}
+
+
+@pytest.mark.parametrize("stdin",["not json", "", "[]", "null", '{"toolCall": "x"}',
                                    '{"toolCall": {"args": ["git push"]}}'])
 def test_pushgate_hostile_stdin_denies(tmp_path, stdin):
     """Non-JSON, non-object, or mistyped stdin denies instead of crashing or allowing."""
@@ -139,6 +158,14 @@ def test_session_dot_conversation_id_injects_once(tmp_path, conversation):
     again = _run("pre-invocation", _invocation(conversation), tmp_path)
     assert _messages(first)
     assert again == {}, again
+
+
+@pytest.mark.parametrize("initial_steps", [-5, "1", None, 1.0])
+def test_session_mistyped_initial_steps_injects_at_most_once(tmp_path, initial_steps):
+    """Negative or mistyped initialNumSteps never re-injects on a repeat call."""
+    first = _run("pre-invocation", _invocation(initial_steps=initial_steps), tmp_path)
+    again = _run("pre-invocation", _invocation(initial_steps=initial_steps), tmp_path)
+    assert again == {} or not _messages(first), (first, again)
 
 
 def test_session_unwritable_marker_dir_does_not_crash(tmp_path):

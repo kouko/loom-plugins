@@ -657,14 +657,17 @@ def test_outside_receipt_requires_revision_score_in_finding_dimension(
     assert failure is not None and "dimension score" in failure
 
 
-def test_outside_receipt_rejects_duplicate_nested_score_key() -> None:
+@pytest.mark.parametrize("verdicts, scores", [
+    ("verdict: PASS\n", "  deletion-first: NEEDS_REVISION — First rationale\n"
+                        "  deletion-first: PASS — Second rationale\n"),
+    ("verdict: NEEDS_REVISION\nverdict: PASS\n", "  deletion-first: PASS\n"),
+], ids=["nested-score", "top-level-verdict"])
+def test_outside_receipt_rejects_duplicate_nested_score_key(verdicts: str, scores: str) -> None:
     target = "b" * 40
     raw = (
-        "verdict: PASS\nlens: plan\n"
+        f"{verdicts}lens: plan\n"
         f"reviewed_sha: {'a' * 40}\nreview_target_sha: {target}\n"
-        "dimension_scores:\n"
-        "  deletion-first: NEEDS_REVISION — First rationale\n"
-        "  deletion-first: PASS — Second rationale\n"
+        f"dimension_scores:\n{scores}"
         "findings: []\nnotes: []\n"
     )
     fields = yaml.safe_load(raw)
@@ -1061,6 +1064,7 @@ def test_pytest_runner_directly_executes_named_artifact() -> None:
     for command in ("python3 -m pytest -q -x tests/probe.py",
                     "uv run --with x python -m pytest -q tests/probe.py",
                     "python3 -m pytest -pno:cacheprovider tests/probe.py",
+                    "python3 -m pytest -p no:cacheprovider tests/probe.py",
                     "python3 -m pytest --tb=short tests/probe.py"):
         assert probes.command_executes_artifact(command, "tests/probe.py")
     for command in ("python3 -m pytest -q tests/other.py",

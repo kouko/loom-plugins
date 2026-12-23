@@ -89,6 +89,29 @@ def test_anchor_no_user_input_anchors_once(tmp_path):
     assert _anchors(_run(_payload(transcript), tmp_path)) == 1
 
 
+def test_anchor_earlier_turn_read_with_steps_after_new_turn_silent(tmp_path):
+    """A current turn without a read never anchors on an earlier turn's read,
+    even when model steps already follow the user's message."""
+    transcript = _write(tmp_path, [_user(JA_TURN, 0), _view(SKILL_A, 1), _result(2),
+                                   _user(JA_TURN, 3), _user(JA_TURN, 4), _result(5)])
+    assert _run(_payload(transcript), tmp_path) == {}
+
+
+def test_anchor_previous_turn_read_then_english_turn_silent(tmp_path):
+    """Anchored read in turn 1, then an English turn with no read: no repeat anchor."""
+    steps = [_user(JA_TURN, 0), _view(SKILL_A, 1), _result(2)]
+    assert _anchors(_run(_payload(_write(tmp_path, steps)), tmp_path)) == 1
+    steps += [_user("Please confirm that this change matches the specification.", 3)]
+    assert _run(_payload(_write(tmp_path, steps), num=0), tmp_path) == {}
+
+
+def test_anchor_partial_last_line_still_anchors(tmp_path):
+    """A half-written trailing line neither crashes nor hides the read."""
+    path = _write(tmp_path, [_user(JA_TURN, 0), _view(SKILL_A, 1), _result(2)],
+                  tail='{"type": "USER_INPUT", "content": "')
+    assert _anchors(_run(_payload(path), tmp_path)) == 1
+
+
 def test_anchor_two_skills_one_turn_once_each(tmp_path):
     """Two different loom skills in one turn: one anchor per read, then silence."""
     steps = [_user(JA_TURN, 0), _view(SKILL_A, 1), _result(2)]

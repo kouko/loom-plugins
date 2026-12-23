@@ -415,6 +415,17 @@ def test_rehearseProbes_failureAndSkipTogether_exitsNonZeroAndListsBoth(
     assert "adversarial skip reason" in skipped
 
 
+def test_rehearseProbes_onlySkips_exitsZeroAndListsTheSkip(tmp_path: Path) -> None:
+    """A skip is information: with nothing failing it leaves the exit code at 0."""
+    repo = make_repo(tmp_path, trunk="main")
+    commit_file(repo, "tests/test_skip.py",
+                "import pytest\n\n\ndef test_onlySkip():\n    pytest.skip('no trunk ref')\n", "skip")
+    proc = run_rehearse("tests/test_skip.py", repo=repo, tmp_root=tmp_path / "t")
+    text = out(proc)
+    assert proc.returncode == 0, f"a skip changed the exit code:\n{text}"
+    assert "no trunk ref" in line_with(text, "test_onlySkip")
+
+
 # --------------------------------------------------------------------------
 # 15-16. a failing dependency, and a hostile repository path
 # --------------------------------------------------------------------------

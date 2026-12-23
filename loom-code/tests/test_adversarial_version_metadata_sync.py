@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,31 @@ def _version(path: Path) -> str:
 def _semver(text: str) -> tuple[int, int, int]:
     major, minor, patch = text.split(".")
     return int(major), int(minor), int(patch)
+
+
+def test_every_manifest_under_the_plugin_agrees_with_the_ssot() -> None:
+    """The pinned test names three files by hand; a fourth manifest copy added
+    later would be read by a loader and ignored by that test."""
+    versions = {str(p.relative_to(REPO)): _version(p) for p in PLUGIN.rglob("plugin.json")}
+    assert len(versions) >= 3, versions
+    assert set(versions.values()) == {_version(SSOT)}, versions
+
+
+def test_no_operative_file_still_carries_the_previous_version() -> None:
+    """Outside the changelogs, the docs/loom record and this file, a tracked
+    file that still states 3.7.2 is a copy the bump missed."""
+    this_file = Path(__file__).resolve().relative_to(REPO).as_posix()
+    found = subprocess.run(
+        ["git", "grep", "-nIF", "3.7.2", "--", ".", ":!docs", ":!*CHANGELOG.md", f":!{this_file}"],
+        cwd=REPO, capture_output=True, text=True,
+    )
+    assert (found.returncode, found.stdout) == (1, ""), found.stdout + found.stderr
+
+
+def test_pinned_metadata_test_pins_one_version_not_several() -> None:
+    """A second `CURRENT_VERSION` assignment would override the pinned one."""
+    pinned = (PLUGIN / "tests/test_write_plan_station_text.py").read_text(encoding="utf-8")
+    assert re.findall(r'^\s*CURRENT_VERSION = "(.*)"', pinned, re.M) == [_version(SSOT)]
 
 
 def test_changelog_top_entry_is_the_shipped_version() -> None:
