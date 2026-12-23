@@ -1,6 +1,6 @@
 # Keep the preview's view buttons in place while scrolling — plan
-intent: 2026-12-23-pin-file-preview-view-buttons@836aeb830
-spec: docs/loom/2026-12-23-pin-file-preview-view-buttons/spec.md@cf1908709
+intent: 2026-12-23-pin-file-preview-view-buttons@58d22d19a
+spec: docs/loom/2026-12-23-pin-file-preview-view-buttons/spec.md@1158347b0
 charter: 1.1
 
 ## Task DAG
