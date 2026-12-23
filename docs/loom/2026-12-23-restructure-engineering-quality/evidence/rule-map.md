@@ -83,7 +83,7 @@ Not in the rows: an assessment also reads `existing-code-assessment.md` (309).
 | §3 "§1 and §2 still apply, except where it says not to force a test" | §5, "§1 to §4 still apply, except …": the old §1 and §2 now sit in §1 to §4 (their backfill trigger is in §1). The working rules in those sections had no exception in the base and gain none: the exception names only forcing a test |
 | §3 Never fix a failure you cannot reproduce, and what to do instead | §5, verbatim |
 | §4 A blocked command | §5, second paragraph, verbatim; the heading is gone |
-| §5 "Terse rules the reviewer reads work against" | Carried by the introduction, "what a reviewer reads the work against" |
+| §5 "Terse rules the reviewer reads work against" | Carried by the introduction, "the reviewer judges the work against it and each standard it names" |
 | §5.1 Think before coding; §5.4 Read before you write; §5.5 Surface conflicts | §1, verbatim |
 | §5.2 Simplicity first, with the `code-design` reading obligation | §3, verbatim, except: "the abstraction threshold among them" is carried by GREEN in the same section, and the reviewer clause by the introduction |
 | §5.3 Surgical changes | §3, verbatim |
