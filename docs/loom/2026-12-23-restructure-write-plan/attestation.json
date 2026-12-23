@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-23-restructure-write-plan",
-  "content_digest": "1b2590a435a75f26371641f9006ed2d94fb8aaa4",
+  "content_digest": "c6ce7ae620686500e797951b967e613766979c29",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "e414a93256b02c72567e49a85f490ac2394145d2",
-        "ran_at": "2026-12-23T04:10:48.846451+00:00",
-        "content_digest": "1b2590a435a75f26371641f9006ed2d94fb8aaa4"
+        "head_sha": "ecfe30c1efac946cc3167c4dee66266042f617be",
+        "ran_at": "2026-12-23T04:38:43.112671+00:00",
+        "content_digest": "c6ce7ae620686500e797951b967e613766979c29"
       }
     },
     {
@@ -44,8 +44,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "c4e5edfd7ba1426ce5f5dfa302062c5e63b2788f",
-  "tested_commit": "e414a9325",
-  "reviewed_commit": "7422f8e54b29565c7c403cd0b4cc03d9b286e9eb",
+  "tested_commit": "ecfe30c1e",
+  "reviewed_commit": "befb60e3162a92919913942f56c1c36764213d15",
   "acceptance_status": [
     {
       "acceptance": 1,
