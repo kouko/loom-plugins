@@ -14,7 +14,7 @@ charter: 1.1
 ### Wave 1 — guide
 
 **W1-01 Reorder external-review and remove its restatement from closing-review**  after: none  acceptance: 1, 2, 3, 4, 5
-- Files: loom-code/skills/external-review/SKILL.md, loom-code/skills/closing-review/references/external-dispatch.md, loom-workflow/tests/second-opinion/test_second_opinion_readmes.py
+- Files: loom-code/skills/external-review/SKILL.md, loom-code/skills/closing-review/references/external-dispatch.md
 - Test: A1 positive: steps-in-order; negative: record-check-after-discovery. A2 positive: entry-read-before-disclosure; negative: shared-rule-restated. A3 positive: pair-under-2019; boundary: total-below-3107. A4 positive: conditions-kept; negative: rule-lost. A5 positive: clear-request; negative: cancelled-request.
 - Risk: agent-decided: surviving rules keep their wording. `test_second_opinion_readmes.py` narrows: closing-review leaves three copy-forcing checks; both other surfaces stay. `test_external_review.py` is preserved: keep `## Execute`. No new pin.
 
@@ -39,4 +39,5 @@ charter: 1.1
 4. Acceptance testing uses simulated CLIs and written walkthroughs. No real outside review runs and no data leaves the machine, so a real review's success stays unproven.
 5. user-decided — total words must fall and no rule is added, so moving text alone is insufficient.
 6. Prose is checked by review, acceptance testing and word counts, following `docs/loom/intent/2026-09-27-prose-evidence-class.md`, rather than by new literal-sentence tests.
-7. user-decided — second-opinion is outside this change; it keeps its own complete copy because the plugins install separately.
+7. `test_second_opinion_readmes.py` holds a kept adversarial case and fails after W1-01 on its closing-review checks. Only the adversary may narrow it, at the end of Build.
+8. user-decided — second-opinion is outside this change; it keeps its own complete copy because the plugins install separately.
