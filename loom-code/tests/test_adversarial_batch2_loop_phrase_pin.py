@@ -62,6 +62,18 @@ def _flat(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
+def _body_pins(source: str, text: str) -> list[tuple[int, str]]:
+    headings = [_flat(line) for line in text.splitlines() if line.lstrip().startswith("#")]
+    return [
+        (node.lineno, node.left.value)
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Compare) and isinstance(node.ops[0], ast.In)
+        and isinstance(node.left, ast.Constant) and isinstance(node.left.value, str)
+        and ctf._prose_literal(node.left.value) and _flat(node.left.value) in _flat(text)
+        and not any(_flat(node.left.value) in heading for heading in headings)
+    ]
+
+
 @pytest.mark.parametrize("test_file, sources", [
     ("loom-workflow/tests/skill-retro/test_prompts_parseable.py",
      ("loom-workflow/skills/skill-retro/agents/prompt-failure-analysis.md",
@@ -70,14 +82,9 @@ def _flat(text: str) -> str:
 ])
 def test_file_reading_prose_through_a_helper_asserts_no_body_sentence(test_file, sources) -> None:
     """No `in` assertion holds a prose literal that occurs in the body it reads, headings aside."""
+    sample = "## How the checker runs\nRun the checker first.\n"
+    assert _body_pins('assert "Run the checker first" in body', sample) == [(1, "Run the checker first")]
+    assert _body_pins('assert "How the checker runs" in body', sample) == []
     text = "\n".join((REPO / name).read_text(encoding="utf-8") for name in sources)
-    headings = [_flat(line) for line in text.splitlines() if line.lstrip().startswith("#")]
-    pins = [
-        (node.lineno, node.left.value)
-        for node in ast.walk(ast.parse((REPO / test_file).read_text(encoding="utf-8")))
-        if isinstance(node, ast.Compare) and isinstance(node.ops[0], ast.In)
-        and isinstance(node.left, ast.Constant) and isinstance(node.left.value, str)
-        and ctf._prose_literal(node.left.value) and _flat(node.left.value) in _flat(text)
-        and not any(_flat(node.left.value) in heading for heading in headings)
-    ]
+    pins = _body_pins((REPO / test_file).read_text(encoding="utf-8"), text)
     assert not pins, pins

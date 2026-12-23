@@ -38,9 +38,9 @@ def test_every_manifest_under_the_plugin_agrees_with_the_ssot() -> None:
     assert set(versions.values()) == {_version(SSOT)}, versions
 
 
-def test_no_operative_file_still_carries_the_previous_version() -> None:
-    """Outside the changelogs, the docs/loom record and this file, a tracked
-    file that still states 3.7.2 is a copy the bump missed."""
+def test_no_operative_file_states_version_3_7_2() -> None:
+    """Outside the changelogs, docs/ and this file, no tracked file states the
+    fixed string 3.7.2. Other old versions are not searched for."""
     this_file = Path(__file__).resolve().relative_to(REPO).as_posix()
     found = subprocess.run(
         ["git", "grep", "-nIF", "3.7.2", "--", ".", ":!docs", ":!*CHANGELOG.md", f":!{this_file}"],

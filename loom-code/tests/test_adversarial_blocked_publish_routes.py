@@ -22,19 +22,10 @@ removed with the defect. No product code, existing test or record is touched by
 this module.
 
 The module carries no marker now -- every finding it recorded (F1 through F13)
-was closed, and each probe stayed as the regression for its own finding. Two
-were re-aimed rather than converted, because the fix answered the finding in a
-way the probe had not demanded; each says so in its own docstring rather than
-here. A marker must fail at its own assertion and not in fixture setup: the F6
-probe once died in `git switch` and recorded that instead, so a new marker is
-read under `--runxfail` before it is trusted.
-
-Probes that neither pass on a promise nor carry a marker say "recorded, not
-scored" in their first line. They are measurements of a boundary the change
-chose and the reader should be able to see -- what a forged ref still costs,
-what half of a finding a fix did not reach -- and they assert the behaviour
-they describe, so a boundary that moves is caught rather than silently
-outgrowing its own docstring.
+was closed. Only some of those findings still have a regression probe here;
+the others were deleted. A marker must fail at its own assertion and not in
+fixture setup: the F6 probe once died in `git switch` and recorded that
+instead, so a new marker is read under `--runxfail` before it is trusted.
 """
 from __future__ import annotations
 
