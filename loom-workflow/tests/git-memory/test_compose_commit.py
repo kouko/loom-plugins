@@ -36,8 +36,9 @@ def test_delegated_heading_precedes_direct_heading_in_commit_protocol_only() -> 
     ("Limit", "subject to 72 characters", "wrap the body at 72"),
     ("consider", "ASCII diagram", "architecture, data flow or state transitions"),
     ("Apply", "shared privacy gate to every final text", "routine changes with empty memory"),
-    ("read", "standards/memory-conventions.md", "memory-bearing commit or any PR",
-     "follow the procedure in full"),
+    ("match", "row below", "memory-bearing commit or any PR", "follow the procedure in full"),
+    ("reads", "standards/memory-conventions.md",
+     "Only a memory-bearing commit or a non-Loom PR with memory"),
 ])
 def test_entry_finishes_routine_commits_and_routes_the_rest(pin) -> None:
     root = Path(__file__).resolve().parents[2] / "skills" / "git-memory"

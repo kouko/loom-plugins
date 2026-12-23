@@ -11,18 +11,8 @@ never add `## Memory`, a second footer contract, or another confirmation.
 Preserve Ship's complete headings. Do not add a competing Summary/Test-plan
 hierarchy.
 
-For a non-Loom caller without an owning schema, use its repository-provided PR
-template. If none exists, a minimal body may use:
-
-```markdown
-## Summary
-<1-3 bullets>
-
-## Test plan
-- [ ] ...
-
-🤖 Generated with [Claude Code]...
-```
+For a non-Loom caller, read `protocols/non-loom-pr.md` as part of this
+procedure, and `standards/memory-conventions.md` when the PR carries memory.
 
 Do not rewrite or reorder a caller-owned body merely to carry memory.
 
@@ -40,219 +30,32 @@ A PR is memory-worthy if **any** of these is true:
 - The PR touches architecture / flow / state in a way a diagram would
   clarify
 
-If any apply, use the caller's existing location for rationale. Only a
-non-Loom caller without an owning schema uses the two mandatory carriers
-in Step 4. Neither substitutes for the other.
+If any apply, memory is required. Use the caller's existing location for
+rationale; only a non-Loom caller without an owning schema uses the two
+carriers in its procedure.
 
-If none apply, the PR is not memory-worthy. Add neither memory prose nor raw
-memory trailers; the diff speaks for itself.
+If none apply, add neither memory prose nor raw memory trailers; the diff
+speaks for itself. Typical cases are dependency bumps, formatting-only PRs,
+typo fixes, routine docs updates, and tests-only PRs that don't change behavior.
 
-## Step 3 — Draft the durable contribution
+## Step 3 — Choose the diagram format
+
+For a Loom change, follow Ship's conditional Mermaid rule exactly. For a
+non-Loom caller, use the formats in its procedure. Introduce any diagram with
+one sentence explaining it, so screen readers have context.
+
+## Step 4 — Draft the durable contribution
 
 For Loom, express the chosen option, alternatives, evidence, trade-offs, and
 outcome under Ship's `## Decisions`; place earned Learning or Gotcha content in
 the most relevant existing section. For a non-Loom body without an owning
-schema, use this layout and omit any sub that has nothing to say:
+schema, use the Memory layout in its procedure.
 
-```markdown
-## Memory
-### Decision
-<one paragraph — core decision, alternatives referenced inline>
+Lead each entry with its point. Expand labels coined in this session, which a
+later reader cannot resolve; shared codebase terms need no expansion. Reorder
+to do this, without dropping facts.
 
-### Learnings
-- <point 1>
-- <point 2>
-
-### Gotchas
-- <trap 1>
-- <trap 2>
-
-### Architecture
-<!-- only when arch/flow/state changes enough to warrant a diagram -->
-```mermaid
-flowchart LR
-    ...
-```
-```
-
-Guidelines per sub-heading:
-
-- **Decision**: mirrors the commit `Decision:` trailer, but can go
-  longer (one paragraph) and can reference rejected alternatives as
-  explicit bullets. Good Decision prose survives six months.
-- **Learnings**: a bullet list — one line per learning. Each bullet
-  should be specific enough to be recognized by a future reader who
-  didn't live through this PR.
-- **Gotchas**: a bullet list — name the trap and the correct path.
-  Not "be careful with X" but "X misleading surface feature; correct
-  path is Y".
-- **Architecture**: a Mermaid diagram **only** when the PR changes
-  architecture, data flow, or state transitions. Skip for trivial
-  changes. Prefix with a one-sentence prose description so screen
-  readers have context.
-
-## Step 4 — Non-Loom placement and anchoring
-
-This step applies only to a non-Loom caller without an owning schema. Two
-carriers land in that PR body, in this exact order:
-
-1. **Prose carrier** — a `## Memory` prose section inserted
-   after the caller's last standard section and before any generated-attribution
-   footer.
-2. **Raw trailer footer** — a blank-line-separated raw trailer block
-   (`Decision:` / `Learning:` / `Gotcha:` — unbolded, one key per
-   line) as the **absolute last block in the PR body**, placed
-   **after even the `🤖 Generated with` footer**. This repo's squash
-   mode is `squash_merge_commit_message = PR_BODY`, so the PR body
-   becomes the squash commit's message verbatim — a trailer block
-   that is the message's true last block is a **precondition** for
-   `%(trailers)` / `git interpret-trailers` to parse it, but not a
-   guarantee: GitHub's own squash-merge UI can append a
-   `---------` divider + `Co-authored-by:` block AFTER the body and
-   hard-wrap long trailer lines (both live-observed on PR #576),
-   which breaks the structured parse for the body's own keys even
-   when the mandate above was followed correctly. Treat strict
-   `%(trailers)` parsing as best-effort — the mandate's **guaranteed
-   floor** is grep-level retrieval (`git log --grep`), because the
-   keys still start at a line start regardless of what gets appended
-   after them. **Any non-trailer line after this block — another
-   heading, a stray comment, an unclosed fence — still empties
-   `%(trailers)` outright** (live-found in #575, a distinct failure
-   mode from #576's GitHub-appended block). This is IN ADDITION to
-   the `## Memory` section, not a replacement for it. Practical tip:
-   keep each trailer line short — a wrapped continuation without
-   leading whitespace breaks trailer parsing too.
-
-Anchor rule for a non-Loom `## Memory` section (carrier 1 above):
-
-1. Search PR body for the line starting with `🤖 Generated with`
-2. Insert one blank line + `## Memory` section + one blank line,
-   immediately before that line
-3. If the footer is absent (user has set `attribution.pr = ""`),
-   append `## Memory` to the end of the body
-
-Anchor rule for the raw trailer footer (carrier 2 above):
-
-1. After everything else is assembled (including the non-Loom `## Memory`
-   and any generated footer), append one blank
-   line, then the raw trailer block, with **nothing after it**.
-2. The trailer block is blank-line-separated from the prose above
-   it — not internally; its own lines run consecutively.
-
-### Worked example — before (broken) / after (parses)
-
-Before — the trailer block is present but is **not** the true last
-block (a stray line follows it), so `%(trailers)` parses empty:
-
-```
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-Decision: adopt two-layer i18n split
-Learning: Google Auth Console 2025-01 UI relabels scopes
-
-<!-- opened via gh pr create -->
-```
-
-After — the raw trailer block IS the true last block in the PR body;
-nothing follows it here, so `%(trailers)` parses correctly against
-this body as authored. This satisfies the mandate's guaranteed floor
-(grep-level retrieval) and gives the structured parse its best shot —
-but a GitHub UI squash-merge can still append its own
-`---------`/`Co-authored-by:` block or hard-wrap these lines at merge
-time (PR #576 live), which is outside the PR author's control; see
-the caveat in `SKILL.md`:
-
-```
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-Decision: adopt two-layer i18n split
-Learning: Google Auth Console 2025-01 UI relabels scopes
-```
-
-## Step 5 — Diagram venue choice
-
-For a Loom change, follow Ship's conditional Mermaid rule exactly. For a
-non-Loom caller, choose a format the forge renders:
-
-- PR body → **Mermaid** preferred (GitHub renders it natively)
-- Complex diagrams (class / ER / sequence / gantt / sankey) → Mermaid only
-- For very small diagrams (< 4 nodes, pure flow), ASCII also fine
-  — but Mermaid is the default for PR body
-
-## Example — a complete non-Loom memory-worthy PR body
-
-```markdown
-## Summary
-- Two-layer i18n split: technical EN-native, design trilingual, docs ZH
-- 25 files, +2,189 / −1,775, no functional change
-- Tier 1 smoke green
-
-## Test plan
-- [x] `bash -n` on all scripts
-- [x] `jq empty` on all JSON
-- [x] SKILL.md frontmatter validation
-- [ ] Post-merge production validation on 0.5.x metrics
-
-## Memory
-### Decision
-Split i18n by layer rather than one-policy-fits-all. The API surface
-(enum values, scope URLs, param names) is natively English, so forcing
-CJK into technical skills hurts LLM readability. The design layer,
-in contrast, needs to align with the user's spoken language. These
-are fundamentally different needs — hence two layers.
-
-Rejected alternatives:
-- **Full English everywhere** — loses user-language alignment in design
-- **Full trilingual everywhere** — bloats technical layer, hurts LLM
-  parse of API code
-
-### Learnings
-- Google Auth Platform Console (2025-01 UI refresh) localizes to
-  ブランディング / 対象 / クライアント in JP — keep untranslated in
-  walkthroughs so users see the same strings on-screen
-
-### Gotchas
-- `gws -s` is a service filter, not a scope specifier; use
-  `--scopes=<URL>,<URL>` for scope elevation
-
-### Architecture
-Before/after layer boundary:
-
-```mermaid
-flowchart LR
-    subgraph before["Before"]
-        tech1["technical\n(CJK mixed)"]
-        design1["design\n(ZH only)"]
-    end
-    subgraph after["After"]
-        tech2["technical\n(EN-native)"]
-        design2["design\n(EN/日本語/中文)"]
-    end
-    tech1 --> tech2
-    design1 --> design2
-```
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-Decision: two-layer i18n split — technical EN-native, design trilingual
-Learning: Google Auth Console 2025-01 UI relabels scopes in JP
-```
-
-## When to skip `## Memory` in a generic non-Loom body
-
-Skip **only** for non-memory-worthy PRs (the Step-2 filter found none
-of its criteria). For these, `## Memory` is correctly absent:
-
-- Dependency bumps (`chore(deps): bump X from 1.2 to 1.3`)
-- Formatting-only PRs
-- Typo fixes
-- Tests-only PRs that don't change behavior
-- Routine docs updates
-
-For these, the diff and `## Summary` are sufficient signal. For any
-memory-worthy PR, skipping is **not** an option — see Step 2.
-
-## Step 6 — Privacy gate (fail-closed)
+## Step 5 — Privacy gate (fail-closed)
 
 **Privacy gate (fail-closed).** Apply the shared gate in SKILL.md to the
 final PR title and body before publication:
@@ -275,7 +78,7 @@ final PR title and body before publication:
    BLOCK (never as PASS). This is an explicit branch, not an emergent
    default.
 
-## Step 7 — Apply caller-owned consent
+## Step 6 — Apply caller-owned consent
 
 For a Loom Ship caller, git-memory never re-confirms a Loom publication. Ship
 passes either canonical intent authorization or a single legacy Ship decision;

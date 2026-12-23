@@ -21,8 +21,11 @@ def test_pr_composition_contract() -> None:
         assert affirms(sample, *pin)
         assert not affirms("Never " + sample, *pin)
     assert "local publication record" not in " ".join(MEMORY_PR.split())
+    non_loom = (ROOT / "protocols/non-loom-pr.md").read_text(encoding="utf-8")
+    assert "Non-Loom placement and anchoring" in non_loom
+    assert "`protocols/non-loom-pr.md`" in MEMORY_PR
     for path in ROOT.rglob("*.md"):
-        if path.name != "compose-pr.md" and not path.name.startswith("README"):
+        if path.name != "non-loom-pr.md" and not path.name.startswith("README"):
             assert "Non-Loom placement and anchoring" not in path.read_text(encoding="utf-8")
 
 
