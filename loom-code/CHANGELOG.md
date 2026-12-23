@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.120.0] — 2026-12-23 — Follow the rename to `second-opinion`
+
+- The contract manifest and the `external-review` README now name the loom-workflow skill `second-opinion`, which was `independent-advisor` before loom-workflow 5.42.0.
+- No loom-code station, rule or review behaviour changed.
+
 ## [3.119.0] — 2026-12-23 — Choose the agy review model by risk
 
 - An outside review through Antigravity CLI now has a default model choice by review risk when Google is an authorized family: Gemini Carbon for high risk, Neon for ordinary reviews, Helium for small and low-risk ones. Otherwise the agent chooses a listed model from an authorized family. Before, the guidance only said to pick one listed model.

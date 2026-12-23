@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 def test_explore_owns_blind_comparison_roles_and_normalization():
-    skill = Path(__file__).resolve().parents[2] / "skills" / "independent-advisor"
+    skill = Path(__file__).resolve().parents[2] / "skills" / "second-opinion"
     entry = (skill / "SKILL.md").read_text(encoding="utf-8")
     routes = re.findall(r"^\| `explore` \|[^|]+\| \[[^\]]+\]\((references/[^)]+\.md)\)", entry, re.M)
     assert len(routes) == 1

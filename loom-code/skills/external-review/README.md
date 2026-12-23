@@ -6,7 +6,7 @@ Run one authorized review through an outside coding-agent CLI while keeping the 
 
 ## When to use
 
-Use this when a review owner needs an independently executed review through a supported CLI. For a user-facing request to get another opinion, independent-advisor handles routing and disclosure.
+Use this when a review owner needs an independently executed review through a supported CLI. For a user-facing request to get another opinion, `second-opinion` handles routing and disclosure.
 
 ## What you get
 
@@ -32,7 +32,7 @@ Use loom-code:external-review for this authorized packet, executor and review ro
 
 ## Related skills
 
-- [loom-workflow:independent-advisor](https://github.com/kouko/loom-plugins/blob/main/loom-workflow/skills/independent-advisor/README.md)
+- [loom-workflow:second-opinion](https://github.com/kouko/loom-plugins/blob/main/loom-workflow/skills/second-opinion/README.md)
 - [loom-code:closing-review](../closing-review/README.md)
 
 Runtime instructions: [SKILL.md](SKILL.md).

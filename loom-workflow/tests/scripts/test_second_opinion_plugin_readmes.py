@@ -1,4 +1,4 @@
-"""independent-advisor must be visible in the plugin and root READMEs.
+"""second-opinion must be visible in the plugin and root READMEs.
 
 The root README's `loom-workflow` row is asserted against the filesystem
 (skill-directory count, manifest version) rather than against a literal,
@@ -11,7 +11,7 @@ from pathlib import Path
 
 PLUGIN_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = PLUGIN_DIR.parent
-SKILL_NAME = "independent-advisor"
+SKILL_NAME = "second-opinion"
 PLUGIN_READMES = ["README.md", "README.ja.md", "README.zh-TW.md"]
 
 

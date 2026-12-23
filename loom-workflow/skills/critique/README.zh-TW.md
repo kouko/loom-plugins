@@ -82,7 +82,7 @@ verdict 恰好一個：`PROCEED`、`PROCEED-WITH-CAVEAT`、`RESHAPE`、`REJECT`�
 
 ## 相關技能
 
-- [loom-workflow:independent-advisor](../independent-advisor/README.zh-TW.md)
+- [loom-workflow:second-opinion](../second-opinion/README.zh-TW.md)
 - [loom-code:write-plan](https://github.com/kouko/loom-plugins/blob/main/loom-code/skills/write-plan/README.md)
 
 執行規則: [SKILL.md](SKILL.md).

@@ -16,7 +16,7 @@ SKILLS = (
     "loom-code/skills/external-review",
     "loom-code/skills/ship",
     "loom-code/skills/write-plan",
-    "loom-workflow/skills/independent-advisor",
+    "loom-workflow/skills/second-opinion",
     "loom-workflow/skills/git-memory",
     "loom-workflow/skills/handoff",
     "loom-workflow/skills/loom-herdr",

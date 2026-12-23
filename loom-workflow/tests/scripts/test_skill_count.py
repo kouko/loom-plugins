@@ -29,7 +29,7 @@ COUNTED = {
     "skill-retro",
     "git-memory",
     "handoff",
-    "independent-advisor",
+    "second-opinion",
     "loom-visualization",
     "loom-interactive-diagram",
     "recap-state",
