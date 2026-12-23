@@ -48,7 +48,8 @@ list. High-level summary (v1.5.0):
 - SSOT-and-functional-copy policy: edits to mindset content land
   in `domain-teams:code-team/standards/` first; the bundled copies
   in this skill's `references/` are updated to match in the same
-  PR. Drift management policy lives at
+  PR. Drift management policy, which also governs adding a fifth
+  mindset, lives at
   `domain-teams:code-team/standards/mindset-extension-standard.md`.
   At runtime this skill is fully self-contained — `loom-workflow` is
   the only plugin needed for the gate to run; `domain-teams` is
@@ -58,7 +59,8 @@ list. High-level summary (v1.5.0):
   (frontmatter description with negative triggers, multilingual
   Triggers, Composes With section, Worked Examples, When To Apply
   with Not-triggers)
-- Three-question gate retained but tightened: explicit verdict
+- Three-question gate retained but tightened (its questions are steps
+  3 to 5 of an eight-step procedure since v5.43.0): explicit verdict
   vocabulary (PROCEED / PROCEED-WITH-CAVEAT / RESHAPE / REJECT)
   parallel to `proposal-critique`'s KEEP / KEEP-WITH-CAVEAT / DEFER /
   DROP
@@ -67,21 +69,18 @@ list. High-level summary (v1.5.0):
   code", "Evaluating feature requests (should we add this?)",
   "Cleaning up technical debt", "Deciding between implementation
   approaches", and "User explicitly asks to reduce entropy". Pure
-  greenfield with a *named feature proposal* is in scope; Q2's LOC
+  greenfield with a *named feature proposal* is in scope; the LOC
   count gracefully degrades to "what's the smallest code that ships
   this, and is 0 = decline to build on the table?". Only
   *open-ended exploratory brainstorming with no specific proposal*
   is delegated to `superpowers:brainstorming`. Post-implementation
   diff review is delegated to Anthropic `simplify`.
-- **Restored** (v1.5.0 fidelity follow-up) the "load at least one
-  mindset before proceeding" hard precondition that an earlier
-  draft of this distribution had removed. The original author
-  designed this as a deliberate gate — the three questions on their
-  own are mechanical (count lines, list obsolete) and the mindset
-  is what gives them design judgment. The §Before You Begin
-  preamble enforces it; an advisory-mode fallback is provided when
-  `domain-teams:code-team` is not installed (mindsets recited inline
-  and user nominates a plain-language anchor)
+- The upstream "load at least one mindset before proceeding"
+  precondition applied from v1.5.0 until v5.43.0. Since v5.43.0 the
+  procedure states each mindset in short form, and a full file is
+  opened only when the short form does not settle the case. The
+  mindsets still supply the design judgment that counting lines and
+  listing obsolete parts cannot.
 - Added Worked Examples section (form-validation feature add;
   type-safety refactor) demonstrating the verdict vocabulary
 - Removed the upstream `references/` directory (mindsets moved to

@@ -35,10 +35,11 @@ grounding 很弱（「業界標準」「為未來預留」），必要性也含�
 
 ## 怎麼運作
 
-**先選 mode。** 清單、計畫，或帶兩個以上支持論據的散文式推薦 →
-`proposal`。單一具體改動（refactor、在既有 code 上加 feature、還技術債、
-指名的 greenfield feature）→ `complexity`。三個以上互相獨立的提案：先
-triage，再對每個存活者分別跑 `complexity`。
+**先選 mode。** 指定了 mode，就只跑那一個。沒有指定時，單一改動不論附了
+幾個理由 → `complexity`；清單或計畫 → `proposal`。三個以上的提案、要求兩個
+都看，或詢問「到底該不該做」、而附上的理由還沒證實、不成立就會改變答案時，
+先跑 `proposal`，再對每個存活者或那個單一改動跑 `complexity`，各給一份合併的結論。其他清單項目維持 `DEFER` 或
+`DROP`。
 
 ### mode: proposal
 
@@ -49,14 +50,8 @@ matrix 對映到 `KEEP`、`KEEP-WITH-CAVEAT`、`DEFER`、`DROP`。說不出重�
 
 ### mode: complexity
 
-先從 [`references/`](references/) 讀一份 mindset 並指名，再依序問三題：
-
-1. **Q1 — 最小的 end state。** 不是最小的改動，而是改完之後 codebase
-   該長什麼樣，包含「不做」這個選項。
-2. **Q2 — 總程式碼量會變少嗎。** 行數、函式、檔案的 before / after。
-   可以變多，但必須指名理由並算出代價。
-3. **Q3 — 可以刪掉什麼。** 隨這次改動一起發生的實際刪除，不是日後的
-   承諾。
+從是否適用到 verdict 的步驟，都在
+[`references/complexity.md`](references/complexity.md)。
 
 verdict 恰好一個：`PROCEED`、`PROCEED-WITH-CAVEAT`、`RESHAPE`、`REJECT`。
 
