@@ -14,9 +14,20 @@ consented `agy models` result arrives. A bounded record may replace `family`
 with `"allowed_families": ["anthropic", "google"]`, using only normalized
 `anthropic`, `openai`, and `google` names. The owning review flow excludes the
 incumbent's provider family when recording this set. After discovery, select
-one listed model and pass its concrete family with `--family`. The executor
-rejects an empty set, an unknown family, or a selected family outside the
-recorded set before starting the probe.
+one listed model as described below and pass its concrete family with
+`--family`. The executor rejects an empty set, an unknown family, or a
+selected family outside the recorded set before starting the probe.
+
+By default, choose among these Gemini series by review risk:
+
+- High risk, such as security, data migration or hard-to-reverse decisions: Carbon.
+- Ordinary: Neon.
+- Small and low risk: Helium.
+
+Take the exact name from the current `agy models` list. Its effort suffix must equal
+`--effort` and stay within the authorized efforts. A listed model the user
+explicitly named wins over this default. If no listed model matches, report
+that instead of guessing.
 
 Antigravity must list the selected slug and accept both flags, yielding
 `accepted-explicit-settings`. It does not independently reveal effective

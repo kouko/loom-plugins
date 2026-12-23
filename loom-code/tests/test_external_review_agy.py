@@ -8,5 +8,8 @@ def test_antigravity_workspace_and_family_constraints():
     body = (root / path).read_text()
     assert body.startswith("# Antigravity\n")
     for field in ("`--add-dir`", "`agy models`", '"allowed_families"', "`--family`",
-                  "`accepted-explicit-settings`"):
+                  "`accepted-explicit-settings`",
+                  "- High risk, such as security, data migration or hard-to-reverse decisions: Carbon.",
+                  "- Ordinary: Neon.", "- Small and low risk: Helium.",
+                  "effort suffix must equal\n`--effort`", "explicitly named wins"):
         assert field in body
