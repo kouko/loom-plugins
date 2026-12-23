@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from prose_pin import has_negation
+from prose_pin import affirms, has_negation
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -120,7 +120,8 @@ def test_specPointer_onNoAndAbsentBranches_notInstalledYes() -> None:
     exists = step4.split("**`yes`, and `docs/loom/<change-id>/spec.md` already exists**", 1)[1]
     exists = exists.split("**`yes`", 1)[0]
     for branch in (no, exists, absent):
-        assert "`references/self-written-spec.md`" in branch
+        # "read `" and not "read": "already" also contains "read".
+        assert affirms(_flat(branch), "read `", "`references/self-written-spec.md`"), branch
     assert "self-written-spec" not in installed
     assert _text().count("self-written-spec") == 3
 

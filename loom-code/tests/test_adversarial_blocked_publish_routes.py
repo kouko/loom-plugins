@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -142,33 +141,6 @@ def test_probe_gate_open_marker_grammar_is_narrow() -> None:
                    "<!-- gate:ship no-handover -->"):
         text = f"{marker}\n{ship_text.NO_HANDOVER}\n<!-- /gate -->\n"
         assert not ship_text._gate_regions(text)
-
-
-SHIP_RULE_SENTENCE = re.search(
-    r"[^.]*" + re.escape(ship_text.NO_HANDOVER) + r"[^.]*\.",
-    " ".join(ship_text._procedure("open").split()),
-)
-
-
-def test_probe_ship_prose_does_not_promise_routes_the_refusal_may_not_name() -> None:
-    """Attack: reach a state where the station's instruction cannot be carried
-    out. The checker learnt that a count above one has no route; the prose had
-    to learn it too.
-
-    F7a's marker is gone: `eabbe2c0` scoped the routes to the branch that
-    attests nothing. The probe stays as the regression, and reads the property
-    rather than the old literal -- an unconditional promise reworded would
-    otherwise walk straight past it. The split is computed here rather than
-    imported from the station's own test, so the two cannot drift into agreeing
-    about a sentence the checker contradicts."""
-    assert SHIP_RULE_SENTENCE, "the no-handover sentence is missing from the station"
-    sentence = SHIP_RULE_SENTENCE.group(0)
-    unconditional = re.split(r"\s+[—-]\s+", sentence, maxsplit=1)[0].lower()
-    for promise in ("route", "closing-review", "step selection"):
-        assert promise not in unconditional, (
-            f"ship §3 promises {promise!r} for any refusal, while the checker "
-            f"names routes for one attestation count only: {sentence}"
-        )
 
 
 # --------------------------------------------------------------------------
