@@ -100,3 +100,5 @@ The user asked to keep iterating without piling up rules. Existing sentences are
 - Causes reported on the guard case, mean: old 14.0, second version 16.0. Causes are the testers' own grouping and were not all replayed.
 - No third version was tried; the decision goes to the user.
 - r4 included a `gh pr create` line in one trial command. It had no token; the repository's pull request list shows none was created.
+
+Decision (2026-12-23): the user accepted the second version with the bar missed by half a fault. This does not show that it finds as much as the old recipe.
