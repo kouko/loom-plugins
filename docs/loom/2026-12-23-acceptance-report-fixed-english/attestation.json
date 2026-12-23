@@ -1,0 +1,114 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-acceptance-report-fixed-english",
+  "content_digest": "81353142493ed910e1ea60bca5f5077a1729289e",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "7453ac883e4a8fbf70b2b1dd1fbd738438b81a4e",
+        "ran_at": "2026-12-23T11:40:39.920190+00:00",
+        "content_digest": "81353142493ed910e1ea60bca5f5077a1729289e"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Only a wording ambiguity and a loose prose pin were found; the wording was fixed and no behaviour defect was shown, so no case was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill-1",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "reviewed_sha": "36bf5addce6d194a36573fb20bdda18846ec989d",
+      "review_target_sha": "c388c51935c67e2775885dbf422c616c18c688e1",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — two nits; neither changes what finalize-review reads",
+        "incorrect-fact": "PASS — parser claims checked against both rule files and by calling their functions",
+        "missing-population": "PASS — trial size (one counted run per language, one model) is stated in the report and the evidence",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS — the added paragraph addresses the failure the roadmap recorded; the contract only points to it"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/agents/acceptance-tester.md:54",
+          "text": "issue (non-blocking): Step 6 makes a `works` row name a quoted English phrase, \"the automated test suite, which runs before the change is accepted and blocks it on failure\", while the template now says everything except the two fixed parts is in the user's language. The delivered Chinese report pastes that phrase in English in rows 1 and 3, so the user reads an untranslated clause.",
+          "fix": "In step 6, after the quoted phrase, add \"written in the user's language\"; then translate the phrase in rows 1 and 3 of the acceptance report."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/closing-review/references/acceptance-test-report.md:18",
+          "text": "suggestion (non-blocking): The paragraph names the column \"each Verdict cell\" beside the fixed English words and only later says table headers are translated. The evidence records that the Japanese report in round 2, and both round 1 reports, kept the header \"Verdict\" in English. The checker reads cells by position, so nothing is blocked.",
+          "fix": "Change \"headings and table headers included\" to \"headings and table headers (the Verdict header too) included\"."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-code-1",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "reviewed_sha": "36bf5addce6d194a36573fb20bdda18846ec989d",
+      "review_target_sha": "c388c51935c67e2775885dbf422c616c18c688e1",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "security": "PASS — prose, tests and version metadata only; no executable production path changed",
+        "architecture": "PASS — the template owns the fixed-English list and the tester contract only points to it",
+        "correctness": "PASS — the wording matches `report_tested_commit` and `VERDICTS`; loom-code/scripts has no diff; both changed test files ran, 50 passed",
+        "naming": "PASS",
+        "tests": "PASS — the new test fails on the base template and contract and passes at HEAD; one nit below",
+        "refactoring": "PASS — reuses the shared `affirms`, `flat_prose` and `split_sentences`",
+        "cross-task-coherence": "PASS — template, contract, roadmap row, changelog and version describe the same change; nothing found beyond the intent",
+        "external-surface-grounding": "N/A — no call into an external surface was added or changed",
+        "principles-conformance": "PASS — no new gate or question to the user; checker behaviour is unchanged",
+        "architecture-conformance": "N/A — the repo has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — partial pinning is disclosed in the acceptance report with its cost and upgrade path",
+        "deletion-first": "PASS — one small test helper, called for the synthetic cases and the real template; no new mechanism"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_acceptance_test_report_shape.py:260",
+          "text": "suggestion (non-blocking): The plain-text rule is pinned by a bare substring check, without the affirmative/negation matching or synthetic cases that tests-standard §5 asks of a prose pin. Deleting `, and no translation beside a verdict` from the template leaves all 12 tests green, although the checker refuses a cell such as `works（通過）`.",
+          "fix": "Import `pins_exact_sentence` and replace the substring assertion with `pins_exact_sentence(template, \"Write both as plain text: no backticks or bold, and no translation beside a verdict.\")`, plus one accepted and one rejected synthetic sentence in the same test."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "14d277a9605490da05ad646496532f1a85dffaba",
+  "tested_commit": "7453ac883",
+  "reviewed_commit": "c388c51935c67e2775885dbf422c616c18c688e1",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
