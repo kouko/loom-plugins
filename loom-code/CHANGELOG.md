@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.116.0] — 2026-12-23 — Repeated fixes: the cause decides how far to go
+
+- The `fixing` standard now defines three levels of a fix, taken from the SWEBOK Guide v4.0a: Requirements; High-level design; Detailed design and construction. They replace the old rule for a second fix, "change the design or remove the feature", which did not say what counted as design.
+- When the same decision needs a second fix, an agent that wrote no earlier fix finds the cause. The cause decides the level, and staying at the same level needs a reason. A third fix goes at least one level up. The user is asked before Requirements change. These rules are the project's own, not SWEBOK's.
+- When a closing review is stuck, the technical design re-look uses the same levels. When a review counts as stuck and the limit of three review rounds are unchanged.
+- Known limit: fresh agents tried the text on constructed and real cases. With the first wording 4 of 6 runs were right, below the bar of 5; with the second, TRIAL2 were right, against a bar of 8 of 9. The rule for a third fix was not tried.
+
 ## [3.115.0] — 2026-12-23 — write-plan in step order
 
 - write-plan now starts with what the station does and then follows its six steps. For a confirmed engineering intent with the default `suggest` setting, an agent reads at least a quarter less of it before handing off to Build, on Claude Code, Codex, OpenCode and Antigravity CLI.
