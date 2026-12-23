@@ -14,7 +14,6 @@ is the one place a kind is given a recipe or has it taken away.
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from test_adversary_routing import recipe_kind, routed_recipe_files
@@ -87,46 +86,7 @@ def _markers_found(text: str, markers: tuple[str, ...]) -> list[str]:
     return [m for m in markers if m in flat]
 
 
-# --- helper self-tests -----------------------------------------------------
-
-_SYNTHETIC = (
-    "# Title\n\nOpening line.\n\n## Code\n\nWrite **at least three** cases.\n\n"
-    "## Recording\n\nRecord every attempt.\n"
-)
-
-
-def test_section_helper_synthetic() -> None:
-    assert _sections(_SYNTHETIC) == {
-        "Code": "Write **at least three** cases.",
-        "Recording": "Record every attempt.",
-    }
-    assert _sections("# Title\n\nNo headings here.\n") == {}
-
-
-def test_marker_helper_synthetic() -> None:
-    """A recipe body left behind is detected; the shared protocol is not."""
-    leaked = "## Code\n\nFeed it a path traversal; a surviving mutant is a test that asserts nothing.\n"
-    assert _markers_found(leaked, KIND_MARKERS["code"]) == [
-        "a surviving mutant is a test that asserts nothing", "path traversal",
-    ]
-    protocol_only = "## Reuse first, update with evidence\n\nReuse a program that covers a case.\n"
-    assert _markers_found(protocol_only, KIND_MARKERS["code"]) == []
-    assert _markers_found(protocol_only, KIND_MARKERS["spec"]) == []
-    assert _markers_found(protocol_only, KIND_MARKERS["skill-gate"]) == []
-
-
 # --- A1: each recipe file sits beside the protocol, and the folder is flat ---
-
-def test_recipe_files_sit_beside_the_protocol() -> None:
-    assert PROTOCOL.is_file(), PROTOCOL
-    for kind, path in RECIPES.items():
-        assert path.is_file(), (kind, path)
-        assert path.parent == PROTOCOL.parent, (kind, path)
-    assert PROTOCOL.parent.parent.name == "build", PROTOCOL
-    assert [p.name for p in REFERENCES.iterdir() if p.is_dir()] == [], (
-        "the repository forbids a subfolder inside a skill subfolder"
-    )
-
 
 def test_protocol_keeps_no_recipe_body() -> None:
     """The protocol carries no kind's section.

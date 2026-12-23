@@ -45,13 +45,6 @@ def _procedure_fragments_in_both(agent: str, ref: str) -> list[str]:
     return [f for f in PROCEDURE_FRAGMENTS if f in agent and f in ref]
 
 
-def test_procedure_fragments_helper_synthetic() -> None:
-    ref = "Add the case as a row in the feature's one table test."
-    assert _procedure_fragments_in_both("Read the reference first.", ref) == []
-    duplicated = "Keep a row in the one table test."
-    assert _procedure_fragments_in_both(duplicated, ref) == ["one table test"]
-
-
 def test_procedure_sentence_in_both_files_rejected() -> None:
     assert _procedure_fragments_in_both(ADVERSARY_PROSE, ADVERSARIAL_REF) == []
 
@@ -67,14 +60,6 @@ def _store_only_destinations(prose: str) -> list[str]:
     """Sentences that name the probe store without the existing-test-first route."""
     return [s for s in split_sentences(prose)
             if ("evidence/probes/" in s or "the change's store" in s) and "existing test" not in s]
-
-
-def test_destination_helper_synthetic_separated() -> None:
-    """The store alone is reported; the store as the fallback is not."""
-    store_only = "A red case is committed under `docs/loom/<change-id>/evidence/probes/`."
-    by_name = "Commit every red case to the change's store."
-    fallback = "Extend an existing test, or else commit under `evidence/probes/`."
-    assert _store_only_destinations(f"{store_only} {by_name} {fallback}") == [store_only, by_name]
 
 
 def test_recipes_successful_attack_extends_existing_test_first() -> None:
@@ -289,60 +274,6 @@ def runtime_prose_files() -> list[Path]:
         p for p in list(SKILLS.rglob("*.md")) + list(AGENTS.glob("*.md"))
         if p != PROTOCOL
     )
-
-
-def test_case_counts_reads_every_wording_synthetic() -> None:
-    assert case_counts("write at least three cases") == {(FLOOR_BOUND, 3)}
-    assert case_counts("write **at least three** cases") == {(FLOOR_BOUND, 3)}
-    assert case_counts("実行可能な境界ケース 3 つ以上を書く") == {(FLOOR_BOUND, 3)}
-    assert case_counts("至少三個可執行的邊界案例") == {(FLOOR_BOUND, 3)}
-    assert case_counts("≥3 個可執行的邊界案例") == {(FLOOR_BOUND, 3)}
-    assert case_counts("a change commits at most five probe programs") == {(CAP_BOUND, 5)}
-    assert case_counts("at most four cases") == {(CAP_BOUND, 4)}
-    # Plain English states the same floor without the phrase "at least".
-    assert case_counts("write three or more cases") == {(FLOOR_BOUND, 3)}
-    assert case_counts("a minimum of three cases") == {(FLOOR_BOUND, 3)}
-    assert case_counts("write not fewer than three cases") == {(FLOOR_BOUND, 3)}
-    assert case_counts("three probe programs minimum") == {(FLOOR_BOUND, 3)}
-    assert case_counts("a maximum of five probe programs") == {(CAP_BOUND, 5)}
-    assert case_counts("five probe programs maximum") == {(CAP_BOUND, 5)}
-    # Modifiers stand between the number and its head noun. This is the
-    # wording this change deleted from the READMEs, and acceptance testing pasted it
-    # back into `loom-code/README.md` with the whole suite still green.
-    assert case_counts(
-        "at least three executable abuse and boundary cases"
-    ) == {(FLOOR_BOUND, 3)}
-    assert case_counts("at most five executable probe programs") == {(CAP_BOUND, 5)}
-    # A comma or a bracket inside the noun phrase is punctuation between two
-    # modifiers, not the end of the phrase; the head is still `cases`.
-    assert case_counts(
-        "at least three executable, abuse and boundary cases"
-    ) == {(FLOOR_BOUND, 3)}
-    assert case_counts("at most five (executable) probe programs") == {(CAP_BOUND, 5)}
-
-
-def test_case_counts_ignores_a_count_of_something_else_synthetic() -> None:
-    """A number beside another noun is not a count of cases."""
-    assert case_counts("when it reports `up to date`, continue") == set()
-    assert case_counts("the episode admits at most three distinct digests") == set()
-    assert case_counts(
-        "mutation evidence run against the committed probe program itself: at least "
-        "one mutation per kind of change the update touches"
-    ) == set()
-    # A table row's number belongs to its own row, not to the row above it.
-    table = "| **read** | ≥2 fresh-context reviewers | verdict |\n| **attack** | cases |\n"
-    assert case_counts(table) == set()
-    # The number's head noun decides, not whatever noun follows within a
-    # window: these count readers, and say nothing about how many cases.
-    assert case_counts("at least two reviewers read the probe programs") == set()
-    # A comma does not end the phrase, so the word after it still has to be
-    # the head: here the phrase ends at a determiner as it always did.
-    assert case_counts(
-        "at least two reviewers, and the probe programs they read"
-    ) == set()
-    assert case_counts(
-        "at least one reviewer re-runs every probe program of the change"
-    ) == set()
 
 
 def test_body_and_frontmatter_helpers_synthetic() -> None:

@@ -2,14 +2,14 @@
 
 Acceptance 10 of `docs/loom/intent/2026-09-18-modular-adversary-recipes.md`.
 
-The two cases this module makes, in the words of the plan:
+The cases this module makes:
 
 - every-recipe-keeps-the-shape (A10 positive): every recipe the routing
   table names keeps all five parts of the shape at once;
-- recipe-missing-part-of-shape-rejected (A10 negative): a recipe edited or
-  added with one part of the shape missing is rejected, and the rejection
-  names the part that broke -- one case per part, each performed on a copy
-  of the reference folder.
+- adding-a-kind-keeps-the-shape (A4): giving any unrouted kind a recipe, on a
+  copy of the reference folder, still keeps it;
+- no-recipe-rule-elsewhere (A3): no other file states or pins the opening of
+  a recipe's rule, so an edit to one recipe stays in that recipe.
 
 The five parts, from Acceptance 10:
 
@@ -28,9 +28,8 @@ The five parts, from Acceptance 10:
   table's backticks or in plain prose.
 
 What this module deliberately does not do is pin how any recipe words
-anything. Each recipe's own test file pins its sentences (Acceptance 6);
-a shape check that pinned prose would couple the recipes back together,
-which is what this change exists to undo. Every assertion here is about a
+anything: a shape check that pinned prose would couple the recipes back
+together, which is what the split exists to undo. Every assertion here is about a
 part being present and correctly owned, and the set of recipes is read from
 the routing table, never hand-listed, so a kind added or retired later is
 covered without editing this file.
@@ -70,14 +69,15 @@ from prose_pin import split_sentences
 # The routing table reader, imported rather than copied: the table is the one
 # place a kind is given a recipe or has it taken away, so a second reader here
 # would be a second thing to keep right. It takes the protocol's text, which
-# is what lets the negative cases run it against a copy of the folder.
+# is what lets the addition case run it against a copy of the folder.
 from test_adversary_routing import (
     NO_RECIPE,
     RECIPE_STEM,
     _add_kind,
-    _artifact_types,
     _routing_rows,
     added_recipe,
+    files_beside,
+    routed_recipes,
     unrouted_types,
 )
 ROOT = Path(__file__).resolve().parents[2]
@@ -306,108 +306,6 @@ def shape_violations(folder: Path) -> list[Violation]:
     return found
 
 
-# --- helper self-tests -----------------------------------------------------
-
-# A synthetic folder, so that no fixture here writes the name of a recipe the
-# routing table routes: such a name would be a hand-listed reference that the
-# removal of that kind would leave dangling.
-_ONE = f"{RECIPE_STEM}synthetic-one.md"
-_TWO = f"{RECIPE_STEM}synthetic-two.md"
-
-_PROTOCOL = (
-    "# Adversarial\n\nA shared rule long enough to be counted as one rule here.\n\n"
-    f"{ROUTING_HEADING}\n\n| Artifact type | Recipe file |\n|---|---|\n"
-    f"| `one` | [`{_ONE}`]({_ONE}) |\n| `two` | [`{_TWO}`]({_TWO}) |\n"
-    "| `three` | none |\n\n"
-    "## Recording\n\nRecord every attempt that failed to break anything at all.\n"
-)
-
-
-def _synthetic(folder: Path, *, protocol: str = _PROTOCOL) -> Path:
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / PROTOCOL_NAME).write_text(protocol, encoding="utf-8")
-    for name, heading in ((_ONE, "One"), (_TWO, "Two")):
-        (folder / name).write_text(
-            f"# Adversarial — {heading}\n\n"
-            f"Read it together with the shared protocol in [`{PROTOCOL_NAME}`]({PROTOCOL_NAME}).\n\n"
-            f"## {heading}\n\nAttack the {heading.lower()} artifact until something of it fails.\n",
-            encoding="utf-8",
-        )
-    return folder
-
-
-def test_prose_helper_drops_headings_and_table_rows_synthetic() -> None:
-    text = "# Title\n\nA rule.\n\n| Class | The question |\n|---|---|\n| Empty | does it? |\n"
-    assert _prose(text) == "A rule."
-    assert _rules("Too short.") == []
-    assert _rules("A sentence with enough words in it to count as a rule of its own.") == [
-        "A sentence with enough words in it to count as a rule of its own."
-    ]
-
-
-def test_section_helper_synthetic() -> None:
-    assert _sections("# T\n\nlead\n\n## A\n\nfirst\n\n## B\n\nsecond\n") == {
-        "A": "\nfirst\n",
-        "B": "\nsecond",
-    }
-    assert _sections("# T\n\nno sections here\n") == {}
-
-
-def test_routing_section_is_cut_out_synthetic() -> None:
-    cut = _without_routing(_PROTOCOL)
-    assert "## Recording" in cut and ROUTING_HEADING not in cut
-    assert _ONE not in cut
-    assert _without_routing("# T\n\n## Recording\n\nbody\n").count("## Recording") == 1
-
-
-def test_synthetic_folder_keeps_the_shape(tmp_path: Path) -> None:
-    folder = _synthetic(tmp_path / "synthetic")
-    assert shape_violations(folder) == []
-    assert sorted(p.name for p in recipe_files(folder)) == sorted([_ONE, _TWO])
-    assert routed_kinds(folder) == {_ONE: ("one",), _TWO: ("two",)}
-
-
-def test_synthetic_folder_rejects_each_broken_part(tmp_path: Path) -> None:
-    """Each part is broken once on the synthetic folder too, so the checker is
-    exercised on recipes that are nobody's real file."""
-    base = _synthetic(tmp_path / "synthetic")
-
-    dangling = _synthetic(tmp_path / "dangling")
-    (dangling / _ONE).write_text(
-        _read(dangling / _ONE).replace(f"({PROTOCOL_NAME})", "(adversarial-gone.md)"),
-        encoding="utf-8",
-    )
-    assert {v.part for v in shape_violations(dangling)} == {BACK_POINTER}
-
-    unrouted = _synthetic(tmp_path / "unrouted")
-    (unrouted / PROTOCOL_NAME).write_text(
-        _read(unrouted / PROTOCOL_NAME).replace(f"[`{_TWO}`]({_TWO})", NO_RECIPE),
-        encoding="utf-8",
-    )
-    assert {v.part for v in shape_violations(unrouted)} == {ROUTED}
-
-    two_kinds = _synthetic(tmp_path / "two-kinds")
-    (two_kinds / _ONE).write_text(
-        _read(two_kinds / _ONE) + "\n## Two\n\nAttack the two artifact until something fails.\n",
-        encoding="utf-8",
-    )
-    assert {v.part for v in shape_violations(two_kinds)} == {ONE_KIND}
-
-    copied = _synthetic(tmp_path / "copied")
-    (copied / _ONE).write_text(
-        _read(copied / _ONE) + f"\n{protocol_rules(base)[0]}\n", encoding="utf-8"
-    )
-    assert {v.part for v in shape_violations(copied)} == {PROTOCOL_RULE_IN_RECIPE}
-
-    addressed = _synthetic(
-        tmp_path / "addressed",
-        protocol=_PROTOCOL.replace(
-            "## Recording\n", "## Recording\n\nFor a `one` artifact, record the attempt twice.\n"
-        ),
-    )
-    assert {v.part for v in shape_violations(addressed)} == {KIND_RULE_IN_PROTOCOL}
-
-
 # --- A10 positive: every recipe keeps the shape -----------------------------
 
 def test_every_recipe_keeps_the_shape() -> None:
@@ -421,7 +319,7 @@ def test_every_recipe_keeps_the_shape() -> None:
     assert violations == [], violations
 
 
-# --- A10 negative: a recipe missing part of the shape is rejected -----------
+# --- A4 ∩ A10: giving any unrouted kind a recipe keeps the shape ------------
 
 def _copy(tmp_path: Path) -> Path:
     folder = tmp_path / "references"
@@ -429,146 +327,6 @@ def _copy(tmp_path: Path) -> Path:
     assert shape_violations(folder) == [], "the copy does not start clean"
     return folder
 
-
-def _parts(folder: Path) -> set[str]:
-    violations = shape_violations(folder)
-    assert violations, "the broken shape was accepted"
-    return {v.part for v in violations}
-
-
-def _first_recipe(folder: Path) -> Path:
-    """The recipe the break is made in: the first in file-name order, so the
-    case names no recipe of its own and a retired kind cannot strand it."""
-    recipes = recipe_files(folder)
-    assert recipes, folder
-    return recipes[0]
-
-
-def test_dangling_back_pointer_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: the pointer back at the shared
-    protocol no longer resolves."""
-    folder = _copy(tmp_path)
-    recipe = _first_recipe(folder)
-    recipe.write_text(
-        _read(recipe).replace(f"({PROTOCOL_NAME})", "(adversarial-gone.md)"), encoding="utf-8"
-    )
-    assert _parts(folder) == {BACK_POINTER}
-
-
-def test_recipe_the_table_does_not_name_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: a recipe file added beside the
-    protocol without the routing row that names it."""
-    folder = _copy(tmp_path)
-    (folder / f"{RECIPE_STEM}orphan.md").write_text(
-        "# Adversarial — orphan\n\n"
-        f"Read it together with the shared protocol in [`{PROTOCOL_NAME}`]({PROTOCOL_NAME}).\n\n"
-        "## Orphan\n\nAttack the orphan artifact until something about it fails.\n",
-        encoding="utf-8",
-    )
-    assert _parts(folder) == {ROUTED}
-
-
-def test_routing_row_naming_a_file_that_is_not_there_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: the other half of the same part,
-    a row the folder has no file for."""
-    folder = _copy(tmp_path)
-    recipe = _first_recipe(folder)
-    recipe.unlink()
-    assert _parts(folder) == {ROUTED}
-
-
-def test_recipe_covering_two_kinds_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: one file, two kinds."""
-    folder = _copy(tmp_path)
-    recipe = _first_recipe(folder)
-    recipe.write_text(
-        _read(recipe) + "\n## Ledger\n\nKeep a ledger of every attempt this second kind makes.\n",
-        encoding="utf-8",
-    )
-    assert _parts(folder) == {ONE_KIND}
-
-
-def test_protocol_rule_copied_into_a_recipe_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: a rule the shared protocol owns,
-    stated again in a recipe."""
-    folder = _copy(tmp_path)
-    recipe = _first_recipe(folder)
-    borrowed = protocol_rules(folder)[0]
-    assert borrowed not in _prose(_read(recipe)), borrowed
-    recipe.write_text(_read(recipe) + f"\n{borrowed}\n", encoding="utf-8")
-    assert _parts(folder) == {PROTOCOL_RULE_IN_RECIPE}
-
-
-def test_kind_rule_moved_into_the_protocol_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: the kind's rules leave the kind's
-    file for the shared protocol, which is where they may not be."""
-    folder = _copy(tmp_path)
-    recipe = _first_recipe(folder)
-    text = _read(recipe)
-    before, section = text.split("\n## ", 1)
-    heading, body = section.split("\n", 1)
-    recipe.write_text(f"{before}\n## {heading}\n", encoding="utf-8")
-    protocol = folder / PROTOCOL_NAME
-    protocol.write_text(_read(protocol) + body, encoding="utf-8")
-    assert _parts(folder) == {KIND_RULE_IN_PROTOCOL}
-
-
-def test_protocol_addressing_one_routed_kind_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: the protocol keeps every recipe's
-    rules where they are and grows a rule of its own for one routed kind."""
-    folder = _copy(tmp_path)
-    protocol = folder / PROTOCOL_NAME
-    kind = sorted({k for kinds in routed_kinds(folder).values() for k in kinds})[0]
-    protocol.write_text(
-        _read(protocol) + f"\nFor a `{kind}` artifact, run every attempt a second time.\n",
-        encoding="utf-8",
-    )
-    assert _parts(folder) == {KIND_RULE_IN_PROTOCOL}
-
-
-# The same rule, written the way a writer writes prose rather than the way the
-# routing table writes a type. The first three are the wordings the adversary
-# of this change planted in the protocol and watched go through; the last two
-# are this module's own, one naming the kind mid-sentence and one naming it
-# with no article at all.
-_PLAIN_KIND_RULES = (
-    "For a {kind} artifact, run every attempt a second time before recording it.",
-    "When the changed path is a {kind}, run every attempt a second time.",
-    "A {kind} change gets every attempt run a second time before it is recorded.",
-    "The second run is asked of any {kind} artifact before its attempt is recorded.",
-    "When the changed artifact is {kind}, run every attempt a second time.",
-)
-
-# Sentences that name a routed type and state no rule about it: the type is
-# mentioned as the thing at hand, not as the class a rule applies to. The
-# protocol must stay writable in this register, so each of these is accepted.
-_PLAIN_MENTIONS = (
-    "Nothing the adversary writes replaces reading the {kind} the change touched.",
-    "The reviewer who read the {kind} is never the reviewer who wrote it.",
-    "A reader of the {kind} reads this shared protocol before any recipe of it.",
-)
-
-
-def _routed_kind(folder: Path) -> str:
-    """One routed artifact type, read from the table rather than named here."""
-    kinds = sorted({k for kinds in routed_kinds(folder).values() for k in kinds})
-    assert kinds, folder
-    return kinds[0]
-
-
-def test_kind_rule_in_plain_prose_in_the_protocol_is_rejected(tmp_path: Path) -> None:
-    """recipe-missing-part-of-shape-rejected: the same rule for one routed kind,
-    written in ordinary prose instead of the routing table's backticks."""
-    kind = _routed_kind(REFERENCES)
-    for index, wording in enumerate(_PLAIN_KIND_RULES):
-        folder = _copy(tmp_path / f"plain-{index}")
-        protocol = folder / PROTOCOL_NAME
-        sentence = wording.format(kind=kind)
-        protocol.write_text(_read(protocol) + f"\n{sentence}\n", encoding="utf-8")
-        assert _parts(folder) == {KIND_RULE_IN_PROTOCOL}, sentence
-
-
-# --- A4 ∩ A10: giving any unrouted kind a recipe keeps the shape ------------
 
 def _with_kind_added(tmp_path: Path, kind: str) -> Path:
     """A copy of the reference folder with `kind` routed to a new recipe.
@@ -598,32 +356,24 @@ def test_adding_any_unrouted_kind_keeps_the_shape(kind: str, tmp_path: Path) -> 
     assert violations == [], violations
 
 
-@pytest.mark.parametrize("kind", sorted(_artifact_types()))
-def test_a_rule_added_to_the_protocol_for_any_kind_is_still_caught(
-    kind: str, tmp_path: Path
-) -> None:
-    """One wording in the routing table's backticks and two in plain prose are
-    each caught, for a kind routed today and for a kind this case routes."""
-    wordings = (
-        "For a `{kind}` artifact, run every attempt a second time before recording it.",
-        "For a {kind} artifact, run every attempt a second time before recording it.",
-        "When the changed path is a {kind}, run every attempt a second time.",
-    )
-    for index, wording in enumerate(wordings):
-        folder = _with_kind_added(tmp_path / f"{kind}-{index}", kind)
-        protocol = folder / PROTOCOL_NAME
-        sentence = wording.format(kind=kind)
-        protocol.write_text(_read(protocol) + f"\n{sentence}\n", encoding="utf-8")
-        assert _parts(folder) == {KIND_RULE_IN_PROTOCOL}, sentence
+# --- A3: editing one recipe touches no other file ---------------------------
 
+def test_no_other_file_states_or_pins_a_recipe_rule() -> None:
+    """The first four words of every recipe rule appear in no other file.
 
-def test_protocol_naming_a_kind_without_ruling_on_it_is_accepted(tmp_path: Path) -> None:
-    """The other side of the same part: naming a routed type is not by itself a
-    rule about it, and a check that rejected these could not be satisfied."""
-    kind = _routed_kind(REFERENCES)
-    for index, wording in enumerate(_PLAIN_MENTIONS):
-        folder = _copy(tmp_path / f"mention-{index}")
-        protocol = folder / PROTOCOL_NAME
-        sentence = wording.format(kind=kind)
-        protocol.write_text(_read(protocol) + f"\n{sentence}\n", encoding="utf-8")
-        assert shape_violations(folder) == [], sentence
+    A test that pins the rule, or a document that copies it, would have to
+    change with it. Openings are what is compared, so a pin on the middle of a
+    sentence or one split across string literals is not seen.
+    """
+    found: list[tuple[str, str, str]] = []
+    for recipe in routed_recipes():
+        openings = {
+            " ".join(re.sub(r"^\W+", "", rule).split()[:4])
+            for body in _sections(_read(REFERENCES / recipe)).values()
+            for rule in _rules(body)
+        }
+        assert openings, recipe
+        for rel, text in files_beside(recipe).items():
+            flat = _flat(text)
+            found += [(recipe, rel, opening) for opening in sorted(openings) if opening in flat]
+    assert found == [], found

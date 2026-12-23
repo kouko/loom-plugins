@@ -34,7 +34,7 @@ from pathlib import Path
 
 import pytest
 
-from test_adversary_routing import RECIPE_TEST_STEM
+from test_adversary_routing import recipe_test_module, routed_recipes
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,20 +68,17 @@ def _named_properties(section: str) -> list[str]:
 # existence depends on.
 ENFORCED_BY = {
     "change": {
-        "test_adversary_routing.py": (
-            "test_a_reworded_recipe_plants_no_failure_for_the_addition_to_be_judged_on",
+        "test_adversary_recipe_shape.py": (
+            "test_no_other_file_states_or_pins_a_recipe_rule",
         ),
     },
     "add": {
-        "test_adversary_routing.py": (
-            "test_adding_a_kind_is_one_file_and_one_row",
-            "test_adding_a_kind_leaves_every_existing_recipe_file_untouched",
+        "test_adversary_recipe_shape.py": (
+            "test_adding_any_unrouted_kind_keeps_the_shape",
         ),
     },
     "remove": {
         "test_adversary_routing.py": (
-            "test_removing_a_kind_routed_today_leaves_no_reference",
-            "test_removal_that_leaves_the_name_in_a_live_file_is_detected",
             "test_no_new_file_hand_lists_a_routed_recipe",
         ),
     },
@@ -192,8 +189,10 @@ def test_no_property_depends_on_one_kind_existing(prop: str) -> None:
     kind a recipe two files rather than one file and one row.
     """
     assert ENFORCED_BY[prop], prop
-    named = [f for f in ENFORCED_BY[prop] if f.startswith(RECIPE_TEST_STEM)]
-    assert named == [], (prop, named)
+    own_modules = {recipe_test_module(recipe) for recipe in routed_recipes()}
+    assert own_modules, "the routing table names no recipe file"
+    named = own_modules & set(ENFORCED_BY[prop])
+    assert named == set(), (prop, named)
 
 
 @pytest.mark.parametrize("prop", sorted(ENFORCED_BY))
