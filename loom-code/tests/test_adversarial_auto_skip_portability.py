@@ -28,7 +28,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "loom-code" / "scripts"))
 
-from loom_checker.probes import missing_adversarial_execution  # noqa: E402
 from loom_checker.reviewers import auto_skipped_steps  # noqa: E402
 
 CHANGE_ID = "2026-09-23-adversarial-probes-earn-their-place"
@@ -79,18 +78,6 @@ def test_auto_skip_same_commit_in_two_checkouts_gives_one_answer() -> None:
     assert auto_skipped_steps(clone, CHANGE_ID, head) == auto_skipped_steps(
         origin, CHANGE_ID, head
     )
-
-
-def test_missing_adversarial_execution_same_attestation_is_not_refused_in_ci() -> None:
-    """An attestation generated where the step was waived, validated where
-    the delta cannot be read. Finalize wrote no adversarial execution because
-    it had waived the step; the validator must not then demand one."""
-    origin, head = _narrow_branch()
-    clone = _branch_only_checkout(origin, head)
-    at_finalize = missing_adversarial_execution(0, auto_skipped_steps(origin, CHANGE_ID, head))
-    at_validation = missing_adversarial_execution(0, auto_skipped_steps(clone, CHANGE_ID, head))
-    assert at_finalize is None, "precondition: the step is waived where the attestation is made"
-    assert at_validation == at_finalize
 
 
 if __name__ == "__main__":

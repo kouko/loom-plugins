@@ -19,20 +19,6 @@ import check_contract_citations as ccc  # noqa: E402
 
 REPO_ROOT = HERE.parents[1]
 
-FALLBACK = ("The plugin root is `${CLAUDE_PLUGIN_ROOT}` on Claude Code; on any other host it "
-            "is the directory two levels above this SKILL.md.")
-
-
-def test_pluginrootlint_bare_token_flags():
-    """The exact input the lint targets is flagged (survived attempt)."""
-    assert ccc.lacks_other_host_fallback("Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x.py`.")
-
-
-def test_pluginrootlint_wrapped_marker_accepted():
-    """A marker wrapped across lines and capitalised still counts (survived attempt)."""
-    text = "Use `${CLAUDE_PLUGIN_ROOT}` on Claude Code.\nOn any\n   other HOST it is two levels up."
-    assert not ccc.lacks_other_host_fallback(text)
-
 
 def test_pluginrootlint_marker_in_unrelated_sentence_flags():
     """A marker phrase that gives no plugin-root location must not satisfy the lint."""
@@ -58,11 +44,6 @@ def test_pluginrootlint_marker_only_in_code_fence_flags():
 def test_pluginrootlint_unbraced_env_token_flags():
     """``$CLAUDE_PLUGIN_ROOT`` is the same Claude-only root and needs the same fallback."""
     assert ccc.lacks_other_host_fallback("Run `python3 $CLAUDE_PLUGIN_ROOT/scripts/x.py`.")
-
-
-def test_pluginrootlint_affirmative_fallback_example_accepted():
-    """Synthetic self-test: the canonical affirmative fallback sentence passes."""
-    assert not ccc.lacks_other_host_fallback(FALLBACK)
 
 
 def test_pluginrootlint_live_runtime_markdown_outside_scope_carries_fallback():

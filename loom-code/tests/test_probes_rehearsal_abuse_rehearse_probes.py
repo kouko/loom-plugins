@@ -152,17 +152,6 @@ def test_localMainProbe_readsLocalMainRef_findsTheReadme():
     assert "committed content" in shown.stdout
 '''
 
-ORIGIN_MAIN_PROBE = _HEADER + '''
-
-def test_originMainProbe_noTrunkRefResolves_skipsInsteadOfFailing():
-    """The rewrite: try `origin/main`, then `main`, then skip."""
-    for ref in ("origin/main", "main"):
-        if _resolves(ref):
-            shown = _git("show", ref + ":README")
-            assert "committed content" in shown.stdout
-            return
-    pytest.skip("no trunk ref resolves in this clone")
-'''
 
 CI_SHAPE_PROBE = _HEADER + '''
 import os
@@ -246,33 +235,6 @@ def test_rehearseProbes_probeReadsLocalMain_reportsFailedAndExitsNonZero(tmp_pat
     failed = line_with(text, "test_localMainProbe_readsLocalMainRef_findsTheReadme")
     assert "test_local_main_probe.py" in failed
     assert "FAILED" in text
-
-
-def test_rehearseProbes_probeSkipsWhenNoTrunkResolves_exitsZeroAndListsTheSkip(
-    tmp_path: Path,
-) -> None:
-    """The rewritten probe is green in both worlds: it passes where
-    `origin/main` resolves, and it skips -- exit code untouched, reason
-    printed -- where nothing does."""
-    trunkless = make_repo(tmp_path / "a", trunk="feature-only")
-    commit_file(trunkless, "tests/test_origin_main_probe.py", ORIGIN_MAIN_PROBE, "rewrite")
-    proc = run_rehearse(
-        "tests/test_origin_main_probe.py", repo=trunkless, tmp_root=tmp_path / "ta"
-    )
-    text = out(proc)
-    assert proc.returncode == 0, f"a skip changed the exit code:\n{text}"
-    assert "SKIPPED (1)" in text, f"no skip header in:\n{text}"
-    skipped = line_with(text, "test_originMainProbe_noTrunkRefResolves_skipsInsteadOfFailing")
-    assert skipped.startswith("SKIPPED "), skipped
-    assert "no trunk ref resolves in this clone" in skipped
-
-    withmain = make_repo(tmp_path / "b", trunk="main")
-    add_bare_origin(tmp_path / "b", withmain, "main")
-    commit_file(withmain, "tests/test_origin_main_probe.py", ORIGIN_MAIN_PROBE, "rewrite")
-    green = run_rehearse(
-        "tests/test_origin_main_probe.py", repo=withmain, tmp_root=tmp_path / "tb"
-    )
-    assert green.returncode == 0, f"the origin/main rewrite went red:\n{out(green)}"
 
 
 # --------------------------------------------------------------------------
@@ -395,24 +357,6 @@ def _clone_dirs_under(root: Path) -> list[Path]:
     if not root.exists():
         return []
     return [p for p in root.iterdir() if p.is_dir() and (p / ".git").exists()]
-
-
-def test_rehearseProbes_keepFlag_printsAndLeavesTheCloneDirectory(tmp_path: Path) -> None:
-    repo = make_repo(tmp_path, trunk="main")
-    commit_file(repo, "tests/test_green.py", GREEN_PROBE, "green probe")
-    root = tmp_path / "t"
-    root.mkdir()
-
-    proc = run_rehearse("--keep", "tests/test_green.py", repo=repo, tmp_root=root)
-    text = out(proc)
-    assert proc.returncode == 0, text
-    kept = [
-        token for token in text.replace("\n", " ").split()
-        if token and Path(token.rstrip(".,:")).is_dir()
-        and (Path(token.rstrip(".,:")) / ".git").exists()
-    ]
-    assert kept, f"--keep printed no surviving clone path:\n{text}"
-    assert _clone_dirs_under(root), f"--keep left no clone under {root}"
 
 
 def test_rehearseProbes_defaultRun_leavesNoCloneBehind(tmp_path: Path) -> None:

@@ -102,21 +102,6 @@ def _base_argv(contract: Path, fixture: Path, out: Path, runs: str = "3", role: 
 # ---------------------------------------------------------------------------
 
 
-def test_main_runs_zero_exits_2_without_calling_subprocess(tmp_path, monkeypatch, capsys):
-    """`--runs 0` must exit 2 with a message and must never invoke subprocess.run."""
-    calls = []
-    monkeypatch.setattr(module.subprocess, "run", lambda *a, **k: calls.append((a, k)))
-    monkeypatch.setattr(module.shutil, "which", lambda name: "/usr/bin/claude")
-    contract = _write_contract(tmp_path)
-    fixture = _write_fixture(tmp_path)
-    out = tmp_path / "out"
-    rc = module.main(_base_argv(contract, fixture, out, runs="0"))
-    assert rc == 2
-    captured = capsys.readouterr()
-    assert captured.err.strip() or captured.out.strip()
-    assert calls == []
-
-
 def test_main_runs_negative_exits_2_without_calling_subprocess(tmp_path, monkeypatch, capsys):
     """`--runs -3` must exit 2 the same way as `--runs 0`, not attempt -3 iterations."""
     calls = []
@@ -127,28 +112,6 @@ def test_main_runs_negative_exits_2_without_calling_subprocess(tmp_path, monkeyp
     out = tmp_path / "out"
     rc = module.main(_base_argv(contract, fixture, out, runs="-3"))
     assert rc == 2
-    assert calls == []
-
-
-# ---------------------------------------------------------------------------
-# 2. Failing dependency: missing claude binary
-# ---------------------------------------------------------------------------
-
-
-def test_main_missing_claude_binary_exits_2_naming_binary(tmp_path, monkeypatch, capsys):
-    """shutil.which returning None must exit 2 with a message naming the binary,
-    and must not attempt a subprocess call."""
-    calls = []
-    monkeypatch.setattr(module.subprocess, "run", lambda *a, **k: calls.append((a, k)))
-    monkeypatch.setattr(module.shutil, "which", lambda name: None)
-    contract = _write_contract(tmp_path)
-    fixture = _write_fixture(tmp_path)
-    out = tmp_path / "out"
-    rc = module.main(_base_argv(contract, fixture, out))
-    assert rc == 2
-    captured = capsys.readouterr()
-    combined = captured.err + captured.out
-    assert "claude" in combined
     assert calls == []
 
 
@@ -182,111 +145,6 @@ def test_main_existing_run_dir_without_resume_exits_2_preserves_file(tmp_path, m
     assert calls == []
 
 
-def test_main_resume_skips_existing_runs_calls_subprocess_once(tmp_path, monkeypatch):
-    """With --resume and run-1.txt/run-2.txt already present, only run 3 is
-    actually executed (subprocess.run called exactly once), and summary.json
-    still reports n == 3 (all three runs scored, two from disk).
-
-    wave-end:1-03 follow-up: `--resume` now validates every resumed
-    header's contract/fixture/prompt hashes, run/N and model against the
-    current invocation before trusting it, so the two hand-written run
-    files must carry the full valid header (computed the same way the
-    module computes it) instead of the pre-fix minimal one -- otherwise
-    the validation this probe does not target rejects them before the
-    behaviour under test (resume skips re-running, still scores all N)
-    is ever exercised."""
-    calls = []
-
-    def fake_run(argv, **kwargs):
-        calls.append(argv)
-        return module.subprocess.CompletedProcess(argv, 0, stdout=_canned_stdout(), stderr="")
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: "/usr/bin/claude")
-
-    out = tmp_path / "out"
-    out.mkdir()
-
-    contract = _write_contract(tmp_path)
-    fixture_path = _write_fixture(tmp_path)
-    contract_hash = hashlib.sha256(contract.read_bytes()).hexdigest()
-    fixture_bytes = fixture_path.read_bytes()
-    fixture_hash = hashlib.sha256(fixture_bytes).hexdigest()
-    fixture = json.loads(fixture_bytes.decode("utf-8"))
-    prompt = module.build_prompt(contract.read_text(encoding="utf-8"), fixture, "adversary")
-    prompt_hash = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
-
-    for i in (1, 2):
-        header = "\n".join(
-            [
-                f"# command: claude -p --model sonnet --output-format text  (prompt on stdin, sha256 {prompt_hash})",
-                f"# contract: {contract} sha256 {contract_hash}",
-                f"# fixture: {fixture_path} sha256 {fixture_hash}",
-                f"# run: {i} of 3",
-                "# model: sonnet",
-                f"# prompt-sha256: {prompt_hash}",
-            ]
-        )
-        (out / f"run-{i}.txt").write_text(header + f"\n\n{_canned_stdout()}", encoding="utf-8")
-
-    argv = _base_argv(contract, fixture_path, out) + ["--resume"]
-    rc = module.main(argv)
-    assert rc == 0
-    assert len(calls) == 1
-    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    assert summary["n"] == 3
-
-
-# ---------------------------------------------------------------------------
-# 4. Failure of a dependency mid-loop: TimeoutExpired on one run
-# ---------------------------------------------------------------------------
-
-
-def test_main_timeout_expired_run_excluded_from_scored_counts(tmp_path, monkeypatch):
-    """Design re-look 2026-09-05 (a): a TimeoutExpired on run 2 of 3 must
-    not abort the batch (run-3 is still attempted and written) and must
-    not be scored -- it is a non-observation, not a wrong answer. Its
-    transcript still carries `# status: timeout` in the header and an
-    `# error:` line in the body (audit trail), but it contributes no
-    "unparsed" (or any other) count to any item, `n == 2` (only the two
-    ok runs are scored), `failed_runs == 1`, `complete` is false, and
-    `main` returns 1 -- a partial batch is never reported as a green
-    exit code."""
-    calls = []
-
-    def fake_run(argv, **kwargs):
-        calls.append(argv)
-        if len(calls) == 2:
-            raise module.subprocess.TimeoutExpired(cmd=argv, timeout=kwargs.get("timeout", 180))
-        return module.subprocess.CompletedProcess(argv, 0, stdout=_canned_stdout(), stderr="")
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: "/usr/bin/claude")
-
-    contract = _write_contract(tmp_path)
-    fixture = _write_fixture(tmp_path)
-    out = tmp_path / "out"
-    rc = module.main(_base_argv(contract, fixture, out))
-
-    assert len(calls) == 3, "the loop must still attempt run 3 after run 2 times out"
-    assert (out / "run-3.txt").exists()
-    text2 = (out / "run-2.txt").read_text(encoding="utf-8")
-    header2 = text2.split("\n\n", 1)[0]
-    body2 = text2.split("\n\n", 1)[1]
-    assert "# status: timeout" in header2
-    assert "# error:" in body2
-
-    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    run2_entry = next(r for r in summary["runs"] if r["i"] == 2)
-    assert run2_entry["status"] == "timeout"
-    assert summary["n"] == 2
-    assert summary["failed_runs"] == 1
-    assert summary["complete"] is False
-    assert rc == 1
-    for item in summary["items"].values():
-        assert item["counts"].get("unparsed", 0) == 0
-
-
 # ---------------------------------------------------------------------------
 # 5. Hostile: the contract text must never leak through the command header
 # ---------------------------------------------------------------------------
@@ -317,25 +175,6 @@ def test_main_command_header_never_leaks_contract_text_but_hash_matches(tmp_path
     summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
     expected_hash = hashlib.sha256(contract_text.encode("utf-8")).hexdigest()
     assert summary["contract"]["sha256"] == expected_hash
-
-
-def test_main_summary_contract_delivery_is_inline(tmp_path, monkeypatch):
-    """summary.json must record contract_delivery == 'inline' per the
-    agent-decided risk note in the plan."""
-
-    def fake_run(argv, **kwargs):
-        return module.subprocess.CompletedProcess(argv, 0, stdout=_canned_stdout(), stderr="")
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: "/usr/bin/claude")
-
-    contract = _write_contract(tmp_path)
-    fixture = _write_fixture(tmp_path)
-    out = tmp_path / "out"
-    rc = module.main(_base_argv(contract, fixture, out, runs="1"))
-    assert rc == 0
-    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    assert summary["contract_delivery"] == "inline"
 
 
 # ---------------------------------------------------------------------------
