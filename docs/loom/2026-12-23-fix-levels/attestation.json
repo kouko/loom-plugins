@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-23-fix-levels",
-  "content_digest": "252c79c745f24e3c03825cbd0ca23b9006c06d83",
+  "content_digest": "390fab2bff8ddca084503d2dff7ef36b171a4861",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "2a5e4d5c91bf1fb973660eef8e76ad6806fcab53",
-        "ran_at": "2026-12-23T05:46:20.366184+00:00",
-        "content_digest": "252c79c745f24e3c03825cbd0ca23b9006c06d83"
+        "head_sha": "868ceef135777521f0d9ada35e609f8d1265cea1",
+        "ran_at": "2026-12-23T05:58:49.177236+00:00",
+        "content_digest": "390fab2bff8ddca084503d2dff7ef36b171a4861"
       }
     },
     {
@@ -26,8 +26,8 @@
       "vendor": "anthropic",
       "model": "inherited",
       "lens": "code",
-      "reviewed_sha": "4e607e4e86f3784bccc2ef1e77f1d913519a3303",
-      "review_target_sha": "eaf6616f7cbebca9cc1bd5e44b76bd86b4f6686a",
+      "reviewed_sha": "bca0255a1bb4fa67fd6a8ad018e1c6fcb5f1850a",
+      "review_target_sha": "31e4a67b4ae174d1ad3b2fba44a4de6bac4da91b",
       "verdict": "PASS",
       "dimension_scores": {
         "security": "PASS",
@@ -43,23 +43,15 @@
         "external-surface-grounding": "N/A — no call into an external API, SDK, MCP tool, CLI flag or sibling contract is added",
         "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md"
       },
-      "findings": [
-        {
-          "severity": "nit",
-          "dimension": "cross-task-coherence",
-          "anchor": "loom-code/CHANGELOG.md :: Later small wording changes and the rule for a third or later fix were not tried.",
-          "text": "nitpick (non-blocking): nine later runs on the final text were 9 of 9 right, so the entry understates the testing; it misleads no executor.",
-          "fix": "Say that nine more runs on the final wording were all right and the third-or-later rule was not tried."
-        }
-      ]
+      "findings": []
     },
     {
       "reviewer": "r2-skill",
       "vendor": "anthropic",
       "model": "inherited",
       "lens": "skill",
-      "reviewed_sha": "4e607e4e86f3784bccc2ef1e77f1d913519a3303",
-      "review_target_sha": "eaf6616f7cbebca9cc1bd5e44b76bd86b4f6686a",
+      "reviewed_sha": "bca0255a1bb4fa67fd6a8ad018e1c6fcb5f1850a",
+      "review_target_sha": "31e4a67b4ae174d1ad3b2fba44a4de6bac4da91b",
       "verdict": "PASS",
       "dimension_scores": {
         "omission": "PASS",
@@ -70,22 +62,14 @@
         "user-judgment-leak": "PASS",
         "deletion-first": "PASS"
       },
-      "findings": [
-        {
-          "severity": "nit",
-          "dimension": "incorrect-fact",
-          "anchor": "loom-code/CHANGELOG.md :: Later small wording changes and the rule for a third or later fix were not tried.",
-          "text": "nitpick (non-blocking): nine later runs on the final text were 9 of 9 right, so the entry understates the testing; it misleads no executor.",
-          "fix": "Say that nine more runs on the final text were all right; the third-or-later rule, a change of Requirements and the stuck-review path were not tried."
-        }
-      ]
+      "findings": []
     }
   ],
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "bc39e370a91ea461b2920d626d34bb12ac751792",
-  "tested_commit": "2a5e4d5c91bf1fb973660eef8e76ad6806fcab53",
-  "reviewed_commit": "791e6001a60ea21982cfcc657490acf2cb4a49c7",
+  "tested_commit": "868ceef135777521f0d9ada35e609f8d1265cea1",
+  "reviewed_commit": "31e4a67b4ae174d1ad3b2fba44a4de6bac4da91b",
   "acceptance_status": [
     {
       "acceptance": 1,
