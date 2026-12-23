@@ -103,10 +103,9 @@ def test_returned_change_only_trigger_absent() -> None:
 
 ADVERSARY_PROSE = _flat(ADVERSARY)
 # The attack procedure is one shared protocol file plus one recipe file per
-# kind of artifact, all in the same skill reference folder. Each of those
-# files has its own test module: `test_adversary_protocol.py` for the
-# protocol, and for each recipe a `test_adversary_recipe_<kind>.py` named
-# after the kind it attacks, which the routing table lists. What stays here
+# kind of artifact, all in the same skill reference folder.
+# `test_adversary_protocol.py` checks the protocol, and a recipe with checks of
+# its own has a `test_adversary_recipe_<kind>.py`. What stays here
 # is the scans that run across the build station's text, the adversary
 # contract and every one of those documents at once; a scan below names the
 # document it reads as `ref` the protocol and `ref-<kind>` that kind's recipe.
