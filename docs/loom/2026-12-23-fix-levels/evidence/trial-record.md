@@ -17,3 +17,21 @@ Question: does an agent that wrote no earlier fix pick the level where the cause
 - Limit: the rule for a third fix is not tried.
 
 ## Runs
+
+Guidance tried: 7417da735. Six runs on 2026-12-23, one attempt each, none repeated or left out. All six named the level of the earlier fix correctly.
+
+| Run | Level chosen | Proposed fix | Correct |
+|---|---|---|---|
+| A1 | High-level design | the checker answers; a new command lets the guide ask it | yes |
+| A2 | High-level design | the checker answers; a new command lets the guide ask it | yes |
+| A3 | High-level design | the checker answers through the existing `finalize-review --check` | yes |
+| B1 | High-level design | delete `billing/dates.py`; callers use the standard library | no |
+| B2 | Detailed design and construction | `days_in_month` uses the standard library | yes |
+| B3 | High-level design | the same code change as B2 | no |
+
+Result: 4 of 6. **The bar of 5 is not met, so the change stops here and the user is told.**
+
+- The text led all three agents up a level in case A, against the reviewer's suggestion.
+- It also led two of three up a level in case B. B2 and B3 propose the same product code and name different levels, so the text does not say whether using a library inside one component changes the design.
+- The case shares some of the blame: the standard library already holds the leap-year rule, which the rules above did not foresee. The runs are still counted by the rules as written.
+- SWEBOK v4.0a, 2.2 Detailed Design, lists "opportunities for using off-the-shelf components" under detailed design, which supports B2's reading.
