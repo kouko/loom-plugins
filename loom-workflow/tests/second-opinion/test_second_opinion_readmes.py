@@ -177,8 +177,8 @@ def test_named_direct_request_authorizes_one_review_without_repeat_confirmation(
     skill = SKILL.read_text(encoding="utf-8")
     handoff = DETECTION.read_text(encoding="utf-8")
     external = EXTERNAL_REVIEW.read_text(encoding="utf-8")
-    closing = _closing_review_contract()
-    for text in (skill, handoff, external, closing):
+    assert "](../../external-review/SKILL.md)" in _closing_review_contract()
+    for text in (skill, handoff, external):
         assert "authorization_source" in text
         assert "direct user request" in text
         assert "without a second" in text
@@ -192,7 +192,6 @@ def test_outside_authorization_is_refreshed_at_each_external_boundary():
     surfaces = {
         "advisor": SKILL.read_text(encoding="utf-8"),
         "external": EXTERNAL_REVIEW.read_text(encoding="utf-8"),
-        "closing": _closing_review_contract(),
     }
     pins = (
         ("re-evaluate", "all conversation turns", "Immediately before each owner call"),
@@ -226,9 +225,8 @@ def test_named_review_continues_after_disclosure_and_respects_host_refusal():
             ("Keep", "consent record", "distinct from host execution approval"),
             ("Carry", "original user request", "target", "destination", "packet scope", "host execution request"),
             ("Report", "second user answer", "failed uninterrupted-execution acceptance"))
-    for path in (SKILL, DETECTION, EXTERNAL_REVIEW, CLOSING_REVIEW):
-        body = _closing_review_contract() if path == CLOSING_REVIEW else path.read_text(encoding="utf-8")
-        prose = " ".join(body.split())
+    for path in (SKILL, DETECTION, EXTERNAL_REVIEW):
+        prose = " ".join(path.read_text(encoding="utf-8").split())
         for verb, *literals in pins:
             assert affirms(prose, verb, *literals), (path, literals)
     for verb, *literals in pins:
