@@ -1,11 +1,8 @@
 # Code-design standard
 
-The rules code is designed to and judged against. The implementer reads
-this file before writing code; write-plan reads it when choosing each
-task's module boundary and entry; the closing-review code lens judges the
-work against it. Each rule is stated here and nowhere else: the engineering
-baseline, write-plan and the lens point to this file instead of restating
-it. How the reviewer scores each dimension stays in the lens.
+Read this file before writing code, and when choosing a planned task's module
+boundary and entry. The closing-review code lens judges the work against it
+and owns the scoring. Each rule is stated only here.
 
 ## 1. Names say what the thing is
 
@@ -31,14 +28,15 @@ declares the module's entry (a package `__init__`, a TS `index` barrel).
 
 ## 4. Extract on the Rule of Three
 
-Remove duplication and smells; under the Rule of Three, three sites doing the same thing are
-an extraction candidate, extracted only when the three change for the same
-reason; a split or extraction defaults to a non-exported function inside the
-module, and becomes its own module with an entry only when another module
-needs to call it or its behaviour is unreachable from the existing entry —
-wanting to test it alone is no reason for a new entry; a shared extraction
-across modules stays acceptable as its own module whose entry its callers
-import.
+Remove duplication and smells. Under the Rule of Three, three sites doing the
+same thing are an extraction candidate, extracted only when the three change
+for the same reason.
+
+A split or extraction defaults to a non-exported function inside the module.
+It becomes its own module with an entry only when another module needs to call
+it or its behaviour is unreachable from the existing entry — wanting to test it
+alone is no reason for a new entry. A shared extraction across modules stays
+acceptable as its own module whose entry its callers import.
 
 ## 5. A module hides more than it shows
 

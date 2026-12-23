@@ -1,11 +1,8 @@
 # Docs standard
 
-The rules docs and skill text are written to and judged against: docs,
-`SKILL.md` files, agent contracts, references and rule text. The implementer
-reads this file before writing any of them; the closing-review docs and
-skill lenses judge the work against it. Each rule is stated here and nowhere
-else: the engineering baseline and the lenses point to this file instead of
-restating it. How the reviewer scores each dimension stays in the lens.
+Read this file before writing docs, `SKILL.md` files, agent contracts,
+references or rule text. The closing-review docs and skill lenses judge the
+work against it and own the scoring. Each rule is stated only here.
 
 ## 1. Nothing the reader needs is missing
 

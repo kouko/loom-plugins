@@ -1,6 +1,7 @@
 # concern: Preserve one canonical standards provider and public caller routing when assessment guidance changes.
 from pathlib import Path
 
+from prose_pin import pins_exact_sentence, rule_prose
 
 PLUGIN = Path(__file__).resolve().parents[1]
 PROVIDER = PLUGIN / "skills" / "engineering-quality"
@@ -10,6 +11,8 @@ STANDARDS = (
     "code-design-standard.md",
     "docs-standard.md",
     "fixing-standard.md",
+    "backfill-rules.md",
+    "existing-code-assessment.md",
 )
 
 
@@ -18,6 +21,21 @@ def test_canonical_references():
     for name in STANDARDS:
         assert (PROVIDER / "references" / name).is_file(), name
         assert f"](references/{name})" in entry, name
+
+
+def test_references_are_read_by_need():
+    entry, baseline = rule_prose(PROVIDER / "SKILL.md"), rule_prose(PROVIDER / "references/engineering-baseline.md")
+    for text, sentence in (
+        (entry, "`baseline` depends on `tests` and `code-design`, and on `docs` when the work writes docs, a "
+                "SKILL.md, a reference or rule text;"),
+        (entry, "If a required reference or requested topic is unavailable, report what is missing and that "
+                "consultation is incomplete, and stop;"),
+        (entry, "Keep the project read-only;"),
+        (baseline, "**Code without tests.** Read [`backfill-rules.md`](backfill-rules.md) before changing or "
+                   "judging code that has no tests: it covers code inherited that way (Legacy backfill) and code "
+                   "written before the flow began under the user's `tdd` skip (Code-first backfill)."),
+    ):
+        assert pins_exact_sentence(text, sentence), sentence
 
 
 def test_no_root_duplicate():

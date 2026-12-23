@@ -2,20 +2,19 @@
 
 `loom-code/skills/engineering-quality/references/tests-standard.md` holds every test-writing rule;
 engineering-baseline.md and the closing-review `tests` lens row point to it
-instead of restating it. Pins follow the prose-pin rule: an affirmative verb
-before the pinned literal, no negation token in that sentence, and synthetic
-self-tests for one affirmative and one negated example. A rule sentence or
-reader pointer carrying its own negation is pinned whole instead.
+instead of restating it. Every rule sentence and reader pointer is pinned
+whole, so a negation added to one fails its pin.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-from prose_pin import affirms, flat_prose, pins_exact_sentence, rule_prose
+from prose_pin import flat_prose, pins_exact_sentence, rule_prose
 
 REPO = Path(__file__).resolve().parents[2]
 STANDARD = REPO / "loom-code/skills/engineering-quality/references/tests-standard.md"
 BASELINE = REPO / "loom-code/skills/engineering-quality/references/engineering-baseline.md"
+BACKFILL = BASELINE.with_name("backfill-rules.md")
 LENSES = REPO / "loom-code/skills/closing-review/references/lenses.md"
 
 # One literal per moved or added rule; each lives in the standard only.
@@ -24,8 +23,8 @@ MOVED_RULES = (
     "one restating a constant or the implementation",
     "a mock or stub replacing the very seam it claims to cover",
     "entry is what other modules call, never whatever its tests call",
-    "a new or changed test that calls an internal (non-entry) function is a finding",
-    "a test through the entry is never asked to add internal tests",
+    "A new or changed test that calls an internal (non-entry) function is a finding",
+    "A test through the entry is never asked to add internal tests",
     "requires an affirmative verb before the pinned literal",
     "computed the same way the code computes it",
     "verifying through a side channel instead of the public interface",
@@ -51,13 +50,13 @@ RULE_SENTENCES = (
     "A test coupled to the implementation is a finding: one mocking an internal collaborator, one "
     "testing a private method, or one verifying through a side channel instead of the public interface.",
     "The tell: a behaviour-preserving refactor breaks the test.",
-    "A module's entry is what other modules call, never whatever its tests call;",
-    "a task adding or changing a function's behaviour whose plan Files line marks no entry is a finding;",
-    "a new or changed test that calls an internal (non-entry) function is a finding when that behaviour "
-    "is reachable from the module's entry, whether or not entry tests already cover it, and the fix "
-    "moves the test to the entry, or deletes it when an entry test already covers that behaviour;",
-    "a test through the entry is never asked to add internal tests, and logic the entry cannot reach "
-    "that became its own module with its own entry, tested at that entry, is not a finding.",
+    "A module's entry is what other modules call, never whatever its tests call.",
+    "A task adding or changing a function's behaviour whose plan Files line marks no entry is a finding.",
+    "A new or changed test that calls an internal (non-entry) function is a finding when that behaviour "
+    "is reachable from the module's entry, whether or not entry tests already cover it.",
+    "The fix moves the test to the entry, or deletes it when an entry test already covers that behaviour.",
+    "A test through the entry is never asked to add internal tests.",
+    "Logic the entry cannot reach that became its own module with its own entry, tested at that entry, is not a finding.",
     "A test that pins a sentence of prose requires an affirmative verb before the pinned literal, "
     "rejects any negation token in that same sentence, and carries synthetic self-tests validating one "
     "affirmative example and one rejected negated example.",
@@ -81,13 +80,13 @@ SECTION_1_SENTENCES = (
     "and its run on the unmutated code must still pass.",
 )
 # Readers of the mutation rule point to it; each pointer is pinned whole.
-BASELINE_MUTATION_POINTERS = (
-    "That failure is evidence once it meets the mutation rule in [`tests-standard.md`](tests-standard.md) §1.",
-    "The mutation rule in [`tests-standard.md`](tests-standard.md) §1 decides when that failure counts.",
-)
+MUTATION_POINTERS = {
+    BASELINE: "That failure is evidence once it meets the mutation rule in [`tests-standard.md`](tests-standard.md) §1.",
+    BACKFILL: "The mutation rule in [`tests-standard.md`](tests-standard.md) §1 decides when that failure counts.",
+}
 ADVERSARIAL = REPO / "loom-code/skills/build/references/adversarial.md"
 BASELINE_POINTER = (
-    "**Test rules live in [`tests-standard.md`](tests-standard.md).** Read it before writing a test: "
+    "**Test rules live in [`tests-standard.md`](tests-standard.md), prose-pin rules in its §5.** Read it before writing a test: "
     "the reviewer judges every test against it."
 )
 LENS_POINTER = (
@@ -95,18 +94,6 @@ LENS_POINTER = (
     "they name, tautological assertions, tests coupled to the implementation, module entry versus "
     "internal-function tests, prose-pin tests, new tests against existing cases — is judged here, and a breach of it is a finding;"
 )
-
-
-def _tautology_ban(text: str) -> bool:
-    return affirms(text, "is a finding", "computed the same way the code computes it") and affirms(
-        text, "must come from", "independent source", "known-good literal", "worked example", "spec"
-    )
-
-
-def _impl_coupled_ban(text: str) -> bool:
-    return affirms(
-        text, "is a finding", "mocking an internal collaborator", "private method", "side channel"
-    ) and affirms(text, "behaviour-preserving refactor", "breaks the test")
 
 
 def test_standard_exists_and_lens_row_cites_it() -> None:
@@ -133,39 +120,18 @@ def test_moved_rules_stated_once_in_standard_only() -> None:
     for sentence in SECTION_1_SENTENCES:
         assert pins_exact_sentence(section_1, sentence), sentence
     assert pins_exact_sentence(rule_prose(BASELINE), BASELINE_POINTER)
-    for pointer in BASELINE_MUTATION_POINTERS:
-        assert pins_exact_sentence(rule_prose(BASELINE), pointer), pointer
-
-
-def test_tautology_and_impl_coupled_bans_affirmative() -> None:
-    """A4/A6 positive: both bans are stated affirmatively in the standard."""
-    text = rule_prose(STANDARD)
-    assert _tautology_ban(text)
-    assert _impl_coupled_ban(text)
-
-
-def test_bans_matcher_rejects_negated_synthetic() -> None:
-    """A4/A6 negative: the matchers accept an affirmative example and reject its negation."""
-    tautology = (
-        "A tautological assertion is a finding: its expected value is computed the same way "
-        "the code computes it. Expected values must come from an independent source: a "
-        "known-good literal, a worked example, or the spec."
-    )
-    assert _tautology_ban(tautology)
-    assert not _tautology_ban(tautology.replace("is a finding", "is never a finding"))
-    coupled = (
-        "A test coupled to the implementation is a finding: one mocking an internal "
-        "collaborator, one testing a private method, or one verifying through a side channel. "
-        "The tell: a behaviour-preserving refactor breaks the test."
-    )
-    assert _impl_coupled_ban(coupled)
-    assert not _impl_coupled_ban(coupled.replace("is a finding", "is not a finding"))
+    for reader, pointer in MUTATION_POINTERS.items():
+        assert pins_exact_sentence(rule_prose(reader), pointer), pointer
 
 
 def test_red_green_refactor_loop_unchanged() -> None:
-    """A9 boundary: the baseline keeps the red → green → refactor loop."""
+    """A9 boundary: the baseline keeps the red → green → refactor loop, in work order."""
     baseline = flat_prose(BASELINE)
-    assert "## 2. Red → green → refactor" in BASELINE.read_text(encoding="utf-8")
+    headings = [l for l in BASELINE.read_text(encoding="utf-8").splitlines() if l.startswith("## ")]
+    assert headings == ["## 1. Before starting", "## 2. Write the test", "## 3. Write the code",
+                        "## 4. Refactor", "## 5. On a failure", "## 6. Report"]
+    loop = [baseline.index(step) for step in ("**RED** — ", "**GREEN** — ", "**REFACTOR** — ")]
+    assert loop == sorted(loop)
     assert (
         "**REFACTOR** — with every test green, improve the internal structure without "
         "changing behaviour."

@@ -1,0 +1,149 @@
+# Rule map — engineering-quality, base 4e607e4e8 to this change
+
+"Verbatim" means the same words; line wrapping may differ unless stated.
+"Rewritten" rows compare the text clause by clause. Files are under
+`loom-code/skills/engineering-quality/`; a bare `*.md` name is in `references/`.
+
+## Words per consultation
+
+Counted with `wc -w` over the entry and every reference that consultation
+requires, run in the skill's directory; for example, code only:
+
+`cat SKILL.md references/{engineering-baseline,tests-standard,code-design-standard}.md | wc -w`
+
+| Consultation | References after `SKILL.md` | Base | Now | Change | Limit |
+|---|---|---|---|---|---|
+| Code only | baseline, tests, code-design (base also required docs) | 3130 | 2115 | -32.4% | 2347 |
+| `tests` | tests | 1202 | 922 | -23.3% | 1021 |
+| `code-design` | code-design | 1135 | 854 | -24.8% | 964 |
+| `docs` | docs, code-design | 1606 | 1286 | -19.9% | 1365 |
+| Code plus docs | baseline, tests, code-design, docs | 3130 | 2547 | -18.6% | 2660 |
+| `fixing` | fixing | 1040 | 794 | -23.7% | none set |
+| Whole skill | `SKILL.md` and all references | 3563 | 3501 | -1.7% | below base |
+
+Not in the rows: work on code without tests also reads `backfill-rules.md`
+(212 words), and an assessment also reads `existing-code-assessment.md` (309).
+
+## Total lines
+
+`wc -l` over tracked text of each kind.
+
+| Kind | Files counted | Base | Now |
+|---|---|---|---|
+| Guidance | `*.md` in `loom-code/skills`, `loom-code/agents` | 7012 | 7024 |
+| Scripts | `loom-code/scripts`, `scripts` | 19469 | 19469 |
+| Tests | `*.py`, `*.sh` in `loom-code/tests`, `tests` | 52935 | 52920 |
+| Total | | 79416 | 79413 |
+
+## SKILL.md
+
+| Base text | Now |
+|---|---|
+| Frontmatter; mode selection paragraph | Verbatim, same place |
+| Topics by caller role; reviewer lenses | Verbatim, same place |
+| Topic-to-file table | Verbatim; the `baseline` row also names `backfill-rules.md` for code without tests, as the baseline directs |
+| "Read the selected references in full in the current caller's context, including references needed to follow their rules" | Rewritten: "including the topics they depend on", followed by the list |
+| "`baseline` depends on `tests`, `code-design` and `docs`" | Rewritten: `tests` and `code-design` always; `docs` when the work writes docs, a SKILL.md, a reference or rule text. The condition is the base's own, from baseline §5 item 9 |
+| "`docs` on `code-design`" | Kept |
+| "Preserve every rule and its conditions." | Verbatim |
+| Missing reference or topic: report what is missing, consultation incomplete; do not claim full retrieval | Kept, plus "and stop", which spells out the base's "Otherwise supply …": nothing was supplied when incomplete |
+| "Otherwise supply … scoring a change."; "Each caller retrieves … authority." | Verbatim |
+| "Existing-code assessment", whole section | `existing-code-assessment.md`, verbatim, same line breaks; only "the mapping above" became "the mapping in SKILL.md" with a link |
+| Its trigger, "an explicit request to assess an existing project" | Also in the entry, as the only condition for reading that file; an unavailable file is reported and stops the mode, like any missing reference |
+| "Keep the project read-only; propose improvements without implementing them." | Verbatim in both the entry and the moved file |
+
+## references/engineering-baseline.md
+
+| Base text | Now |
+|---|---|
+| Introduction | Verbatim, plus "in the order the work happens" |
+| §1 The law; delete, write the test, start over; not afterwards, not next round; the deletion restores the feedback loop | §2, verbatim, with "This is the iron law." in place of the heading |
+| §1 "Grounding, unchanged from the skill this reference replaces" | Removed: history of the file, not a rule |
+| §1 Beck: title, Preface and Ch.1, quotation, Part II | Title kept, §2. The quotation is carried by RED, GREEN and REFACTOR; the chapter pointers were citations only |
+| §1 Martin: only enough test to fail | §2, RED: "only enough test to fail (Martin 2008, *Clean Code* Ch.9)" |
+| §1 Martin: only enough production code to pass | Carried by §3 GREEN, "the simplest code that makes the test pass" |
+| §1 和田 edition; tests concretise the specification and supply design feedback | Citation kept, §2; carried by RED ("expresses the next increment of behaviour") and the next row |
+| §1 "Together these define TDD as design feedback, not coverage added later." | §2: "TDD is design feedback, not coverage added later" |
+| §2 RED | §2, verbatim, with Martin's clause added |
+| §2 GREEN | §3: "makes it pass" became "makes the test pass"; "the threshold in `code-design-standard.md` §2" became "the threshold in §2 of that standard", linked in the paragraph above; the rest verbatim |
+| §2 REFACTOR | §4, verbatim |
+| §2 False-green diagnostic; Narrow exemptions | §2, verbatim |
+| §2 Legacy backfill; Code-first backfill | `backfill-rules.md`, byte for byte (checked with `cmp`) |
+| (reading those two paragraphs, automatic in the base) | §1 "Code without tests": read them before changing or judging code that has no tests; both cases are named |
+| §3 Read and follow the fixing standard before any fix | §5, verbatim |
+| §3 "§1 and §2 still apply, except where it says not to force a test" | §5, "§1 to §4 still apply, except …": the old §1 and §2 now sit in §1 to §4 (their backfill trigger is in §1). The working rules in those sections had no exception in the base and gain none: the exception names only forcing a test |
+| §3 Never fix a failure you cannot reproduce, and what to do instead | §5, verbatim |
+| §4 A blocked command | §5, second paragraph, verbatim; the heading is gone |
+| §5 "Terse rules the reviewer reads work against" | Carried by the introduction, "what a reviewer reads the work against" |
+| §5.1 Think before coding; §5.4 Read before you write; §5.5 Surface conflicts | §1, verbatim |
+| §5.2 Simplicity first, with the `code-design` reading obligation | §3, verbatim |
+| §5.3 Surgical changes | §3, verbatim |
+| §5.6 Test rules, read before writing a test; §5.8 Prose-pin tests follow §5 | §2, merged: "Test rules live in `tests-standard.md`, prose-pin rules in its §5." The reading obligation is verbatim |
+| §5.7 Fail loud | §6, verbatim |
+| §5.9 Docs and skill text | §1, verbatim |
+
+"Simplicity first" and GREEN both stay in full: the first bounds the whole
+solution, the second the step that makes one test pass.
+
+Nothing outside the skill cites a baseline section number; callers use names
+("iron law", "false-green diagnostic", "Code-first backfill"), which all remain.
+`fixing-standard.md` cites only `tests-standard.md` §6 and is unchanged.
+
+## references/tests-standard.md
+
+| Base text | Now |
+|---|---|
+| Introduction: implementer reads it before writing a test | "Read this file before writing a test." |
+| Introduction: the `tests` lens judges against it; how the reviewer runs and scores stays in the lens | "The closing-review `tests` lens judges tests against it and owns how they are run and scored." |
+| Introduction: each rule here and nowhere else; the baseline and lens point here | "Each rule is stated only here." |
+| §1, §2, §3, §5, §6 | Verbatim |
+| §4 "A module's entry is what other modules call, never whatever its tests call" | Verbatim, own sentence |
+| §4 Task whose plan Files line marks no entry: a finding | Verbatim, own sentence |
+| §4 Test calling an internal function: a finding when reachable from the entry, whether or not entry tests cover it | Verbatim, own sentence |
+| §4 "and the fix moves the test to the entry, or deletes it when …" | Verbatim, own sentence starting "The fix" |
+| §4 A test through the entry is never asked to add internal tests | Verbatim, own sentence |
+| §4 "and logic the entry cannot reach that became its own module … is not a finding" | Verbatim, own sentence starting "Logic" |
+
+## references/code-design-standard.md
+
+| Base text | Now |
+|---|---|
+| Introduction: read before writing code; write-plan reads it when choosing a task's module boundary and entry | "Read this file before writing code, and when choosing a planned task's module boundary and entry." |
+| Introduction: the code lens judges and scores; rules stated here only | Kept, shorter |
+| §1, §2, §3, §5, §6, §7 | Verbatim |
+| §4 Remove duplication and smells | Verbatim, own sentence |
+| §4 Rule of Three: three sites, extracted only when the three change for the same reason | Verbatim, own sentence |
+| §4 Default: a non-exported function inside the module | Verbatim, own sentence |
+| §4 "and becomes its own module with an entry only when …"; testing it alone is no reason | "It becomes …", otherwise verbatim |
+| §4 A shared extraction across modules stays acceptable | Verbatim, own sentence |
+
+## references/docs-standard.md
+
+§1 to §7 are verbatim. The introduction keeps its list of covered texts, the
+reading obligation, the two lenses with their scoring, and "stated only here".
+
+## agents/implementer.md
+
+"including all its dependencies" gained "(`docs` only when the task writes docs,
+a SKILL.md, a reference or rule text)", the entry's condition.
+
+## Tests
+
+- Pins follow the split sentences, the merged pointer and the moved files.
+  `BASELINE_MD` in `test_prose_pin_rule_text.py` now names `backfill-rules.md`,
+  so the two frozen backfill programs run unedited against the moved text.
+- One case was added, for the conditional docs dependency, stop on a missing
+  reference, read-only assessment and the backfill trigger.
+- Two cases and their matchers were removed from `test_tests_standard_text.py`
+  (tautology and implementation-coupled bans). The four sentences they matched
+  loosely are pinned whole by `RULE_SENTENCES` in that file. Reversing each of
+  the four in a copy of the standard made the remaining case fail; the unchanged
+  text passed.
+
+## Unmapped clauses
+
+None found. One change of reach to know about: "A compile or import failure
+proves only that an interface is missing" sits inside the Code-first backfill
+paragraph and moved with it, so ordinary test-first work no longer reads it.
+There, `tests-standard.md` §1 still applies: a test that cannot fail for the
+behaviour it names is a finding.

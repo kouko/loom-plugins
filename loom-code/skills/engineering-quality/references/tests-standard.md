@@ -1,10 +1,7 @@
 # Tests standard
 
-The rules a test is written to and judged against. The implementer reads
-this file before writing a test; the closing-review `tests` lens judges the
-work against it. Each rule is stated here and nowhere else: the engineering
-baseline and the lens point to this file instead of restating it. How the
-reviewer runs and scores tests stays in the lens.
+Read this file before writing a test. The closing-review `tests` lens judges
+tests against it and owns how they are run and scored. Each rule is stated only here.
 
 ## 1. A test can fail for the behaviour it names
 
@@ -41,15 +38,18 @@ refactor breaks the test.
 
 ## 4. Module entry versus internal functions
 
-A module's entry is what other modules call, never whatever its tests call;
-a task adding or changing a function's behaviour whose plan Files line marks
-no entry is a finding; a new or changed test that calls an internal
-(non-entry) function is a finding when that behaviour is reachable from the
-module's entry, whether or not entry tests already cover it, and the fix
-moves the test to the entry, or deletes it when an entry test already covers
-that behaviour; a test through the entry is never asked to add internal
-tests, and logic the entry cannot reach that became its own module with its
-own entry, tested at that entry, is not a finding.
+A module's entry is what other modules call, never whatever its tests call.
+A task adding or changing a function's behaviour whose plan Files line marks
+no entry is a finding.
+
+A new or changed test that calls an internal (non-entry) function is a finding
+when that behaviour is reachable from the module's entry, whether or not entry
+tests already cover it. The fix moves the test to the entry, or deletes it
+when an entry test already covers that behaviour.
+
+A test through the entry is never asked to add internal tests. Logic the entry
+cannot reach that became its own module with its own entry, tested at that
+entry, is not a finding.
 
 ## 5. Prose-pin tests are affirmative
 
