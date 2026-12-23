@@ -14,17 +14,24 @@ The cases this module makes:
   repository's own vocabulary has a row, a type with no recipe says so in
   its own row rather than being absent, and a row naming a file that is not
   there is caught;
-- no-file-hand-lists-a-recipe (A5 boundary): nothing outside the reference
-  folder, the recipe's own test module and the change records writes the name
-  of any kind's recipe or of its test module, routed or not, so a kind's
-  removal leaves no reference behind.
+- no-file-hand-lists-a-recipe (A5 boundary): nothing outside the kind's
+  routing row, the recipe, its own test module and the change records writes
+  the name of any kind's recipe or of its test module, routed or not, so a
+  kind's removal leaves no reference behind;
+- no-check-depends-on-todays-kinds (A3, A4, A5): no text scan sees a count of
+  the recipes or a pin written as a pattern, so the checks that read the
+  recipes also run on a copy whose kinds were edited, added and removed.
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -301,21 +308,18 @@ def test_every_artifact_type_is_routed_or_says_it_has_no_recipe() -> None:
 
 
 def files_beside(recipe: str) -> dict[str, str]:
-    """Every tracked text file, by path, that `recipe` shares the repository
-    with: all but the recipe, its own test module and the change records."""
+    """Every tracked file, by path, that `recipe` shares the repository with:
+    all but the recipe itself and the change records."""
     result = subprocess.run(
         ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
-    own = {str((REFERENCES / recipe).relative_to(ROOT)), f"{SCRIPTS}/{recipe_test_module(recipe)}"}
+    own = str((REFERENCES / recipe).relative_to(ROOT))
     texts: dict[str, str] = {}
     for rel in result.stdout.split("\0"):
-        if rel in own or rel.startswith(_CHANGE_RECORDS) or not (ROOT / rel).is_file():
+        if rel == own or rel.startswith(_CHANGE_RECORDS) or not (ROOT / rel).is_file():
             continue
-        try:
-            texts[rel] = (ROOT / rel).read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
-            continue
+        texts[rel] = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
     assert texts, "git lists no tracked file"
     return texts
 
@@ -354,24 +358,73 @@ def added_recipe(kind: str) -> str:
 # --- A5 boundary: no file hand-lists a routed recipe ------------------------
 
 def test_no_new_file_hand_lists_a_routed_recipe() -> None:
-    """Nothing outside the three allowed places writes a recipe's name or the
+    """Nothing outside the allowed places writes a recipe's name or the
     name of its test module. An unrouted kind's names count too: they are what
     a past removal would have left behind.
 
     A file that writes one would be left dangling by that kind's removal. The
-    reference folder holds the routing table itself, a recipe's own test file
-    is deleted with the recipe, and `docs/loom/` records where a rule lived at
-    a commit already made. Everywhere else the count is zero, so a file that
-    starts hand-listing one fails here.
+    removal rewrites the kind's routing row and deletes the recipe with its
+    own test file, and `docs/loom/` records where a rule lived at a commit
+    already made. Everywhere else the count is zero, in the protocol's prose
+    and the other recipes too.
     """
-    assert routed_recipes(), "the routing table names no recipe file"
-    recipes = [*routed_recipes(), *(f"{RECIPE_STEM}{kind}.md" for kind in unrouted_types())]
-    references = f"{REFERENCES.relative_to(ROOT)}/"
-    hand_listing = {
-        rel
-        for recipe in recipes
-        for rel, text in files_beside(recipe).items()
-        if not rel.startswith(references)
-        and (recipe in text or recipe_test_module(recipe) in text)
-    }
+    routed = routed_recipes()
+    assert routed, "the routing table names no recipe file"
+    hand_listing: set[str] = set()
+    for recipe in [*routed, *(f"{RECIPE_STEM}{kind}.md" for kind in unrouted_types())]:
+        own_test = recipe_test_module(recipe)
+        texts = files_beside(recipe)
+        if recipe in routed:  # an unrouted kind has no test module left either
+            texts.pop(f"{SCRIPTS}/{own_test}", None)
+        protocol = str(PROTOCOL.relative_to(ROOT))
+        for kind in routed.get(recipe, ()):
+            texts[protocol] = texts[protocol].replace(f"| `{kind}` | [`{recipe}`]({recipe}) |", "")
+        hand_listing |= {rel for rel, text in texts.items() if recipe in text or own_test in text}
     assert hand_listing == set(), sorted(hand_listing)
+
+
+# --- A4: no check depends on which kinds exist or on a recipe's wording -----
+
+# The first two words of a paragraph, a bullet or a later sentence.
+_SENTENCE_START = re.compile(r'(?m)((?:^- |^\n|[.?!]\s+)[*"(]*)(\w+)(\s+)(\w+)')
+
+
+@pytest.mark.parametrize("removed", sorted(routed_recipes()))
+def test_no_check_breaks_when_kinds_are_edited_added_and_removed(
+    removed: str, tmp_path: Path, request: pytest.FixtureRequest
+) -> None:
+    """In one copy, `removed` is taken away, every other recipe has the first
+    two words of its sentences exchanged and every unrouted kind gets a recipe.
+    The checks that read these documents must still pass there."""
+    shutil.copytree(ROOT / "loom-code", tmp_path / "loom-code",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy2(ROOT / "AGENTS.md", tmp_path)
+    folder = tmp_path / REFERENCES.relative_to(ROOT)
+    tests = tmp_path / SCRIPTS
+    (folder / removed).unlink()
+    (tests / recipe_test_module(removed)).unlink(missing_ok=True)
+    protocol = folder / PROTOCOL.name
+    protocol.write_text(protocol.read_text(encoding="utf-8").replace(
+        f"[`{removed}`]({removed})", NO_RECIPE), encoding="utf-8")
+    for path in folder.glob(f"{RECIPE_STEM}*.md"):
+        text, swaps = _SENTENCE_START.subn(r"\1\4\3\2", path.read_text(encoding="utf-8"))
+        assert swaps, path
+        path.write_text(text, encoding="utf-8")
+    for kind in unrouted_types():
+        _add_kind(folder, kind, f"{RECIPE_STEM}{kind}.md", added_recipe(kind))
+
+    # The copy has no `.git`, and some of these checks list the tracked files.
+    git_dir = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout.strip()
+    targets = [*sorted(tests.glob("test_adversary_*.py")),
+               *(tests / name for name in ("test_build_mechanical_checks.py",
+                                           "test_review_convergence_contract.py",
+                                           "test_module_criteria_text.py"))]
+    run = subprocess.run(
+        # `-k` keeps the copy from copying itself again.
+        [sys.executable, "-m", "pytest", "-q", "-rfE", "-p", "no:cacheprovider",
+         "-k", f"not {request.node.originalname}", *map(str, targets)],
+        cwd=tmp_path, capture_output=True, text=True, timeout=300,
+        env={**os.environ, "GIT_DIR": git_dir, "PYTHONDONTWRITEBYTECODE": "1"},
+    )
+    assert run.returncode == 0, run.stdout + run.stderr

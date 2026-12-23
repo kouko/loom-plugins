@@ -73,7 +73,10 @@ ENFORCED_BY = {
         ),
     },
     "add": {
-        "test_adversary_routing.py": ("test_adding_a_kind_is_one_file_and_one_row",),
+        "test_adversary_routing.py": (
+            "test_adding_a_kind_is_one_file_and_one_row",
+            "test_no_check_breaks_when_kinds_are_edited_added_and_removed",
+        ),
         "test_adversary_recipe_shape.py": (
             "test_adding_any_unrouted_kind_keeps_the_shape",
         ),

@@ -136,6 +136,19 @@ def test_multipleSkips_headerCountMatchesListedLines(
     assert any("second companion skip reason" in line for line in skip_lines), out
 
 
+def test_oneFailureNoSkip_headersCountBoth(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    repo = make_repo(tmp_path, trunk="main")
+    commit_file(repo, "tests/test_red.py", "def test_red():\n    assert False\n", "red")
+
+    code = rehearse_probes.main(["tests/test_red.py", "--repo", str(repo)])
+    out = capsys.readouterr().out
+    assert code != 0, out
+    assert "FAILED (1)" in out, out
+    assert "SKIPPED (0)" in out, out
+
+
 # --------------------------------------------------------------------------
 # companion 3: `_parse_junit` on absent/malformed XML -- white-box, no
 # clone or subprocess needed

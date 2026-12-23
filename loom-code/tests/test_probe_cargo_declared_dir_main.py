@@ -53,7 +53,8 @@ def test_cargoRow_manifestAndTargetFile_readAtValidatedSha(tmp_path: Path) -> No
     validated = _commit(tmp_path, "fixture")
     (tmp_path / "Cargo.toml").write_text(BARE_MANIFEST, encoding="utf-8")
     shutil.rmtree(tmp_path / "tests/bar")
-    assert adversarial_route("cargo test --test bar", ARTIFACT, tmp_path)[0] == "parsed"
+    route, row = adversarial_route("cargo test --test bar", ARTIFACT, tmp_path)
+    assert (route, row and row.name) == ("parsed", "cargo test")
     _commit(tmp_path, "drop the target")
     assert adversarial_route("cargo nextest run --test bar", ARTIFACT, tmp_path)[0] == "not-accepted"
     assert adversarial_route("cargo nextest run --test bar", ARTIFACT, tmp_path,

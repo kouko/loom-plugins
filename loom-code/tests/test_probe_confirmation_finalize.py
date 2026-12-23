@@ -122,6 +122,8 @@ def test_go_package_probe_finalized_and_validated_with_sibling_helpers(
 
 def test_parsed_evidence_zero_passed_invalid(tmp_path: Path) -> None:
     repo, attestation = go_attestation(tmp_path)
+    assert "confirmation" not in adversarial(attestation)
+    assert validate(repo, attestation) == []
     for forged in ({"passed": 0}, {"passed": True}, {"evidence": None}):
         execution = adversarial(attestation)
         original = dict(execution)

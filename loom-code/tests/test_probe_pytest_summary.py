@@ -101,6 +101,7 @@ def test_suite_filter_still_collects_graduated_probe(tmp_path: Path) -> None:
     assert probes.suite_collects(repo, artifact)
     result = run(repo, tmp_path, f"python3 -m pytest {artifact}", artifact)
     assert result.returncode == 0, result.stderr
+    assert validate(repo, written(repo)) == []
 
 
 SKIPPED = ("# concern: x\nimport pytest\n"

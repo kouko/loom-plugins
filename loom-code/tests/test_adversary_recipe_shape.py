@@ -461,7 +461,8 @@ def test_adding_any_unrouted_kind_keeps_the_shape(kind: str, tmp_path: Path) -> 
 # --- A3: editing one recipe touches no other file ---------------------------
 
 def test_no_other_file_states_or_pins_a_recipe_rule() -> None:
-    """The first four words of every recipe rule appear in no other file.
+    """The first four words of every recipe rule appear in no other file, the
+    recipe's own test module included.
 
     A test that pins the rule, or a document that copies it, would have to
     change with it. Openings are what is compared, so a pin on the middle of a
