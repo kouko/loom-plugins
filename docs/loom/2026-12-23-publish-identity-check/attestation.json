@@ -1,0 +1,91 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-publish-identity-check",
+  "content_digest": "260d1d19b9176c7fc4b6c652cd5f5f04fbecccf9",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "b7648ef4c9ace6353edba26eefca9ec3f9866122",
+        "ran_at": "2026-12-23T03:07:20.998342+00:00",
+        "content_digest": "260d1d19b9176c7fc4b6c652cd5f5f04fbecccf9"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python -m pytest loom-code/tests/test_loom_publish.py",
+      "artifact": "loom-code/tests/test_loom_publish.py",
+      "result": "pass",
+      "command_digest": "dc7df60ff907c097e7f4112d955be80804923d027d0fc827ecf35f243f8b0fa1"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "a580f0f8f1d9927dc",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": []
+    },
+    {
+      "reviewer": "a73ae2efb4b55bbef",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "docs",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/2026-12-23-publish-identity-check/evidence/acceptance-test-evidence.md :: `observe_delivery` in the same file still has its own HEAD and origin comparisons (lines 390, 453, 493, 494, 556, 562, 567), unchanged.",
+          "text": "issue (non-blocking, if-minor): Lines 556, 562 and 567 are in `_delivery_stop`, not `observe_delivery`. Both are observe-only and unchanged, so the Acceptance 1 result stands.",
+          "fix": "Name `_delivery_stop` for lines 556, 562 and 567 and keep `observe_delivery` for lines 390, 453, 493 and 494."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "dimension": "tests",
+      "anchor": "loom-code/scripts/loom_checker/command_handlers/publish.py:934,946,993,995",
+      "text": "test-gap (non-blocking, pre-existing): five pre-write re-checks can each be removed with all publish tests still passing. The checks exist and work.",
+      "fix": "Optional follow-up: add HEAD-move cases on the first remote read and on the PR list to the existing before-push and before-creation tests."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "d44ddaa61849a7515da9b6695f79ad50fa3b926d",
+  "tested_commit": "b7648ef4c",
+  "reviewed_commit": "f47316079a3fed90615544918792065ce3c2a8b4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

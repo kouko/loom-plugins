@@ -846,6 +846,31 @@ def _cmd_publish_trusted(
         return _publish_block("literal origin is not a supported GitHub repository URL", err)
     env = _publish_env(identity, repo, (trusted_git, trusted_gh))
 
+    # Identity re-checks around each remote write: each reports its own refusal and
+    # returns a truthy exit code, so callers join them with `or` in the order they run.
+    def head_moved(phase: str) -> int:
+        if git_text(repo, "rev-parse", "HEAD") != head:
+            return _publish_block(f"live HEAD moved {phase}", err)
+        return 0
+
+    def origin_changed(phase: str) -> int:
+        current_origin, error = _publish_origin_state(repo, branch)
+        if error or current_origin != origin_url:
+            return _publish_block(
+                f"PR target identity changed {phase}: {error or 'origin URL changed'}", err)
+        return 0
+
+    def remote_moved(message: str) -> int:
+        result = _external_or_block(
+            [trusted_git, "-C", str(repo), "ls-remote", "--heads", "origin",
+             f"refs/heads/{branch}"], repo=repo, env=env, err=err,
+        )
+        if result is None:
+            return 1
+        if [line.split()[0] for line in result.stdout.splitlines() if line.strip()] != [head]:
+            return _publish_block(message, err)
+        return 0
+
     attestation_file = artifact_path(load_manifest(), "attestation", change_id, repo)
     attestation_rel = attestation_file.relative_to(repo).as_posix()
     # Ceiling: a gitignored attestation is invisible to git status; a git failure fails closed as 'not committed'.
@@ -906,13 +931,8 @@ def _cmd_publish_trusted(
                 err,
             )
 
-    if git_text(repo, "rev-parse", "HEAD") != head:
-        return _publish_block("live HEAD moved before push", err)
-    current_origin, origin_error = _publish_origin_state(repo, branch)
-    if origin_error or current_origin != origin_url:
-        return _publish_block(
-            f"PR target identity changed before push: {origin_error or 'origin URL changed'}", err
-        )
+    if head_moved("before push") or origin_changed("before push"):
+        return 1
     if remote_head != head:
         push_result = _external_or_block(
             [trusted_git, "-C", str(repo), "push", *CANONICAL_PUSH_FLAGS,
@@ -922,23 +942,9 @@ def _cmd_publish_trusted(
         if push_result is None:
             return 1
 
-    verify_result = _external_or_block(
-        [trusted_git, "-C", str(repo), "ls-remote", "--heads", "origin",
-         f"refs/heads/{branch}"], repo=repo, env=env, err=err,
-    )
-    if verify_result is None:
+    if (remote_moved("origin branch does not resolve to the selected HEAD after push")
+            or head_moved("before PR creation") or origin_changed("before PR creation")):
         return 1
-    verified = [line.split()[0] for line in verify_result.stdout.splitlines() if line.strip()]
-    if verified != [head]:
-        return _publish_block("origin branch does not resolve to the selected HEAD after push", err)
-    if git_text(repo, "rev-parse", "HEAD") != head:
-        return _publish_block("live HEAD moved before PR creation", err)
-    current_origin, origin_error = _publish_origin_state(repo, branch)
-    if origin_error or current_origin != origin_url:
-        return _publish_block(
-            f"PR target identity changed before PR creation: "
-            f"{origin_error or 'origin URL changed'}", err,
-        )
 
     host, owner, name = identity.split("/", 2)
     # GitHub's pulls endpoint exposes both head/base repository identity and SHA:
@@ -984,31 +990,10 @@ def _cmd_publish_trusted(
     if len(candidate_matches) > 1:
         return _publish_block("multiple open pull requests match the current branch", err)
 
-    current_origin, origin_error = _publish_origin_state(repo, branch)
-    if origin_error or current_origin != origin_url:
-        return _publish_block(
-            f"PR target identity changed before PR creation: "
-            f"{origin_error or 'origin URL changed'}", err,
-        )
-    pre_create_remote = _external_or_block(
-        [trusted_git, "-C", str(repo), "ls-remote", "--heads", "origin",
-         f"refs/heads/{branch}"], repo=repo, env=env, err=err,
-    )
-    if pre_create_remote is None:
+    if (origin_changed("before PR creation")
+            or remote_moved("remote branch moved before PR creation")
+            or head_moved("before PR creation") or origin_changed("before PR creation")):
         return 1
-    current_remote = [
-        line.split()[0] for line in pre_create_remote.stdout.splitlines() if line.strip()
-    ]
-    if current_remote != [head]:
-        return _publish_block("remote branch moved before PR creation", err)
-    if git_text(repo, "rev-parse", "HEAD") != head:
-        return _publish_block("live HEAD moved before PR creation", err)
-    current_origin, origin_error = _publish_origin_state(repo, branch)
-    if origin_error or current_origin != origin_url:
-        return _publish_block(
-            f"PR target identity changed before PR creation: "
-            f"{origin_error or 'origin URL changed'}", err,
-        )
 
     if candidate_matches:
         pr_url, is_draft = candidate_matches[0]
@@ -1019,25 +1004,9 @@ def _cmd_publish_trusted(
         )
         if update_result is None:
             return 1
-        if git_text(repo, "rev-parse", "HEAD") != head:
-            return _publish_block("live HEAD moved after PR update", err)
-        current_origin, origin_error = _publish_origin_state(repo, branch)
-        if origin_error or current_origin != origin_url:
-            return _publish_block(
-                f"PR target identity changed after PR update: "
-                f"{origin_error or 'origin URL changed'}", err,
-            )
-        post_update_remote = _external_or_block(
-            [trusted_git, "-C", str(repo), "ls-remote", "--heads", "origin",
-             f"refs/heads/{branch}"], repo=repo, env=env, err=err,
-        )
-        if post_update_remote is None:
+        if (head_moved("after PR update") or origin_changed("after PR update")
+                or remote_moved("remote branch moved after PR update")):
             return 1
-        updated_remote = [
-            line.split()[0] for line in post_update_remote.stdout.splitlines() if line.strip()
-        ]
-        if updated_remote != [head]:
-            return _publish_block("remote branch moved after PR update", err)
         if is_draft:
             ready_result = _external_or_block(
                 [trusted_gh, "pr", "ready", pr_url],
@@ -1045,26 +1014,9 @@ def _cmd_publish_trusted(
             )
             if ready_result is None:
                 return 1
-            if git_text(repo, "rev-parse", "HEAD") != head:
-                return _publish_block("live HEAD moved after PR readiness", err)
-            current_origin, origin_error = _publish_origin_state(repo, branch)
-            if origin_error or current_origin != origin_url:
-                return _publish_block(
-                    f"PR target identity changed after PR readiness: "
-                    f"{origin_error or 'origin URL changed'}", err,
-                )
-            post_ready_remote = _external_or_block(
-                [trusted_git, "-C", str(repo), "ls-remote", "--heads", "origin",
-                 f"refs/heads/{branch}"], repo=repo, env=env, err=err,
-            )
-            if post_ready_remote is None:
+            if (head_moved("after PR readiness") or origin_changed("after PR readiness")
+                    or remote_moved("remote branch moved after PR readiness")):
                 return 1
-            ready_remote = [
-                line.split()[0] for line in post_ready_remote.stdout.splitlines()
-                if line.strip()
-            ]
-            if ready_remote != [head]:
-                return _publish_block("remote branch moved after PR readiness", err)
         out.write(f"PR updated and ready: {pr_url}\n")
         return _observe_required_ci(
             pr_url, trusted_gh=trusted_gh, repo=repo, env=env, out=out, err=err
@@ -1080,25 +1032,9 @@ def _cmd_publish_trusted(
     url = create_result.stdout.strip()
     if not url:
         return _publish_block("gh pr create returned no pull request URL", err)
-    if git_text(repo, "rev-parse", "HEAD") != head:
-        return _publish_block("live HEAD moved after PR creation", err)
-    current_origin, origin_error = _publish_origin_state(repo, branch)
-    if origin_error or current_origin != origin_url:
-        return _publish_block(
-            f"PR target identity changed after PR creation: "
-            f"{origin_error or 'origin URL changed'}", err,
-        )
-    post_create_remote = _external_or_block(
-        [trusted_git, "-C", str(repo), "ls-remote", "--heads", "origin",
-         f"refs/heads/{branch}"], repo=repo, env=env, err=err,
-    )
-    if post_create_remote is None:
+    if (head_moved("after PR creation") or origin_changed("after PR creation")
+            or remote_moved("remote branch moved after PR creation")):
         return 1
-    created_remote = [
-        line.split()[0] for line in post_create_remote.stdout.splitlines() if line.strip()
-    ]
-    if created_remote != [head]:
-        return _publish_block("remote branch moved after PR creation", err)
     out.write(f"PR awaiting merge: {url}\n")
     return _observe_required_ci(
         url, trusted_gh=trusted_gh, repo=repo, env=env, out=out, err=err
