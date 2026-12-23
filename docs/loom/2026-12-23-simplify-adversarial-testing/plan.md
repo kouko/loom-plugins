@@ -1,5 +1,5 @@
 # Simplify adversarial testing and control how many tests stay — plan
-intent: 2026-12-23-simplify-adversarial-testing@643d89439
+intent: 2026-12-23-simplify-adversarial-testing@d71a9db21
 charter: 1.1
 
 ## Current State Evidence
