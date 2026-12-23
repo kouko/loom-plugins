@@ -1,8 +1,10 @@
 # Protocol: Non-Loom PR layout and capture checks
 
-These rules apply only when the PR's caller is not Loom. The body template,
-Memory layout and placement rules further require that the caller has no owning
-schema.
+Use this file when the PR's caller is not Loom. The diagram formats apply to
+every such caller. The body template, Memory layout and placement rules apply
+only when the caller has no owning schema. The capture checks apply to a PR
+using the generic carriers; the squash caveat describes any squash-merged
+default branch.
 
 ## Body template
 
@@ -18,7 +20,20 @@ Use the repository-provided PR template. If none exists, a minimal body may use:
 🤖 Generated with [Claude Code]...
 ```
 
+## Diagram format
+
+Choose a format the forge renders:
+
+- PR body → **Mermaid** preferred (GitHub renders it natively)
+- Complex diagrams (class / ER / sequence / gantt / sankey) → Mermaid only
+- For very small diagrams (< 4 nodes, pure flow), ASCII also fine
+  — but Mermaid is the default for PR body
+
 ## Memory layout
+
+Skip `## Memory` **only** when the PR is not memory-worthy. Typical cases are
+dependency bumps, formatting-only PRs, typo fixes, routine docs updates, and
+tests-only PRs that don't change behavior.
 
 For a memory-worthy PR, use this layout and omit any sub that has nothing to
 say:
@@ -53,13 +68,6 @@ flowchart LR
   "X misleading surface feature; correct path is Y".
 - **Architecture**: a Mermaid diagram **only** when the PR changes architecture,
   data flow, or state transitions. Skip for trivial changes.
-
-Choose a diagram format the forge renders:
-
-- PR body → **Mermaid** preferred (GitHub renders it natively)
-- Complex diagrams (class / ER / sequence / gantt / sankey) → Mermaid only
-- For very small diagrams (< 4 nodes, pure flow), ASCII also fine
-  — but Mermaid is the default for PR body
 
 ## Non-Loom placement and anchoring
 

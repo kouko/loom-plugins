@@ -84,6 +84,10 @@ consent from classification.
 Apply the shared privacy gate to every final text, including routine changes
 with empty memory.
 
+The rows cover drafting; a merge needs none. At `gh pr merge`, classify memory,
+then for a non-Loom PR using the generic carriers use the checks linked under
+"Non-Loom PRs and merges" below.
+
 **Secrets or sensitive context** must stay out of repository history. Use an
 ignored note or secret manager instead. Each procedure requires the fail-closed
 privacy gate below (`scripts/privacy-scan.py` and `protocols/privacy-judge-spec.md`).
@@ -117,7 +121,8 @@ Only an audited semantic false positive qualifies for the exception in
 ## Non-Loom PRs and merges
 
 [Non-Loom PR](protocols/non-loom-pr.md) holds the generic body layout and the
-capture checks to run before and after merging a non-Loom PR.
+capture checks to run before and after merging a non-Loom PR that uses the
+generic carriers.
 
 ## Carrier roles
 

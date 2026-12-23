@@ -39,6 +39,8 @@ def test_delegated_heading_precedes_direct_heading_in_commit_protocol_only() -> 
     ("match", "row below", "memory-bearing commit or any PR", "follow the procedure in full"),
     ("reads", "standards/memory-conventions.md",
      "Only a memory-bearing commit or a non-Loom PR with memory"),
+    ("classify memory", "\"Non-Loom PRs and merges\"", "At `gh pr merge`",
+     "for a non-Loom PR using the generic carriers"),
 ])
 def test_entry_finishes_routine_commits_and_routes_the_rest(pin) -> None:
     root = Path(__file__).resolve().parents[2] / "skills" / "git-memory"

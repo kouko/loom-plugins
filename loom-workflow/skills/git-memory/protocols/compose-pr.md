@@ -30,13 +30,12 @@ A PR is memory-worthy if **any** of these is true:
 - The PR touches architecture / flow / state in a way a diagram would
   clarify
 
-If any apply, memory is required. Use the caller's existing location for
-rationale; only a non-Loom caller without an owning schema uses the two
-carriers in its procedure.
+If any apply, use the caller's existing location for rationale. Only a non-Loom
+caller without an owning schema uses the two mandatory carriers in its
+procedure.
 
 If none apply, add neither memory prose nor raw memory trailers; the diff
-speaks for itself. Typical cases are dependency bumps, formatting-only PRs,
-typo fixes, routine docs updates, and tests-only PRs that don't change behavior.
+speaks for itself.
 
 ## Step 3 — Choose the diagram format
 
