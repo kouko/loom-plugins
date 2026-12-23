@@ -6,23 +6,21 @@ description: |
 
 # Critique
 
-A user-invoked gate that turns a proposal into a decision. First pick the mode
-and say which.
+First pick the mode and say which.
 
 ## Choosing the mode
 
 Run only the mode the caller names. Otherwise take the first match:
 
-1. `proposal`, then `complexity`: three or more distinct proposals, a request for both views, or a go/no-go that rests on an unproven reason.
-2. `complexity`: one proposed change, whatever reasons come with it (refactor, feature on existing code, debt cleanup, named greenfield feature).
+1. `proposal`, then `complexity`: three or more distinct proposals, a request for both views, or a request asking whether to do one change at all and giving an unproven reason that would flip the answer if false. A missing measurement alone does not qualify.
+2. `complexity`: any other single change, whatever reasons come with it (refactor, feature on existing code, debt cleanup, named greenfield feature).
 3. `proposal`: any other list, plan, or P0/P1/P2 backlog.
 
 When both run, `complexity` runs separately on each survivor of a list, and on
-a single change even if its reasons fail. Give each one combined conclusion in
+a single change even if its reasons fail. Each gets one combined conclusion in
 the four `complexity` verdict words; failed reasons may make a single change
-REJECT, naming the smaller alternative. Other list items keep their
-`proposal` result (DROP, or DEFER with its re-trigger) and get no `complexity`
-verdict.
+REJECT, naming the smaller alternative. Other list items keep their `proposal`
+result (DROP, or DEFER with its re-trigger) and get no `complexity` verdict.
 
 Judge by outcome, not document shape: edits that jointly create one outcome are
 one change; independent outcomes that could each ship alone are a list. Never
@@ -47,13 +45,12 @@ capabilities after the verdict, never instead of it.
   assumption, and say which verdict flips if it proves false. Ask for a missing
   artifact only when it could change the choice.
 - **No silent softening.** Do not convert DROP into DEFER, or an increase into
-  a bare approval. The cost stays visible.
-- **The gate is yours to run.** Do not hand the triage or the complexity steps
-  back to the user.
+  a bare approval hiding its cost.
+- **The gate is yours to run.** Never hand its steps back to the user.
 
 ## Mode procedures
 
-Before evaluating, read the full procedure of the mode about to run, and no other.
+Before evaluating, read in full only the running mode's procedure.
 
 | Mode | Procedure |
 |---|---|

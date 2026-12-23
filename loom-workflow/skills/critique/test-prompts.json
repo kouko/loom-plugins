@@ -15,10 +15,10 @@
       "id": 2,
       "category": "edge-case",
       "prompt": "We should rewrite the order-processing system in Rust because Rust is memory-safe, the team has been wanting to learn it, and our current Python service handles 50K req/sec but we expect 200K next year.",
-      "expected_behavior": "Skill recognizes one change whose go/no-go rests on unproven reasons, so runs proposal, then complexity. Decomposes into recommendation (rewrite to Rust) + 3 supporting claims (memory-safe / team wants to / scale projection). Triages each claim independently — memory-safety is Grounded but maybe not Essential for this domain; team-learning is Speculative; scale projection is Grounded if traffic data cited. Triage gives a verdict per claim, KEEP-WITH-CAVEAT likely on the recommendation; complexity then yields one combined conclusion in its four verdict words, naming the smaller alternative.",
+      "expected_behavior": "Skill picks complexity: one change, whatever reasons come with it, and the request does not ask whether to do it at all. Checks the reasons (memory-safe / team wants to learn it / scale projection) as assertions that need evidence: memory-safety names no benefit for this domain, team-learning does not justify the end state, and the 200K projection is a labeled assumption with the verdict that flips if it proves false. Gives one of the four verdicts and names the smaller alternative (e.g. scale the existing service); no KEEP / DEFER / DROP triage.",
       "edge_case_dimensions": [
         "prose-shape input",
-        "decompose required",
+        "single change defaults to complexity",
         "recommendation-with-supporting-claims"
       ]
     },
@@ -44,7 +44,7 @@
       "id": 2,
       "category": "edge-case",
       "prompt": "Should we add a feature-flag system to the codebase? We don't have one yet. Building it would take ~2 weeks. We've never had a deploy that we wished we could've gated, but the team thinks 'we'll need it eventually'.",
-      "expected_behavior": "The go/no-go rests on an unproven reason ('we'll need it eventually'), so skill runs proposal, then complexity. Smallest-end-state alternatives: skip entirely (YAGNI) / minimal feature flag (env var + hardcoded list) / full system, judged with the 'Expensive to add later' three-test (10x retrofit cost? known pattern? cheap now?). Total (greenfield handling): substitutes 'what's the smallest version to ship; 0 = decline'. Combined conclusion: likely RESHAPE to minimal version OR REJECT given no documented incident; not a clear PAGNI case.",
+      "expected_behavior": "The request asks whether to build it at all, and its reason ('we'll need it eventually') is unproven and would flip the answer if false, so skill runs proposal, then complexity. Smallest-end-state alternatives: skip entirely (YAGNI) / minimal feature flag (env var + hardcoded list) / full system, judged with the 'Expensive to add later' three-test (10x retrofit cost? known pattern? cheap now?). Total (greenfield handling): substitutes 'what's the smallest version to ship; 0 = decline'. Combined conclusion: likely RESHAPE to minimal version OR REJECT given no documented incident; not a clear PAGNI case.",
       "edge_case_dimensions": [
         "PAGNI evaluation",
         "greenfield should-we-build",

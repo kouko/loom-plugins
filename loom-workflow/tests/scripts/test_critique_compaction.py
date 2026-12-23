@@ -27,8 +27,9 @@ def validate_rules(skill):
     assert re.search(r"^- \*\*Guidance or process\*\*.*: rules, steps, files\.$", text, re.M)
     assert len(set(re.findall(r"^- \[[^\]]+\]\((mindset-[^)]+)\)", text, re.M))) == 4
     assert "Run only the mode the caller names." in entry
-    assert re.search(r"1\. `proposal`, then `complexity`: three or more[^.]*both views[^.]*unproven"
-                     r" reason\. 2\. `complexity`: one proposed change, whatever reasons", entry)
+    assert re.search(r"1\. `proposal`, then `complexity`: three or more[^.]*both views[^.]*whether to do"
+                     r" one change at all and giving an unproven reason that would flip[^.]*\. A missing"
+                     r" measurement[^.]*\. 2\. `complexity`: any other single change, whatever", entry)
     assert re.search(r"Other list items keep their `proposal` result \(DROP, or DEFER with its"
                      r" re-trigger\) and get no `complexity` verdict\.", entry)
 
@@ -55,7 +56,7 @@ def test_key_rules_and_missing_rule(tmp_path):
     validate_rules(SKILL)
     copied = tmp_path / "critique"
     shutil.copytree(SKILL, copied)
-    for path, start in (("SKILL.md", "Run only the mode"), ("SKILL.md", "2. `complexity`: one"),
+    for path, start in (("SKILL.md", "Run only the mode"), ("SKILL.md", "2. `complexity`: any"),
                         ("references/complexity.md", "- **RESHAPE**"),
                         ("references/complexity.md", "- **Guidance or process**"),
                         ("references/complexity.md", "### 6."),
