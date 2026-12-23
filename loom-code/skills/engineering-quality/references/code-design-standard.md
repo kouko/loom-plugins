@@ -1,8 +1,7 @@
 # Code-design standard
 
-Read this file before writing code, and when choosing a planned task's module
-boundary and entry. The closing-review code lens judges the work against it
-and owns the scoring. Each rule is stated only here.
+Read before writing code, and when choosing a planned task's module boundary
+and entry; the closing-review code lens judges against it.
 
 ## 1. Names say what the thing is
 

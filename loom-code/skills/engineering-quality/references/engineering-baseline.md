@@ -1,9 +1,7 @@
 # Engineering baseline
 
-Advisory reference, not a gate. It is what every `loom-code:implementer`
-works under, and what a reviewer reads the work against, in the order the work
-happens. Nothing here blocks a push; the checker does that, and it never reads
-this file.
+Advisory, not a gate: every `loom-code:implementer` works under it, and the
+reviewer judges the work against it and each standard it names.
 
 ## 1. Before starting
 
@@ -22,8 +20,7 @@ and before counting a compile or import failure as RED: it covers Legacy
 backfill, Code-first backfill and what such a failure proves.
 
 **Docs and skill text.** Read [`docs-standard.md`](docs-standard.md)
-before writing docs, a SKILL.md, an agent contract, a reference or rule text:
-the reviewer judges that prose against it.
+before writing docs, a SKILL.md, an agent contract, a reference or rule text.
 
 ## 2. Write the test
 
@@ -36,8 +33,7 @@ TDD is design feedback, not coverage added later (Beck 2002, *Test-Driven
 Development: By Example*; 和田卓人 訳『テスト駆動開発』2017).
 
 **Test rules live in [`tests-standard.md`](tests-standard.md), prose-pin rules
-in its §5.** Read it before writing a test: the reviewer judges every test
-against it.
+in its §5.** Read it before writing a test.
 
 **RED** — write the smallest test that expresses the next increment of
 behaviour: only enough test to fail (Martin 2008, *Clean Code* Ch.9). Run it.
@@ -62,9 +58,8 @@ are the rationalisations the law exists for.
 ## 3. Write the code
 
 **Simplicity first.** The minimum code that solves the problem. Nothing
-speculative. Code-design rules, the abstraction threshold among them,
-live in [`code-design-standard.md`](code-design-standard.md); read it
-before writing code: the reviewer judges the design against it.
+speculative. Code-design rules live in
+[`code-design-standard.md`](code-design-standard.md); read it before writing code.
 
 **GREEN** — write the simplest code that makes the test pass. *Simplest* is
 not *sloppy*: a new abstraction meets the threshold in §2 of that standard.

@@ -1,7 +1,6 @@
 # Tests standard
 
-Read this file before writing a test. The closing-review `tests` lens judges
-tests against it and owns how they are run and scored. Each rule is stated only here.
+Read before writing a test; the closing-review `tests` lens judges against it.
 
 ## 1. A test can fail for the behaviour it names
 

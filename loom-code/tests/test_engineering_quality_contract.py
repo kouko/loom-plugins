@@ -30,7 +30,9 @@ def test_references_are_read_by_need():
                 "SKILL.md, an agent contract, a reference or rule text;"),
         (entry, "If a required reference or requested topic is unavailable, report what is missing and that "
                 "consultation is incomplete, and stop;"),
-        (entry, "Keep the project read-only;"),
+        (entry, "Keep the project read-only."),
+        (baseline, "Advisory, not a gate: every `loom-code:implementer` works under it, and the reviewer judges the "
+                   "work against it and each standard it names."),
         (baseline, "**Code without tests, or older than its tests.** Read [`backfill-rules.md`](backfill-rules.md) before "
                    "changing or judging such code, and before counting a compile or import failure as RED: it covers "
                    "Legacy backfill, Code-first backfill and what such a failure proves."),

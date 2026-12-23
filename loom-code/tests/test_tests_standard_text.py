@@ -86,8 +86,7 @@ MUTATION_POINTERS = {
 }
 ADVERSARIAL = REPO / "loom-code/skills/build/references/adversarial.md"
 BASELINE_POINTER = (
-    "**Test rules live in [`tests-standard.md`](tests-standard.md), prose-pin rules in its §5.** Read it before writing a test: "
-    "the reviewer judges every test against it."
+    "**Test rules live in [`tests-standard.md`](tests-standard.md), prose-pin rules in its §5.** Read it before writing a test."
 )
 LENS_POINTER = (
     "every rule in the consulted `tests` standard — tests that cannot fail for the behaviour "

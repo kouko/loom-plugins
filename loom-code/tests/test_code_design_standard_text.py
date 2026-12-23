@@ -68,9 +68,8 @@ RULE_SENTENCES = (
     'an annotation saying "later" or "someday" names no ceiling and is a finding.',
 )
 BASELINE_POINTERS = (
-    "Code-design rules, the abstraction threshold among them, live in "
-    "[`code-design-standard.md`](code-design-standard.md);",
-    "read it before writing code: the reviewer judges the design against it.",
+    "Code-design rules live in [`code-design-standard.md`](code-design-standard.md);",
+    "read it before writing code.",
 )
 LENS_SECTIONS = {
     "naming": "§1", "refactoring": "§4", "deliberate-simplification": "§7",

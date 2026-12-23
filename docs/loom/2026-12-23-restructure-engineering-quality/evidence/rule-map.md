@@ -13,17 +13,17 @@ requires, run in the skill's directory; for example, code only:
 
 | Consultation | References after `SKILL.md` | Base | Now | Change | Limit |
 |---|---|---|---|---|---|
-| Code only | baseline, tests, code-design (base also required docs) | 3130 | 2122 | -32.2% | 2347 |
-| Code only, when `backfill-rules.md` applies | the same plus backfill-rules | 3130 | 2334 | -25.4% | 2347 |
-| `tests` | tests | 1202 | 924 | -23.1% | 1021 |
-| `code-design` | code-design | 1135 | 856 | -24.6% | 964 |
-| `docs` | docs, code-design | 1606 | 1288 | -19.8% | 1365 |
-| Code plus docs | baseline, tests, code-design, docs | 3130 | 2554 | -18.4% | 2660 |
-| `fixing` | fixing | 1040 | 796 | -23.5% | none set |
-| Whole skill | `SKILL.md` and all references | 3563 | 3508 | -1.5% | below base |
+| Code only | baseline, tests, code-design (base also required docs) | 3130 | 2011 | -35.8% | 2347 |
+| Code only, when `backfill-rules.md` applies | the same plus backfill-rules | 3130 | 2211 | -29.4% | 2347 |
+| `tests` | tests | 1202 | 872 | -27.5% | 1021 |
+| `code-design` | code-design | 1135 | 807 | -28.9% | 964 |
+| `docs` | docs, code-design | 1606 | 1225 | -23.7% | 1365 |
+| Code plus docs | baseline, tests, code-design, docs | 3130 | 2429 | -22.4% | 2660 |
+| Code plus docs, when `backfill-rules.md` applies | the same plus backfill-rules | 3130 | 2629 | -16.0% | 2660 |
+| `fixing` | fixing | 1040 | 761 | -26.8% | none set |
+| Whole skill | `SKILL.md` and all references | 3563 | 3371 | -5.4% | below base |
 
-Not in the rows: code plus docs when `backfill-rules.md` (212 words) applies too
-reads 2766 (-11.6%); an assessment also reads `existing-code-assessment.md` (309).
+Not in the rows: an assessment also reads `existing-code-assessment.md` (309).
 
 ## Total lines
 
@@ -31,33 +31,41 @@ reads 2766 (-11.6%); an assessment also reads `existing-code-assessment.md` (309
 
 | Kind | Files counted | Base | Now |
 |---|---|---|---|
-| Guidance | `*.md` in `loom-code/skills`, `loom-code/agents` | 7012 | 7024 |
+| Guidance | `*.md` in `loom-code/skills`, `loom-code/agents` | 7012 | 7006 |
 | Scripts | `loom-code/scripts`, `scripts` | 19469 | 19469 |
-| Tests | `*.py`, `*.sh` in `loom-code/tests`, `tests` | 52935 | 52920 |
-| Total | | 79416 | 79413 |
+| Tests | `*.py`, `*.sh` in `loom-code/tests`, `tests` | 52935 | 52918 |
+| Total | | 79416 | 79393 |
 
 ## SKILL.md
 
 | Base text | Now |
 |---|---|
-| Frontmatter; mode selection paragraph | Verbatim, same place |
-| Topics by caller role; reviewer lenses | Verbatim, same place |
+| Frontmatter | Verbatim |
+| "Select the requested mode before reading project code." | Kept |
+| "A named call requesting standards is a consultation, not an assessment." | Verbatim |
+| "If the request does not make the mode clear, distinguish consultation from existing-code assessment before continuing." | "if the request does not make it clear, settle it before continuing"; the two modes are the two sections below |
+| Topics by caller role; reviewer lenses | Verbatim, except that "and its `code-design` dependency" is carried by "`docs` depends on `code-design`" below |
+| "The provider owns the topic-to-file mapping:" | Removed: the table is that mapping |
 | Topic-to-file table | Verbatim; the `baseline` row also names `backfill-rules.md`, in the cases the baseline's §1 names |
-| "Read the selected references in full in the current caller's context, including references needed to follow their rules" | Rewritten: "including the topics they depend on", followed by the list |
+| "Read the selected references in full in the current caller's context, including references needed to follow their rules" | Rewritten: "in the caller's context, including the topics they depend on", followed by the list |
 | "`baseline` depends on `tests`, `code-design` and `docs`" | Rewritten: `tests` and `code-design` always; `docs` when the work writes docs, a SKILL.md, an agent contract, a reference or rule text. The condition is the base's own: baseline §5 item 9, plus the agent contracts the docs standard's introduction names |
 | "`docs` on `code-design`" | Kept |
 | "Preserve every rule and its conditions." | Verbatim |
 | Missing reference or topic: report what is missing, consultation incomplete; do not claim full retrieval | Kept, plus "and stop", which spells out the base's "Otherwise supply …": nothing was supplied when incomplete |
-| "Otherwise supply … scoring a change."; "Each caller retrieves … authority." | Verbatim |
+| "Otherwise supply … to the caller with their topics and sources. Return to the caller's task without …" | One sentence; the four prohibitions are verbatim |
+| "Each caller retrieves the standards independently." | Kept |
+| "This skill supplies the quality rules; the caller retains its planning, implementation, or review procedure and authority." | "return to the caller's task under its procedure and authority" |
 | "Existing-code assessment", whole section | `existing-code-assessment.md`, verbatim, same line breaks; only "the mapping above" became "the mapping in SKILL.md" with a link |
 | Its trigger, "an explicit request to assess an existing project" | Also in the entry, as the only condition for reading that file; an unavailable file is reported and stops the mode, like any missing reference |
-| "Keep the project read-only; propose improvements without implementing them." | Verbatim in both the entry and the moved file |
+| "Keep the project read-only; propose improvements without implementing them." | Verbatim in the moved file, which every assessment reads in full; the entry keeps "Keep the project read-only." |
 
 ## references/engineering-baseline.md
 
 | Base text | Now |
 |---|---|
-| Introduction | Verbatim, plus "in the order the work happens" |
+| "Advisory reference, not a gate." | "Advisory, not a gate" |
+| Every `loom-code:implementer` works under it; a reviewer reads the work against it | Kept, and "each standard it names" now carries the three "the reviewer judges … against it" clauses of base §5 |
+| "Nothing here blocks a push; the checker does that, and it never reads this file." | Carried by "not a gate" |
 | §1 The law; delete, write the test, start over; not afterwards, not next round; the deletion restores the feedback loop | §2, verbatim, with "This is the iron law." in place of the heading |
 | §1 "Grounding, unchanged from the skill this reference replaces" | Removed: history of the file, not a rule |
 | §1 Beck: title, Preface and Ch.1, quotation, Part II | Title kept, §2. The quotation is carried by RED, GREEN and REFACTOR; the chapter pointers were citations only |
@@ -77,11 +85,11 @@ reads 2766 (-11.6%); an assessment also reads `existing-code-assessment.md` (309
 | §4 A blocked command | §5, second paragraph, verbatim; the heading is gone |
 | §5 "Terse rules the reviewer reads work against" | Carried by the introduction, "what a reviewer reads the work against" |
 | §5.1 Think before coding; §5.4 Read before you write; §5.5 Surface conflicts | §1, verbatim |
-| §5.2 Simplicity first, with the `code-design` reading obligation | §3, verbatim |
+| §5.2 Simplicity first, with the `code-design` reading obligation | §3, verbatim, except: "the abstraction threshold among them" is carried by GREEN in the same section, and the reviewer clause by the introduction |
 | §5.3 Surgical changes | §3, verbatim |
-| §5.6 Test rules, read before writing a test; §5.8 Prose-pin tests follow §5 | §2, merged: "Test rules live in `tests-standard.md`, prose-pin rules in its §5." The reading obligation is verbatim |
+| §5.6 Test rules, read before writing a test; §5.8 Prose-pin tests follow §5 | §2, merged: "Test rules live in `tests-standard.md`, prose-pin rules in its §5." The reading obligation is verbatim; the reviewer clause is carried by the introduction |
 | §5.7 Fail loud | §6, verbatim |
-| §5.9 Docs and skill text | §1, verbatim, plus "an agent contract", which the docs standard's introduction names: the base read that standard always, so its scope now has to be in the condition |
+| §5.9 Docs and skill text | §1, verbatim, except that the reviewer clause is carried by the introduction, plus "an agent contract", which the docs standard's introduction names: the base read that standard always, so its scope now has to be in the condition |
 
 "Simplicity first" and GREEN both stay in full: the first bounds the whole
 solution, the second the step that makes one test pass.
@@ -94,9 +102,9 @@ Nothing outside the skill cites a baseline section number; callers use names
 
 | Base text | Now |
 |---|---|
-| Introduction: implementer reads it before writing a test | "Read this file before writing a test." |
-| Introduction: the `tests` lens judges against it; how the reviewer runs and scores stays in the lens | "The closing-review `tests` lens judges tests against it and owns how they are run and scored." |
-| Introduction: each rule here and nowhere else; the baseline and lens point here | "Each rule is stated only here." |
+| Introduction: implementer reads it before writing a test | "Read before writing a test" |
+| Introduction: the `tests` lens judges against it; how the reviewer runs and scores stays in the lens | "the closing-review `tests` lens judges against it"; running and scoring are stated in that lens, `lenses.md` |
+| Introduction: each rule here and nowhere else; the baseline and lens point here | Removed: a note for maintainers, held by the tests that fail when a rule is restated elsewhere |
 | §1, §2, §3, §5, §6 | Verbatim |
 | §4 "A module's entry is what other modules call, never whatever its tests call" | Verbatim, own sentence |
 | §4 Task whose plan Files line marks no entry: a finding | Verbatim, own sentence |
@@ -109,8 +117,8 @@ Nothing outside the skill cites a baseline section number; callers use names
 
 | Base text | Now |
 |---|---|
-| Introduction: read before writing code; write-plan reads it when choosing a task's module boundary and entry | "Read this file before writing code, and when choosing a planned task's module boundary and entry." |
-| Introduction: the code lens judges and scores; rules stated here only | Kept, shorter |
+| Introduction: read before writing code; write-plan reads it when choosing a task's module boundary and entry | "Read before writing code, and when choosing a planned task's module boundary and entry" |
+| Introduction: the code lens judges and scores; rules stated here only | "the closing-review code lens judges against it"; the other two as for tests |
 | §1, §2, §3, §5, §6, §7 | Verbatim |
 | §4 Remove duplication and smells | Verbatim, own sentence |
 | §4 Rule of Three: three sites, extracted only when the three change for the same reason | Verbatim, own sentence |
@@ -121,7 +129,8 @@ Nothing outside the skill cites a baseline section number; callers use names
 ## references/docs-standard.md
 
 §1 to §7 are verbatim. The introduction keeps its list of covered texts, the
-reading obligation, the two lenses with their scoring, and "stated only here".
+reading obligation and the two lenses; scoring and "stated here and nowhere
+else" go as for tests.
 
 ## agents/implementer.md
 

@@ -1,8 +1,7 @@
 # Docs standard
 
-Read this file before writing docs, `SKILL.md` files, agent contracts,
-references or rule text. The closing-review docs and skill lenses judge the
-work against it and own the scoring. Each rule is stated only here.
+Read before writing docs, `SKILL.md` files, agent contracts, references or rule
+text; the closing-review docs and skill lenses judge against it.
 
 ## 1. Nothing the reader needs is missing
 

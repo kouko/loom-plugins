@@ -1,8 +1,5 @@
 # Backfill rules
 
-Part of [`engineering-baseline.md`](engineering-baseline.md), which states the
-iron law and the false-green diagnostic.
-
 **Legacy backfill is not a violation** (Feathers 2004, *Working Effectively
 with Legacy Code*): code inherited without tests is characterised first —
 pin its current behaviour, bugs included — and new behaviour then follows
