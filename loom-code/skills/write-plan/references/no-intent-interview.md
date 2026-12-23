@@ -5,7 +5,8 @@ is not installed. Relative paths here are relative to this file's
 directory; step numbers are that SKILL.md's.
 
 When you write the intent, apply the intent-writing rules in
-`confirm-intent.md`.
+`confirm-intent.md`. `<change-id>` is
+`<start-date YYYY-MM-DD>-<title-in-kebab-case>`.
 
 - `loom-design` is not installed → hand the user the template path,
   `intent.md` in this reference directory, and stop

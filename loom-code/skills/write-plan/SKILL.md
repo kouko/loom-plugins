@@ -44,11 +44,8 @@ reinterpreting product behaviour; return product gaps for clarification.
 
 ## Step 1 — Find the intent
 
-The intent lives at `docs/loom/intent/<change-id>.md`, where `<change-id>` is
-`<start-date YYYY-MM-DD>-<title-in-kebab-case>`. Look there first; if
-the user named a change, match the slug. `kind: product` changes what a user
-reads, types, or sees happen; `kind: engineering` covers internal work,
-tooling, tests, and docs.
+The intent lives at `docs/loom/intent/<change-id>.md`. Look there first; if
+the user named a change, match the slug.
 
 **If an intent exists**, read it and go to step 2.
 
@@ -115,9 +112,8 @@ When `status:` is already `confirmed`, skip confirmation:
 Fix `needs-design:` with one new commit quoting the changed line verbatim
 in its body.
 
-Otherwise apply Planning policies, read `references/confirm-intent.md` and follow it fully before step 4,
-in the single message it describes, ending with the intent's confirmation
-commit.
+Otherwise apply Planning policies, read `references/confirm-intent.md` and follow
+it fully before step 4.
 
 ## Step 4 — Does this need a spec?
 
@@ -199,15 +195,13 @@ this when coverage was dropped.
   do not schedule formal review.
 - Unless the user skipped `implementer`, implementer dispatch is mandatory for
   every implementation task.
-- Task ids are `W<n>-<nn>` and remain stable once written.
 - Dependencies go on the task line as `after: <ids>`. Independent tasks in one
   wave may run concurrently, but disjoint files alone do not prove independence:
   shared symbols, mirrored code/docs, and producer/consumer pairs stay sequential.
 - Each non-memory task line carries `acceptance: <numbers>` naming the intent
-  Acceptance lines it owns. Each referenced number appears in the task's
-  Test line as `A<n> positive: <case-id>; negative: <case-id>` or with
-  `boundary:` instead. Empty cases, nonexistent references, and Acceptance
-  lines owned by no task are blocked by `intake.test-case-pair`. Files limited to docs/release-classed (low-risk docs outside protected parts, change/evidence stores, or plugin-root release metadata) are exempt from the Test pair.
+  Acceptance lines it owns, each with its Test pair. `intake.test-case-pair`
+  blocks empty cases, nonexistent references, and Acceptance lines owned by no
+  task. Files limited to docs/release-classed (low-risk docs outside protected parts, change/evidence stores, or plugin-root release metadata) are exempt from the Test pair.
 - Each task carries three one-line fields -- Files, Test and Risk -- whose
   content kinds and word caps `artifacts.plan.charter` sets (rendered by
   `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair charter`). In Test,
@@ -231,8 +225,7 @@ restatement stays in the user's language.
   every question you asked at decision point ② in step 4, one line
   each. The intent's `## Open questions` must be exactly `- none` before Build;
   unresolved choices go back to intent work.
-- A closing **Risks** section for plan-wide risks. With no spec it also
-  holds the answers to outcome or authorization questions: one
+- With no spec, **Risks** also holds the answers to outcome or authorization questions: one
   `user-decided — <what they chose and why>` line each. Carry forward applicable
   records per Planning policies.
 

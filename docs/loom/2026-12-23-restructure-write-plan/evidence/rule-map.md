@@ -9,20 +9,25 @@ station does".
 
 ## Word counts per route
 
-`len(text.split())`, frontmatter included, reference files read in full. The
-population is `SKILL.md`, station-summary, docs-lint, second-vendor, plan,
-plan-simplicity and dispatch-profile, plus the file of the setting; the last
-row adds no-intent-interview, intent, confirm-intent and one-way-door.
-Conditional files (Codex, Antigravity, OpenCode, spec, rare states, skipped
-steps, an opt-in's selection record) are in neither column.
+`len(text.split())`, frontmatter included, each file read in full. Every route
+reads `SKILL.md`, station-summary, docs-lint, second-vendor, plan,
+plan-simplicity and dispatch-profile, plus the file of its setting. Rows are a
+confirmed intent that needs no spec, unless they say otherwise; "alone" adds
+no-intent-interview, intent, confirm-intent and one-way-door. On first use the
+settings template is opened as well; the base embedded it. Not counted: files
+only some runs open (spec, rare states, skipped steps, an opt-in's selection).
 
 | Route | Base | Now | Change |
 |---|---|---|---|
-| `suggest`, confirmed intent | 6010 | 4507 | -25.0% |
-| `ask`, confirmed intent | 6010 | 4576 | -23.9% |
-| fixed CLI, confirmed intent | 6010 | 4228 | -29.7% |
-| loom-code alone, no intent, `suggest` | 8434 | 6931 | -17.8% |
-| all Markdown files of the skill | 10681 | 10289 | -3.7% |
+| `suggest`, Claude Code | 6010 | 4288 | -28.7% |
+| `suggest`, first use, settings template opened | 6010 | 4469 | -25.6% |
+| `suggest`, Codex (adds codex-first-contact) | 6214 | 4492 | -27.7% |
+| `suggest`, OpenCode (adds opencode-tools) | 6347 | 4625 | -27.1% |
+| `suggest`, Antigravity CLI (adds antigravity-tools) | 6637 | 4915 | -25.9% |
+| `ask`, Claude Code | 6010 | 4467 | -25.7% |
+| fixed CLI, Claude Code | 6010 | 4119 | -31.5% |
+| loom-code alone, no intent, `suggest` | 8434 | 6736 | -20.1% |
+| all Markdown files of the skill | 10681 | 10228 | -4.2% |
 
 ## SKILL.md
 
@@ -65,8 +70,8 @@ steps, an opt-in's selection record) are in neither column.
 | Skipped plan waives document, plan check, plan review, plan-dependent prompts | skipped-steps.md |
 | Run intake for confirmed-intent and non-skipped checks; what to hand Build | skipped-steps.md |
 | Resolve open questions in intent; never create a substitute plan | skipped-steps.md |
-| Meaning of `kind: product` and `kind: engineering` | Kept, S1 |
-| Form of `<change-id>` | Kept, S1 |
+| Meaning of `kind: product` and `kind: engineering` | confirm-intent.md, whose rules apply when an intent is written and read whenever one is not yet confirmed; a confirmed intent already states its kind |
+| Form of `<change-id>` | no-intent-interview.md, the only route here that creates one |
 
 ### Station summary, What you will be asked
 
@@ -105,7 +110,8 @@ steps, an opt-in's selection record) are in neither column.
 | Absent loom-design: interview in the same conversation as step 3, first line, write, restate, `ratified-by:` | missing-principles.md |
 | Installed: hand to `product-principles` | missing-principles.md |
 | Already confirmed: skip, branch, run `intent` until 0, fix `needs-design:` with one quoting commit | Kept, S3 |
-| Otherwise policies, confirm-intent.md fully before step 4, one message, confirmation commit | Kept, S3 |
+| Otherwise policies, then confirm-intent.md fully before step 4 | Kept, S3 |
+| In one message, ending with the confirmation commit | Carried: confirm-intent.md, "Compose **one message**" and "On yes" item 2, read at this point |
 | Step 5 writes the question list kept per that reference | Carried: S5 "Questions asked … the list you kept from step 3" |
 
 ### Step 4
@@ -137,9 +143,10 @@ steps, an opt-in's selection record) are in neither column.
 | After tasks and package tests, Build goes once to the `branch-end` review | Carried: station-summary.md, build and closing-review rows |
 | Implementer dispatch is mandatory unless skipped by the user | Kept; "plain words" is stated once, Intro |
 | Scheduling several implementers concurrently is optional | Carried: "Independent tasks in one wave may run concurrently" |
-| Task ids and their stability | Kept; "so hand-offs can refer to dependencies" was the reason |
+| Task ids `W<n>-<nn>`, stable once written | Carried: plan.md template, Task DAG ("each task gets a stable ID", `<W0-01>`), read at the start of S5 |
 | `after:`; disjoint files do not prove independence; what stays sequential | Kept |
-| `acceptance:`; Test pair form; what `intake.test-case-pair` blocks; docs and release exemption | Kept; "otherwise it applies" is carried by the exemption being the only one |
+| `acceptance:`; what `intake.test-case-pair` blocks; docs and release exemption | Kept; "otherwise it applies" is carried by the exemption being the only one |
+| Form of the Test pair, one per referenced number | Carried: plan.md template, Test line (`A<n> positive: …; negative\|boundary: …`, "one pair per referenced Acceptance"); S5 keeps "each with its Test pair" |
 | Three fields; caps from `artifacts.plan.charter`; the charter command | Kept |
 | Locate and reuse existing cases; case-ids need no new files; name the defect first; real RED | Kept |
 | Keep within field caps and pair grammar | Carried: the charter sentence and the Test pair bullet |
@@ -149,7 +156,8 @@ steps, an opt-in's selection record) are in neither column.
 | With a spec: section lives there, cite it, Risk points at the REQ id | Kept |
 | Questions asked: step 3 list and ② questions; one line each | Kept; the line's form is in the plan.md template |
 | Open questions exactly `- none` before Build; else back to intent | Kept |
-| Risks: plan-wide; without a spec, `user-decided` lines | Kept |
+| A closing Risks section for plan-wide risks | Carried: plan.md template, last section, "<plan-wide risk>" |
+| Without a spec, Risks holds `user-decided` lines | Kept |
 | "because with no spec there is no `## Design decision`" | Reason only; dropped |
 | Carry forward applicable records per Planning policies | Kept |
 | Simplicity check: follow plan-simplicity.md after the draft | Kept |
@@ -192,7 +200,7 @@ steps, an opt-in's selection record) are in neither column.
 | The notice selects no vendor and authorizes no execution | second-vendor-suggest.md, first paragraph |
 | `host_vendor` is the model family; exclude the same family; do not guess | Kept |
 | The policy picks canonical family, executor and model order | Script behaviour; carried by "Treat the JSON result as the decision" |
-| Which fields identify the candidate | Kept, Policy invocation |
+| Which fields identify the candidate | `notice_*` kept, Policy invocation; `effective_*`, returned only after an opt-in, second-vendor-record.md |
 | Do not install or authenticate CLIs | Kept |
 | Absent line: initialize without a question; its text; missing file; one line for this key | Kept, first paragraph |
 | Plugin root on Claude Code and on other hosts | Kept, first paragraph |
@@ -207,10 +215,10 @@ steps, an opt-in's selection record) are in neither column.
 | Run only after Risk lines and both checks; `{signal, anchors}`; no execution authorization | Kept |
 | `availability`, `recommendation`: what to say; continue without waiting | Kept |
 | No listener, reminder or opt-in state; only a reply before Closing Review authorizes | Kept |
-| Opt-in for `availability-unverified`: record, reevaluate, bounded discovery, no plan line | Kept, "After an opt-in reply" |
-| Identify the model, verify family, reevaluate under the same approval; when to ask again; no eligible model | Kept |
+| Opt-in for `availability-unverified`: record, reevaluate, bounded discovery, no plan line | second-vendor-record.md, same words; second-vendor-suggest.md sends an opt-in reply there before any discovery or selection |
+| Identify the model, verify family, reevaluate under the same approval; when to ask again; no eligible model | second-vendor-record.md, same words |
 | Notice table: language, shape, two blank lines, headings, cell content | Kept, same words |
-| Only on `selection-confirmed`: record it | Kept, last sentence |
+| Only on `selection-confirmed`: record it | second-vendor-record.md, before the record |
 | Line, place, commit before Closing Review; skipped plan; later plan; checker order | second-vendor-record.md |
 | `<vendor>` is the family; executor and model stay in the execution record | second-vendor-record.md |
 | `plan-maintained` authorizes the edit; a result record, not a question | second-vendor-record.md |
@@ -228,6 +236,19 @@ steps, an opt-in's selection record) are in neither column.
 Only two edits: the dispatch-profile pointer moved in from S4, and the
 `write-plan.product-spec-needs-confirmed-behavior` gate is closed after its
 last rule. No clause was removed.
+
+## references/docs-lint.md
+
+| Base clause | Now |
+|---|---|
+| The line declares a repo's own prose linter; closing-review trusts it | Kept, shorter |
+| "instead of raising style findings itself"; declared: none; `none`: capped at `nit` | Kept as the two outcomes in brackets |
+| Never installs a docs linter; never asks on first contact; absent means `none`; no detection step | Kept |
+| "the way there is for `package-tests:`" | Comparison only; dropped |
+
+## references/confirm-intent.md, references/no-intent-interview.md
+
+Additions only: the `kind` meanings and the `<change-id>` form moved in from S1.
 
 ## Unmapped clauses
 

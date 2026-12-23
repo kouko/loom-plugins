@@ -28,19 +28,5 @@ this change's discovery or selection. A later reply gets the policy's
 `next-change-only` result; it does not mutate the current reviewer identity or
 the standing default. No reply means no second vendor for this change.
 
-## After an opt-in reply
-
-For `availability-unverified`, at the existing consent checkpoint,
-record the executor, readable scope, cost, vendor egress, local execution and
-the allowed non-host model families. Reevaluate with `response: "accept"` and
-no `response_vendor`: `discovery-authorized` permits only bounded model
-discovery for `effective_executor` within `allowed_vendors`. It is not a
-selected reviewer and must not produce a `selection-confirmed` plan line.
-After consented discovery, identify a concrete model and verify its family;
-reevaluate with that candidate and `response_vendor` under the same approval. Do
-not ask a second time unless executor, readable scope, cost/egress disclosure,
-or allowed model-family bounds change. If discovery finds no eligible model,
-report the limitation and do not record a reviewer.
-
-Only when the concrete-candidate reevaluation returns `selection-confirmed`,
-read and write the [selection record](second-vendor-record.md).
+On an opt-in reply, before any discovery or selection, read and follow
+[the selection procedure](second-vendor-record.md).

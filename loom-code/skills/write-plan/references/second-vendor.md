@@ -6,8 +6,8 @@ absent, initialize it without a question as
 missing file, copy `KICKOFF-DEFAULTS.md` from
 `${CLAUDE_PLUGIN_ROOT}/contract/templates/`, replacing its example selection so
 the file has just one line for this key. `${CLAUDE_PLUGIN_ROOT}` is the plugin
-root on Claude Code; on any other host, the directory three levels above this
-reference's directory.
+root; on any other host, the directory three levels above this reference's
+directory.
 
 Read this file, then only the configured setting's file, both in full before
 probing or invoking the resolver:
@@ -44,13 +44,12 @@ be an alias or a function body; do not try to parse it. Never `which`: it
 reports shell aliases and stale hashes. Do not install or authenticate CLIs.
 
 Before recorded consent, do not run network-backed model discovery, a model
-probe, or an outside review. If already authorized model evidence is
-available, pass each candidate as `{executor, model, vendor}` in
-`usable_vendors` after checking the model identifier's family; an installed
-`agy` with no approved model evidence may be supplied as `{executor: "agy"}`.
-`host_vendor` is the current **model** family, including when the host is
-Antigravity CLI. Exclude same-family candidates even when they use a different
-executable. If no model family is known, do not guess from CLI branding.
+probe, or an outside review. In `usable_vendors`, pass a candidate with already
+authorized model evidence as `{executor, model, vendor}`, after checking the
+model identifier's family; an installed `agy` without it may be supplied as
+`{executor: "agy"}`. `host_vendor` is the current **model** family, on
+Antigravity CLI too. Exclude same-family candidates even under a different
+executable; never guess an unknown family from CLI branding.
 
 ## Policy invocation
 
@@ -67,5 +66,5 @@ exactly these keys: `contract_version` (integer 1), `configured_mode`,
 
 Treat the JSON result as the decision: render its `notice_kind`,
 `notice_vendor`, and `recommendation_reasons`; never reclassify risk or add a
-reason it did not return. Its `notice_executor`/`notice_model` or
-`effective_executor`/`effective_model` fields identify the actual candidate.
+reason it did not return. Its `notice_executor`/`notice_model` fields identify
+the actual candidate.
