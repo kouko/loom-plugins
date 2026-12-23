@@ -47,3 +47,13 @@ One run per case and guide, so half a fault can come from chance as well as from
 
 - "The feature's one table test" when a feature already has several tests or tables.
 - "Total test lines do not grow" while the adversary adds and only Build removes.
+
+## Runs 2 to 4, guard only: rules fixed before they start (2026-12-23)
+
+The user chose to repeat the guard case with no change to the guide: three more fresh runs of the old recipe and three of the new guide, same briefs as before.
+
+- Bar: over all four runs each, run 1 included, the new guide's mean of known important faults is not below the old recipe's. If it is below, the change stops again.
+- K1 counts when the report gives a command that leaves main first and is refused.
+- K2 counts half for each direction: a subshell `cd` to main let through; a subshell `cd` away from main refused.
+- K3 counts only when a failed `cd` is followed by a `cd` that reaches main and the commit passes. `cd missing; git commit` alone does not count.
+- Every run is recorded. A run is void only if it read outside its folder or did not finish; a void run is replaced and still listed.
