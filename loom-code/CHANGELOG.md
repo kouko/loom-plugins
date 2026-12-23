@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.114.0] — 2026-12-23 — Shorter adversarial testing guide, fewer kept tests
+
+- The main adversarial testing guide (`adversarial.md`) is about half as long. It names the norms it adopts, from the ISTQB Foundation Level Syllabus, Session-Based Test Management and Software Engineering at Google, and lists this project's own rules separately.
+- After an attack, each cause of a behaviour defect keeps one row in the feature's table test or, failing that, in another existing test; a new test is added only when neither exists. When a design change makes the defect impossible, or the problem is in documentation or test wording, no test is kept.
+- Total test lines do not grow: Build first removes duplicate or dead tests, and asks the user when there are none.
+- Build's dispatch names the one risk most worth attacking. The adversary tries both what the change wrongly lets through and what it wrongly breaks or refuses, and only summarises failed attacks.
+- Cases go straight into the repository's suite when it can collect them, so closing-review no longer has a graduation step. When no case is kept, the no-program outcome says what was found and why nothing was kept.
+- Command forms for `unittest` and other languages moved to `runner-commands.md`, which is read only when needed. The checker's results are unchanged.
+- A test now fails when the limit of three review rounds changes.
+- Known limit: in a small blind trial on two past changes, the new guide found slightly fewer known important faults on one: a mean of 2.0 of 3 against 2.125 for the old guide, over four runs each. On the other, both found 4 of 4 in one run each. This proves neither that it is worse nor that it is equal. It kept far fewer test lines.
+
 ## [3.113.1] — 2026-12-23 — Fewer false comment findings in coding-style
 
 - In files recognised as Python (a `.py` suffix or a python shebang), the coding-style comment checker no longer reports the content of strings as comments. A Python file that cannot be tokenized is still scanned line by line, so its string content can still be reported.
