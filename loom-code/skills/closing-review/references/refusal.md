@@ -10,7 +10,7 @@ review round:
   fresh confirmation from the round's reviewers and re-run `finalize-review`.
 - **The command typed in the adversarial input:** its form is not accepted, or it
   could not start because of a typing mistake. Correct it to the command in
-  Build's hand-off or, if that is itself wrong, to the form the probe-evidence
+  Build's hand-off or, if that is itself wrong, to the form the command
   rules of the `loom-code:build` skill give, and re-run. It must
   run the same artifact, not a narrower or different one. If it needs a
   reviewer confirmation, obtain a fresh one.

@@ -48,28 +48,19 @@ kind as a type: the routed name in backticks, heading a generic noun phrase
 (`for a code artifact`, `of any spec`, `is a skill`), or standing as a bare
 complement (`when the artifact is code`). Three ways of naming a kind go
 through. A definite reference does -- `the code artifact gets two runs` --
-because the protocol legitimately writes `needs the code changed to fail`
-and a check that rejected the definite article could not be satisfied. A
+because the protocol may write `needs the code changed` and a check that
+rejected the definite article could not be satisfied. A
 hyphenated compound does -- `a spec-shaped probe gets two runs` -- for the
 same reason, that a compound names a shape more often than the type. And a
 rule that never writes the routed name at all goes through however it is
 phrased, whether by synonym or by description (`anything under
 loom-code/scripts/`); no check on the prose can close that one, and the
 recipe-side parts of the shape are what stand behind it.
-
-And such a rule is read only where the protocol drifted: the sentences it
-has carried unchanged since the split commit are passed over, and every
-sentence added or reworded after it is read. `inherited_rules` says why --
-in short, two of those inherited sentences name an artifact type, so reading
-them would make routing `plan` or `evidence` to a recipe an addition no edit
-could ever make green, and a check whose satisfiability turns on whether a
-kind's name is a common English word is not one anyone can rely on.
 """
 from __future__ import annotations
 
 import re
 import shutil
-from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
@@ -89,13 +80,6 @@ from test_adversary_routing import (
     added_recipe,
     unrouted_types,
 )
-# The protocol as the split commit wrote it, read through the module that
-# already owns that commit: the layout module names it once, from the
-# correspondence note, and a second reader of the same fact here would be a
-# second thing to keep right.
-from test_adversary_layout import _at_split
-
-
 ROOT = Path(__file__).resolve().parents[2]
 REFERENCES = ROOT / "loom-code/skills/build/references"
 PROTOCOL_NAME = "adversarial.md"
@@ -175,59 +159,13 @@ def _addressed_as_a_type(kind: str) -> re.Pattern[str]:
     )
 
 
-def _addressing_sentence(
-    text: str, kind: str, inherited: frozenset[str] = frozenset()
-) -> str | None:
-    """The first sentence of `text` that addresses `kind` as a type, if any.
-
-    A sentence in `inherited` is passed over: it is text the protocol was
-    already carrying, not a rule anyone put there for this kind. See
-    `inherited_rules` for why the check is on drift and not on every sentence.
-    """
+def _addressing_sentence(text: str, kind: str) -> str | None:
+    """The first sentence of `text` that addresses `kind` as a type, if any."""
     pattern = _addressed_as_a_type(kind)
     for sentence in split_sentences(text):
-        if sentence in inherited:
-            continue
         if pattern.search(sentence):
             return sentence
     return None
-
-
-@lru_cache(maxsize=1)
-def inherited_rules() -> frozenset[str]:
-    """The shared protocol's sentences as the split commit wrote them.
-
-    This part of the shape reads prose, and prose the protocol was already
-    carrying when the recipes were split out of it is not a rule the split
-    filed in the wrong place. So what is checked is drift: a sentence the
-    protocol has carried unchanged since the split goes through, and every
-    sentence added or reworded after it is read. The baseline is read from git
-    at the commit the correspondence note names, the same commit and the same
-    reader the layout module's migration assertions use, and a fact about that
-    commit does not change -- so this exempts a fixed, finite text and cannot
-    grow to cover whatever the protocol says next.
-
-    Without it the check is not satisfiable for every artifact type the
-    manifest holds. The protocol has carried, since before the split, one
-    sentence that writes `a plan task` and one that names the `evidence`
-    artifact type in backticks -- described rather than quoted here, because
-    quoting them would pin the wording this module exists not to pin. Routing
-    either of those two kinds to a recipe -- an addition Acceptance 4 says is
-    one file and one row -- would make the protocol read as though it stated a
-    rule about the kind, and no edit to the recipe could clear it. Which kinds
-    are affected depends only on whether their names are common English words,
-    which is not a property anyone can plan around.
-
-    The alternative was to keep reading every sentence and narrow what counts
-    as addressing a kind. That is worse: the two inherited sentences name their
-    kind in the two strongest positions the match has -- one in backticks, the
-    way the routing table writes a type, and one behind a generic determiner.
-    Narrowing past both would leave the match with nothing it still sees, so it
-    would stop catching the wordings it was built for; narrowing past one would
-    leave the other kind's addition still impossible. Drift, by contrast,
-    exempts named sentences and no wording at all.
-    """
-    return frozenset(split_sentences(_prose(_without_routing(_at_split(PROTOCOL_NAME)))))
 
 
 def _sections(text: str) -> dict[str, str]:
@@ -354,9 +292,8 @@ def shape_violations(folder: Path) -> list[Violation]:
                         )
                     )
 
-    inherited = inherited_rules()
     for kind in sorted({k for kinds in routed.values() for k in kinds}):
-        sentence = _addressing_sentence(protocol_text, kind, inherited)
+        sentence = _addressing_sentence(protocol_text, kind)
         if sentence is not None:
             found.append(
                 Violation(
@@ -631,34 +568,6 @@ def test_kind_rule_in_plain_prose_in_the_protocol_is_rejected(tmp_path: Path) ->
         assert _parts(folder) == {KIND_RULE_IN_PROTOCOL}, sentence
 
 
-def test_inherited_sentence_is_passed_over_and_a_reworded_one_is_not_synthetic() -> None:
-    """The drift rule, on sentences of this module's own making.
-
-    A sentence in the baseline goes through however it names a kind; the same
-    sentence with one word changed is drift and is read. So the exemption is
-    of named sentences, not of a wording: it cannot be widened by rephrasing.
-    """
-    inherited = frozenset({"For a `one` artifact, record the attempt twice."})
-    text = "For a `one` artifact, record the attempt twice."
-    assert _addressing_sentence(text, "one", inherited) is None
-    assert _addressing_sentence(text, "one") == text
-    reworded = "For a `one` artifact, record the attempt three times."
-    assert _addressing_sentence(reworded, "one", inherited) == reworded
-
-
-def test_inherited_baseline_is_the_protocol_the_split_wrote() -> None:
-    """The baseline is a text read from git, and it is the protocol's own.
-
-    Not asserted: which sentences are in it. That is a fact about one past
-    commit, and pinning any of them here would pin the protocol's wording,
-    which this module exists not to do.
-    """
-    inherited = inherited_rules()
-    assert inherited, "the split commit's protocol yields no sentence"
-    current = set(_rules(_without_routing(_read(REFERENCES / PROTOCOL_NAME))))
-    assert current & inherited, "the protocol shares no sentence with its own baseline"
-
-
 # --- A4 ∩ A10: giving any unrouted kind a recipe keeps the shape ------------
 
 def _with_kind_added(tmp_path: Path, kind: str) -> Path:
@@ -682,9 +591,7 @@ def test_adding_any_unrouted_kind_keeps_the_shape(kind: str, tmp_path: Path) -> 
     leaves unrouted rather than for one that happens not to collide.
 
     A kind whose name is a common English word is the case that matters: the
-    protocol's inherited prose writes `a plan task` and names the `evidence`
-    artifact type, so before the check read drift rather than every sentence,
-    routing either of those was an addition no edit could make green.
+    protocol must not write `a plan` or any other such name as a type.
     """
     folder = _with_kind_added(tmp_path, kind)
     violations = shape_violations(folder)
@@ -695,14 +602,8 @@ def test_adding_any_unrouted_kind_keeps_the_shape(kind: str, tmp_path: Path) -> 
 def test_a_rule_added_to_the_protocol_for_any_kind_is_still_caught(
     kind: str, tmp_path: Path
 ) -> None:
-    """The other side of the drift rule, for every type the manifest holds.
-
-    Reading only what the protocol grew after the split must not blind the
-    check to what it grows next. Each wording is a sentence nobody inherited:
-    one in the routing table's backticks, two in the prose a writer reaches
-    for first. Every one of them is a rule about the kind and every one is
-    caught, for a kind routed today and for a kind this case routes.
-    """
+    """One wording in the routing table's backticks and two in plain prose are
+    each caught, for a kind routed today and for a kind this case routes."""
     wordings = (
         "For a `{kind}` artifact, run every attempt a second time before recording it.",
         "For a {kind} artifact, run every attempt a second time before recording it.",

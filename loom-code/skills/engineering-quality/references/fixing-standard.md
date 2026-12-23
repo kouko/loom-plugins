@@ -36,7 +36,7 @@ Eliminate Special Cases (John Ousterhout, A Philosophy of Software Design, 6.8)
 
 ## Test
 Strive for Unchanging Tests (Software Engineering at Google, ch. 12), with this project's limits
-- A bug means a case was missing: add that case, at most one per finding, extending an existing test first.
+- A bug means a case was missing: add that case as [`tests-standard.md`](tests-standard.md) §6 says, unless the finding came with one.
 - Existing tests change only when behaviour changes. One that fails although behaviour did not is tied to the wording or the implementation: rewrite or delete it.
 - Never weaken a test to make it pass.
 - Where no suitable place for a test exists, do not force one: report the design problem.

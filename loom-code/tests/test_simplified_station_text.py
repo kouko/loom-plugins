@@ -194,8 +194,8 @@ def test_build_order_starts_the_suite_last_and_overlaps_only_acceptance() -> Non
 
 def test_build_hands_nothing_to_review_before_the_suite_passes() -> None:
     verify = " ".join(BUILD.split("## 3. Verify integration", 1)[1].split())
-    assert ("does not hand off content for review until every adversarial program and the complete "
-            "package suite have passed, unless the user skipped that check") in verify
+    assert ("does not hand off content for review until every adversarial program, every kept case and "
+            "the complete package suite have passed, unless the user skipped that check") in verify
     assert "Acceptance testing alone may start while that suite still runs" in verify
     assert "plain-words" not in verify
 

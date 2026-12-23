@@ -21,7 +21,7 @@ When Build's hand-off records a no-program outcome, the
 
 ```json
   "adversarial": [
-    {"no_program":"<why no program was worth committing>"}
+    {"no_program":"<what was found and why no case was kept>"}
   ]
 ```
 

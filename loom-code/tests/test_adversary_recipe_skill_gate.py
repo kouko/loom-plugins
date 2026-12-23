@@ -8,9 +8,7 @@ were checked against the whole procedure at once, so a skill-and-gate edit
 could turn a test about another recipe red.
 
 Nothing here is frozen. The recipe stays free to be edited -- reworded,
-extended, reordered -- and no sentence of it is pinned. What the split did,
-once, is `test_adversary_layout.py`'s business and is read from git there,
-not from this file.
+extended, reordered -- and no sentence of it is pinned.
 """
 from __future__ import annotations
 

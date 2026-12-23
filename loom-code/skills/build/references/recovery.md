@@ -33,21 +33,27 @@ a failure and is fixed under §2. Read `loom-code/contract/manifest.yaml`
 is Build's to produce; this file keeps no second copy of that mapping. This
 lookup covers only an item this rule names: the adversarial programs, the
 acceptance test report or the attestation. Absence
-dispatches the adversary only when the change committed no adversarial program
-or `concern:` line in a reused test; committed ones are re-run, never re-dispatched, exactly as after a fix.
+dispatches the adversary only when the change has no adversarial program, no
+reused test and no recorded no-program outcome. A test that received a case is a
+reused test even if its `concern:` line is older than the change. Programs and
+tests that exist are re-run, never re-dispatched, exactly as after a fix.
 
-## Program failure after a scope change or trunk sync
+## Failure after a scope change or trunk sync
 
-Build dispatches the `loom-code:adversary` agent fresh-context again to update
-its own programs when a fix widens or changes what the change covers, or trunk
-content brought in by a trunk sync changes it, and a committed adversarial
-program fails, or is unable to run, for that reason, rather than for a product
-defect it correctly caught. A program that still passes keeps its content.
-Build decides which case
-applies from the program's failure and the widened scope, and fixes a product
-defect in the product under §2. Give the adversary the integration step 2 inputs plus the
-widened changed paths, or the trunk paths the sync brought in, and the
-failing program's output. The adversary updates only its own programs.
-After the update, Build repeats the end-of-Build checks.
+Build dispatches the `loom-code:adversary` agent fresh-context again when a fix or
+a trunk sync widens or changes what the change covers, and an adversarial program
+or kept case fails or cannot run for that reason, not for a product defect it
+correctly caught. The adversary updates only its own programs and cases.
+One that still passes keeps its content.
+Build decides which reason applies from the failure and widened scope, and
+fixes a product defect in the product under §2. Give the adversary the
+integration step 2 inputs plus the widened changed paths, or the trunk paths the
+sync brought in, and the failing output. Build then repeats the end-of-Build
+checks.
+
+The task that makes a defect impossible, not merely handled, removes this
+change's program or case for it. If a test file this change added then holds no
+case, its `concern:` line goes too, or the checker still counts it as a program.
+The hand-off gives the reason, as the no-program outcome when no case is left.
 
 <!-- /gate -->
