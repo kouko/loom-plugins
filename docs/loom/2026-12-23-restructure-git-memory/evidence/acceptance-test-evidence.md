@@ -95,3 +95,30 @@ unchanged, so neither the old nor the new count includes it.
   - `protocols/compose-pr.md:53-55` states the readability rules from the trailer conventions for PR prose. A PR author was already sent to those conventions, but they describe trailer values.
   - `SKILL.md:78-80` also stops routing a non-Loom PR without memory to the trailer conventions.
 - Evidence: tests covering these guides, run in the clean copy: `loom-workflow/tests/git-memory/`, `loom-workflow/tests/scripts/test_git_memory_compaction.py` and `loom-workflow/tests/scripts/test_release_metadata.py`, 64 passed; the three `loom-workflow/tests/test-git-memory-*.sh` scripts, 12 PASS, 0 FAIL. The full package suite was not run here.
+
+## Re-run on 2026-12-23, at 6972f6f29
+
+A new clean clone at `6972f6f29a5faac1327602da57d5c84a29d43720` and a new
+throwaway repository. The fix changed two guides, `SKILL.md` and
+`protocols/compose-pr.md`. The sections above describe e28f1a0e4; the counts
+and results below replace them. The limits stated at the top still apply.
+
+| Route | Old | New |
+|---|---|---|
+| Routine commit; Loom merge | 1533 | 1030 |
+| Memory-bearing commit | 3713 | 3092 |
+| Loom PR | 4326 | 1662 |
+| Non-Loom PR, with or without memory | 4326 | 3998 |
+| Merge, non-Loom generic carriers | 1533 | 2291 |
+| All guides | 6628 | 6182 |
+
+- 1: re-tested — heading order is unchanged: `SKILL.md` compose (69), privacy (103), non-Loom and merges (124); `protocols/compose-pr.md` draft (46), privacy (57), consent (80); `protocols/compose-commit.md` is unchanged by the fix. The order test passed.
+- 2: re-tested — `SKILL.md:80` still finishes a routine commit from that file alone. Scan exit 0, commit made, `--verify` exit 4 (expected empty). (1533 - 1030) / 1533 = 32.8%, above 20%.
+- 3: re-tested — `SKILL.md:82-83` and `protocols/compose-pr.md:14-15` send only a memory-bearing commit or a non-Loom PR to the trailer conventions. Loom PR text: scan exit 0, 9 Ship headings, no `## Memory`, no raw trailers. (4326 - 1662) / 4326 = 61.6%, above 45%.
+- 4: re-tested — memory commit: trailers parsed, `--verify` and `--verify-strict` exit 0. Non-Loom body: exactly the raw `Decision:` and `Gotcha:` parsed. Before merge: `--verify` exit 0. Simulated squash: all three checks exit 0. Simulated title-only squash: `--verify-merged` exit 4. The merge route is at `SKILL.md:90-92`.
+- 5: re-tested — the body of each of the three privacy sections has the same hash at 7ba620399, e28f1a0e4 and 6972f6f29. The judge spec and `scripts/` match 7ba620399. Four final texts exit 0; the made-up credential exits 3; a missing file exits 1.
+- 6: re-tested — total 6182, 446 fewer (6.7%). Compared the changed sentences with 7ba620399:
+  - The capture criteria and the "Ask whether" test are separate again, with the base wording.
+  - Every non-Loom PR reads the trailer conventions again, as at the base. Only a Loom PR is exempt, as Acceptance line 3 requires.
+  - `protocols/compose-pr.md:53-55`, point first and expanded labels: at 7ba620399, `SKILL.md:92-94` required any PR author, Loom included, to read `standards/memory-conventions.md`, which holds these rules at lines 62 and 73. There they are worded for trailer values. The new text applies them to PR prose, so the rule is kept and its stated scope is wider. Severity: nit; disclosed in the report.
+  - Covering tests: 64 passed; the three shell scripts 12 PASS, 0 FAIL.
