@@ -18,16 +18,19 @@ one listed model as described below and pass its concrete family with
 `--family`. The executor rejects an empty set, an unknown family, or a
 selected family outside the recorded set before starting the probe.
 
-By default, choose among these Gemini series by review risk:
+Use a listed model the user explicitly named; the provider-family and
+authorization rules still apply. Otherwise, when `google` is an authorized family,
+choose the Gemini series by review risk:
 
 - High risk, such as security, data migration or hard-to-reverse decisions: Carbon.
 - Ordinary: Neon.
 - Small and low risk: Helium.
 
-Take the exact name from the current `agy models` list. Its effort suffix must equal
-`--effort` and stay within the authorized efforts. A listed model the user
-explicitly named wins over this default. If no listed model matches, report
-that instead of guessing.
+When `google` is not authorized, choose a listed model from an authorized family.
+
+Take the exact name from the current `agy models` list. When a name ends in an effort,
+that effort must equal `--effort`; `--effort` always stays within the authorized
+efforts. If no listed model fits, report that instead of guessing.
 
 Antigravity must list the selected slug and accept both flags, yielding
 `accepted-explicit-settings`. It does not independently reveal effective
