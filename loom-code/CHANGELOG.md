@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.117.0] — 2026-12-23 — Repeated fixes: the cause decides how far to go
+
+- The `fixing` standard now defines three levels of a fix, taken from the SWEBOK Guide v4.0a: Requirements; High-level design; Detailed design and construction. They replace the old rule for a second fix, "change the design or remove the feature", which did not say what counted as design.
+- When the same decision needs a second fix, an agent that neither decided nor wrote an earlier fix finds the cause. The cause decides the level, and staying at the same level needs a reason. A third or later fix goes at least one level above the previous one, up to Requirements. The user is asked before Requirements change. These rules are the project's own, not SWEBOK's.
+- When a closing review is stuck, the technical design re-look finds the cause and sets the fix's level by the same standard. When a review counts as stuck and the limit of three review rounds are unchanged.
+- Known limit: fresh agents tried the text on constructed and real cases. With the first wording 4 of 6 runs were right, below the bar of 5; with the second, 9 of 9 were right, against a bar of 8 of 9. After those nine runs, the wording of who finds the cause and of the third-or-later rule changed. Acceptance testing then ran three fresh agents, one per case, and 3 of 3 were right. Nine more runs on the final text of the standard were all right. The rule for a third or later fix, a change of Requirements and the stuck-review path were not tried.
+
 ## [3.116.0] — 2026-12-23 — Quality standards read by need
 
 - `engineering-quality` gives an agent only the standards its work needs. An implementer that writes only code reads over a third fewer words, or over a quarter fewer when the backfill rules apply, and a consultation on tests, code design, docs, or code plus docs reads at least 15% fewer, with or without the backfill rules.

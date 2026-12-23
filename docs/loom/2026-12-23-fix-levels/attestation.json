@@ -1,0 +1,99 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-fix-levels",
+  "content_digest": "390fab2bff8ddca084503d2dff7ef36b171a4861",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "868ceef135777521f0d9ada35e609f8d1265cea1",
+        "ran_at": "2026-12-23T05:58:49.177236+00:00",
+        "content_digest": "390fab2bff8ddca084503d2dff7ef36b171a4861"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "The adversary found one important and five minor defects, all in guidance wording: the second-fix rule still let the agent that decided the earlier fix diagnose again, later fixes were undefined, and four rules were lost or loosened while shortening. All were corrected in place, so no test is kept; it broke no checker or test behaviour."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "r1-code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "reviewed_sha": "bca0255a1bb4fa67fd6a8ad018e1c6fcb5f1850a",
+      "review_target_sha": "31e4a67b4ae174d1ad3b2fba44a4de6bac4da91b",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "principles-conformance": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "external-surface-grounding": "N/A — no call into an external API, SDK, MCP tool, CLI flag or sibling contract is added",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "r2-skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "reviewed_sha": "bca0255a1bb4fa67fd6a8ad018e1c6fcb5f1850a",
+      "review_target_sha": "31e4a67b4ae174d1ad3b2fba44a4de6bac4da91b",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "bc39e370a91ea461b2920d626d34bb12ac751792",
+  "tested_commit": "868ceef135777521f0d9ada35e609f8d1265cea1",
+  "reviewed_commit": "31e4a67b4ae174d1ad3b2fba44a4de6bac4da91b",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
