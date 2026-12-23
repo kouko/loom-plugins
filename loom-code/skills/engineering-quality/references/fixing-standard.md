@@ -46,11 +46,11 @@ Strive for Unchanging Tests (Software Engineering at Google, ch. 12), with this 
 - Existing tests change only when behaviour changes. One that fails otherwise is tied to wording or implementation: rewrite or delete it.
 - Never weaken a test to make it pass.
 - Where no place suits a test, never force one: report the design problem.
-- A test goes with the behaviour it checks.
+- Delete a test when the behaviour it checks goes.
 
 ## This project's rules
 - A decision is the question the code answers, whichever line or file changes. A guidance file counts as a component.
-- Second fix of the same decision: an agent that neither decided nor wrote an earlier fix finds the cause and names the earlier fix's level. The cause decides this fix's level; to stay at the same one, say why the cause lies there.
+- Second fix of the same decision: an agent that neither decided nor wrote an earlier fix finds the cause and names the earlier fix's level. The cause decides this fix's level, as for a first fix; to stay at the same one, say why the cause lies there.
 - Third or later fix: at least one level above the previous one, up to Requirements. No fix has to go up more than one level. Removing the code or feature stays possible.
 - Guidance, code and tests together should not grow; when they must, say why.
 - Ask the user before changing Requirements or behaviour they see, leaving their reported bug, or rolling back.

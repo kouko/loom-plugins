@@ -28,9 +28,8 @@ Treat the episode as stuck when Round 2 still has blockers, the same blocker
 survives two consecutive rounds, the blocker count does not decrease after a
 functional fix, or the fix repeats the same mechanism shape. Then stop patching,
 and use the next available round only after the technical design re-look. There
-the cause decides the fix's level, whatever the fix count; levels and
-repeated-fix rules follow the `fixing` standard. The agent owns that re-plan
-when it preserves requirements, visible behavior, and guarantees.
+find the cause and set the fix's level by the `fixing` standard. The agent owns
+that re-plan when it preserves requirements, visible behavior, and guarantees.
 
 Ask the user about a fix only when the `fixing` standard requires it, or the fix
 would change requirements, visible behavior, or guarantees, which requires a
