@@ -1,6 +1,8 @@
 # goal-create activation states — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at b8b5140b1707c513bb7a4b92e723790c7e2d2f34.
+Tried on 2026-12-23, in a clean copy of the project at ddbafd3675f37f465a7b89cad582f01e010527f3.
+
+Sections 1-7 below record the first run, at b8b5140b1707c513bb7a4b92e723790c7e2d2f34. The last section records the re-run at ddbafd3675f37f465a7b89cad582f01e010527f3 and holds the final result for item 7.
 
 ## Setup and limits
 - Fresh `git clone` in the session scratchpad, checked out at the full SHA; `git status --short` was empty.
@@ -84,3 +86,18 @@ No case matched two rows or none. R2 excludes approval, decline and host error e
 - What came back: the Claude Code sentence in EN, JA and zh-TW lists the same fallback conditions as R4 (no `ProposeGoal`, no faithful shortening, rejection or error), a complete `/goal` command, and replacement of any active Goal. None states the 500-character number, waiting for approval, or decline.
 - The general sentence before it was not changed by this work and covers every host. EN: "It then activates the native Goal when accepted or labels the recovery as not yet active." zh-TW: "否則明確標示尚未啟用並提供復原操作". JA: "それ以外はまだ有効でないことを明示して復旧操作を示す". Read against R2 and R3, it gives a different report for waiting and promises a recovery action where the table gives no command.
 - Evidence: `loom-workflow/skills/goal-create/README.md:25-33`, `README.zh-TW.md:23-27`, `README.ja.md:24-31`; `test_tri_language_discovery_names_host_goal_tools` passed, but it checks only that the tool names appear together.
+
+## Re-run on 2026-12-23, at ddbafd3675f37f465a7b89cad582f01e010527f3
+- Range `b8b5140b1..ddbafd367`: one commit, touching only `loom-workflow/skills/goal-create/README.md`, `README.ja.md` and `README.zh-TW.md` (10 insertions, 3 deletions).
+- T at the new commit: `26 passed`, exit 0. `claude plugin validate loom-workflow`: `Validation passed with warnings`. `git status --short` empty.
+- 1-6: carried over — the files they rest on are byte-identical. Git blob ids are equal at both commits: `SKILL.md` e63187a7b, `references/claude-activation.md` 494d99a27, `test_skill_md.py` b1bd3ba48. The deletions and flips for item 6 were not repeated.
+- 7: re-tested — each README compared with every table row:
+
+| Row | EN (`README.md:25-36`) | zh-TW (`README.zh-TW.md:23-29`) | JA (`README.ja.md:24-33`) |
+|---|---|---|---|
+| R1 active, no command | "activates the native Goal when accepted"; approval ends the waiting state | "host 接受時啟用原生 Goal"; same | "受理された場合は native Goal を有効化し"; same |
+| R2 waiting, no command | "waiting for approval until the host reports an approval, decline or error"; "neither case gets a manual command" | "在 host 回報核准、拒絕或錯誤之前，會說明 Goal 正在等待核准"; "這兩種情況都不提供手動指令" | "承認・拒否・エラーのいずれかをホストが報告するまでは承認待ちと伝え"; "どちらの場合も手動コマンドは示さない" |
+| R3 not active, no command | "not active when the host reports that the user declined"; same no-command clause | "host 回報使用者拒絕時，則說明 Goal 尚未啟用"; same | "ユーザーが拒否したとホストが報告した場合は未有効と伝える"; same |
+| R4 not active, command | tool unavailable, cannot be shortened faithfully, rejection or error: complete `/goal` command, replaces any active Goal | same conditions, command and notice | same conditions, command and notice |
+
+- 7, remaining differences: the READMEs do not state the 500-character number or name silence and a changed subject; "until the host reports" covers both. The general "not yet active" sentence for all hosts is unchanged, and the specific Claude Code sentences now settle waiting and decline. No contradiction with the table remains.
