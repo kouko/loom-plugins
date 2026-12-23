@@ -12,7 +12,7 @@ First pick the mode and say which.
 
 Run only the mode the caller names. Otherwise take the first match:
 
-1. `proposal`, then `complexity`: three or more distinct proposals, a request for both views, or a request asking whether to do one change at all and giving an unproven reason that would flip the answer if false. A missing measurement alone does not qualify.
+1. `proposal`, then `complexity`: three or more distinct proposals, a request for both views, or a request asking whether to do one change at all and giving an unproven reason that would flip the answer if false. A missing measurement alone does not qualify; weigh it in the verdict.
 2. `complexity`: any other single change, whatever reasons come with it (refactor, feature on existing code, debt cleanup, named greenfield feature).
 3. `proposal`: any other list, plan, or P0/P1/P2 backlog.
 

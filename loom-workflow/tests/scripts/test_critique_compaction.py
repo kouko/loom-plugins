@@ -26,6 +26,8 @@ def validate_rules(skill):
     assert re.search(r"^- \*\*Code\*\*: lines, functions, files\.$", text, re.M)
     assert re.search(r"^- \*\*Guidance or process\*\*.*: rules, steps, files\.$", text, re.M)
     assert len(set(re.findall(r"^- \[[^\]]+\]\((mindset-[^)]+)\)", text, re.M))) == 4
+    assert re.search(r"^Growth is RESHAPE or REJECT, or PROCEED-WITH-CAVEAT only when explicitly\s"
+                     r"justified; never a silent PROCEED\.", text, re.M)
     assert "Run only the mode the caller names." in entry
     assert re.search(r"1\. `proposal`, then `complexity`: three or more[^.]*both views[^.]*whether to do"
                      r" one change at all and giving an unproven reason that would flip[^.]*\. A missing"

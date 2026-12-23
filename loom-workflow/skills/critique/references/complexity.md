@@ -21,8 +21,8 @@ Handoffs, not automatic invocations:
 
 - **Code**: lines, functions, files.
 - **Guidance or process** (skill text, requirements, workflows): rules, steps, files.
-- **Both**: show each part in its own units, never as one sum. The total is
-  smaller when one part's reduction clearly outweighs small growth in the other.
+- **Both**: show each part in its own units, never as one sum. The code part
+  decides whether the total grows; report the other beside it.
 
 Count generated code separately, but include the hand-maintained schemas,
 adapters, tests and configuration the proposal needs, and whatever it requires
@@ -54,7 +54,7 @@ not settle the case.
   enforces an invariant, meets a language requirement or guards a boundary.
 - [Design is taking apart](mindset-design-is-taking-apart.md), for tangled
   concerns or when unsure: separate what should change independently, only at
-  meaningful boundaries.
+  meaningful boundaries, never into shallow modules.
 - [Expensive to add later](mindset-expensive-to-add-later.md), for "we might
   need this later": decline, unless retrofitting costs at least 10 times more,
   the need is a known pattern, and adding it now takes hours, not days.
@@ -83,11 +83,12 @@ branches, fixtures and adapters the change makes obsolete.
 Compare before and after, including step 4's deletions. Smaller is a strong
 signal in favor.
 
-Growth is never a silent PROCEED: name the benefit, its approximate cost
-("compile-time exhaustiveness costs about 30 lines"), and what a smaller
-alternative would lose. Organization, flexibility, separation, patterns and
-type safety do not automatically justify growth; security checks, explicit
-failure handling, accessibility and compatibility may.
+Growth is RESHAPE or REJECT, or PROCEED-WITH-CAVEAT only when explicitly
+justified; never a silent PROCEED. Expose the exchange: the benefit, its
+approximate cost ("compile-time exhaustiveness costs about 30 lines"), and
+why a smaller alternative cannot deliver it. Organization, flexibility,
+separation, patterns and type safety do not automatically justify growth;
+security checks, explicit failure handling, accessibility and compatibility may.
 
 **Greenfield**: ask instead, *what is the smallest version that ships this
 feature, and is "0 lines = decline to build" on the table?*
@@ -110,12 +111,11 @@ Emit exactly one, from every step, not the count alone:
   required property lost.
 - **PROCEED-WITH-CAVEAT**: the total is unchanged, or modestly larger with an
   explicit benefit and tested alternatives; name the trade-off and its
-  approximate cost. A slightly smaller variant alone does not rule this out.
-- **RESHAPE**: the goal is valid but the form is not: growth is unjustified, or
-  a clearly smaller form delivers the same outcome. Propose step 3's
+  approximate cost.
+- **RESHAPE**: the goal is valid but the proposed form is not; propose step 3's
   alternative.
-- **REJECT**: the addition lacks enough end-state value to pursue now; redirect
-  to deletion or step 3's alternative.
+- **REJECT**: the addition lacks sufficient end-state justification to pursue
+  now; redirect to deletion or step 3's alternative.
 
 ### 8. Response
 
