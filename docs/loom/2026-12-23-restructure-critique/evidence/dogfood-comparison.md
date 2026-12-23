@@ -3,8 +3,9 @@
 Agents that took no part in the change each received one frozen copy of the
 skill and one set of cases, with the same instructions for every version, and
 were not told which version they had. Every cell holds two independent runs.
-Set 3 was written after the first failed comparison, as cases no fix had been
-tuned on. Limits: each agent judged five cases in one session and opened each
+Set 3 was written after the first failed comparison, before any fix had seen it.
+The v3 fix followed the v2 results on set 3, so for v3 those cases are not unseen;
+the agent that wrote the text was never shown any case. Limits: each agent judged five cases in one session and opened each
 file once; the verdicts are model judgements, so two runs per version show
 gross drift, not small differences in probability.
 
