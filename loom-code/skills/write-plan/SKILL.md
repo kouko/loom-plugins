@@ -7,13 +7,34 @@ version: 1.0.1
 
 ## What this station does
 
-Relative paths in this document are relative to this skill's own directory.
-
-Before starting this station, read its Station summary reference in full.
-
 Turn one intent into `docs/loom/<change-id>/plan.md`: waved tasks with files,
 Acceptance ownership, positive and negative or boundary cases, and risk. Do **not**
 implement or ask the user to approve task splitting; decide and record why.
+
+Relative paths here start at this skill's own directory.
+
+Commands below show Claude Code. `<loom-code>` is this plugin's root: on any
+other host, the directory two levels above this SKILL.md; substitute it for
+`${CLAUDE_PLUGIN_ROOT}` there.
+Antigravity CLI, OpenCode: map tool/agent names via
+[`references/antigravity-tools.md`](references/antigravity-tools.md),
+[`references/opencode-tools.md`](references/opencode-tools.md).
+Codex only: follow `references/codex-first-contact.md`.
+
+The default is the full flow: skip a step only when the user tells you to in
+plain words (spec, plan, implementer, tdd, or `acceptance-test`,
+independent acceptance testing, formerly called "blind run"); then read and
+follow `references/skipped-steps.md`. A change that looks narrow is no
+reason to skip; finalization decides that.
+
+If the user asks what they will be asked, answer from
+`references/decision-points.md`.
+
+Before starting this station, read its Station summary reference in full.
+
+## Station summary
+
+Read `references/station-summary.md` for the station summary.
 
 ## Decision boundary
 
@@ -21,17 +42,55 @@ Choose the simplest reversible implementation satisfying the
 confirmed specification. Split work into tasks and tests without inventing or
 reinterpreting product behaviour; return product gaps for clarification.
 
-## Workflow setup
+## Step 1 — Find the intent
 
-With `loom-design` installed, `capture-intent` already confirmed the intent.
-Otherwise, **run that confirmation yourself** in step 3.
+The intent lives at `docs/loom/intent/<change-id>.md`, where `<change-id>` is
+`<start-date YYYY-MM-DD>-<title-in-kebab-case>`. Look there first; if
+the user named a change, match the slug. `kind: product` changes what a user
+reads, types, or sees happen; `kind: engineering` covers internal work,
+tooling, tests, and docs.
 
-Commands below show Claude Code. `<loom-code>` is this plugin's root: on any
-other host, the directory two levels above this SKILL.md; substitute it for
-`${CLAUDE_PLUGIN_ROOT}`, which is not a general skill-shell variable there.
-Antigravity CLI, OpenCode: map tool/agent names via
-[`references/antigravity-tools.md`](references/antigravity-tools.md),
-[`references/opencode-tools.md`](references/opencode-tools.md).
+**If an intent exists**, read it and go to step 2.
+
+**If none exists**:
+
+- `loom-design` is installed → this is not your station. Tell the user the
+  change starts at `capture-intent`, and stop.
+- `loom-design` is not installed → read `references/no-intent-interview.md`
+  and follow it with `references/intent.md`.
+
+<!-- gate: write-plan.no-plan-without-confirmed-intent -->
+**No plan is written without a confirmed intent.** If `status:` is not
+`confirmed <date>` by the end of step 3, you stop; you do not draft a plan
+"provisionally" and you do not confirm on the user's behalf.
+<!-- /gate -->
+
+## Step 2 — Standing documents
+
+```
+"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair standing docs/loom/intent/<change-id>.md
+```
+
+Run this on **every** change, before decision point ①. Print its WARN lines
+to the user **verbatim** — do not summarise, add to or act on them.
+`standing.warn` and `standing.silence` are notices; they never block.
+
+One outcome does block, `standing.product-principles-reject`: `kind: product`
+in a repo with no ratified `PRINCIPLES.md`. Then follow
+`references/missing-principles.md`.
+
+### Planning policies
+
+Read each policy in full before listing decision points or starting intake.
+Follow each at its stated checkpoint, including for absent settings. Apply
+its authorization and recordkeeping rules before acting.
+
+| Setting | Procedure |
+|---|---|
+| second-vendor | [Review policy](references/second-vendor.md) |
+| docs-lint | [Documentation checks](references/docs-lint.md) |
+
+## Step 3 — Decision point ①: restate and confirm
 
 **Branch before the first commit.** Before this station's first commit
 (intent confirmation, `needs-design:` fix, `skipped-by-instruction`
@@ -46,114 +105,9 @@ Pick `<type>` from `feat`, `fix`, `docs`, `refactor`, `test`, `chore` or
 branch: work there. Else on the trunk, create it, or if it already exists,
 switch to it with `git switch <type>/<change-id>`; never `-C` or reset. On an
 unrelated branch or detached HEAD, do not commit: resolve that first, preserve
-existing work, no reset, no discard, no `git switch`. Resolve it with a new
-worktree: `git worktree add <path> <type>/<change-id>` if it exists, else
-`git worktree add -b <type>/<change-id> <path> <trunk>` — on any move to
-another worktree, move every uncommitted file this change produced (intent
-draft, `PRINCIPLES.md` edit) there, to commit on the change branch.
-
-The default is the full flow: skip a step only when the user tells you to in
-plain words (spec, plan, implementer, tdd, or `acceptance-test`,
-independent acceptance testing, formerly called "blind run"). A change that
-looks narrow is no reason to skip; finalization decides that. Tell the user in
-one line which step is skipped, append
-`skipped-by-instruction: <step> <YYYY-MM-DD>` to the plan's `## Risks`, or
-to the intent's `## Constraints` when plan is absent or skipped, and commit it
-before dependent checks.
-
-## Artifact vocabulary
-
-Use the confirmed intent when spec or plan is skipped. Skipped spec waives step 4's
-creation, carried-detail routing, review and behavior-confirmation checks;
-use intent Acceptance directly. Record instructions before intake. Skipped plan waives step 5's document,
-plan check, plan review and plan-dependent configuration prompts. Run intake
-for confirmed-intent and non-skipped checks; hand Build intent and retained
-spec paths, omitted steps and bounded implementation scope. Resolve open
-questions in intent; never create a substitute plan.
-
-`kind: product` changes what a user reads, types, or sees happen;
-`kind: engineering` covers internal work, tooling, tests, and docs.
-`<change-id>` is `<start-date YYYY-MM-DD>-<title-in-kebab-case>`.
-
-## Station summary
-
-Read `references/station-summary.md` for the station summary.
-
-## What you will be asked, in plain words
-
-If asked, give this complete decision-point list. Codex's plugin-install
-authorisation (Codex hook check) permits execution; it is not a work decision.
-
-1. At ①, restate intent; merge unresolved outcome or authorization questions ② skips,
-   any applicable questions from Planning policies and the required principles interview.
-2. At ②, only for a product spec you write: confirm visible behaviour,
-   carried details, unresolved product outcome or authorization questions not asked at ①. Ask nothing
-   about plan structure; record agent decisions with reasons.
-3. At ③, the user accepts or rejects the report per Acceptance line.
-
-## Planning policies
-
-Read each policy in full before listing decision points or starting intake.
-Follow each at its stated checkpoint, including for absent settings. Apply
-its authorization and recordkeeping rules before acting.
-
-| Setting | Procedure |
-|---|---|
-| second-vendor | [Review policy](references/second-vendor.md) |
-| docs-lint | [Documentation checks](references/docs-lint.md) |
-
----
-
-## Codex only: installed hook check
-
-Read and follow `references/codex-first-contact.md`.
-
-## Step 1 — Find the intent
-
-The intent lives at `docs/loom/intent/<change-id>.md`. Look there first; if
-the user named a change, match the slug.
-
-**If an intent exists**, read it and go to step 2.
-
-**If none exists**, there are two cases:
-
-- `loom-design` is installed → this is not your station. Tell the user the
-  change starts at `capture-intent`, and stop.
-- `loom-design` is not installed → read `references/no-intent-interview.md`
-  and follow it with `references/intent.md`.
-
-<!-- gate: write-plan.no-plan-without-confirmed-intent -->
-**No plan is written without a confirmed intent.** If `status:` is not
-`confirmed <date>` by the end of step 3, you stop; you do not draft a plan
-"provisionally" and you do not confirm on the user's behalf. The checker
-enforces the same rule at step 4 (`intake.confirmed`), so a plan written
-early cannot be shipped anyway.
-<!-- /gate -->
-
-## Step 2 — Standing documents
-
-```
-"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair standing docs/loom/intent/<change-id>.md
-```
-
-Run this on **every** change, before decision point ①. Print its WARN lines
-to the user **verbatim** — do not summarise them, do not add to them, and
-do not act on them. `standing.warn` and `standing.silence` are notices;
-they never block.
-
-One outcome does block, `standing.product-principles-reject`: `kind:
-product` in a repo with no ratified `PRINCIPLES.md` (ratified = the file
-carries a `ratified-by: <name> <date>` line and a `## Non-negotiables`
-section with at least three items). Then, if `loom-design` is not
-installed, you run the interview in
-`references/PRINCIPLES-interview.md` — **inside the same
-conversation as step 3**, not as a separate stop. Open with the line that
-template gives you, ask its questions until the answers are clear, write
-`PRINCIPLES.md`, and restate it together with the intent in step 3. When
-the user says yes, write the `ratified-by:` line. If `loom-design` **is**
-installed, hand this to its `product-principles` tool instead.
-
-## Step 3 — Decision point ①: restate and confirm
+existing work, no reset, no discard, no `git switch`. There, or
+when another worktree has the branch, read and follow
+`references/branch-states.md`.
 
 When `status:` is already `confirmed`, skip confirmation:
 **Branch before the first commit**, then run
@@ -163,12 +117,9 @@ in its body.
 
 Otherwise apply Planning policies, read `references/confirm-intent.md` and follow it fully before step 4,
 in the single message it describes, ending with the intent's confirmation
-commit. Step 5 writes the question list kept per that reference.
+commit.
 
 ## Step 4 — Does this need a spec?
-
-Use `references/spec-minimal.md` for a self-written spec. Before dispatching
-any reviewer, follow `references/dispatch-profile.md`.
 
 Read the intent's `needs-design:` line. It is `yes` when either holds:
 
@@ -181,10 +132,8 @@ Read the intent's `needs-design:` line. It is `yes` when either holds:
 
 Otherwise it is `no`. The same rule applies to every `kind`.
 
-You do not get the last word on `no`: the checker recomputes it
-(`intent.needs-design-recompute`) against this repo's declared
-interface-surface globs, and a diff that touches one of them while the
-intent says `no` is blocked.
+The checker has the last word on `no`: `intent.needs-design-recompute` blocks
+a diff that touches one of this repo's declared interface-surface globs.
 
 **`no`** — go to step 5.
 
@@ -203,19 +152,16 @@ to the intake check below.
 **`yes`, spec missing, `loom-design` not installed** — read
 `references/self-written-spec.md` and follow it.
 
-### The intake check — both branches, every time
-
-Run this before writing a plan:
+### The intake check — every branch, before writing a plan
 
 ```
 "${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intake write-plan <change-id>
 ```
 
-Exit 0 means the applicable checks passed. Exit 1 lists `BLOCK <rule>: <reason>`
-failures; `intake.confirmed` stops before later checks. Exit 2, a crash or
-malformed output is no result: recover and rerun. Preserve blockers, and rerun
-after inputs change. Only exit 0 establishes readiness; it neither advances the
-station nor waives confirmation, review or acceptance.
+Only exit 0 means the applicable checks passed; it neither advances the
+station nor waives confirmation, review or acceptance. Exit 1 lists
+`BLOCK <rule>: <reason>` failures. Exit 2, a crash or malformed output is
+no result: recover and rerun. Preserve blockers, and rerun after inputs change.
 
 ## Step 5 — Write the plan
 
@@ -238,8 +184,7 @@ carries `ratified-by: <name> <date>`; unratified drafts are advisory. Place
 added or moved files by its rules and cite each rule id in the task's Risk
 line (`FP-2`). To break a rule, run loom-design `architecture-design` in
 re-design mode with the user before Build; list `ARCHITECTURE.md` and its
-guard in Files. An implementer never changes a rule alone. With no
-`ARCHITECTURE.md`, this check does not apply.
+guard in Files. An implementer never changes a rule alone.
 
 A task that removes or materially rewrites a function, recognizer, or rule
 that already has tests names the existing test file on its Risk line and
@@ -250,15 +195,11 @@ this when coverage was dropped.
 
 **Shape.**
 
-- Group tasks into **waves** as dependency and integration boundaries. Waves
-  do not schedule formal review; after all tasks and package tests pass,
-  Build transitions once to the closing `branch-end` review.
-- Unless `implementer` is skipped by the user's plain-words
-  instruction, implementer dispatch is mandatory for every
-  implementation task. Scheduling multiple implementers
-  concurrently is optional.
-- Task ids are `W<n>-<nn>` and remain stable once written so hand-offs can
-  refer to dependencies without ambiguity.
+- Group tasks into **waves** as dependency and integration boundaries; waves
+  do not schedule formal review.
+- Unless the user skipped `implementer`, implementer dispatch is mandatory for
+  every implementation task.
+- Task ids are `W<n>-<nn>` and remain stable once written.
 - Dependencies go on the task line as `after: <ids>`. Independent tasks in one
   wave may run concurrently, but disjoint files alone do not prove independence:
   shared symbols, mirrored code/docs, and producer/consumer pairs stay sequential.
@@ -266,18 +207,16 @@ this when coverage was dropped.
   Acceptance lines it owns. Each referenced number appears in the task's
   Test line as `A<n> positive: <case-id>; negative: <case-id>` or with
   `boundary:` instead. Empty cases, nonexistent references, and Acceptance
-  lines owned by no task are blocked by `intake.test-case-pair`. Files limited to docs/release-classed (low-risk docs outside protected parts, change/evidence stores, or plugin-root release metadata) exempt Test pair requirement; otherwise it applies.
+  lines owned by no task are blocked by `intake.test-case-pair`. Files limited to docs/release-classed (low-risk docs outside protected parts, change/evidence stores, or plugin-root release metadata) are exempt from the Test pair.
 - Each task carries three one-line fields -- Files, Test and Risk -- whose
-  content kinds and word caps are set by the plan row of the artifact
-  charter (`artifacts.plan.charter`, rendered by
+  content kinds and word caps `artifacts.plan.charter` sets (rendered by
   `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair charter`). In Test,
   first locate existing cases and their paths. Reuse sufficient coverage;
   planned case-ids do not require new permanent functions or files. Before
   adding or extending a permanent case, name the distinct defect or untested
-  behaviour it detects. Keep this within the existing field caps and pair
-  grammar; changed executable behaviour still needs a real RED before its
-  fix. Keep the plan useful when implementation changes; no separate
-  plan-history ledger is required.
+  behaviour it detects. Changed executable behaviour still needs a real RED
+  before its fix. Keep the plan useful when implementation changes; no separate
+  plan-history ledger.
 
 **Sections.**
 
@@ -285,43 +224,24 @@ Write `plan.md`, Current State Evidence and every evidence note in English.
 Questions asked copies the user's words verbatim; the decision point ①
 restatement stays in the user's language.
 
-- When `needs-design: no`, the plan opens with **Current State Evidence** —
-  Forward, Reverse, Error, Data, Boundary, each with a path and an anchor.
-  With a spec, that section lives there instead, the plan cites the spec,
-  and each task's Risk line points at the spec's Design decision by REQ id
-  rather than restating the reasoning.
+- With a spec, **Current State Evidence** lives there, the plan cites
+  the spec, and each task's Risk line points at the spec's Design decision by
+  REQ id rather than restating the reasoning.
 - A **Questions asked** section carrying the list you kept from step 3 and
-  every question you asked at decision point ② in step 4 —
-  one line per question, `<decision point> — <type> — <text>`. The intent's `## Open questions` must be exactly
-  `- none` before Build; unresolved choices go back to intent work.
-- A closing **Risks** section for risks that span the whole plan. When
-  there is no spec, this section is also where the answers to outcome or authorization
-  questions live: one `user-decided — <what they chose and why>` line each,
-  because with no spec there is no `## Design decision` to hold them.
-  Carry forward applicable records as specified in Planning policies.
+  every question you asked at decision point ② in step 4, one line
+  each. The intent's `## Open questions` must be exactly `- none` before Build;
+  unresolved choices go back to intent work.
+- A closing **Risks** section for plan-wide risks. With no spec it also
+  holds the answers to outcome or authorization questions: one
+  `user-decided — <what they chose and why>` line each. Carry forward applicable
+  records per Planning policies.
 
-**Simplicity check.** After the draft exists, follow
-[`references/plan-simplicity.md`](references/plan-simplicity.md). Planned
-filenames cannot establish that the completed change will be narrow.
-
-Then run both commands before committing the plan, reading results as in the intake
-check above; the earlier intake pass cannot substitute for this one:
-
-```
-"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair plan docs/loom/<change-id>/plan.md
-"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intake write-plan <change-id>
-```
-
-After both checks pass, apply the post-plan instructions in Planning policies.
-
-**Forks you decided yourself.** Every one gets a one-line reason on its
-task: what you chose and why. Check existing decisions, project evidence,
+**Forks you decided yourself.** Check existing decisions, project evidence,
 tests, and applicable external sources; decide the technical choice and record
-the reason as `agent-decided`. Disclose material user consequences even when
+it on its task in one line, what you chose and the reason, as `agent-decided`,
+for the acceptance test report at decision point ③. Disclose material user consequences even when
 no question is needed. A late unresolved user outcome or missing authorization
-is asked when needed; continue independent work while awaiting the answer.
-List agent decisions so the acceptance test report can show them at decision
-point ③.
+is asked when needed.
 
 When an unresolved fact could change that choice, consider
 `loom-code:engineering-research`; it returns evidence or uncertainty to
@@ -337,13 +257,24 @@ data if it meets the user's outcome. Record it as `agent-decided — not
 authorised, took the conservative option`. Choosing a committing option
 without authorization is never allowed. If no viable conservative option
 meets the user outcome, ask for the missing preference or authorization.
+<!-- /gate -->
+
+**Simplicity check.** After the draft exists, follow
+[`references/plan-simplicity.md`](references/plan-simplicity.md).
+
+Then run both before committing the plan, reading results as in step 4; its
+intake pass cannot substitute for this one:
+
+```
+"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair plan docs/loom/<change-id>/plan.md
+"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intake write-plan <change-id>
+```
+
+After both checks pass, apply the post-plan instructions in Planning policies.
 
 ## Step 6 — Commit and hand off
 
-Commit the plan (**Branch before the first commit**) with the message `docs(loom): plan <change-id>`. Then hand
-the change to the build station — `loom-code:build` — which dispatches one
-implementer per task, runs task and integration tests, and calls the
-closing-review station once at branch end.
+Commit the plan (**Branch before the first commit**) with the message `docs(loom): plan <change-id>`.
 When the plan is committed and required checks pass, call `loom-code:build`
 in the same turn. A progress report naming Build does not complete the
 hand-off. A failed check or unresolved user decision blocks dependent work;

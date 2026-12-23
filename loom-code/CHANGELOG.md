@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.114.0] — 2026-12-23 — write-plan in step order
+
+- write-plan now starts with what the station does and then follows its six steps. For a confirmed engineering intent with the default `suggest` setting, an agent reads about a quarter less of it before handing off to Build.
+- The rules for asking about another vendor's review are split by setting: an agent reads the shared part and only the file for `suggest`, `ask` or a fixed CLI. Rare branch states, skipped steps and missing product principles are also read only when they occur.
+- What the user is asked, the consent needed before another vendor sees anything, and the plan format are unchanged.
+
 ## [3.113.1] — 2026-12-23 — Fewer false comment findings in coding-style
 
 - In files recognised as Python (a `.py` suffix or a python shebang), the coding-style comment checker no longer reports the content of strings as comments. A Python file that cannot be tokenized is still scanned line by line, so its string content can still be reported.
