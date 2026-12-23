@@ -178,3 +178,30 @@ tested commit. Fresh clone; this section replaces earlier results where they dif
     was set is the main agent's statement, and the live tests are covered by the tester's own run above.
 - Note: the shell test was first started by mistake in the change worktree instead of the clone. It writes only to its
   own temporary folder, and `git status` there was clean afterwards.
+
+## Re-run on 2026-12-23, at 21aa12f9bc24e3ddea92fb321118e656806d07ac
+Reason: main merged #259 (critique), de613beb7 edited three loom-code test files, and the plan and record wording changed.
+Trunk is now f4c9ece8021fc92671336762d02a7aa1997d620d, an ancestor of the tested commit. Fresh clone.
+
+- 1: re-tested — works. The script lists 204 names gone: the same 203 deletions, all in Batch A, plus
+  `test_no_operative_file_still_carries_the_previous_version`, which is a rename to
+  `test_no_operative_file_states_version_3_7_2` with the same search. All 203 are now named in the record. Three critique
+  tests also disappeared since 444ad2a48; #259 removed them on main, not this change.
+- 2: carried over — all 132 kept or restored functions the record names exist. Of the files defining them, only the three
+  from de613beb7 changed; they pass (29 passed). Two recorded mutations there were repeated and are still caught: "Requires
+  loom-code 3.7.2." added to a SKILL.md fails the renamed test, and a body sentence pinned in `test_prompts_parseable.py`
+  fails `test_file_reading_prose_through_a_helper_asserts_no_body_sentence`.
+- 3: carried over — the cannot-fail rows changed only by naming tests that were described before.
+- 4: carried over — the list of kept entries is unchanged; the renamed test is the only kept Batch A test that changed.
+- 5: re-tested — works. Against the new trunk, only version fields and version lines, four changelog entries and this
+  change's records differ outside tests. The four criterion violations from section 5 (for change, the long sentence)
+  each failed their registered check; without them the check files pass (51 passed).
+- 6: re-tested — works. 85,768 lines at the new trunk, 80,216 at this commit, net -5,552; git: 441 insertions, 5,993
+  deletions, 94 files. The times were not measured again.
+- 7: re-tested — works.
+  - `LOOM_AGY_LIVE=1 python -m pytest tests/test_sync_codex_manifests.py -v -rs` in the clone: 37 passed, none skipped,
+    including the three `test_agy_plugin_validate_accepts_committed_plugin` cases.
+  - The complete suite was run by the main agent, not by the tester. Its record,
+    `.git/loom/suite-runs/22a5b75a3336d8eed821e5a77728a5efb1d439de.json`, was read: `result: pass`, `head_sha` equal to
+    this commit, command `scripts/run_package_tests.py --loom-family -q`. It does not store LOOM_AGY_LIVE; that it was set
+    is the main agent's statement, and the live tests are covered by the tester's own run above.
