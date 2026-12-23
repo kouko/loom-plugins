@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # test-file-preview-unit.sh
+# concern: replies whose code is altered or slow to read, and a very long new file that breaks the diff
 #
 # Runs file-preview's pure-function unit tests (tests/*.unit.ts) with Node's
 # built-in test runner. Passes when no unit file exists yet.
