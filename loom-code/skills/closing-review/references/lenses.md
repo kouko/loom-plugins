@@ -36,10 +36,9 @@ literally wrong the text is:
   adversarial programs still under `docs/loom/<change-id>/evidence/probes/`:
   both run mechanically at the end of Build, and
   `finalize-review` executes them again and records the result. Not having
-  run them is not grounds for `PASS_WITH_NOTES`. A probe
-  graduated out of `evidence/probes/` into the repository's tests (for
-  example `loom-code/tests/`) is also an ordinary changed test file,
-  which reviewers run. A dimension whose pass
+  run them is not grounds for `PASS_WITH_NOTES`. A file in the
+  repository's tests (for example `loom-code/tests/`) that holds an adversarial
+  case is an ordinary changed test file, which reviewers run. A dimension whose pass
   rests on a claim you could check — by reading a source or by running a
   changed test file — and did not, scores `PASS_WITH_NOTES`, naming what was
   not independently checked. Never "could not see it, so it is fine".

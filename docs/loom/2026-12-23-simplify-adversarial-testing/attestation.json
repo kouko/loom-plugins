@@ -1,0 +1,123 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-simplify-adversarial-testing",
+  "content_digest": "a5501f080a67b5b2b1f1bbd83f84b955fcf9ef18",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "2b45742fb3ff71e1de21824cd0273713e77b5071",
+        "ran_at": "2026-12-23T03:38:23.810573+00:00",
+        "content_digest": "a5501f080a67b5b2b1f1bbd83f84b955fcf9ef18"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "The adversary found one important and one minor guidance defect: a case placed as the guide said was refused when the suite is declared as `make test`, and no outcome was named after the only case is removed. Both are documentation wording, corrected in place, so no test is kept; it broke no checker or test behaviour."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "r1-code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "reviewed_sha": "92894199634eaa485cc75a26d12f282156cb60e0",
+      "review_target_sha": "69bbbc0c7c298050e8e59ccef1a157f26264110e",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "principles-conformance": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "external-surface-grounding": "N/A — the change adds no call into a surface the author does not own",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "r2-skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "reviewed_sha": "92894199634eaa485cc75a26d12f282156cb60e0",
+      "review_target_sha": "69bbbc0c7c298050e8e59ccef1a157f26264110e",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/skills/build/references/adversarial.md :: If `finalize.adversarial` says it must be in the store, move it to",
+          "text": "suggestion (if-minor): when the suite cannot be collected, --check prints 'package suite collection unavailable' and the guide gives no next step; the refusal is loud and final finalization refuses for the same reason.",
+          "fix": "Optional: change 'Ignore verdict refusals.' to 'Ignore verdict refusals; report any other as a finding.'"
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "b52dba1b294cc3930e46283ad82db7f59f64ccef",
+  "tested_commit": "2b45742fb3ff71e1de21824cd0273713e77b5071",
+  "reviewed_commit": "69bbbc0c7c298050e8e59ccef1a157f26264110e",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "fails"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    },
+    {
+      "acceptance": 10,
+      "status": "works"
+    }
+  ]
+}

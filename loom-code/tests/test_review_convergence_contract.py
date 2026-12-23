@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 
 from loom_checker.attestation import adversarial_route
-from prose_pin import affirms, has_negation, split_sentences
+from prose_pin import affirms, has_negation, pins_exact_sentence, split_sentences
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,9 +56,16 @@ def test_report_enters_worktree_only_after_running_suite_passes() -> None:
 
 def test_review_episode_has_three_distinct_content_rounds_and_no_identity_reset() -> None:
     episode = PROCEDURES["convergence"]
-    assert "<!-- gate: review.bounded-episode -->" in episode
-    assert "<!-- /gate -->" in episode
-    assert "NON_CONVERGENT" in episode and "EXECUTION_FAILED" in episode
+    assert re.findall(r"^- \*\*Round (\d+)", episode, re.M) == ["1", "2", "3"]
+    limit = ("admits", "at most three distinct functional-content digests")
+    assert affirms("The episode admits at most three distinct functional-content digests.", *limit)
+    assert not affirms("The episode never admits at most three distinct functional-content digests.", *limit)
+    flat = _flat_procedure("convergence")
+    assert affirms(flat, *limit)
+    assert pins_exact_sentence(flat, "never dispatch Round 4.")
+    assert pins_exact_sentence(flat, "When no round remains, the fix would need a fourth distinct digest, "
+                                     "so the episode ends as `NON_CONVERGENT`.")
+    assert "EXECUTION_FAILED" in episode
     assert "<!-- gate: review.bounded-episode -->" not in ENTRY
 
 
@@ -231,10 +238,6 @@ def test_earlier_verdicts_not_reused() -> None:
     assert not [s for s in _sentences(REVIEW_WORDS) if rerun_with_old.search(s)]
 
 
-# ---------------------------------------------------------------------------
-# 2026-09-15-station-gaps-after-dogfood — acceptance 2
-# ---------------------------------------------------------------------------
-
 def _round_three_bullet() -> str:
     start = REVIEW.index("- **Round 3")
     return " ".join(REVIEW[start:].split("\n\n", 1)[0].split())
@@ -316,12 +319,7 @@ def test_failed_finalization_keeps_its_existing_routes() -> None:
 
 
 def test_reviewer_contract_does_not_tie_relook_to_round3() -> None:
-    reviewer = " ".join(REVIEWER.split())
-    tied = [
-        s for s in _sentences(reviewer)
-        if "Round 3" in s and "technical design re-look" in s
-    ]
-    assert tied == [], tied
+    assert _round_three_relook_sentences(" ".join(REVIEWER.split())) == []
 
 
 def test_dispatch_profile_does_not_tie_relook_to_round3() -> None:

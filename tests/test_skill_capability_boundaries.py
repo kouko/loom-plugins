@@ -145,8 +145,6 @@ def _check_links(skill):
             if re.fullmatch(r"(?:(?:<loom-code>|\$\{CLAUDE_PLUGIN_ROOT\})/|(?:\.\./)+)scripts/[\w-]+\.(?:py|sh)", ref):
                 continue
             ref = ref.removeprefix("<skill-dir>/")
-            if source.name == "adversarial.md" and ref == "loom-code/tests/test_adversarial_empty_input.py":
-                continue  # worked example of a graduated probe
             # target/ is the adopting dbt project's build output (target/manifest.json).
             if ref.startswith(("docs/", ".claude/", "config/", "tests/", "loom-workflow/tests/",
                                "hooks/", "loom-workflow/.claude-plugin/", "target/")) and ".." not in ref:
@@ -155,15 +153,6 @@ def _check_links(skill):
                 base = source.parent
             target = (base / ref).resolve()
             assert target.is_relative_to(skill) and target.is_file(), (source, ref)
-
-
-GRADUATION_DELETION = (
-    "Name in the review report, and delete from the repository, a program of this "
-    "change that caught no defect.",
-    "This is reached in two cases and no others: a program carried over from an "
-    "earlier dispatch whose case a later fix removed, and a program whose observed "
-    "result Build's hand-off does not give.",
-)
 
 
 # A fixture belongs to its route, independently of the candidate's wording.
@@ -187,22 +176,6 @@ def test_station_rule_in_its_owner(fixture, monkeypatch):
     assert hits, ("missing owner rule", owner, pattern)
     assert matches("Always " + hits[0])
     assert not matches("Never " + hits[0])
-
-    if fixture.stem == "graduation":
-        # The deletion order is safe only while its cases stay closed: an
-        # existing repository test may be reused, not added (adversarial.md).
-        prose = rule_prose(owner)
-        for sentence in GRADUATION_DELETION:
-            assert pins_exact_sentence(prose, sentence), ("missing owner rule", owner, sentence)
-        order, closed = GRADUATION_DELETION
-        named = "any existing repository test reused by this change"
-        for sentence, damaged in (
-            (closed, closed.replace("is reached", "is not reached")),
-            (closed, closed.replace(": a program", f": {named}, a program")),
-            (order, order.replace("a program of", f"{named} and a program of")),
-        ):
-            assert damaged != sentence
-            assert not pins_exact_sentence(prose.replace(sentence, damaged), sentence)
 
 
 def test_station_copies_and_distinct_procedures():
