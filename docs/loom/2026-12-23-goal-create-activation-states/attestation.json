@@ -1,0 +1,102 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-23-goal-create-activation-states",
+  "content_digest": "1523fc45bcf82c16ef31253186ecc12e366fb7dc",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "0f243bcb34798937d0462ff831f8303251352ccb",
+        "ran_at": "2026-12-23T01:47:00.458899+00:00",
+        "content_digest": "1523fc45bcf82c16ef31253186ecc12e366fb7dc"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python -m pytest loom-workflow/tests/goal-create/test_skill_md.py",
+      "artifact": "loom-workflow/tests/goal-create/test_skill_md.py",
+      "result": "pass",
+      "command_digest": "1bc56e59eceab31641a76d416440c0f8f1ab984a05842e21b21b1e5d123e06fb"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "a86436efc649f32d5",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-workflow/skills/goal-create/references/claude-activation.md:29-32",
+          "text": "nitpick (non-blocking): Rows 29 and 30 exclude only a 'host error', while row 32 names rejection and error separately. I found no realistic failure from this: a rejection is naturally read as a host error, and SKILL.md:59-60 requires reporting any failure as not active.",
+          "fix": "At the next edit of this table, write 'host rejection or error' in rows 29 and 30, and update the matching expected cells in test_skill_md.py."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-workflow/skills/goal-create/references/claude-activation.md:27-32",
+          "text": "nitpick (non-blocking): A call interrupted before any result has no row. SKILL.md:73-75 still forbids reporting it active, so no false activation follows. Only the choice of whether to give the manual command is unstated.",
+          "fix": "If the user wants this case covered, add one row for 'the call ended with no result' with its report and action, and update the table test."
+        }
+      ]
+    },
+    {
+      "reviewer": "ac029a4a28e610c70",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-workflow/skills/goal-create/references/claude-activation.md:29",
+          "text": "nitpick (non-blocking): rows 1 and 2 exclude only a \"host error\", while row 4 names a rejection and an error separately. Read strictly, `askUser: true` or an approval followed by a host rejection still matches two rows. The natural reading, that a rejection is a host error, gives the right action, and the acceptance evidence records this point.",
+          "fix": "If these rows are edited again, change \"with no host error\" to \"with no host rejection or error\" in row 1 and \"no approval, decline or host error\" to \"no approval, decline, host rejection or host error\" in row 2, and update the same two cells in test_skill_md.py. No further round is needed for this alone."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "2890e07ec0c708cb167152d35d93c14308112e20",
+  "tested_commit": "0f243bcb34798937d0462ff831f8303251352ccb",
+  "reviewed_commit": "38a46335e53cd5efa98a25b1a9ccf252d2b2a298",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}
