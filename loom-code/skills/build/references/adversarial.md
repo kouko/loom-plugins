@@ -1,24 +1,14 @@
-# Adversarial — recipes by artifact type, and how to record what ran
+# Adversarial — attack the change, then keep what matters
 
-The adversary's job is not to find bugs the reviewers might also find. It
-is to make the change fail. It runs at the end of Build, and what it commits
-is a case for each attack that succeeded: Build re-runs those cases on
-every fix loop, and `finalize-review` executes them on committed content. If a
-case needs the code changed to fail, it is not a case.
+Make the change fail. The adversary attacks and reports; Build fixes.
 
 ## Which recipe to read
 
-Every changed path has an artifact type, from the `artifact_types` list in
-`contract/manifest.yaml`. Read this protocol, then the recipe file this table
-names for every artifact type among the changed paths: that protocol and those
-recipes are the whole procedure, and there is nothing else to find. A type
-whose row says `none` has no recipe today — attack it with this protocol
-alone, and say in the report that it has none. Load `loom-code:engineering-quality`
-for standards consultation on `tests` before attacking. Use the host's named
-skill loader or its advertised public `SKILL.md` entry, resolved from the
-active loom-code installation, not the target repository.
-If consultation is incomplete, report it as a blocker, not as a completed
-attack or no-program outcome.
+Read this protocol and the recipe the table names for every artifact type among
+the changed paths. For a type marked `none`, attack with this protocol alone and
+say so in the report. Before attacking, consult `loom-code:engineering-quality`
+on `tests`. An incomplete consultation is a blocker, not a completed attack or a
+no-program outcome.
 
 | Artifact type | Recipe file |
 |---|---|
@@ -34,190 +24,107 @@ attack or no-program outcome.
 | `memory` | none |
 | `docs` | none |
 
-## Two parts: attack, then pin
+## Attack
 
-The adversarial step runs in two parts. The first part reads the change and
-attacks it. It may write and run trial cases but leaves them uncommitted;
-besides its report it may only add a `concern:` line to an existing test it
-reuses. The report names every attack point it found and what each
-one did, including each attack the change survived.
+Error Guessing and fault attack (ISTQB CTFL Syllabus v4.0.1, 4.4.1)
 
-Only an attack that succeeded opens the second part, which pins what it exposed
-with a case that is red against the change as it stands. When an existing test
-covers the behaviour and `finalize-review` accepts reusing it (Probe evidence
-below), add the case there. That is a reused test, not a program: a program is
-only a probe file this change stored or added to the suite. Otherwise commit a
-program under `docs/loom/<change-id>/evidence/probes/`.
+- List the likely errors, defects and failures, then design tests that expose
+  them.
 
-The report states three numbers: how many attack points the first part found,
-how many of them earned a case, and how many programs were committed.
+Independence of Testing (ISTQB CTFL Syllabus v4.0.1, 1.5.3)
 
-## How many cases
+- Someone other than the author tests, because they recognise different
+  failures.
 
-This section alone sets the case count; other files may only point here.
-A change commits **at most five** probe programs, whatever its artifact types
-are, and there is no minimum. The ceiling has no written-reason escape: a user
-who wants more programs, or wants this step skipped, says so in plain words. The
-checker rule `adversarial.proportionate` recomputes it from the committed tree.
+Session-Based Test Management (Jonathan Bach)
 
-Each program earns its place by the `concern:` line it carries, which says what
-kind of defect it defends against; a program that cannot name one is not worth
-committing. When no attack succeeded, do not pad: reuse one existing
-repository test that covers the change, as the reuse rule below describes. When
-no such test exists, record a no-program outcome and its reason; Build's
-hand-off carries it to closing review as the `no_program` record
-`finalize-review` accepts in place of any program.
+- Each session has a mission: what is tested, or what problems are looked for.
+- Leave a report that someone else can examine.
 
-The ceiling counts distinct program paths across this change's store, the
-programs it graduated and everything supplied to `finalize-review`, reused tests
-included: re-running a counted path adds none. The checker leaves out unchanged
-programs an earlier change already proved, unless you supply one to
-`finalize-review`.
+The dispatch names the risk most worth attacking. Start there, then follow the
+recipes. Trial cases stay uncommitted. The report gives each finding its
+reproduction input and result, and summarises the failed attacks without listing
+each one.
 
-## Reuse first, update with evidence
+## Keep
 
-Before writing any probe, the adversary checks what already covers the
-target: this change's programs under `docs/loom/<change-id>/evidence/probes/`
-and the repository's related tests. It reuses a program that covers a case,
-modifies one when a small change covers it, and writes a new probe only when
-nothing covers the case. A permanent repository test that already covers a
-case, or receives one, counts as reuse: the adversary adds that test's
-line-start `concern:` comment naming the defect kind it defends against in the
-same dispatch and commits it, and nothing else in the test changes. Its report marks
-each probe `reused`, `modified` or `new`, with a one-line reason for every new
-one. A stale case that is rewritten or flipped to its positive form counts as
-`modified`. Each probe program stays small and reuses the repository's
-existing test helpers; no harness built for one case.
+Exploratory Testing (Software Engineering at Google, ch. 14)
 
-When Build re-dispatches it for a widened scope or for trunk content brought
-in by `sync-trunk`, the adversary updates only its own programs and fixes
-nothing in the product. When a failing program caught a product defect, the
-adversary keeps that program unchanged and returns a finding, and Build then
-fixes the product. An update never deletes, skips or xfails a case to make it pass.
-Nobody weakens or removes a case added to a reused test to get green. When its
-behaviour is removed, only the case goes, never the file.
+- Replicate a defect that was found with an automated test.
 
-Every update to a program that was carried into the suite that runs on every
-later change carries mutation evidence run against the committed probe program
-itself, because a copy of its logic proves nothing about it:
+## This project's rules
 
-- at least one mutation per kind of change the update touches;
-- one that an over-broad update would wrongly accept, such as a generic-word
-  substitution that a global replace with a case-insensitive comparison lets
-  through; and
-- one that restores the original behaviour the stale program rejected.
+What to keep:
 
-Each mutation must turn the probe RED and is then reverted, and the report gives
-each one's command, observed result and how the mutation was confirmed landed, as
-the consulted `tests` standard §1 requires.
+- Add the case as a row in the feature's one table test.
+- A design change that makes the defect impossible needs no test. The
+  task that makes the change removes the case.
+- A documentation or test-wording problem is fixed without a new test. Report
+  the finding and commit no case.
+- Total test lines do not grow: remove duplicate or dead tests first, or ask the
+  user. The report names the tests to remove; Build removes them or asks.
 
-Apply and undo each mutation with the host's edit tool in the working tree, or
-commit the updated probe first and run it unchanged in a throwaway copy of the
-working tree: `git worktree add` and `git archive` hold only committed content.
-In a worktree copy, undo the mutation with the edit tool before
-`git worktree remove` removes that copy; prefer a `git archive` extract when the
-copy will be left behind in a temp directory. Discard commands
-(`git checkout --`, `git restore`, `git reset --hard`, `git clean`,
-`git worktree remove --force`) are never used to undo a mutation, because host
-guards refuse them and they can destroy uncommitted work.
+Where a case goes, taking the first that fits:
 
-## Recording
+1. That row. A feature has at most one table test; if it has only an ordinary
+   test, add the case there.
+2. A new test in the repository's suite.
+3. The change's store, `docs/loom/<change-id>/evidence/probes/`, only when the
+   suite cannot collect the file.
 
-Build's hand-off names every committed program and reused test. Closing review supplies them to `finalize-review`, which
-executes each one and records the command, artifact, functional-content digest
-and observed result in the generated attestation:
+How to commit a case:
+
+- It fails against the change as it stands, without editing the product.
+- Its file has a `concern:` comment near the top naming the kind of defect it
+  guards against; the checker refuses a file without one. In an existing test,
+  add only the case and, if missing, that comment.
+- It uses the repository's test helpers, and its command runs in a clean tree.
+- A new test file, in the suite or the store, is a program. A change has **at
+  most five** programs; only the user can allow more. The ceiling counts distinct
+  program paths, including every existing test supplied to `finalize-review`.
+
+When no case is kept, for whatever reason, record only a `no_program` outcome. Its
+one-line reason says what was found and why nothing was kept. Supply no existing
+test beside it, and leave no program of this change in the suite or the store.
+
+## Update your own programs
+
+On a re-dispatch, update only your own programs and cases. If one failed because
+the product is wrong, leave it unchanged and return a finding.
+
+- An update never deletes, skips or weakens a case to make it pass.
+- An update shows that it can still fail, as the consulted `tests` standard §1
+  requires. Mutate what the committed program tests, not a copy of its logic:
+  restore the behaviour the old case rejected, and try one change that a careless
+  update would let through.
+- Undo a mutation with the edit tool, never with a discard command such as
+  `git checkout --` or `git restore`, which can destroy uncommitted work.
+
+## Commands
+
+Build's hand-off names every program and existing test that holds a kept case,
+and `finalize-review` runs each one:
 
 ```json
-{"command": "python3 -m pytest docs/loom/<change-id>/evidence/probes/test_abuse_empty_input.py",
- "artifact": "docs/loom/<change-id>/evidence/probes/test_abuse_empty_input.py"}
-{"command": "python3 -m pytest tests/test_adversarial_empty_input.py",
- "artifact": "tests/test_adversarial_empty_input.py"}
+{"command": "python3 -m pytest tests/test_import.py", "artifact": "tests/test_import.py"}
 ```
 
-The first entry is a probe still in this change's store; the second is the
-same probe after graduation, named where the selected commit holds it.
+- A Python file that defines tests must be recorded as any supported Python
+  invocation followed by `-m pytest <artifact>`; `python3.12`, a full path,
+  `uv run` and `conda run -n <env>` all work. `finalize-review` refuses a bare
+  `python3 <artifact>` run of it, which skips its tests.
+- A pytest command names only the artifact. Its output must include the summary,
+  with a passed test and none deselected; a doubled `-q` hides the summary.
+- A Python script without tests runs as `python3 <artifact>`, a shell script as
+  `bash <artifact>` or `sh <artifact>`. No pytest, script or shell command may
+  start with `env`.
+- For `unittest` or any other language, read [Runner commands](runner-commands.md)
+  before placing the case. For a Swift file or a completed Xcode result, read
+  [Swift and Xcode evidence](swift-evidence.md).
 
-## Probe evidence
+## Severity
 
-A pytest probe's command names only its artifact: `finalize-review` refuses a
-run whose pytest summary shows deselected tests, no passed test, or no
-summary at all (for example `-q` stacked with a config file's `-q` into `-qq`).
-A probe file that defines test functions or test classes must be recorded as
-any supported Python invocation followed by `-m pytest <artifact>`, such as a
-versioned interpreter (`python3.12`), an interpreter named by its full path,
-or one wrapped in `uv run` or `conda run -n <env>`: `finalize-review` refuses a
-bare `python3 <artifact>` run of it, because that run calls none of its tests.
-
-For another runner, record the command in exactly one of these forms
-(`<A>` = the artifact; `[w]` = an optional `npx`, `npx --yes`, `pnpm exec`,
-`pnpm` or `yarn` launcher, or `bundle exec` for rspec and minitest; a runner
-or launcher is recognised by its file name, so a full path such as
-`/opt/homebrew/bin/go` counts as `go`; any form below, but no pytest or shell
-command, may start with `env NAME=value...`, except that an assignment to a
-runner-configuration variable such as `GOFLAGS`, `NODE_OPTIONS` or
-`PYTEST_ADDOPTS` is refused, while an `env` option such as `env -i` is refused
-for a `.py` or `.sh` artifact and otherwise needs a reviewer confirmation):
-
-| Runner | Accepted command |
-|---|---|
-| go | Single file: `go test -json [-v] [-race] [-count N] [-timeout D] [-tags T] <A>`, `<A>` ending `_test.go`. Package with sibling helpers: `go test -json [-v] [-race] -count=1 [-timeout D] [-tags T] -run '^TestName$' ./<package-dir>` (use `.` for a root package), where `TestName` is declared in committed `<A>`, Go selects `<A>` for that package, no other selected file declares the same name, and its JSON result shows that test passing. |
-| unittest | `python -m unittest [-v] [-q] <A>` (pytest's python/uv/conda launchers) |
-| node | `node --test --test-reporter=junit [--experimental-strip-types] <A>` |
-| deno | `deno test --reporter=junit [-A] [--allow-*] <A>` |
-| bun | `bun test ./<A>` |
-| jest | `[w] jest --json --runTestsByPath <A>` |
-| vitest | `[w] vitest run --reporter=json --outputFile=/dev/stdout <A>` |
-| mocha | `[w] mocha --reporter json <A>` |
-| cargo test | `cargo test [--release] [-q] --test <n>`, `<n>` resolving to `<A>` |
-| nextest | `cargo nextest run [--release] [--no-tests=fail] --test <n>`, `<n>` resolving to `<A>` |
-| rspec | `[w] rspec --format json <A>` |
-| minitest | `[w] ruby [-I<dir>]... <A>`, `<A>` named `*_test.rb` or `test_*.rb` |
-| phpunit | `phpunit <A>` (any path to `phpunit`, such as `vendor/bin/phpunit`) |
-
-Every runner except cargo test, nextest, and Go package mode runs the probe from the change's
-store. A Go package probe may be a test file that the declared Go package suite selects.
-For Go package mode, use the test's exact Go identifier in `-run`: Go also
-discovers names such as `Test`, `Test1`, and `TestΩ`, and permits an alias for
-the `testing` import. A skipped parent does not count even if a child passes.
-A cargo or nextest probe cannot remain in the store: it graduates to `tests/<n>.rs` or `tests/<n>/main.rs`
-(or the `[[test]]` path Cargo.toml names; each `required-features` entry
-must be listed directly in `[features] default`) through a task of the change and is
-recorded at that path. Any option not shown, a test-name filter other than the exact Go package form, or a
-claimed runner in another form is refused. Any other subcommand of go, deno,
-bun or cargo (such as `go vet`, `deno check`, `bun build` or `cargo build`)
-is a claimed runner in another form. Any other command (for example
-`node X.mjs` without `--test`, `mvn ...`) is accepted only with a reviewer
-confirmation that closing review obtains. The `concern:` line may use the
-language's line comment (`//`).
-
-Reuse in a language other than Swift with
-an unsupported collector is refused, and so is any supported collection error or
-confirmed non-membership.
-
-For a reused Swift file or a completed Xcode result, first read
-[Swift and Xcode evidence](swift-evidence.md).
-
-## Evidence and hand-off
-
-- Record every attempt that failed to break anything, for every artifact
-  type — that is what makes the attempts an eval rather than an anecdote.
-- Executable `command` must be re-runnable by someone else in a clean tree.
-- Every probe program carries a `concern:` line among its first lines, naming
-  in free text the kind of defect it defends against. The checker rule
-  `adversarial.proportionate` refuses a program without one.
-- `artifact` is where the case now lives in the commit `finalize-review`
-  selects: the reused test, else the program's store path until it
-  graduates. Put probes under
-  `docs/loom/<change-id>/evidence/probes/` — that path is the `evidence`
-  artifact type. Promote a
-  probe into the repo's real test suite only through a plan task. A graduated
-  probe is named at its suite path, such as
-  `loom-code/tests/test_adversarial_empty_input.py`; `finalize-review`
-  accepts exactly these two homes and counts either against the cap and the
-  `concern:` line.
-- Anything the adversary found that matters
-  becomes a `finding` with an anchor and a fix. A finding that only a loom agent or
-  user deliberately defeating one of loom's own internal rules (a budget, a
-  cap, a check) could trigger is rated `nit` and so recorded as a known
-  limitation; a finding reachable by untrusted input, including a deliberate
-  attacker, or without that intent keeps its severity.
+Rate a finding `nit` when only a loom agent or user deliberately defeating one of
+loom's own internal rules could trigger it; it is then recorded as a known
+limitation. A finding that untrusted input or a deliberate attacker can reach, or
+that needs no such intent, keeps its severity.

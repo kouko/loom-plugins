@@ -491,12 +491,9 @@ def _moved_paths(repo: Path, head_sha: str, removed: set[str]) -> set[str]:
 def graduated_probe_programs(repo: Path, head_sha: str, change_id: str) -> list[str]:
     """Probe programs this branch adds straight into the package suite.
 
-    A probe that earned its place graduates: it leaves the change's store for
-    a path the repository's own runner collects or cannot currently verify.
-    Counting only the store
-    therefore counted zero for exactly the change that produced the most
-    programs, because the graduation gate empties that directory before
-    finalize-review runs. These are counted with the store.
+    An adversarial case goes into the suite when the repository's own runner can
+    collect it, so counting only the store would miss it. A path whose
+    collection cannot currently be verified counts too.
 
     What marks one of these files as the adversary's output rather than an
     ordinary new test is the `concern:` line the protocol requires a
@@ -550,8 +547,7 @@ def check_adversarial_proportionate(
     is the whole of what a change's adversarial step produced: the programs
     the selected commit holds under this change's store, the programs
     `finalize-review` is about to execute (``artifacts``), and the programs
-    this branch graduates straight into the package suite. Reading the store
-    alone made the cap unable to bind at all — graduation empties it first.
+    this branch adds straight into the package suite, where most cases go.
 
     A program the change commits somewhere else in its store is still refused
     rather than left uncounted; that check stays scoped to the store, since a

@@ -22,7 +22,7 @@ Read and follow each applicable procedure before the indicated action.
 
 | Procedure | When to read | Guide |
 |---|---|---|
-| recovery | Before entering for an absent item, or when a program fails or cannot run after a scope change or trunk sync | [Recovery](references/recovery.md) |
+| recovery | Before entering for an absent item, when a program fails or cannot run after a scope change or trunk sync, or when a fix makes its defect impossible | [Recovery](references/recovery.md) |
 | fix | Before deciding on, assigning or making any fix and when repeating checks afterward | [Fixing standard, search and rerun](references/fix.md) |
 | implementation | Before assigning or implementing any task, including fixes | [Test-first implementation](references/implementation.md) |
 | integration | Before end-of-Build checks, including reruns and recovery | [Ordered checks](references/integration.md) |
@@ -87,6 +87,7 @@ active loom-code installation, not the target repository.
 Report an incomplete consultation and stop rather than claiming Build passed.
 
 Implementers and the orchestrator never edit an adversarial program.
+Removing one that no longer applies follows the recovery procedure.
 Follow the implementation procedure for each task. If required implementer
 dispatch is unavailable, stop and report the blocker. Run focused tests after each task.
 

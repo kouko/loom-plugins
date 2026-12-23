@@ -33,8 +33,10 @@ a failure and is fixed under §2. Read `loom-code/contract/manifest.yaml`
 is Build's to produce; this file keeps no second copy of that mapping. This
 lookup covers only an item this rule names: the adversarial programs, the
 acceptance test report or the attestation. Absence
-dispatches the adversary only when the change committed no adversarial program
-or `concern:` line in a reused test; committed ones are re-run, never re-dispatched, exactly as after a fix.
+dispatches the adversary only when the change has no adversarial program, no
+reused test and no recorded no-program outcome. A test that received a case is a
+reused test even if its `concern:` line is older than the change. Programs and
+tests that exist are re-run, never re-dispatched, exactly as after a fix.
 
 ## Program failure after a scope change or trunk sync
 
@@ -49,5 +51,8 @@ defect in the product under §2. Give the adversary the integration step 2 input
 widened changed paths, or the trunk paths the sync brought in, and the
 failing program's output. The adversary updates only its own programs.
 After the update, Build repeats the end-of-Build checks.
+
+The task that makes a defect impossible, not merely handled, removes this
+change's program or case for it, and the hand-off gives the reason.
 
 <!-- /gate -->

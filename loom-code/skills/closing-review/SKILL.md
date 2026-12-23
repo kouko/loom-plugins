@@ -26,7 +26,6 @@ trigger below; section numbers in procedures refer to this entry.
 | convergence | Before the first review and before resuming or retrying any round | [Procedure](references/convergence.md) |
 | dispatch | Before computing reviewer count or preparing packets in each round | [Procedure](references/reviewer-dispatch.md) |
 | fixes | Before any fix for review or acceptance findings | [Procedure](references/fixes.md) |
-| graduation | When this change has committed probe programs, before finalization | [Procedure](references/graduation.md) |
 | finalization | Before preparing the planned or final review input | [Procedure](references/finalization.md) |
 | refusal | When finalization refuses, before retrying or routing a fix | [Procedure](references/refusal.md) |
 

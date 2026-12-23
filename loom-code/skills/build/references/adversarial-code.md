@@ -11,10 +11,8 @@ changed modules and report survivors: a surviving mutant is a test that
 asserts nothing, and a finding against `tests`.
 
 **If it declares none** (the common case), write executable abuse or boundary
-cases against the changed behaviour as uncommitted trial cases, run them, and
-record each one. Only a case whose attack succeeded (red) is committed, per the
-two parts in [`adversarial.md`](adversarial.md). Write the
-ones the changed behaviour earns, and no others. How many a change may commit
+cases against the changed behaviour as uncommitted trial cases and run them.
+Write the ones the changed behaviour earns, and no others; which of them to keep
 is in [`adversarial.md`](adversarial.md). Draw them from:
 
 | Class | The question |

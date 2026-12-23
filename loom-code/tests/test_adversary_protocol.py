@@ -5,8 +5,9 @@ Acceptance 3 and 6 of `docs/loom/intent/2026-09-18-modular-adversary-recipes.md`
 
 What stays here is structural: the protocol and adversary.md share no rule
 fragment (one home), the adversary's return block carries the three counts,
-and the case-count scan (no floor anywhere, the ceiling stated once). The
-protocol's sentences themselves are not pinned; review reads them.
+and the case-count scan (no floor anywhere, the ceiling stated once). Only the
+sentences the checker's behaviour depends on are pinned, at the end; review
+reads the rest.
 """
 from __future__ import annotations
 
@@ -30,22 +31,13 @@ ADVERSARIAL_REF = _flat(PROTOCOL)
 ADVERSARY_PROSE = _flat(ADVERSARY)
 
 
-# A one-home fragment below: it may sit in the protocol, never also in adversary.md.
-UPDATE_NO_WEAKENING = "An update never deletes, skips or xfails a case to make it pass."
-
-
 # --- One home for the protocol's rules: adversary.md repeats none of them ---
 
 # Each fragment names one rule the protocol owns; it lives in this file and
 # nowhere in adversary.md.
 PROCEDURE_FRAGMENTS = (
-    "already covers the target", "counts as reuse",
-    "marks each probe", "counts as `modified`", "nothing in the product", "that program unchanged",
-    "mutation evidence", "an over-broad update would wrongly accept",
-    "the original behaviour the stale program rejected", "hold only committed content",
-    "a throwaway copy of the working tree", "removes that copy",
-    "Discard commands", UPDATE_NO_WEAKENING,
-    "an anecdote", "must be re-runnable", "needs the code changed to fail",
+    "one table test", "never deletes, skips or weakens a case", "a copy of its logic",
+    "a discard command", "without editing the product",
 )
 
 
@@ -54,10 +46,10 @@ def _procedure_fragments_in_both(agent: str, ref: str) -> list[str]:
 
 
 def test_procedure_fragments_helper_synthetic() -> None:
-    ref = "Before writing any probe, the adversary checks what already covers the target."
+    ref = "Add the case as a row in the feature's one table test."
     assert _procedure_fragments_in_both("Read the reference first.", ref) == []
-    duplicated = "Before you write any probe, check what already covers the target."
-    assert _procedure_fragments_in_both(duplicated, ref) == ["already covers the target"]
+    duplicated = "Keep a row in the one table test."
+    assert _procedure_fragments_in_both(duplicated, ref) == ["one table test"]
 
 
 def test_procedure_sentence_in_both_files_rejected() -> None:
@@ -74,14 +66,15 @@ def test_procedure_fragments_protocol_text_all_present() -> None:
 def _store_only_destinations(prose: str) -> list[str]:
     """Sentences that name the probe store without the existing-test-first route."""
     return [s for s in split_sentences(prose)
-            if "evidence/probes/" in s and "existing test" not in s]
+            if ("evidence/probes/" in s or "the change's store" in s) and "existing test" not in s]
 
 
 def test_destination_helper_synthetic_separated() -> None:
     """The store alone is reported; the store as the fallback is not."""
     store_only = "A red case is committed under `docs/loom/<change-id>/evidence/probes/`."
+    by_name = "Commit every red case to the change's store."
     fallback = "Extend an existing test, or else commit under `evidence/probes/`."
-    assert _store_only_destinations(f"{store_only} {fallback}") == [store_only]
+    assert _store_only_destinations(f"{store_only} {by_name} {fallback}") == [store_only, by_name]
 
 
 def test_recipes_successful_attack_extends_existing_test_first() -> None:
@@ -97,7 +90,7 @@ def test_agent_return_block_carries_the_three_counts() -> None:
     """The counts are a field of what the adversary returns, not loose prose."""
     block = ADVERSARY.read_text(encoding="utf-8").split("```yaml", 1)[1].split("```", 1)[0]
     assert "attack_points:" in block, block
-    for key in ("found", "earned_a_program", "committed"):
+    for key in ("found", "earned_a_case", "committed"):
         assert key in block, (key, block)
 
 

@@ -679,8 +679,8 @@ def _run_adversary_tests(root: Path) -> subprocess.CompletedProcess[str]:
         deselect += ["--deselect", f"{SCRIPTS}/test_adversary_routing.py::{name}"]
     env = dict(os.environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    # The copy has no `.git`; the layout module reads the migration out of
-    # git history, so it is pointed at this repository's object store.
+    # The copy has no `.git`, and some of these tests list the tracked files,
+    # so git is pointed at this repository's own store.
     gitdir = subprocess.run(
         ["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT, capture_output=True, text=True
     )

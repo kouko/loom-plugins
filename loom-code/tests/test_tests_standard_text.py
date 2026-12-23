@@ -86,11 +86,6 @@ BASELINE_MUTATION_POINTERS = (
     "The mutation rule in [`tests-standard.md`](tests-standard.md) §1 decides when that failure counts.",
 )
 ADVERSARIAL = REPO / "loom-code/skills/build/references/adversarial.md"
-ADVERSARIAL_MUTATION_POINTER = (
-    "Each mutation must turn the probe RED and is then reverted, and the report gives each one's command, "
-    "observed result and how the mutation was confirmed landed, as the consulted `tests` standard "
-    "§1 requires."
-)
 BASELINE_POINTER = (
     "**Test rules live in [`tests-standard.md`](tests-standard.md).** Read it before writing a test: "
     "the reviewer judges every test against it."
@@ -140,7 +135,6 @@ def test_moved_rules_stated_once_in_standard_only() -> None:
     assert pins_exact_sentence(rule_prose(BASELINE), BASELINE_POINTER)
     for pointer in BASELINE_MUTATION_POINTERS:
         assert pins_exact_sentence(rule_prose(BASELINE), pointer), pointer
-    assert pins_exact_sentence(rule_prose(ADVERSARIAL), ADVERSARIAL_MUTATION_POINTER)
 
 
 def test_tautology_and_impl_coupled_bans_affirmative() -> None:
