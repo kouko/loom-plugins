@@ -88,12 +88,29 @@ async function openPreview($: EngineInterface, href: string): Promise<void> {
   // dropped once another link was pressed, and stored with its file.
   if ((await read($, currentPath)) !== path || (await read($, currentLine)) !== line) return
   await update($, preview, () => ({ path, result }))
+  // A view button pressed while the file was read shows a diff from its top.
+  if ((await read($, currentView)) !== 'content') return
   if (line !== undefined && (result.kind === 'code' || result.kind === 'markdown')) {
     // A host that cannot scroll leaves the preview at its top, still shown.
     try {
       await $.ui.scroll({ in: PANE, to: { key: citedKey(path, line) }, block: 'start' })
     } catch {}
   }
+}
+
+// A view button's press. Only the terminal keeps the buttons in reach while the
+// view is scrolled, so only there is the view sent back to its top. That is
+// asked first: the move ends a scroll still waiting for its cited line, and a
+// diff that takes long to load never pulls the reader back.
+async function showView($: EngineInterface, view: View, surface: RenderInput['surface']): Promise<void> {
+  if (surface === 'terminal') {
+    // A host that cannot scroll still shows the chosen view.
+    try {
+      await $.ui.scroll({ in: PANE, to: 'start' })
+    } catch {}
+  }
+  if (view === 'content') await update($, currentView, () => view)
+  else await showDiff($, view)
 }
 
 async function showDiff($: EngineInterface, view: DiffView): Promise<void> {
@@ -211,40 +228,50 @@ export const register: Register = on => {
     )
   })
 
-  // Pane render hook: the three view buttons, then the selected view.
-  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button } = $.ui.resolve(e)
-    const path = await read($, currentPath)
-    if (!path) {
-      return <Text dimColor>No file selected</Text>
-    }
-    const view = await read($, currentView)
+  // Pane render hook. Only the terminal can scroll a part of a pane; a Claude
+  // Code version that cannot refuses the tree, and the `.catch` draws it without.
+  on('ui.render', { component: 'Pane', requestId: PANE }, ($, e) => renderPane($, e, e.surface === 'terminal'))
+    .catch(($, e) => renderPane($, e, false))
+}
 
-    const buttons = (
-      <Box flexDirection="row" gap={2}>
-        {VIEWS.map(([v, label]) => (
-          <Button
-            key={label}
-            plain
-            dimColor={view !== v}
-            label={label}
-            onPress={() => (v === 'content' ? update($, currentView, () => 'content' as View) : showDiff($, v))}
-          />
-        ))}
-      </Box>
-    )
+// The three view buttons, then the selected view, which with `scrollsView`
+// scrolls by itself so the buttons stay in place.
+async function renderPane(
+  $: EngineInterface,
+  e: RenderInput<'Pane'>,
+  scrollsView: boolean
+): Promise<RenderElement> {
+  const { Box, Text, Button } = $.ui.resolve(e)
+  const path = await read($, currentPath)
+  if (!path) {
+    return <Text dimColor>No file selected</Text>
+  }
+  const view = await read($, currentView)
 
-    const body = view === 'content'
-      ? renderContent($, e, await read($, preview), path, await read($, currentLine))
-      : renderDiff($, e, (await read($, diffs))[baseOf(view)], path, e.props.bodyColumns)
+  const buttons = (
+    <Box flexDirection="row" gap={2}>
+      {VIEWS.map(([v, label]) => (
+        <Button
+          key={label}
+          plain
+          dimColor={view !== v}
+          label={label}
+          onPress={() => showView($, v, e.surface)}
+        />
+      ))}
+    </Box>
+  )
 
-    return (
-      <Box flexDirection="column">
-        {buttons}
-        {body}
-      </Box>
-    )
-  })
+  const body = view === 'content'
+    ? renderContent($, e, await read($, preview), path, await read($, currentLine))
+    : renderDiff($, e, (await read($, diffs))[baseOf(view)], path, e.props.bodyColumns)
+
+  return (
+    <Box flexDirection="column">
+      {buttons}
+      {scrollsView ? <Box flexDirection="column" overflowY="scroll">{body}</Box> : body}
+    </Box>
+  )
 }
 
 function renderContent(

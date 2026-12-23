@@ -4,6 +4,12 @@ All notable changes to the file-preview plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.4] — 2026-12-23 — view buttons stay at the top while scrolling in the terminal
+
+- In the terminal, the three view buttons (`Content`, `Diff: uncommitted`, `Diff: branch vs main`) now stay at the top of the preview pane while you scroll; before, they scrolled away with the content.
+- In the terminal, pressing a view button shows that view from its top.
+- In the desktop app, and in Claude Code versions that cannot scroll only part of a pane, the buttons still scroll with the content.
+
 ## [0.2.3] — 2026-12-23 — keep code as written, open more path forms, show new files in the diff
 
 - Commands, code spans and code blocks in a reply now stay exactly as Claude wrote them; before, a file path inside one could be replaced by link text. A path inside code is no longer clickable, unless the code span holds only that path.

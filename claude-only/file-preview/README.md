@@ -6,7 +6,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 
 > A Claude Code mod: file paths in Claude's reply and in file tool rows are clickable, and clicking one previews the file beside the conversation.
 
-**Version**: 0.2.3 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
+**Version**: 0.2.4 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
 
 ## What it does
 
@@ -16,6 +16,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 - Clicking a link opens a preview pane beside the conversation at the widest width the host allows, scrolled to the cited line when there is one. The pane's text is in English.
 - Markdown files are shown rendered (headings, lists, tables, code blocks); other text files are shown as code.
 - A code file can switch to a side-by-side diff against uncommitted changes or against the current branch versus `main` (this view also includes changes not yet committed); with no change, the pane says so. A file not yet in git shows every line as added in both views. A diff too long for the pane shows its start and `File truncated`.
+- In the terminal, the buttons that switch between the content and the two diffs stay at the top of the pane while you scroll, and pressing one shows that view from its top. In the desktop app, and in Claude Code versions that cannot scroll only part of a pane, the buttons scroll with the content.
 - A file that is not text (an image, a PDF) shows a note instead of its bytes.
 
 It only reads files and git information; it changes no file and sends nothing off the machine.
