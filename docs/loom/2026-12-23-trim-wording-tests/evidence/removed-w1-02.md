@@ -24,27 +24,37 @@ Short names: "pin" is `test_prose_pin_rule_text.py::test_engineeringbaselinemd_c
 | test_adversarial_no_reask_pin_flipped_polarity.py | test_noReaskPin_reaskRewrite_fails (write-plan-gate) | 12, both cases | 0 | self-written-spec.md: "Doors at ① are asked again at ②, never skipped." | doors |
 | test_adversarial_no_reask_pin_flipped_polarity.py | test_noReaskPin_reaskRewrite_fails (one-way-door-merge) | see above | 0 | one-way-door.md: "asks the same question again at ②, not skipped." | doors |
 | test_probe_spec_exists_product_gate.py | test_specExistsBranch_loomDesignAbsentResume_reachesProductGate | 8 | 0 | write-plan SKILL.md, "spec already exists" branch: pointer removed; "read" -> "do not read" | pointer, on both edits |
+| test_adversarial_decision_point_one_restatements.py | test_manifest_restate_and_confirm_limits_doors_to_engineering | 4 | 0 | manifest.yaml: "merge no one-way doors"; "settle one-way doors yourself without asking"; clause removed (not caught by the deleted test) | doors at ① |
+| test_adversarial_decision_point_one_restatements.py | test_agents_md_first_decision_point_limits_doors_to_engineering | 4 | 0 | AGENTS.md: "不含單向門"; clause removed | doors at ① |
 
 The no-reask test also guarded its detector. With the detector loosened to accept a negation anywhere in the
 sentence, the kept `test_write_plan_shape_text.py::test_no_reask_detector_ties_negation_to_verb` fails on 3 cases.
 
+"doors at ①" is `test_contract_manifest.py::test_restate_action_routes_only_ask_at_decision_point_one`. The two
+decision-point tests were first recorded as low value from one weakening edit, dropping "engineering", which
+only makes a question come too early. An attack then showed that they were the only guard against the reversals
+above, which lose the user's consent, so that kept test gained 5 lines. It fails on all five edits, and on
+"do not merge engineering" and "不含 engineering 單向門", which the deleted tests missed.
+
 ## Low value: the edit goes unnoticed
+
+After that attack the rows were rechecked with reversals or contradictions their deleted test caught, with 41 more
+tests in "after" (587). Three rows got no further edit: paragraph order, file:line citations and public skill
+names. Those tests check only order, added citations or presence, so the edits already listed are all they caught.
 
 | file | test | old lines | new lines | edit run | loss and why the harm is small |
 |---|---|---|---|---|---|
-| test_adversarial_ship_memory_timing.py | test_ship_memory_write_timing_paragraph_present | 14 | 0 | draft.md: "does not write" -> "writes"; "next" -> "this" change's branch; paragraph deleted | All three unnoticed. A late memory note makes the attestation stale; open.md says a stale attestation is disclosed. git-memory and convergence.md still state the rule. |
+| test_adversarial_ship_memory_timing.py | test_ship_memory_write_timing_paragraph_present | 14 | 0 | draft.md: "does not write" -> "writes"; "does not write" -> "always writes"; "next" -> "this" change's branch, and -> "no branch"; paragraph deleted | All five unnoticed. A late memory note makes the attestation stale; open.md says a stale attestation is disclosed. git-memory and convergence.md still state the rule. |
 | test_adversarial_ship_memory_timing.py | test_ship_timing_paragraph_after_loom_memory_routing | 12 | 0 | paragraph moved before the routing sentence | Unnoticed. Only the reading order changes. |
 | test_adversarial_ship_memory_timing.py | test_ship_no_internal_file_line_citations | 10 | 0 | "references/operations.md:36-40" added; full loom-workflow path added | The bare pointer is unnoticed: a stale pointer in prose. The full path still fails `tests/test_check_plugin_boundaries.py::test_real_loom_plugins_pass_the_install_boundary_gate` and two tests in `tests/test_loom_plugin_install_layout.py`. |
 | test_adversarial_ship_memory_timing.py | test_ship_public_skill_name_citations | 5 | 0 | every loom-memory skill name in Ship replaced | Unnoticed. A lesson may not be routed; no result or gate depends on it. |
-| test_adversarial_ship_memory_timing.py | test_ship_memory_timing_consistent_with_closing_review_convergence | 12 | 0 | convergence.md: "still joins this branch as a late commit" | Unnoticed. Same stale attestation as in the first row. |
-| test_adversarial_decision_point_one_restatements.py | test_manifest_restate_and_confirm_limits_doors_to_engineering | 4 | 0 | manifest.yaml: "engineering" dropped | Unnoticed. A product question may come before its spec: too early, not skipped, so consent stands. |
-| test_adversarial_decision_point_one_restatements.py | test_agents_md_first_decision_point_limits_doors_to_engineering | 4 | 0 | AGENTS.md: "engineering" dropped | Unnoticed. As above. |
-| test_adversarial_blocked_publish_routes.py | test_probe_ship_prose_does_not_promise_routes_the_refusal_may_not_name | 19 | 0 | open.md: "take the closing-review route the refusal names"; no-handover clause deleted | Both unnoticed. An agent looks for a route that is not offered, or hands over a command the checker refuses again; the refusal is code. |
-| test_probes_language_policy.py | test_stations_english_absent (write-plan, capture-intent, write-spec) | 18, all six cases | 0 | "English" -> "the user's language" | Unnoticed. An internal document in another language; readable and checked the same way. |
+| test_adversarial_ship_memory_timing.py | test_ship_memory_timing_consistent_with_closing_review_convergence | 12 | 0 | convergence.md: "still joins this branch as a late commit"; "never rides the next change's branch" | Both unnoticed. Same stale attestation as in the first row, or one lesson is not recorded. |
+| test_adversarial_blocked_publish_routes.py | test_probe_ship_prose_does_not_promise_routes_the_refusal_may_not_name | 19 | 0 | open.md: "take the closing-review route the refusal names"; "skip closing-review" and "ignore" the route a refusal names; no-handover clause deleted, and reversed to "give the user a refused PR-opening command to run" | All five unnoticed. An agent looks for a route that is not offered, or hands over a command the checker refuses again. The refusal is code and still stands whatever the text says, so no gate is passed. |
+| test_probes_language_policy.py | test_stations_english_absent (write-plan, capture-intent, write-spec) | 18, all six cases | 0 | "English" -> "the user's language"; write-plan also "any language" | Unnoticed. An internal document in another language; readable and checked the same way. |
 | test_probes_language_policy.py | test_stations_english_absent (build, review, ship) | see above | 0 | same edit | Nothing lost: "stations" fails on all three. |
-| test_probes_language_policy.py | test_reviewer_nitclause_absent | 14 | 0 | reviewer.md: English, EARS and Conventional Comments dropped, one at a time; "nit" -> "important" | All unnoticed. A style point is missed, or raised too strongly and costs a fix; no defect passes. |
-| test_probes_language_policy.py | test_specminimal_ears_absent | 23 | 0 | WHEN form dropped, then the Acceptance arrow, in all three template copies | Both unnoticed. The intake check refuses a requirement without the arrow in code; the missing WHEN form is a nit. |
-| test_probes_language_policy.py | test_agents_probename_absent (both agents) | 24 | 0 | "is never named"; "named freely"; English -> the user's language | All unnoticed. Oddly named tests or docstrings in another language; the tests still run. |
+| test_probes_language_policy.py | test_reviewer_nitclause_absent | 14 | 0 | reviewer.md: English, EARS and Conventional Comments dropped, one at a time; "nit" -> "important"; "is not a finding"; every "docs-lint" renamed | All unnoticed. A style point is missed, or raised too strongly and costs a fix; no defect passes. |
+| test_probes_language_policy.py | test_specminimal_ears_absent | 23 | 0 | WHEN form dropped, "never has to" for "shall", the Acceptance arrow dropped, and "no Acceptance line needed", in all three template copies | All four unnoticed. The intake check refuses a requirement without the arrow in code; the missing WHEN form is a nit. |
+| test_probes_language_policy.py | test_agents_probename_absent (both agents) | 24 | 0 | "is never named"; "is not named" and "no probe is named"; "named freely"; English -> the user's language | All unnoticed. Oddly named tests or docstrings in another language; the tests still run. |
 
 ## Strengthened or shrunk
 
@@ -68,6 +78,8 @@ Kept: test_cjkdetector_hidden_caught, because it checks the detector the kept te
 recheck.md does not list it.
 
 ## File totals
+
+test_contract_manifest.py, not in the table, gained 5 lines with the consent check.
 
 | file | before | after |
 |---|---|---|
