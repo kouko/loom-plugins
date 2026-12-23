@@ -8,7 +8,6 @@ file name, so `/opt/homebrew/bin/go` counts as `go`.
 | Runner | Accepted command |
 |---|---|
 | go | Single file: `go test -json [-v] [-race] [-count N] [-timeout D] [-tags T] <A>`, `<A>` ending `_test.go`. Package with sibling helpers: `go test -json [-v] [-race] -count=1 [-timeout D] [-tags T] -run '^TestName$' ./<package-dir>` (use `.` for a root package), where `TestName` is declared in committed `<A>`, Go selects `<A>` for that package, no other selected file declares the same name, and its JSON result shows that test passing. |
-| unittest | `python -m unittest [-v] [-q] <A>` (pytest's python/uv/conda launchers) |
 | node | `node --test --test-reporter=junit [--experimental-strip-types] <A>` |
 | deno | `deno test --reporter=junit [-A] [--allow-*] <A>` |
 | bun | `bun test ./<A>` |
@@ -27,9 +26,8 @@ file name, so `/opt/homebrew/bin/go` counts as `go`.
 - Any other command, such as `node X.mjs` without `--test` or `mvn ...`, needs a
   reviewer confirmation, which closing review obtains.
 - Any form above may start with `env NAME=value...`. Assigning a
-  runner-configuration variable such as `GOFLAGS`, `NODE_OPTIONS` or
-  `PYTEST_ADDOPTS` is refused. An `env` option such as `env -i` is refused for a
-  `.py` or `.sh` artifact and otherwise needs a reviewer confirmation.
+  runner-configuration variable such as `GOFLAGS` or `NODE_OPTIONS` is refused. An
+  `env` option such as `env -i` needs a reviewer confirmation.
 - In the Go package form, `-run` takes the test's exact Go identifier. Go also
   discovers names such as `Test`, `Test1` and `TestΩ`, and permits an alias for
   the `testing` import. A skipped parent does not count even if a child passes.

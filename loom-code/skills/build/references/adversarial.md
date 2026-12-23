@@ -1,14 +1,11 @@
 # Adversarial — attack the change, then keep what matters
 
-The adversary attacks and reports; Build fixes.
-
 ## Which recipe to read
 
 Read the recipe the table names for every artifact type among the changed paths.
 For a type marked `none`, attack with this protocol alone and say so in the
 report. Before attacking, consult `loom-code:engineering-quality` on `tests`. An
-incomplete consultation is a blocker, not a completed attack or a no-program
-outcome.
+incomplete consultation is a blocker, not a no-program outcome.
 
 | Artifact type | Recipe file |
 |---|---|
@@ -104,24 +101,26 @@ the product is wrong, leave it unchanged and return a finding.
 
 ## Commands
 
-Build's hand-off names every program and existing test that holds a kept case,
-and `finalize-review` runs each:
+Build's hand-off names every program and existing test holding a kept case, and
+`finalize-review` runs each:
 
 ```json
 {"command": "python3 -m pytest tests/test_import.py", "artifact": "tests/test_import.py"}
 ```
 
 - A Python file that defines tests must be recorded as any supported Python
-  invocation followed by `-m pytest <artifact>`; `python3.12`, a full path,
-  `uv run` and `conda run -n <env>` all work. `finalize-review` refuses a bare
+  invocation followed by `-m pytest <artifact>` or
+  `-m unittest [-v] [-q] <artifact>`; `python3.12`, a full path, `uv run` and
+  `conda run -n <env>` all work. `finalize-review` refuses a bare
   `python3 <artifact>` run of it.
 - A pytest command names only the artifact. Its output must include the summary,
   with a passed test and none deselected; a doubled `-q` hides it.
 - A Python script without tests runs as `python3 <artifact>`, a shell script as
-  `bash <artifact>` or `sh <artifact>`. No pytest, script or shell command may
-  start with `env`.
-- For `unittest` or any other language, read [Runner commands](runner-commands.md)
-  before placing the case. For a Swift file or a completed Xcode result, read
+  `bash` or `sh <artifact>`.
+- Of these, only `unittest` may start with `env NAME=value...`; an `env` option or
+  runner-configuration variable such as `PYTEST_ADDOPTS` is refused.
+- For any other language, read [Runner commands](runner-commands.md) before
+  placing the case. For Swift or a completed Xcode result, read
   [Swift and Xcode evidence](swift-evidence.md).
 
 ## Severity

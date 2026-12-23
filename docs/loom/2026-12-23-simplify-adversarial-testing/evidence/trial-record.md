@@ -99,6 +99,7 @@ The user asked to keep iterating without piling up rules. Existing sentences are
 - Diagram (r5): 4 of 4, met; it also tried unrelated content beside a connector line. 24 lines added.
 - Causes reported on the guard case, mean: old 14.0, second version 16.0. Causes are the testers' own grouping and were not all replayed.
 - No third version was tried; the decision goes to the user.
+- These runs used the guide at 2b5313d7f. Later edits, d618155c7 and the fix that moved the `unittest` command form, changed case placement, command text and other wording, not the Attack section; the final text as a whole was not trialled again.
 - r4 included a `gh pr create` line in one trial command. It had no token; the repository's pull request list shows none was created.
 
 Decision (2026-12-23): the user accepted the second version with the bar missed by half a fault. This does not show that it finds as much as the old recipe.

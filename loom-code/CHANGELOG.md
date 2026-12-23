@@ -7,7 +7,7 @@
 - Total test lines do not grow: Build first removes duplicate or dead tests, and asks the user when there are none.
 - Build's dispatch names the one risk most worth attacking. The adversary tries both what the change wrongly lets through and what it wrongly breaks or refuses, and only summarises failed attacks.
 - Cases go straight into the repository's suite when it can collect them, so closing-review no longer has a graduation step. When no case is kept, the no-program outcome says what was found and why nothing was kept.
-- Command forms for `unittest` and other languages moved to `runner-commands.md`, which is read only when needed. The checker's results are unchanged.
+- Command forms for languages other than Python moved to `runner-commands.md`, which is read only when needed. The checker's results are unchanged.
 - A test now fails when the limit of three review rounds changes.
 - Known limit: in a small blind trial on two past changes, the new guide found slightly fewer known important faults on one: a mean of 2.0 of 3 against 2.125 for the old guide, over four runs each. On the other, both found 4 of 4 in one run each. This proves neither that it is worse nor that it is equal. It kept far fewer test lines.
 
