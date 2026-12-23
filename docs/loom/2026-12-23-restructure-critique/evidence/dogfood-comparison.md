@@ -5,7 +5,10 @@ skill and one set of cases, with the same instructions for every version, and
 were not told which version they had. Every cell holds two independent runs.
 Set 3 was written after the first failed comparison, before any fix had seen it.
 The v3 fix followed the v2 results on set 3, so for v3 those cases are not unseen;
-the agent that wrote the text was never shown any case. Limits: each agent judged five cases in one session and opened each
+the agent that wrote the text was not shown these case files, but C3, D1 and D5
+closely match scenarios in `test-prompts.json`, which it edited along with their
+expected results. Without those three, v3 differs in 2 cases against 1 for the
+base rerun. Limits: each agent judged five cases in one session and opened each
 file once; the verdicts are model judgements, so two runs per version show
 gross drift, not small differences in probability.
 

@@ -1,6 +1,7 @@
 # Restructure the critique complexity check — acceptance test evidence
 
-Tried on 2026-12-23, in a clean copy of the project at 96d843c65.
+Tried on 2026-12-23, in a clean copy of the project at d4f5043db.
+Sections 1 to 8 record the first run, at 96d843c65; the re-run is the last section.
 
 Base is 2fab64041. "S" is `loom-workflow/skills/critique/SKILL.md`, "C" is
 `references/complexity.md` beside it.
@@ -92,7 +93,7 @@ Base is 2fab64041. "S" is `loom-workflow/skills/critique/SKILL.md`, "C" is
   Both versions named nearly the same one-command alternative.
 - E4, search box. Base: REJECT twice. Current: RESHAPE and PROCEED-WITH-CAVEAT,
   so the current version is looser here and not stable.
-- Limit of the record: it says set 3 holds "cases no fix had been tuned on".
+- Limit of the record (wording corrected in e97c8a1a6): at 96d843c65 it said set 3 held "cases no fix had been tuned on".
   That was true when set 3 was written, but 19a2cff2a followed the v2 results on
   set 3, so E1 and E4 are not unseen cases for the current version.
 - My own application of the current skill. I had seen the record, so this is not
@@ -172,8 +173,10 @@ Base is 2fab64041. "S" is `loom-workflow/skills/critique/SKILL.md`, "C" is
 - No dropped qualifier or widened condition found.
 
 ## Constraints
-- `git diff --numstat` for the skill folder and `loom-workflow/tests`: +242, -332,
-  net -90 lines. For S, `references/` and the tests alone: +203, -277, net -74.
+- `git diff --numstat 2fab64041 d4f5043db` for the skill folder and
+  `loom-workflow/tests`: +279, -333, net -54 lines. For S, `references/` and the
+  tests alone: +239, -277, net -38. At 96d843c65 these were -90 and -74; the fix
+  added test lines. The constraint still holds.
 - `proposal.md` and the four mindset files: no diff.
 - Test files changed: `test_mode_modules.py`, `test_critique_compaction.py`,
   `test_release_metadata.py`. No `test_adversarial_*` file changed.
@@ -184,7 +187,46 @@ Base is 2fab64041. "S" is `loom-workflow/skills/critique/SKILL.md`, "C" is
 - important, line 5: the count holds against one base run and not the other; E4
   is looser than the base and unstable. Closing it needs the user's acceptance,
   or a further fix and comparison.
-- nit, `dogfood-comparison.md` lines 6 and 7: "cases no fix had been tuned on"
-  is no longer true for v3.
+- nit, `dogfood-comparison.md`: at 96d843c65 it said "cases no fix had been tuned
+  on", no longer true for v3. Corrected in e97c8a1a6.
 - nit, `capture-intent` lines 192 and 193: "its mindset or its
   question-by-question shape" describes the old response; harmless.
+
+## Re-run on 2026-12-23, at d4f5043db
+Fix range 96d843c65..d4f5043db: the critique test, the English and Japanese
+READMEs, the CHANGELOG entry, `last_reviewed` in `test-prompts.json`, and records
+under `docs/loom/`. `git diff --stat 96d843c65 d4f5043db` over S, `references/` and
+`loom-design/skills` is empty.
+
+- Setup: re-tested. New clean clone; the plugin installed from it into an empty
+  configuration directory, version 5.43.0, enabled; `diff -r` found the installed
+  critique folder identical to the clone's.
+- Targeted tests: the same command as above gave `53 passed in 4.95s`.
+- Package suite: run by the main agent at d4f5043db, passed in 245 s.
+- 1: carried over — S, C and the mindset files are unchanged, so the counts are too.
+- 2: carried over — C is unchanged.
+- 3: carried over — C is unchanged; the CHANGELOG now also states the mixed-change rule.
+- 4: carried over — C and the four mindset files are unchanged.
+- 5: carried over — the skill text, the cases and the verdict table are unchanged;
+  the record's only edit is its wording about set 3. Result stays partly. The user
+  was asked about C1 and E4 and answered "A" on 2026-12-23: accept the difference
+  and continue to merge.
+- 6: re-tested — applied S to all six requests of section 6 again, with the same
+  modes; the English, Japanese and Traditional Chinese READMEs state the same
+  default and named-mode rule. The caller's text is unchanged and its tests passed.
+- 7: re-tested — D5 (both views) and C3 (unproven reason) again select proposal,
+  then complexity, and end in one combined REJECT. The English and Japanese
+  READMEs and the CHANGELOG now say each survivor gets its own combined
+  conclusion, which matches S:19-23 and the Traditional Chinese README.
+- 8: re-tested — searched the final text for 89 phrases that carry the base rules
+  (22 in S, 65 in C, 2 in `NOTICE`): all present. `proposal.md` has no diff
+  from the base. `test_key_rules_and_missing_rule` now also changes or removes
+  rules in `proposal.md`, 18 changes in all, and each one makes the check fail.
+- Review finding "nothing protected `proposal.md`'s rules in tests": fixed in
+  d4f5043db; none was dismissed.
+- nit, new: `dogfood-comparison.md` now says the agent that wrote the text "was
+  never shown any case". C3, D1 and D5 are close to scenarios in the skill's
+  `test-prompts.json`, which that agent edited together with their expected
+  results. Their verdicts match base run 1. Without these three, base run 1
+  against current still differs in 2 cases, and the base rerun in 1 (D3), so line
+  5 would not hold. This supports partly.
