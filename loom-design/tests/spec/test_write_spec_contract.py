@@ -190,9 +190,8 @@ def test_principles_constrain_content_and_preserve_acceptance_order() -> None:
     assert "non-negotiable comes first" not in intake
     assert "any design decision that would breach one is not a fork you get to pick" in intake.lower()
     assert "One requirement per Acceptance line, in that order; do not merge two." in _flat(_text())
-    assert "Preserve the exact count, order, and `→ Acceptance #<n>` mapping" in _gated(
-        _section(_text(), "## Step 2 — Write the spec"), GATE_IDS[0]
-    )
+    drafting = _gated(_section(_text(), "## Step 2 — Write the spec"), GATE_IDS[0])
+    assert affirms(drafting, "Preserve", "the exact count, order, and `→ Acceptance #<n>` mapping")
 
 
 def test_gate_markers_present() -> None:
@@ -456,13 +455,14 @@ def test_engineering_spec_keeps_the_shared_limits_without_a_stop() -> None:
     intro = _flat(_section(_text(), _STEP3).split("<!-- gate:", 1)[0])
     limits = _gated(_section(_text(), "## Step 2 — Write the spec"), GATE_IDS[0])
     assert "Engineering changes skip this step entirely: no stop" in intro
-    for limit in (
-        "the exact count, order, and `→ Acceptance #<n>` mapping from the confirmed intent",
-        "Treat the intent's Out of scope as not designed, not implemented, and not verified in this change.",
-        "Do not invent an interface, control, or status presentation the confirmed intent did not authorise.",
-    ):
-        assert limit in limits, limit
-        assert limit not in _flat(_confirmation()), limit
+    assert pins_exact_sentence(
+        limits, "Treat the intent's Out of scope as not designed, not implemented, and not verified in this change."
+    )
+    assert pins_exact_sentence(
+        limits, "Do not invent an interface, control, or status presentation the confirmed intent did not authorise."
+    )
+    for drafting_rule in ("exact count, order", "Out of scope", "invent an interface"):
+        assert drafting_rule not in _flat(_confirmation()), drafting_rule
     _assert_affirmed(
         limits,
         "For an engineering spec, settle missing variant content from evidence.",
