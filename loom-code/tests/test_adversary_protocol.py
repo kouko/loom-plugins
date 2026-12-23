@@ -350,3 +350,9 @@ def test_update_weakens_no_case_and_discards_no_work() -> None:
     lets its defect pass; a discard command can destroy uncommitted work."""
     assert "never deletes, skips or weakens a case" in ADVERSARIAL_REF
     assert "never a discard command" in ADVERSARIAL_REF
+    # The adversary contract states none of these recipe and protocol rules, so
+    # a sentence there that uses their words can only repeat or contradict one.
+    rules = ("a discard command", "weakens a case", "a copy of its logic", "abuse or boundary cases",
+             "surviving mutant", "wrong type", "did not want", "under time pressure",
+             "prose temptations", "one character different")
+    assert [rule for rule in rules if rule in ADVERSARY_PROSE] == []
