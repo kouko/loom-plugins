@@ -27,13 +27,13 @@ def test_references_are_read_by_need():
     entry, baseline = rule_prose(PROVIDER / "SKILL.md"), rule_prose(PROVIDER / "references/engineering-baseline.md")
     for text, sentence in (
         (entry, "`baseline` depends on `tests` and `code-design`, and on `docs` when the work writes docs, a "
-                "SKILL.md, a reference or rule text;"),
+                "SKILL.md, an agent contract, a reference or rule text;"),
         (entry, "If a required reference or requested topic is unavailable, report what is missing and that "
                 "consultation is incomplete, and stop;"),
         (entry, "Keep the project read-only;"),
-        (baseline, "**Code without tests.** Read [`backfill-rules.md`](backfill-rules.md) before changing or "
-                   "judging code that has no tests: it covers code inherited that way (Legacy backfill) and code "
-                   "written before the flow began under the user's `tdd` skip (Code-first backfill)."),
+        (baseline, "**Code without tests, or older than its tests.** Read [`backfill-rules.md`](backfill-rules.md) before "
+                   "changing or judging such code, and before counting a compile or import failure as RED: it covers "
+                   "Legacy backfill, Code-first backfill and what such a failure proves."),
     ):
         assert pins_exact_sentence(text, sentence), sentence
 

@@ -16,14 +16,14 @@ the shared utilities first. "Looks orthogonal" is where regressions live.
 **Surface conflicts, do not average them.** When two patterns contradict,
 pick one, say why, flag the other.
 
-**Code without tests.** Read [`backfill-rules.md`](backfill-rules.md)
-before changing or judging code that has no tests: it covers code inherited
-that way (Legacy backfill) and code written before the flow began under the
-user's `tdd` skip (Code-first backfill).
+**Code without tests, or older than its tests.** Read
+[`backfill-rules.md`](backfill-rules.md) before changing or judging such code,
+and before counting a compile or import failure as RED: it covers Legacy
+backfill, Code-first backfill and what such a failure proves.
 
 **Docs and skill text.** Read [`docs-standard.md`](docs-standard.md)
-before writing docs, a SKILL.md, a reference or rule text: the reviewer
-judges that prose against it.
+before writing docs, a SKILL.md, an agent contract, a reference or rule text:
+the reviewer judges that prose against it.
 
 ## 2. Write the test
 

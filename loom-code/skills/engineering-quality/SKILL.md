@@ -25,7 +25,7 @@ The provider owns the topic-to-file mapping:
 
 | Topic | Standard |
 |---|---|
-| `baseline` | [references/engineering-baseline.md](references/engineering-baseline.md); for code without tests, as it directs, also [references/backfill-rules.md](references/backfill-rules.md) |
+| `baseline` | [references/engineering-baseline.md](references/engineering-baseline.md); in the cases its §1 names, also [references/backfill-rules.md](references/backfill-rules.md) |
 | `tests` | [references/tests-standard.md](references/tests-standard.md) |
 | `code-design` | [references/code-design-standard.md](references/code-design-standard.md) |
 | `docs` | [references/docs-standard.md](references/docs-standard.md) |
@@ -33,8 +33,8 @@ The provider owns the topic-to-file mapping:
 
 Read the selected references in full in the current caller's context, including
 the topics they depend on. `baseline` depends on `tests` and `code-design`, and
-on `docs` when the work writes docs, a SKILL.md, a reference or rule text;
-`docs` depends on `code-design`. Preserve every rule and its conditions.
+on `docs` when the work writes docs, a SKILL.md, an agent contract, a reference
+or rule text; `docs` depends on `code-design`. Preserve every rule and its conditions.
 
 If a required reference or requested topic is unavailable, report what is
 missing and that consultation is incomplete, and stop; do not claim standards

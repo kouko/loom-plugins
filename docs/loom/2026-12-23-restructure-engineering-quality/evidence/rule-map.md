@@ -13,16 +13,17 @@ requires, run in the skill's directory; for example, code only:
 
 | Consultation | References after `SKILL.md` | Base | Now | Change | Limit |
 |---|---|---|---|---|---|
-| Code only | baseline, tests, code-design (base also required docs) | 3130 | 2115 | -32.4% | 2347 |
-| `tests` | tests | 1202 | 922 | -23.3% | 1021 |
-| `code-design` | code-design | 1135 | 854 | -24.8% | 964 |
-| `docs` | docs, code-design | 1606 | 1286 | -19.9% | 1365 |
-| Code plus docs | baseline, tests, code-design, docs | 3130 | 2547 | -18.6% | 2660 |
-| `fixing` | fixing | 1040 | 794 | -23.7% | none set |
-| Whole skill | `SKILL.md` and all references | 3563 | 3501 | -1.7% | below base |
+| Code only | baseline, tests, code-design (base also required docs) | 3130 | 2122 | -32.2% | 2347 |
+| Code only, when `backfill-rules.md` applies | the same plus backfill-rules | 3130 | 2334 | -25.4% | 2347 |
+| `tests` | tests | 1202 | 924 | -23.1% | 1021 |
+| `code-design` | code-design | 1135 | 856 | -24.6% | 964 |
+| `docs` | docs, code-design | 1606 | 1288 | -19.8% | 1365 |
+| Code plus docs | baseline, tests, code-design, docs | 3130 | 2554 | -18.4% | 2660 |
+| `fixing` | fixing | 1040 | 796 | -23.5% | none set |
+| Whole skill | `SKILL.md` and all references | 3563 | 3508 | -1.5% | below base |
 
-Not in the rows: work on code without tests also reads `backfill-rules.md`
-(212 words), and an assessment also reads `existing-code-assessment.md` (309).
+Not in the rows: code plus docs when `backfill-rules.md` (212 words) applies too
+reads 2766 (-11.6%); an assessment also reads `existing-code-assessment.md` (309).
 
 ## Total lines
 
@@ -41,9 +42,9 @@ Not in the rows: work on code without tests also reads `backfill-rules.md`
 |---|---|
 | Frontmatter; mode selection paragraph | Verbatim, same place |
 | Topics by caller role; reviewer lenses | Verbatim, same place |
-| Topic-to-file table | Verbatim; the `baseline` row also names `backfill-rules.md` for code without tests, as the baseline directs |
+| Topic-to-file table | Verbatim; the `baseline` row also names `backfill-rules.md`, in the cases the baseline's §1 names |
 | "Read the selected references in full in the current caller's context, including references needed to follow their rules" | Rewritten: "including the topics they depend on", followed by the list |
-| "`baseline` depends on `tests`, `code-design` and `docs`" | Rewritten: `tests` and `code-design` always; `docs` when the work writes docs, a SKILL.md, a reference or rule text. The condition is the base's own, from baseline §5 item 9 |
+| "`baseline` depends on `tests`, `code-design` and `docs`" | Rewritten: `tests` and `code-design` always; `docs` when the work writes docs, a SKILL.md, an agent contract, a reference or rule text. The condition is the base's own: baseline §5 item 9, plus the agent contracts the docs standard's introduction names |
 | "`docs` on `code-design`" | Kept |
 | "Preserve every rule and its conditions." | Verbatim |
 | Missing reference or topic: report what is missing, consultation incomplete; do not claim full retrieval | Kept, plus "and stop", which spells out the base's "Otherwise supply …": nothing was supplied when incomplete |
@@ -69,7 +70,7 @@ Not in the rows: work on code without tests also reads `backfill-rules.md`
 | §2 REFACTOR | §4, verbatim |
 | §2 False-green diagnostic; Narrow exemptions | §2, verbatim |
 | §2 Legacy backfill; Code-first backfill | `backfill-rules.md`, byte for byte (checked with `cmp`) |
-| (reading those two paragraphs, automatic in the base) | §1 "Code without tests": read them before changing or judging code that has no tests; both cases are named |
+| (reading those two paragraphs, automatic in the base) | §1 "Code without tests, or older than its tests": read them before changing or judging such code, and before counting a compile or import failure as RED. That covers untested code, code backfilled earlier or in the change under review, and any test-first work whose RED is such a failure |
 | §3 Read and follow the fixing standard before any fix | §5, verbatim |
 | §3 "§1 and §2 still apply, except where it says not to force a test" | §5, "§1 to §4 still apply, except …": the old §1 and §2 now sit in §1 to §4 (their backfill trigger is in §1). The working rules in those sections had no exception in the base and gain none: the exception names only forcing a test |
 | §3 Never fix a failure you cannot reproduce, and what to do instead | §5, verbatim |
@@ -80,7 +81,7 @@ Not in the rows: work on code without tests also reads `backfill-rules.md`
 | §5.3 Surgical changes | §3, verbatim |
 | §5.6 Test rules, read before writing a test; §5.8 Prose-pin tests follow §5 | §2, merged: "Test rules live in `tests-standard.md`, prose-pin rules in its §5." The reading obligation is verbatim |
 | §5.7 Fail loud | §6, verbatim |
-| §5.9 Docs and skill text | §1, verbatim |
+| §5.9 Docs and skill text | §1, verbatim, plus "an agent contract", which the docs standard's introduction names: the base read that standard always, so its scope now has to be in the condition |
 
 "Simplicity first" and GREEN both stay in full: the first bounds the whole
 solution, the second the step that makes one test pass.
@@ -125,7 +126,7 @@ reading obligation, the two lenses with their scoring, and "stated only here".
 ## agents/implementer.md
 
 "including all its dependencies" gained "(`docs` only when the task writes docs,
-a SKILL.md, a reference or rule text)", the entry's condition.
+a SKILL.md, an agent contract, a reference or rule text)", the entry's condition.
 
 ## Tests
 
@@ -142,8 +143,7 @@ a SKILL.md, a reference or rule text)", the entry's condition.
 
 ## Unmapped clauses
 
-None found. One change of reach to know about: "A compile or import failure
-proves only that an interface is missing" sits inside the Code-first backfill
-paragraph and moved with it, so ordinary test-first work no longer reads it.
-There, `tests-standard.md` §1 still applies: a test that cannot fail for the
-behaviour it names is a finding.
+None found, and no moved rule lost a reader who needs it. "A compile or import
+failure proves only that an interface is missing" moved with the Code-first
+backfill paragraph; the baseline sends an implementer there before counting such
+a failure as RED.
