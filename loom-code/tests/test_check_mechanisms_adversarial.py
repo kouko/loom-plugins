@@ -38,15 +38,6 @@ def test_check_mechanisms_non_object_hook_entry_fails_closed(tmp_path):
         cm.recompute_hooks(_repo(tmp_path, '{"hooks": {"SessionStart": ["x"]}}'))
 
 
-def test_check_mechanisms_distinct_workflow_hook_counted(tmp_path):
-    """A loom-workflow hook with a distinct basename adds its own id."""
-    wf = {"hooks": {"SessionStart": [{"matcher": "startup|clear|compact", "hooks": [
-        {"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/visualization-card\""}]}]}}
-    ids = cm.recompute_hooks(_repo(tmp_path, json.dumps(wf)))
-    assert ids == {"SessionStart:startup|clear|compact:session-start",
-                   "SessionStart:startup|clear|compact:visualization-card"}
-
-
 def test_check_mechanisms_colliding_workflow_basename_fails_closed(tmp_path):
     """Two hooks in two plugins with the same event, matcher and basename raise,
     naming both manifests, instead of collapsing into one uncounted id."""

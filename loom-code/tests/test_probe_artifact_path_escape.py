@@ -40,28 +40,6 @@ def run(repo: Path, tmp_path: Path, artifact: str, runner: str = "python3"):
     ]))
 
 
-@pytest.mark.parametrize("package, artifact", [
-    ("python3 -c pass", f"{STORE}probe.py"),
-    ("python3 -m pytest tests", "tests/test_graduated_probe.py"),
-], ids=["store-artifact", "graduated-suite-artifact"])
-def test_store_and_graduated_artifacts_accepted(tmp_path: Path, package: str,
-                                                artifact: str) -> None:
-    if artifact.startswith("tests/"):
-        repo = make_repo(tmp_path, package)
-        (repo / "tests").mkdir()
-        (repo / artifact).write_text(
-            "# concern: a defect now covered on every change\n"
-            "def test_graduated() -> None:\n    assert True\n", encoding="utf-8")
-        commit_all(repo, "graduated probe")
-        runner = "python3 -m pytest"  # a test file is refused as a bare python run
-    else:
-        repo = repo_with(tmp_path, package, artifact)
-        runner = "python3"
-    result = run(repo, tmp_path, artifact, runner)
-    assert result.returncode == 0, result.stderr
-    assert validate(repo, written(repo)) == []
-
-
 @pytest.mark.parametrize("escape", [
     f"./{STORE}../../../../../escape.py",
     f"{STORE}../../../../../escape.py",

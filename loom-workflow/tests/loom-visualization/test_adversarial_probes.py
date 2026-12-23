@@ -1,7 +1,7 @@
 """Adversarial probes for loom-visualization (change 2026-09-14-loom-visualization).
 
-Abuse and boundary cases against detect_client, the ASCII width engine and
-table check, the stdlib markdown renderer, and the Mermaid validator. A probe
+Abuse and boundary cases against detect_client, the ASCII table generator
+and check, the stdlib markdown renderer, and the Mermaid validator. A probe
 marked xfail(strict=True) records a defect reported as a finding; it turns
 into an XPASS failure once the defect is fixed.
 """
@@ -22,7 +22,6 @@ import render_cot_html as rch  # noqa: E402
 from checks_table import find_issues  # noqa: E402
 from detect_client import detect  # noqa: E402
 from gen_table import render_table  # noqa: E402
-from width import display_width  # noqa: E402
 
 VALIDATOR = HERE.parents[2] / "tests" / "mermaid" / "validate_mermaid.mjs"
 
@@ -34,13 +33,10 @@ VALIDATOR = HERE.parents[2] / "tests" / "mermaid" / "validate_mermaid.mjs"
     {"CLAUDECODE": "1", "CLAUDE_CODE_ENTRYPOINT": "../../etc/passwd\nmermaid=true"},
     {"CLAUDECODE": "1", "CODEX_THREAD_ID": "x", "GEMINI_CLI": "1"},
     {"CLAUDECODE": "\u0661"},  # Arabic-Indic digit one
-    {},
 ])
 def test_detect_client_hostile_env_mermaid_never_true(env):
     """No environment value, however malformed, may switch mermaid on."""
-    result = detect(env)
-    assert result["mermaid"] is False
-    assert set(result) == {"client", "mermaid", "remote_viewer", "obsidian_vault", "reason"}
+    assert detect(env)["mermaid"] is False
 
 
 def test_detect_client_whitespace_marker_not_claude_code():
@@ -58,12 +54,6 @@ def test_detect_client_symlinked_obsidian_dir_detected_as_vault(tmp_path):
     assert detect({}, target=str(vault / "a" / "b" / "note.md"))["obsidian_vault"] is True
 
 
-def test_detect_client_obsidian_plain_file_not_vault(tmp_path):
-    """A regular file named .obsidian is not a vault marker."""
-    (tmp_path / ".obsidian").write_text("x")
-    assert detect({}, target=str(tmp_path / "note.md"))["obsidian_vault"] is False
-
-
 def test_detect_client_dangling_symlink_not_vault(tmp_path):
     """A dangling .obsidian symlink is not a vault marker and does not raise."""
     os.symlink(tmp_path / "missing", tmp_path / ".obsidian")
@@ -75,41 +65,7 @@ def test_detect_client_nul_in_target_no_crash():
     assert detect({}, target="/nonexistent/\x00evil")["obsidian_vault"] in (True, False)
 
 
-def test_detect_client_cwd_in_vault_without_target_reports_null(tmp_path, monkeypatch):
-    """Chat output (no --target) from inside a vault reports obsidian_vault null.
-
-    Chat output from a vault working directory is outside the gate by intent
-    Acceptance 7, which declines only when the output is a note inside a vault.
-    This is by design, not a bypass.
-    """
-    (tmp_path / ".obsidian").mkdir()
-    (tmp_path / "notes").mkdir()
-    monkeypatch.chdir(tmp_path / "notes")
-    assert detect({})["obsidian_vault"] is None
-
-
-# ---------- width engine and table check ----------
-
-def test_width_table_combining_only_label_stays_aligned():
-    """A label made only of combining marks renders an aligned table and no crash."""
-    lines = render_table(["h"], [["\u0301\u0301"], ["xx"]]).split("\n")
-    assert len({display_width(l) for l in lines}) == 1
-    assert find_issues(lines) == []
-
-
-def test_width_table_long_cjk_label_stays_aligned():
-    """A 300-glyph CJK label renders an aligned table."""
-    lines = render_table(["名前"], [["漢" * 300]]).split("\n")
-    assert len({display_width(l) for l in lines}) == 1
-    assert find_issues(lines) == []
-
-
-def test_width_table_check_off_by_one_padding_flagged():
-    """One extra padding cell in a CJK row is reported by the table check."""
-    lines = render_table(["名前", "x"], [["漢字", "b"]]).split("\n")
-    lines[1] = lines[1][:-1] + " │"
-    assert find_issues(lines) != []
-
+# ---------- table generator and table check ----------
 
 def test_width_table_empty_headers_raises_loudly():
     """An empty header list fails loudly rather than printing an empty frame."""

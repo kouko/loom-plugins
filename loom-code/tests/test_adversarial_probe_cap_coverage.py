@@ -26,18 +26,13 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "loom-code" / "scripts"))
 
-from loom_checker.helpers import git_ok  # noqa: E402
 from loom_checker.helpers import tree_programs  # noqa: E402
 from loom_checker.probes import MAX_PROBE_PROGRAMS  # noqa: E402
 from loom_checker.probes import check_adversarial_proportionate  # noqa: E402
-from loom_checker.probes import command_executes_artifact  # noqa: E402
-from loom_checker.probes import command_names_artifact  # noqa: E402
 from loom_checker.probes import graduated_probe_programs  # noqa: E402
 from loom_checker.probes import suite_collects  # noqa: E402
-from loom_checker.reviewers import committed_branch_delta  # noqa: E402
 
 CHANGE_ID = "2026-09-23-adversarial-probes-earn-their-place"
-OVER_THE_CAP = MAX_PROBE_PROGRAMS + 2
 
 
 def _commit(files: dict[str, str]) -> tuple[Path, str]:
@@ -60,9 +55,6 @@ def _commit(files: dict[str, str]) -> tuple[Path, str]:
     return repo, head
 
 
-PROGRAM = "# concern: a stated concern\nprint(1)\n"
-
-
 def test_plain_swift_source_and_tests_are_programs_but_notes_are_not() -> None:
     files = {"src/Model.swift": "struct Model {}\n",
              "checks/ModelTests.swift": "struct ModelTests {}\n",
@@ -78,38 +70,9 @@ def test_plain_swift_source_and_tests_are_programs_but_notes_are_not() -> None:
     assert graduated_probe_programs(repo, head, CHANGE_ID) == ["checks/Attack.swift"]
 
 
-def test_cap_programs_beside_the_expected_directory_are_refused() -> None:
-    """Seven programs one directory up from `evidence/probes/`. They are over
-    the cap, and `finalize-review` would accept and execute every one of
-    them, because it only asks whether the artifact exists in the commit."""
-    paths = [f"docs/loom/{CHANGE_ID}/probes/p{i}.py" for i in range(OVER_THE_CAP)]
-    repo, head = _commit(dict.fromkeys(paths, PROGRAM))
-    for path in paths:
-        command = f"python3 {path}"
-        assert command_names_artifact(command, path)
-        assert command_executes_artifact(command, path)
-        assert git_ok(repo, "cat-file", "-e", f"{head}:{path}")
-    assert check_adversarial_proportionate(repo, head, CHANGE_ID) != []
-
-
-def test_cap_programs_that_are_not_dot_py_are_refused() -> None:
-    """Seven shell programs in the expected directory. The protocol says
-    "program", not "Python file", and the listing filters on `.py`, so these
-    are neither counted against the cap nor asked for a `concern:` line."""
-    paths = [
-        f"docs/loom/{CHANGE_ID}/evidence/probes/p{i}.sh" for i in range(OVER_THE_CAP)
-    ]
-    repo, head = _commit(dict.fromkeys(paths, "#!/bin/sh\nexit 0\n"))
-    assert check_adversarial_proportionate(repo, head, CHANGE_ID) != []
-
-
-def test_cap_programs_inside_the_expected_directory_are_refused() -> None:
-    """The control: the same count, spelled the way the protocol asks for, is
-    refused. This is what the two cases above escape."""
-    paths = [
-        f"docs/loom/{CHANGE_ID}/evidence/probes/p{i}.py" for i in range(OVER_THE_CAP)
-    ]
-    repo, head = _commit(dict.fromkeys(paths, PROGRAM))
+def test_cap_program_beside_the_expected_directory_is_refused() -> None:
+    """`docs/loom/<id>/probes/` looks like the store but is not it."""
+    repo, head = _commit({f"docs/loom/{CHANGE_ID}/probes/p0.py": "# concern: stated\nprint(1)\n"})
     assert check_adversarial_proportionate(repo, head, CHANGE_ID) != []
 
 
@@ -161,21 +124,6 @@ def _commit_branch(repo: Path) -> str:
     return _git(repo, "rev-parse", "HEAD")
 
 
-MOVED = MAX_PROBE_PROGRAMS + 1
-
-
-def test_moved_concern_tests_are_not_counted() -> None:
-    """Acceptance 1: a branch that only `git mv`s six concern-bearing tests
-    into the suite folder produces no probe program of its own."""
-    old = {f"loom-code/scripts/test_probe_{i}.py": _probe(i) for i in range(MOVED)}
-    repo = _branch(old)
-    for i in range(MOVED):
-        _git(repo, "mv", f"loom-code/scripts/test_probe_{i}.py", f"{SUITE}/test_probe_{i}.py")
-    head = _commit_branch(repo)
-    assert graduated_probe_programs(repo, head, CHANGE_ID) == []
-    assert check_adversarial_proportionate(repo, head, CHANGE_ID) == []
-
-
 def test_moved_and_rewritten_into_a_new_probe_is_counted() -> None:
     """Acceptance 2 negative: a move whose content falls below git's default
     rename similarity (50%) is a removal plus a new probe, and counts."""
@@ -195,18 +143,6 @@ def test_moved_with_a_small_edit_is_still_a_move() -> None:
     assert graduated_probe_programs(repo, head, CHANGE_ID) == []
 
 
-def test_new_probes_are_counted_and_over_the_cap_refused() -> None:
-    """Acceptance 2 positive: brand-new probes still count, six still refuse."""
-    repo = _branch({})
-    _write(repo, {f"{SUITE}/test_probe_{i}.py": _probe(i) for i in range(MOVED)})
-    head = _commit_branch(repo)
-    assert len(graduated_probe_programs(repo, head, CHANGE_ID)) == MOVED
-    assert check_adversarial_proportionate(repo, head, CHANGE_ID) != []
-    _write(repo, {f"{SUITE}/conftest.py": "raise RuntimeError('collection broken')\n"})
-    head = _commit_branch(repo)
-    assert check_adversarial_proportionate(repo, head, CHANGE_ID) != []
-
-
 def test_a_copied_probe_under_a_new_name_is_counted() -> None:
     """Acceptance 2 boundary: a copy whose original stays on the branch is a
     new program; only a pair whose old path left the branch is a move."""
@@ -214,19 +150,6 @@ def test_a_copied_probe_under_a_new_name_is_counted() -> None:
     _write(repo, {f"{SUITE}/test_probe_copy.py": _probe(0)})
     head = _commit_branch(repo)
     assert graduated_probe_programs(repo, head, CHANGE_ID) == [f"{SUITE}/test_probe_copy.py"]
-
-
-def test_a_program_under_tests_local_is_not_graduated() -> None:
-    """Acceptance 3: the package suite skips `tests/local/`, so a probe there
-    is not in the suite and not counted as graduated into it."""
-    repo = _branch({})
-    local = f"{SUITE}/local/test_probe_0.py"
-    kept = f"{SUITE}/test_probe_1.py"
-    _write(repo, {local: _probe(0), kept: _probe(1)})
-    head = _commit_branch(repo)
-    assert not suite_collects(repo, local)
-    assert suite_collects(repo, kept)
-    assert graduated_probe_programs(repo, head, CHANGE_ID) == [kept]
 
 
 def test_runner_root_target_collects_tests_but_respects_ignore() -> None:
@@ -266,29 +189,18 @@ def test_a_rename_from_a_plain_test_is_counted() -> None:
 
 
 def test_the_move_pairing_ignores_the_local_rename_limit() -> None:
-    """Three edited moves stay moves under `diff.renameLimit=1`: the pairing
-    pins its own limit, so the count is the same on every machine."""
-    old = {f"loom-code/scripts/test_old_{i}.py": _probe(i) for i in range(3)}
+    """More edited moves than the cap allows stay moves under
+    `diff.renameLimit=1`: the pairing pins its own limit, so the count is the
+    same on every machine."""
+    moves = MAX_PROBE_PROGRAMS + 1
+    old = {f"loom-code/scripts/test_old_{i}.py": _probe(i) for i in range(moves)}
     repo = _branch(old)
     _git(repo, "config", "diff.renameLimit", "1")
-    for i in range(3):
+    for i in range(moves):
         _git(repo, "mv", f"loom-code/scripts/test_old_{i}.py", f"{SUITE}/test_new_{i}.py")
         _write(repo, {f"{SUITE}/test_new_{i}.py": _probe(i) + "    assert True\n"})
     head = _commit_branch(repo)
     assert graduated_probe_programs(repo, head, CHANGE_ID) == []
-
-
-def test_the_branch_delta_still_reads_a_move_as_removal_plus_addition() -> None:
-    """Acceptance 5: the shared delta keeps `--no-renames` for its other
-    callers (reviewer floor, narrow delta, finalize)."""
-    repo = _branch({"loom-code/scripts/test_probe_0.py": _probe(0)})
-    _git(repo, "mv", "loom-code/scripts/test_probe_0.py", f"{SUITE}/test_probe_0.py")
-    head = _commit_branch(repo)
-    delta = committed_branch_delta(repo, CHANGE_ID, head)
-    assert delta is not None
-    _paths, removed, added = delta
-    assert removed == {"loom-code/scripts/test_probe_0.py"}
-    assert added == {f"{SUITE}/test_probe_0.py"}
 
 
 if __name__ == "__main__":

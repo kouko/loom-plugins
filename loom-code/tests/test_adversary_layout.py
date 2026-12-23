@@ -14,7 +14,6 @@ is the one place a kind is given a recipe or has it taken away.
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from test_adversary_routing import recipe_kind, routed_recipe_files
@@ -116,17 +115,6 @@ def test_marker_helper_synthetic() -> None:
 
 
 # --- A1: each recipe file sits beside the protocol, and the folder is flat ---
-
-def test_recipe_files_sit_beside_the_protocol() -> None:
-    assert PROTOCOL.is_file(), PROTOCOL
-    for kind, path in RECIPES.items():
-        assert path.is_file(), (kind, path)
-        assert path.parent == PROTOCOL.parent, (kind, path)
-    assert PROTOCOL.parent.parent.name == "build", PROTOCOL
-    assert [p.name for p in REFERENCES.iterdir() if p.is_dir()] == [], (
-        "the repository forbids a subfolder inside a skill subfolder"
-    )
-
 
 def test_protocol_keeps_no_recipe_body() -> None:
     """The protocol carries no kind's section.

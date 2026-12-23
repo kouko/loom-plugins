@@ -60,66 +60,35 @@ def test_bare_script_rule_line_continued_fence_flagged() -> None:
     assert checker.find_bare_script_paths(text) != []
 
 
-def test_bare_script_rule_capitalised_prose_not_flagged() -> None:
-    """Case-insensitive matching turns ordinary prose that names a language
-    before a folder into a command hit; prose is not a command."""
-    text = (
-        "The bundled Python scripts/ folder holds the helpers.\n"
-        "Bash scripts/ live beside the skill.\n"
-    )
-    assert checker.find_bare_script_paths(text) == []
-
-
 # --- boundary attempts the rule survives ------------------------------------
 
-@pytest.mark.parametrize(
-    "line",
-    [
-        "python3 <skill-dir>/scripts/x.py",
-        "python3 ${CLAUDE_SKILL_DIR}/scripts/x.py",
-        "python3 loom-code/scripts/loom_checker.py",
-        "pytest scripts/test_x.py",
-        "ssh scripts/host",
-        "zsh scripts/x.sh",
-        "my-python scripts/x.py",
-    ],
-    ids=["skill-dir", "env-var", "plugin-rel", "pytest", "ssh", "zsh", "hyphen"],
-)
-def test_bare_script_rule_anchored_or_other_tool_not_flagged(line: str) -> None:
-    assert checker.find_bare_script_paths(line + "\n") == []
-
 
 @pytest.mark.parametrize(
     "line",
-    ["uv run scripts/x.py", "node scripts/x.js", "python3 scripts\\x.py"],
-    ids=["uv-run", "node", "backslash-sep"],
+    ["uv run scripts/x.py", "node scripts/x.js", "python3 scripts\\x.py",
+     "zsh scripts/x.sh", "my-python scripts/x.py", "python3 loom-code/scripts/loom_checker.py",
+     "The bundled Python scripts/ folder holds the helpers.",
+     "Bash scripts/ live beside the skill."],
+    ids=["uv-run", "node", "backslash-sep", "zsh", "hyphen", "plugin-rel",
+         "prose-python", "prose-bash"],
 )
 def test_bare_script_rule_out_of_contract_runner_not_flagged(line: str) -> None:
-    """Contract boundary (python/python3/bash/sh on `scripts/`): other runners
-    and Windows separators are outside it today. A widening of the rule is
-    expected to update this test."""
+    """Contract boundary (python/python3/bash/sh on `scripts/`): other runners,
+    Windows separators, repo-relative paths and capitalised prose are outside
+    it today. A widening of the rule is expected to update this test."""
     assert checker.find_bare_script_paths(line + "\n") == []
-
-
-def test_bare_script_scan_python_docstring_outside_scope(tmp_path: Path) -> None:
-    """Scope boundary: only `.md` runtime prose is scanned. A bundled script's
-    usage docstring with a bare path is not reported."""
-    script = tmp_path / "loom-workflow/skills/s/scripts/tool.py"
-    script.parent.mkdir(parents=True)
-    script.write_text('"""Usage:\n    python3 scripts/tool.py <in>\n"""\n', encoding="utf-8")
-    assert checker.scan_bare_script_paths(tmp_path) == []
 
 
 def test_bare_script_scan_skill_template_and_agent_in_scope(tmp_path: Path) -> None:
     """Nested skill templates, skill-local agent prompts, loom-code agents and
-    plugin references are all scanned."""
+    plugin references are all scanned; a bundled script's docstring is not."""
     rels = [
         "loom-workflow/skills/v/templates/01-x.md",
         "loom-workflow/skills/d/agents/prompt.md",
         "loom-code/agents/worker.md",
         "loom-workflow/references/r.md",
     ]
-    for rel in rels:
+    for rel in [*rels, "loom-workflow/skills/v/scripts/tool.py"]:
         path = tmp_path / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("x\npython3 scripts/x.py\n", encoding="utf-8")

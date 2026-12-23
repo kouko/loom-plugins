@@ -1,14 +1,13 @@
-"""Adversary probe: a batch-2 file still asserts a prose phrase is present.
+"""Adversary probe: a pruned test file asserts skill or agent prose is present.
 
-A test that loops over a tuple of multi-word phrases and asserts each one is
-`in` the prose is a phrase pin in loop form: rewording the prose turns it red.
-The batch-2 census could not see this form before 822af596, and the override rows for these files
-say "no sentence asserted present".
+A test that asserts a multi-word phrase is `in` the prose, in a loop or through
+a frontmatter helper, turns red when the prose is only reworded.
 
-concern: a residual positive phrase pin survives in one of the 26 batch-2 files, hidden from the census by its loop form.
+concern: a positive phrase pin returns to a pruned test file, hidden from the census by its loop form or by a helper.
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 from pathlib import Path
 
@@ -53,15 +52,39 @@ BATCH_2 = [
 ]
 
 
-def test_loop_phrase_pins_synthetic_affirmative_and_negated() -> None:
-    """The scan flags a positive loop pin and ignores the negated (absence) form."""
-    positive = 'def t():\n    for p in ("steps six govern", "x"):\n        assert p in TEXT\n'
-    negated = 'def t():\n    for p in ("steps six govern", "x"):\n        assert p not in TEXT\n'
-    assert ctf.loop_pin_lines(positive) == [3]
-    assert ctf.loop_pin_lines(negated) == []
-
-
 def test_batch2_files_after_prune_carry_no_loop_phrase_pin() -> None:
     """None of the pruned batch-2 files asserts a multi-word phrase present in a loop."""
     found = {rel: ctf.loop_pin_lines((REPO / rel).read_text(encoding="utf-8")) for rel in BATCH_2}
     assert {rel: lines for rel, lines in found.items() if lines} == {}
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split()).casefold()
+
+
+def _body_pins(source: str, text: str) -> list[tuple[int, str]]:
+    headings = [_flat(line) for line in text.splitlines() if line.lstrip().startswith("#")]
+    return [
+        (node.lineno, node.left.value)
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.Compare) and isinstance(node.ops[0], ast.In)
+        and isinstance(node.left, ast.Constant) and isinstance(node.left.value, str)
+        and ctf._prose_literal(node.left.value) and _flat(node.left.value) in _flat(text)
+        and not any(_flat(node.left.value) in heading for heading in headings)
+    ]
+
+
+@pytest.mark.parametrize("test_file, sources", [
+    ("loom-workflow/tests/skill-retro/test_prompts_parseable.py",
+     ("loom-workflow/skills/skill-retro/agents/prompt-failure-analysis.md",
+      "loom-workflow/skills/skill-retro/agents/prompt-success-analysis.md")),
+    ("tests/test_loom_plugin_install_layout.py", ("loom-code/skills/write-plan/SKILL.md",)),
+])
+def test_file_reading_prose_through_a_helper_asserts_no_body_sentence(test_file, sources) -> None:
+    """No `in` assertion holds a prose literal that occurs in the body it reads, headings aside."""
+    sample = "## How the checker runs\nRun the checker first.\n"
+    assert _body_pins('assert "Run the checker first" in body', sample) == [(1, "Run the checker first")]
+    assert _body_pins('assert "How the checker runs" in body', sample) == []
+    text = "\n".join((REPO / name).read_text(encoding="utf-8") for name in sources)
+    pins = _body_pins((REPO / test_file).read_text(encoding="utf-8"), text)
+    assert not pins, pins

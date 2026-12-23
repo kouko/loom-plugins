@@ -47,6 +47,13 @@ def test_mixed_cjk_jp_en_table_lines_share_one_display_width():
     assert len(widths) == 1, f"lines misaligned: {sorted(widths)}"
 
 
+@pytest.mark.parametrize("label", ["\u0301\u0301", "漢" * 300], ids=["combining-only", "300-wide"])
+def test_table_zero_width_or_long_label_stays_aligned(label):
+    out = render_table(["h"], [[label], ["xx"]])
+    assert len({display_width(line) for line in out.split("\n")}) == 1
+    assert analyze(out)[1] == []
+
+
 def test_gen_table_multiline_cell_stays_aligned():
     # One CJK cell spans 2 physical lines; its neighbor is single-line.
     headers = ["項目", "說明"]

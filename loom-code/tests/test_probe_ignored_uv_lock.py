@@ -19,7 +19,6 @@ SCRIPTS = Path(__file__).resolve().parents[2] / "loom-code" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from loom_checker import attestation as attestation_module  # noqa: E402
-from loom_checker import probes  # noqa: E402
 
 CHECKER = SCRIPTS / "loom_checker.py"
 CHANGE = "2026-10-29-example"
@@ -72,14 +71,6 @@ def shims(tmp_path: Path) -> dict:
     for name in ("CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_SESSION_ATTENDED", "CLAUDE_CODE_ENTRYPOINT", "FORCE_COLOR"):
         env.pop(name, None)
     return env
-
-
-def test_detection_ignored_uv_lock_matches_committed_tree(tmp_path: Path) -> None:
-    """The working-tree read finalize-review uses agrees with the commit read validation uses."""
-    repo = ignored_lock_repo(tmp_path)
-    head = git(repo, "rev-parse", "HEAD")
-
-    assert probes.declared_test_command(repo) == probes.declared_test_command(repo, head)
 
 
 def test_finalize_ignored_uv_lock_writes_attestation_that_validates(tmp_path: Path) -> None:

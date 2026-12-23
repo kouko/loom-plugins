@@ -46,16 +46,6 @@ def _crate(root: Path, manifest: str) -> None:
     (root / "Cargo.toml").write_text(manifest, encoding="utf-8")
 
 
-def test_cargoRow_declaredDirMainTarget_accepted(tmp_path: Path) -> None:
-    """A declared path-less target backed by tests/<name>/main.rs is parsed and collected."""
-    _crate(tmp_path, MANIFEST)
-    _commit(tmp_path, "fixture")
-
-    route, row = adversarial_route("cargo test --test bar", ARTIFACT, tmp_path)
-
-    assert (route, row and row.name) == ("parsed", "cargo test")
-
-
 def test_cargoRow_manifestAndTargetFile_readAtValidatedSha(tmp_path: Path) -> None:
     """Cargo.toml and the tests/<name>/main.rs it resolves to come from the
     validated revision, whatever the working tree holds."""
@@ -63,7 +53,8 @@ def test_cargoRow_manifestAndTargetFile_readAtValidatedSha(tmp_path: Path) -> No
     validated = _commit(tmp_path, "fixture")
     (tmp_path / "Cargo.toml").write_text(BARE_MANIFEST, encoding="utf-8")
     shutil.rmtree(tmp_path / "tests/bar")
-    assert adversarial_route("cargo test --test bar", ARTIFACT, tmp_path)[0] == "parsed"
+    route, row = adversarial_route("cargo test --test bar", ARTIFACT, tmp_path)
+    assert (route, row and row.name) == ("parsed", "cargo test")
     _commit(tmp_path, "drop the target")
     assert adversarial_route("cargo nextest run --test bar", ARTIFACT, tmp_path)[0] == "not-accepted"
     assert adversarial_route("cargo nextest run --test bar", ARTIFACT, tmp_path,

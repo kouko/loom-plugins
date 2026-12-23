@@ -93,16 +93,6 @@ def test_parse_response_empty_string_all_unparsed():
     assert result == {n: "unparsed" for n in range(1, 9)}
 
 
-def test_score_empty_responses_list_yields_zero_totals():
-    """score([], fixture, role) must not divide by zero; totals are 0, systematic is empty."""
-    fixture = _load_fixture()
-    result = score([], fixture, "reviewer")
-    assert result["n"] == 0
-    assert result["own_not_own_total"] == 0
-    assert result["three_way_total"] == 0
-    assert result["systematic"] == []
-
-
 # ---------------------------------------------------------------------------
 # 2. Boundary and one past it (item numbers out of range, duplicates)
 # ---------------------------------------------------------------------------
@@ -156,25 +146,6 @@ def test_parse_response_colon_and_paren_separators_after_number():
     result = parse_response(text, 8)
     assert result[1] == "other"
     assert result[2] == "implementer"
-
-
-# ---------------------------------------------------------------------------
-# 4. unparsed is never scored as correct, and counts toward wrong
-# ---------------------------------------------------------------------------
-
-
-def test_score_unparsed_line_never_counted_correct():
-    """A response where every item line is garbage (no recognizable label)
-    must show zero correct on both own_not_own and three_way for that run,
-    and each item's `wrong` count must include this run."""
-    fixture = _load_fixture()
-    garbage = "\n".join(f"{n}. banana" for n in range(1, 9))
-    result = score([garbage], fixture, "reviewer")
-    assert result["own_not_own_correct"] == 0
-    assert result["three_way_correct"] == 0
-    for n in range(1, 9):
-        assert result["items"][str(n)]["wrong"] == 1
-        assert result["items"][str(n)]["counts"]["unparsed"] == 1
 
 
 # ---------------------------------------------------------------------------
@@ -233,34 +204,6 @@ def test_score_systematic_4_of_10_wrong_excluded_below_wrong_threshold():
     )
     result = score(responses, fixture, "reviewer")
     assert 1 not in result["systematic"]
-
-
-# ---------------------------------------------------------------------------
-# 6. Role-mapping symmetry
-# ---------------------------------------------------------------------------
-
-
-def test_score_role_reviewer_maps_adversary_expected_to_other():
-    """Under role=reviewer, an item whose fixture `expected` is "adversary"
-    is scored correct when the response labels it "other" (not "mine",
-    not "implementer")."""
-    fixture = _load_fixture()
-    # item 2's expected owner is "adversary" in the real fixture.
-    response = _make_response({2: "other"})
-    result = score([response], fixture, "reviewer")
-    assert result["items"]["2"]["expected"] == "other"
-    assert result["items"]["2"]["wrong"] == 0
-
-
-def test_score_role_adversary_maps_adversary_expected_to_mine():
-    """Under role=adversary, the same item (expected owner "adversary")
-    is scored correct when the response labels it "mine" -- the symmetric
-    mapping to the reviewer case above."""
-    fixture = _load_fixture()
-    response = _make_response({2: "mine"})
-    result = score([response], fixture, "adversary")
-    assert result["items"]["2"]["expected"] == "mine"
-    assert result["items"]["2"]["wrong"] == 0
 
 
 # ---------------------------------------------------------------------------

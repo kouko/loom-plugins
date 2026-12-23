@@ -171,6 +171,8 @@ def test_description_accounting_excludes_bodies_and_other_metadata() -> None:
 def test_description_block_scalar_keeps_text_after_blank_line() -> None:
     text = "---\nname: example\ndescription: |\n  First part.\n\n  Hidden part.\n\nversion: 1\n---\n"
     assert _render_description(text) == "First part. Hidden part."
+    # The same when the description is the last frontmatter key.
+    assert _render_description(text.replace("\nversion: 1\n", "")) == "First part. Hidden part."
 
 
 def test_candidate_has_exactly_one_router_per_loom_plugin() -> None:

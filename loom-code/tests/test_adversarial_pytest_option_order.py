@@ -14,13 +14,6 @@ from loom_checker import probes
 ARTIFACT = "tests/probe.py"
 
 
-def test_command_executes_artifact_valued_option_before_file_accepted() -> None:
-    """A real runner option with a value before the file still runs the file."""
-    assert probes.command_executes_artifact(
-        "python3 -m pytest -p no:cacheprovider tests/probe.py", ARTIFACT
-    )
-
-
 @pytest.mark.parametrize("command", [
     "python3 -m pytest --deselect tests/probe.py tests/other.py",
     "python3 -m pytest --ignore tests/probe.py tests/other.py",

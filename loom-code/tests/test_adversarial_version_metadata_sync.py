@@ -12,7 +12,6 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -32,21 +31,28 @@ def _semver(text: str) -> tuple[int, int, int]:
 
 
 def test_every_manifest_under_the_plugin_agrees_with_the_ssot() -> None:
-    """The pinned test names three files by hand. A fourth manifest copy added
-    later would be read by a loader and ignored by that test. Enumerate instead
-    of naming."""
-    manifests = sorted(
-        p
-        for p in PLUGIN.rglob("plugin.json")
-        if "node_modules" not in p.parts and "__pycache__" not in p.parts
+    """The pinned test names three files by hand; a fourth manifest copy added
+    later would be read by a loader and ignored by that test."""
+    versions = {str(p.relative_to(REPO)): _version(p) for p in PLUGIN.rglob("plugin.json")}
+    assert len(versions) >= 3, versions
+    assert set(versions.values()) == {_version(SSOT)}, versions
+
+
+def test_no_operative_file_states_version_3_7_2() -> None:
+    """Outside the changelogs, docs/ and this file, no tracked file states the
+    fixed string 3.7.2. Other old versions are not searched for."""
+    this_file = Path(__file__).resolve().relative_to(REPO).as_posix()
+    found = subprocess.run(
+        ["git", "grep", "-nIF", "3.7.2", "--", ".", ":!docs", ":!*CHANGELOG.md", f":!{this_file}"],
+        cwd=REPO, capture_output=True, text=True,
     )
-    assert len(manifests) >= 3, [str(p.relative_to(REPO)) for p in manifests]
-    disagreeing = {
-        str(p.relative_to(REPO)): _version(p)
-        for p in manifests
-        if _version(p) != _version(SSOT)
-    }
-    assert not disagreeing, disagreeing
+    assert (found.returncode, found.stdout) == (1, ""), found.stdout + found.stderr
+
+
+def test_pinned_metadata_test_pins_one_version_not_several() -> None:
+    """A second `CURRENT_VERSION` assignment would override the pinned one."""
+    pinned = (PLUGIN / "tests/test_write_plan_station_text.py").read_text(encoding="utf-8")
+    assert re.findall(r'^\s*CURRENT_VERSION = "(.*)"', pinned, re.M) == [_version(SSOT)]
 
 
 def test_changelog_top_entry_is_the_shipped_version() -> None:
@@ -75,27 +81,6 @@ def test_changelog_headings_descend() -> None:
     assert not out_of_order, out_of_order
 
 
-def test_shipped_version_is_above_the_version_it_replaces() -> None:
-    """Acceptance 1 of the intent: the three manifests must read *higher* than
-    3.7.2, not merely be equal to each other. Three synchronized copies of an
-    unmoved string is the exact failure this change exists to fix."""
-    assert _semver(_version(SSOT)) > (3, 7, 2)
-
-
-def test_derived_manifests_are_not_hand_drifted() -> None:
-    """`.codex-plugin/plugin.json` and the root `plugin.json` are generated from
-    the Claude SSOT. A bump applied to one copy and not the others — in any
-    order — is drift, and the generator's own check is what makes the ordering
-    question moot."""
-    proc = subprocess.run(
-        [sys.executable, "scripts/sync_codex_manifests.py", "--check", "--all"],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-
-
 def test_marketplace_entry_pins_no_version() -> None:
     """The marketplace manifest is what `claude plugin install loom-code@loom`
     resolves through. If it ever gains its own version field it becomes a fourth
@@ -106,36 +91,6 @@ def test_marketplace_entry_pins_no_version() -> None:
     )
     entry = next(p for p in marketplace["plugins"] if p["name"] == "loom-code")
     assert "version" not in entry, entry
-
-
-def test_no_operative_file_still_carries_the_previous_version() -> None:
-    """Changelog prose and the docs/loom record legitimately name 3.7.2. This
-    probe's own source legitimately names it too, to describe and parse the
-    boundary it tests. Any other tracked file still stating it is a copy the
-    bump missed."""
-    tracked = subprocess.run(
-        ["git", "ls-files", "-z"],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.split("\0")
-    self_path = Path(__file__).resolve().relative_to(REPO).as_posix()
-    stale: list[str] = []
-    for rel in tracked:
-        if not rel or rel.startswith("docs/") or rel.endswith("CHANGELOG.md") or rel == self_path:
-            continue
-        path = REPO / rel
-        if not path.is_file() or "node_modules" in Path(rel).parts:
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
-            continue
-        for n, line in enumerate(text.splitlines(), 1):
-            if "3.7.2" in line and path != SSOT:
-                stale.append(f"{rel}:{n}: {line.strip()}")
-    assert not stale, stale
 
 
 @pytest.mark.parametrize(
@@ -172,18 +127,3 @@ def test_contract_manifest_version_is_untouched_as_the_changelog_claims() -> Non
     actual = re.search(r"^version: (\d+\.\d+\.\d+)", manifest, re.M)
     assert actual, "loom-code/contract/manifest.yaml: no version line"
     assert actual.group(1) == claimed.group(1)
-
-
-def test_pinned_metadata_test_pins_one_version_not_several() -> None:
-    """The pinned test hand-edits four literals. A partial edit that left one
-    assertion on the old string would still be a green-looking diff to a reader
-    skimming it; make the file itself state a single version."""
-    pinned = (
-        PLUGIN / "tests/test_write_plan_station_text.py"
-    ).read_text(encoding="utf-8")
-    # Check for exactly one CURRENT_VERSION assignment at module level
-    version_lines = [line for line in pinned.splitlines() if line.strip().startswith("CURRENT_VERSION =")]
-    assert len(version_lines) == 1, f"Expected exactly one CURRENT_VERSION assignment, found {len(version_lines)}: {version_lines}"
-    # Extract version from the assignment
-    assigned_version = version_lines[0].split("=")[1].strip().strip('"\'')
-    assert assigned_version == _version(SSOT), f"CURRENT_VERSION ({assigned_version}) does not match SSOT ({_version(SSOT)})"

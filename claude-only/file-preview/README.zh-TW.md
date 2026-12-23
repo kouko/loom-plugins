@@ -6,7 +6,7 @@ Read this in: [English](README.md) | [日本語](README.ja.md) | **繁體中文*
 
 > Claude Code 的 mod：Claude 回覆內文與檔案工具列中的檔案路徑可以點擊，點一下就在對話旁邊預覽該檔案。
 
-**Version**：0.2.4 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：0.2.5 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 功能
 

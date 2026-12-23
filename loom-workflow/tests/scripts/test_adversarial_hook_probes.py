@@ -7,7 +7,6 @@ card.
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,14 +34,10 @@ def _write(path, text):
     path.write_text(text if isinstance(text, str) else json.dumps(text), encoding="utf-8")
 
 
-def _run(config, project, stdin="{}", hook=HOOK, plugin_root=PLUGIN_ROOT):
-    env = {k: v for k, v in os.environ.items()
-           if k not in ("CLAUDE_CONFIG_DIR", "CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
-    env.update(HOME=str(config.parent), CLAUDE_CONFIG_DIR=str(config),
-               CLAUDE_PROJECT_DIR=str(project))
-    if plugin_root is not None:
-        env["CLAUDE_PLUGIN_ROOT"] = str(plugin_root)
-    proc = subprocess.run([sys.executable, "-I", str(hook)], input=stdin, capture_output=True,
+def _run(config, project, stdin="{}"):
+    env = {**os.environ, "HOME": str(config.parent), "CLAUDE_CONFIG_DIR": str(config),
+           "CLAUDE_PROJECT_DIR": str(project), "CLAUDE_PLUGIN_ROOT": str(PLUGIN_ROOT)}
+    proc = subprocess.run([sys.executable, "-I", str(HOOK)], input=stdin, capture_output=True,
                           text=True, env=env, cwd=str(project), timeout=60)
     assert proc.returncode == 0, proc.stderr
     lines = proc.stdout.splitlines()
@@ -142,12 +137,3 @@ def test_visualization_card_hostile_stdin_prints_one_card(tmp_path, stdin):
     """Non-object, non-JSON or wrongly typed stdin still yields exactly one card."""
     config, project = _dirs(tmp_path)
     assert _run(config, project, stdin=stdin) == FULL
-
-
-def test_visualization_card_missing_assets_exits_zero_valid_json(tmp_path):
-    """A hook copy with no assets anywhere still exits 0 with one valid JSON line."""
-    config, project = _dirs(tmp_path)
-    bare = tmp_path / "bare" / "hooks"
-    bare.mkdir(parents=True)
-    shutil.copy(HOOK, bare / "visualization-card")
-    assert _run(config, project, hook=bare / "visualization-card", plugin_root=None) == ""

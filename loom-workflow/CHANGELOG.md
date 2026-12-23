@@ -4,6 +4,10 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.43.1] — 2026-12-23 — Remove duplicate and dead adversarial tests
+
+- Adversarial tests that duplicated another test or could not fail were removed. Behaviour and guidance are unchanged.
+
 ## [5.43.0] — 2026-12-23 — critique checks complexity in judging order
 
 - critique: one complexity check now reads 1,310 words (`SKILL.md` plus `references/complexity.md`) instead of at least 2,625. The four design principles are stated in short form there; a full mindset file is opened only when the short form does not settle the case, and naming one is no longer required.

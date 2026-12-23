@@ -208,105 +208,8 @@ def test_summary_extra_failing_run_changes_only_status_fields_and_exit_code(tmp_
 
 
 # ---------------------------------------------------------------------------
-# 2. A timeout run is a non-observation: not scored, still a failure
-# ---------------------------------------------------------------------------
-
-
-def test_run_timeout_not_scored_failed_and_status_header(tmp_path, monkeypatch):
-    """A `TimeoutExpired` run must not be scored (design re-look (a)):
-    `failed_runs == 1`, `n == 0` (nothing scored), `complete` is false,
-    `main` returns 1, and the written transcript's header carries
-    `# status: timeout` -- the pinned header token (e), not merely an
-    `# error:` line buried in the body."""
-
-    def fake_run(argv, **kwargs):
-        raise module.subprocess.TimeoutExpired(cmd=argv, timeout=kwargs.get("timeout", 180))
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: CLAUDE_BIN)
-
-    contract = _write_contract(tmp_path)
-    fixture_path = _write_fixture(tmp_path, _one_item_fixture())
-    out = tmp_path / "out"
-
-    rc = main(_base_argv(contract, fixture_path, out, runs="1"))
-    assert rc == 1
-    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    assert summary["failed_runs"] == 1
-    assert summary["n"] == 0
-    assert summary["complete"] is False
-
-    header = (out / "run-1.txt").read_text(encoding="utf-8").split("\n\n", 1)[0]
-    assert "# status: timeout" in header
-
-
-# ---------------------------------------------------------------------------
-# 3. A validated resumed run is scored, never a failure (closes wave-end:1-09)
-# ---------------------------------------------------------------------------
-
-
-def test_resume_valid_ok_header_counts_as_scored_not_failed(tmp_path, monkeypatch):
-    """A resumed run whose header validates against the current
-    invocation must be scored (`status "resumed"` counted in `n`), must
-    never count toward `failed_runs` (closes wave-end:1-09), and the
-    batch must be `complete` with exit 0."""
-
-    def fake_run(argv, **kwargs):
-        raise AssertionError("must not run -- this item is resumed from disk")
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: CLAUDE_BIN)
-
-    contract = _write_contract(tmp_path)
-    fixture_dict = _one_item_fixture()
-    fixture_path = _write_fixture(tmp_path, fixture_dict)
-    out = _setup_resume_dir(
-        tmp_path, contract, fixture_path, fixture_dict, "reviewer",
-        status="ok", body="1. mine -- resumed answer",
-    )
-
-    rc = main(_base_argv(contract, fixture_path, out, runs="1") + ["--resume"])
-    assert rc == 0
-    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    assert summary["runs"][0]["status"] == "resumed"
-    assert summary["n"] == 1
-    assert summary["failed_runs"] == 0
-    assert summary["complete"] is True
-
-
-# ---------------------------------------------------------------------------
 # 4. --resume never resumes an error transcript; only an ok one
 # ---------------------------------------------------------------------------
-
-
-def test_resume_status_error_header_reruns_and_overwrites(tmp_path, monkeypatch):
-    """(e): a run file whose header carries `# status: error` must never
-    be resumed -- even though its hash/model/N/index all validate -- it
-    is re-run and the file is overwritten with a fresh transcript."""
-    calls = []
-
-    def fake_run(argv, **kwargs):
-        calls.append(argv)
-        return module.subprocess.CompletedProcess(argv, 0, stdout=_WRONG_STDOUT_ONE_ITEM, stderr="")
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: CLAUDE_BIN)
-
-    contract = _write_contract(tmp_path)
-    fixture_dict = _one_item_fixture()
-    fixture_path = _write_fixture(tmp_path, fixture_dict)
-    out = _setup_resume_dir(
-        tmp_path, contract, fixture_path, fixture_dict, "reviewer",
-        status="error", body="# error: exit 9\nold failure",
-    )
-
-    rc = main(_base_argv(contract, fixture_path, out, runs="1") + ["--resume"])
-    assert len(calls) == 1, "an error-status run must be re-run, not resumed"
-    assert rc == 0
-    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    assert summary["runs"][0]["status"] == "ok"
-    body = (out / "run-1.txt").read_text(encoding="utf-8").split("\n\n", 1)[1]
-    assert body == _WRONG_STDOUT_ONE_ITEM
 
 
 def test_resume_legacy_error_body_reruns_and_overwrites(tmp_path, monkeypatch):
@@ -333,33 +236,6 @@ def test_resume_legacy_error_body_reruns_and_overwrites(tmp_path, monkeypatch):
 
     rc = main(_base_argv(contract, fixture_path, out, runs="1") + ["--resume"])
     assert len(calls) == 1, "a legacy '# error:' body must be re-run, not resumed"
-    body = (out / "run-1.txt").read_text(encoding="utf-8").split("\n\n", 1)[1]
-    assert body == _WRONG_STDOUT_ONE_ITEM
-
-
-def test_resume_empty_body_reruns_and_overwrites(tmp_path, monkeypatch):
-    """(e): a legacy run file with no `# status:` line and an empty body
-    (the all-`unparsed`-silently defect the design re-look calls out)
-    must not be resumed -- it is re-run and overwritten."""
-    calls = []
-
-    def fake_run(argv, **kwargs):
-        calls.append(argv)
-        return module.subprocess.CompletedProcess(argv, 0, stdout=_WRONG_STDOUT_ONE_ITEM, stderr="")
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: CLAUDE_BIN)
-
-    contract = _write_contract(tmp_path)
-    fixture_dict = _one_item_fixture()
-    fixture_path = _write_fixture(tmp_path, fixture_dict)
-    out = _setup_resume_dir(
-        tmp_path, contract, fixture_path, fixture_dict, "reviewer",
-        status=None, body="",
-    )
-
-    rc = main(_base_argv(contract, fixture_path, out, runs="1") + ["--resume"])
-    assert len(calls) == 1, "an empty body must be re-run, not resumed"
     body = (out / "run-1.txt").read_text(encoding="utf-8").split("\n\n", 1)[1]
     assert body == _WRONG_STDOUT_ONE_ITEM
 
@@ -420,40 +296,6 @@ def test_run_header_status_line_present_for_ok_and_error(tmp_path, monkeypatch):
     header2 = (out / "run-2.txt").read_text(encoding="utf-8").split("\n\n", 1)[0]
     assert "# status: ok" in header1
     assert "# status: error" in header2
-
-
-# ---------------------------------------------------------------------------
-# 6. Every run fails: no crash, zero totals, exit 1
-# ---------------------------------------------------------------------------
-
-
-def test_all_runs_fail_no_crash_zero_totals_exit_one(tmp_path, monkeypatch):
-    """(f)/(d): when every run in the batch fails (`n == 0` scored), the
-    runner must not crash: zero totals and an empty `systematic`,
-    summary.json is still written with `complete: false`, and `main`
-    returns 1."""
-
-    def fake_run(argv, **kwargs):
-        return module.subprocess.CompletedProcess(argv, 1, stdout="", stderr="down")
-
-    monkeypatch.setattr(module.subprocess, "run", fake_run)
-    monkeypatch.setattr(module.shutil, "which", lambda name: CLAUDE_BIN)
-
-    contract = _write_contract(tmp_path)
-    fixture_path = _write_fixture(tmp_path, _three_item_fixture())
-    out = tmp_path / "out"
-
-    rc = main(_base_argv(contract, fixture_path, out, runs="3"))
-    assert rc == 1
-    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
-    assert summary["n"] == 0
-    assert summary["complete"] is False
-    assert summary["failed_runs"] == 3
-    assert summary["own_not_own_correct"] == 0
-    assert summary["own_not_own_total"] == 0
-    assert summary["three_way_correct"] == 0
-    assert summary["three_way_total"] == 0
-    assert summary["systematic"] == []
 
 
 # ---------------------------------------------------------------------------

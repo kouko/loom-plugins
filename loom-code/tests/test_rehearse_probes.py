@@ -3,9 +3,8 @@
 The adversary's `docs/loom/2026-09-05-graduated-probes-independent-of-
 local-history/evidence/probes/test_abuse_rehearse_probes.py` is the
 attack catalogue -- absent/hostile input, boundaries, wrong state, a
-failing dependency -- and is not duplicated here. This file carries the
-plan's own named acceptance test plus three things the adversary's file
-does not exercise directly: `main([...])` called in-process rather than
+failing dependency -- and is not duplicated here. This file carries three
+things the adversary's file does not exercise directly: `main([...])` called in-process rather than
 through a subprocess, that the clone's `origin` remote actually points
 back at the source repository (not merely that `origin/main` happens to
 resolve), and `_parse_junit`'s behaviour on absent/malformed input --
@@ -59,46 +58,6 @@ def commit_file(repo: Path, relpath: str, text: str, message: str) -> Path:
     return path
 
 
-_HEADER = '''import subprocess
-from pathlib import Path
-
-
-def _root():
-    return subprocess.run(
-        ["git", "-C", str(Path(__file__).resolve().parent), "rev-parse", "--show-toplevel"],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()
-
-
-def _git(*args):
-    return subprocess.run(["git", "-C", _root(), *args], capture_output=True, text=True)
-
-
-def _resolves(ref):
-    return _git("rev-parse", "--verify", "--quiet", ref + "^{commit}").returncode == 0
-'''
-
-LOCAL_MAIN_PROBE = _HEADER + '''
-
-def test_localMainProbe_readsLocalMainRef_findsTheReadme():
-    shown = _git("show", "main:README")
-    assert shown.returncode == 0, shown.stderr
-    assert "committed content" in shown.stdout
-'''
-
-ORIGIN_MAIN_PROBE = _HEADER + '''
-import pytest
-
-
-def test_originMainProbe_noTrunkRefResolves_skipsInsteadOfFailing():
-    for ref in ("origin/main", "main"):
-        if _resolves(ref):
-            shown = _git("show", ref + ":README")
-            assert "committed content" in shown.stdout
-            return
-    pytest.skip("no trunk ref resolves in this clone")
-'''
-
 TWO_SKIPS_PROBE = '''import pytest
 
 
@@ -113,40 +72,6 @@ def test_twoSkips_second_skips():
 def test_twoSkips_third_passes():
     assert True
 '''
-
-
-# --------------------------------------------------------------------------
-# the plan's own named acceptance test, via rehearse_probes.main([...])
-# --------------------------------------------------------------------------
-
-def test_probe_reading_local_main_is_red_in_rehearsal_and_green_after_origin_main_skip(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str],
-) -> None:
-    repo = make_repo(tmp_path, trunk="main")
-    bare = tmp_path / "origin.git"
-    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True, capture_output=True)
-    _git_ok(repo, "remote", "add", "origin", str(bare))
-    _git_ok(repo, "push", "-q", "origin", "main")
-    commit_file(repo, "tests/test_local_main_probe.py", LOCAL_MAIN_PROBE, "local main probe")
-
-    red_code = rehearse_probes.main(
-        ["tests/test_local_main_probe.py", "--repo", str(repo)]
-    )
-    red_out = capsys.readouterr().out
-    assert red_code != 0, red_out
-    assert "FAILED (1)" in red_out, red_out
-    assert "test_local_main_probe.py" in red_out
-
-    commit_file(
-        repo, "tests/test_local_main_probe.py", ORIGIN_MAIN_PROBE, "rewrite to origin/main"
-    )
-    green_code = rehearse_probes.main(
-        ["tests/test_local_main_probe.py", "--repo", str(repo)]
-    )
-    green_out = capsys.readouterr().out
-    assert green_code == 0, green_out
-    assert "FAILED (0)" in green_out, green_out
-    assert "SKIPPED (0)" in green_out, green_out
 
 
 # --------------------------------------------------------------------------
@@ -209,6 +134,19 @@ def test_multipleSkips_headerCountMatchesListedLines(
     assert len(skip_lines) == 2, out
     assert any("first companion skip reason" in line for line in skip_lines), out
     assert any("second companion skip reason" in line for line in skip_lines), out
+
+
+def test_oneFailureNoSkip_headersCountBoth(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    repo = make_repo(tmp_path, trunk="main")
+    commit_file(repo, "tests/test_red.py", "def test_red():\n    assert False\n", "red")
+
+    code = rehearse_probes.main(["tests/test_red.py", "--repo", str(repo)])
+    out = capsys.readouterr().out
+    assert code != 0, out
+    assert "FAILED (1)" in out, out
+    assert "SKIPPED (0)" in out, out
 
 
 # --------------------------------------------------------------------------

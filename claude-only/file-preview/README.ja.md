@@ -6,7 +6,7 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 
 > Claude Code の mod：Claude の返答やファイル系ツールの行に出てくるファイルパスがクリックでき、クリックすると会話の横でそのファイルをプレビューできます。
 
-**Version**：0.2.4 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：0.2.5 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## できること
 

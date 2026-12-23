@@ -91,14 +91,6 @@ def go_attestation(tmp_path: Path) -> tuple[Path, dict]:
 
 # --- Acceptance 1 -----------------------------------------------------------
 
-def test_go_parsed_probe_finalized_and_validated(tmp_path: Path) -> None:
-    repo, attestation = go_attestation(tmp_path)
-    execution = adversarial(attestation)
-    assert (execution["evidence"], execution["passed"]) == ("parsed", 1)
-    assert "confirmation" not in execution
-    assert validate(repo, attestation) == []
-
-
 def test_go_package_probe_finalized_and_validated_with_sibling_helpers(
     tmp_path: Path, monkeypatch,
 ) -> None:
@@ -130,6 +122,8 @@ def test_go_package_probe_finalized_and_validated_with_sibling_helpers(
 
 def test_parsed_evidence_zero_passed_invalid(tmp_path: Path) -> None:
     repo, attestation = go_attestation(tmp_path)
+    assert "confirmation" not in adversarial(attestation)
+    assert validate(repo, attestation) == []
     for forged in ({"passed": 0}, {"passed": True}, {"evidence": None}):
         execution = adversarial(attestation)
         original = dict(execution)

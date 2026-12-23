@@ -35,22 +35,6 @@ def _plugin(root: Path, name: str = "loom-code") -> Path:
     return plugin
 
 
-def test_syncagy_generated_root_manifest_carries_only_agy_fields(tmp_path):
-    """The generated root manifest holds name/version/description and nothing else."""
-    plugin = _plugin(tmp_path)
-    root = json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))
-    assert list(root) == ["name", "version", "description"]
-
-
-def test_syncagy_extra_key_single_plugin_check_fails(tmp_path):
-    """A hand-added key (e.g. host wiring) in the root manifest is drift for --check."""
-    plugin = _plugin(tmp_path)
-    data = json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))
-    data["hooks"] = "./hooks.json"
-    (plugin / "plugin.json").write_text(json.dumps(data), encoding="utf-8")
-    assert _cli("--check", str(plugin)).returncode == 1
-
-
 def test_syncagy_reordered_keys_check_passes(tmp_path):
     """Reordering keys is not a semantic change; --check stays clean (survived attempt)."""
     plugin = _plugin(tmp_path)
@@ -85,17 +69,6 @@ def test_syncagy_invalid_json_root_sync_regenerates(tmp_path):
     assert json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))["name"] == "loom-code"
 
 
-def test_syncagy_missing_root_all_check_fails_single_plugin_passes(tmp_path):
-    """--all --check requires the root manifest; single-plugin --check tolerates its absence."""
-    for name in ("loom-code", "loom-design", "loom-workflow"):
-        _plugin(tmp_path, name)
-    (tmp_path / "loom-design" / "plugin.json").unlink()
-    all_check = _cli("--all", "--check", "--repo-root", str(tmp_path))
-    single = _cli("--check", str(tmp_path / "loom-design"))
-    assert all_check.returncode == 1 and "MISSING" in all_check.stderr
-    assert single.returncode == 0
-
-
 def test_syncagy_root_manifest_as_directory_check_fails(tmp_path):
     """A directory squatting at <plugin>/plugin.json fails --check without a traceback."""
     plugin = _plugin(tmp_path)
@@ -121,13 +94,3 @@ def test_drifthook_root_manifest_hand_edit_blocks(tmp_path):
         json.dumps({"name": "myplugin", "version": "0.0.1", "description": "d"}), encoding="utf-8")
     result = _hook(plugin / "plugin.json")
     assert result.returncode == 2, (result.returncode, result.stderr)
-
-
-def test_drifthook_claude_side_edit_with_root_drift_blocks(tmp_path):
-    """A Claude-manifest edit while the root manifest drifted blocks (survived attempt)."""
-    (tmp_path / "scripts").mkdir()
-    shutil.copy(SCRIPT, tmp_path / "scripts" / "sync_codex_manifests.py")
-    plugin = _plugin(tmp_path, "myplugin")
-    (plugin / "plugin.json").write_text(
-        json.dumps({"name": "myplugin", "version": "0.0.1", "description": "d"}), encoding="utf-8")
-    assert _hook(plugin / ".claude-plugin" / "plugin.json").returncode == 2

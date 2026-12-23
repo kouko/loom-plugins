@@ -104,8 +104,9 @@ def test_missing_transcript_still_emits():
     assert emitted({"hook_event_name": "UserPromptSubmit"}) == ("UserPromptSubmit", ANCHOR)
 
 
-def test_machine_artifact_clause_kept():
-    event, text = emitted({"hook_event_name": "SessionStart", "source": "resume"})
+@pytest.mark.parametrize("source", ["resume", "compact"])
+def test_machine_artifact_clause_kept(source):
+    event, text = emitted({"hook_event_name": "SessionStart", "source": source})
     assert event == "SessionStart"
     assert "machine-facing artifacts (brief/verdict/commit) keep their own language" in text
 

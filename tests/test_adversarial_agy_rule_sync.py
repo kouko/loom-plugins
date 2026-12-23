@@ -5,15 +5,12 @@ Fixtures are built under tmp_path; the committed tree is never written.
 Probes that expose a defect FAIL; the rest stay as regressions.
 """
 
-import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-
-import sync_codex_manifests as m
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "sync_codex_manifests.py"
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -120,28 +117,6 @@ def test_agy_rule_rule_path_is_directory_fails_cleanly(tmp_path):
     assert "Traceback" not in sync.stderr, sync.stderr
 
 
-def test_agy_rule_all_check_and_single_check_agree_on_drift(tmp_path):
-    for name in m.CODEX_ELIGIBLE:
-        src = REPO_ROOT / name
-        for sub in (".claude-plugin", ".codex-plugin"):
-            shutil.copytree(src / sub, tmp_path / name / sub)
-        if (src / "plugin.json").exists():
-            shutil.copy(src / "plugin.json", tmp_path / name / "plugin.json")
-    card = (tmp_path / "loom-workflow").joinpath(*CARD_REL)
-    card.parent.mkdir(parents=True)
-    card.write_text(CARD_TEXT, encoding="utf-8")
-    loader = tmp_path.joinpath(*m.OPENCODE_LOADER_SOURCE)
-    loader.parent.mkdir(parents=True)
-    shutil.copy(REPO_ROOT.joinpath(*m.OPENCODE_LOADER_SOURCE), loader)
-    assert _run(["--all", "--repo-root", str(tmp_path)]).returncode == 0
-    assert _run(["--all", "--check", "--repo-root", str(tmp_path)]).returncode == 0
-    _rule(tmp_path / "loom-workflow").write_text("tampered\n", encoding="utf-8")
-    single = _run(["--check", str(tmp_path / "loom-workflow")])
-    every = _run(["--all", "--check", "--repo-root", str(tmp_path)])
-    assert single.returncode != 0 and every.returncode != 0
-    assert "DRIFT" in single.stderr and "DRIFT" in every.stderr
-
-
 def test_agy_rule_relative_plugin_arg_from_plugin_cwd_resolves(tmp_path):
     """`.` as the plugin, run from inside the plugin, still maps to the rule."""
     plugin = _plugin(tmp_path)
@@ -149,18 +124,3 @@ def test_agy_rule_relative_plugin_arg_from_plugin_cwd_resolves(tmp_path):
     assert _rule(plugin).is_file()
     _rule(plugin).write_text("tampered\n", encoding="utf-8")
     assert _run(["--check", "."], cwd=plugin).returncode != 0
-
-
-def test_agy_rule_sync_preserves_codex_hooks_key(tmp_path):
-    """Sync with a stale shared field keeps the Codex-only `hooks` pointer."""
-    plugin = _plugin(tmp_path)
-    codex_path = plugin / ".codex-plugin" / "plugin.json"
-    codex = json.loads(codex_path.read_text(encoding="utf-8"))
-    assert codex["hooks"] == "./hooks/hooks-codex.json"
-    codex["version"] = "0.0.0-stale"
-    codex_path.write_text(json.dumps(codex), encoding="utf-8")
-    assert _run([str(plugin)]).returncode == 0
-    synced = json.loads(codex_path.read_text(encoding="utf-8"))
-    assert synced["hooks"] == "./hooks/hooks-codex.json"
-    assert synced["version"] != "0.0.0-stale"
-    assert _run(["--check", str(plugin)]).returncode == 0

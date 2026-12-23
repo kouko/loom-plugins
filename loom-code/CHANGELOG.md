@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.120.1] — 2026-12-23 — Remove duplicate and dead adversarial tests
+
+- Adversarial tests that duplicated another test or could not fail were removed. Behaviour and guidance are unchanged.
+
 ## [3.120.0] — 2026-12-23 — Follow the rename to `second-opinion`
 
 - The contract manifest and the `external-review` README now name the loom-workflow skill `second-opinion`, which was `independent-advisor` before loom-workflow 5.42.0.

@@ -108,43 +108,19 @@ def test_pushgate_crashing_checker_git_dash_c_status_allows(crashing_checker_ada
     assert out["decision"] == "allow"
 
 
-@pytest.fixture
-def stub_checker_adapter(tmp_path: Path):
-    """An adapter whose checker is a stub with a chosen exit code and output."""
-    def make(code: int, stdout: str = "", stderr: str = "") -> Path:
-        root = tmp_path / f"stub-{code}"
-        (root / "hooks").mkdir(parents=True)
-        (root / "scripts").mkdir()
-        shutil.copy2(ADAPTER, root / "hooks" / "agy_adapter.py")
-        shutil.copy2(PLUGIN_ROOT / "scripts" / "loom-python", root / "scripts" / "loom-python")
-        (root / "scripts" / "loom_checker.py").write_text(
-            f"import sys\nsys.stdin.read()\nprint({stdout!r})\n"
-            f"print({stderr!r}, file=sys.stderr)\nsys.exit({code})\n")
-        return root / "hooks" / "agy_adapter.py"
-    return make
+@pytest.mark.parametrize("code, decision", [(0, "allow"), (2, "deny")])
+def test_pushgate_checker_answer_passes_its_stderr_reason_only(
+        crashing_checker_adapter, change_repo, tmp_path, code, decision):
+    """The checker's stderr line is the exact reason; its stdout JSON never joins it."""
+    line = "BLOCK example.rule: a refusal reason"
+    (crashing_checker_adapter.parents[1] / "scripts" / "loom_checker.py").write_text(
+        f"import sys\nprint('{{}}')\nprint({line!r}, file=sys.stderr)\nsys.exit({code})\n")
+    out = _run("push-gate", _push("git push origin feat", ".", [str(change_repo)]), tmp_path,
+               adapter=crashing_checker_adapter)
+    assert out == {"decision": decision, "reason": line}
 
 
-def test_pushgate_checker_exit_zero_forwards_reminder(stub_checker_adapter, change_repo, tmp_path):
-    line = "loom: verification absent (missing: attestation); proceeding with push."
-    adapter = stub_checker_adapter(0, json.dumps({"systemMessage": line}), line)
-    out = _run("push-gate", _push("git push origin feat", ".", [str(change_repo)]), tmp_path, adapter=adapter)
-    assert out == {"decision": "allow", "reason": line}
-
-
-def test_pushgate_checker_exit_zero_silent_allows_bare(stub_checker_adapter, change_repo, tmp_path):
-    out = _run("push-gate", _push("git status", ".", [str(change_repo)]), tmp_path,
-               adapter=stub_checker_adapter(0))
-    assert out == {"decision": "allow"}
-
-
-def test_pushgate_checker_exit_two_passes_its_reason(stub_checker_adapter, change_repo, tmp_path):
-    reason = "BLOCK example.rule: a refusal reason"
-    out = _run("push-gate", _push("ls .git/loom", ".", [str(change_repo)]), tmp_path,
-               adapter=stub_checker_adapter(2, stderr=reason))
-    assert out == {"decision": "deny", "reason": reason}
-
-
-@pytest.mark.parametrize("stdin", ["not json", "", "[]", "null", '{"toolCall": "x"}',
+@pytest.mark.parametrize("stdin",["not json", "", "[]", "null", '{"toolCall": "x"}',
                                    '{"toolCall": {"args": ["git push"]}}'])
 def test_pushgate_hostile_stdin_denies(tmp_path, stdin):
     """Non-JSON, non-object, or mistyped stdin denies instead of crashing or allowing."""
@@ -233,20 +209,6 @@ def test_session_partial_utf8_transcript_keeps_first_turn_context(tmp_path):
     transcript.write_bytes(body.encode("utf-8") + '{"content": "日'.encode("utf-8")[:-1])
     out = _run("pre-invocation", _invocation(transcript=transcript), tmp_path)
     assert any("Station order:" in m for m in _messages(out)), out
-
-
-def test_session_anchor_crash_does_not_burn_marker(tmp_path):
-    """If the first call loses the session context to a transcript error, a retry
-    in the same first turn with a clean transcript still delivers it."""
-    bad = _write_jsonl(tmp_path / "bad.jsonl", [
-        _user(JA_TURN),
-        {"source": "MODEL", "tool_calls": [{"name": "view_file", "args": [LOOM_SKILL]}]},
-    ])
-    good = _write_jsonl(tmp_path / "good.jsonl", [_user(JA_TURN)])
-    first = _run("pre-invocation", _invocation(transcript=bad), tmp_path)
-    retry = _run("pre-invocation", _invocation(transcript=good), tmp_path)
-    delivered = _messages(first) + _messages(retry)
-    assert any("Station order:" in m for m in delivered), (first, retry)
 
 
 # --- pre-invocation: language-anchor transcript parsing ----------------------

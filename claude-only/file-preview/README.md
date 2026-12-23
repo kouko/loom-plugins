@@ -6,7 +6,7 @@ Read this in: **English** | [日本語](README.ja.md) | [繁體中文](README.zh
 
 > A Claude Code mod: file paths in Claude's reply and in file tool rows are clickable, and clicking one previews the file beside the conversation.
 
-**Version**: 0.2.4 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
+**Version**: 0.2.5 · **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins) · **License**: MIT
 
 ## What it does
 
