@@ -41,7 +41,7 @@ tools:               # user-invoked, or raised by a station on a mechanical cond
   - {name: loom-interactive-diagram, owner: loom-workflow}
   - {name: skill-retro,    owner: loom-workflow}
   - {name: git-memory,          owner: loom-workflow}
-  - {name: independent-advisor, owner: loom-workflow}
+  - {name: second-opinion,      owner: loom-workflow}
   - {name: critique,            owner: loom-workflow}   # mode: proposal | complexity
   # standalone: outside the loom flow; not counted toward the skill budget (user-decided 2026-09-02)
   - {name: goal-create,         owner: loom-workflow, standalone: true}

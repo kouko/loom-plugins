@@ -1,5 +1,5 @@
 # concern: External-review continuation must preserve packet, authorization and host-refusal boundaries.
-"""Tests for loom-workflow/skills/independent-advisor tri-language READMEs — Task 8.
+"""Tests for loom-workflow/skills/second-opinion tri-language READMEs — Task 8.
 
 Assertions:
   1. All 3 README files exist: README.md, README.ja.md, README.zh-TW.md
@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parents[2] / "skills" / "independent-advisor"
+SKILL_DIR = Path(__file__).resolve().parents[2] / "skills" / "second-opinion"
 README_EN = SKILL_DIR / "README.md"
 README_JA = SKILL_DIR / "README.ja.md"
 README_ZHTW = SKILL_DIR / "README.zh-TW.md"
@@ -48,7 +48,7 @@ READMES = [
 # Concept matchers — each is a list of candidate substrings; any match satisfies
 # the concept. Keys are human-readable concept names used in error messages.
 CONCEPT_MATCHERS = {
-    "skill-name": ["independent-advisor", "Independent Advisor"],
+    "skill-name": ["second-opinion", "Second Opinion"],
     "sibling-distinction": [
         "critique",
     ],

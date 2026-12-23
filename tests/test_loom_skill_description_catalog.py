@@ -80,6 +80,7 @@ RETIRED_LEAVES = {"loom-workflow/skills/decision-map/SKILL.md"}
 RENAMED_LEAVES = {
     "loom-workflow/skills/cot-explain/SKILL.md": "loom-workflow/skills/loom-visualization/SKILL.md",
     "loom-workflow/skills/distill-sessions/SKILL.md": "loom-workflow/skills/skill-retro/SKILL.md",
+    "loom-workflow/skills/independent-advisor/SKILL.md": "loom-workflow/skills/second-opinion/SKILL.md",
 }
 
 
@@ -128,6 +129,11 @@ def _routing_cases() -> list[dict[str, object]]:
     assert match, "cases.md must contain one ```json routing-cases block"
     cases = json.loads(match.group("body"))
     assert isinstance(cases, list)
+    # The frozen cases keep the names of their time; read them as today's names.
+    renamed = {Path(old).parent.name: Path(new).parent.name for old, new in RENAMED_LEAVES.items()}
+    for case in cases:
+        case["expected"] = renamed.get(case["expected"], case["expected"])
+        case["forbidden"] = [renamed.get(name, name) for name in case["forbidden"]]
     return cases
 
 

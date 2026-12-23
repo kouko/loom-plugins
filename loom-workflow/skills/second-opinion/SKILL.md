@@ -1,11 +1,11 @@
 ---
-name: independent-advisor
+name: second-opinion
 version: 0.1.0
 description: |
   Route an explicitly requested outside coding-agent review of code, plan, or decision while preserving its review contract. Also get a second opinion from another model, higher effort, or vendor.
 ---
 
-# Independent Advisor
+# Second Opinion
 
 Consult a **different executor** about the user's code, plan, or decision.
 This changes WHO answers, not the critique lens. For a same-executor lens change,

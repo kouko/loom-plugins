@@ -1,6 +1,6 @@
-# Independent Advisor
+# Second Opinion
 
-[Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.zh-TW.md) / independent-advisor
+[Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.zh-TW.md) / second-opinion
 
 [English](README.md) | [日本語](README.ja.md) | **繁體中文**
 
@@ -11,7 +11,7 @@
 
 ## 概觀 — 這個 skill 做什麼
 
-`loom-workflow:independent-advisor` 會去諮詢另一個執行者，而不是你正在對話的
+`loom-workflow:second-opinion` 會去諮詢另一個執行者，而不是你正在對話的
 這一個。執行者的能力用一組 tier 記錄：模型 tier 是 `economy` / `standard` /
 `frontier`，effort 是 `low` / `medium` / `high`。這六個詞就是全部詞彙，記錄裡
 不會把 tier 換成某家廠商的行銷名稱。
@@ -34,7 +34,7 @@
 
 | 情況 | 用哪個 |
 |---|---|
-| 想讓**另一個執行者**來回答（更強的模型、更高 effort、換一家廠商） | `loom-workflow:independent-advisor` |
+| 想讓**另一個執行者**來回答（更強的模型、更高 effort、換一家廠商） | `loom-workflow:second-opinion` |
 | 同一個執行者，但想換一個**批評視角**看提案 | `loom-workflow:critique`（`mode: proposal`） |
 | 特別懷疑過度設計 | `loom-workflow:critique`（`mode: complexity`） |
 
@@ -94,7 +94,7 @@ CLI 起始目錄及本機執行，並記錄原指令作為授權來源；不會�
 - [執行者選擇](references/executor-detection.md)
 - [執行協定](references/dispatch-protocol.md)
 - [報告要求](references/report-contract.md)
-- [README 檢查](../../tests/independent-advisor/test_independent_advisor_readmes.py)
+- [README 檢查](../../tests/second-opinion/test_second_opinion_readmes.py)
 
 ## 相關技能
 

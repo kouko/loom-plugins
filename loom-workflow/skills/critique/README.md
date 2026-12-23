@@ -93,7 +93,7 @@ under `domain-teams:code-team/standards/`.
 
 ## Related skills
 
-- [loom-workflow:independent-advisor](../independent-advisor/README.md)
+- [loom-workflow:second-opinion](../second-opinion/README.md)
 - [loom-code:write-plan](https://github.com/kouko/loom-plugins/blob/main/loom-code/skills/write-plan/README.md)
 
 Runtime instructions: [SKILL.md](SKILL.md).

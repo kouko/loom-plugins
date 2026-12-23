@@ -8,7 +8,7 @@ Read this in: [English](README.md) | **日本語** | [繁體中文](README.zh-TW
 
 > Claude Code と Codex 向けの、Loom の station を取り巻く workflow ツール群：任意の段階的なプロジェクト計画、git memory、repository memory、critique、recap、handoff、1 回のプロジェクト振り返りと複数 session の skill 振り返り、必要な内容を保つ明快な文章、役に立つ chat の図表と推論ページ、second opinion。
 
-**Version**：5.41.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
+**Version**：5.42.0 ・ **Repository**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins) ・ **License**：MIT
 
 ## 名前の移行
 
@@ -58,7 +58,7 @@ gate し、plugin にすでにある utility skill はそのまま残ります�
 | commit・PR 作成・merge を行う | `git-memory` | どの station でも毎回の commit 前、PR 作成時、merge 前に記憶を分類する。 |
 | session を終える、または別の session で再開する | `handoff` | 状態を保存し、再開前に保存された状態を検証する。 |
 | session から改善点を見つけたい | `project-retro`, `skill-retro` | 1 回の session のプロジェクト改善、または選択した記録の反復的な skill 問題を調べる。提案のみで変更しない。 |
-| 別の実行者にレビューを依頼したい | `independent-advisor` | 費用とマシン外への送信について承認を得て、別の意見を求める。 |
+| 別の実行者にレビューを依頼したい | `second-opinion` | 費用とマシン外への送信について承認を得て、別の意見を求める。 |
 | 明快な文章や役に立つ図表で説明したい | `loom-visualization`, `loom-interactive-diagram` | 簡潔で必要な内容を保つ chat の返答、表や図、または編集可能な図を作る。 |
 | 明示的に目標を作成したい | `goal-create` | session の目標を起草する。名前で呼んだ時のみ動く。 |
 | どのツールか分からない | `using-loom-workflow` | 適切なツールへ振り分ける。各ツールは直接呼び出すこともできる。 |
@@ -89,7 +89,7 @@ gate し、plugin にすでにある utility skill はそのまま残ります�
 | [`handoff`](skills/handoff/README.ja.md) | session 状態を `.claude/handoffs/` の HANDOFF ファイルに保存し、あるいは新しい session でそこから再開する。 |
 | [`skill-retro`](skills/skill-retro/README.ja.md) | 選択した過去または現在の Claude Code と Codex の session のスナップショットを、読み取り可能な対象 skill の原文や関連 plugin 統合と照合し、出典付きの提案を示す。取得後のイベントを除外し、原文のローカルインストールは不要。異なる 2 session で提案に昇格し、1 session は保留。変更は適用しない。 |
 | [`project-retro`](skills/project-retro/README.md) | 依頼に応じて現在または指定された 1 回の開発 session を読み取り専用で振り返り、出典をたどれるプロジェクト改善案を示す。skill の問題は候補として分け、ファイルは変更しない。 |
-| [`independent-advisor`](skills/independent-advisor/README.ja.md) | 明示的に依頼された code・plan・decision の外部 review を `loom-code:external-review` に渡し、元の review 基準を保つ。別の model tier・effort・ベンダーから自由形式の second opinion も取れる。費用の発生やマシン外への送信には承認が必要。 |
+| [`second-opinion`](skills/second-opinion/README.ja.md) | 明示的に依頼された code・plan・decision の外部 review を `loom-code:external-review` に渡し、元の review 基準を保つ。別の model tier・effort・ベンダーから自由形式の second opinion も取れる。費用の発生やマシン外への送信には承認が必要。 |
 | [`loom-visualization`](skills/loom-visualization/README.md) | coding chat で、必要な文脈と検証範囲を保ちながら明快で簡潔な文章を書く。比較・フロー・判断・状態遷移・推論の連鎖に役立つ table・ASCII 図・Mermaid を使い、推論ページ mode では既存の推論を自己完結型ページに描く。共通の plain-language reference と会話場面の表、ソフトウェア・デザイン・ビジネスの表集も利用できる。Obsidian ノートや成果物の執筆規約には適用しない。 |
 | [`loom-interactive-diagram`](skills/loom-interactive-diagram/README.md) | Loom の変更や単独の議論で、外部エディタで編集できる draw.io 図を作成・検証する。既存の外部図を編集する前に、プロジェクトへコピーするか確認する。 |
 | [`loom-herdr`](skills/loom-herdr/README.md) | herdr の pane・agent・会話を操作する。インストール済み herdr 自身の手順を読み込み、開いている pane をまたぐ会話検索、主導する agent 間の会話、Codex sandbox の補助を加える。herdr を名指しした時のみ選ばれる。 |
@@ -121,12 +121,12 @@ loom-workflow/
 │   ├── git-memory/
 │   ├── goal-create/
 │   ├── handoff/
-│   ├── independent-advisor/
 │   ├── loom-herdr/
 │   ├── loom-memory/
 │   ├── loom-visualization/
 │   ├── project-retro/
 │   ├── recap-state/
+│   ├── second-opinion/
 │   ├── skill-on-demand/
 │   ├── skill-retro/
 │   ├── using-loom-workflow/
@@ -244,7 +244,7 @@ UserPromptSubmit hook で、メッセージを送るたびに agent に届ける
 「wrap up」/「save state」                     → handoff
 「今どこだっけ」/「今の進捗を振り返って」         → recap-state
 「開発の進め方を振り返って改善点を探して」       → project-retro
-「second opinion」/「別のモデルに聞いて」       → independent-advisor
+「second opinion」/「別のモデルに聞いて」       → second-opinion
 ```
 
 ## 開発

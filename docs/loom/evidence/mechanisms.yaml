@@ -147,9 +147,9 @@ mechanisms:
   - id: git-memory
     class: skill
     eval: "loom-workflow/tests/scripts/test_git_memory_compaction.py"
-  - id: independent-advisor
+  - id: second-opinion
     class: skill
-    eval: "loom-workflow/tests/scripts/test_independent_advisor_compaction.py"
+    eval: "loom-workflow/tests/scripts/test_second_opinion_compaction.py"
   - id: critique
     class: skill
     eval: "tests/test_loom_skill_description_catalog.py"
@@ -324,7 +324,7 @@ mechanisms:
   - {id: "tool:loom-interactive-diagram", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:skill-retro",    class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:git-memory",          class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
-  - {id: "tool:independent-advisor", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
+  - {id: "tool:second-opinion",      class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "tool:critique",            class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_tools_count_and_owner"}
   - {id: "action:restate-and-confirm", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_every_action_names_one_owner_station"}
   - {id: "action:one-way-door",        class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_every_action_names_one_owner_station"}

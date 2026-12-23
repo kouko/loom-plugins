@@ -1,6 +1,6 @@
-# Independent Advisor
+# Second Opinion
 
-[Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.md) / independent-advisor
+[Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.md) / second-opinion
 
 **English** | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 
@@ -12,7 +12,7 @@
 
 ## Overview — what this skill does
 
-`loom-workflow:independent-advisor` consults an executor other than the one
+`loom-workflow:second-opinion` consults an executor other than the one
 you are talking to. Executor capability is written as a tier pair: model tier
 `economy` / `standard` / `frontier` crossed with effort `low` / `medium` /
 `high`. Those six words are the whole vocabulary — a record never substitutes
@@ -37,7 +37,7 @@ to the mode. When nothing is quotable, the skill asks you rather than guessing.
 
 | Situation | Skill |
 |---|---|
-| You want a different **executor** to answer — stronger model, higher effort, another vendor | `loom-workflow:independent-advisor` |
+| You want a different **executor** to answer — stronger model, higher effort, another vendor | `loom-workflow:second-opinion` |
 | You want a different **critique lens** on a proposal, same executor | `loom-workflow:critique` (`mode: proposal`) |
 | You suspect over-engineering specifically | `loom-workflow:critique` (`mode: complexity`) |
 
@@ -115,7 +115,7 @@ Read these before you rely on a result:
 - [Executor selection](references/executor-detection.md)
 - [Dispatch protocol](references/dispatch-protocol.md)
 - [Report contract](references/report-contract.md)
-- [README checks](../../tests/independent-advisor/test_independent_advisor_readmes.py)
+- [README checks](../../tests/second-opinion/test_second_opinion_readmes.py)
 
 ## Related skills
 

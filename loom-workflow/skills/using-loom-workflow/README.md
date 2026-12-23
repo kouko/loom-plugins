@@ -26,7 +26,7 @@ Use loom-workflow:using-loom-workflow to choose the right tool for this retrospe
 
 - It does not implement the intent, spec, plan, build, review or publication stations.
 - goal-create is selected only when explicitly named; an inferred need for a goal does not invoke it.
-- A new critique lens belongs to critique; a different executor belongs to independent-advisor. A one-session recap differs from a retrospective or cross-session handoff.
+- A new critique lens belongs to critique; a different executor belongs to second-opinion. A one-session recap differs from a retrospective or cross-session handoff.
 
 ## Related skills
 

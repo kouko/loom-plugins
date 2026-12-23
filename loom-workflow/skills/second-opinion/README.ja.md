@@ -1,6 +1,6 @@
-# Independent Advisor
+# Second Opinion
 
-[Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.ja.md) / independent-advisor
+[Loom](https://github.com/kouko/loom-plugins/blob/main/README.md) / [loom-workflow](../../README.ja.md) / second-opinion
 
 [English](README.md) | **日本語** | [繁體中文](README.zh-TW.md)
 
@@ -12,7 +12,7 @@
 
 ## 概要 — このスキルは何をするか
 
-`loom-workflow:independent-advisor` は、いま話している実行者とは別の実行者に
+`loom-workflow:second-opinion` は、いま話している実行者とは別の実行者に
 相談します。実行者の能力は tier のペアで書きます。モデル tier は
 `economy` / `standard` / `frontier`、effort は `low` / `medium` / `high`。
 この 6 語がすべての語彙で、記録の中で tier をベンダーの商品名に置き換える
@@ -37,7 +37,7 @@
 
 | 状況 | 使うもの |
 |---|---|
-| **別の実行者**に答えさせたい（より強いモデル・より高い effort・別のベンダー） | `loom-workflow:independent-advisor` |
+| **別の実行者**に答えさせたい（より強いモデル・より高い effort・別のベンダー） | `loom-workflow:second-opinion` |
 | 同じ実行者のまま、提案に**別の批評観点**を当てたい | `loom-workflow:critique`（`mode: proposal`） |
 | 特に過剰設計を疑っている | `loom-workflow:critique`（`mode: complexity`） |
 
@@ -105,7 +105,7 @@
 - [実行者の選定](references/executor-detection.md)
 - [実行手順](references/dispatch-protocol.md)
 - [報告の要件](references/report-contract.md)
-- [README の検証](../../tests/independent-advisor/test_independent_advisor_readmes.py)
+- [README の検証](../../tests/second-opinion/test_second_opinion_readmes.py)
 
 ## 関連スキル
 
