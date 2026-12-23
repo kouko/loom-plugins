@@ -182,7 +182,7 @@ def test_station_copies_and_distinct_procedures():
     skills = ROOT / "loom-code/skills"
     build, review = skills / "build", skills / "closing-review"
     for station in (build, review):
-        for guide in ("dispatch-profile", "antigravity-tools", "opencode-tools"):
+        for guide in ("dispatch-profile", "dispatch-failure", "antigravity-tools", "opencode-tools"):
             path = f"references/{guide}.md"
             assert (station / path).read_bytes() == (skills / "write-plan" / path).read_bytes(), path
 

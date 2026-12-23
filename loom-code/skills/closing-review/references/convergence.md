@@ -40,12 +40,12 @@ conforming verdict may retry once against the same digest. For an outside
 reviewer, follow the external-dispatch procedure instead. That retry is not a
 review round. A second failed attempt before a conforming verdict ends the
 episode as `EXECUTION_FAILED`. Treat a conforming `NEEDS_REVISION` as a
-successful review assignment that consumes the current review round. Feed it
-back under the shared dispatch profile and, while rounds remain, return its
-defects to Build. An execution-boundary result remains excluded and does not
-automatically become `malformed-response`; classify it from its actual failure
-evidence under the shared dispatch contract and stop when it permits no retry.
-Report every completed host-native execution before any permitted retry,
+successful review assignment that consumes the current review round. It is not a
+dispatch failure; while rounds remain, return its defects to Build. An
+execution-boundary result remains excluded and does not automatically become
+`malformed-response`; classify it from its actual failure evidence under
+[Dispatch failure](dispatch-failure.md) and stop when it permits no retry.
+Report every failed host-native attempt before any permitted retry,
 retaining its actual count and effective profile.
 
 Content fixed because `finalize-review` refused must pass the next review round

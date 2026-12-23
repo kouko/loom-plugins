@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.118.0] — 2026-12-23 — Dispatch guide in work order, failure rules on demand
+
+- The guide an agent reads before a dispatch, `dispatch-profile.md`, is 501 words instead of 871 and follows the work: judge the task, fill in the event, run the resolver, apply the result.
+- The rules for a rejected profile and for a failed attempt moved to `dispatch-failure.md`, which is read when the host rejects the profile, or an attempt is incomplete, unsuccessful, non-conforming or later found wrong.
+- A successful attempt no longer needs a second resolver call, which only answered that it succeeded. A conforming `NEEDS_REVISION` still counts as a completed review, not a dispatch failure.
+- The resolver, the models and efforts it chooses, and the limit of two redispatches and how they are counted are unchanged.
+
 ## [3.117.1] — 2026-12-23 — Follow the moved write-spec one-way-door text
 
 - The test that keeps the three copies of the one-way-door rule in step now reads write-spec's copy from `references/product-confirmation.md`, where loom-design 2.35.0 moved it.

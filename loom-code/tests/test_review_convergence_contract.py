@@ -323,8 +323,9 @@ def test_reviewer_contract_does_not_tie_relook_to_round3() -> None:
 
 
 def test_dispatch_profile_does_not_tie_relook_to_round3() -> None:
-    profile = (SKILL / "references/dispatch-profile.md").read_text(
-        encoding="utf-8"
+    profile = "\n\n".join(
+        (SKILL / "references" / name).read_text(encoding="utf-8")
+        for name in ("dispatch-profile.md", "dispatch-failure.md")
     )
     prose = " ".join(re.sub(r"`[^`]*`", "", profile).split())
     tied = [
