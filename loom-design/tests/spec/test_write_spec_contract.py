@@ -316,7 +316,7 @@ def test_one_way_door_asked_at_decision_point_one_is_not_asked_again() -> None:
     assert exception in step3
     assert "A one-way door, class (e) included, already answered at decision point ①" in step3
     assert "only an unresolved user outcome or missing authorization is asked at ②" in step3
-    assert "One already asked when your intent was confirmed is not asked again." in step3
+    assert "One already asked when the intent was confirmed is not asked again." in step3
     assert "explicit consent even when there is no fork at all" in step3
     assert (
         "At ②, disclose the consequence and request explicit consent if absent, "
@@ -498,10 +498,10 @@ def test_engineering_spec_keeps_the_shared_limits_without_a_stop() -> None:
         assert limit in limits, limit
         assert limit not in _flat(_confirmation()), limit
     _assert_affirmed(
-        intro,
-        "Always settle missing variant content from evidence.",
-        "Do not settle missing variant content from evidence.",
-        "settle", "missing variant content from evidence",
+        limits,
+        "For an engineering spec, settle missing variant content from evidence.",
+        "For an engineering spec, do not settle missing variant content from evidence.",
+        "settle", "missing variant content from evidence", "For an engineering spec",
     )
     _assert_affirmed(
         limits,

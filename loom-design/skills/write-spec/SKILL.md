@@ -105,7 +105,8 @@ Do not invent an interface, control, or status presentation the confirmed
 intent did not authorise. When it authorises a surface, still give it the four
 variants `references/ui-flows.md` requires where they apply; when a variant's content is
 unsupplied, mark an `Open question:` on its UI flows line instead of
-inventing it. Settle it from existing evidence first.
+inventing it. Settle it from existing evidence first. For an engineering spec,
+which skips decision point ②, settle missing variant content from evidence.
 <!-- /gate -->
 
 - **`intent: <change-id>@<sha>`** — the sha of the commit that confirmed
@@ -169,7 +170,7 @@ this station or any other.
 
 Engineering changes skip this step entirely: no stop, everything below the
 Requirements `agent-decided`, reasons written down, and the user can overturn
-any of it later; settle missing variant content from evidence.
+any of it later.
 
 For `kind: product`, read `references/product-confirmation.md` in full and
 follow it before Step 4.

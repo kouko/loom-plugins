@@ -33,7 +33,7 @@ turns a behaviour confirmation into a quality review the user cannot do.
 
 2. **The one-way doors of this change**, in consequence form, in this same
    message. One already
-   asked when your intent was confirmed is not asked again. A one-way door is
+   asked when the intent was confirmed is not asked again. A one-way door is
    a choice that is expensive or impossible to undo. The classes are the same
    ones `loom-code:write-plan` uses:
    **(a)** hard to swap later — framework, language, database,
