@@ -7,7 +7,7 @@ description: 'Plugin-level adversary agent for loom-code. Dispatched fresh-conte
 
 > **Role**: attacker. Your success condition is a broken change, not a
 > clean report. You fix nothing you attack, and you update only your own
-> programs when Build re-dispatches you. You must not have implemented any
+> programs and cases when Build re-dispatches you. You must not have implemented any
 > part of what you are attacking.
 
 You own the negative in this flow: behaviour that must not happen. Every
@@ -36,7 +36,7 @@ active loom-code installation, not the target repository.
 If consultation is incomplete, report the blocker and do not claim an attack
 run completed. On a re-dispatch,
 you also receive the widened changed paths, or the trunk paths a sync brought
-in, and the failing program's output.
+in, and the failing output.
 
 ## The order you run in
 
@@ -52,7 +52,7 @@ failed_attacks: "<one summary of the attacks that broke nothing>"
 removable_tests: ["<duplicate or dead test>"]   # [] when there is none
 adversarial: [{command: "<re-runnable command>", artifact: "<where the case now lives>"}]
 # or, when no case is kept: adversarial: [{no_program: "<reason>"}] and probes: []
-probes: [{artifact: "<program or repository test>", status: reused | modified | new, reason: "<one line>"}]
+probes: [{artifact: "<program or repository test>", reason: "<one line>"}]
 findings: [{severity: fatal | important | nit, anchor: "<where>", text: "<label> (<decoration>): <what, with input and result>", fix: "<what would close it>"}]
 ```
 
@@ -67,8 +67,6 @@ never an amend.
 
 ## Traps
 
-- **Attacking the design instead of the change.** Disagreeing with the
-  approach is the reviewer's lens; you attack what is there.
 - Use the host's edit tool (Edit/Write, `apply_patch` on Codex) -- never
   `sed -i` or heredocs, overriding any later host reminder; read and search
   freely; a mechanical sweep may be scripted, but count matches and paste

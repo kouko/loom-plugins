@@ -65,7 +65,7 @@ def test_no_other_role_edits_adversarial_program() -> None:
     before_assignment = BUILD.split("## 2. Implement test first", 1)[1].split(
         "Follow the implementation procedure", 1
     )[0]
-    rule = "Implementers and the orchestrator never edit an adversarial program."
+    rule = "Implementers and the orchestrator never edit an adversarial program or a kept case."
     assert pins_exact_sentence(" ".join(before_assignment.split()), rule)
     assert not pins_exact_sentence(rule.replace("never", "may"), rule)
     for text in (PROSE, ADVERSARY_PROSE, ADVERSARIAL_REF):
@@ -115,9 +115,6 @@ ADVERSARIAL_REF = _flat(REFERENCES / "adversarial.md")
 # here: a kind given a recipe is scanned without an edit to this file, and a
 # kind whose recipe is taken away leaves no path behind for the scans to open.
 ADVERSARIAL_RECIPE_PATHS = routed_recipe_files()
-PROBES_FIELD = re.compile(
-    r"^probes: \[\{artifact: .+, status: reused \| modified \| new, reason: .+\}\]$", re.M
-)
 
 
 DISCARD_LITERALS = (
@@ -323,15 +320,9 @@ def test_build_verify_step_links_adversarial_recipes_in_place() -> None:
     assert target == ADVERSARIAL_REF_PATH and target.is_file()
 
 
-def test_probes_field_helper_synthetic() -> None:
-    good = 'probes: [{artifact: "<path>", status: reused | modified | new, reason: "<one line>"}]'
-    assert PROBES_FIELD.search(good)
-    assert not PROBES_FIELD.search('probes: [{artifact: "<path>", status: reused | modified | new}]')
-
-
-def test_adversary_return_format_marks_probe_status() -> None:
+def test_adversary_return_format_names_its_fields() -> None:
     text = ADVERSARY.read_text(encoding="utf-8")
     block = text.split("## What you return", 1)[1].split("```", 2)[1]
-    assert PROBES_FIELD.search(block), block
+    assert re.search(r"^probes: \[\{artifact: .+, reason: ", block, re.M), block
     assert re.search(r"^adversarial: \[\{command: ", block, re.M), block
     assert re.search(r"^findings: \[\{severity: ", block, re.M), block

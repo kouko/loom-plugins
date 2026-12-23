@@ -61,30 +61,31 @@ What to keep:
 - Total test lines do not grow. The report names duplicate or dead tests; Build
   removes them first, or asks the user.
 
-Where a case goes: the first of 1 and 2 that fits, if `finalize-review` can
-confirm that the package-test command collects the file; otherwise 3. Except for
-Swift, it confirms only direct pytest, go and cargo commands and
-`run_package_tests.py`, not `make test`, `uv run pytest` or `pytest --cov`.
+Where a case goes: commit it in the first of 1 and 2 that fits, then run
+`"<loom-code>/scripts/loom-python" --repair finalize-review <change-id> --check --input <temporary-json>`
+(`<loom-code>` is the plugin root) with `verdicts` empty and only that case in
+`adversarial`. If `finalize.adversarial` says it must be in the store, move it to
+3. Ignore verdict refusals.
 
 1. The feature's one table test. Of several, use the best fit; if only an
    ordinary test, use that. Never start a second table.
 2. A new test in the repository's suite, at most one per feature.
 3. The change's store, `docs/loom/<change-id>/evidence/probes/`.
 
-How to commit a case:
+Committing a case:
 
 - It fails against the change as it stands, without editing the product.
 - Its file's first 20 lines must hold a `concern:` comment naming the kind of
   defect it guards against. In an existing test, add only the case and any
   missing comment.
 - It uses the repository's test helpers, and its command runs in a clean tree.
-- A new test file, in the suite or the store, is a program. A change has **at
+- A new test file, in the suite or store, is a program. A change has **at
   most five** programs; only the user can allow more. The ceiling counts distinct
   program paths, including every existing test supplied to `finalize-review`.
 
 When no case is kept, record only a `no_program` outcome. Its one-line reason says
 what was found and why nothing was kept. Supply no existing test beside it, and
-leave no program of this change in the suite or the store.
+leave no program of this change in the suite or store.
 
 ## Update your own programs
 
@@ -93,7 +94,7 @@ the product is wrong, leave it unchanged and return a finding.
 
 - An update never deletes, skips or weakens a case to make it pass.
 - An update shows it can still fail, as the `tests` standard §1
-  requires. Mutate what the committed program tests, not a copy of its logic:
+  requires. Mutate what the committed case tests, not a copy of its logic:
   restore the behaviour the old case rejected, and try one change a careless
   update would let through.
 - Undo a mutation with the edit tool, never a discard command such as
@@ -111,8 +112,8 @@ Build's hand-off names every program and existing test holding a kept case, and
 - A Python file that defines tests must be recorded as any supported Python
   invocation followed by `-m pytest <artifact>` or
   `-m unittest [-v] [-q] <artifact>`; `python3.12`, a full path, `uv run` and
-  `conda run -n <env>` all work. `finalize-review` refuses a bare
-  `python3 <artifact>` run of it.
+  `conda run -n <env>` work. `finalize-review` refuses a bare
+  `python3 <artifact>` run.
 - A pytest command names only the artifact. Its output must include the summary,
   with a passed test and none deselected; a doubled `-q` hides it.
 - A Python script without tests runs as `python3 <artifact>`, a shell script as

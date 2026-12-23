@@ -94,14 +94,14 @@ after the suite has passed. Dispatch reviewers only on the first two results:
 - `WARN review.sync`: state the warning in the round report and continue.
 - `content changed`: return to `loom-code:build` to re-run the complete package
   suite through `package-tests <change-id>` and the existing adversarial
-  programs, then start Round 1 again.
+  programs and kept cases, then start Round 1 again.
 - `BLOCK review.sync`: return the change to Build.
 - Any other result, including exit 2: report the printed message.
 
 Before dispatching reviewers in any round, confirm on the current functional
 content (a committed acceptance test report aside) that Build's hand-off reports the
 complete package suite passing, unless the user skipped `package-tests`, and
-every adversarial program passing, unless the user skipped `adversarial`; each
+every adversarial program and kept case passing, unless the user skipped `adversarial`; each
 skip waives only its own check. When that hand-off reports a check failing, return the change to
 Build and dispatch no reviewer. Reviewers read only content whose Build
 mechanical checks passed; a suite still running has not passed.

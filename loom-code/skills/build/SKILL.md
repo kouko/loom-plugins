@@ -22,7 +22,7 @@ Read and follow each applicable procedure before the indicated action.
 
 | Procedure | When to read | Guide |
 |---|---|---|
-| recovery | Before entering for an absent item, when a program fails or cannot run after a scope change or trunk sync, or when a fix makes its defect impossible | [Recovery](references/recovery.md) |
+| recovery | Before entering for an absent item, when a program or kept case fails or cannot run after a scope change or trunk sync, or when a fix makes its defect impossible | [Recovery](references/recovery.md) |
 | fix | Before deciding on, assigning or making any fix and when repeating checks afterward | [Fixing standard, search and rerun](references/fix.md) |
 | implementation | Before assigning or implementing any task, including fixes | [Test-first implementation](references/implementation.md) |
 | integration | Before end-of-Build checks, including reruns and recovery | [Ordered checks](references/integration.md) |
@@ -86,7 +86,7 @@ skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
 Report an incomplete consultation and stop rather than claiming Build passed.
 
-Implementers and the orchestrator never edit an adversarial program.
+Implementers and the orchestrator never edit an adversarial program or a kept case.
 Removing one that no longer applies follows the recovery procedure.
 Follow the implementation procedure for each task. If required implementer
 dispatch is unavailable, stop and report the blocker. Run focused tests after each task.
@@ -102,9 +102,9 @@ When a check fails, the fix is made inside Build as §2 assigns implementation
 work; the adversary never fixes what it breaks. Every fatal or important
 finding the adversary returns is fixed inside Build like a failing check before
 hand-off, and any finding left unresolved is listed in the §4 hand-off. Build does not hand off content
-for review until every adversarial program and the complete package suite have
-passed, unless the user skipped that check. Acceptance testing alone may start
-while that suite still runs, after every program has passed.
+for review until every adversarial program, every kept case and the complete
+package suite have passed, unless the user skipped that check. Acceptance testing
+alone may start while that suite still runs, after the others have passed.
 
 ## 4. Hand off to closing-review
 

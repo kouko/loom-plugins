@@ -6,10 +6,10 @@
 - After an attack, each cause of a behaviour defect keeps one row in the feature's table test or, failing that, in another existing test; a new test is added only when neither exists. When a design change makes the defect impossible, or the problem is in documentation or test wording, no test is kept.
 - Total test lines do not grow: Build first removes duplicate or dead tests, and asks the user when there are none.
 - Build's dispatch names the one risk most worth attacking. The adversary tries both what the change wrongly lets through and what it wrongly breaks or refuses, and only summarises failed attacks.
-- Cases go straight into the repository's suite when it can collect them, so closing-review no longer has a graduation step. When no case is kept, the no-program outcome says what was found and why nothing was kept.
+- Cases go straight into the repository's suite unless `finalize-review --check` says they must be in the change's store, so closing-review no longer has a graduation step. Only the adversary edits its programs and kept cases. When no case is kept, the no-program outcome says what was found and why nothing was kept.
 - Command forms for languages other than Python moved to `runner-commands.md`, which is read only when needed. The checker's results are unchanged.
 - A test now fails when the limit of three review rounds changes.
-- Known limit: in a small blind trial on two past changes, the new guide found slightly fewer known important faults on one: a mean of 2.0 of 3 against 2.125 for the old guide, over four runs each. On the other, both found 4 of 4 in one run each. This proves neither that it is worse nor that it is equal. It kept far fewer test lines.
+- Known limit: in a small blind trial on two past changes, the second version of the new guide found slightly fewer known important faults on one: a mean of 2.0 of 3 against 2.125 for the old guide, over four runs each; the first version averaged 1.75. On the other, both found 4 of 4 in one run each. This proves neither that it is worse nor that it is equal. It kept far fewer test lines. Case placement, ownership and command wording changed after the trial, and the released text was not tried again.
 
 ## [3.113.1] — 2026-12-23 — Fewer false comment findings in coding-style
 

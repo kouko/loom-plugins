@@ -13,6 +13,6 @@ and the fix's commit message state the class and the places searched, even for
 one instance.
 
 Repeat the end-of-Build checks after every fix: commit, re-run the
-existing adversarial programs, then the complete package suite. After a fix where every
-adversarial program still passes, or fails only for a product defect, do not
-dispatch the adversary again.
+existing adversarial programs and kept cases, then the complete package suite.
+When every program and case still passes after a fix, or fails only for a product
+defect, do not dispatch the adversary again.
