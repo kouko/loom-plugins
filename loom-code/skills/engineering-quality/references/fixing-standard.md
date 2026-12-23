@@ -11,7 +11,7 @@ Guide to the Software Engineering Body of Knowledge (SWEBOK Guide) v4.0a, highes
 ## Find the cause
 Debugging: The 9 Indispensable Rules (David J. Agans)
 1. Understand the system.
-2. Make it fail. Run one command that shows the failure before you form a theory.
+2. Make it fail. Run one command that shows the failure before forming a theory.
 3. Quit thinking and look.
 4. Divide and conquer.
 5. Change one thing at a time.
@@ -24,11 +24,11 @@ Debugging: The 9 Indispensable Rules (David J. Agans)
 Bug triage: fix, defer or won't fix, with a written reason.
 - Fix what lets a wrong result pass, leaks or damages data, or blocks normal use.
 - Find and fix the same cause elsewhere in the change.
-- What is rare and does little harm may stay, recorded as a known limit.
+- Rare, low-harm defects may stay, recorded as known limits.
 
 ## Fix
 Preparatory Refactoring (Martin Fowler)
-- Make the change easy, then make the easy change. Commit each separately.
+- Make the change easy, then make the easy change. Commit each separately, and fix one thing at a time.
 
 Four Rules of Simple Design (Kent Beck), in priority order
 1. Passes all the tests.
@@ -37,20 +37,20 @@ Four Rules of Simple Design (Kent Beck), in priority order
 4. Has the fewest elements.
 
 Eliminate Special Cases (John Ousterhout, A Philosophy of Software Design, 6.8)
-- Design the normal case to cover the edge cases without extra code.
-- Keep an unavoidable special case apart from the general code, and say why.
+- Design the normal case to cover edge cases without extra code.
+- Keep an unavoidable special case apart from general code, and say why.
 
 ## Test
 Strive for Unchanging Tests (Software Engineering at Google, ch. 12), with this project's limits
 - A bug means a case was missing: add it as [`tests-standard.md`](tests-standard.md) §6 says, unless the finding came with one.
-- Existing tests change only when behaviour changes. One that fails without that is tied to wording or implementation: rewrite or delete it.
+- Existing tests change only when behaviour changes. One that fails otherwise is tied to wording or implementation: rewrite or delete it.
 - Never weaken a test to make it pass.
 - Where no place suits a test, do not force one: report the design problem.
 - A test goes with the behaviour it checks.
 
 ## This project's rules
 - A decision is the question the code answers, whichever line or file changes. A guidance file counts as a component.
-- Second fix of the same decision: an agent that wrote no earlier fix finds the cause and names the earlier fix's level. The cause decides this fix's level; to stay at the same one, say why the cause lies there.
-- Third fix: go at least one level above the second. No fix has to go up more than one level. Removing the code or feature stays possible.
+- Second fix of the same decision: an agent that neither decided nor wrote an earlier fix finds the cause and names the earlier fix's level. The cause decides this fix's level; to stay at the same one, say why the cause lies there.
+- Third or later fix: at least one level above the previous one, up to Requirements. No fix has to go up more than one level. Removing the code or feature stays possible.
 - Guidance, code and tests together should not grow; when they must, say why.
 - Ask the user before changing Requirements or behaviour they see, leaving a bug they reported, or rolling back.
