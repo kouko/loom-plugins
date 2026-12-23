@@ -2,7 +2,7 @@
 name: second-opinion
 version: 0.1.0
 description: |
-  Route an explicitly requested outside coding-agent review of code, plan, or decision while preserving its review contract. Also get a second opinion from another model, higher effort, or vendor.
+  Get a second opinion or outside coding-agent review of code, plan, or decision, only when the request names another model, higher effort, vendor or agent. A bare "second opinion" does not qualify.
 ---
 
 # Second Opinion
