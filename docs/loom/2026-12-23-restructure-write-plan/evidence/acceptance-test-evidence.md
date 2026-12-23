@@ -206,3 +206,57 @@ the others through. No backup exists to prove the contents unchanged.
 - Nit: second-vendor.md now says the variable "is the plugin root; on any other
   host, …" without naming Claude Code first. SKILL.md still names it.
 - Reader deviations: a few files opened in pairs, slightly ahead of their step.
+
+## Re-run on 2026-12-23, at e414a9325
+
+Fix range 781a7fa8f..e414a9325: one link in second-vendor-ask.md, "on Claude
+Code" restored in second-vendor.md, two test files, one CHANGELOG phrase, the
+rule map's counts. From b57230b2e to 781a7fa8f nothing under `loom-code/`
+changed. Fresh export (`new3/`), fresh samples (`run4/`), one fresh agent for
+the `ask` setting. Outside CLI names were again barred from shell commands, and
+the two settings files kept the same size, time and hash.
+
+- 1: re-tested — `run4/measure.py`, same method:
+
+| Route | Base | Now | Change |
+|---|---|---|---|
+| confirmed, suggest, Claude Code | 6010 | 4291 | -28.60% |
+| same, first use, settings template opened | 6010 | 4472 | -25.59% |
+| same, Codex | 6214 | 4495 | -27.66% |
+| same, OpenCode | 6347 | 4628 | -27.08% |
+| same, Antigravity CLI | 6637 | 4918 | -25.90% |
+| first use on Codex / OpenCode / Antigravity CLI | | | -24.75% / -24.23% / -23.17% |
+| confirmed, ask / fixed, Claude Code | 6010 | 4472 / 4122 | -25.59% / -31.41% |
+
+  Counted, not walked again: the diff changes no instruction about which file a
+  `suggest` run opens.
+- 2: re-tested for `ask`; `suggest` and fixed changed only by the restored
+  "on Claude Code", so their walks were not repeated.
+  - "Yes, but no outside review.": the record file was not opened; plan 9b8f7f3
+    has the question and answer, and `git grep selection-confirmed` finds
+    nothing.
+  - "Yes, and use codex.": the reply led to the record file through the new
+    link; plan 299ca85 has
+    `user-decided — second-vendor selection-confirmed: codex` in Risks. Nothing
+    was sent. `plan` and `intake write-plan` exit 0 for both plans.
+  - "Yes, and use agy." (stated, not executed): disclosure, bounded discovery,
+    family check, then record the family, not the CLI name.
+  - Nit: for codex the reader recorded the family from the CLI name and had not
+    yet shown cost and egress. The ask file still requires that disclosure
+    before any network-backed discovery or execution, in words identical to
+    base; it does not say at which moment. The resolver rejects codex without a
+    model (exit 2) and returns no selection for `ask`; same script as base.
+- 3: carried over — the diff touches no confirmation, stop or consent rule.
+- 4: carried over — plan template, checker, contract and build are unchanged.
+  The two `ask` plans above also passed both checks.
+- 5: carried over — the only change on this route is the restored "on Claude
+  Code".
+- 6: re-tested — 10681 to 10233 words (-4.19%). The one new instruction,
+  "record it", links to the selection record, whose rule stood in the same base
+  file, there under the suggest heading. No new question. Lines over skills,
+  scripts and tests against main 928941996: 407 added, 416 deleted.
+- 7: carried over — no clause was removed or moved. `run4/clauses2.py` still
+  finds all 20 clauses from the previous fix.
+- Covering tests, same list, clean clone at e414a9325: 99 passed.
+- Complete package suite at e414a9325: run by the main agent through `package-tests`, passed in 239 s, with both outside CLIs off PATH.
+- The plugin-root nit from the previous re-run is fixed.
