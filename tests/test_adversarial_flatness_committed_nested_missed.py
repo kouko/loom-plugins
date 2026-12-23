@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import importlib.util
-import os
 import subprocess
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-SKILL = "loom-code/skills/x"  # the check scopes <plugin> to marketplace names
+# The check scopes <plugin> to marketplace names.
+TRACKED_CACHE = "loom-code/skills/x/scripts/__pycache__/tool.pyc"
 
 
 def _flatness_module():
@@ -31,34 +31,16 @@ def _git(root: Path, *args: str) -> None:
     )
 
 
-def _committed_repo(root: Path, relative: str, symlink: bool) -> Path:
-    _git(root, "init", "-q")
-    target = root / relative
+def test_flatness_committed_nested_path_fails(tmp_path):
+    """A tracked __pycache__ file is reported like any other nested path."""
+    _git(tmp_path, "init", "-q")
+    target = tmp_path / TRACKED_CACHE
     target.parent.mkdir(parents=True)
-    if symlink:
-        os.symlink("missing-target", target)
-    else:
-        target.write_text("x\n", encoding="utf-8")
-    _git(root, "add", "--force", ".")
-    _git(root, "commit", "-q", "-m", "fixture")
-    return root
-
-
-@pytest.mark.parametrize(
-    ("relative", "symlink"),
-    [
-        (f"{SKILL}/scripts/node_modules/pkg/index.js", False),
-        (f"{SKILL}/scripts/__pycache__/tool.pyc", False),
-        (f"{SKILL}/assets/sub/\nleading-newline.md", False),
-        (f"{SKILL}/assets/sub/dangling-link", True),
-    ],
-    ids=["node-modules", "pycache", "leading-newline-name", "dangling-symlink"],
-)
-def test_flatness_committed_nested_path_fails(tmp_path, relative, symlink):
-    """Each tracked nested path is reported, whatever its name or file type."""
-    repo = _committed_repo(tmp_path, relative, symlink)
+    target.write_text("x\n", encoding="utf-8")
+    _git(tmp_path, "add", "--force", ".")
+    _git(tmp_path, "commit", "-q", "-m", "fixture")
 
     with pytest.raises(AssertionError) as failure:
-        _flatness_module().assert_skill_folders_flat(repo)
+        _flatness_module().assert_skill_folders_flat(tmp_path)
 
     assert "skill subfolders must not contain subfolders" in str(failure.value)

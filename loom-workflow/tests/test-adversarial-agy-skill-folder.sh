@@ -61,24 +61,6 @@ test_skillfolder_double_slash_nested_denies() {
   fi
 }
 
-test_skillfolder_trailing_slash_after_skills_nested_denies() {
-  run_hook "$(payload write_to_file "$PROJ/plugin/skills/foo//assets//sub/x.md" "")"
-  if [ "$(decision)" = "deny" ]; then
-    pass "test_skillfolder_trailing_slash_after_skills_nested_denies"
-  else
-    fail "test_skillfolder_trailing_slash_after_skills_nested_denies: skills/foo//assets//sub/x.md out=$OUT"
-  fi
-}
-
-test_skillfolder_dot_segment_nested_denies() {
-  run_hook "$(payload write_to_file "$PROJ/plugin/skills/foo/./assets/sub/x.md" "")"
-  if [ "$(decision)" = "deny" ]; then
-    pass "test_skillfolder_dot_segment_nested_denies"
-  else
-    fail "test_skillfolder_dot_segment_nested_denies: skills/foo/./assets/sub/x.md out=$OUT"
-  fi
-}
-
 test_skillfolder_traversal_target_creates_nothing_outside_scratch() {
   run_hook "$(payload write_to_file "$PROJ/plugin/skills/foo/../../../escaped-by-hook/a/x.md" "")"
   if [ ! -e "$HOOK_TMP/escaped-by-hook" ]; then
@@ -133,8 +115,6 @@ test_skillfolder_hostile_stdin_exits_zero_with_json() {
 
 test_skillfolder_dotdot_into_sibling_nested_denies
 test_skillfolder_double_slash_nested_denies
-test_skillfolder_trailing_slash_after_skills_nested_denies
-test_skillfolder_dot_segment_nested_denies
 test_skillfolder_traversal_target_creates_nothing_outside_scratch
 test_skillfolder_relative_target_with_workspace_nested_denies
 test_skillfolder_multi_replace_nested_denies

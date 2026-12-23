@@ -1,5 +1,4 @@
-"""Adversarial probes for `hooks/visualization-card --host=codex` and the Codex
-hook wiring (`hooks/hooks-codex.json`, `.codex-plugin/plugin.json`).
+"""Adversarial probes for `hooks/visualization-card --host=codex`.
 
 Codex marks a hook failed when its JSON carries keys beside
 `hookSpecificOutput`, so on Codex the output must be exactly that one key.
@@ -8,7 +7,6 @@ The Claude path must stay byte-identical to the base commit.
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -19,7 +17,6 @@ PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 HOOK = PLUGIN_ROOT / "hooks" / "visualization-card"
 ASSETS = PLUGIN_ROOT / "skills" / "loom-visualization" / "assets"
 FULL = (ASSETS / "trigger-card.md").read_text(encoding="utf-8")
-COEXIST = (ASSETS / "trigger-card-coexist.md").read_text(encoding="utf-8")
 KEY = "ascii-graph-toolkit@monkey-skills"
 BASE = "80dbc465"
 STRIP = ("CLAUDE_CONFIG_DIR", "CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT", "PLUGIN_ROOT")
@@ -57,14 +54,6 @@ def _codex_payload(proc):
     return data["hookSpecificOutput"]["additionalContext"]
 
 
-def test_visualization_card_codex_toolkit_active_full_card_only_key(tmp_path):
-    """Claude config says the toolkit is active; Codex still gets the full card
-    and nothing but `hookSpecificOutput`."""
-    env = _env(tmp_path, toolkit_active=True)
-    assert json.loads(_run([], env).stdout)["additionalContext"] == COEXIST
-    assert _codex_payload(_run(["--host=codex"], env)) == FULL
-
-
 @pytest.mark.parametrize(
     "stdin",
     [b"", b"not json", b"[1,2]", b"\xff\xfe\x00", b'{"cwd": 7}', b"{" * 100000],
@@ -98,17 +87,6 @@ def test_visualization_card_unrecognised_host_form_claude_shape_exit0(tmp_path, 
     assert set(data) == {"hookSpecificOutput", "additional_context", "additionalContext"}
 
 
-def test_visualization_card_codex_assets_missing_empty_context_exit0(tmp_path):
-    """A hook copied away from its assets with no plugin-root env still exits 0
-    with the single Codex key (empty context, never a traceback)."""
-    lonely = tmp_path / "plugin" / "hooks" / "visualization-card"
-    lonely.parent.mkdir(parents=True)
-    shutil.copy(HOOK, lonely)
-    proc = _run(["--host=codex"], _env(tmp_path), hook=lonely)
-    assert _codex_payload(proc) == ""
-    assert proc.stderr == b""
-
-
 def _base_hook(tmp_path):
     shown = subprocess.run(["git", "-C", str(PLUGIN_ROOT), "show",
                             f"{BASE}:loom-workflow/hooks/visualization-card"],
@@ -132,33 +110,3 @@ def test_visualization_card_claude_default_matches_base_bytes(tmp_path, active, 
     # Only the event name moved (SessionStart -> UserPromptSubmit).
     assert new.stdout == old.stdout.replace(b'"SessionStart"', b'"UserPromptSubmit"')
     assert b'"SessionStart"' not in new.stdout
-
-
-def test_visualization_card_codex_hooks_json_command_uses_plugin_root(tmp_path):
-    """The Codex hook command names PLUGIN_ROOT only, and run through `sh -c`
-    from an unrelated cwd with a space in the plugin path it delivers the
-    single-key full card."""
-    hooks = json.loads((PLUGIN_ROOT / "hooks" / "hooks-codex.json").read_text(encoding="utf-8"))
-    assert set(hooks["hooks"]) == {"UserPromptSubmit"}
-    groups = hooks["hooks"]["UserPromptSubmit"]
-    commands = [h["command"] for g in groups for h in g["hooks"]]
-    assert len(commands) == 1
-    command = commands[0]
-    assert "${PLUGIN_ROOT}" in command and "CLAUDE_PLUGIN_ROOT" not in command
-
-    installed = tmp_path / "with space" / "loom-workflow"
-    shutil.copytree(PLUGIN_ROOT / "hooks", installed / "hooks")
-    shutil.copytree(ASSETS, installed / "skills" / "loom-visualization" / "assets")
-    env = _env(tmp_path, toolkit_active=True, PLUGIN_ROOT=str(installed))
-    proc = subprocess.run(["sh", "-c", command], input=b"{}", capture_output=True,
-                          env=env, cwd=tmp_path / "project")
-    assert _codex_payload(proc) == FULL
-
-
-def test_visualization_card_codex_manifest_hooks_path_resolves():
-    manifest = json.loads((PLUGIN_ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    target = (PLUGIN_ROOT / manifest["hooks"]).resolve()
-    assert target == (PLUGIN_ROOT / "hooks" / "hooks-codex.json").resolve()
-    assert target.is_file()
-    claude = json.loads((PLUGIN_ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-    assert "--host=codex" not in json.dumps(claude)

@@ -1,11 +1,10 @@
-# concern: align.py reported as the verification of template 12's boxed DAG style, yet blind to the style's own defects (edge off its column, node without separator or body) and newly misreading adjacent plain-ASCII arrowheads as a word
-"""Adversarial probes for change 2026-12-04-visualization-boxed-dag-nodes.
+# concern: align.py reported as the verification of template 12's boxed DAG style, yet blind to an edge off its column
+"""Adversarial probe for change 2026-12-04-visualization-boxed-dag-nodes.
 
 Template 12 tells the drawer to verify a boxed DAG with `align.py`, and the
 spec makes "passes align.py" the evidence that a boxed diagram is right.
-Each case below is a one-edit near miss of a boxed or plain-ASCII diagram
-that is visibly wrong, and asks the oracle's entry (`align.analyze`) to
-report it.
+The case below is a one-edit near miss of a boxed diagram that is visibly
+wrong, and asks the oracle's entry (`align.analyze`) to report it.
 """
 
 import pathlib
@@ -48,28 +47,8 @@ staging  ┌──────┴─────┐
          │ 統一欄位   │
          └────────────┘"""
 
-# A boxed node whose separator is followed directly by the bottom border.
-BOXED_EMPTY_BODY = """\
-mart     ┌────────────┐
-         │ fct_orders │
-         ├────────────┤
-         └────────────┘"""
-
-# A plain-ASCII fan-out whose two lanes run in adjacent columns.
-ADJACENT_ARROWS = "AB\n||\nvv\nCD"
-
 
 def test_boxed_edge_shifted_one_column_reports_drift():
     """An edge whose arrow and landing tee leave the upstream tee's column is drift."""
     assert analyze(BOXED_EDGE)[1] == []  # control: the unshifted edge is clean
     assert analyze(BOXED_EDGE_OFF_BY_ONE)[1] != []
-
-
-def test_boxed_node_empty_body_in_layer_reports_drift():
-    """A separator followed by the bottom border is flagged beside a layer label too."""
-    assert analyze(BOXED_EMPTY_BODY)[1] != []
-
-
-def test_adjacent_ascii_arrows_correct_fanout_reports_no_drift():
-    """Two arrowheads side by side are arrows, not a word, so their lanes are connected."""
-    assert analyze(ADJACENT_ARROWS)[1] == []

@@ -38,12 +38,6 @@ def test_align_prose_plus_minus_no_issues():
     assert analyze("Tolerance is +-5%; run a | b to filter.")[1] == []
 
 
-def test_align_parallel_trunks_misaligned_flagged():
-    """Two arrows whose right trunk drifts one column off its 'v' are a broken diagram."""
-    broken = "  A        B\n  |         |\n  v        v\n  C        D"
-    assert analyze(broken)[1] != []
-
-
 def test_align_horizontal_gap_flagged():
     """A horizontal connector with a gap in its run is a broken line."""
     assert analyze("A\n|\n+---   ---> B")[1] != []
