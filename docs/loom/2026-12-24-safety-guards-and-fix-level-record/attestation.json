@@ -1,0 +1,49 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-24-safety-guards-and-fix-level-record",
+  "content_digest": "c150b72dd36b5b26b7719d15a87e2f5b99031a83",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "87c9b8c149ac62d02cfde6e6f11a0b66ab83222e",
+        "ran_at": "2026-12-24T07:53:47.836584+00:00",
+        "content_digest": "c150b72dd36b5b26b7719d15a87e2f5b99031a83"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "All 16 direct deletions/inversions are killed by test_engineering_quality_contract.py; the 7 surviving probes are negation-free qualifier and cross-sentence override bypasses inherent to prose_pin.py regex/substring matching on internal guidance files (no product-text defect exists to replicate)."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "review_target_sha": "87c9b8c149ac62d02cfde6e6f11a0b66ab83222e",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-docs",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "docs",
+      "verdict": "PASS",
+      "review_target_sha": "87c9b8c149ac62d02cfde6e6f11a0b66ab83222e",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "ae26909d3ce568a427f3a584e5864819fe4024c4",
+  "tested_commit": "87c9b8c149ac62d02cfde6e6f11a0b66ab83222e",
+  "reviewed_commit": "87c9b8c149ac62d02cfde6e6f11a0b66ab83222e",
+  "acceptance_status": []
+}
