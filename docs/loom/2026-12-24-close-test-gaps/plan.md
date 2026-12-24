@@ -21,7 +21,7 @@ charter: 1.1
 **W1-02 Repair the loom-workflow tests, record the gaps and release**  after: W1-01  acceptance: 1, 4, 6
 - Files: loom-workflow/tests/scripts/test_adversarial_visualization_card_hosts.py, loom-workflow/tests/loom-visualization/test_adversarial_probes.py, docs/loom/2026-12-24-close-test-gaps/evidence/gap-record.md, README.md, loom-*/**/*.json, loom-*/README*.md, loom-*/CHANGELOG.md, loom-*/tests/**/*.py
 - Test: A1 positive: nine_gaps_recorded; negative: unclear_gap_disclosed. A4 positive: test_lines_fall; negative: line_count_stated. A6 positive: complete_suite; boundary: live_agy.
-- Risk: The deleted byte comparison alone noticed a changed order of JSON keys, which no reader depends on. Patch versions, because only tests change.
+- Risk: The deleted byte comparison alone noticed three small output changes, listed in the gap record. Patch versions, because only tests change.
 
 ## Simplicity check
 - Repair test inputs in place instead of adding cases — taken
