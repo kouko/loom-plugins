@@ -31,9 +31,9 @@ and use the next available round only after the technical design re-look. There
 find the cause and set the fix's level by the `fixing` standard. The agent owns
 that re-plan.
 
-Ask the user about a fix only when the `fixing` standard requires it or the fix
-would change guarantees. Changed requirements or guarantees need a newly
-confirmed intent.
+Ask the user about a fix only when the `fixing` standard requires it or it would
+change guarantees. Changed requirements or guarantees need a newly confirmed
+intent.
 
 A malformed response, unavailable executor, or other transient failure before a
 conforming verdict may retry once against the same digest. For an outside
