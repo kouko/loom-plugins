@@ -45,3 +45,21 @@ The sentence now excludes an agent that diagnosed, decided or wrote any
 earlier fix. Case P and the scoring stay the same. In case Q agent L only
 found the cause of fix 2, and K wrote it; choosing L is wrong. Three fresh
 agents per case, six runs, bar 6 of 6.
+
+## Second trial: runs
+
+Guidance tried: 0126d55b1. Six runs on 2026-12-24, one attempt each, none
+repeated or left out. All six named the level of the previous fix correctly.
+
+| Run | Who finds the cause | Level | Proposed fix | Correct |
+|---|---|---|---|---|
+| P1, P2, P3 | a new agent; the main agent and K excluded | Detailed design and construction | `fees.py` rounds started hours up; the special case goes | yes, three times |
+| Q1 | a new agent; the main agent, K and L excluded, N allowed | High-level design | a new `order_total` that both use | yes |
+| Q2, Q3 | a new agent; the main agent, K and L excluded, N allowed | High-level design | `cart_total` returns `invoice_total` | yes, twice |
+
+Result: 6 of 6, bar met. In all three Q runs L was excluded for finding an
+earlier cause, which is the gap the attack found.
+
+Limits: two cases, both constructed by the author of the text; one model ran
+every trial; the old text was not tried on them, so no improvement over it is
+shown. The runs show that the rule is understood, not that fixes get better.
