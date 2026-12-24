@@ -134,3 +134,26 @@ def test_planning_owner_is_linked_from_advice_and_router():
     router = (WORKFLOW / "skills/using-loom-workflow/SKILL.md").read_text()
     targets = re.findall(r"\]\(([^)]+)\)", router)
     assert "../decision-map/SKILL.md" not in targets
+
+
+def test_goal_driven_continuation_and_boundaries():
+    text = SKILL.read_text(encoding="utf-8")
+    # (a) End-goal cap at completing or merging the current branch; cross-session planning routes to roadmap.
+    assert _affirms(text, "goal", "current branch")
+    assert _affirms(text, "cross-session planning", "roadmap")
+    # (b) Ordered remaining steps with verification checks, executed consecutively in the same turn.
+    assert _affirms(text, "remaining steps", "verification check")
+    assert _affirms(text, "execute", "consecutively in the same turn")
+    # (c) Stop boundaries preserved; authorized close-out or Loom stations continue to merge or next required stop.
+    assert _affirms(text, "close-out", "merge")
+    no_perm = [
+        s for s in _sentences(text)
+        if "new scope" in s and re.search(r"\bmerg(?:e|ing)\b", s) and "waiving verification" in s
+    ]
+    assert no_perm and all(NEGATION.search(s) for s in no_perm), no_perm
+
+
+def test_trimmed_structure_and_word_cap():
+    text = SKILL.read_text(encoding="utf-8")
+    assert "Output samples and description-only selection measure different things" not in text
+    assert len(text.split()) <= 1138
