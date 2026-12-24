@@ -1,0 +1,124 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-24-reorder-capture-intent-confirmation",
+  "content_digest": "f3cbb96fdf1bab2011ceaedb740b1a5279870ffd",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "9e015f382595e4ee604d463e2649990d7542fad9",
+        "ran_at": "2026-12-24T07:34:11.234101+00:00",
+        "content_digest": "f3cbb96fdf1bab2011ceaedb740b1a5279870ffd"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Two ordering defects found and fixed; both show only in agent behaviour, a text pin would only dictate one fix, and no removable test offsets the added lines."
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "145757d5ebbedacd5062c592b50a4c1db8ee3877",
+      "review_target_sha": "35d03beec07cee385fba8a5519460274750ae726",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-design/skills/capture-intent/SKILL.md:152",
+          "text": "nitpick (non-blocking): The relocated complexity paragraph uses 'this message' before the message is introduced. Its destination remains recoverable from the heading and the later message list; this carries the original review note.",
+          "fix": "When next editing the paragraph, replace its pre-message references to 'this message' with 'the message' and adjust the existing matching sentence pins."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-design/skills/capture-intent/SKILL.md:168",
+          "text": "nitpick (non-blocking): The relocated draft-pass paragraph describes storing a second-reviewer choice that can arrive only with the confirmation answer under ask mode. The original condition remains intact, including current main's explicit fixed-reviewer cancellation exception; this carries the original timing note.",
+          "fix": "Move the publication/second-reviewer storage paragraph unchanged into the later confirmation gate block, immediately after the sentence ending 'agent-decided'."
+        }
+      ],
+      "notes": [
+        "Independently consulted installed reviewer/lens instructions and engineering-quality docs plus code-design standards; read the confirmed intent, plan, report, evidence, complete changed runtime files, current-base diff, release delta and historical attestation. Reconciliation found no missing rule, added question, altered confirmation outcome or additional mechanism. This verdict supersedes neither historical execution timestamps nor the attestation that the station must renew.",
+        "Ran both changed test modules through the established isolated uv environment: 35 passed in 0.07s. The first sandbox attempt could not acquire the uv cache lock; the escalated retry passed. Did not run the complete suite or adversarial programs. Parent reports the complete suite passed at functional HEAD 9e015f382595e4ee604d463e2649990d7542fad9; only the report and acceptance evidence changed between that commit and this review target. No-program adversary evidence remains retained, not independently executed.",
+        "Recomputed Python str.split counts against the supplied current base and target: SKILL.md 2335 to 2345, interview.md 472 to 462, total 2807 to 2807. Historical wc -w totals of 2800 remain historical measurements. The nine dialogue trials are explicitly carried over with scenario-specific reasons; no fresh dialogue run or product-dialogue coverage is claimed."
+      ],
+      "reviewer": "merge-skill-review",
+      "vendor": "openai",
+      "model": "gpt-6"
+    },
+    {
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "145757d5ebbedacd5062c592b50a4c1db8ee3877",
+      "review_target_sha": "35d03beec07cee385fba8a5519460274750ae726",
+      "dimension_scores": {
+        "security": "PASS — No new executable production path or data transmission; existing publication and consent protections remain intact.",
+        "architecture": "PASS — Existing station and reference boundaries are retained; recording rules move to their point of use.",
+        "correctness": "PASS — Full base/current station comparison preserves confirmation, explicit fork answers, complexity conditions and handoff; fixed-reviewer cancellation wording is retained from current main.",
+        "naming": "PASS — New ordering test and helper names describe their purpose; changed headings state execution timing.",
+        "tests": "PASS — Independently ran both changed test files and the relevant unchanged complexity file: 37 passed, none skipped. The new test checks distinct placement/order defects; historical acceptance evidence records its failure against old text and pass against new text.",
+        "refactoring": "PASS — Rules are relocated with a short result pointer rather than duplicated; no unrelated extraction or abstraction.",
+        "cross-task-coherence": "PASS — Release metadata agrees at loom-design 2.37.0, preserves the upstream 2.36.1 changelog section and leaves loom-code 3.126.2 intact.",
+        "external-surface-grounding": "PASS — No new external call surface; portable skill identities and existing contracts remain unchanged.",
+        "principles-conformance": "PASS — The reordered instructions preserve the existing user question, consent and review guarantees without introducing a mechanism.",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md exists in the target repository.",
+        "deliberate-simplification": "PASS — No new deliberate implementation shortcut; bounded prose relocation keeps existing behavior and verification boundaries.",
+        "deletion-first": "PASS — Removed forward reference and redundant wording pay for the pre-message heading and result pointer; no additional production machinery or excess behavior."
+      },
+      "findings": [],
+      "notes": [
+        "Reviewer identity: merge-code-review. Independently consulted installed loom-code 3.126.1 engineering-quality baseline, tests, code-design and docs standards.",
+        "Focused command: env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest -q -p no:cacheprovider loom-design/tests/spec/test_capture_intent_order.py loom-design/tests/spec/test_capture_intent_contract.py loom-design/tests/spec/test_capture_intent_complexity_check.py; 37 passed in 0.03s. System Python lacked pytest; locked uv run succeeded with authorized cache access.",
+        "Repository remained read-only. No complete package suite or evidence probes were run. Historical dialogue evidence was assessed with the documented merge-diff carry-over limits; no fresh dialogue execution is claimed."
+      ],
+      "reviewer": "merge-code-review",
+      "vendor": "openai",
+      "model": "gpt-6"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "6547619aa643b1c95084c4de1aba78bc2a18138c",
+  "tested_commit": "9e015f382595e4ee604d463e2649990d7542fad9",
+  "reviewed_commit": "35d03beec07cee385fba8a5519460274750ae726",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
