@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.124.0] — 2026-12-24 — A fresh agent finds the cause of every later fix
+
+- From the second fix of a decision on, the cause is found by an agent that did not diagnose, decide or write any earlier fix. Before, the rule covered the second fix only.
+- The rules for choosing a fix's level are unchanged.
+
 ## [3.123.0] — 2026-12-24 — Retire two tools that nothing calls
 
 - `coldread_role_split.py`, a one-time measurement of how agent roles split findings, and `rehearse_probes.py`, which ran tests in a CI-shaped clone, were removed with their tests. The CI rehearsal lesson now gives the git steps.

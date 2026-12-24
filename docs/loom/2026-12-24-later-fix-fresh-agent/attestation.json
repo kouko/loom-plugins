@@ -1,0 +1,97 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-24-later-fix-fresh-agent",
+  "content_digest": "315cbbc871cf1a5bf296c7eb06748d39b17f8636",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "800a3f7985315bfe11ee7d4f1da692f7e572ded2",
+        "ran_at": "2026-12-24T02:35:57.828240+00:00",
+        "content_digest": "315cbbc871cf1a5bf296c7eb06748d39b17f8636"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "The attack found two wording problems in guidance and changelog prose, both fixed in the text. Such problems are reported and fixed without a kept program."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "claude-laterfix-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "0815053effedbf7d36a751fba0f1fe6030aa726a",
+      "review_target_sha": "84462484d6cb43c8374fb4be0aff562c2285bf5c",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS",
+        "user-judgment-leak": "PASS"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "claude-laterfix-docs",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "0815053effedbf7d36a751fba0f1fe6030aa726a",
+      "review_target_sha": "84462484d6cb43c8374fb4be0aff562c2285bf5c",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — git order, word and rule counts, version cells, changelog and intent hash hold; trial answers and live agy runs were not independently checked",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "docs/loom/2026-12-24-later-fix-fresh-agent/evidence/trial-record.md :: Limits: two cases",
+          "text": "suggestion (non-blocking): the limits do not say that the case texts, programs and agents' replies are not committed, and do not name the model, so the trial cannot be re-scored.",
+          "fix": "Add one sentence to the final Limits paragraph."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "c88dac0184d2fa6c0c3d3540b49245b6947a356b",
+  "tested_commit": "800a3f7985315bfe11ee7d4f1da692f7e572ded2",
+  "reviewed_commit": "84462484d6cb43c8374fb4be0aff562c2285bf5c",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
