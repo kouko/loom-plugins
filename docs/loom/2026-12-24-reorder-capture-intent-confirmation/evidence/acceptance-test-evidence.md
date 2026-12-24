@@ -107,3 +107,63 @@ Rows:
 - 4: carried over — t1, t6, t3, t5 and t8 still apply; the complexity rule and the critique skill are unchanged.
 - 5: carried over — t7, t3 and t1 still apply; the hand-off text and the intent checker script are unchanged.
 - 6: re-tested — the sentence comparison was repeated on clean copies of 4dd47eb8a and ef6aae091 and gave the same differences as section 6; `wc -w` total 2800 at ef6aae091 and, for the unchanged base text, 2800; the only changed lines in `test_capture_intent_contract.py` are version strings.
+
+
+## Re-run on 2026-12-24, at 9e015f382595e4ee604d463e2649990d7542fad9
+
+### Clean environment and setup
+- Independent tester cloned the source with `git clone --no-hardlinks /Users/kouko/GitHub/loom-plugins/.claude/worktrees/reorder-capture-intent-confirmation /private/tmp/loom269-accept-clean`.
+- `git rev-parse HEAD`: `9e015f382595e4ee604d463e2649990d7542fad9`. `git status --porcelain` was empty before and after testing.
+- Read root README and loom-design README installation/setup instructions. `claude plugin validate ./loom-code` and `claude plugin validate ./loom-design` both passed and enumerated the clean copy's skills, including `loom-design:capture-intent`. Warnings: missing catalog icon on both; loom-design's existing `requires-contract` field is ignored by Claude Code. No installed plugin was replaced. This verifies local plugin discovery, not a new installed-host dialogue run.
+- A preliminary system-`python3 -m pytest` could not run because that Python has no pytest. The documented isolated uv environment resolves this; this is not a failure of documented project setup. The first documented uv attempt was blocked by sandbox cache permissions, then succeeded through native escalation without modifying source.
+- Focused command: `env -u FORCE_COLOR -u CLAUDE_CODE_SESSION_ID uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest -q -p no:cacheprovider loom-design/tests/spec/test_capture_intent_order.py loom-design/tests/spec/test_capture_intent_complexity_check.py loom-design/tests/spec/test_capture_intent_contract.py`.
+- Captured result: `37 passed in 11.82s`, exit 0.
+- `python3 loom-code/scripts/check_contract_citations.py`: `OK: 1 known-violating files unchanged, no new contract citations of this repo's records.`, exit 0.
+- The complete suite was delegated separately by the station, not run by this tester: `python3 scripts/run_package_tests.py --loom-family`. Its pending result is not claimed here. It is the automated test suite, which runs before the change is accepted and blocks it on failure.
+
+### Fix-diff boundaries and carry-over
+- Compared the supplied fix range `59d7f1b78395a30f6722d6a2419f78269e701b2c..9e015f382595e4ee604d463e2649990d7542fad9`.
+- Within capture-intent, exactly one paragraph changes: the pre-message draft pass now preserves current main's explicit fixed-reviewer cancellation exception, `selection-confirmed: <vendor|none>`, instead of branch's older `<vendor>` wording.
+- The cancellation paragraph at HEAD equals current base `145757d5ebbedacd5062c592b50a4c1db8ee3877` after whitespace normalization. It is relocated, not a new rule in this PR.
+- All confirmation message items 1–4, the fork/answer rule, Step 5 and the complete hand-off, complexity-check paragraph, two-list definitions, intent template, confirmation template and second-vendor reference retain their prior behavior. Fix-range diffs of the latter bundled files are empty. The critique skill is unchanged. The changed loom-code reviewer/cancellation handling does not run during the carried dialogue scenarios.
+- No new dialogue agents were run. The nine historical trials above remain historical evidence, not fresh runs at this HEAD. Product dialogue remains untested.
+
+### 1. Recording rules — re-tested
+- Read the full Step 1 and Step 4 and interview reference in the clean copy, comparing against the current main base.
+- Captured structural checks: `A1 list locations True`; `A1 stale reference absent True`. Both complete list definitions sit only in Step 1. The old forward reference is absent.
+- Named test `test_rules_sit_where_the_agent_applies_them` passed in the focused run.
+
+### 2. Pre-message ordering — re-tested
+- Read all of Step 4, including the newly retained main-only cancellation paragraph; verified order over every surface the criterion names.
+- Captured character offsets within Step 4: complexity call 239; altitude pass 988; compose one message 1568; fork rule 4886; restatement-answer requirement 5245. The two draft checks precede the message, and waiting/confirmation requirements follow it.
+- Named test `test_rules_sit_where_the_agent_applies_them` passed. Earlier t1/t6 action logs remain supporting behavioral evidence because the fix changes neither check nor its timing.
+
+### 3. One confirmation and explicit answer — carried over
+- t1/t6/t5/t8 and t3, with old-version controls, remain the behavioral evidence described above.
+- Diff-grounded reason: only the draft-pass storage exception for explicitly cancelled fixed reviewers changed. Confirmation message contents, authorization terms, fork reopening, explicit-answer requirement, confirmation template and save rules are unchanged; none of those trial scenarios cancelled a fixed reviewer. Captured check against current base: `A3 message items 1-4 identical True`.
+- No claim is made that a newly installed host repeated those dialogues.
+
+### 4. Complexity verdict and smaller option — carried over
+- Existing t1/t6 added-mechanism trials and t3/t5/t8 bug-fix trials remain the behavioral evidence.
+- Diff-grounded reason: the fix does not alter the complexity trigger, full complexity paragraph, message result pointer or critique skill; the cancellation exception cannot change these trials. Relevant focused complexity tests passed.
+
+### 5. Hand-off contents and format — carried over
+- Existing t7/t3 paired hand-offs and t1 hand-off remain the behavioral evidence.
+- Diff-grounded reason: question/detail definitions, Step 5, complete hand-off block, templates and these scenarios' intent-checker behavior are unchanged by the fix. The cancellation exception concerns a Constraints record only when plan is skipped; these hand-offs do not use it.
+- Captured comparison of current base and HEAD: `A5 save and handoff identical True`.
+
+### 6. Rule preservation, no new questions, no word growth — re-tested
+- Independently read the complete diff of both runtime files against latest base `145757d5ebbedacd5062c592b50a4c1db8ee3877`, not the historic base. Each changed/moved sentence maps to the same eight categories in the earlier section 6; the cancellation paragraph maps verbatim (ignoring indentation) to current main's pre-existing exception.
+- Message items 1–4, fork requirements and save/handoff are preserved. Only existing paragraph relocation, timing labels and cross-reference removal occur; no new user question or step.
+- Count command used Python `len(git_show_text.split())` consistently for both commits and both files.
+- Latest base: SKILL.md 2335; interview.md 472; total 2807.
+- HEAD: SKILL.md 2345; interview.md 462; total 2807.
+- The historical `wc -w` total 2800 is not asserted for this HEAD. The current comparison is 2807 to 2807 by one consistent counting method.
+- Against current main, the existing contract test changes only release pins 2.36.1 to 2.37.0; the existing complexity/adversarial test has no diff. The focused release-pinning test passed.
+- Changelog retains main's 2.36.1 section below new 2.37.0. This preserves both releases and makes the current main baseline explicit.
+
+### Separately observed suite result
+- The closing-review station subsequently reported the complete suite passed with exit 0 at exactly 9e015f382595e4ee604d463e2649990d7542fad9.
+- Station-provided record: `/Users/kouko/GitHub/loom-plugins/.git/loom/suite-runs/f3cbb96fdf1bab2011ceaedb740b1a5279870ffd.json`.
+- This is the station's observation, not a suite run or independently inspected record by this acceptance tester. The earlier pending statement describes the state before that update.
+
