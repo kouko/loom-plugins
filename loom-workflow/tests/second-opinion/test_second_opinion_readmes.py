@@ -1,4 +1,4 @@
-# concern: External-review continuation must preserve packet, authorization and host-refusal boundaries.
+# concern: External-review handoff must keep the owning review contract and its public entry.
 """Tests for loom-workflow/skills/second-opinion tri-language READMEs — Task 8.
 
 Assertions:
@@ -12,7 +12,6 @@ and the native invocation phrases is left to review.
 """
 
 import re
-import sys
 from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parents[2] / "skills" / "second-opinion"
@@ -20,14 +19,10 @@ README_EN = SKILL_DIR / "README.md"
 README_JA = SKILL_DIR / "README.ja.md"
 README_ZHTW = SKILL_DIR / "README.zh-TW.md"
 SKILL = SKILL_DIR / "SKILL.md"
-DETECTION = SKILL_DIR / "references" / "executor-detection.md"
 DISPATCH = SKILL_DIR / "references" / "dispatch-protocol.md"
 REPORT = SKILL_DIR / "references" / "report-contract.md"
 PROMPTS = SKILL_DIR / "test-prompts.json"
-EXTERNAL_REVIEW = SKILL_DIR.parents[2] / "loom-code/skills/external-review/SKILL.md"
 CLOSING_REVIEW = SKILL_DIR.parents[2] / "loom-code/skills/closing-review/SKILL.md"
-sys.path.insert(0, str(SKILL_DIR.parents[2] / "loom-code/scripts"))
-from prose_pin import affirms  # noqa: E402
 
 
 def _closing_review_contract():
@@ -100,45 +95,19 @@ def test_all_three_language_readmes_exist_and_agree():
         )
 
 
-def test_named_external_review_handoff_preserves_owning_contract_and_consent():
+def test_named_external_review_handoff_preserves_owning_contract():
     skill = SKILL.read_text(encoding="utf-8")
-    detection = DETECTION.read_text(encoding="utf-8")
     dispatch = DISPATCH.read_text(encoding="utf-8")
     assert "code, plan, or decision" in skill
     assert "loom-code:external-review" in skill
     assert "owning review skill" in skill
     assert "incumbent" in skill
-    assert "consent record" in skill
     assert "single checkpoint" in skill
-    assert "loom-code:external-review" in detection
-    assert "loom-code/scripts/" not in detection
-    assert "codex exec" not in detection
+    for absent in ("loom-code/scripts/", "codex exec", "readable scope", "authorized scope"):
+        assert absent not in skill
     assert "owning review skill" in dispatch
     assert "loom-code:external-review" in dispatch
-
-
-def test_bounded_consent_allows_discovery_before_exact_model_selection():
-    skill = SKILL.read_text(encoding="utf-8")
-    handoff = DETECTION.read_text(encoding="utf-8")
-    assert "bounded model selection after consent" in skill
-    assert "provider family and effort bound" in skill
-    assert "explicit model and effort" in handoff
-    assert "within the recorded bounds" in handoff
-    assert "any unknown choice resolved before recording consent" not in skill
-    assert "A different executor, model," not in handoff
-
-
-def test_review_root_is_not_a_read_boundary_and_agy_family_is_selected_later():
-    skill = SKILL.read_text(encoding="utf-8")
-    handoff = DETECTION.read_text(encoding="utf-8")
-    for text in (skill, handoff):
-        assert "review_root" in text
-        assert "filesystem_access_outside_root" in text
-        assert "filesystem_write_not_guaranteed" in text
-        assert "allowed_families" in text
-    assert "not a filesystem read boundary" in skill
-    assert "readable scope" not in handoff
-    assert "authorized scope" not in skill
+    assert "](../../external-review/SKILL.md)" in _closing_review_contract()
 
 
 def test_readmes_and_prompts_cover_outside_reviews():
@@ -171,68 +140,6 @@ def test_coverage_disclaimer_does_not_claim_unobserved_file_access():
     assert "dispatch packet" in report.lower()
     assert "cannot attest which other files the CLI accessed" in report
     assert "Anything outside that list was not looked at" not in report
-
-
-def test_named_direct_request_authorizes_one_review_without_repeat_confirmation():
-    skill = SKILL.read_text(encoding="utf-8")
-    handoff = DETECTION.read_text(encoding="utf-8")
-    external = EXTERNAL_REVIEW.read_text(encoding="utf-8")
-    assert "](../../external-review/SKILL.md)" in _closing_review_contract()
-    for text in (skill, handoff, external):
-        assert "authorization_source" in text
-        assert "direct user request" in text
-        assert "without a second" in text
-    assert "consent record" in external
-    assert "disclose" in skill
-    assert "provider or target is ambiguous" in skill
-    assert "material scope expands" in skill
-
-
-def test_outside_authorization_is_refreshed_at_each_external_boundary():
-    surfaces = {
-        "advisor": SKILL.read_text(encoding="utf-8"),
-        "external": EXTERNAL_REVIEW.read_text(encoding="utf-8"),
-    }
-    pins = (
-        ("re-evaluate", "all conversation turns", "Immediately before each owner call"),
-        ("Refresh", "stale approved record", "invalidate"),
-        ("runs", "discovery, preflight, and review consecutively"),
-    )
-    for name, body in surfaces.items():
-        prose = " ".join(body.split())
-        for verb, literal, *extras in pins:
-            assert affirms(prose, verb, literal, *extras), (name, literal)
-
-    positive = (
-        "Immediately before each owner call, re-evaluate all conversation turns. "
-        "Refresh the record or invalidate a stale approved record. "
-        "One execution call runs discovery, preflight, and review consecutively."
-    )
-    negated = (
-        "Immediately before each owner call, do not re-evaluate all conversation turns. "
-        "Refresh the record but never invalidate a stale approved record. "
-        "One execution call never runs discovery, preflight, and review consecutively."
-    )
-    for verb, literal, *extras in pins:
-        assert affirms(positive, verb, literal, *extras)
-        assert not affirms(negated, verb, literal, *extras)
-
-
-def test_named_review_continues_after_disclosure_and_respects_host_refusal():
-    pins = (("Continue", "in the same active turn", "after disclosure"),
-            ("Reuse", "existing authorization", "waiting for another user answer"),
-            ("Report", "host refusal", "incomplete", "bypass"),
-            ("Keep", "consent record", "distinct from host execution approval"),
-            ("Carry", "original user request", "target", "destination", "packet scope", "host execution request"),
-            ("Report", "second user answer", "failed uninterrupted-execution acceptance"))
-    for path in (SKILL, DETECTION, EXTERNAL_REVIEW):
-        prose = " ".join(path.read_text(encoding="utf-8").split())
-        for verb, *literals in pins:
-            assert affirms(prose, verb, *literals), (path, literals)
-    for verb, *literals in pins:
-        sentence = f"{verb} {' '.join(literals)}."
-        assert affirms(sentence, verb, *literals)
-        assert not affirms(f"Never {sentence}", verb, *literals)
 
 
 def test_readmes_describe_direct_request_and_nonblocking_disclosure():

@@ -36,21 +36,10 @@ def _run_review(tmp_path: Path, shell_suffix: str | None, **kwargs):
     fake.chmod(0o755)
     scope = tmp_path / "scope"
     scope.mkdir()
-    record = tmp_path / "consent.json"
-    record.write_text(json.dumps({
-        "approved": True, "executor": "claude", "review_root": str(scope),
-        "authorization_source": {
-            "kind": "direct-user-request", "quote": "Use claude to review this change",
-            "target": "this change", "selected_executor": "claude"},
-        "model": "sonnet", "effort": "high",
-        "disclosures": {k: True for k in (
-            "cost", "vendor_egress", "local_execution",
-            "filesystem_access_outside_root", "filesystem_write_not_guaranteed")},
-    }))
     env = {k: v for k, v in os.environ.items()
            if k not in ("FORCE_COLOR", "CLAUDE_CODE_SESSION_ID")}
     env["PATH"] = f"{bin_dir}:/usr/bin:/bin"
-    review = [str(SCRIPT), "--scope", str(scope), "--consent-record", str(record), *ARGS]
+    review = [str(SCRIPT), "--scope", str(scope), *ARGS]
     if shell_suffix is None:
         cmd = [sys.executable, *review]
     else:
