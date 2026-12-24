@@ -35,7 +35,7 @@ Read `references/station-summary.md` for the station summary.
 
 If the user asks what is coming, name these in plain words:
 
-- **① Here** — one message confirms the intent and what Step 4 adds to it.
+- **① Here** — one message confirms the intent and the message's other items.
 - **② Where the product spec is written** — visible behaviour ("you type ___
   and see ___"), carried details and one-way doors, at `loom-design:write-spec`, or at
   `loom-code:write-plan` when `needs-design: no` and carried details force a
@@ -63,6 +63,19 @@ happens today, what would you be able to do. If the user would have to read
 code to answer, it is not a question for them: decide it yourself later from
 repo evidence and write down why. Asking it is a `user-judgment-leak` review
 failure.
+
+Keep two lists for the hand-off, never in the intent:
+
+- **Every question you asked**, and only those, as `{decision_point, text, type}`
+  with `type` one of `what` / `behaviour` / `done` / `consequence`. At this
+  station only `what` and a one-way door's `consequence` may be asked;
+  `behaviour` belongs to ② and `done` to ③.
+- **Carried details**: command or screen behaviour and reactions the user stated
+  or explicitly agreed to before or during intake. Agreement requires an explicit
+  yes: drop unanswered or deferred ("later") proposals and answers about something
+  else. Never carry unagreed agent proposals, inferred details, or background and
+  usage context such as when or where the user runs it. Quote the user's words, or
+  the proposal the user accepted; add no explanation, implication, or inference.
 
 ## Step 2 — Write the intent
 
@@ -131,6 +144,38 @@ For `kind: product` only, follow "Product principles" in
 
 ## Step 4 — Decision point ①: restate and confirm
 
+<!-- gate: capture-intent.no-confirmed-without-restatement -->
+**Before the message:**
+
+1. Make one altitude pass over the draft: **Keep, neutralize, defer, reopen, or
+   delete**. Defer behaviour to spec and method to plan; delete unsupported
+   detail. The pass creates no fields, IDs, requirements, scenarios, or product
+   behaviour.
+
+   A fork with materially different outcomes for the user or scope needs an
+   explicit answer; an accepted restatement is insufficient. Reopen it: move it to
+   Open questions, stop confirmation, and the intent must remain `open`. Only an
+   explicit answer makes it `user-decided`. Implementation-only choices defer as
+   `agent-decided`.
+
+   Publication and second-reviewer authorisation never enter the intent's sections.
+   The sole exception, in Constraints when plan is skipped, is
+   `- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
+   family selected for code review.
+<!-- /gate -->
+
+2. When the user's request or an option under discussion would add a
+   mechanism, field, rule or step, run `loom-workflow:critique` in complexity
+   mode before you compose this message. Carry only its verdict and its smaller alternative
+   into this message, in the user's plain words; this adds no stop, and the
+   user still chooses. Never paste critique's full response, its mindset or
+   its question-by-question shape. Answer critique's own questions from the
+   draft intent; never put them to the user. A request that adds no such
+   cost, such as a bug fix or a wording change, does not run it. A wording
+   change that adds a mechanism, field, rule or step still runs it. When
+   loom-workflow is not installed, skip this item; the rest of this message
+   is unchanged.
+
 Compose **one message**. Everything below goes into it; you do not stop
 twice, and this is the only stop this station makes.
 
@@ -184,49 +229,12 @@ twice, and this is the only stop this station makes.
    row per detail; an empty list shows no table. A product change's carried
    details never appear in this message.
 
-5. **The complexity check, when the scope adds cost.** When the user's
-   request or an option under discussion would add a mechanism, field, rule
-   or step, run `loom-workflow:critique` in complexity mode before you
-   compose this message. Carry only its verdict and its smaller alternative
-   into this message, in the user's plain words; this adds no stop, and the
-   user still chooses. Never paste critique's full response, its mindset or
-   its question-by-question shape. Answer critique's own questions from the
-   draft intent; never put them to the user. A request that adds no such
-   cost, such as a bug fix or a wording change, does not run it. A wording
-   change that adds a mechanism, field, rule or step still runs it. When
-   loom-workflow is not installed, skip this item; the rest of this message
-   is unchanged.
+5. **Any complexity check verdict and smaller alternative.**
 
-Keep two lists for the hand-off, never in the intent:
-
-- **Every question you asked**, and only those, as `{decision_point, text, type}`
-  with `type` one of `what` / `behaviour` / `done` / `consequence`. Here only
-  `what` and a one-way door's `consequence` may be asked; `behaviour` belongs to
-  ② and `done` to ③.
-- **Carried details**: command or screen behaviour and reactions the user stated
-  or explicitly agreed to before or during intake. Agreement requires an explicit
-  yes: drop unanswered or deferred ("later") proposals and answers about something
-  else. Never carry unagreed agent proposals, inferred details, or background and
-  usage context such as when or where the user runs it. Quote the user's words, or
-  the proposal the user accepted; add no explanation, implication, or inference.
+**After sending it:**
 
 <!-- gate: capture-intent.no-confirmed-without-restatement -->
 **No intent becomes `confirmed` without the restatement being answered.**
-Before sending the message, make one altitude pass over the draft: **Keep,
-neutralize, defer, reopen, or delete**. Defer behaviour to spec and method to
-plan; delete unsupported detail. The pass creates no fields, IDs, requirements,
-scenarios, or product behaviour.
-
-A fork with materially different outcomes for the user or scope needs an
-explicit answer; an accepted restatement is insufficient. Reopen it: move it to
-Open questions, stop confirmation, and the intent must remain `open`. Only an
-explicit answer makes it `user-decided`. Implementation-only choices defer as
-`agent-decided`.
-
-Publication and second-reviewer authorisation never enter the intent's sections.
-The sole exception, in Constraints when plan is skipped, is
-`- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
-family selected for code review.
 
 You do not write `status: confirmed` because the request seemed clear, and
 you never confirm on the user's behalf. On "no" or a correction, rewrite
