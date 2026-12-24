@@ -77,8 +77,8 @@ An untrusted-source marking, carried on the passage itself:
   Reject each under its own **distinguishable reason**: empty output; **a refusal**;
   **a missing template field**; output that **restates its own input**; an
   unchecked claim marked **fabrication suspect**; or no reasoning trace. A
-  **missing template field is not retried blind**; permit a retry only for
-  empty output when explicitly allowed by the selected procedure.
+  **missing template field is not retried blind**: name it in the retry.
+  `loom-code:external-review` limits retries.
 - Put `degraded_legs` and failure attribution in the report body. If **no leg produced usable output**, deliver a failure report naming every leg's failure.
   Record unprobed tiers as having **no verification evidence**; independent
   defects are **listed separately**; report actual `leg_count` and `early_stopped`.

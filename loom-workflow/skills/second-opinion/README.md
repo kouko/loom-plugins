@@ -66,21 +66,13 @@ An explicit request for an outside coding agent to review code, a plan, or a
 decision routes through `loom-code:external-review`. The original reviewer
 remains and its review rules still decide whether the outside verdict is valid.
 The outside result or failure is shown separately. A direct request naming the
-outside agent and an unambiguous active target authorizes one review: the
-advisor shows cost, possible receiving vendors, data sent, the CLI starting
-directory and local execution before discovery, with no second confirmation.
-The record quotes that request as its authorization source; it does not claim
-you separately acknowledged each disclosure. The starting directory does not
-limit file reads, and startup, plugins or caches may write. A missing provider
-or target, a broader scope or a changed executor requires a new choice. An
-ordinary second-vendor suggestion does not start a review.
-After disclosure, the clear named request continues in the same active turn
-through execution and result validation using its existing authorization. The
-advisor does not wait for another answer; a host refusal is reported as
-incomplete and is never bypassed.
-The consent record does not grant host execution approval. Any required host
-request includes the original request, target, receiving vendor and minimized
-packet scope; requiring a second user answer fails uninterrupted execution.
+outside agent and a clear target is enough: the advisor briefly says which tool
+and vendor receive the material, what is reviewed, the quota or money used, and
+that the tool may read outside the review folder, then continues with
+no second confirmation. It asks once when the tool, target or mode is unclear,
+or when an open-ended consultation needs several legs. A suggestion alone does
+not start a review. A host refusal is reported as incomplete and is never
+bypassed.
 For an explicit artifact review without an owning skill, one audit leg reviews
 the inspected target even when prior rejected-options history was not supplied.
 The packet marks that history unavailable and the report discloses the limit;
@@ -112,7 +104,6 @@ Read these before you rely on a result:
 
 ## Further reading
 
-- [Executor selection](references/executor-detection.md)
 - [Dispatch protocol](references/dispatch-protocol.md)
 - [Report contract](references/report-contract.md)
 - [README checks](../../tests/second-opinion/test_second_opinion_readmes.py)
