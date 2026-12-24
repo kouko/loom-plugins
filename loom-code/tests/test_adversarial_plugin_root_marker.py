@@ -36,14 +36,14 @@ def test_pluginrootlint_marker_in_unrelated_sentence_flags():
 def test_pluginrootlint_negated_marker_flags():
     """A sentence denying any fallback must not satisfy the lint."""
     text = ("Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x.py`. "
-            "There is no supported path on any other host.")
+            "There is no root two levels above this file on any other host.")
     assert ccc.lacks_other_host_fallback(text)
 
 
 def test_pluginrootlint_marker_only_in_code_fence_flags():
     """A marker that appears only inside a fenced example is not prose the reader follows."""
     text = ("Run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/x.py`.\n\n"
-            "```text\n# on any other host: TODO\n```\n")
+            "```text\n# on any other host: two levels above this file\n```\n")
     assert ccc.lacks_other_host_fallback(text)
 
 

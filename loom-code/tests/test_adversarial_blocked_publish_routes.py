@@ -68,7 +68,7 @@ def _env() -> dict[str, str]:
 
 def _checker(repo: Path, argv: list[str], stdin: str = "") -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(CHECKER), *argv], cwd=str(repo),
-                          capture_output=True, text=True, env=_env(), input=stdin)
+                          capture_output=True, text=True, env=_env(), input=stdin, timeout=60)
 
 
 def _repo(root: Path, name: str, change_ids: tuple[str, ...] = ()) -> Path:
