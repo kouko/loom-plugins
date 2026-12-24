@@ -1,7 +1,7 @@
 ---
 name: whats-next
 description: |
-  Choose the next action toward the current goal and run consecutive authorized steps, up to completing or merging the current branch. Use for 'what next?', '接下來最值得做什麼', '次は何を優先すべき', when a blocker or new evidence changes direction, before ending with advice while authorized feasible work remains, or before claiming work complete outside a Loom change. Skip direct continuation of a viable approved plan, routine recoverable errors, progress-only recaps, and simple factual requests.
+  Run authorized steps to finish the current branch or pick what is next. Use for 'what next?', '接下來最值得做什麼', '次は何を優先すべき', when a blocker or new evidence changes direction, before ending with advice while authorized feasible work remains, or before claiming work complete outside a Loom change. Skip direct continuation of a viable approved plan, routine recoverable errors, progress-only recaps, and simple factual requests.
 user-invocable: true
 ---
 
