@@ -1,0 +1,49 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-24-whats-next-goal-driven-run",
+  "content_digest": "908e418653a8af461a00b61025b89c29eb6b8fed",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "b37d9ab860c939a30e16e8be396e388d7a24c295",
+        "ran_at": "2026-12-24T12:51:05.164035+00:00",
+        "content_digest": "908e418653a8af461a00b61025b89c29eb6b8fed"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "No behaviour defect found in whats-next/SKILL.md after temptation, boundary, and pre-completion diff checks; the two items are wording/test-strength nits that do not earn a committed probe."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-docs",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "docs",
+      "verdict": "PASS",
+      "review_target_sha": "b37d9ab860c939a30e16e8be396e388d7a24c295",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "skill",
+      "verdict": "PASS",
+      "review_target_sha": "b37d9ab860c939a30e16e8be396e388d7a24c295",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "024cb719e7640dd6ee3e2c28501e4c752d3c7537",
+  "tested_commit": "b37d9ab860c939a30e16e8be396e388d7a24c295",
+  "reviewed_commit": "b37d9ab860c939a30e16e8be396e388d7a24c295",
+  "acceptance_status": []
+}
