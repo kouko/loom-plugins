@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.37.0] — 2026-12-24 — Read capture-intent in the order it runs
+
+- capture-intent: the rules for recording asked questions and carried details move to Step 1, the interview, where recording starts. The interview reference no longer points forward to Step 4.
+- capture-intent: Step 4 now reads in run order: run the complexity check when the scope adds cost, check the draft, compose the one message, then wait for the answer. The message still carries the complexity verdict and smaller alternative.
+- The confirmation message, the intent file and the hand-off keep their content, and the entry plus the interview reference do not grow against the current main baseline. No effect on error rate was measured.
+
 ## [2.36.1] — 2026-12-24 — Document selection-confirmed: none for fixed external review
 
 - `capture-intent` now documents that when a user explicitly asks to cancel or skip a repository's fixed `second-vendor` review CLI for the current change, the agent records `selection-confirmed: none` in the intent's Constraints, and forbids writing it without explicit user instruction.
