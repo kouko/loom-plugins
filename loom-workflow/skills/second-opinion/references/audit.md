@@ -8,7 +8,7 @@ An incumbent exists. **A single leg with full context runs**, with
 For code, plan, or decision without an applicable Loom review owner (including
 file-level or uncommitted code review outside branch closing review), use the
 advisor audit consultation report. Assemble the full-context packet,
-run the outside leg after authorization and disclosure, and report it
+run the outside leg, and report it
 separately from the incumbent.
 This is not a formal owner verdict. Do not invent an owning skill or claim its
 formal review checks ran.
@@ -22,7 +22,7 @@ this records missing history, not an empty history or invented options.
 Continue with one audit leg and the audit report despite unavailable optional design history.
 Disclose that limitation in the packet and report instead of holding the request
 or asking for design history alone. An unreadable or ambiguous target still
-blocks dispatch, as do missing authorization and cancellation.
+blocks dispatch, as do an unchosen tool and cancellation.
 
 Open-ended consultations retain strict packet completeness. This exception
 applies only to explicit unowned artifact reviews.

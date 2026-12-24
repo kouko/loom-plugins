@@ -176,7 +176,7 @@ twice, and this is the only stop this station makes.
 
 3. **The cross-model review question, only for `second-vendor: ask`.** Read
    `references/second-vendor.md`, and ask as it says unless a direct user request
-   already named an outside coding agent and an unambiguous review target.
+   already covers the change's code review.
    `suggest` (also the meaning of a missing line) and a fixed CLI add no
    question here; `write-plan` owns the post-plan notice.
 
@@ -226,8 +226,7 @@ explicit answer makes it `user-decided`. Implementation-only choices defer as
 Publication and second-reviewer authorisation never enter the intent's sections.
 The sole exception, in Constraints when plan is skipped, is
 `- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
-selected family; a direct request's verbatim quote, target and final
-`selected_executor` belong in JSON `authorization_source` at dispatch.
+family selected for code review.
 
 You do not write `status: confirmed` because the request seemed clear, and
 you never confirm on the user's behalf. On "no" or a correction, rewrite

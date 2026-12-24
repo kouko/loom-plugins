@@ -1,0 +1,115 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-24-remove-external-review-consent-record",
+  "content_digest": "b9b8f825068f6afd3e01d94527d62b8764f97b98",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "a69050ad70d3fd10621f929dd159ed63284ba999",
+        "ran_at": "2026-12-24T04:56:11.733593+00:00",
+        "content_digest": "b9b8f825068f6afd3e01d94527d62b8764f97b98"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_adversarial_claude_probe_model_key_privacy.py",
+      "artifact": "loom-code/tests/test_adversarial_claude_probe_model_key_privacy.py",
+      "result": "pass",
+      "command_digest": "595b01404883476d756ec443598cec678ae999803bbbd2ef2aa525a7bb629cb2"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_claude_missing_review_root.py",
+      "artifact": "loom-code/tests/test_claude_missing_review_root.py",
+      "result": "pass",
+      "command_digest": "2289927e8b335c658220f9678d0b481e10690d03f1db3d3d394272f0590ffbee"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_external_failure_terminal_envelope.py",
+      "artifact": "loom-code/tests/test_external_failure_terminal_envelope.py",
+      "result": "pass",
+      "command_digest": "e7362392fd2ba9f67968babf9da8123da2202af15fd78a2a1796b6ba96818c3b"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_external_review_adversarial.py",
+      "artifact": "loom-code/tests/test_external_review_adversarial.py",
+      "result": "pass",
+      "command_digest": "52063fe3206ad62451e58f9bea36176c24bde0fa8e0b524a462944e5db00ea87"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_write_plan_second_vendor.py",
+      "artifact": "loom-code/tests/test_write_plan_second_vendor.py",
+      "result": "pass",
+      "command_digest": "1ab405bc69eb7c36684501a4524f8b9eabb41c55bcc9591bb19dddd7b7bd6068"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "cr-code",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "5530bf49361211b013089cc8f85ae0d5ce006f7f",
+      "review_target_sha": "0aaeb2c26ee5d4fc2856cf7188903a532d80a562"
+    },
+    {
+      "reviewer": "cr-skill",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "5530bf49361211b013089cc8f85ae0d5ce006f7f",
+      "review_target_sha": "0aaeb2c26ee5d4fc2856cf7188903a532d80a562"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "42e6c71d024e0f06773eeb29dc962b19620a0aaf",
+  "tested_commit": "a69050ad7",
+  "reviewed_commit": "0aaeb2c26ee5d4fc2856cf7188903a532d80a562",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}

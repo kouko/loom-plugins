@@ -17,7 +17,7 @@ follow its linked SKILL.md. A directly named skill goes straight to that skill.
 | Build completed, or functional changes invalidated review evidence | [closing-review](../closing-review/SKILL.md) |
 | Open or reuse a PR awaiting merge for a branch, normally one with a matching review attestation | [ship](../ship/SKILL.md) |
 | Alert, CI or regression failure, or dogfood incident outside an active unmerged change, arriving without a user's request to fix a bug | [maintain](../maintain/SKILL.md) |
-| Run one consented outside review for an owning Loom review skill | [external-review](../external-review/SKILL.md) |
+| Run one review through a chosen outside tool for an owning Loom review skill | [external-review](../external-review/SKILL.md) |
 | Explicitly consult engineering quality standards or request a read-only quality assessment of existing code | [engineering-quality](../engineering-quality/SKILL.md) |
 | Resolve a factual evidence gap that could change an engineering decision, in an existing task or standalone discussion, including a small capability/version check, or consider preserving research from a merged change | [engineering-research](../engineering-research/SKILL.md) |
 | Ask about cross-language comment and interface documentation standards, including temporary code | [coding-style](../coding-style/SKILL.md) |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute one consented outside review with an explicit CLI profile.
+"""Execute one outside review with an explicit CLI profile.
 
 This boundary does not judge the review: the owning skill validates its output.
 It never substitutes a model, an effort, or an executor after failure.
@@ -18,7 +18,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any, Callable, Mapping, TextIO
+from typing import Any, Callable, TextIO
 
 
 EFFORTS = {"low", "medium", "high", "xhigh", "max"}
@@ -45,156 +45,24 @@ def claude_model_matches(requested: str, observed: str) -> bool:
     return observed == requested
 
 
-def _authorization_problem(source: object, executor: str) -> str | None:
-    field = "authorization_source"
-    if not isinstance(source, Mapping):
-        return f"{field} must be an object recording the user's request or accepted selection"
-    target = source.get("target")
-    if not isinstance(target, str) or not target.strip():
-        return f"{field}.target must name the active review target"
-    names = {"codex": r"(?<![A-Za-z])codex(?![A-Za-z])",
-             "claude": r"(?<![A-Za-z])claude(?![A-Za-z])",
-             "agy": r"(?<![A-Za-z])(?:agy|antigravity)(?![A-Za-z])"}
-    name = names.get(executor, r"$^")
-    if source.get("kind") == "direct-user-request":
-        quote = source.get("quote")
-        if not isinstance(quote, str) or not quote.strip():
-            return f"{field}.quote must hold the user's request verbatim"
-        if source.get("selected_executor") != executor:
-            return f"{field}.selected_executor must equal the executor {executor!r}"
-        if not re.search(name, quote, re.IGNORECASE):
-            return (f"{field}.quote must name the executor {executor!r} in the user's own "
-                    "words, kept verbatim; if the user instead accepted a suggestion, "
-                    f"{field}.kind is 'accepted-selection'")
-        return None
-    if source.get("kind") == "accepted-selection":
-        selection = source.get("selection")
-        if not isinstance(selection, str) or not re.fullmatch(
-                name, selection.strip(), re.IGNORECASE):
-            return f"{field}.selection must be the executor {executor!r} the user accepted"
-        return None
-    return f"{field}.kind must be 'direct-user-request' or 'accepted-selection'"
-
-
-def _consent_problem(record: Mapping[str, Any] | None, executor: str, scope: str,
-                     model: str | None = None, effort: str | None = None,
-                     family: str | None = None) -> str | None:
-    """Return why the record does not cover this call, or None when it does.
-
-    The reason names the failing field and the expected value. It never repeats
-    the recorded value, which may quote the user. Without a model and effort,
-    only the rules that apply before a model is selected are checked.
-    """
-    if not isinstance(record, Mapping):
-        return "the consent record must be a readable JSON object"
-    if record.get("approved") is not True:
-        return "approved must be true, which records that the user authorized this review"
-    problem = _authorization_problem(record.get("authorization_source"), executor)
-    if problem is not None:
-        return problem
-    if record.get("executor") != executor:
-        return f"executor must equal the requested executor {executor!r}"
-    if record.get("review_root") != scope:
-        return f"review_root must equal the requested scope {scope!r}"
-    disclosures = record.get("disclosures")
-    if not isinstance(disclosures, Mapping):
-        return "disclosures must be an object recording the facts shown to the user"
-    for key in ("cost", "vendor_egress", "local_execution",
-                "filesystem_access_outside_root", "filesystem_write_not_guaranteed"):
-        if disclosures.get(key) is not True:
-            return f"disclosures.{key} must be true, which records that the user was shown it"
-    allowed_families = record.get("allowed_families")
-    record_family = record.get("family")
-    known = ", ".join(sorted(FAMILIES))
-    if record_family is not None and (
-            not isinstance(record_family, str) or record_family not in FAMILIES):
-        return f"family must be one of: {known}"
-    if allowed_families is not None:
-        if (not isinstance(allowed_families, list) or not allowed_families
-                or any(not isinstance(item, str) or item not in FAMILIES
-                       for item in allowed_families)):
-            return f"allowed_families must be a nonempty list of: {known}"
-        if record_family is not None and record_family not in allowed_families:
-            return "family must be one of the recorded allowed_families"
-    if model is None or effort is None:
-        return None
-    if record_family is not None and record_family != family:
-        return f"family must equal the requested family {family!r}"
-    if allowed_families is not None and family not in allowed_families:
-        return f"allowed_families must include the requested family {family!r}"
-    if record.get("model") == model and record.get("effort") == effort:
-        return None
-    if record.get("selection_authorized") is not True:
-        field, expected = (("model", model) if record.get("model") != model
-                           else ("effort", effort))
-        return (f"{field} must equal the requested {field} {expected!r}, unless the user "
-                "authorized a bounded selection (selection_authorized)")
-    if allowed_families is None and record_family != family:
-        return f"family must equal the requested family {family!r} for a bounded selection"
-    allowed_efforts = record.get("allowed_efforts")
-    if not isinstance(allowed_efforts, list) or effort not in allowed_efforts:
-        return f"allowed_efforts must be a list including the requested effort {effort!r}"
-    return None
-
-
-def _consent_valid(record: Mapping[str, Any] | None, executor: str, scope: str,
-                   model: str | None = None, effort: str | None = None,
-                   family: str | None = None) -> bool:
-    return _consent_problem(record, executor, scope, model, effort, family) is None
-
-
 def _refusal(executor: str, model: str, effort: str, family: str, scope: str,
-             consent: Mapping[str, Any] | None, probe_timeout: int, review_timeout: int,
-             max_budget_usd: float | None) -> tuple[str, str] | None:
-    """Return (reason, detail) when the options and record alone rule out a review."""
-    problem = _consent_problem(consent, executor, scope, model, effort, family)
-    if problem is not None:
-        return "consent-missing-or-stale", problem
+             probe_timeout: int, review_timeout: int,
+             max_budget_usd: float | None) -> str | None:
+    """Return the reason when the options alone rule out a review."""
     if not Path(scope).is_absolute():
-        return "scope-must-be-absolute", "scope and review_root must be the same absolute path"
-    profile = None
-    if executor not in {"codex", "claude", "agy"}:
-        profile = "executor must be one of: agy, claude, codex"
-    elif not model:
-        profile = "model must name the selected model"
-    elif effort not in EFFORTS:
-        profile = f"effort must be one of: {', '.join(sorted(EFFORTS))}"
-    elif family not in FAMILIES:
-        profile = f"family must be one of: {', '.join(sorted(FAMILIES))}"
-    elif not 0 < probe_timeout <= 120:
-        profile = "the probe timeout must be 1 to 120 seconds"
-    elif not probe_timeout < review_timeout <= 1800:
-        profile = "the review timeout must exceed the probe timeout and be at most 1800 seconds"
-    elif max_budget_usd is not None and (
-            executor != "claude" or isinstance(max_budget_usd, bool)
-            or not isinstance(max_budget_usd, (int, float))
-            or not math.isfinite(max_budget_usd) or max_budget_usd <= 0):
-        profile = "the budget must be a positive amount and applies only to claude"
-    if profile is not None:
-        return "invalid-explicit-profile", profile
+        return "scope-must-be-absolute"
+    if (executor not in {"codex", "claude", "agy"} or not model
+            or effort not in EFFORTS or family not in FAMILIES
+            or not 0 < probe_timeout <= 120
+            or not probe_timeout < review_timeout <= 1800
+            or max_budget_usd is not None and (
+                executor != "claude" or isinstance(max_budget_usd, bool)
+                or not isinstance(max_budget_usd, (int, float))
+                or not math.isfinite(max_budget_usd) or max_budget_usd <= 0)):
+        return "invalid-explicit-profile"
     if provider_family(model) != family:
-        return ("selected-provider-family-mismatch-or-unknown",
-                f"model must be a known model of the requested family {family!r}")
+        return "selected-provider-family-mismatch-or-unknown"
     return None
-
-
-def check_consent(executor: str, model: str, effort: str, family: str, scope: str,
-                  consent: Mapping[str, Any] | None, *, probe_timeout: int = 45,
-                  review_timeout: int = 1800,
-                  max_budget_usd: float | None = None) -> dict[str, Any]:
-    """Report whether execute() would refuse these inputs, launching nothing."""
-    refusal = _refusal(executor, model, effort, family, scope, consent,
-                       probe_timeout, review_timeout, max_budget_usd)
-    if refusal is None and not Path(scope).is_dir():
-        # The run meets this one inside _launch, just before starting a process.
-        refusal = ("execution-error: review-root-not-found",
-                   "scope must be an existing directory")
-    if refusal is not None:
-        return {"status": "failed", "reason": refusal[0], "detail": refusal[1]}
-    return {"status": "consent-record-complete", "reason": None,
-            "detail": "The consent record is complete for this review and its options are "
-                      "usable. Nothing was launched, and this check itself grants no "
-                      "authorization."}
 
 
 PROGRESS_INTERVAL = 60  # seconds between "still running" lines on stderr
@@ -421,14 +289,10 @@ def _is_discovery_reason(text: str) -> bool:
         re.fullmatch(r"codex model/list failed: exit -?\d+", text))
 
 
-def discover(executor: str, scope: str, consent: Mapping[str, Any] | None,
-             *, runner: Runner = _launch) -> dict[str, Any]:
-    """List observed candidates after scope and egress consent, before pair approval."""
+def discover(executor: str, scope: str, *, runner: Runner = _launch) -> dict[str, Any]:
+    """List observed candidates, before a model is selected."""
     result: dict[str, Any] = {"status": "failed", "reason": None,
                               "executor": executor, "candidates": []}
-    if not _consent_valid(consent, executor, scope):
-        result["reason"] = "consent-missing-or-stale"
-        return result
     if not Path(scope).is_absolute():
         result["reason"] = "scope-must-be-absolute"
         return result
@@ -536,23 +400,22 @@ def _execution_failure_reason(executor: str, output: str, stderr: str) -> str:
 
 def _claude_failure_action(reason: str) -> str:
     if "unknown error" in reason:
-        return ("Run claude doctor locally; inspect CLI diagnostics privately, "
-                "then request a new authorized review.")
+        return "Run claude doctor locally; inspect CLI diagnostics privately."
     if "authentication error" in reason:
-        return "Sign in to Claude locally, then request a new authorized review."
+        return "Ask the user to sign in to Claude."
     if "session limit" in reason:
-        return "Wait for the Claude session limit to reset, then request a new authorized review."
+        return "Ask the user whether to wait for the Claude session limit to reset."
     if "unsupported effort" in reason:
-        return "Select a supported Claude effort, then request a new authorized review."
+        return "Ask the user to choose a supported Claude effort."
     if "executor-not-installed" in reason:
-        return "Install Claude CLI locally, then request a new authorized review."
+        return "Ask the user to install Claude CLI."
     if "review-root-not-found" in reason:
-        return "Restore the review root, then request a new authorized review."
+        return "Ask the user to restore the review root."
     if reason.startswith("execution-timeout"):
-        return "Check Claude CLI health and timeout settings locally, then request a new authorized review."
+        return "Check Claude CLI health and timeout settings locally."
     if "Claude API HTTP" in reason:
-        return "Check Claude API status locally, then request a new authorized review."
-    return "Inspect Claude CLI diagnostics privately, then request a new authorized review."
+        return "Check Claude API status locally."
+    return "Inspect Claude CLI diagnostics privately."
 
 
 def _command(executor: str, model: str, effort: str, prompt: str,
@@ -579,8 +442,7 @@ def _command(executor: str, model: str, effort: str, prompt: str,
 
 def execute(
     executor: str, model: str, effort: str, family: str, scope: str,
-    prompt: str, consent: Mapping[str, Any] | None, *,
-    runner: Runner = _launch, probe_timeout: int = 45,
+    prompt: str, *, runner: Runner = _launch, probe_timeout: int = 45,
     review_timeout: int = 1800, max_budget_usd: float | None = None,
 ) -> dict[str, Any]:
     """Return provenance and raw review text; never infer a reviewer verdict."""
@@ -609,10 +471,10 @@ def execute(
                 result["diagnostic"] = diagnostic
         return result
 
-    refusal = _refusal(executor, model, effort, family, scope, consent,
+    refusal = _refusal(executor, model, effort, family, scope,
                        probe_timeout, review_timeout, max_budget_usd)
     if refusal is not None:
-        return fail(refusal[0])
+        return fail(refusal)
 
     try:
         if executor == "codex":
@@ -702,44 +564,28 @@ def execute(
 def main(argv: list[str] | None = None, *, stdin: TextIO = sys.stdin,
          out: TextIO = sys.stdout) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--list-candidates", action="store_true")
-    mode.add_argument("--check-consent", action="store_true",
-                      help="check the consent record and the other options as a review would, "
-                           "name the first failing field, and stop: launches nothing, "
-                           "reads no packet, grants no authorization")
+    parser.add_argument("--list-candidates", action="store_true")
     parser.add_argument("--executor", required=True, choices=("codex", "claude", "agy"))
     parser.add_argument("--model")
     parser.add_argument("--effort")
     parser.add_argument("--family")
     parser.add_argument("--scope", required=True)
-    parser.add_argument("--consent-record", required=True, type=Path)
     parser.add_argument("--probe-timeout-seconds", type=int, default=45)
     parser.add_argument("--review-timeout-seconds", type=int, default=1800)
     parser.add_argument("--max-budget-usd", type=float)
     args = parser.parse_args(argv)
-    try:
-        consent = json.loads(args.consent_record.read_text(encoding="utf-8"))
-    except (OSError, ValueError, RecursionError):
-        # ValueError covers bad encoding and bad JSON; RecursionError, nesting too deep.
-        consent = None
-    limits = {"probe_timeout": args.probe_timeout_seconds,
-              "review_timeout": args.review_timeout_seconds,
-              "max_budget_usd": args.max_budget_usd}
     if args.list_candidates:
-        result = discover(args.executor, args.scope, consent)
+        result = discover(args.executor, args.scope)
     elif not all((args.model, args.effort, args.family)):
         result = {"status": "failed", "reason": "explicit-model-effort-family-required"}
-        if args.check_consent:
-            result["detail"] = "--model, --effort and --family must all be given"
-    elif args.check_consent:
-        result = check_consent(args.executor, args.model, args.effort, args.family,
-                               args.scope, consent, **limits)
     else:
         result = execute(args.executor, args.model, args.effort, args.family,
-                         args.scope, stdin.read(), consent, **limits)
+                         args.scope, stdin.read(),
+                         probe_timeout=args.probe_timeout_seconds,
+                         review_timeout=args.review_timeout_seconds,
+                         max_budget_usd=args.max_budget_usd)
     print(json.dumps(result, ensure_ascii=False), file=out)
-    return 0 if result["status"] in {"completed", "consent-record-complete"} else 1
+    return 0 if result["status"] == "completed" else 1
 
 
 if __name__ == "__main__":

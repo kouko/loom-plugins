@@ -10,11 +10,11 @@ description: |
 Consult a **different executor** about the user's code, plan, or decision.
 This changes WHO answers, not the critique lens. For a same-executor lens change,
 use `loom-workflow:critique`. This skill spends money, sends material off the
-machine, and may run repository setup, so those effects require authorization.
+machine, and may run repository setup, so it runs only on the user's choice.
 
 For consultation comparisons, describe capability as model tier `economy` /
-`standard` / `frontier` plus effort `low` / `medium` / `high`. The outside
-execution record also needs the actual selected model ID and provider family.
+`standard` / `frontier` plus effort `low` / `medium` / `high`. Also report the
+actual selected model ID and provider family.
 
 ## Explicit outside review
 
@@ -30,7 +30,7 @@ or decision, identify the review owner before invoking
   applicable `proposal` or `complexity` criteria.
 
 For an explicit review without an applicable owner, use the corresponding
-consultation route below before preparing the packet or seeking authorization.
+consultation route below before preparing the packet.
 
 When an owner exists, it assembles the review packet with its requirements and
 validates the returned verdict against its own format and checks. Keep the
@@ -39,44 +39,10 @@ not substitute its consultation verdict or report template for
 the owning review skill's contract. A failed or unverified outside execution
 is a separately attributed failure, never a completed independent review.
 
-Before invoking `loom-code:external-review` for discovery, probe or dispatch,
-show the full disclosure below and prepare the runner's complete consent
-record. A direct user request naming the outside coding agent and an explicit
-or unambiguous active code, plan or decision target authorizes one bounded
-review without a second yes/no checkpoint. Interpret the full request,
-including refusals and corrections. Record `authorization_source` with the
-verbatim user request, active target and `selected_executor` set to the final
-user choice; it must equal the dispatched `executor`. Disclosure
-fields record what was shown before execution, not separate acknowledgments.
-Immediately before each owner call for outside discovery or execution,
-re-evaluate the latest user choice across all conversation turns available
-then. Refresh the final-choice record, or invalidate a stale approved record
-after cancellation, replacement, or ambiguity; a clear direct request needs
-no second confirmation. One execution call runs discovery, preflight, and
-review consecutively. Handle a new user turn received during that call before
-the next outside call; material already sent cannot be recalled.
-Give the named skill that record, `review_root` (CLI starting
-directory), requested executor and review packet. `review_root` is not a filesystem read boundary.
-The consent may authorize bounded model selection after consent within one
-provider family and effort bound, a set of `allowed_families` for Antigravity,
-or an exact model and effort. Exclude the incumbent's provider family from
-that Antigravity set; choose a concrete family and model after discovery.
-The named skill owns candidate selection, explicit model and effort in the
-pre-review execution and review, CLI invocation and execution evidence.
-Do not read or run a `loom-code` file from this plugin at runtime. Accept only
-the named skill's JSON evidence/status and then apply the owning review skill's
-checks to any owner-governed review output, or the advisor report checks
-to an unowned consultation. A changed executor or `review_root`, or a
-model, effort or provider family outside the recorded bounds, voids that
-authorization. If the provider or target is ambiguous, or material scope expands
-beyond the active task, ask for the missing choice before dispatch. An
-unsolicited second-vendor notice remains a suggestion; it never starts
-discovery, probe or dispatch without a request or accepted selection.
-
 ## Consultation mode routing
 
 For open-ended consultations and explicit reviews without an applicable owner,
-read the selected procedure in full before candidate selection or authorization.
+read the selected procedure in full before candidate selection.
 Apply it through packet preparation, execution and reporting. An owner-governed
 outside review uses that skill's task type and verdict contract instead.
 
@@ -89,7 +55,7 @@ Determine the mode from a verbatim, citable fact: a target-branch commit, PR
 number and state, approval line, or the user's wording. Record that quotation as
 `mode_basis`: **Record the verbatim fact you looked up**, then record `mode`. Never infer a stage or paraphrase
 a basis. With no citable fact, ask the user which mode to run and record the
-answer. **Do not synthesise a basis**. With conflicting facts, **record both facts** and **surface the conflict at the user checkpoint**. A user
+answer. **Do not synthesise a basis**. With conflicting facts, **record both facts** and **surface the conflict at the checkpoint** below. A user
 override records `mode_override` as true but must **never erase the original `mode_basis`**.
 
 Before any spending path, read and apply [the packet requirements](references/dispatch-protocol.md)
@@ -97,104 +63,49 @@ in full. Apply the selected procedure's packet exceptions only where specified.
 
 ## Candidate selection
 
-Use `references/executor-detection.md` for the named skill handoff and its
-failure mapping. Local, non-network capability observations may inform the
-checkpoint, but neither an installed binary nor credentials establish model
-availability. The named skill owns selection and pre-review verification after
-authorization and disclosure. Never present an unverified candidate as a
-verified capability.
+An installed binary or credentials do not establish model availability. Never
+present an unverified candidate as a verified capability.
 
-The candidate set must support a genuinely independent opinion. No permitted
+The candidate set must support a genuinely independent opinion: exclude the
+incumbent's provider family. No permitted
 outside provider family means stop and report the failed precondition. A
 same-family option cannot be counted as independent; ask for a different
 provider if the user still wants an independent review, never silently swap.
 
-## Authorization and the single checkpoint
+## The single checkpoint
 
-For a qualifying direct user request, disclose the following without asking the
-user to confirm the same review again. The direct request is the authorization
-source for one leg and the active task target; it does not approve a different
-provider, new target or broader material scope. For an ambiguous request or
-other opt-in, use a single checkpoint after routing and local observations,
-before any network-backed discovery, probe, dispatch, transmission, or money
-is spent. One ask carries
-**the leg count**, **which executor runs which leg**, **the estimated cost**, and
-**the egress disclosure** together, specifically:
+A request that names the outside tool and a clear target is enough: do not ask
+again. When the tool, target or mode is unclear, or an open-ended consultation
+needs more than one leg, ask once before sending. That one question carries the
+leg count, which tool runs each leg, `mode` with its verbatim `mode_basis` and
+any conflict, and the notice below. The answer authorizes only what it covers.
+An unsolicited suggestion alone starts nothing.
 
-- for consultations, `mode`, verbatim `mode_basis`, and any conflict or override;
-  for explicit reviews, the owning task type and review skill;
-- leg count and every executor-to-leg assignment;
-- for each outside leg, either an exact model and effort or explicit permission
-  to select a model after consent within a named provider family and allowed
-  effort levels; Antigravity may instead record `allowed_families` excluding
-  the incumbent's family, with the concrete family chosen after discovery;
-  always record `review_root`, the CLI starting directory;
-- estimated cost per leg (`unknown, with the reason`, **never as zero and never omitted** when unknowable; a **genuinely zero** cost stays zero, not unknown); and
-- the full egress and local-execution disclosure below.
+## Hand off each leg
 
-Record `authorization_source` as either the direct request quotation, target and
-final `selected_executor`, or the answer at that checkpoint. For a direct
-request, do not mark the cost, egress,
-filesystem and local setup disclosures as individually acknowledged; record
-that they were shown before execution. For a checkpoint answer, require the
-missing choices explicitly and do not treat a partial answer as approval. If
-the executor set or material scope changes, renew authorization and repeat
-cost estimation and disclosure. Never carry a previous observation or cost
-figure into the changed set.
+Invoke `loom-code:external-review` by name for each outside leg; never read or
+run a `loom-code` file from this plugin. Give it the packet, without secrets or
+private files, and `review_root`, the folder the tool starts in. It owns the
+user's latest choice, the notice before sending, model selection, execution,
+host refusals and retries. Add to its notice:
 
-Continue in the same active turn after disclosure for a clear direct request,
-through discovery, preflight, execution and the owning review's result validation.
-Reuse the existing authorization instead of waiting for another user answer.
-Keep the consent record distinct from host execution approval; it does not
-grant that approval. Carry the original user request, exact review target,
-destination vendor and minimized packet scope into any required narrowly scoped
-host execution request through the host's existing request mechanism. Respect
-the host's decision; consent JSON alone never establishes host approval.
-Report a required second user answer as failed uninterrupted-execution acceptance,
-even when the host requires that answer before execution.
-Do not end the turn at disclosure, ask whether to send the scoped material, or
-make a second answer a condition of starting. Report an actual host refusal as
-an incomplete review and preserve the refusal instead of attempting a bypass.
-Cancellation, ambiguity and material scope expansion still follow the choice
-rules above; this continuation rule grants no additional access or retry.
+- each leg's vendor and estimated cost: an unknown cost is `unknown, with the
+  reason`, **never zero and never omitted**; a genuinely zero cost stays zero;
+- the known wider paths: `scope_boundary` includes everything the tool can
+  reach, also outside `review_root`;
+- that the repository's **instructions, hooks, skills and MCP servers** may run
+  on this machine, even if nobody read them first; if that setup is unknown,
+  say it cannot be listed in advance;
+- where any verbatim copy of the material is kept, under the packet's
+  restrictions.
 
-### The egress disclosure
+A clean scan means only that the packet was checked and nothing matched; it is
+**not a safety claim**. Approving the cost alone never authorizes a data
+transfer or local execution the user declined.
 
-For every leg, name **the vendor that receives material** (or every permitted
-vendor for post-consent Antigravity selection), packet categories, and the
-`review_root`. Enumerate known wider paths and explain that the CLI may read
-outside that root through host tools or configuration. Approval of the
-**cost only** never authorizes either data transfer
-or local execution. Before dispatch, say plainly:
-
-1. The inspected packet is smaller than what the executor may read:
-   **`scope_boundary` includes reachable paths outside `review_root`**.
-   Enumerate the known wider paths and what they cover, and say that paths
-   outside the root may also be reachable. Do not promise a filesystem read
-   limit from the selected working directory.
-2. A no-hit scan may say **the packet was checked and nothing matched**; it is
-   not a safety claim or wording that **carries that meaning** about the readable scope or what leaves.
-3. Answering also runs **third-party code in the user's repository** on this
-   machine—its **instructions, hooks, skills and MCP servers**—even if nobody
-   read it first. CLI startup, plugins and caches may write files even when
-   model tools are restricted. If a pinned executor's setup is unknown,
-   **state that it cannot be enumerated in advance**.
-4. If the execution record retains **material verbatim rather than references and summaries**, **state its location at this checkpoint** and give it the **same restrictions as the dispatch packet**.
-
-Record `filesystem_access_outside_root` and `filesystem_write_not_guaranteed`
-as disclosures shown. A named direct request needs no second confirmation;
-otherwise require the missing authorization before dispatch. If cancellation follows an external call, report that material was
-already transmitted to the named vendor and cannot be recalled.
-
-## External execution evidence
-
-After the complete record and disclosure, hand each selected leg to `loom-code:external-review`
-using the same consent record and `review_root`. That named skill owns
-candidate discovery, explicit model and effort selection, pre-review execution,
-CLI-specific evidence levels and failure status. Record its JSON evidence and
-never turn an unavailable, mismatched, timed-out or unverified result into a
-completed leg. A materially different profile needs renewed authorization and
-disclosure. A frontier request cannot silently downgrade.
+Never strengthen the returned status or evidence level, or count an
+unavailable, mismatched, timed-out or unverified result as a completed leg. A
+frontier request never silently downgrades.
 
 ## The report
 

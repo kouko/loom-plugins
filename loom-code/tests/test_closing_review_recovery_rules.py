@@ -1,4 +1,4 @@
-# concern: Extracted external dispatch must retain bounded retries and fresh authorization.
+# concern: Extracted external dispatch must retain bounded retries.
 """One-home probe for the closing-review absence-recovery rules (change 2026-09-19-loom-flow-recovery-loop).
 
 A3 negative: RL-04 — the recovery passage carries no second copy of the
@@ -125,7 +125,7 @@ def test_RL_04_no_second_copy_of_the_artifact_station_mapping():
     print("RL-04 PASS: the recovery passage carries no second copy of the mapping")
 
 
-def test_outside_retry_requires_new_authorization_in_its_external_route():
+def test_outside_retry_stays_bounded_in_its_external_route():
     content = _read()
     for marker in ("review.external-dispatch", "review.bounded-episode"):
         start = content.index(f"<!-- gate: {marker} -->")
@@ -135,16 +135,14 @@ def test_outside_retry_requires_new_authorization_in_its_external_route():
             route = re.search(r"\]\((references/[^)]+)\)", passage)
             assert route is not None, "external gate must directly route its full procedure"
             passage = _normalize((SKILL.parent / route.group(1)).read_text(encoding="utf-8"))
-            assert re.search(r"(?i)malformed.{0,350}newly authorized review with a fresh preflight", passage), marker
-            assert re.search(r"rapid-refill-breaker.{0,200}private diagnostics before requesting", passage), marker
             assert re.search(r"not a review round; a second failure ends the episode as `EXECUTION_FAILED`", passage)
         else:
             assert "For an outside reviewer, follow the external-dispatch procedure instead" in passage
             assert "rapid-refill-breaker" not in passage
-        assert "retry once" in passage or "retried once" in passage, marker
+            assert "retry once" in passage
 
 
 if __name__ == "__main__":
     test_RL_04_no_second_copy_of_the_artifact_station_mapping()
-    test_outside_retry_requires_new_authorization_in_its_external_route()
+    test_outside_retry_stays_bounded_in_its_external_route()
     print("All probes passed.")

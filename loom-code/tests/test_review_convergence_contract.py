@@ -285,8 +285,6 @@ def test_ready_review_continues_through_finalize_and_ship() -> None:
     )
     assert re.search(r"skip `finalize-review` and its early check, leave the change unattested",
                      " ".join(ENTRY.split()))
-    external = " ".join((SKILL / "references/external-dispatch.md").read_text(encoding="utf-8").split())
-    assert "every repeat outside execution is a newly authorized review" in external
 
 
 def test_generated_attestation_is_committed_and_shipped_in_same_turn() -> None:

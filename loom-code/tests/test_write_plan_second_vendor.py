@@ -119,7 +119,6 @@ def test_named_direct_request_bypasses_duplicate_second_vendor_ask() -> None:
     assert "direct user request" in routing
     assert "unambiguous" in routing
     assert "without a second" in routing
-    assert "authorization_source" in routing
     assert "## Questions asked" in routing
     assert "disclosure" in routing
 

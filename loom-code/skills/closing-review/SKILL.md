@@ -128,9 +128,8 @@ direct user request naming an outside coding agent for the active code branch.
 For a selected outside reviewer, read [the complete external-dispatch procedure](references/external-dispatch.md)
 in full before any discovery, probe, dispatch or result validation. With no
 selection, do not load that procedure or start external execution. Selection
-never replaces explicit authorization, independent incumbent review or accepted
-raw-result validation; execution success alone supplies no verdict. Preserve
-fresh authorization for every repeat outside execution; never silently retry.
+never replaces independent incumbent review or accepted raw-result validation;
+execution success alone supplies no verdict.
 <!-- /gate -->
 
 Read these only when they apply, before preparing reviewer packets:
