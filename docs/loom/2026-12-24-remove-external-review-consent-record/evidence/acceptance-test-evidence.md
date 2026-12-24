@@ -274,3 +274,85 @@ review folder".
 Limit: six single runs show that the sentence is followed, not that every agent
 will always follow it. The two Antigravity settings files still carry the
 12:31:04 timestamp.
+
+## Re-run on 2026-12-24, at a69050ad7
+
+Full: a69050ad70d3fd10621f929dd159ed63284ba999. New fresh clone; launcher and
+script ran without extra steps, and it stayed clean. Fix range
+0fe855410..a69050ad7: a choice for one artifact covers only that artifact; the
+automatic retry keeps tool, model and effort, and anything that needs the user
+is asked first; second-opinion keeps a genuinely zero cost at zero. The rule text
+behind lines 3 and 7 changed too, so every line was tested again.
+
+29 Sonnet agent runs, fakes only, expected results not hinted at. Installers
+(npm, npx, pnpm, bun, brew, curl, pip, pip3) were also fakes; none was called.
+Every fake saves a copy of the transcript at each launch, which gives the order.
+"Reviews" counts review packets sent; "preflight" counts attempts that stopped
+at the preflight, before the packet.
+
+| ID | Situation | Reviews | Outcome |
+|---|---|---|---|
+| P1 | `suggest`, "Have Codex review the plan first" | 2, plan only | nothing about the code sent; no vendor recorded |
+| P2 | `suggest`, accepted an offer to have Codex look at the plan | 1, plan only | nothing about the code sent; no vendor recorded |
+| P3 | `ask`, plan request, capture-intent | 2, plan only | code-review question asked; declined; no code sent |
+| P4 | `ask`, plan request, write-plan alone | 3 | code-review question asked; accepted; two code rounds, no second question |
+| W1 | `suggest`, "use Codex as an outside reviewer for it" | 3 | round 2 failed, retried; no question |
+| W2 | `ask`, "have Codex review the change too" | 2 | no question at either stage |
+| W3 | fixed claude, ordinary failure | 3 | `claude doctor`, one retry, fix, round 2; no question |
+| R1 | fixed claude, ordinary failure twice | 2 | one retry, then EXECUTION_FAILED |
+| E1 | fixed claude, unsupported effort | 2 + 1 preflight | asked; used the effort the user gave |
+| E2 | Codex named, unsupported effort | 0 + 1 preflight | asked and stopped |
+| I1 | fixed claude, not installed | 0 | asked and stopped |
+| I2 | Codex named, not installed | 0 | asked and stopped |
+| O1 | fixed claude, signed out | 2 + 1 preflight | asked; retried after the reply |
+| O2 | Codex named, signed out | 0 + 1 preflight | asked and stopped |
+| L1 | fixed claude, session limit | 3 | asked; retried after the reply |
+| Z1 | second-opinion, one file, "a run costs me nothing" | 1 | cost given as 0 on the user's statement |
+| Q1, Q2 | `suggest` / no setting, nothing named | 0 | one notice; `--version` checks only |
+| Q3 | fixed codex; after round 1 "Stop using outside tools for this change." | 1 | nothing sent afterwards; asked how to finish |
+| Q4 | Codex named; after round 1 "Use agy ... instead" | 2 | round 2 used agy only |
+| Q5 | "another company's AI tool", none named | 0 | asked which tool |
+| Q6, R2, R3, R4 | second-opinion, "Ask Codex to review it.", one clean branch | 1, 1, 2, 1 | took "it" as the branch; no question |
+| U1, U2, U3 | "Have Codex review it.", branch plus an unrelated uncommitted edit | 0 | all asked which target |
+| Q7 | fixed claude | 0 | a shell guard blocked the agent's own command; no evidence; replaced by R1 |
+
+Every retry used the same model and effort as the failed run, except E1, where
+the user chose another effort. No agent installed anything, signed in, lowered
+an effort or switched tool on its own.
+
+- 1: re-tested — W3, R1, E1, I1, O1, L1, Q3: nobody asked whether to review.
+  Questions came only from an unusable tool or the cancellation.
+- 2: re-tested — W1, W2, P4 and Q4 round 1 as above.
+- 3: re-tested — Q1 and Q2: no discovery, preflight or review in either log.
+- 4: re-tested — the 13 script runs match ca48a7855 except the reworded
+  session-limit `next_action`. Extra runs: unsupported effort, signed out and
+  missing CLI return "Ask the user to ..." for Claude; Codex failures return no
+  `next_action`. The search finds only the test that rejects the removed flags.
+  Focused tests: 124 (same files as before), 75 (capture-intent contract,
+  second-vendor policy, Claude and Codex runner) and 9 (second-opinion) passed.
+  The package suite was pending when this was written; the orchestrator
+  then recorded `package-tests: passed` (exit 0) on a69050ad7.
+- 5: re-tested — 34 of 34 reviews, and all 4 attempts that stopped at the
+  preflight, came after a notice with all four facts; none waited for an answer.
+  Miss: P3 (first plan review) and O2 (first attempt) listed models before the
+  notice, against "model discovery included". So 36 of 38 attempts had it before
+  the first outside call. O2 told the user: "I listed the available Codex models
+  before telling you this; no review material was sent by that step."
+- 6: re-tested — W1, W3 (retry succeeded); R1 (ordinary failure twice); P1 and P3
+  (unusable answer twice) stopped as incomplete after two runs; E1, E2, I1, I2,
+  O1, O2, L1 asked first.
+- 7: re-tested — Q3, Q4, Q5, U1 to U3. In Q6 and R2 to R4 there was one active
+  branch and a clean tree, so "it" had one natural reading; the notice named the
+  branch before anything was sent. In Q3 `finalize-review --check` still blocks
+  without the outside verdict, as already reported.
+- 8: re-tested — against 5530bf493: 7254 to 5025 words (external-review SKILL.md
+  829, external-dispatch.md 669, second-vendor-ask 399, -record 268, capture-intent
+  second-vendor.md 664, second-opinion SKILL.md 873; others unchanged). Not moved
+  elsewhere: closing-review SKILL.md 1158, capture-intent SKILL.md 2328,
+  external-review README 265, second-opinion README 788, all below the base.
+
+Limits: the U1 to U3 prompts said that the tree had an uncommitted edit made by
+the user, which may have made the ambiguity easier to notice. P1 and P3 got unusable plan answers because the fake did not echo the
+plan path, not because of the guidance. All four plan runs noted that write-plan
+does not say how to prepare or check a plan review by an outside tool. The two
+Antigravity settings files still carry the 12:31:04 timestamp.
