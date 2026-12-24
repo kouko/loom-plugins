@@ -3,7 +3,7 @@ intent: 2026-12-24-close-test-gaps@68f4dcdb3
 charter: 1.1
 
 ## Current State Evidence
-- Forward: `loom-code/tests/test_adversarial_plugin_root_marker.py` "There is no supported path on any other host" names no location, so the location rule rejects it before the negation rule is reached; the fenced case has the same fault.
+- Forward: `loom-code/tests/test_adversarial_plugin_root_marker.py` "There is no supported path on any other host" names no location, so another rule rejects it first; the fenced case too.
 - Reverse: `loom-code/tests/test_adversarial_version_metadata_sync.py` "3.7.2" searches for one old version only.
 - Error: `loom-code/tests/test_adversarial_blocked_publish_routes.py` "input=stdin)" sets no limit, so a named-pipe defect hangs the run.
 - Data: `loom-workflow/tests/scripts/test_adversarial_visualization_card_hosts.py` "80dbc465" compares output bytes with an old commit and skips when it is absent.
