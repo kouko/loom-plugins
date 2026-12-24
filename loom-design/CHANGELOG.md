@@ -15,7 +15,7 @@ is the whole record. Their version numbers never continued here —
 ## [2.36.0] — 2026-12-24 — A fixed review CLI is standing authorization
 
 - capture-intent: a fixed CLI in the repository's `second-vendor` setting now counts as your standing authorization to send reviews to it, so no question about it is asked here or later. With loom-code 3.126.0, its closing review sends without asking.
-- capture-intent: under `ask`, naming an outside tool and a clear target, or accepting the question, still authorizes one review. The request is no longer copied into an authorization record.
+- capture-intent: under `ask`, naming an outside tool and a clear target, or accepting the question, authorizes every review round of that change until you cancel or replace it. Before, it authorized one review. The request is no longer copied into an authorization record.
 - capture-intent: with `suggest` and no choice from you, no outside model is looked up and nothing is sent.
 
 ## [2.35.1] — 2026-12-23 — Remove duplicate and dead adversarial tests

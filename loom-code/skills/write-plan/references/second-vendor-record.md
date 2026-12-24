@@ -2,7 +2,7 @@
 
 ## Under `suggest`, after an opt-in reply
 
-The reply authorizes the review. For `availability-unverified`, reevaluate
+The reply authorizes this change's reviews. For `availability-unverified`, reevaluate
 with `response: "accept"` and
 no `response_vendor`: `discovery-authorized` permits only bounded model
 discovery for `effective_executor` within `allowed_vendors`. It is not a

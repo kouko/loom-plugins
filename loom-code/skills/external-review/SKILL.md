@@ -17,19 +17,19 @@ is the directory two levels above this SKILL.md.
 
 ## Confirm the choice
 
-Any one of these authorizes one review of the active target:
+Any one of these authorizes every review round of the active change, retries
+included, until the user cancels or replaces it:
 
-- a fixed CLI in the repository's second-vendor setting;
+- a fixed CLI in the repository's second-vendor setting, for every change;
 - a tool the user names for this change;
 - an `ask` question or suggestion the user accepts.
 
-Without one, send nothing and run no model discovery; a suggestion alone is
-not a choice.
+A request outside a change covers only that request. Without a choice, send
+nothing and run no model discovery; a suggestion alone is not a choice.
 
 Before each outside call, use the user's latest choice across the whole
-conversation. Never follow a cancelled or replaced choice. Ask when the tool or
-target is unclear, or when the material would go beyond the active task.
-Material already sent cannot be recalled.
+conversation. Ask when the tool or target is unclear, or when the material
+would go beyond the active task. Material already sent cannot be recalled.
 
 ## Read the executor's procedure
 
@@ -44,7 +44,7 @@ review.
 
 ## Tell the user
 
-Before the first outside call, model discovery included, briefly say:
+Before each review's first outside call, model discovery included, briefly say:
 
 - which tool and vendor receive the material, and what is reviewed;
 - that the review uses that tool's quota or money;
@@ -71,13 +71,11 @@ Select a candidate model and effort explicitly. A list is a present
 observation, not a promise that the account has entitlement or quota.
 The selected model's provider family must match the requested independent
 vendor family. Unknown model families require another explicit choice.
-Do not guess.
 
 ## Execute
 
 Pass the owning skill's complete review packet on stdin, without secrets or
-private files. The owner may ask for code, a plan, or a decision review; this
-skill does not substitute a new rubric or output schema.
+private files. This skill does not substitute a new rubric or output schema.
 
 ```sh
 "<loom-code>/scripts/loom-python" --repair --script external_review.py \
@@ -99,17 +97,17 @@ to the user instead of waiting silently. These lines never carry the packet or
 the review text; stdout remains the one JSON result.
 
 `status: completed` means only that the outside process ran and produced review
-text; the owning skill still validates that text. Any other status is a failed
-outside leg with its concrete reason. Never reuse a preflight as the review,
+text. Any other status is a failed outside leg with its concrete reason. Never reuse a preflight as the review,
 call a default model, downgrade effort, switch CLI, or count a failed leg as a
 completed review.
 
-When a run fails or the owning skill finds its output malformed, tell the user
-and retry once automatically with the same tool. After
-`probe-rapid-refill-breaker` or `review-rapid-refill-breaker`, inspect the
-diagnostics privately before that retry. Do not retry a cancellation or host
-refusal. If the retry also fails, report an incomplete review: no third run, no
-provider fallback. Record the failed leg with its verdict absent.
+When a run fails or the owning skill finds its output malformed, tell the user,
+follow any returned `next_action`, then retry once automatically with the same
+tool. If that action needs the user or a wait, say so and retry only after it
+is done. A failed candidate listing counts as a failed run. Do not retry a
+cancellation or host refusal. If the retry also fails, report an incomplete
+review: no third run, no provider fallback. Record the failed leg with its
+verdict absent.
 
 ## Report
 

@@ -27,8 +27,8 @@ fields (`stage`, numeric `exit_code`, `stdout_present`, `stderr_present`,
 `stdout_json_parseable`); keep raw CLI output, the prompt, and review text out
 of the user-facing report. For an unknown cause, run
 [`claude doctor`](https://code.claude.com/docs/en/cli-reference) locally
-and inspect any CLI diagnostics privately; the failed review's cause remains
-unknown until local evidence identifies it.
+and inspect any CLI diagnostics privately; the cause remains unknown until
+local evidence identifies it.
 
 `probe-rapid-refill-breaker` or `review-rapid-refill-breaker` means the Claude
 CLI stopped after repeated compaction.

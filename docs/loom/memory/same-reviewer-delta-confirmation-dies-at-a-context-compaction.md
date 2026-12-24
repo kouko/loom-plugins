@@ -49,7 +49,8 @@ reviewer cannot be recovered, report the verification as incomplete under
 closing-review's execution-failure rules (§4): an unavailable executor may
 retry once against the same functional-content digest, and a second failed
 attempt ends the episode as `EXECUTION_FAILED`. If the reviewer being
-retried is an outside executor, since 2026-12-24 the agent tells the user and
+retried is an outside executor, since 2026-12-24 the agent tells the user,
+follows any returned `next_action`, then
 retries once automatically with the same outside tool, never after a
 cancellation or host refusal; a second failure ends the episode as
 `EXECUTION_FAILED` (`loom-code/skills/external-review/SKILL.md`,

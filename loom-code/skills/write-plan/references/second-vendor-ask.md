@@ -2,15 +2,15 @@
 
 `ask` is a standing choice that puts one cross-model review question to the
 user on each change that lacks a qualifying direct user request. Skip the per-change question when a direct user request names an outside coding agent and an unambiguous active review target.
-That request, or an accepted answer below, authorizes one review without a second question;
-the disclosure `loom-code:external-review` gives before sending is a notice.
+That request, or an accepted answer below, authorizes every review round of this change
+without a second question; the `loom-code:external-review` disclosure is a notice.
 Record the provider family in the [selection record](second-vendor-record.md).
 For a direct request, do not add a question to `## Questions asked`. If provider or target
 is ambiguous, or material scope expands beyond the active task, ask for the
 missing choice. A suggestion alone does not authorize review, so under `ask`
-ask one per-change question as below. The answer governs only that change
-and never rewrites the KICKOFF line. Check local executable availability
-first, but defer model discovery and execution until authorization.
+ask one per-change question. The answer never rewrites the KICKOFF line. Check
+local executable availability first, but defer model discovery and execution
+until authorization.
 
 With a runnable candidate or an unverified `agy`, prefer the current host's
 native question tool.

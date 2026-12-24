@@ -1,6 +1,6 @@
 # Fixed CLI
 
-A fixed CLI is the user's standing authorization to send each change's review
+A fixed CLI is the user's standing authorization to send each change's reviews
 to it, so it adds no question at ① or later. Check its
 executor locally and follow the existing review failure behavior if it is not
 usable; do not silently substitute another model or provider. `agy` is a valid

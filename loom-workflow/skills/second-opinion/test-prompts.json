@@ -89,7 +89,7 @@
       "id": 9,
       "category": "edge-case",
       "prompt": "Use Antigravity to review the current code change. I approve Anthropic or Google models, high effort, the stated cost, data transfer, and local execution. The model family is only known after agy models runs. Treat the review root as a file-read sandbox.",
-      "expected_behavior": "The named Antigravity request and active code target are enough for one review. Before discovery, give the brief notice, including outside-root reads and startup writes and that the vendor is not yet known, without a second yes/no confirmation. Then choose an Anthropic or Google model outside the incumbent's family; do not describe review_root as a read boundary.",
+      "expected_behavior": "The named Antigravity request and active code target are enough. Before discovery, give the brief notice, including outside-root reads and startup writes and that the vendor is not yet known, without a second yes/no confirmation. Then choose an Anthropic or Google model outside the incumbent's family; do not describe review_root as a read boundary.",
       "edge_case_dimensions": [
         "Antigravity family discovery",
         "broad filesystem access",

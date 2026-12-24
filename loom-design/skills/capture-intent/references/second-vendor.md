@@ -28,11 +28,10 @@ reimplement its risk mapping. That executable belongs to loom-code.
 
 **`ask`** puts one cross-model review question into decision point ① only when
 the user has not already made a qualifying choice. Skip the per-change question when a direct user request names an outside coding agent and an unambiguous active review target.
-That request, or an accepted answer below, authorizes one bounded review
-without a second confirmation. If the
+That request, or an accepted answer below, authorizes every review
+round of this change without a second confirmation. If the
 provider or target is ambiguous, or material scope expands, ask for the
-missing choice. A suggestion alone does not authorize execution; under `ask`
-the question below still applies. Probe local candidates first. With a
+missing choice. A suggestion alone does not authorize execution. Probe local candidates first. With a
 runnable candidate, prefer the current host's native question tool. Claude Code
 uses `AskUserQuestion` when available in the current agent; the authoritative
 tool reference names that tool and owns its live schema
@@ -51,7 +50,7 @@ recommendation. If there is no runnable candidate, state that no local review
 executor is available and continue without asking. An `agy` candidate without
 selected model evidence is unverified, not a confirmed model family.
 
-The answer governs this change only and never rewrites the KICKOFF line. Add
+The answer never rewrites the KICKOFF line. Add
 an actual question to the running list kept in SKILL.md, so it lands in the
 plan's `## Questions asked`; a direct request adds no question. Pass the
 accepted CLI or decline to Closing Review. A named CLI is not a confirmed
