@@ -402,15 +402,15 @@ def _claude_failure_action(reason: str) -> str:
     if "unknown error" in reason:
         return "Run claude doctor locally; inspect CLI diagnostics privately."
     if "authentication error" in reason:
-        return "Sign in to Claude locally."
+        return "Ask the user to sign in to Claude."
     if "session limit" in reason:
-        return "Wait for the Claude session limit to reset."
+        return "Ask the user whether to wait for the Claude session limit to reset."
     if "unsupported effort" in reason:
-        return "Select a supported Claude effort."
+        return "Ask the user to choose a supported Claude effort."
     if "executor-not-installed" in reason:
-        return "Install Claude CLI locally."
+        return "Ask the user to install Claude CLI."
     if "review-root-not-found" in reason:
-        return "Restore the review root."
+        return "Ask the user to restore the review root."
     if reason.startswith("execution-timeout"):
         return "Check Claude CLI health and timeout settings locally."
     if "Claude API HTTP" in reason:

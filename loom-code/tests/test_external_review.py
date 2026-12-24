@@ -272,6 +272,7 @@ def test_execution_missing_review_root_reports_root_without_completing(tmp_path)
                             "review", runner=runner)
     assert result["status"] == "failed"
     assert result["reason"] == "execution-error: review-root-not-found"
+    assert result["next_action"] == "Ask the user to restore the review root."
     assert result["review_output"] is None
     assert result["evidence_level"] == "none"
     assert scope not in json.dumps(result)
@@ -291,6 +292,7 @@ def test_valid_review_root_with_missing_executable_keeps_cli_reason(tmp_path):
     assert discovered["status"] == executed["status"] == "failed"
     assert discovered["reason"] == "discovery-error: executor-not-installed"
     assert executed["reason"] == "execution-error: executor-not-installed"
+    assert executed["next_action"] == "Ask the user to install Claude CLI."
     assert executed["review_output"] is None
     assert "PRIVATE_DIAGNOSTIC_DO_NOT_ECHO" not in json.dumps((discovered, executed))
 
@@ -392,7 +394,7 @@ def test_claude_structured_api_error_reports_bounded_reason_without_review_mater
     assert result["status"] == "failed"
     assert result["review_output"] is None
     assert result["reason"] == f"probe-exit-1: {expected}"
-    action = ("Wait for the Claude session limit to reset."
+    action = ("Ask the user whether to wait for the Claude session limit to reset."
               if http_status == 429 else
               "Check Claude API status locally.")
     assert result["next_action"] == action
@@ -428,20 +430,24 @@ def test_nonzero_untrusted_stdout_does_not_become_failure_reason():
     assert prompt not in json.dumps(result)
 
 
-@pytest.mark.parametrize("stderr, expected", [
-    ("Error: unsupported effort high", "unsupported effort"),
-    ("Error: authentication required", "authentication error"),
-    ("Error: You've hit your session limit · resets 4am", "Claude session limit"),
-    ("unrecognized diagnostic", "unknown error"),
+@pytest.mark.parametrize("stderr, expected, action", [
+    ("Error: unsupported effort high", "unsupported effort",
+     "Ask the user to choose a supported Claude effort."),
+    ("Error: authentication required", "authentication error",
+     "Ask the user to sign in to Claude."),
+    ("Error: You've hit your session limit · resets 4am", "Claude session limit",
+     "Ask the user whether to wait for the Claude session limit to reset."),
+    ("unrecognized diagnostic", "unknown error",
+     "Run claude doctor locally; inspect CLI diagnostics privately."),
 ])
-def test_claude_empty_stdout_classifies_only_known_stderr(stderr, expected):
+def test_claude_empty_stdout_classifies_only_known_stderr(stderr, expected, action):
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
                             "review",
                             runner=lambda argv, **kwargs: completed(argv, "", stderr, rc=2))
     assert result["status"] == "failed"
     assert result["review_output"] is None
     assert result["reason"] == f"probe-exit-2: {expected}"
-    assert result["next_action"]
+    assert result["next_action"] == action
     assert stderr not in json.dumps(result)
 
 

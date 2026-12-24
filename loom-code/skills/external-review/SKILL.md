@@ -99,13 +99,14 @@ the review text; stdout remains the one JSON result.
 
 `status: completed` means only that the outside process ran and produced review
 text. Any other status is a failed outside leg with its concrete reason. Never reuse a preflight as the review,
-call a default model, downgrade effort, switch CLI, or count a failed leg as a
-completed review.
+call a default model, or count a failed leg as a completed review. Downgrade
+effort or switch CLI only when the user chooses it.
 
 When a run fails or the owning skill finds its output malformed, tell the user,
-follow any returned `next_action`, then retry once automatically with the same
-tool. If that action needs the user or a wait, say so and retry only after it
-is done. A failed candidate listing counts as a failed run. Do not retry a
+then retry once automatically with the same tool, model and effort. Do only the
+local diagnostics in `next_action` yourself. If the failure needs an install,
+sign-in, wait, or another model or effort, ask the user first and retry only
+once that is settled. A failed candidate listing counts as a failed run. Do not retry a
 cancellation or host refusal. If the retry also fails, report an incomplete
 review: no third run, no provider fallback. Record the failed leg with its
 verdict absent.

@@ -27,7 +27,7 @@ Use loom-code:external-review for this packet, executor and review root, keeping
 - Before sending, the agent tells you which tool and vendor receive what, the quota or money used, and possible reads outside the review folder, then continues without waiting.
 - A host refusal is reported as incomplete and is never bypassed.
 - Filesystem limits vary by executor. Startup and caches can write outside the review root.
-- A completed process is not an accepted verdict. The owner validates the result. After any required action, a failed run is retried once with the same tool, then reported incomplete.
+- A completed process is not an accepted verdict. The owner validates the result. A failed run is retried once with the same tool, model and effort, then reported incomplete. An install, sign-in, wait, or another model or effort needs you first.
 
 ## Related skills
 

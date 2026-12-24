@@ -38,8 +38,8 @@ consults that bundle independently; do not grant access outside the
 review root or substitute a summary for a required standard. If unavailable,
 report the outside leg incomplete without a verdict.
 A resolver result of `overrides: null` does not select an outside profile;
-choose and verify a complete pair or report `EXECUTION_FAILED`. Never
-substitute another pair after rejection.
+choose and verify a complete pair or report `EXECUTION_FAILED`. After
+rejection, use another pair only if the user chooses it.
 
 On Codex, run the installed runner outside the sandbox with narrowly scoped host
 approval when the selected CLI requires the existing host login; denial is a
