@@ -1,5 +1,5 @@
 # Remove the outside-review consent record and treat a fixed CLI as standing authorization — plan
-intent: 2026-12-24-remove-external-review-consent-record@c52735bb0
+intent: 2026-12-24-remove-external-review-consent-record@a81e169ca
 charter: 1.1
 
 ## Current State Evidence
@@ -35,7 +35,7 @@ charter: 1.1
 
 ### Wave 2 — release
 
-**W2-01 Release loom-code 3.123.0, loom-workflow 5.44.0 and loom-design 2.36.0**  after: W1-03, W1-04  acceptance: 8
+**W2-01 Release loom-code 3.125.0, loom-workflow 5.44.0 and loom-design 2.36.0**  after: W1-03, W1-04  acceptance: 8
 - Files: three .claude-plugin/plugin.json files, three CHANGELOG.md files, three plugins' README*.md, README.md, loom-code/tests/test_write_plan_station_text.py, loom-design/tests/spec/test_capture_intent_contract.py, loom-workflow/tests/scripts/test_release_metadata.py, derived manifests
 - Test: A8 positive: release-metadata-synchronized; negative: stale-version-rejected.
 - Risk: agent-decided: minor for all three because station guidance changes. CHANGELOG states that repositories with a fixed CLI now send without asking and that `--consent-record` is gone.
