@@ -166,9 +166,9 @@ For `kind: product` only, follow "Product principles" in
    behaviour.
 
    Publication and second-reviewer authorisation never enter the intent's sections.
-   The sole exception, in Constraints when plan is skipped, is
-   `- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
-   family selected for code review.
+   The sole exception, in Constraints when plan is skipped, records the family
+   selected for code review or an explicit per-change cancellation of a fixed
+   reviewer as `- user-decided — second-vendor selection-confirmed: <vendor|none>`.
 <!-- /gate -->
 
 Compose **one message**. Everything below goes into it; you do not stop

@@ -34,3 +34,13 @@ first and intent Constraints when plan is absent or has no selection.
 Review consumes the line as the selected reviewer; it is a result record, not
 a fabricated entry in `## Questions asked`. Keep the user's verbatim request
 outside this line.
+
+## Per-change cancellation
+
+Write `user-decided — second-vendor selection-confirmed: none` in the plan's
+`## Risks` section (or `- user-decided — second-vendor selection-confirmed: none`
+in the confirmed intent's `## Constraints` when plan is skipped) only when the
+user explicitly cancels a repo-fixed external reviewer for this change. An agent
+must never write `selection-confirmed: none` unilaterally or skip a fixed
+external reviewer without explicit user cancellation. A later explicit
+re-selection of a vendor overrides `selection-confirmed: none` for this change.
