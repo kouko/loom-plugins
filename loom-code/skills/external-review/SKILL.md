@@ -44,7 +44,8 @@ review.
 
 ## Tell the user
 
-Before each review's first outside call, model discovery included, briefly say:
+Before the first outside call of each review round and of each retry, model
+discovery included, briefly say all of this, even if you said it before:
 
 - which tool and vendor receive the material, and what is reviewed;
 - that the review uses that tool's quota or money;
