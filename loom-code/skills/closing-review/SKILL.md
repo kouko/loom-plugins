@@ -123,6 +123,8 @@ Unless reviewers are skipped, a second vendor is selected by any of: the
 standing fixed CLI, the per-change `ask` answer, a committed
 `user-decided — second-vendor selection-confirmed: <vendor>` plan line, or a
 direct user request naming an outside coding agent for the active code branch.
+Written only on explicit user cancellation, `selection-confirmed: none` cancels
+a standing fixed CLI for this change.
 
 <!-- gate: review.external-dispatch -->
 For a selected outside reviewer, read [the complete external-dispatch procedure](references/external-dispatch.md)
@@ -151,3 +153,5 @@ any refusal before proceeding.
 Report the reviewers, executed commands, functional digest, and unresolved
 findings. Also report every finding of severity `important` or worse
 dismissed after the acceptance tester's last dispatch, with its reason.
+Report explicitly when the user cancelled a repo-fixed external reviewer for
+this change.

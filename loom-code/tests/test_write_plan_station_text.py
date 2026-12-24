@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-from prose_pin import NEGATION_RE, affirms
+from prose_pin import NEGATION_RE, affirms, flat_prose
 
 REPO = Path(__file__).resolve().parents[2]
 SKILL = REPO / "loom-code" / "skills" / "write-plan" / "SKILL.md"
@@ -378,3 +378,58 @@ def test_planning_owns_local_templates():
     local = SKILL.parent / "references"
     for name in ("intent.md", "spec-minimal.md", "plan.md", "PRINCIPLES-interview.md"):
         assert (local / name).read_bytes() == (plugin / "contract/templates" / name).read_bytes()
+
+
+def test_cancel_docs_require_user_instruction_and_handoff_report() -> None:
+    """A3 positive: cancellation docs require explicit user cancellation,
+    document fixed-CLI override and re-selection, and require closing-review
+    handoff reporting when cancelled."""
+    sample = "Report explicitly when the user cancelled a repo-fixed external reviewer."
+    assert affirms(sample, "Report", "cancelled a repo-fixed external reviewer", "explicitly", "user")
+    assert not affirms(f"Never {sample}", "Report", "cancelled a repo-fixed external reviewer", "explicitly", "user")
+
+    record = flat_prose(REPO / "loom-code/skills/write-plan/references/second-vendor-record.md")
+    fixed = flat_prose(REPO / "loom-code/skills/write-plan/references/second-vendor-fixed.md")
+    closing_text = (REPO / "loom-code/skills/closing-review/SKILL.md").read_text(encoding="utf-8")
+    closing_s4 = " ".join(_section(closing_text, "## 4. Dispatch reviewers within one bounded episode").split())
+    closing_handoff = " ".join(_section(closing_text, "## Handoff").split())
+    capture = flat_prose(REPO / "loom-design/skills/capture-intent/SKILL.md")
+
+    assert affirms(
+        record, "Write", "user-decided — second-vendor selection-confirmed: none",
+        "only when the user explicitly cancels",
+    )
+    assert affirms(record, "overrides", "selection-confirmed: none", "re-selection")
+    assert affirms(fixed, "cancel", "selection-confirmed: none", "fixed CLI", "single change")
+    assert affirms(
+        closing_s4, "Written", "selection-confirmed: none",
+        "only on explicit user cancellation", "cancels", "standing fixed CLI",
+    )
+    assert affirms(
+        closing_handoff, "Report", "cancelled a repo-fixed external reviewer",
+        "explicitly", "user",
+    )
+    assert affirms(
+        capture, "records", "selection-confirmed: <vendor|none>",
+        "per-change cancellation",
+    )
+
+
+def test_cancel_docs_forbid_agent_self_skip() -> None:
+    """A3 negative: cancellation docs forbid unilateral agent skipping."""
+    sample = "Never write selection-confirmed: none unilaterally."
+    assert re.search(r"\bnever\b[^.;]*selection-confirmed: none[^.;]*unilaterally", sample, re.I)
+    assert not affirms(sample, "write", "selection-confirmed: none", "unilaterally")
+
+    record = flat_prose(REPO / "loom-code/skills/write-plan/references/second-vendor-record.md")
+    closing_s4 = " ".join(
+        _section(
+            (REPO / "loom-code/skills/closing-review/SKILL.md").read_text(encoding="utf-8"),
+            "## 4. Dispatch reviewers within one bounded episode",
+        ).split()
+    )
+    assert re.search(r"\bnever\b[^.;]*selection-confirmed: none[^.;]*unilaterally", record, re.I)
+    assert affirms(
+        closing_s4, "Written", "selection-confirmed: none",
+        "only on explicit user cancellation",
+    )
