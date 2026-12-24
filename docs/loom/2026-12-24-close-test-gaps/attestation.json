@@ -1,0 +1,135 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-24-close-test-gaps",
+  "content_digest": "42d90f72de1588c691ee3c06cdb011cad6a066d8",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "72bc11ab0b4e48ca9baa1608d73be0230986941b",
+        "ran_at": "2026-12-24T06:22:16.973221+00:00",
+        "content_digest": "42d90f72de1588c691ee3c06cdb011cad6a066d8"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Two hook mutations and one lint mutation survive, but only on input Claude Code does not normally send, a harmless extra key, or wording variants; none does serious harm."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "claude-testgaps-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "872fd5c98a00679ec43711cd5a8c8f203ed9d77a",
+      "review_target_sha": "8d883848f69b03498e9a3ecad265ed7bf8015c3c",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "principles-conformance": "PASS",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS",
+        "external-surface-grounding": "N/A — the delta adds or changes no call into an external surface",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_adversarial_plugin_root_marker.py:40",
+          "text": "nitpick (non-blocking): the two repaired cases call lacks_other_host_fallback directly instead of the module entry; the pattern predates this change and does not weaken what they detect.",
+          "fix": "When the file is next edited, assert through scan_plugin_root_fallbacks on a scoped file."
+        }
+      ]
+    },
+    {
+      "reviewer": "claude-testgaps-docs",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "872fd5c98a00679ec43711cd5a8c8f203ed9d77a",
+      "review_target_sha": "8d883848f69b03498e9a3ecad265ed7bf8015c3c",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — text, counts, names and versions were checked against the diff, source and history; the mutation results were not repeated by this reviewer",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "docs/loom/2026-12-24-close-test-gaps/plan.md :: gaps 1, 2 and 9 stay open and are recorded",
+          "text": "nitpick (non-blocking): the prose case of gap 4 also stays open; the W1-01 Risk line discloses it.",
+          "fix": "Add it if the plan is reopened for another reason."
+        },
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "loom-code/CHANGELOG.md :: Tests that passed or hung whatever happened to the rule they name",
+          "text": "nitpick (non-blocking): the named-pipe test hung only when its rule was broken.",
+          "fix": "Reword if the changelog is reopened."
+        },
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/2026-12-24-close-test-gaps/evidence/gap-record.md :: No text in the repository or its history contains `directkeys`.",
+          "text": "nitpick (non-blocking): the record itself now contains the word.",
+          "fix": "Except this record and the acceptance evidence."
+        },
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "docs/loom/2026-12-24-close-test-gaps/acceptance-test-report.md :: 後來的攻擊測試發現還有兩種小改變也只有它抓得到",
+          "text": "suggestion (non-blocking): the term may read as a security attack to someone who does not read code.",
+          "fix": "Say a test that deliberately looks for faults."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "263a0f4b5705bbc14ac9746260bc27fd15a8c149",
+  "tested_commit": "72bc11ab0b4e48ca9baa1608d73be0230986941b",
+  "reviewed_commit": "8d883848f69b03498e9a3ecad265ed7bf8015c3c",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

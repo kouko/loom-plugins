@@ -4,6 +4,10 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.44.1] — 2026-12-24 — Repair one diagram test and remove a comparison with an old commit
+
+- The indented-diagram test now fails when indented diagrams are ignored. The comparison of the reply reminder's output with a fixed old commit was removed. Behaviour and guidance are unchanged.
+
 ## [5.44.0] — 2026-12-24 — `second-opinion` hands off without a consent record
 
 - second-opinion: a request that names the outside tool and a clear target is enough to start. No consent record is written. The agent asks once before sending when the tool, target or mode is unclear, or when an open-ended consultation needs more than one leg.

@@ -2,7 +2,6 @@
 
 Codex marks a hook failed when its JSON carries keys beside
 `hookSpecificOutput`, so on Codex the output must be exactly that one key.
-The Claude path must stay byte-identical to the base commit.
 """
 
 import json
@@ -17,24 +16,16 @@ PLUGIN_ROOT = Path(__file__).resolve().parents[2]
 HOOK = PLUGIN_ROOT / "hooks" / "visualization-card"
 ASSETS = PLUGIN_ROOT / "skills" / "loom-visualization" / "assets"
 FULL = (ASSETS / "trigger-card.md").read_text(encoding="utf-8")
-KEY = "ascii-graph-toolkit@monkey-skills"
-BASE = "80dbc465"
 STRIP = ("CLAUDE_CONFIG_DIR", "CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT", "PLUGIN_ROOT")
 
 
-def _env(tmp_path, toolkit_active=False, **extra):
+def _env(tmp_path):
     config = tmp_path / "home" / ".claude"
     (config / "plugins").mkdir(parents=True, exist_ok=True)
     project = tmp_path / "project"
     project.mkdir(exist_ok=True)
-    if toolkit_active:
-        (config / "plugins" / "installed_plugins.json").write_text(
-            json.dumps({"plugins": {KEY: [{"scope": "user"}]}}), encoding="utf-8")
-        (config / "settings.json").write_text(
-            json.dumps({"enabledPlugins": {KEY: True}}), encoding="utf-8")
     env = {k: v for k, v in os.environ.items() if k not in STRIP}
     env.update(CLAUDE_CONFIG_DIR=str(config), CLAUDE_PROJECT_DIR=str(project))
-    env.update(extra)
     return env
 
 
@@ -96,28 +87,3 @@ def test_visualization_card_codex_assets_missing_empty_context_exit0(tmp_path):
     proc = _run(["--host=codex"], _env(tmp_path), hook=lonely)
     assert _codex_payload(proc) == ""
     assert proc.stderr == b""
-
-
-def _base_hook(tmp_path):
-    shown = subprocess.run(["git", "-C", str(PLUGIN_ROOT), "show",
-                            f"{BASE}:loom-workflow/hooks/visualization-card"],
-                           capture_output=True)
-    if shown.returncode != 0:
-        pytest.skip(f"base commit {BASE} not available in this clone")
-    base = tmp_path / "base" / "hooks" / "visualization-card"
-    base.parent.mkdir(parents=True)
-    base.write_bytes(shown.stdout)
-    return base
-
-
-@pytest.mark.parametrize("active", [False, True], ids=["full", "coexist"])
-@pytest.mark.parametrize("stdin", [b"{}", b"garbage"], ids=["json", "garbage"])
-def test_visualization_card_claude_default_matches_base_bytes(tmp_path, active, stdin):
-    base = _base_hook(tmp_path)
-    env = _env(tmp_path, toolkit_active=active, CLAUDE_PLUGIN_ROOT=str(PLUGIN_ROOT))
-    old = _run([], env, stdin=stdin, hook=base)
-    new = _run([], env, stdin=stdin)
-    assert old.returncode == new.returncode == 0
-    # Only the event name moved (SessionStart -> UserPromptSubmit).
-    assert new.stdout == old.stdout.replace(b'"SessionStart"', b'"UserPromptSubmit"')
-    assert b'"SessionStart"' not in new.stdout

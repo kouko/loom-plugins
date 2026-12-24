@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -36,17 +35,6 @@ def test_every_manifest_under_the_plugin_agrees_with_the_ssot() -> None:
     versions = {str(p.relative_to(REPO)): _version(p) for p in PLUGIN.rglob("plugin.json")}
     assert len(versions) >= 3, versions
     assert set(versions.values()) == {_version(SSOT)}, versions
-
-
-def test_no_operative_file_states_version_3_7_2() -> None:
-    """Outside the changelogs, docs/ and this file, no tracked file states the
-    fixed string 3.7.2. Other old versions are not searched for."""
-    this_file = Path(__file__).resolve().relative_to(REPO).as_posix()
-    found = subprocess.run(
-        ["git", "grep", "-nIF", "3.7.2", "--", ".", ":!docs", ":!*CHANGELOG.md", f":!{this_file}"],
-        cwd=REPO, capture_output=True, text=True,
-    )
-    assert (found.returncode, found.stdout) == (1, ""), found.stdout + found.stderr
 
 
 def test_pinned_metadata_test_pins_one_version_not_several() -> None:

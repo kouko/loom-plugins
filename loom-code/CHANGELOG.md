@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.126.1] — 2026-12-24 — Make three tests able to fail for their own rule
+
+- Tests that passed or hung whatever happened to the rule they name were repaired, and a search for one old version number was removed. Behaviour and guidance are unchanged.
+
 ## [3.126.0] — 2026-12-24 — Outside reviews send without a consent record
 
 - **Check your repository's `second-vendor` setting before updating.** If it is a fixed CLI, each change's closing review now sends its review material to that vendor without asking you. Material already sent cannot be recalled. To stop this, set it to `suggest`.

@@ -166,7 +166,7 @@ def test_validate_mermaid_init_directive_only_fails(tmp_path):
 
 def test_validate_mermaid_indented_bad_fence_fails(tmp_path):
     """An indented fence around a broken diagram is still parsed and fails."""
-    text = "    ```mermaid\n    flowchart TD\n    A -> B\n    ```\n"
+    text = "    ```mermaid\n    flowchart TD\n    A -> B\n    ```\n```mermaid\nflowchart TD\n  A-->B\n```\n"
     assert _validate(tmp_path, text).returncode == 1
 
 
