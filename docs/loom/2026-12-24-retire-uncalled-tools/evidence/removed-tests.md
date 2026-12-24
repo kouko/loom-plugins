@@ -12,7 +12,7 @@ lines, so 3,955 lines went in total.
 
 | Test | Subject | Kept coverage | Decision and reason |
 |---|---|---|---|
-| `test_arm_b_taken_adversary_positioning_paragraph_unchanged_since_measurement` | The "You own" paragraph of `loom-code/agents/adversary.md`, still in use | None before this change | Deleted after `test_adversary_leaves_other_roles_findings_to_their_owner` was added to `loom-code/tests/test_adversary_protocol.py`. The rule that matters is kept: without it a finding can be missing where its owner's work is judged. The word-for-word comparison with the 2026-09 text is gone, so other sentences of the paragraph may be reworded freely. |
+| `test_arm_b_taken_adversary_positioning_paragraph_unchanged_since_measurement` | The "You own" paragraph of `loom-code/agents/adversary.md`, still in use | None before this change | Deleted after `test_adversary_leaves_other_roles_findings_to_their_owner` was added to `loom-code/tests/test_adversary_protocol.py`. The rule that matters is kept: without it a finding can be missing where its owner's work is judged. The word-for-word comparison with the 2026-09 text is gone, so other sentences of the paragraph may be reworded freely. Reversing or removing them is no longer noticed either, for example the rules against judging design, against describing a probe without running it, and on who probes boundaries. Accepted: the old test failed on any change of the text, reworded or reversed, and reviewers read contract changes. |
 | `test_readme_paragraph_numbers_agree_with_current_adversary_summary` | Two measured fractions quoted in `docs/loom/README.md`, and the empty `systematic` lists of two committed summaries | None | Deleted. It guards explanation and history; a wrong figure there changes no result, data, consent or gate. |
 | `test_readme_role_section_has_three_way_paragraph` | A paragraph of `docs/loom/README.md` and the measurement record in the 2026-09-04 intent | None | Deleted for the same reason: explanation and history only. |
 | `test_run_headers_carry_status_ok_model_sonnet_and_correct_prompt_hash` | The committed headers and prompt hash of the 2026-09 baseline runs (four cases) | None | Deleted. Recomputing the hash needs `build_prompt` of the retired tool. The committed evidence stays unchanged. |
@@ -104,6 +104,14 @@ Test: `test_adversary_leaves_other_roles_findings_to_their_owner`.
 The last row is a known limit. The clauses after the lead-in still name the
 right owner, so the text contradicts itself, and the test does not notice.
 
+The attack after the removal found the limit to be wider. Also green: a
+qualifier after the right owner ("except in a small change", "only after the
+adversary attacks them") and an added contradiction that does not repeat the
+finding's name ("Attack all of these yourself as well."). Also red, although
+harmless: "go to the reviewer, not to you", "are the reviewer's to
+reconcile", "Leave omission ... to the reviewer" and RED in backticks. A
+longer word list would not close this, so reviewers have to notice it.
+
 ### The file listing in `repo_files.py`
 
 Tests: the 19 tests of `loom-code/tests/test_repo_files.py`.
@@ -124,7 +132,7 @@ names of the deleted test files.
 |---|---|
 | Programs, tests, CI files, skills and agent contracts | None, imports included |
 | `loom-code/CHANGELOG.md` | Four lines of release history |
-| Dated change folders and intents under `docs/loom/` | History, and this change's own files |
+| Dated change folders and intents under `docs/loom/` | History, and this change's own files. The frozen programs in `docs/loom/2026-09-04-adversary-three-way-attribution-measured/evidence/probes/` import the retired tool, so running them again needs it restored from git history; nothing runs them today |
 | `docs/skill-dogfood/` | Copies of `repo_files.py` and logs in recorded runs |
 | `docs/loom/memory/` | None in the working tree at the time of the search; task W1-02 edits these lessons |
 
