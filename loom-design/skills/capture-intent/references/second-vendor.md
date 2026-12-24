@@ -19,7 +19,8 @@ nothing. A different executable alone does not establish independence.
 When `docs/loom/KICKOFF-DEFAULTS.md` has no `second-vendor:` line, create
 the file from capture-intent's `templates/KICKOFF-DEFAULTS.md` if
 needed and record `second-vendor: suggest`. `suggest` adds no question at
-capture-intent. Pass the observed mode forward; write-plan owns the
+capture-intent; without the user's choice, run no model discovery and send
+nothing. Pass the observed mode forward; write-plan owns the
 post-plan availability or recommendation notice and its response timing.
 
 This standalone plugin does not call `second_vendor_policy.py` and does not
@@ -27,14 +28,11 @@ reimplement its risk mapping. That executable belongs to loom-code.
 
 **`ask`** puts one cross-model review question into decision point ① only when
 the user has not already made a qualifying choice. Skip the per-change question when a direct user request names an outside coding agent and an unambiguous active review target.
-Quote that request, target and final `selected_executor` as
-`authorization_source` in the downstream execution record; a direct request
-authorizes one bounded review without a
-second confirmation. Show cost, vendor-egress, `review_root`, outside-root
-read and local-execution disclosures before discovery or dispatch. If the
+Skip it only when that request covers the change's code review; one for
+the plan alone does not. A covering request or an accepted answer below needs no
+second confirmation. If the
 provider or target is ambiguous, or material scope expands, ask for the
-missing choice. A suggestion alone does not authorize execution; under `ask`
-the question below still applies. Probe local candidates first. With a
+missing choice. A suggestion alone does not authorize execution. Probe local candidates first. With a
 runnable candidate, prefer the current host's native question tool. Claude Code
 uses `AskUserQuestion` when available in the current agent; the authoritative
 tool reference names that tool and owns its live schema
@@ -53,13 +51,14 @@ recommendation. If there is no runnable candidate, state that no local review
 executor is available and continue without asking. An `agy` candidate without
 selected model evidence is unverified, not a confirmed model family.
 
-The answer governs this change only and never rewrites the KICKOFF line. Add
+The answer never rewrites the KICKOFF line. Add
 an actual question to the running list kept in SKILL.md, so it lands in the
 plan's `## Questions asked`; a direct request adds no question. Pass the
 accepted CLI or decline to Closing Review. A named CLI is not a confirmed
 provider family until a concrete model is selected and checked.
 
-A **fixed CLI** is the standing reviewer choice and adds no intent question.
+A **fixed CLI** is the standing authorization to send reviews to it and adds
+no question here or later.
 Probe it with the same local availability rule before downstream use; never
 replace it silently with another vendor. Antigravity can be an executor when
 `agy` lists a concrete non-host-family model and the shared runner accepts its

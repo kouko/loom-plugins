@@ -1,10 +1,5 @@
-# concern: Codex review text must not forge the observed model and effort.
-# concern: A contradictory consented provider family must block execution.
-# concern: Malformed model discovery must fail as a structured result.
-# concern: Missing authorization provenance must block vendor discovery.
 # concern: A Claude alias must not accept a different observed model tier.
 # concern: A Codex model/list JSON-RPC error must fail discovery.
-# concern: A Claude receipt must not claim an observed tier other than its alias.
 # concern: A codex descendant holding stdout must not defeat the discovery timeout.
 # concern: the time limit is bypassed when the outside CLI does not read a large prompt from stdin
 """Graduated external-review regressions from independent review probes."""
@@ -70,16 +65,6 @@ def test_outside_receipt_preserves_optional_swift_mapping() -> None:
 
 
 def test_sonnet_alias_cannot_accept_opus_observation():
-    record = {
-        "approved": True, "executor": "claude", "review_root": "/repo",
-        "authorization_source": {
-            "kind": "direct-user-request", "quote": "Use Claude to review this change",
-            "target": "this change", "selected_executor": "claude"},
-        "model": "sonnet", "effort": "high",
-        "disclosures": {key: True for key in (
-            "cost", "vendor_egress", "local_execution",
-            "filesystem_access_outside_root", "filesystem_write_not_guaranteed")},
-    }
     calls = []
 
     def runner(argv, **kwargs):
@@ -88,48 +73,22 @@ def test_sonnet_alias_cannot_accept_opus_observation():
         return subprocess.CompletedProcess(argv, 0, json.dumps(output), "")
 
     result = external_review.execute("claude", "sonnet", "high", "anthropic",
-                                     "/repo", "review", record, runner=runner)
+                                     "/repo", "review", runner=runner)
     assert result["status"] == "failed"
     assert result["review_output"] is None
     assert len(calls) == 1
 
 
 def test_model_list_error_is_failed_discovery():
-    record = {
-        "approved": True, "executor": "codex", "review_root": "/repo",
-        "authorization_source": {
-            "kind": "direct-user-request", "quote": "Use Codex to review this change",
-            "target": "this change", "selected_executor": "codex"},
-        "disclosures": {key: True for key in (
-            "cost", "vendor_egress", "local_execution",
-            "filesystem_access_outside_root", "filesystem_write_not_guaranteed")},
-    }
-
     def runner(argv, **kwargs):
         response = {"jsonrpc": "2.0", "id": 2,
                     "error": {"code": -32000, "message": "not initialized"}}
         return subprocess.CompletedProcess(argv, 0, json.dumps(response), "")
 
-    result = external_review.discover("codex", "/repo", record, runner=runner)
+    result = external_review.discover("codex", "/repo", runner=runner)
     assert result["status"] == "failed"
     assert result["reason"].startswith("discovery-error:")
     assert "not initialized" in result["reason"]
-
-
-def _consent_file(tmp_path, executor, **extra):
-    record = {
-        "approved": True, "executor": executor, "review_root": str(tmp_path),
-        "authorization_source": {
-            "kind": "direct-user-request", "quote": f"Use {executor} to review this change",
-            "target": "this change", "selected_executor": executor},
-        "disclosures": {key: True for key in (
-            "cost", "vendor_egress", "local_execution",
-            "filesystem_access_outside_root", "filesystem_write_not_guaranteed")},
-        **extra,
-    }
-    path = tmp_path / "consent.json"
-    path.write_text(json.dumps(record))
-    return str(path)
 
 
 DRIVER = """
@@ -138,8 +97,7 @@ sys.path.insert(0, sys.argv[1])
 import external_review as er
 er.CODEX_DISCOVERY_TIMEOUT = 2
 out = io.StringIO()
-er.main(["--list-candidates", "--executor", "codex", "--scope", os.getcwd(),
-         "--consent-record", sys.argv[2]], out=out)
+er.main(["--list-candidates", "--executor", "codex", "--scope", os.getcwd()], out=out)
 print(out.getvalue())
 """
 
@@ -151,9 +109,8 @@ def test_codex_app_server_descendant_holds_stdout_times_out(tmp_path):
     fake.write_text("#!/bin/sh\nsleep 30 &\nsleep 30\n")
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     env = dict(os.environ, PATH=f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
-    record = _consent_file(tmp_path, "codex")
     try:
-        out = subprocess.run([sys.executable, "-c", DRIVER, str(SCRIPTS), record],
+        out = subprocess.run([sys.executable, "-c", DRIVER, str(SCRIPTS)],
                              env=env, cwd=tmp_path, capture_output=True,
                              text=True, timeout=10)
     except subprocess.TimeoutExpired:
@@ -183,12 +140,11 @@ def test_unreadPromptOverPipeBuffer_timesOutAtLimit(tmp_path, monkeypatch):
         "time.sleep(60)\n")
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
-    record = _consent_file(tmp_path, "claude", model="sonnet", effort="high")
     out = io.StringIO()
     start = time.monotonic()
     external_review.main(
         ["--executor", "claude", "--model", "sonnet", "--effort", "high",
-         "--family", "anthropic", "--scope", str(tmp_path), "--consent-record", record,
+         "--family", "anthropic", "--scope", str(tmp_path),
          "--probe-timeout-seconds", "5", "--review-timeout-seconds", "6"],
         stdin=io.StringIO("x" * (1 << 20)), out=out)
     assert json.loads(out.getvalue())["reason"] == "execution-timeout: 6s", out.getvalue()

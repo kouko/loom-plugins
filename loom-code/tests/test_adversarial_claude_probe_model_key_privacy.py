@@ -14,19 +14,6 @@ def test_claude_hostile_probe_model_key_bounded():
     """A failed review cannot reveal a probe's arbitrary modelUsage key."""
     marker = "SYNTHETIC_PRIVATE_PACKET_TEXT"
     calls = []
-    consent = {
-        "approved": True, "executor": "claude", "review_root": "/repo",
-        "authorization_source": {
-            "kind": "direct-user-request", "quote": "Use Claude to review this change",
-            "target": "this change", "selected_executor": "claude",
-        },
-        "model": "sonnet", "effort": "high",
-        "disclosures": {
-            "cost": True, "vendor_egress": True, "local_execution": True,
-            "filesystem_access_outside_root": True,
-            "filesystem_write_not_guaranteed": True,
-        },
-    }
 
     def runner(argv, **kwargs):
         calls.append(argv)
@@ -40,7 +27,7 @@ def test_claude_hostile_probe_model_key_bounded():
         return subprocess.CompletedProcess(argv, 0, json.dumps(output), "")
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            marker, consent, runner=runner)
+                            marker, runner=runner)
     assert len(calls) == 2
     assert result["status"] == "failed"
     assert result["reason"] == "review-rapid-refill-breaker"

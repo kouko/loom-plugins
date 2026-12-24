@@ -2,21 +2,16 @@
 
 `ask` is a standing choice that puts one cross-model review question to the
 user on each change that lacks a qualifying direct user request. Skip the per-change question when a direct user request names an outside coding agent and an unambiguous active review target.
-That request authorizes one review without a second question. Quote
-that request, target and final `selected_executor` in JSON
-`authorization_source` at dispatch; record the provider family in the separate
-[selection record](second-vendor-record.md). Do not add a question to
-`## Questions asked`. Show cost, vendor
-egress, `review_root`, outside-root access and local-execution disclosure
-before any network-backed discovery or execution, without asking for the same
-review again. The execution record keeps the complete disclosure fields;
-they state what was shown, not separate acknowledgments. If provider or target
+Skip it, and write the [selection record](second-vendor-record.md), only when that
+request covers the change's code review; one for the plan alone does neither.
+After a covering request or an accepted answer below, reviews run
+without a second question; the `loom-code:external-review` disclosure is a notice.
+For a direct request, do not add a question to `## Questions asked`. If provider or target
 is ambiguous, or material scope expands beyond the active task, ask for the
 missing choice. A suggestion alone does not authorize review, so under `ask`
-ask one per-change question as below. The answer governs only that change
-and never rewrites the KICKOFF line. Check local executable availability
-first, but defer model discovery and execution until authorization and
-disclosure are recorded for the specific executor and review root.
+ask one per-change question. The answer never rewrites the KICKOFF line. Check
+local executable availability first, but defer model discovery and execution
+until authorization.
 
 With a runnable candidate or an unverified `agy`, prefer the current host's
 native question tool.
@@ -28,8 +23,8 @@ mode; its live tool schema owns the valid question shape and availability, and
 the official implementation enforces both mode and root-thread availability
 ([Codex handler](https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/handlers/request_user_input.rs)).
 Ask whether to use the named candidate for an independent review by a different
-model family; for unverified `agy`, say eligibility will be established after
-consented discovery. Treat the two choice meanings as `decline this change` and
+model family; for unverified `agy`, say its model family will be checked after
+they accept. Treat the two choice meanings as `decline this change` and
 `use <tool>`, and render both choices in the user's current conversation
 language. If the native interface requires one option to be recommended, mark
 `decline this change` as recommended so extra quota use and repository-data

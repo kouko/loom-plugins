@@ -865,30 +865,8 @@ def test_external_dispatch_gate_integrates_runner_verdict_and_attestation(tmp_pa
             return subprocess.CompletedProcess(argv, 0, raw, header)
         return subprocess.CompletedProcess(argv, 0, "ok", header)
 
-    consent = {
-        "approved": True, "executor": "codex", "review_root": str(repo),
-        "authorization_source": {"kind": "direct-user-request", "quote": "Use Codex to review this change", "target": "this change", "selected_executor": "codex"},
-        "model": "gpt-6.1-sol", "effort": "high",
-        "disclosures": {
-            "cost": True, "vendor_egress": True, "local_execution": True,
-            "filesystem_access_outside_root": True,
-            "filesystem_write_not_guaranteed": True,
-        },
-    }
-    stale = dict(consent, review_root=str(tmp_path))
-    assert external_review.execute(
-        "codex", "gpt-6.1-sol", "high", "openai", str(repo), packet, stale,
-        runner=runner,
-    )["status"] == "failed"
-    assert external_review.execute(
-        "codex", "gpt-6.1-sol", "medium", "openai", str(repo), packet, consent,
-        runner=runner,
-    )["status"] == "failed"
-    assert calls == []
     result = external_review.execute(
-        "codex", "gpt-6.1-sol", "high", "openai", str(repo), packet, consent,
-        runner=runner,
-    )
+        "codex", "gpt-6.1-sol", "high", "openai", str(repo), packet, runner=runner)
     assert result["status"] == "completed"
     assert result["evidence_level"] == "observed-model-and-effort"
     assert len(calls) == 3

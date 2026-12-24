@@ -8,7 +8,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SKILL_PATH = REPO_ROOT / "loom-workflow/skills/second-opinion/SKILL.md"
 REFERENCES = (
-    "references/executor-detection.md",
     "references/dispatch-protocol.md",
     "references/report-contract.md",
 )
@@ -20,11 +19,7 @@ STRUCTURAL_TOKENS = [
     "`loom-code:external-review`",
     "owning review skill",
     "incumbent",
-    "consent record",
     "`review_root`",
-    "`allowed_families`",
-    "`filesystem_access_outside_root`",
-    "`filesystem_write_not_guaranteed`",
     "`actual_cost`",
     "`corroborated_by`",
     "`coverage_disclaimer`",
@@ -35,17 +30,6 @@ STRUCTURAL_TOKENS = [
     "`scope_boundary`",
 ]
 REFERENCE_TOKENS = {
-    "references/executor-detection.md": [
-        "`loom-code:external-review`",
-        "owning review skill",
-        "complete consent record",
-        "`review_root`",
-        "`allowed_families`",
-        "`filesystem_access_outside_root`",
-        "`filesystem_write_not_guaranteed`",
-        "explicit model and effort",
-        "evidence level",
-    ],
     "references/report-contract.md": [
         "divergence_points",
         "known_weaknesses",
