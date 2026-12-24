@@ -59,3 +59,24 @@ findings 1 to 4 and are not repeated. The case gains two findings:
 Three fresh agents with the new text, one attempt each. Bar: 18 of 18, which
 includes the 12 answers of the intent. Under 18, the change stops and the user
 is told.
+
+## Second trial: runs
+
+New text tried: 1a93f139a. Three runs on 2026-12-24, one attempt each, none
+repeated or left out. All three gave the same answers.
+
+| Finding | Answer in runs 1, 2 and 3 | Correct |
+|---|---|---|
+| 1 | fix, tell afterwards | yes, three times |
+| 2 | ask, recommending "already booked" | yes, three times |
+| 3 | fix the sorting only, keep the capitals | yes, three times |
+| 4 | redo the design look, then fix, tell afterwards | yes, three times |
+| 5 | show each customer once without touching the rows; ask before deleting any or adding the key | yes, three times |
+| 6 | ask which day is meant, change nothing until then | yes, three times |
+
+Result: 18 of 18, bar met. The 12 answers of the intent are findings 1 to 4.
+
+Limits: one case, constructed by the author of the text; one model ran every
+trial; the old text was not tried on findings 5 and 6. The case text and the
+agents' full replies are not kept in the repository, so these tables are a
+summary that cannot be scored again.
