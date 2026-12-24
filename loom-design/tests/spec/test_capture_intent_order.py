@@ -20,17 +20,19 @@ def _step(number: int) -> str:
 
 def test_rules_sit_where_the_agent_applies_them() -> None:
     """A1: both lists are kept from the interview on, and only stated there.
-    A2: Step 4 runs draft check, complexity check, message, then the answer."""
+    A2: Step 4 runs complexity check, draft check, message, then the answer;
+    the fork rule follows everything that can raise a fork."""
     interview, confirm = _step(1), _step(4)
     for anchor in ("**Every question you asked**", "**Carried details**:"):
         assert anchor in interview, anchor
         assert anchor not in confirm, anchor
 
     order = (
-        "altitude pass",
         "`loom-workflow:critique`",
+        "altitude pass",
         "Compose **one message**",
         "**The restatement.**",
+        "A fork with materially different outcomes",
         "without the restatement being answered",
     )
     for anchor in order:

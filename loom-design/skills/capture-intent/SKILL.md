@@ -64,7 +64,7 @@ code to answer, it is not a question for them: decide it yourself later from
 repo evidence and write down why. Asking it is a `user-judgment-leak` review
 failure.
 
-Keep two lists for the hand-off, never in the intent:
+As you ask, keep two hand-off lists, never in the intent:
 
 - **Every question you asked**, and only those, as `{decision_point, text, type}`
   with `type` one of `what` / `behaviour` / `done` / `consequence`. At this
@@ -85,7 +85,7 @@ and PR bodies use the user's language.
 
 Write `docs/loom/intent/<change-id>.md` from `templates/intent.md`:
 
-- `originator: <the user's name>`, `kind:` as defined above, and
+- `originator: <the user's name>`, `kind:`, and
   `status: open` until Step 5.
 - `needs-design:` — `yes — <reason>` for either kind when:
   - **(a)** the change touches a surface the user reads or types into — a
@@ -144,29 +144,12 @@ For `kind: product` only, follow "Product principles" in
 
 ## Step 4 — Decision point ①: restate and confirm
 
-<!-- gate: capture-intent.no-confirmed-without-restatement -->
 **Before the message:**
 
-1. Make one altitude pass over the draft: **Keep, neutralize, defer, reopen, or
-   delete**. Defer behaviour to spec and method to plan; delete unsupported
-   detail. The pass creates no fields, IDs, requirements, scenarios, or product
-   behaviour.
-
-   A fork with materially different outcomes for the user or scope needs an
-   explicit answer; an accepted restatement is insufficient. Reopen it: move it to
-   Open questions, stop confirmation, and the intent must remain `open`. Only an
-   explicit answer makes it `user-decided`. Implementation-only choices defer as
-   `agent-decided`.
-
-   Publication and second-reviewer authorisation never enter the intent's sections.
-   The sole exception, in Constraints when plan is skipped, is
-   `- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
-   family selected for code review.
-<!-- /gate -->
-
-2. When the user's request or an option under discussion would add a
-   mechanism, field, rule or step, run `loom-workflow:critique` in complexity
-   mode before you compose this message. Carry only its verdict and its smaller alternative
+1. **The complexity check, when the scope adds cost.** When the user's
+   request or an option under discussion would add a mechanism, field, rule
+   or step, run `loom-workflow:critique` in complexity mode before you
+   compose this message. Carry only its verdict and its smaller alternative
    into this message, in the user's plain words; this adds no stop, and the
    user still chooses. Never paste critique's full response, its mindset or
    its question-by-question shape. Answer critique's own questions from the
@@ -175,6 +158,18 @@ For `kind: product` only, follow "Product principles" in
    change that adds a mechanism, field, rule or step still runs it. When
    loom-workflow is not installed, skip this item; the rest of this message
    is unchanged.
+
+<!-- gate: capture-intent.no-confirmed-without-restatement -->
+2. Make one altitude pass over the draft: **Keep, neutralize, defer, reopen, or
+   delete**. Defer behaviour to spec and method to plan; delete unsupported
+   detail. The pass creates no fields, IDs, requirements, scenarios, or product
+   behaviour.
+
+   Publication and second-reviewer authorisation never enter the intent's sections.
+   The sole exception, in Constraints when plan is skipped, is
+   `- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
+   family selected for code review.
+<!-- /gate -->
 
 Compose **one message**. Everything below goes into it; you do not stop
 twice, and this is the only stop this station makes.
@@ -229,11 +224,15 @@ twice, and this is the only stop this station makes.
    row per detail; an empty list shows no table. A product change's carried
    details never appear in this message.
 
-5. **Any complexity check verdict and smaller alternative.**
-
-**After sending it:**
+5. **Any complexity check result.**
 
 <!-- gate: capture-intent.no-confirmed-without-restatement -->
+A fork with materially different outcomes for the user or scope needs an
+explicit answer; an accepted restatement is insufficient. Reopen it: move it to
+Open questions, stop confirmation, and the intent must remain `open`. Only an
+explicit answer makes it `user-decided`. Implementation-only choices defer as
+`agent-decided`.
+
 **No intent becomes `confirmed` without the restatement being answered.**
 
 You do not write `status: confirmed` because the request seemed clear, and
