@@ -11,305 +11,43 @@ import pytest
 from prose_pin import affirms
 
 
-def consent(executor="codex", scope="/repo", model=None, effort="high"):
-    model = model or {"codex": "gpt-6.1-sol", "claude": "sonnet",
-                      "agy": "gemini-2.5-pro"}[executor]
-    return {
-        "approved": True, "executor": executor, "review_root": scope,
-        "authorization_source": {
-            "kind": "direct-user-request", "quote": f"Use {executor} to review this change",
-            "target": "this change", "selected_executor": executor,
-        },
-        "model": model, "effort": effort,
-        "disclosures": {"cost": True, "vendor_egress": True,
-                        "local_execution": True,
-                        "filesystem_access_outside_root": True,
-                        "filesystem_write_not_guaranteed": True},
-    }
-
-
 def completed(argv, stdout, stderr="", rc=0):
     return subprocess.CompletedProcess(argv, rc, stdout, stderr)
 
 
-@pytest.mark.parametrize("record", [None, {}, consent(scope="/other"),
-    {**consent(), "approved": False},
-    {**consent(), "disclosures": {"cost": True}}])
-def test_consent_blocks_all_subprocesses(record):
-    calls = []
-
-    def runner(*args, **kwargs):
-        calls.append(args)
-        raise AssertionError("external process started")
-
-    result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                            "review", record, runner=runner)
-    assert result["status"] == "failed"
-    assert result["reason"] == "consent-missing-or-stale"
-    assert calls == []
-
-
-@pytest.mark.parametrize("source", [None, {},
-    {"kind": "direct-user-request", "quote": "", "target": "this change"},
-    {"kind": "direct-user-request", "quote": "review this", "target": ""},
-    {"kind": "direct-user-request", "quote": "review this change", "target": "this change"},
-    {"kind": "direct-user-request", "quote": "Use Codex to review this change", "target": "this change"},
-    {"kind": "direct-user-request", "quote": "Use Claude to review this change", "target": "this change", "selected_executor": "codex"},
-    {"kind": "suggestion", "quote": "Use codex", "target": "this change"},
-    {"kind": "accepted-selection", "selection": "", "target": "this change"},
-])
-def test_authorization_source_requires_complete_owner_record(source):
-    record = consent()
-    if source is None:
-        del record["authorization_source"]
-    else:
-        record["authorization_source"] = source
-    calls = []
-
-    def runner(*args, **kwargs):
-        calls.append(args)
-        raise AssertionError("outside process started")
-
-    result = review.discover("codex", "/repo", record, runner=runner)
-    assert result["reason"] == "consent-missing-or-stale"
-    assert calls == []
-
-
-def test_accepted_selection_source_allows_discovery():
-    record = consent()
-    record["authorization_source"] = {
-        "kind": "accepted-selection", "selection": "codex", "target": "this change",
-    }
-    result = review.discover(
-        "codex", "/repo", record,
-        runner=lambda argv, **kwargs: completed(
-            argv, json.dumps({"id": 2, "result": {"data": []}})),
-    )
-    assert result["status"] == "completed"
-
-
-def test_accepted_selection_source_allows_execution():
-    record = consent()
-    record["authorization_source"] = {
-        "kind": "accepted-selection", "selection": "codex", "target": "this change",
-    }
-    calls = []
-
-    def runner(argv, **kwargs):
-        calls.append(argv)
-        if argv[:2] == ["codex", "app-server"]:
-            return completed(argv, json.dumps({"id": 2, "result": {
-                "data": [{"id": "gpt-6.1-sol"}]}}))
-        return completed(argv, "ok" if len(calls) == 2 else "review verdict",
-                         "model: gpt-6.1-sol\nreasoning effort: high\n")
-
-    result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                            "review", record, runner=runner)
-    assert result["status"] == "completed"
-    assert len(calls) == 3
-
-
-@pytest.mark.parametrize("quote, owner_selection", [
-    ("Use Codex? Actually use Claude to review this change.", "claude"),
-    ("Please use Claude instead of Codex to review this change.", "claude"),
-    ("Use Codex to review this change. Actually, cancel all outside reviews.", None),
-    ("Maybe Codex can review this change.", None),
-])
-def test_owner_excludes_codex_before_discovery_or_execution(quote, owner_selection):
-    record = consent("codex")
-    record["authorization_source"]["quote"] = quote
-    if owner_selection is None:
-        record["approved"] = False
-    else:
-        record["authorization_source"]["selected_executor"] = owner_selection
-    no_spawn = lambda *a, **k: pytest.fail("spawned")
-    discovered = review.discover("codex", "/repo", record, runner=no_spawn)
-    executed = review.execute("codex", record["model"], "high", "openai",
-                              "/repo", "review", record, runner=no_spawn)
-    assert discovered["reason"] == "consent-missing-or-stale"
-    assert executed["reason"] == "consent-missing-or-stale"
-
-
-@pytest.mark.parametrize("executor, quote", [
-    ("codex", "Use Codex to review this change"),
-    ("claude", "請用 Claude 審查這個變更"),
-    ("agy", "Agy を使ってこの変更をレビューして"),
-    ("claude", "Can you use Claude to review this change?"),
-    ("codex", "I want Codex to review this change"),
-    ("codex", "Use Claude? No, use Codex to review this change."),
-    ("codex", "Please review with Codex, not Claude."),
-    ("codex", "不要用 Claude，改用 Codex 審查這個變更"),
-    ("codex", "Can you use Codex to review this change?"),
-    ("codex", "Use Claude? Actually use Codex to review this change."),
-    ("codex", "Do not use Codex. Actually, please use Codex to review this change."),
-    ("codex", "Do not use any external coding agent. Actually, use Codex to review this change."),
-    ("codex", "Use Codex to review this change, no need to ask again."),
-    ("codex", "Use Codex to review this change. No need to use Claude."),
-    ("codex", "Use Codex to review this change. Wait for the result."),
-])
-def test_owner_selected_direct_request_remains_valid(executor, quote, tmp_path):
-    scope = str(tmp_path)
-    record = consent(executor, scope)
-    record["authorization_source"]["quote"] = quote
-    if executor == "claude":
-        runner = lambda *a, **k: pytest.fail("Claude discovery must be local")
-    else:
-        runner = lambda argv, **kwargs: completed(
-            argv, json.dumps({"id": 2, "result": {"data": []}})
-            if executor == "codex" else "[]")
-    assert review.discover(executor, scope, record, runner=runner)["status"] == "completed"
-
-
-@pytest.mark.parametrize("quote", [
-    "Do not use Codex. Actually, please use Codex to review this change.",
-    "Do not use any external coding agent. Actually, use Codex to review this change.",
-    "Use Codex to review this change, no need to ask again.",
-    "Use Codex to review this change. No need to use Claude.",
-    "Use Codex to review this change. Wait for the result.",
-])
-def test_final_reselection_allows_discovery(quote):
-    record = consent("codex")
-    record["authorization_source"]["quote"] = quote
-    result = review.discover(
-        "codex", "/repo", record,
-        runner=lambda argv, **kwargs: completed(
-            argv, json.dumps({"id": 2, "result": {"data": []}})),
-    )
-    assert result["status"] == "completed"
-
-
-@pytest.mark.parametrize("quote", [
-    "Do not use Codex. Actually, can you use Codex to review this change?",
-    "Actually, don't use Claude; use Codex to review this change.",
-    "Actually, use the Codex CLI to review this change.",
-])
-def test_owner_final_codex_choice_allows_discovery_and_execution(quote):
-    record = consent("codex")
-    record["authorization_source"]["quote"] = quote
-    calls = []
-
-    def runner(argv, **kwargs):
-        calls.append(argv)
-        if argv[:2] == ["codex", "app-server"]:
-            return completed(argv, json.dumps({"id": 2, "result": {
-                "data": [{"id": "gpt-6.1-sol"}]}}))
-        return completed(argv, "ok" if len(calls) == 3 else "review verdict",
-                         "model: gpt-6.1-sol\nreasoning effort: high\n")
-
-    assert review.discover("codex", "/repo", record, runner=runner)["status"] == "completed"
-    assert review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                          "review", record, runner=runner)["status"] == "completed"
-    assert len(calls) == 4
-
-
-def test_direct_request_selected_executor_must_match_dispatch():
-    record = consent("claude")
-    record["authorization_source"]["selected_executor"] = "codex"
-    no_spawn = lambda *a, **k: pytest.fail("spawned")
-    assert review.discover("claude", "/repo", record, runner=no_spawn)["reason"] == "consent-missing-or-stale"
-    assert review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                          "review", record, runner=no_spawn)["reason"] == "consent-missing-or-stale"
-
-
-def test_missing_host_read_disclosure_blocks_discovery():
-    record = consent()
-    del record["disclosures"]["filesystem_access_outside_root"]
-    result = review.discover("codex", "/repo", record,
-                             runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_missing_host_write_disclosure_blocks_discovery():
-    record = consent()
-    del record["disclosures"]["filesystem_write_not_guaranteed"]
-    result = review.discover("codex", "/repo", record,
-                             runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_old_readable_scope_field_is_not_treated_as_confinement_consent():
-    record = consent()
-    record["readable_scope"] = record.pop("review_root")
-    result = review.discover("codex", "/repo", record,
-                             runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def run_main(content, scope, tmp_path, monkeypatch, *flags, stdin=None):
-    def launched(*args, **kwargs):
-        raise AssertionError("external process started")
-
-    monkeypatch.setattr(review.subprocess, "Popen", launched)
-    path = tmp_path / "consent.json"
-    if content is not None and not path.exists():
-        path.write_bytes(content)
+def run_main(scope, *flags):
     out = io.StringIO()
     code = review.main(["--executor", "codex", "--scope", scope, "--model", "gpt-6.1-sol",
-                        "--effort", "high", "--family", "openai",
-                        "--consent-record", str(path), *flags], stdin=stdin, out=out)
+                        "--effort", "high", "--family", "openai", *flags],
+                       stdin=io.StringIO("review"), out=out)
     return code, json.loads(out.getvalue())
 
 
-def test_check_only_valid_record_reports_ready(tmp_path, monkeypatch):
-    scope = str(tmp_path)
-    # stdin=None: reading it would raise, so the check cannot wait on a packet.
-    code, result = run_main(json.dumps(consent(scope=scope)).encode(), scope,
-                            tmp_path, monkeypatch, "--check-consent")
-    assert code == 0
-    # Not "completed": that status means a review ran.
-    assert result["status"] == "consent-record-complete"
-    assert "Nothing was launched" in result["detail"]
-    assert "grants no authorization" in result["detail"]
-
-
-STALE = "consent-missing-or-stale"
-
-
-@pytest.mark.parametrize("change, scope, flags, reason, expected", [
-    ({"authorization_source": {
-        "kind": "direct-user-request", "quote": "PRIVATE yes, go ahead",
-        "target": "this change", "selected_executor": "codex"}}, None, [], STALE,
-     ["authorization_source.quote", "must name the executor 'codex'", "accepted-selection"]),
-    ({"review_root": "/other"}, None, [], STALE,
-     ["review_root must equal the requested scope"]),
-    ({"disclosures": {"cost": True}}, None, [], STALE, ["disclosures.vendor_egress"]),
-    ({"effort": "low"}, None, [], STALE, ["effort", "'high'"]),
-    ({}, ".", [], "scope-must-be-absolute", ["absolute path"]),
-    ({}, "/nonexistent-review-root", [], "execution-error: review-root-not-found", ["scope"]),
-    ({"model": "gemini-2.5-pro"}, None, ["--model", "gemini-2.5-pro"],
-     "selected-provider-family-mismatch-or-unknown", ["model", "'openai'"]),
-    ({"effort": "huge"}, None, ["--effort", "huge"], "invalid-explicit-profile", ["effort"]),
-    ({}, None, ["--family", "acme"], "invalid-explicit-profile", ["family"]),
-    ({}, None, ["--probe-timeout-seconds", "121"], "invalid-explicit-profile", ["probe timeout"]),
-    ({}, None, ["--review-timeout-seconds", "9"], "invalid-explicit-profile", ["review timeout"]),
-    ({}, None, ["--max-budget-usd", "1"], "invalid-explicit-profile", ["budget"]),
-    ({}, None, ["--model", ""], "explicit-model-effort-family-required", ["--model"]),
+@pytest.mark.parametrize("scope, flags, reason", [
+    (".", [], "scope-must-be-absolute"),
+    (".", ["--list-candidates"], "scope-must-be-absolute"),
+    ("/nonexistent-review-root", [], "execution-error: review-root-not-found"),
+    (None, ["--model", "gemini-2.5-pro"], "selected-provider-family-mismatch-or-unknown"),
+    (None, ["--effort", "huge"], "invalid-explicit-profile"),
+    (None, ["--family", "acme"], "invalid-explicit-profile"),
+    (None, ["--probe-timeout-seconds", "121"], "invalid-explicit-profile"),
+    (None, ["--review-timeout-seconds", "9"], "invalid-explicit-profile"),
+    (None, ["--max-budget-usd", "1"], "invalid-explicit-profile"),
+    (None, ["--model", ""], "explicit-model-effort-family-required"),
 ])
-def test_check_only_wrong_source_names_field_and_launches_nothing(
-        change, scope, flags, reason, expected, tmp_path, monkeypatch):
-    scope = scope or str(tmp_path)
-    content = json.dumps({**consent(scope=scope), **change}).encode()
-    code, result = run_main(content, scope, tmp_path, monkeypatch, "--check-consent", *flags)
+def test_unusable_profile_launches_nothing(scope, flags, reason, tmp_path, monkeypatch):
+    monkeypatch.setattr(review.subprocess, "Popen", lambda *a, **k: pytest.fail("spawned"))
+    code, result = run_main(scope or str(tmp_path), *flags)
     assert (code, result["status"], result["reason"]) == (1, "failed", reason)
-    for text in expected:
-        assert text in result["detail"]
-    assert "PRIVATE" not in json.dumps(result)
-    # The real run refuses the same input for the same reason, launching nothing.
-    _, refused = run_main(content, scope, tmp_path, monkeypatch, *flags, stdin=io.StringIO())
-    assert (refused["status"], refused["reason"]) == ("failed", reason)
 
 
-@pytest.mark.parametrize("content", [
-    None, "directory", b'{"approved": "\xff"}', b"{", b"[]", b"[" * 200_000,
-], ids=["missing", "directory", "not-utf8", "bad-json", "non-object", "too-deep"])
-@pytest.mark.parametrize("flags", [["--check-consent"], ["--list-candidates"], []],
-                         ids=["check", "list", "run"])
-def test_unusable_consent_file_is_refused_in_every_mode(content, flags, tmp_path, monkeypatch):
-    if content == "directory":
-        (tmp_path / "consent.json").mkdir()
-    code, result = run_main(content, str(tmp_path), tmp_path, monkeypatch, *flags,
-                            stdin=io.StringIO())
-    assert (code, result["status"], result["reason"]) == (1, "failed", STALE)
+@pytest.mark.parametrize("flags", [["--consent-record", "record.json"], ["--check-consent"]])
+def test_removed_flags_are_rejected(flags, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(review.subprocess, "Popen", lambda *a, **k: pytest.fail("spawned"))
+    with pytest.raises(SystemExit) as stopped:
+        run_main(str(tmp_path), *flags)
+    assert stopped.value.code == 2
+    assert f"unrecognized arguments: {' '.join(flags)}" in capsys.readouterr().err
 
 
 def test_codex_discovery_probe_and_review_observe_exact_profile():
@@ -330,7 +68,7 @@ def test_codex_discovery_probe_and_review_observe_exact_profile():
         return completed(argv, "ok" if len(calls) == 2 else "review verdict", header)
 
     result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                            "review", consent(), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "completed"
     assert result["evidence_level"] == "observed-model-and-effort"
     assert "outside-root reads" in result["filesystem_boundary"]
@@ -349,7 +87,7 @@ def test_codex_app_server_initialize_has_required_client_info():
         }
         return completed(argv, json.dumps({"id": 2, "result": {"data": []}}))
 
-    result = review.discover("codex", "/repo", consent(), runner=runner)
+    result = review.discover("codex", "/repo", runner=runner)
     assert result["status"] == "completed"
 
 
@@ -361,18 +99,18 @@ def test_codex_stdout_profile_claim_cannot_override_stderr_header():
                          "model: other-model\nreasoning effort: low\n")
 
     result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                            "review", consent(), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "failed"
     assert result["review_output"] is None
 
 
 def test_claude_json_null_is_structured_failure():
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            "review", consent("claude"),
+                            "review",
                             runner=lambda argv, **kwargs: completed(argv, "null"))
     assert result["status"] == "failed"
     assert "execution-error" in result["reason"]
-    assert result["next_action"] == "Inspect Claude CLI diagnostics privately, then request a new authorized review."
+    assert result["next_action"] == "Inspect Claude CLI diagnostics privately."
 
 
 @pytest.mark.parametrize("stage", ["probe", "review"])
@@ -389,17 +127,17 @@ def test_claude_zero_exit_error_result_never_completes_or_leaks(stage):
         return completed(argv, json.dumps(payload))
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            marker, consent("claude"), runner=runner)
+                            marker, runner=runner)
     assert len(calls) == (1 if stage == "probe" else 2)
     assert result["status"] == "failed"
     assert result["reason"] == "execution-error: claude result reports error"
-    assert result["next_action"] == "Inspect Claude CLI diagnostics privately, then request a new authorized review."
+    assert result["next_action"] == "Inspect Claude CLI diagnostics privately."
     assert result["review_output"] is None
     assert marker not in json.dumps(result)
 
 
 def test_codex_discovery_ignores_non_object_json_lines():
-    result = review.discover("codex", "/repo", consent(),
+    result = review.discover("codex", "/repo",
                              runner=lambda argv, **kwargs: completed(argv, "null\n[]\n"))
     assert result["status"] == "failed"
     assert result["reason"].startswith("discovery-error:")
@@ -417,9 +155,9 @@ def test_discovery_and_execution_exceptions_do_not_echo_private_text(
     def runner(*args, **kwargs):
         raise error_type(secret)
 
-    discovered = review.discover("codex", scope, consent(scope=scope), runner=runner)
+    discovered = review.discover("codex", scope, runner=runner)
     executed = review.execute("claude", "sonnet", "high", "anthropic", scope,
-                              "review", consent("claude", scope), runner=runner)
+                              "review", runner=runner)
     assert discovered["reason"] == f"discovery-error: {expected}"
     assert executed["reason"] == f"execution-error: {expected}"
     assert executed["next_action"]
@@ -437,7 +175,7 @@ def test_discovery_missing_review_root_reports_root_without_leaking_path(
         assert kwargs["cwd"] == scope
         raise FileNotFoundError(errno.ENOENT, secret, scope)
 
-    result = review.discover(executor, scope, consent(executor, scope), runner=runner)
+    result = review.discover(executor, scope, runner=runner)
     assert result["status"] == "failed"
     assert result["reason"] == "discovery-error: review-root-not-found"
     assert result["candidates"] == []
@@ -450,22 +188,22 @@ def test_missing_root_is_rejected_before_real_discovery_spawn(executor, tmp_path
                                                               monkeypatch):
     scope = str(tmp_path / "PRIVATE_MISSING_REVIEW_ROOT")
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: pytest.fail("spawned"))
-    result = review.discover(executor, scope, consent(executor, scope))
+    result = review.discover(executor, scope)
     assert result["reason"] == "discovery-error: review-root-not-found"
     assert result["status"] == "failed"
     assert scope not in json.dumps(result)
 
 
-@pytest.mark.parametrize("executor, family", [
-    ("codex", "openai"), ("agy", "google"), ("claude", "anthropic"),
+@pytest.mark.parametrize("executor, model, family", [
+    ("codex", "gpt-6.1-sol", "openai"), ("agy", "gemini-2.5-pro", "google"),
+    ("claude", "sonnet", "anthropic"),
 ])
 def test_missing_root_is_rejected_before_real_execution_spawn(
-        executor, family, tmp_path, monkeypatch):
+        executor, model, family, tmp_path, monkeypatch):
     scope = str(tmp_path / "PRIVATE_MISSING_REVIEW_ROOT")
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: pytest.fail("spawned"))
-    record = consent(executor, scope)
-    result = review.execute(executor, record["model"], "high", family, scope,
-                            "review", record)
+    result = review.execute(executor, model, "high", family, scope,
+                            "review")
     assert result["reason"] == "execution-error: review-root-not-found"
     assert result["status"] == "failed"
     assert result["review_output"] is None
@@ -484,17 +222,18 @@ def test_discovery_rechecks_root_after_enoent(executor, filename, tmp_path):
         raise FileNotFoundError(errno.ENOENT, "private diagnostic",
                                 argv[0] if filename == "executable" else None)
 
-    result = review.discover(executor, scope, consent(executor, scope), runner=runner)
+    result = review.discover(executor, scope, runner=runner)
     assert result["reason"] == "discovery-error: review-root-not-found"
     assert result["status"] == "failed"
     assert "private diagnostic" not in json.dumps(result)
 
 
-@pytest.mark.parametrize("executor, family", [
-    ("codex", "openai"), ("agy", "google"), ("claude", "anthropic"),
+@pytest.mark.parametrize("executor, model, family", [
+    ("codex", "gpt-6.1-sol", "openai"), ("agy", "gemini-2.5-pro", "google"),
+    ("claude", "sonnet", "anthropic"),
 ])
 @pytest.mark.parametrize("filename", ["executable", "unspecified"])
-def test_execution_rechecks_root_after_enoent(executor, family, filename, tmp_path):
+def test_execution_rechecks_root_after_enoent(executor, model, family, filename, tmp_path):
     scope_dir = tmp_path / "review-root"
     scope_dir.mkdir()
     scope = str(scope_dir)
@@ -504,9 +243,8 @@ def test_execution_rechecks_root_after_enoent(executor, family, filename, tmp_pa
         raise FileNotFoundError(errno.ENOENT, "private diagnostic",
                                 argv[0] if filename == "executable" else None)
 
-    record = consent(executor, scope)
-    result = review.execute(executor, record["model"], "high", family, scope,
-                            "review", record, runner=runner)
+    result = review.execute(executor, model, "high", family, scope,
+                            "review", runner=runner)
     assert result["reason"] == "execution-error: review-root-not-found"
     assert result["status"] == "failed"
     assert result["review_output"] is None
@@ -515,7 +253,7 @@ def test_execution_rechecks_root_after_enoent(executor, family, filename, tmp_pa
 
 def test_claude_discovery_returns_documented_aliases_for_existing_root(tmp_path):
     scope = str(tmp_path)
-    result = review.discover("claude", scope, consent("claude", scope),
+    result = review.discover("claude", scope,
                              runner=lambda *a, **k: pytest.fail("spawned"))
     assert result["status"] == "completed"
     assert result["reason"] is None
@@ -531,7 +269,7 @@ def test_execution_missing_review_root_reports_root_without_completing(tmp_path)
         raise FileNotFoundError(errno.ENOENT, secret, scope)
 
     result = review.execute("claude", "sonnet", "high", "anthropic", scope,
-                            "review", consent("claude", scope), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "failed"
     assert result["reason"] == "execution-error: review-root-not-found"
     assert result["review_output"] is None
@@ -547,9 +285,9 @@ def test_valid_review_root_with_missing_executable_keeps_cli_reason(tmp_path):
         assert kwargs["cwd"] == scope
         raise FileNotFoundError(errno.ENOENT, "PRIVATE_DIAGNOSTIC_DO_NOT_ECHO", argv[0])
 
-    discovered = review.discover("codex", scope, consent(scope=scope), runner=runner)
+    discovered = review.discover("codex", scope, runner=runner)
     executed = review.execute("claude", "sonnet", "high", "anthropic", scope,
-                              "review", consent("claude", scope), runner=runner)
+                              "review", runner=runner)
     assert discovered["status"] == executed["status"] == "failed"
     assert discovered["reason"] == "discovery-error: executor-not-installed"
     assert executed["reason"] == "execution-error: executor-not-installed"
@@ -560,7 +298,7 @@ def test_valid_review_root_with_missing_executable_keeps_cli_reason(tmp_path):
 def test_discovery_json_rpc_error_does_not_echo_private_text():
     secret = "PRIVATE_JSON_RPC_ERROR_DO_NOT_ECHO"
     response = {"id": 2, "error": {"code": -32000, "message": secret}}
-    result = review.discover("codex", "/repo", consent(),
+    result = review.discover("codex", "/repo",
                              runner=lambda argv, **kwargs: completed(argv, json.dumps(response)))
     assert result["reason"] == "discovery-error: codex model/list error: unknown error"
     assert secret not in json.dumps(result)
@@ -585,7 +323,7 @@ def test_claude_alias_uses_explicit_flags_and_reports_accepted_level():
         return completed(argv, json.dumps(output))
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            "review", consent("claude"), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "completed"
     assert result["evidence_level"] == "accepted-explicit-settings"
     assert result["observed_model"] == "claude-sonnet-4-5"
@@ -609,11 +347,11 @@ def test_claude_rapid_refill_is_bounded_failed_result(stage, exit_code):
                                            "result": secret}), secret, rc=exit_code)
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            secret, consent("claude"), runner=runner)
+                            secret, runner=runner)
     assert result["status"] == "failed"
     assert result["reason"] == f"{stage}-rapid-refill-breaker"
     assert result["review_output"] is None
-    assert result["next_action"] == "Inspect Claude CLI diagnostics privately, then request a new authorized review."
+    assert result["next_action"] == "Inspect Claude CLI diagnostics privately."
     assert secret not in json.dumps(result)
     assert len(calls) == (1 if stage == "probe" else 2)
 
@@ -627,7 +365,7 @@ def test_claude_optional_budget_applies_to_both_stages():
         return completed(argv, json.dumps({"result": "ok", "modelUsage": {"claude-sonnet-4-5": {}}}))
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            "review", consent("claude"), runner=runner, max_budget_usd=6)
+                            "review", runner=runner, max_budget_usd=6)
     assert result["status"] == "completed"
     assert len(calls) == 2
 
@@ -650,13 +388,13 @@ def test_claude_structured_api_error_reports_bounded_reason_without_review_mater
         return completed(argv, json.dumps(failure), secret, rc=1)
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            secret, consent("claude"), runner=runner)
+                            secret, runner=runner)
     assert result["status"] == "failed"
     assert result["review_output"] is None
     assert result["reason"] == f"probe-exit-1: {expected}"
-    action = ("Wait for the Claude session limit to reset, then request a new authorized review."
+    action = ("Wait for the Claude session limit to reset."
               if http_status == 429 else
-              "Check Claude API status locally, then request a new authorized review.")
+              "Check Claude API status locally.")
     assert result["next_action"] == action
     assert result["probe"] == {"returncode": 1, "timeout_seconds": 45}
     assert secret not in json.dumps(result)
@@ -679,11 +417,11 @@ def test_nonzero_untrusted_stdout_does_not_become_failure_reason():
                          prompt, rc=1)
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            prompt, consent("claude"), runner=runner)
+                            prompt, runner=runner)
     assert result["status"] == "failed"
     assert result["review_output"] is None
     assert result["reason"] == "review-exit-1: unknown error"
-    assert result["next_action"] == "Run claude doctor locally; inspect CLI diagnostics privately, then request a new authorized review."
+    assert result["next_action"] == "Run claude doctor locally; inspect CLI diagnostics privately."
     assert result["diagnostic"] == {"stage": "review", "exit_code": 1,
                                     "stdout_present": True, "stderr_present": True,
                                     "stdout_json_parseable": True}
@@ -698,7 +436,7 @@ def test_nonzero_untrusted_stdout_does_not_become_failure_reason():
 ])
 def test_claude_empty_stdout_classifies_only_known_stderr(stderr, expected):
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            "review", consent("claude"),
+                            "review",
                             runner=lambda argv, **kwargs: completed(argv, "", stderr, rc=2))
     assert result["status"] == "failed"
     assert result["review_output"] is None
@@ -709,12 +447,12 @@ def test_claude_empty_stdout_classifies_only_known_stderr(stderr, expected):
 
 def test_nonzero_empty_diagnostic_is_explicitly_unknown():
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            "review", consent("claude"),
+                            "review",
                             runner=lambda argv, **kwargs: completed(argv, "", rc=2))
     assert result["status"] == "failed"
     assert result["review_output"] is None
     assert result["reason"] == "probe-exit-2: unknown error"
-    assert result["next_action"] == "Run claude doctor locally; inspect CLI diagnostics privately, then request a new authorized review."
+    assert result["next_action"] == "Run claude doctor locally; inspect CLI diagnostics privately."
     assert result["diagnostic"] == {"stage": "probe", "exit_code": 2,
                                     "stdout_present": False, "stderr_present": False,
                                     "stdout_json_parseable": False}
@@ -739,7 +477,7 @@ def test_agy_model_list_and_explicit_pair():
         return completed(argv, "ok" if len(calls) == 2 else "verdict: PASS")
 
     result = review.execute("agy", "gemini-2.5-pro", "high", "google", "/repo",
-                            "review", consent("agy"), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "completed"
     assert result["evidence_level"] == "accepted-explicit-settings"
     assert result["observed_model"] is None
@@ -753,7 +491,7 @@ def test_agy_nonzero_stderr_reason_stays_bounded():
         return completed(argv, "", "Error: unsupported effort high " + "x" * 301, rc=2)
 
     result = review.execute("agy", "gemini-2.5-pro", "high", "google", "/repo",
-                            "review", consent("agy"), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "failed"
     assert result["review_output"] is None
     assert result["reason"] == "probe-exit-2: unsupported effort"
@@ -762,7 +500,7 @@ def test_agy_nonzero_stderr_reason_stays_bounded():
 
 def test_agy_relative_review_root_stops_before_discovery():
     result = review.execute("agy", "gemini-2.5-pro", "high", "google", "repo",
-                            "review", consent("agy", scope="repo"),
+                            "review",
                             runner=lambda *a, **k: pytest.fail("spawned"))
     assert result["reason"] == "scope-must-be-absolute"
 
@@ -775,63 +513,12 @@ def test_agy_cross_family_selection_is_refused_before_probe():
         return completed(argv, "gemini-2.5-pro\n")
 
     result = review.execute("agy", "gemini-2.5-pro", "high", "anthropic", "/repo",
-                            "review", consent("agy"), runner=runner)
+                            "review", runner=runner)
     assert result["reason"] == "selected-provider-family-mismatch-or-unknown"
     assert calls == []
 
 
-def test_unaccepted_pair_blocks_discovery():
-    calls = []
-
-    def runner(argv, **kwargs):
-        calls.append(argv)
-        raise AssertionError("must not run")
-
-    result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                            "review", consent(model="gpt-6-sol"), runner=runner)
-    assert result["reason"] == "consent-missing-or-stale"
-    assert calls == []
-
-
-def test_consented_discovery_then_bounded_pair_selection():
-    calls = []
-    record = consent()
-    record.pop("model")
-    record.pop("effort")
-    record.update(selection_authorized=True, family="openai", allowed_efforts=["high"])
-
-    def runner(argv, **kwargs):
-        calls.append(argv)
-        if argv[:2] == ["codex", "app-server"]:
-            return completed(argv, json.dumps({"id": 2, "result": {"data": [{"id": "gpt-6.1-sol"}]}}))
-        return completed(argv, "ok", "model: gpt-6.1-sol\nreasoning effort: high\n")
-
-    listed = review.discover("codex", "/repo", record, runner=runner)
-    assert listed["status"] == "completed"
-    assert listed["candidates"] == ["gpt-6.1-sol"]
-    executed = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                              "review", record, runner=runner)
-    assert executed["status"] == "completed"
-    assert len(calls) == 4
-
-
-def test_bounded_selection_rejects_effort_outside_consent():
-    record = consent()
-    record.pop("model")
-    record.pop("effort")
-    record.update(selection_authorized=True, family="openai", allowed_efforts=["medium"])
-    result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                            "review", record, runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_agy_consent_can_select_family_after_consented_discovery():
-    record = consent("agy")
-    record.pop("model")
-    record.pop("effort")
-    record.update(selection_authorized=True,
-                  allowed_families=["anthropic", "google"],
-                  allowed_efforts=["high"])
+def test_agy_can_run_any_listed_family_after_discovery():
     calls = []
 
     def runner(argv, **kwargs):
@@ -840,83 +527,11 @@ def test_agy_consent_can_select_family_after_consented_discovery():
             return completed(argv, "gemini-2.5-pro\nclaude-sonnet-4-5\n")
         return completed(argv, "ok")
 
-    assert review.discover("agy", "/repo", record, runner=runner)["status"] == "completed"
+    assert review.discover("agy", "/repo", runner=runner)["status"] == "completed"
     result = review.execute("agy", "claude-sonnet-4-5", "high", "anthropic",
-                            "/repo", "review", record, runner=runner)
+                            "/repo", "review", runner=runner)
     assert result["status"] == "completed"
     assert len(calls) == 4
-
-
-@pytest.mark.parametrize("families", [[], ["unknown"], ["google", "unknown"],
-                                      ["Google"], "google"])
-def test_unknown_or_empty_allowed_families_fail_before_subprocess(families):
-    record = consent("agy")
-    record.pop("model")
-    record.pop("effort")
-    record.update(selection_authorized=True, allowed_families=families,
-                  allowed_efforts=["high"])
-    result = review.execute("agy", "gemini-2.5-pro", "high", "google", "/repo",
-                            "review", record,
-                            runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_selected_family_outside_consented_set_fails_before_subprocess():
-    record = consent("agy")
-    record.pop("model")
-    record.pop("effort")
-    record.update(selection_authorized=True, allowed_families=["anthropic"],
-                  allowed_efforts=["high"])
-    result = review.execute("agy", "gemini-2.5-pro", "high", "google", "/repo",
-                            "review", record,
-                            runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_exact_pair_does_not_override_an_invalid_allowed_families_list():
-    record = consent("agy")
-    record["allowed_families"] = ["unknown"]
-    result = review.execute("agy", "gemini-2.5-pro", "high", "google", "/repo",
-                            "review", record,
-                            runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_exact_pair_does_not_override_a_conflicting_family_bound():
-    record = consent()
-    record["family"] = "google"
-    result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo",
-                            "review", record,
-                            runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_allowed_families_cannot_override_a_conflicting_single_family():
-    record = consent("agy")
-    record.pop("model")
-    record.pop("effort")
-    record.update(selection_authorized=True, family="anthropic",
-                  allowed_families=["google"], allowed_efforts=["high"])
-    result = review.execute("agy", "gemini-2.5-pro", "high", "google", "/repo",
-                            "review", record,
-                            runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_malformed_single_family_fails_before_discovery():
-    record = consent()
-    record["family"] = []
-    result = review.discover("codex", "/repo", record,
-                             runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
-
-
-def test_invalid_allowed_families_blocks_network_discovery():
-    record = consent("agy")
-    record["allowed_families"] = []
-    result = review.discover("agy", "/repo", record,
-                             runner=lambda *a, **k: pytest.fail("spawned"))
-    assert result["reason"] == "consent-missing-or-stale"
 
 
 def test_claude_model_usage_family_mismatch_rejects_review():
@@ -927,7 +542,7 @@ def test_claude_model_usage_family_mismatch_rejects_review():
         return completed(argv, json.dumps({"result": "ok", "modelUsage": {"gpt-6": {}}}))
 
     result = review.execute("claude", "sonnet", "high", "anthropic", "/repo",
-                            "review", consent("claude"), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "failed"
     assert "family mismatch" in result["reason"]
     assert len(calls) == 1
@@ -941,7 +556,7 @@ def test_claude_explicit_id_must_be_observed_exactly():
         return completed(argv, json.dumps({"result": "ok", "modelUsage": {"claude-other": {}}}))
 
     result = review.execute("claude", "claude-sonnet-4-5", "high", "anthropic", "/repo",
-                            "review", consent("claude", model="claude-sonnet-4-5"), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "failed"
     assert "model mismatch" in result["reason"]
     assert len(calls) == 1
@@ -965,7 +580,7 @@ def test_failed_selection_or_execution_never_falls_back(case):
 
     family = "google" if case == "mismatch" else "openai"
     result = review.execute("codex", "gpt-6.1-sol", "high", family, "/repo",
-                            "review", consent(), runner=runner)
+                            "review", runner=runner)
     assert result["status"] == "failed"
     assert result["review_output"] is None
     if case == "rejected":
@@ -1013,8 +628,16 @@ def _assert_reaped(pidfile):
 
 def test_codex_discovery_keeps_stdin_open_for_model_list(tmp_path, monkeypatch):
     pidfile = _fake_codex(tmp_path, monkeypatch, "answer")
-    result = review.discover("codex", str(tmp_path), consent(scope=str(tmp_path)))
+    result = review.discover("codex", str(tmp_path))
     assert result["candidates"] == ["gpt-a", "gpt-b"], result
+    _assert_reaped(pidfile)
+
+
+def test_list_mode_runs_without_a_record(tmp_path, monkeypatch):
+    pidfile = _fake_codex(tmp_path, monkeypatch, "answer")
+    code, result = run_main(str(tmp_path), "--list-candidates")
+    assert (code, result["status"]) == (0, "completed"), result
+    assert result["candidates"] == ["gpt-a", "gpt-b"]
     _assert_reaped(pidfile)
 
 
@@ -1022,7 +645,7 @@ def test_codex_discovery_times_out_when_app_server_never_answers(tmp_path, monke
     pidfile = _fake_codex(tmp_path, monkeypatch, "hang")
     # Cold fake-Python startup measured ~2.8s; leave time to reach the hang.
     monkeypatch.setattr(review, "CODEX_DISCOVERY_TIMEOUT", 6)
-    result = review.discover("codex", str(tmp_path), consent(scope=str(tmp_path)))
+    result = review.discover("codex", str(tmp_path))
     assert result["reason"] == "discovery-timeout: 6s"
     _assert_reaped(pidfile)
 
@@ -1080,7 +703,7 @@ def test_agy_discovery_times_out_when_descendant_holds_stdout(tmp_path, monkeypa
     pidfile = _fake_cli(tmp_path, monkeypatch, "agy", "hang")
     monkeypatch.setattr(review, "AGY_DISCOVERY_TIMEOUT", 6)
     start = time.monotonic()
-    result = review.discover("agy", str(tmp_path), consent("agy", scope=str(tmp_path)))
+    result = review.discover("agy", str(tmp_path))
     assert result["reason"] == "discovery-timeout: 6s"
     assert time.monotonic() - start < 9
     _assert_descendant_gone(pidfile)
@@ -1090,7 +713,7 @@ def test_agy_discovery_exit_with_lingering_descendant_is_not_timeout(tmp_path, m
     import time
     pidfile = _fake_cli(tmp_path, monkeypatch, "agy", "exit-early")
     start = time.monotonic()
-    result = review.discover("agy", str(tmp_path), consent("agy", scope=str(tmp_path)))
+    result = review.discover("agy", str(tmp_path))
     assert result["candidates"] == ["gemini-2.5-pro"], result
     assert time.monotonic() - start < 8
     _assert_descendant_gone(pidfile)
@@ -1101,7 +724,7 @@ def test_review_stage_times_out_when_descendant_holds_stdout(tmp_path, monkeypat
     pidfile = _fake_cli(tmp_path, monkeypatch, "claude", "claude")
     start = time.monotonic()
     result = review.execute("claude", "sonnet", "high", "anthropic", str(tmp_path),
-                            "review", consent("claude", scope=str(tmp_path)),
+                            "review",
                             probe_timeout=5, review_timeout=6)
     assert result["reason"] == "execution-timeout: 6s", result
     assert time.monotonic() - start < 15
@@ -1114,10 +737,9 @@ def test_codex_exit_before_answer_reports_exit_code(tmp_path, monkeypatch, mode,
     import time
     pidfile = _fake_cli(tmp_path, monkeypatch, "codex", mode)
     start = time.monotonic()
-    result = review.discover("codex", str(tmp_path), consent(scope=str(tmp_path)))
+    result = review.discover("codex", str(tmp_path))
     assert result["reason"] == f"discovery-error: codex model/list failed: exit {code}"
-    executed = review.execute("codex", "gpt-a", "high", "openai", str(tmp_path), "review",
-                              consent(scope=str(tmp_path), model="gpt-a"))
+    executed = review.execute("codex", "gpt-a", "high", "openai", str(tmp_path), "review")
     assert executed["reason"] == f"execution-error: codex model/list failed: exit {code}"
     assert time.monotonic() - start < review.CODEX_DISCOVERY_TIMEOUT
     if pidfile.exists():  # an exited codex's lingering descendant is killed too
@@ -1134,17 +756,17 @@ def test_review_timeout_default_is_thirty_minutes(monkeypatch):
         return completed(argv, "ok", "model: gpt-6.1-sol\nreasoning effort: high\n")
 
     result = review.execute("codex", "gpt-6.1-sol", "high", "openai", "/repo", "review",
-                            consent(), runner=runner)
+                            runner=runner)
     assert result["status"] == "completed", result
     assert timeouts[-1] == 1800
     execute, seen = review.execute, {}
     monkeypatch.setattr(review, "execute", lambda *a, **k: seen.update(k) or {"status": "failed"})
-    review.main(["--executor", "codex", "--scope", "/repo", "--consent-record", "/nonexistent",
+    review.main(["--executor", "codex", "--scope", "/repo",
                  "--model", "m", "--effort", "high", "--family", "openai"],
                 stdin=__import__("io").StringIO(""), out=__import__("io").StringIO())
     assert seen["review_timeout"] == 1800
     result = execute("codex", "gpt-6.1-sol", "high", "openai", "/repo", "review",
-                            consent(), runner=lambda *a, **k: pytest.fail("spawned"),
+                            runner=lambda *a, **k: pytest.fail("spawned"),
                             review_timeout=1801)
     assert result["reason"] == "invalid-explicit-profile"
 
@@ -1173,7 +795,7 @@ def _execute_claude(tmp_path, monkeypatch, *, probe_code="", review_code="",
     script.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}:/usr/bin:/bin")
     return review.execute("claude", "sonnet", "high", "anthropic", str(tmp_path),
-                          "REVIEW-PACKET", consent("claude", scope=str(tmp_path)),
+                          "REVIEW-PACKET",
                           probe_timeout=probe_timeout, review_timeout=review_timeout)
 
 
@@ -1245,11 +867,9 @@ def test_json_result_unchanged_with_progress(tmp_path, monkeypatch, capsys):
     script.write_text(_FAKE_CLAUDE_OK.format(python=sys.executable))
     script.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}:/usr/bin:/bin")
-    record = tmp_path / "consent.json"
-    record.write_text(json.dumps(consent("claude", scope=str(tmp_path))))
     out = io.StringIO()
     code = review.main(["--executor", "claude", "--scope", str(tmp_path),
-                        "--consent-record", str(record), "--model", "sonnet",
+                        "--model", "sonnet",
                         "--effort", "high", "--family", "anthropic"],
                        stdin=io.StringIO("PACKET-TEXT"), out=out)
     result = json.loads(out.getvalue())
@@ -1266,7 +886,7 @@ def test_json_result_unchanged_with_progress(tmp_path, monkeypatch, capsys):
 def test_discovery_prints_no_progress(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(review, "PROGRESS_INTERVAL", 0.1)
     _fake_cli(tmp_path, monkeypatch, "agy", "exit-early")
-    result = review.discover("agy", str(tmp_path), consent("agy", scope=str(tmp_path)))
+    result = review.discover("agy", str(tmp_path))
     assert result["candidates"] == ["gemini-2.5-pro"], result
     assert _progress_lines(capsys.readouterr().err) == []
 

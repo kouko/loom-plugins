@@ -65,7 +65,7 @@ mechanisms:
     eval: tests/test_loom_skill_description_catalog.py
   - id: external-review
     class: skill
-    eval: loom-code/tests/test_external_review.py::test_consent_blocks_all_subprocesses
+    eval: loom-code/tests/test_external_review.py::test_unusable_profile_launches_nothing
   - id: using-loom-design
     class: skill
     eval: tests/test_loom_skill_description_catalog.py
