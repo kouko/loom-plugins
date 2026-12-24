@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.126.2] — 2026-12-24 — Allow per-change cancellation of fixed external review
+
+- `selected_outside_family` now honors `selection-confirmed: none` in `plan.md` Risks or the intent's Constraints to cancel a repository's fixed `second-vendor` review CLI for that change, while ignoring fenced or commented examples and letting a later `plan.md` vendor selection override an intent `none`.
+- `write-plan` and `closing-review` guidance now require explicit user instruction before writing `selection-confirmed: none` and report any per-change cancellation in the closing-review handoff.
+
 ## [3.126.1] — 2026-12-24 — Make three tests able to fail for their own rule
 
 - Tests that passed or hung whatever happened to the rule they name were repaired, and a search for one old version number was removed. Behaviour and guidance are unchanged.
