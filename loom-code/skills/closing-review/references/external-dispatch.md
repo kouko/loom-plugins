@@ -24,38 +24,26 @@ A floor of one rises to two; at a higher floor, the outside reviewer may
 occupy one slot, but cannot replace the incumbent. Finalization requires
 both vendor families in distinct passing verdicts under one shared lens.
 
-## Prepare the packet
+## Prepare the packet and run
 
 Invoke the named [`loom-code:external-review`](../../external-review/SKILL.md)
-skill and read it in full before disclosing anything to the user. Give it the
-complete reviewer packet, including the same lens from `lenses.md`
+skill, read it in full and follow it. The review target is the active branch.
+Give it the complete reviewer packet, including the same lens from `lenses.md`
 and the same `../../../agents/reviewer.md` YAML contract used by incumbent reviewers.
 For `code`, `docs`, `skill`, `spec` or `spec+adversarial` lenses, include the
 public entry and full applicable
 standards supplied by `loom-code:engineering-quality` from the active plugin
-as a named provider bundle in the consented packet. The outside reviewer
-consults that bundle independently; do not grant access outside the authorized
+as a named provider bundle in the packet. The outside reviewer
+consults that bundle independently; do not grant access outside the
 review root or substitute a summary for a required standard. If unavailable,
 report the outside leg incomplete without a verdict.
 A resolver result of `overrides: null` does not select an outside profile;
 choose and verify a complete pair or report `EXECUTION_FAILED`. Never
 substitute another pair after rejection.
 
-## Authorize
-
-When following that skill, the active review target is the active branch, and the
-disclosure includes the `review_root` working directory. An earlier fixed setting
-without these disclosures is insufficient; resolve its confirmation at the
-existing intent decision point.
-
-Once the user has authorized the review, check the record with
-`external_review.py --check-consent` before the first outside call. Correct a
-failing field only to what the user actually said. The check
-never replaces authorization.
-
 On Codex, run the installed runner outside the sandbox with narrowly scoped host
-approval when the selected CLI requires the existing host login; denial is an
-authorization blocker, never a login diagnosis.
+approval when the selected CLI requires the existing host login; denial is a
+host refusal, never a login diagnosis.
 
 ## Validate the result
 
@@ -74,14 +62,8 @@ overall-verdict consistency. The overall verdict remains a bare canonical
 token. Blank or ambiguous scores are rejected. Duplicate YAML mapping keys
 at any depth are rejected.
 
-Malformed output, an unavailable executor or another transient failure before
-a conforming verdict may be retried once
-for the same digest and reviewer identity, but every repeat outside execution
-is a newly authorized review with a fresh preflight, asked of the user. That
-retry is not a review round; a second failure ends the episode as
-`EXECUTION_FAILED`. For `probe-rapid-refill-breaker` or `review-rapid-refill-breaker`, report
-an incomplete review and inspect private diagnostics before requesting that
-new authorization.
+A retry under that skill, for the same digest and reviewer identity, is not a
+review round; a second failure ends the episode as `EXECUTION_FAILED`.
 
 The accepted outside verdict carries the completed runner result to
 `finalize-review`; it checks the raw YAML against the attributed lens,

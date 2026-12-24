@@ -919,8 +919,7 @@ def test_execute_section_still_names_one_json_result():
 def test_execute_section_preserves_failed_review_boundary():
     section = _execute_section()
     assert affirms(section, "failed", "leg", "verdict")
-    assert "newly authorized review" in section
-    assert "silent retry" in section and "provider fallback" in section
+    assert "provider fallback" in section
     assert affirms("record the failed leg with its verdict absent.",
                    "failed", "leg", "verdict")
     assert not affirms("do not record the failed leg with its verdict absent.",

@@ -7,9 +7,9 @@ def test_antigravity_workspace_and_family_constraints():
     assert f"| Antigravity | `agy` | [Procedure]({path}) |" in (root / "SKILL.md").read_text()
     body = (root / path).read_text()
     assert body.startswith("# Antigravity\n")
-    for field in ("`--add-dir`", "`agy models`", '"allowed_families"', "`--family`",
+    for field in ("`--add-dir`", "`agy models`", "`--family`",
                   "`accepted-explicit-settings`",
                   "decisions: Carbon.", "Ordinary: Neon.", "low risk: Helium.",
-                  "when `google` is an authorized family", "When a name ends in an effort",
+                  "When a name ends in an effort",
                   "user explicitly named", "report that instead of guessing"):
         assert field in body

@@ -5,9 +5,9 @@ review evidence there or explicitly include it in the packet. Do not grant
 additional directories based on paths mentioned in the packet. CLI startup
 may still access or write outside the root.
 
-For a Claude invocation with an authorized estimated-spend threshold, add
+When the user sets an estimated-spend threshold, add
 `--max-budget-usd <positive-amount>` to the entry; the runner applies it
-separately to preflight and review. Before authorization, disclose that Claude
+separately to preflight and review. Tell the user beforehand that Claude
 Code checks its own client-side cost estimate, which may differ from the bill,
 and spend can exceed the threshold. The default invocation has no added budget
 flag.
@@ -31,5 +31,4 @@ and inspect any CLI diagnostics privately; the failed review's cause remains
 unknown until local evidence identifies it.
 
 `probe-rapid-refill-breaker` or `review-rapid-refill-breaker` means the Claude
-CLI stopped after repeated compaction. Report it as an incomplete review and
-ask for a new authorized execution only after private diagnostics are checked.
+CLI stopped after repeated compaction.
