@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.123.0] — 2026-12-24 — Retire two tools that nothing calls
+
+- `coldread_role_split.py`, a one-time measurement of how agent roles split findings, and `rehearse_probes.py`, which ran tests in a CI-shaped clone, were removed with their tests. The CI rehearsal lesson now gives the git steps.
+- Stations, guidance and checks are unchanged.
+
 ## [3.122.1] — 2026-12-23 — Trim tests that only compare wording
 
 - Tests that only compared the wording of guidance were removed or shortened. Behaviour and guidance are unchanged.
