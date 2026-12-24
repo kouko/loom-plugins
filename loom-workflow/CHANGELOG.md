@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.44.2] — 2026-12-24 — Refactor whats-next into goal-driven single-branch runs
+
+- `whats-next`: reframes advice and continuation around the end-goal path up to completing or merging the current branch, running remaining steps continuously within existing authorization.
+- `whats-next`: separates triggers cleanly and removes the orphan evaluation note (`Output samples and description-only selection...`). `SKILL.md` is 1,014 words instead of 1,138.
+
 ## [5.44.1] — 2026-12-24 — Repair one diagram test and remove a comparison with an old commit
 
 - The indented-diagram test now fails when indented diagrams are ignored. The comparison of the reply reminder's output with a fixed old commit was removed. Behaviour and guidance are unchanged.
