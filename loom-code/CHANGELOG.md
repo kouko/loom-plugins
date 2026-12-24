@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.126.0] — 2026-12-24 — Outside reviews send without a consent record
+
+- **Check your repository's `second-vendor` setting before updating.** If it is a fixed CLI, each change's closing review now sends its review material to that vendor without asking you. Material already sent cannot be recalled. To stop this, set it to `suggest`.
+- A tool you name for this change, or one you accept when asked, also runs without a second question. With `suggest` or no setting and no tool named, nothing is sent and no outside model is looked up.
+- Before the first outside call, the agent tells you which tool and vendor receive the material, what is reviewed, that it uses that tool's quota or money, and that the tool may read outside the review folder. It does not wait for an answer.
+- If you cancel or change the tool, the old choice is not followed. If the tool or the review target is unclear, the agent asks first.
+- A failed outside review is retried once automatically with the same tool, and you are told. A second failure is reported as incomplete, with no switch to another tool. Before, each retry needed your authorization. A cancellation or a host refusal is not retried.
+- `external_review.py` no longer has `--consent-record` or `--check-consent`; a command that still passes either one fails. The script no longer refuses a run for lack of consent: only the skill's guidance keeps an agent from starting without your choice.
+
 ## [3.125.0] — 2026-12-24 — Fix what contradicts confirmed requirements without asking
 
 - A fix for a result that plainly contradicts the confirmed requirements needs no question; the user is told afterwards. Fixes that spend money or act irreversibly on the user's data, results the requirements leave open, and visible results that are right today are still asked about.

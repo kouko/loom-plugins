@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.36.0] — 2026-12-24 — A fixed review CLI is standing authorization
+
+- capture-intent: a fixed CLI in the repository's `second-vendor` setting now counts as your standing authorization to send reviews to it, so no question about it is asked here or later. With loom-code 3.126.0, its closing review sends without asking.
+- capture-intent: under `ask`, naming an outside tool and a clear target, or accepting the question, still authorizes one review. The request is no longer copied into an authorization record.
+- capture-intent: with `suggest` and no choice from you, no outside model is looked up and nothing is sent.
+
 ## [2.35.1] — 2026-12-23 — Remove duplicate and dead adversarial tests
 
 - Adversarial tests that duplicated another test or could not fail were removed. Behaviour and guidance are unchanged.

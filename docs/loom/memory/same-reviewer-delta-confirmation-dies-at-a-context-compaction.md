@@ -49,13 +49,13 @@ reviewer cannot be recovered, report the verification as incomplete under
 closing-review's execution-failure rules (§4): an unavailable executor may
 retry once against the same functional-content digest, and a second failed
 attempt ends the episode as `EXECUTION_FAILED`. If the reviewer being
-retried is an outside executor, that retry "requires a newly authorized
-review with a fresh preflight; never retry silently" (closing-review §4;
-its §2 gate `review.external-dispatch`: "every repeat outside execution is a newly
-authorized review with a fresh preflight"; `loom-code/skills/external-review/SKILL.md`:
-"A retry is a newly authorized review with a fresh preflight"). Disclosure does not replace
-that reviewer, and the fixes do not ride into a later round under a
-different reviewer.
+retried is an outside executor, since 2026-12-24 the agent tells the user and
+retries once automatically with the same outside tool, never after a
+cancellation or host refusal; a second failure ends the episode as
+`EXECUTION_FAILED` (`loom-code/skills/external-review/SKILL.md`,
+`loom-code/skills/closing-review/references/external-dispatch.md`).
+Disclosure does not replace that reviewer, and the fixes do not ride into a
+later round under a different reviewer.
 
 Historical (2026-08-13):
 
