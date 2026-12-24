@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.37.0] — 2026-12-24 — Read capture-intent in the order it runs
+
+- capture-intent: the rules for recording asked questions and carried details move to Step 1, the interview, where recording starts. The interview reference no longer points forward to Step 4.
+- capture-intent: Step 4 now reads in run order: check the draft, run the complexity check when the scope adds cost, compose the one message, then wait for the answer. The message still carries the complexity verdict and smaller alternative.
+- The confirmation message, the intent file and the hand-off keep their content, and the entry plus the interview reference stay at 2,800 words. No effect on error rate was measured.
+
 ## [2.36.0] — 2026-12-24 — A fixed review CLI is standing authorization
 
 - capture-intent: a fixed CLI in the repository's `second-vendor` setting now counts as your standing authorization to send reviews to it, so no question about it is asked here or later. With loom-code 3.126.0, its closing review sends without asking.
