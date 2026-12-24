@@ -24,8 +24,8 @@ CI is the external trust boundary. When required CI fails, the same active task
 identifies the failed required checks and each available failure log; the
 PR-opening command's failure does not end the task. Missing required
 diagnostics or permission, a safely unattributed failure, a persistent external
-failure established from available evidence, or a required change to
-requirements, visible behaviour, or guarantees is reported as a concrete
+failure established from available evidence, or a fix that changes guarantees or
+needs the user's answer under the `fixing` standard is reported as a concrete
 blocker. An unattributed failure must not be rerun automatically.
 
 Keep a functional or test repair in the original change. When an existing test

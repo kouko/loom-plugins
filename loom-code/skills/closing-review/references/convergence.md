@@ -29,11 +29,11 @@ survives two consecutive rounds, the blocker count does not decrease after a
 functional fix, or the fix repeats the same mechanism shape. Then stop patching,
 and use the next available round only after the technical design re-look. There
 find the cause and set the fix's level by the `fixing` standard. The agent owns
-that re-plan when it preserves requirements, visible behavior, and guarantees.
+that re-plan.
 
-Ask the user about a fix only when the `fixing` standard requires it, or the fix
-would change requirements, visible behavior, or guarantees, which requires a
-newly confirmed intent.
+Ask the user about a fix only when the `fixing` standard requires it or it would
+change guarantees. Changed requirements or guarantees need a newly confirmed
+intent.
 
 A malformed response, unavailable executor, or other transient failure before a
 conforming verdict may retry once against the same digest. For an outside

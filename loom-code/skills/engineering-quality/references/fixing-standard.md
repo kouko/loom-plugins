@@ -54,4 +54,4 @@ Strive for Unchanging Tests (Software Engineering at Google, ch. 12), with this 
 - Second fix: the cause decides the level, as for a first fix; to keep the previous level, say why the cause lies there.
 - Third or later fix: at least one level above the previous one, up to Requirements. No fix has to go up more than one level. Removing the code or feature stays possible.
 - Guidance, code and tests together should not grow; when they must, say why.
-- Ask the user before changing Requirements or behaviour they see, leaving their reported bug, or rolling back.
+- Fixing what plainly contradicts confirmed Requirements needs no question; tell the user afterwards. Always ask before spending money, irreversible actions on their data, changing Requirements or other behaviour they see, leaving their reported bug, or rolling back.

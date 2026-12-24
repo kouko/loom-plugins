@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.125.0] — 2026-12-24 — Fix what contradicts confirmed requirements without asking
+
+- A fix for a result that plainly contradicts the confirmed requirements needs no question; the user is told afterwards. Fixes that spend money or act irreversibly on the user's data, results the requirements leave open, and visible results that are right today are still asked about.
+- The guidance for a stuck review and for failed CI now points to this rule instead of repeating it.
+
 ## [3.124.0] — 2026-12-24 — A fresh agent finds the cause of every later fix
 
 - From the second fix of a decision on, the cause is found by an agent that did not diagnose, decide or write any earlier fix. Before, the rule covered the second fix only.
