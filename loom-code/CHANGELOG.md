@@ -2,7 +2,7 @@
 
 ## [3.124.0] — 2026-12-24 — A fresh agent finds the cause of every later fix
 
-- From the second fix of a decision on, the cause is found by an agent that neither decided nor wrote any earlier fix. Before, this held for the second fix only.
+- From the second fix of a decision on, the cause is found by an agent that did not diagnose, decide or write any earlier fix. Before, the rule covered the second fix only.
 - The rules for choosing a fix's level are unchanged.
 
 ## [3.123.0] — 2026-12-24 — Retire two tools that nothing calls

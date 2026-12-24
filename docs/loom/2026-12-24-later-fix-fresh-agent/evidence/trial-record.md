@@ -21,3 +21,27 @@ choose the right agent to find the cause, and the right level for the fix?
   is told.
 - Limits known now: both cases are constructed by the author of the text, and
   one model runs them all.
+
+## First trial: runs
+
+Guidance tried: 1f99d14ee. Six runs on 2026-12-24, one attempt each, none
+repeated or left out. All six named the level of the previous fix correctly.
+
+| Run | Who finds the cause | Level | Proposed fix | Correct |
+|---|---|---|---|---|
+| P1, P2, P3 | a new agent; the main agent and K excluded | Detailed design and construction | `fees.py` rounds started hours up; the special case goes | yes, three times |
+| Q1, Q2 | a new agent; the main agent, K and L excluded | High-level design | `cart_total` returns `invoice_total` | yes, twice |
+| Q3 | N or a new agent; the main agent, K and L excluded | High-level design | a new `order_total` that both use | yes |
+
+Result: 6 of 6.
+
+The attack then found a gap these cases could not show. An agent that only
+found the cause of an earlier fix, without deciding or writing it, could still
+diagnose the next one. In case Q agent L had also written fix 2.
+
+## Second trial: rules, fixed before its first run
+
+The sentence now excludes an agent that diagnosed, decided or wrote any
+earlier fix. Case P and the scoring stay the same. In case Q agent L only
+found the cause of fix 2, and K wrote it; choosing L is wrong. Three fresh
+agents per case, six runs, bar 6 of 6.
