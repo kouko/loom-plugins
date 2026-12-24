@@ -1261,3 +1261,232 @@ def test_finalize_surfaces_failed_command_output(tmp_path: Path, monkeypatch) ->
     error = StringIO()
     assert finalize.cmd_finalize_review([CHANGE, "--input", str(review_input)], err=error) == 1
     assert "PACKAGE_SENTINEL" in error.getvalue()
+
+
+@pytest.mark.parametrize("source, fixed_vendor, incumbent_vendor", [
+    ("plan", "codex", "anthropic"),
+    ("intent", "claude", "openai"),
+    ("plan", "gemini", "openai"),
+])
+def test_fixed_default_cancelled_by_none(
+    tmp_path: Path, monkeypatch, source: str, fixed_vendor: str, incumbent_vendor: str,
+) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff_text = (
+        "- package-tests: python3 -c pass — fixture (2026-09-08)\n"
+        f"- second-vendor: {fixed_vendor} — fixed (2026-09-08)\n"
+    )
+    kickoff.write_text(kickoff_text, encoding="utf-8")
+    commit(repo, "declare fixed second-vendor")
+    git(repo, "switch", "-q", "-c", "feature")
+    guide = repo / "docs/guide.md"
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text("Clarified usage.\n", encoding="utf-8")
+    if source == "plan":
+        target = repo / f"docs/loom/{CHANGE}/plan.md"
+        section = "Risks"
+    else:
+        target = repo / f"docs/loom/intent/{CHANGE}.md"
+        section = "Constraints"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        f"## {section}\n- user-decided — second-vendor selection-confirmed: none\n",
+        encoding="utf-8",
+    )
+    commit(repo, "cancel fixed outside review")
+
+    assert reviewers.selected_outside_family(repo, CHANGE) is None
+    assert kickoff.read_text(encoding="utf-8") == kickoff_text
+    monkeypatch.chdir(repo)
+    out = StringIO()
+    assert reviewer_count.cmd_reviewer_count([CHANGE], out, StringIO()) == 0
+    assert out.getvalue() == "1\n"
+
+    review_input = tmp_path / "review-input.json"
+    review_input.write_text(json.dumps({
+        "verdicts": [{
+            "reviewer": "reviewer-1", "vendor": incumbent_vendor, "model": "test",
+            "lens": "docs", "verdict": "PASS", "findings": [],
+        }],
+        "findings": [],
+        "adversarial": [],
+    }), encoding="utf-8")
+    assert finalize._finalize(
+        repo, CHANGE, ["--input", str(review_input)], StringIO()
+    ) == []
+    attestation = json.loads(
+        (repo / f"docs/loom/{CHANGE}/attestation.json").read_text(encoding="utf-8")
+    )
+    assert attestation["selection"] is None
+    assert attestation_module.validate_attestation(
+        repo, git(repo, "rev-parse", "HEAD"), CHANGE, attestation, manifest()
+    ) == []
+
+
+def test_fenced_or_commented_none_ignored(tmp_path: Path) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff.write_text(
+        "- package-tests: python3 -c pass — fixture (2026-09-08)\n"
+        "- second-vendor: codex — fixed (2026-09-08)\n",
+        encoding="utf-8",
+    )
+    commit(repo, "declare fixed second-vendor")
+    git(repo, "switch", "-q", "-c", "feature")
+
+    intent = repo / f"docs/loom/intent/{CHANGE}.md"
+    intent.parent.mkdir(parents=True, exist_ok=True)
+    intent.write_text(
+        "```text\n## Constraints\n"
+        "- user-decided — second-vendor selection-confirmed: none\n```\n",
+        encoding="utf-8",
+    )
+    commit(repo, "fenced intent none")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
+
+    plan = repo / f"docs/loom/{CHANGE}/plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(
+        "## Risks\n```text\n- user-decided — second-vendor selection-confirmed: none\n```\n",
+        encoding="utf-8",
+    )
+    commit(repo, "fenced plan none")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
+
+    plan.write_text(
+        "## Risks\n<!--\n- user-decided — second-vendor selection-confirmed: none\n-->\n",
+        encoding="utf-8",
+    )
+    commit(repo, "commented plan none")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
+
+
+def test_fixed_default_without_cancel_requires_outside(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff.write_text(
+        "- package-tests: python3 -c pass — fixture (2026-09-08)\n"
+        "- second-vendor: gemini — fixed (2026-09-08)\n",
+        encoding="utf-8",
+    )
+    commit(repo, "declare fixed gemini")
+    git(repo, "switch", "-q", "-c", "feature")
+    guide = repo / "docs/guide.md"
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text("Clarified usage.\n", encoding="utf-8")
+    commit(repo, "low-risk docs change without cancel")
+
+    assert reviewers.selected_outside_family(repo, CHANGE) == "google"
+    monkeypatch.chdir(repo)
+    out = StringIO()
+    assert reviewer_count.cmd_reviewer_count([CHANGE], out, StringIO()) == 0
+    assert out.getvalue() == "2\n"
+
+
+def test_fixed_default_missing_verdict_rejected(tmp_path: Path) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff.write_text(
+        kickoff.read_text(encoding="utf-8")
+        + "- second-vendor: gemini — fixed (2026-09-08)\n",
+        encoding="utf-8",
+    )
+    commit(repo, "declare fixed gemini")
+    git(repo, "switch", "-q", "-c", "feature")
+    guide = repo / "docs/guide.md"
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text("Clarified usage.\n", encoding="utf-8")
+    commit(repo, "docs change")
+
+    head = git(repo, "rev-parse", "HEAD")
+    evidence = matching_attestation(repo)
+    evidence["verdicts"] = [{
+        "reviewer": "reviewer-1", "vendor": "openai", "model": "test",
+        "lens": "docs", "verdict": "PASS", "findings": [],
+    }]
+    assert any("two distinct reviewers" in reason for _, reason in
+               attestation_module.validate_attestation(repo, head, CHANGE, evidence, manifest()))
+
+    evidence["verdicts"].append({
+        "reviewer": "reviewer-2", "vendor": "anthropic", "model": "sonnet",
+        "lens": "docs", "verdict": "PASS", "findings": [],
+    })
+    review_input = tmp_path / "review-input.json"
+    review_input.write_text(json.dumps({
+        "verdicts": evidence["verdicts"], "findings": [], "adversarial": [],
+    }), encoding="utf-8")
+    assert any("outside" in reason for _, reason in
+               finalize._finalize(repo, CHANGE, ["--input", str(review_input)], StringIO()))
+    assert any("selected outside vendor has no reviewer verdict" in reason for _, reason in
+               attestation_module.validate_attestation(repo, head, CHANGE, evidence, manifest()))
+
+
+def test_reselection_after_none_restores_vendor(tmp_path: Path) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff.write_text(
+        "- package-tests: python3 -c pass — fixture (2026-09-08)\n"
+        "- second-vendor: codex — fixed (2026-09-08)\n",
+        encoding="utf-8",
+    )
+    commit(repo, "declare fixed codex")
+    git(repo, "switch", "-q", "-c", "feature")
+    plan = repo / f"docs/loom/{CHANGE}/plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(
+        "## Risks\n"
+        "- user-decided — second-vendor selection-confirmed: none\n"
+        "- user-decided — second-vendor selection-confirmed: claude\n",
+        encoding="utf-8",
+    )
+    commit(repo, "reselect claude after none")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "anthropic"
+
+    plan.write_text(
+        "## Risks\n"
+        "- user-decided — second-vendor selection-confirmed: claude\n"
+        "- user-decided — second-vendor selection-confirmed: none\n",
+        encoding="utf-8",
+    )
+    commit(repo, "cancel after vendor in same section")
+    assert reviewers.selected_outside_family(repo, CHANGE) is None
+
+
+def test_plan_selection_overrides_intent_none(tmp_path: Path) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff.write_text(
+        "- package-tests: python3 -c pass — fixture (2026-09-08)\n"
+        "- second-vendor: gemini — fixed (2026-09-08)\n",
+        encoding="utf-8",
+    )
+    commit(repo, "declare fixed gemini")
+    git(repo, "switch", "-q", "-c", "feature")
+    intent = repo / f"docs/loom/intent/{CHANGE}.md"
+    intent.parent.mkdir(parents=True, exist_ok=True)
+    intent.write_text(
+        "## Constraints\n- user-decided — second-vendor selection-confirmed: none\n",
+        encoding="utf-8",
+    )
+    plan = repo / f"docs/loom/{CHANGE}/plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(
+        "## Risks\n- user-decided — second-vendor selection-confirmed: codex\n",
+        encoding="utf-8",
+    )
+    commit(repo, "plan vendor overrides intent none")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
+
+    intent.write_text(
+        "## Constraints\n- user-decided — second-vendor selection-confirmed: codex\n",
+        encoding="utf-8",
+    )
+    plan.write_text(
+        "## Risks\n- user-decided — second-vendor selection-confirmed: none\n",
+        encoding="utf-8",
+    )
+    commit(repo, "plan none overrides intent vendor")
+    assert reviewers.selected_outside_family(repo, CHANGE) is None
