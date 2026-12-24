@@ -90,7 +90,7 @@ user's latest choice, the notice before sending, model selection, execution,
 host refusals and retries. Add to its notice:
 
 - each leg's vendor and estimated cost: an unknown cost is `unknown, with the
-  reason`, **never zero and never omitted**;
+  reason`, **never zero and never omitted**; a genuinely zero cost stays zero;
 - the known wider paths: `scope_boundary` includes everything the tool can
   reach, also outside `review_root`;
 - that the repository's **instructions, hooks, skills and MCP servers** may run

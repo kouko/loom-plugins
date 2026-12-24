@@ -9,7 +9,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - second-opinion: a request that names the outside tool and a clear target is enough to start. No consent record is written. The agent asks once before sending when the tool, target or mode is unclear, or when an open-ended consultation needs more than one leg.
 - second-opinion: `loom-code:external-review` now owns your latest choice, the notice before sending, model selection, host refusals and the single automatic retry. This needs loom-code 3.126.0; older versions still require a consent record.
 - second-opinion: the notice still covers cost, the receiving vendor, what the tool may read outside the review folder, and repository code that may run on this machine.
-- second-opinion: `references/executor-detection.md` is removed because it repeated those execution rules. `SKILL.md` is 867 words instead of 1,786.
+- second-opinion: `references/executor-detection.md` is removed because it repeated those execution rules. `SKILL.md` is 873 words instead of 1,786.
 
 ## [5.43.2] — 2026-12-23 — Follow the single copy of the outside-run rules
 
