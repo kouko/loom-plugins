@@ -1,7 +1,7 @@
 # concern: Preserve one canonical standards provider and public caller routing when assessment guidance changes.
 from pathlib import Path
 
-from prose_pin import pins_exact_sentence, rule_prose
+from prose_pin import affirms, pins_exact_sentence, rule_prose
 
 PLUGIN = Path(__file__).resolve().parents[1]
 PROVIDER = PLUGIN / "skills" / "engineering-quality"
@@ -70,3 +70,38 @@ def test_runtime_contracts_do_not_reference_private_standards():
             content = path.read_text()
             for name in STANDARDS:
                 assert f"references/{name}" not in content, (path, name)
+
+
+def test_external_review_without_choice_sends_nothing():
+    external = rule_prose(PLUGIN / "skills" / "external-review" / "SKILL.md")
+    for sentence in (
+        "Without a choice, send nothing and run no model discovery;",
+        "a suggestion alone is not a choice.",
+    ):
+        assert pins_exact_sentence(external, sentence), sentence
+
+
+def test_fixing_standard_always_ask_excludes_subscription():
+    fixing = rule_prose(PROVIDER / "references" / "fixing-standard.md")
+    assert affirms(
+        fixing,
+        "Always ask before",
+        "spending money (outside an existing flat-rate subscription),",
+        "irreversible actions on their data,",
+        "changing Requirements or other behaviour they see,",
+        "leaving their reported bug,",
+        "or rolling back.",
+    )
+
+
+def test_fix_guide_requires_fix_level_record():
+    fix = rule_prose(PLUGIN / "skills" / "build" / "references" / "fix.md")
+    assert affirms(
+        fix,
+        "it and the fix's commit message state",
+        "fix level",
+        "1 Requirements",
+        "2 High-level design",
+        "3 Detailed design and construction",
+        "fixing-standard.md",
+    )
