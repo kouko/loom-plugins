@@ -12,6 +12,10 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.36.1] — 2026-12-24 — Document selection-confirmed: none for fixed external review
+
+- `capture-intent` now documents that when a user explicitly asks to cancel or skip a repository's fixed `second-vendor` review CLI for the current change, the agent records `selection-confirmed: none` in the intent's Constraints, and forbids writing it without explicit user instruction.
+
 ## [2.36.0] — 2026-12-24 — A fixed review CLI is standing authorization
 
 - capture-intent: a fixed CLI in the repository's `second-vendor` setting now counts as your standing authorization to send reviews to it, so no question about it is asked here or later. With loom-code 3.126.0, its closing review sends without asking.
