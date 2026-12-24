@@ -2,16 +2,16 @@
 
 ## Under `suggest`, after an opt-in reply
 
-For `availability-unverified`, at the existing consent checkpoint,
-record the executor, readable scope, cost, vendor egress, local execution and
-the allowed non-host model families. Reevaluate with `response: "accept"` and
+The reply authorizes the review. For `availability-unverified`, reevaluate
+with `response: "accept"` and
 no `response_vendor`: `discovery-authorized` permits only bounded model
 discovery for `effective_executor` within `allowed_vendors`. It is not a
 selected reviewer and must not produce a `selection-confirmed` plan line.
-After consented discovery, identify a concrete model and verify its family;
-reevaluate with that candidate and `response_vendor` under the same approval. Do
-not ask a second time unless executor, readable scope, cost/egress disclosure,
-or allowed model-family bounds change. If discovery finds no eligible model,
+Discover through `loom-code:external-review`, which notifies the user first.
+Then identify a concrete model and verify its family;
+reevaluate with that candidate and `response_vendor`. Do
+not ask a second time unless the executor, review target
+or allowed model families change. If discovery finds no eligible model,
 report the limitation and do not record a reviewer.
 
 The resolver's `effective_executor`/`effective_model` fields identify the
@@ -30,8 +30,7 @@ confirmed intent's `## Constraints` instead; if a plan is created later, copy
 the unbulleted line into its Risks before review. The checker reads plan Risks
 first and intent Constraints when plan is absent or has no selection.
 
-`<vendor>` is the selected model's provider family, not the executable; the
-selected executor and model remain in the approved execution record. Closing
+`<vendor>` is the selected model's provider family, not the executable. Closing
 Review consumes the line as the selected reviewer; it is a result record, not
 a fabricated entry in `## Questions asked`. Keep the user's verbatim request
 outside this line.

@@ -19,8 +19,7 @@ probing or invoking the resolver:
 When listing decision points or composing ①, include only an unanswered `ask`
 choice that meets its file's conditions; a fixed choice and `suggest` add no
 selection question. Keep review authorization out of intent content except for
-a skipped plan's [selection record](second-vendor-record.md), and the user's
-verbatim request in the dispatch record.
+a skipped plan's [selection record](second-vendor-record.md).
 
 ## Second vendor
 
@@ -43,7 +42,7 @@ that exits 0 counts as present**, and nothing else does. In zsh the output may
 be an alias or a function body; do not try to parse it. Never `which`: it
 reports shell aliases and stale hashes. Do not install or authenticate CLIs.
 
-Before recorded consent, do not run network-backed model discovery, a model
+Without the user's choice, do not run network-backed model discovery, a model
 probe, or an outside review. In `usable_vendors`, pass a candidate with already
 authorized model evidence as `{executor, model, vendor}`, after checking the
 model identifier's family; an installed `agy` without it may be supplied as

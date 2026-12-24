@@ -226,8 +226,7 @@ explicit answer makes it `user-decided`. Implementation-only choices defer as
 Publication and second-reviewer authorisation never enter the intent's sections.
 The sole exception, in Constraints when plan is skipped, is
 `- user-decided — second-vendor selection-confirmed: <vendor>`. It records the
-selected family; a direct request's verbatim quote, target and final
-`selected_executor` belong in JSON `authorization_source` at dispatch.
+selected family.
 
 You do not write `status: confirmed` because the request seemed clear, and
 you never confirm on the user's behalf. On "no" or a correction, rewrite
