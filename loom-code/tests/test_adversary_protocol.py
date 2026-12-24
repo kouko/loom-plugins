@@ -4,6 +4,8 @@
 The case-count scan: no document states a minimum, and the limit is stated once.
 A run that keeps no program is recorded, never asked about.
 An update weakens no case and undoes a mutation without a discard command.
+
+One rule of the contract, `adversary.md`: which findings go to another role.
 """
 from __future__ import annotations
 
@@ -11,7 +13,7 @@ import re
 from pathlib import Path
 
 from loom_checker.probes import MAX_PROBE_PROGRAMS
-from prose_pin import affirms, flat_prose as _flat
+from prose_pin import affirms, flat_prose as _flat, split_sentences
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -356,3 +358,17 @@ def test_update_weakens_no_case_and_discards_no_work() -> None:
              "surviving mutant", "wrong type", "did not want", "under time pressure",
              "prose temptations", "one character different")
     assert [rule for rule in rules if rule in ADVERSARY_PROSE] == []
+
+
+def test_adversary_leaves_other_roles_findings_to_their_owner() -> None:
+    """Every clause naming one of these findings gives it to its owner. Kept by
+    the adversary, the finding is missing where the owner's work is judged."""
+    clauses = split_sentences(ADVERSARY_PROSE.lower(), ends=".:;")
+    for finding, owner in (("omission", "reviewer"), ("overclaim", "reviewer"),
+                           ("contradiction", "reviewer"), ("executable red", "implementer")):
+        stated = [c for c in clauses if finding in c]
+        assert stated, finding
+        for clause in stated:
+            assert " you" not in clause and any(
+                affirms(clause, finding, f"{verb} to the {owner}")
+                for verb in ("go", "goes", "belong", "belongs")), clause

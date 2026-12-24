@@ -17,8 +17,7 @@ work tree, so it owns no files, and the walk must not be reached.
 git is NOT installed, or whose repository git refuses (for example
 `safe.directory` dubious ownership), is walked as well -- and that walk lists
 the files of any nested worktree again, which the git path would have
-dropped. This module does not tell those cases apart; `rehearse_probes.py`
-does, with an upward check for a `.git` marker.
+dropped. This module does not tell those cases apart.
 
 The two paths agree on a tree that holds no foreign subtree, not on every tree:
 without git, `_walk_entries` drops a nested repository's `.git` marker but still

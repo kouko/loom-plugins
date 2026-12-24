@@ -55,8 +55,9 @@ def _argv(claude_bin: str, model: str | None, effort: str | None) -> list[str]:
     CLI reference documents ``--no-session-persistence`` as disabling disk
     persistence for print-mode sessions:
     https://code.claude.com/docs/en/cli-usage
-    Prompt delivery on stdin follows the empirical contract documented by
-    ``coldread_role_split.run_once``.
+    The prompt goes on stdin because a contract starting with ``---`` is
+    parsed as an option when positional; on 2026-09-05 such a prompt was
+    accepted on stdin.
     """
     _validate_profile(model, effort)
     argv = [claude_bin, "-p"]
