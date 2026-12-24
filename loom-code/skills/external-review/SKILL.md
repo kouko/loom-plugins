@@ -24,7 +24,8 @@ included, until the user cancels or replaces it:
 - a tool the user names for this change;
 - an `ask` question or suggestion the user accepts.
 
-A request outside a change covers only that request. Without a choice, send
+A request or suggestion for one artifact, such as the plan, covers only that
+artifact's rounds. A request outside a change covers only that request. Without a choice, send
 nothing and run no model discovery; a suggestion alone is not a choice.
 
 Before each outside call, use the user's latest choice across the whole

@@ -28,8 +28,9 @@ reimplement its risk mapping. That executable belongs to loom-code.
 
 **`ask`** puts one cross-model review question into decision point ① only when
 the user has not already made a qualifying choice. Skip the per-change question when a direct user request names an outside coding agent and an unambiguous active review target.
-That request, or an accepted answer below, authorizes every review
-round of this change without a second confirmation. If the
+Skip it only when that request covers the change's code review; one for
+the plan alone does not. A covering request or an accepted answer below needs no
+second confirmation. If the
 provider or target is ambiguous, or material scope expands, ask for the
 missing choice. A suggestion alone does not authorize execution. Probe local candidates first. With a
 runnable candidate, prefer the current host's native question tool. Claude Code

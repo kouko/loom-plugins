@@ -1,6 +1,6 @@
 ## Record the selection
 
-Before reviewing, record an accepted `ask` answer or direct request as
+Before reviewing, record an accepted `ask` answer or a direct request covering this code review as
 `- user-decided — second-vendor selection-confirmed: <vendor>` in the plan's
 `## Risks` or, when plan is skipped, in the confirmed intent's
 `## Constraints`. If a plan is created

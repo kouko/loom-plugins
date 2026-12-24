@@ -2,9 +2,10 @@
 
 `ask` is a standing choice that puts one cross-model review question to the
 user on each change that lacks a qualifying direct user request. Skip the per-change question when a direct user request names an outside coding agent and an unambiguous active review target.
-That request, or an accepted answer below, authorizes every review round of this change
+Skip it, and write the [selection record](second-vendor-record.md), only when that
+request covers the change's code review; one for the plan alone does neither.
+After a covering request or an accepted answer below, reviews run
 without a second question; the `loom-code:external-review` disclosure is a notice.
-Record the provider family in the [selection record](second-vendor-record.md).
 For a direct request, do not add a question to `## Questions asked`. If provider or target
 is ambiguous, or material scope expands beyond the active task, ask for the
 missing choice. A suggestion alone does not authorize review, so under `ask`

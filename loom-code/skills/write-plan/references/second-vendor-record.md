@@ -20,7 +20,7 @@ returns `selection-confirmed`.
 
 ## Selection record
 
-Write this only once the user has selected a reviewer. Append
+Write this only once the user has selected a reviewer for the change's code review. Append
 `user-decided — second-vendor selection-confirmed: <vendor>` to the plan's
 `## Risks` section and commit that plan edit before Closing Review starts; the
 plan charter's `plan-maintained` edits-after rule authorizes this even after

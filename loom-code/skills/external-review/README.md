@@ -23,7 +23,7 @@ Use loom-code:external-review for this packet, executor and review root, keeping
 
 ## Boundaries
 
-- A fixed CLI in the repository setting, a tool you name for this change, or a suggestion you accept authorizes sending. A suggestion alone sends nothing.
+- A fixed CLI in the repository setting, a tool you name, or a suggestion you accept authorizes sending. Naming a tool for one artifact covers only that artifact. A suggestion alone sends nothing.
 - Before sending, the agent tells you which tool and vendor receive what, the quota or money used, and possible reads outside the review folder, then continues without waiting.
 - A host refusal is reported as incomplete and is never bypassed.
 - Filesystem limits vary by executor. Startup and caches can write outside the review root.
