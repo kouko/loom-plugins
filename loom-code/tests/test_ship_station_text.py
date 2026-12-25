@@ -104,7 +104,7 @@ def test_ship_recovery_add_is_one_file_and_one_route(tmp_path):
     resource.write_text("Resume an interrupted local observation without sending data.\n", encoding="utf-8")
     entry = skill / "SKILL.md"
     text = entry.read_text(encoding="utf-8")
-    boundary = (text + "\n## ").index("\n## ", text.index("## Recovery procedures\n") + 1)
+    boundary = text.index("\n## ", text.index("## Recovery procedures\n") + 1)
     row = "| interruption | An interrupted observation | [Procedure](references/interruption-recovery.md) |\n"
     entry.write_text(text[:boundary].rstrip() + "\n" + row + "\n" + text[boundary:], encoding="utf-8")
     routes = _validate_recovery_layout(skill)

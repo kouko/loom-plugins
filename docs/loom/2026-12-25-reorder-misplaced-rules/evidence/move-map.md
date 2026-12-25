@@ -10,13 +10,13 @@ rule is stated once. The combined word count of the 19 files may not rise.
 | File | Misplaced text | Needed at |
 |---|---|---|
 | `skills/write-plan/references/confirm-intent.md` | :119-122 question log, :124-129 carried-details list | Before the drafting rules at :12. The question types (:101-117) stay: they already sit after composing and before the answer is handled |
-| `skills/write-plan/SKILL.md` | :136-138 exceptions that still need a spec | Before the `no` branch at :134. `no` changes to "go to the intake check below" (the one wording exception the intent allows). The intake check (:151-160) stays where it is |
+| `skills/write-plan/SKILL.md` | :136-138 exceptions that still need a spec | Inside the `no` branch at :134, before it sends the reader on: the exceptions apply to `no` only. `no` then goes to the intake check instead of step 5 (the one wording exception the intent allows). The intake check (:151-160) stays where it is |
 | `skills/build/references/implementation.md` | :18-23 implementer dispatch is mandatory | Before the test-first steps at :10 |
 | `skills/build/references/adversarial.md` | :75-84 "Committing a case"; the whole `## Commands` section at :103 | "Committing a case" before "Where a case goes" at :64; `## Commands` whole, before the `## ` section that contains :52-64 |
 | `skills/closing-review/SKILL.md` | :122-140 second-vendor selection and its external-dispatch gate | End of §2, after the sync and suite-passed paragraphs. Not earlier: while the suite is still running no commit is allowed, and recording the selection is a commit |
 | `skills/closing-review/references/reviewer-dispatch.md` | :27-34 planned input must pass `--check` | Keep the `reviewer-count` failure rule (:7-10) directly after its command, then :27-34, then the dispatch sentence, naming `reviewer-count` in place of "it" |
 | `skills/closing-review/references/acceptance.md` | :21-27 what to hand the tester, :29-35 suite still running | Before the dispatch at :7 and the commit at :11 |
-| `skills/ship/SKILL.md` | :78 close-out row, "before any other row" | Move the whole "Ship procedures" section before §1, with close-out as its first row. State the trigger once |
+| `skills/ship/SKILL.md` | :78 close-out row, "before any other row" | Move the whole "Ship procedures" section before §1, with close-out as its first row. "Recovery procedures" stays directly before it. State the trigger once |
 | `skills/ship/references/close-out.md` | :44-50 keep the worktree; :65-71 what to look up before the acceptance question | Before "Then run these steps in order". Keep the step numbers |
 | `skills/engineering-research/SKILL.md` | :65-72 read methods and source policy first | At the head of step 3, not before step 2 |
 | `agents/acceptance-tester.md` | :72-73 directory outside the repository; :59-65 re-test only affected rows | Before evidence is written (:44) and before every line is walked (:39) |

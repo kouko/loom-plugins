@@ -17,6 +17,18 @@ conversation. Repository
 conventions still govern committed artifacts. Internal PR-opening reports
 remain English.
 
+## Recovery procedures
+
+Before handling a failure or exceptional cleanup state, select its matching
+row and read that procedure in full before taking action. These procedures
+do not grant operation authorization or override a host refusal. When no
+row applies, report the missing condition and stop automatic recovery.
+
+| Recovery | Trigger | Full procedure |
+|---|---|---|
+| connectivity | A connection failure in a Ship operation or CI observation | [Procedure](references/connectivity-recovery.md) |
+| cleanup | A post-merge BLOCK, an unsynced trunk, or cleanup of previously merged changes | [Procedure](references/cleanup-recovery.md) |
+
 ## Ship procedures
 
 Read and follow each applicable procedure in full before its action.
@@ -66,15 +78,3 @@ one line which step is skipped and write it straight into the PR body's
 `Skipped by instruction:` line (PR text procedure). Leave the intent's and
 plan's `skipped-by-instruction:` lines unchanged: each is functional content,
 and an appended line would make the attestation stale.
-
-## Recovery procedures
-
-Before handling a failure or exceptional cleanup state, select its matching
-row and read that procedure in full before taking action. These procedures
-do not grant operation authorization or override a host refusal. When no
-row applies, report the missing condition and stop automatic recovery.
-
-| Recovery | Trigger | Full procedure |
-|---|---|---|
-| connectivity | A connection failure in a Ship operation or CI observation | [Procedure](references/connectivity-recovery.md) |
-| cleanup | A post-merge BLOCK, an unsynced trunk, or cleanup of previously merged changes | [Procedure](references/cleanup-recovery.md) |

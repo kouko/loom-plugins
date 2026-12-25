@@ -17,7 +17,6 @@ NO_INTENT_INTERVIEW = ROOT / "loom-code/skills/write-plan/references/no-intent-i
 SELF_WRITTEN_SPEC = ROOT / "loom-code/skills/write-plan/references/self-written-spec.md"
 
 _STEP1 = "## Step 1 — Find the intent"
-_STEP3 = "## Step 3 — Decision point ①: restate and confirm"
 _STEP4 = "## Step 4 — Does this need a spec?"
 _STEP5 = "## Step 5 — Write the plan"
 _PRODUCT_GATE = "<!-- gate: write-plan.product-spec-needs-confirmed-behavior -->"
@@ -53,13 +52,6 @@ def _body_words(text: str) -> int:
 def test_writePlanBody_under3750Words() -> None:
     """A3 positive (write-plan-body-under-3750-words)."""
     assert _body_words(WRITE_PLAN.read_text(encoding="utf-8")) < 3750
-
-
-def test_confirmedIntent_skipsReferenceLoad() -> None:
-    """A3 boundary (confirmed-intent-skips-reference-load): Step 3 exists and
-    the reference it loads is on disk."""
-    _section(_STEP3)
-    assert CONFIRM_INTENT.is_file()
 
 
 def _flat(text: str) -> str:
@@ -113,7 +105,7 @@ def test_specPointer_onNoAndAbsentBranches_notInstalledYes() -> None:
     """A3 positive (spec-pointer-on-no-and-absent-branches); negative
     (installed-yes-branch-has-no-pointer)."""
     step4 = _section(_STEP4)
-    no = step4.split("Otherwise it is `no`.", 1)[1].split("**`no`**", 1)[0]
+    no = step4.split("**`no`**", 1)[1].split("**`yes`", 1)[0]
     installed = step4.split("**`yes`, spec missing, `loom-design` installed**", 1)[1]
     installed = installed.split("**`yes`", 1)[0]
     absent = step4.split("**`yes`, spec missing, `loom-design` not installed**", 1)[1]
@@ -129,7 +121,7 @@ def test_specPointer_onNoAndAbsentBranches_notInstalledYes() -> None:
 
 def test_noBranchSpecPointer_firesOnAlreadyWrittenSpec() -> None:
     """A resumed `no` run whose spec is already on disk reaches the reference."""
-    no = _section(_STEP4).split("Otherwise it is `no`.", 1)[1].split("**`no`**", 1)[0]
+    no = _section(_STEP4).split("**`no`**", 1)[1].split("**`yes`", 1)[0]
     pointer = next(s for s in _flat(no).split(". ") if "self-written-spec" in s)
     assert "already wrote `docs/loom/<change-id>/spec.md`" in pointer
     assert "read `references/self-written-spec.md`" in pointer

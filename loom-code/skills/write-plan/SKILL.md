@@ -131,11 +131,9 @@ Otherwise it is `no`. The same rule applies to every `kind`.
 The checker has the last word on `no`: `intent.needs-design-recompute` blocks
 a diff that touches one of this repo's declared interface-surface globs.
 
-When a task's rationale outgrows its Risk line, a carried-details list
+**`no`** — When a task's rationale outgrows its Risk line, a carried-details list
 is non-empty, or this station already wrote `docs/loom/<change-id>/spec.md`,
-read `references/self-written-spec.md` and follow it.
-
-**`no`** — go to the intake check below.
+read `references/self-written-spec.md` and follow it. Then go to the intake check.
 
 **`yes`, and `docs/loom/<change-id>/spec.md` already exists** — when this
 station wrote that spec (`loom-design` absent), read
