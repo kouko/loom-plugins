@@ -9,10 +9,14 @@ prerequisite.
 
 Unless `implementer` is skipped, implementer dispatch is mandatory for every
 implementation task, and the main agent must not substitute itself as
-implementer. Scheduling
-multiple implementers concurrently is optional and used only for genuinely
-independent file sets; no dispatch ledger is created. An implementation agent never acts as its own closing
-reviewer.
+implementer. Before dispatching a wave or batch, identify which tasks have
+genuinely independent file sets or independent read-only research scopes, and
+default to dispatching them in parallel in the same turn. Keep tasks with
+overlapping files, shared symbols, or producer/consumer dependencies
+sequential. Parallel implementers sharing one worktree must not commit
+concurrently; use isolated worktrees or serialize commits via the orchestrator.
+No dispatch ledger is created. An implementation agent never acts
+as its own closing reviewer.
 
 Unless `tdd` is skipped by the user's plain-words instruction — a skip that
 covers only code written before the flow began

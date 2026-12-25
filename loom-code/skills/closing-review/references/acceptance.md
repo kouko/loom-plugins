@@ -25,7 +25,16 @@ Dispatch the `loom-code:acceptance-tester` agent fresh-context, never an agent
 that touched any part of the change, with the
 [report format](acceptance-test-report.md). It writes
 `docs/loom/<change-id>/acceptance-test-report.md` and
-`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. Commit the report
+`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. When multiple
+Acceptance lines are independent, default to splitting them across parallel
+fresh-context `acceptance-tester` subagents in the same turn, instructing each
+per-line tester to return its results or write to a distinct temporary file
+rather than writing directly to
+`docs/loom/<change-id>/acceptance-test-report.md` or
+`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. Only one final
+assembler—either a fresh-context tester or the orchestrator—writes those two
+canonical files; when the orchestrator assembles, it transcribes per-line
+verdicts and evidence verbatim without altering verdicts. Commit the report
 and its evidence before `finalize-review`, which reads the tested commit from
 the report's `Tried on ... at <sha>` line. Later valid edits to the
 report or to files directly under the change's `evidence/` keep the functional
