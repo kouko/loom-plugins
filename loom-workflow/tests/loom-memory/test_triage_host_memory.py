@@ -1,3 +1,4 @@
+# concern: host-memory triage can corrupt summaries, mis-deduplicate AGENTS.md refs, or emit non-portable hook paths.
 """Behavioral tests for loom-memory's read-only host-memory triage script."""
 from __future__ import annotations
 
@@ -233,3 +234,47 @@ def test_unsupported_hosts_reported(tmp_path):
     assert "codex" in hosts and "sqlite" in hosts["codex"].lower()
     assert "agy" in hosts
     assert "opencode" in hosts
+
+
+def test_summary_blockscalar_readable(tmp_path):
+    """YAML block-scalar descriptions must yield summary text, not '|'."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    config = tmp_path / "claude"
+    memdir = _make_memory_dir(config, repo)
+    (memdir / "block.md").write_text(
+        "---\ndescription: |\n  Actual multiline summary\n---\nBody\n",
+        encoding="utf-8",
+    )
+    proc = _run_script(["--repo", str(repo)], config_dir=config, state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    note = json.loads(proc.stdout)["notes"][0]
+    assert note["summary"] == "Actual multiline summary"
+
+
+def test_dedup_nonascii_matches(tmp_path):
+    """Non-ASCII filenames referenced in AGENTS.md must deduplicate."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "AGENTS.md").write_text("See `筆記.md` for details.\n", encoding="utf-8")
+    config = tmp_path / "claude"
+    memdir = _make_memory_dir(config, repo)
+    (memdir / "筆記.md").write_text("CJK note\n", encoding="utf-8")
+    proc = _run_script(["--repo", str(repo)], config_dir=config, state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    note = json.loads(proc.stdout)["notes"][0]
+    assert note["duplicate"] is True
+
+
+def test_hook_commandpath_portable(tmp_path):
+    """Hook additionalContext must not emit a bare loom-workflow/ repo-root path."""
+    repo = tmp_path / "adopting-repo"
+    repo.mkdir()
+    config = tmp_path / "claude"
+    memdir = _make_memory_dir(config, repo)
+    (memdir / "pending.md").write_text("Pending note\n", encoding="utf-8")
+    payload = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo)})
+    proc = _run_script(["--hook"], stdin=payload, config_dir=config, state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "`loom-workflow/skills/loom-memory/scripts/triage_host_memory.py`" not in ctx
