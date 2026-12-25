@@ -271,6 +271,9 @@ mechanisms:
   - id: "PostToolUse:Write|Edit|Bash:memory-mirror-reminder"
     class: hook
     eval: loom-workflow/tests/loom-memory/test_memory_mirror_hook.py
+  - id: "SessionStart::triage_host_memory.py"
+    class: hook
+    eval: loom-workflow/tests/loom-memory/test_triage_host_memory.py
   - id: "PostToolUse:Write|Edit:validate-skill-folder-structure.sh"
     class: hook
     eval: loom-workflow/tests/scripts/test_validate_skill_folder_structure_hook.py::test_nested_subfolder_is_blocked

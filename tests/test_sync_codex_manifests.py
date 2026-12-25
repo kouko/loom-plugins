@@ -715,7 +715,9 @@ def test_claude_hook_still_injects_card_once(tmp_path):
     """A4 positive: one UserPromptSubmit card command; it injects the full card once."""
     plugin = REPO_ROOT / "loom-workflow"
     hooks = json.loads((plugin / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-    assert "SessionStart" not in hooks["hooks"]
+    session_start_commands = [h["command"] for group in hooks["hooks"].get("SessionStart", [])
+                              for h in group["hooks"] if h.get("type") == "command"]
+    assert not any("visualization-card" in c for c in session_start_commands), session_start_commands
     commands = [h["command"] for group in hooks["hooks"]["UserPromptSubmit"]
                 for h in group["hooks"] if h.get("type") == "command"]
     card_commands = [c for c in commands if "visualization-card" in c]

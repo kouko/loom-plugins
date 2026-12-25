@@ -5,6 +5,7 @@
 - `fixing-standard.md` now clarifies that asking before spending money excludes existing flat-rate subscriptions, while keeping the ask requirement for irreversible data actions, changing confirmed Requirements or visible behaviour, leaving a reported bug, or rolling back.
 - `build/references/fix.md` now requires both the fix hand-off and the fix commit message to record the fix level (`1 Requirements` / `2 High-level design` / `3 Detailed design and construction`, per `fixing-standard.md`), even for a single instance.
 - `test_engineering_quality_contract.py` now guards `external-review/SKILL.md`'s no-choice/suggestion rule, `fixing-standard.md`'s ask-before-high-risk rule and flat-rate subscription exclusion, and `fix.md`'s fix-level recording requirement.
+- budget-exception: SessionStart::triage_host_memory.py — shipped in loom-workflow 5.45.0 (user requested automatic SessionStart detection of un-triaged local host memory notes); recorded here because CI runs `check_mechanisms.py --baseline origin/main` against `loom-code/CHANGELOG.md`.
 
 ## [3.126.2] — 2026-12-24 — Allow per-change cancellation of fixed external review
 

@@ -44,12 +44,14 @@ on handoff, without loading unrelated operations.
 
 ## Shared safeguards
 
-Read `index.md` first; select bounded matching concepts, never open all bodies
-or guess filenames. Absent store/empty Recall match is normal no-memory;
-concepts without index are corruption: stop explicitly, direct to validation
-or explicit legacy migration, never bypass the index.
-Record classifies before store access; Retire requires explicit user approval
-before deletion. Other operations may run on agent judgement of need.
+Use `AGENTS.md` as the concise index with targeted search (`grep` or
+single-file read) inside `docs/loom/memory/`; do not load the full `index.md`
+into context, open all bodies, or guess filenames. Absent store/empty Recall
+match is normal no-memory; concepts without index are corruption: stop
+explicitly, direct to validation or explicit legacy migration, never bypass
+store validation. Record classifies before store access; Retire requires
+explicit user approval before deletion. Other operations may run on agent
+judgement of need.
 
 Stop the requested operation on malformed frontmatter, missing required fields,
 duplicate concept identity, index drift or broken targets; name every offender,
@@ -62,15 +64,40 @@ required without modifying files. No operation reads/writes legacy format;
 migration is separate, on request, never implicit at installation, session
 start, Recall or another station.
 
+## Host-memory triage
+
+Triggered automatically by the `SessionStart` hook when un-triaged Claude Code
+host memory notes exist, or manually by running
+`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/triage_host_memory.py`
+(read-only). The script scans the repository's Claude Code memory directory
+(`~/.claude/projects/<slug>/memory/*.md`), extracts summaries, and deduplicates
+against `docs/loom/memory/` and `AGENTS.md`.
+
+Present the pending items as a 3-column proposal: `repo-worthy` /
+`keep local` / `likely stale`. Never write to `docs/loom/memory/` or
+`AGENTS.md`, or delete host memory files, before explicit user confirmation.
+After confirmation, desensitize local paths and personal info before writing
+the approved lesson to `docs/loom/memory/` and adding a one-line link in
+`AGENTS.md`. Once the user finishes reviewing the batch (including items kept
+local or skipped as stale), run
+`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/triage_host_memory.py --mark-triaged`
+so those unchanged notes do not re-trigger after the 24h cooldown. When
+`references/record.md` mentions checking the index, use `AGENTS.md` and
+targeted search inside `docs/loom/memory/` instead of reading the full
+`index.md`. Unsupported hosts: `codex` (internal SQLite v1/v2 skipped), `agy`
+and `opencode` (no per-repo memory store).
+
 ## Resources and paths
 
 All paths here are skill-relative; reference-file paths are reference-relative.
 `scripts/loom_memory.py` implements `init <store>`, `validate <store>` and
-`regenerate-index <store>`. Run these commands through that bundled script.
-`${CLAUDE_PLUGIN_ROOT}` is the plugin root on Claude Code; on any other host it is
-two levels above this SKILL.md. Thus the script is
-`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py`, not an
-adopting-repository path.
+`regenerate-index <store>`. `scripts/triage_host_memory.py` implements the
+read-only host-memory inventory and `--hook` trigger. Run these commands
+through those bundled scripts. `${CLAUDE_PLUGIN_ROOT}` is the plugin root on
+Claude Code; on any other host it is two levels above this SKILL.md. Thus the
+scripts are `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/loom_memory.py`
+and `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/triage_host_memory.py`,
+not adopting-repository paths.
 
 - `references/okf-profile.md`: pinned OKF compatibility, minimum schema,
   body contract and omitted `log.md`; read when authoring concepts.
