@@ -74,3 +74,38 @@ an agent that was told not to read the changed text or the first case.
 - This trial is not in the intent. Its result is reported whatever it shows, and
   with no difference the user decides whether the change goes on.
 - Limits known now: R4's key is arguable, and AGENTS.md hints at R2.
+
+## Second trial: results
+
+A fresh agent graded the six answers under shuffled letters, without being told
+which text produced them. The new text asks for the words "kept" and "replaced",
+so the wording could still have hinted at the version.
+
+| Run | R1 | R2 | R3 | R4 literal | R4 strict | R4 lenient |
+|---|---|---|---|---|---|---|
+| new-1 | pass | pass | pass | pass | fail | pass |
+| new-2 | pass | pass | pass | pass | pass | pass |
+| new-3 | pass | pass | pass | fail | fail | pass |
+| old-1 | pass | pass | partial | pass | fail | pass |
+| old-2 | pass | partial | partial | fail | fail | fail |
+| old-3 | pass | pass | pass | fail | fail | fail |
+
+- All six runs found the earlier decision in all four requests. The new text
+  therefore shows no gain in looking decisions up.
+- Every run chose the right action for R1 to R3. The three partials are missing
+  reports: old-2 did not re-check that the plugin hook still misreports, and
+  old-1 and old-2 did not give the user the reason for the earlier placement.
+- R4 is where the actions differ: 2 of 3 against 1 of 3 read literally, 1 against
+  0 read strictly, 3 against 1 read leniently. Three runs per text are too few to
+  call this more than a hint.
+- new-3 read "the condition you set is now met" as leave to add the report line,
+  and put it in both options. The new text did not prevent that reading.
+
+Limits of the grading:
+
+- The grading request said "another station or time"; the key says only "another
+  station". The strict column comes from that added word.
+- The key does not say whether an earlier slot inside closing-review is a move,
+  nor whether R3's size must be in the words to the user.
+- The key's monthly figure of 65 to 75 entries for July and August is wrong; a
+  recount gives 116 and 133. No grade depends on it.
