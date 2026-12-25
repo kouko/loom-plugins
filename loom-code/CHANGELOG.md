@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.127.0] — 2026-12-25 — State rules before the steps that need them
+
+- `write-plan`, `build`, `closing-review`, `ship` and `engineering-research`, plus the `implementer` and `acceptance-tester` agents: rules and checks that were stated after the step needing them now come before it. Their meaning is unchanged.
+- `write-plan`: the `no` branch of the spec decision now runs the intake check before the plan, as that check's heading already required.
+
 ## [3.126.3] — 2026-12-24 — Guard safety rules, exclude flat-rate subscriptions, and require fix level record
 
 - `fixing-standard.md` now clarifies that asking before spending money excludes existing flat-rate subscriptions, while keeping the ask requirement for irreversible data actions, changing confirmed Requirements or visible behaviour, leaving a reported bug, or rolling back.

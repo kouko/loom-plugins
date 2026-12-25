@@ -4,6 +4,10 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.46.0] — 2026-12-25 — State rules before the steps that need them
+
+- `loom-visualization`, `second-opinion`, `skill-on-demand` and `skill-retro`: rules and checks that were stated after the step needing them now come before it. Their meaning is unchanged.
+
 ## [5.45.1] — 2026-12-25 — Check CLAUDE.md imports @AGENTS.md during loom-memory triage
 
 - `loom-memory`: adds a read-only `entry_file_status` check (`ok` / `claude_md_missing_import` / `missing_agents_md`) to `scripts/triage_host_memory.py` CLI JSON, ignoring HTML comments and fenced code blocks when checking for a standalone `@AGENTS.md` line.

@@ -12,6 +12,10 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.38.0] — 2026-12-25 — State the prototype time limit before building
+
+- `prototype`: in the concept reference, the time limit and the instruction to record the start time were stated after the build step needing them and now come before it. Their meaning is unchanged.
+
 ## [2.37.0] — 2026-12-24 — Read capture-intent in the order it runs
 
 - capture-intent: the rules for recording asked questions and carried details move to Step 1, the interview, where recording starts. The interview reference no longer points forward to Step 4.
