@@ -109,41 +109,34 @@ def test_fix_guide_requires_fix_level_record():
 
 def test_parallel_dispatch_defaults_and_boundaries():
     implementation = rule_prose(PLUGIN / "skills" / "build" / "references" / "implementation.md")
-    assert affirms(
-        implementation,
-        "default to dispatching",
-        "in parallel in the same turn",
-        "independent file sets",
-        "independent read-only research scopes",
-    )
-    assert affirms(
-        implementation,
-        "Keep tasks with",
-        "sequential",
-        "overlapping files",
-        "shared symbols",
-        "producer/consumer dependencies",
-    )
+    for sentence in (
+        "Before dispatching a wave or batch, identify which tasks have genuinely independent file sets or "
+        "independent read-only research scopes, and default to dispatching them in parallel in the same turn.",
+        "Keep tasks with overlapping files, shared symbols, or producer/consumer dependencies sequential.",
+        "Parallel implementers sharing one worktree must not commit concurrently;",
+        "use isolated worktrees or serialize commits via the orchestrator.",
+    ):
+        assert pins_exact_sentence(implementation, sentence), sentence
 
     acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
-    assert affirms(
-        acceptance,
-        "default to splitting",
-        "parallel fresh-context `acceptance-tester` subagents",
-        "independent",
-        "single canonical report and evidence file",
-        "final fresh-context tester or the orchestrator",
-    )
+    for sentence in (
+        "When multiple Acceptance lines are independent, default to splitting them across parallel fresh-context "
+        "`acceptance-tester` subagents in the same turn, instructing each per-line tester to return its results or "
+        "write to a distinct temporary file rather than writing directly to "
+        "`docs/loom/<change-id>/acceptance-test-report.md` or "
+        "`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.",
+        "Only one final assembler—either a fresh-context tester or the orchestrator—writes those two canonical files;",
+        "when the orchestrator assembles, it transcribes per-line verdicts and evidence verbatim without altering verdicts.",
+    ):
+        assert pins_exact_sentence(acceptance, sentence), sentence
     assert "Tried on ... at <sha>" in acceptance
     assert "never an agent that touched any part of the change" in acceptance
 
     reviewer_dispatch = rule_prose(
         PLUGIN / "skills" / "closing-review" / "references" / "reviewer-dispatch.md"
     )
-    assert affirms(
+    assert pins_exact_sentence(
         reviewer_dispatch,
-        "dispatch all `data.reviewer_floor` distinct reviewers",
-        "in parallel in the same turn",
-        "`finalize-review --check` exits 0",
-        "unless the host lacks concurrent execution support",
+        "Once `finalize-review --check` exits 0, dispatch all `data.reviewer_floor` distinct reviewers "
+        "in parallel in the same turn, unless the host lacks concurrent execution support.",
     )
