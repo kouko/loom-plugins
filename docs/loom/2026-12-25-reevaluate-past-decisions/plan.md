@@ -1,5 +1,5 @@
 # Judge past decisions against current premises — plan
-intent: 2026-12-25-reevaluate-past-decisions@ae253214e
+intent: 2026-12-25-reevaluate-past-decisions@20364ff7
 charter: 1.1
 
 ## Current State Evidence
@@ -14,7 +14,7 @@ charter: 1.1
 ### Wave 1 — the rule
 
 **W1-01 Judge a recalled decision by its premises**  acceptance: 1, 2, 3
-- Files: loom-workflow/skills/git-memory/protocols/recall.md, README.md, loom-workflow/**/*.json, loom-workflow/README*.md, loom-workflow/CHANGELOG.md, loom-workflow/tests/scripts/test_release_metadata.py
+- Files: loom-workflow/skills/git-memory/protocols/recall.md, README.md, loom-workflow/**/*.json, loom-workflow/README*.md, loom-workflow/CHANGELOG.md, loom-workflow/tests/scripts/test_release_metadata.py, loom-workflow/tests/scripts/test_git_memory_compaction.py
 - Test: A1 positive: premise_holds_kept; negative: premise_changed_copied. A2 positive: internal_change_told; negative: outcome_change_unasked. A3 positive: unknown_reason_stated; negative: preference_overturns.
 - Risk: agent-decided — #466's premise, no silent reversal, still holds, so preference alone cannot reverse. Existing command pins stay unchanged. Minor version, because guidance changes.
 
@@ -25,12 +25,27 @@ charter: 1.1
 - Test: A4 positive: lookup_recorded; negative: nothing_found_stated. A5 positive: twelve_of_twelve; negative: old_text_compared. A6 positive: complete_suite; negative: no_new_check_or_field.
 - Risk: agent-decided — points to `loom-workflow:git-memory`; when absent, plain `git log` plus the premise test. The door's `Check first` keeps only user decisions whose premises hold. `test_one_way_door_question_rule.py` coverage is preserved.
 
+### Wave 3 — let go when following it bends the design
+
+**W3-01 Rewrite the recall rule around four points**  after: W2-01  acceptance: 7
+- Files: loom-workflow/skills/git-memory/protocols/recall.md, loom-workflow/CHANGELOG.md
+- Test: A7 positive: stale_decision_replaced_whole; negative: detour_kept_beside_it.
+- Risk: agent-decided — order becomes when, judge, act, ask, because agents follow a stated precedence better than a request to report. Command pins in `test_git_memory_compaction.py` are preserved. Shorter than the text it replaces.
+
+**W3-02 Apply it in planning and building**  after: W3-01  acceptance: 8
+- Files: loom-code/skills/write-plan/SKILL.md, loom-code/skills/build/references/implementation.md, loom-code/agents/implementer.md, loom-code/CHANGELOG.md
+- Test: A8 positive: stale_replaced_three_of_three; negative: valid_kept_three_of_three.
+- Risk: agent-decided — the implementer reports the decision and the main agent judges it, since one task cannot see the whole change. The fallback without loom-workflow shrinks to one or two sentences. Existing station-text tests are preserved.
+
 ## Simplicity check
 - none found
 
 ## Questions asked
 ① — what — 這樣符合你的意思嗎？
 ① — what — 範圍沒問題的話，回「好」我就開始。
+
+① — what — 要我照這樣改 PR #275 嗎？
+① — what — 要照這四點改 PR #275 嗎？
 
 ## Risks
 1. user-decided — the user's own old decisions are judged the same way, because they also rest on old premises (2026-12-25).
@@ -39,3 +54,6 @@ charter: 1.1
 4. agent-decided — reasons go on existing plan lines (evidence bullets, a task's Risk), so no field is added.
 5. agent-decided — wording is checked by trials with fresh agents and by review; no test pins the sentences, which would only check phrasing.
 6. The trial shows how the text is read in constructed cases, not how often real planning looks up a decision.
+7. user-decided — the change continues after its first finished review: stop and re-evaluate when obeying an old decision needs a detour; use the four points from the research; restructure the text for agents (2026-12-25).
+8. user-decided — ask before weakening a safeguard (2026-12-25).
+9. Continuity: the renewed confirmation adds Acceptance 7 and 8, so review starts again on the whole branch. The complete suite, both reviews and the acceptance test at 2ea86101 cover the old text only; trials one to four stay as history.
