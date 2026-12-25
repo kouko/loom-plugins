@@ -21,7 +21,7 @@ charter: 1.1
 ### Wave 2 — planning uses it
 
 **W2-01 Planning looks up decisions on what it changes**  after: W1-01  acceptance: 4, 5, 6
-- Files: loom-code/skills/write-plan/SKILL.md, loom-code/skills/write-plan/references/one-way-door.md, README.md, loom-code/**/*.json, loom-code/README*.md, loom-code/CHANGELOG.md, loom-code/tests/test_write_plan_station_text.py
+- Files: loom-code/skills/write-plan/SKILL.md, loom-code/skills/write-plan/references/*.md, loom-code/skills/closing-review/references/lenses.md, README.md, loom-code/**/*.json, loom-code/README*.md, loom-code/CHANGELOG.md, loom-code/tests/test_write_plan_station_text.py
 - Test: A4 positive: lookup_recorded; negative: nothing_found_stated. A5 positive: twelve_of_twelve; negative: old_text_compared. A6 positive: complete_suite; negative: no_new_check_or_field.
 - Risk: agent-decided — points to `loom-workflow:git-memory`; when absent, plain `git log` plus the premise test. The door's `Check first` keeps only user decisions whose premises hold. `test_one_way_door_question_rule.py` coverage is preserved.
 
@@ -34,6 +34,8 @@ charter: 1.1
 
 ## Risks
 1. user-decided — the user's own old decisions are judged the same way, because they also rest on old premises (2026-12-25).
-2. agent-decided — reasons go on existing plan lines (evidence bullets, a task's Risk), so no field is added.
-3. agent-decided — wording is checked by trials with fresh agents and by review; no test pins the sentences, which would only check phrasing.
-4. The trial shows how the text is read in constructed cases, not how often real planning looks up a decision.
+2. user-decided — shorten both texts, and say that a met condition for reconsidering is not permission, after the second trial showed only a small gain (2026-12-25).
+3. user-decided — `closing-review` also limits "not asked again" to choices whose premises still hold (2026-12-25).
+4. agent-decided — reasons go on existing plan lines (evidence bullets, a task's Risk), so no field is added.
+5. agent-decided — wording is checked by trials with fresh agents and by review; no test pins the sentences, which would only check phrasing.
+6. The trial shows how the text is read in constructed cases, not how often real planning looks up a decision.

@@ -7,7 +7,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ## [5.46.0] — 2026-12-25 — Judge a recalled decision by its premises
 
 - `git-memory`: `protocols/recall.md` now treats a past decision as evidence, not a constraint. The agent keeps it when its premises still hold and re-evaluates it when a premise changed or new evidence appears. Before, it was told to cite the decision and not re-derive it.
-- `git-memory`: the same check applies to user and agent decisions. Replacing one that affects only internals is reported afterwards; one that changes the user's outcome, visible behavior or a confirmed requirement needs a question first, and so does anything that spends money, sends data outside, cannot be undone or loosens authorization.
+- `git-memory`: the same check applies to user and agent decisions. Replacing one that affects only internals is reported afterwards; one that changes the user's outcome, visible behavior or a confirmed requirement needs a question first, and so does anything that spends money, sends data outside, cannot be undone or loosens authorization. A met condition for reconsidering is a reason to ask, not permission.
 - `git-memory`: preference alone does not replace a decision, and a missing reason is reported as unknown.
 
 ## [5.45.1] — 2026-12-25 — Check CLAUDE.md imports @AGENTS.md during loom-memory triage

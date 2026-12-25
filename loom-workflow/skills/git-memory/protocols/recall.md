@@ -41,29 +41,26 @@ Decisions sit under a `## Decisions` heading or in `Decision:`-style trailers.
 
 ## How to use the result
 
-- **A decision covers the question** → cite it (`PR #N` / subject). Before
-  acting on it, check that its premises still hold; user and agent decisions get
-  the same check. Match the depth to the impact: a small change needs only that
-  check, not research or a trial.
-  - **Premises hold** → keep it and state what you checked. Preferring another
-    approach is not a reason to replace it.
-  - **A premise changed, or new evidence bears on it** → re-evaluate it, and
-    record what changed and the new basis for keeping or replacing it.
-  - **No reason was recorded** → say the reason is unknown. That alone does not
-    mean a premise changed; keep it unless there is new evidence against it.
-- **Re-evaluation favors replacing it** → follow the first row that matches, and
-  treat the replacement as a candidate for a new `Supersedes:` trailer.
-
-  | The replacement | Do |
-  |---|---|
-  | Spends money, sends data outside, cannot be undone, or loosens authorization | Always ask the user first, even though a premise changed |
-  | Changes the outcome the user wants, visible behavior, or a confirmed requirement | Ask the user first |
-  | Affects only internals | Replace it, then tell the user when done |
-
-  Ask within the requirement confirmation if that is still ahead.
-- **Decisions on the same point disagree** → the newer one is current; check
-  its premises as above. Say what changed and why rather than silently reviving
-  the old approach.
+- **A decision covers the question** → cite it (`PR #N` / subject), and before
+  acting on it check that its premises still hold. User and agent decisions get
+  the same check; a small change needs nothing deeper.
+  - **They hold** → keep it and say what you checked. Preferring another approach
+    is not a reason to replace it.
+  - **One changed, or there is new evidence** → re-evaluate it, and record what
+    changed and the new basis.
+  - **No reason was recorded** → say so, and keep it unless there is new evidence
+    against it.
+- **You would replace it** → treat it as a candidate for a new `Supersedes:`
+  trailer.
+  - **Only internals change** → replace it, then tell the user, with the old
+    reason and what changed.
+  - **It changes the user's outcome, visible behavior or a confirmed requirement,
+    or it spends money, sends data outside, cannot be undone or loosens
+    authorization** → ask first, even though a premise changed, within the
+    requirement confirmation if that is still ahead. A recorded condition for
+    reconsidering that is now met is a reason to ask, not permission.
+- **Decisions on the same point disagree** → the newer one is current; check its
+  premises too. Say what changed and why rather than reviving the old approach.
 - **Nothing relevant**, or an empty list → say that no record was found, not
   that nothing was decided, and proceed.
 
