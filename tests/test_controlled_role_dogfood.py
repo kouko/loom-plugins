@@ -130,6 +130,12 @@ def test_three_roles_and_reproducible_safe_evidence(fake_host, monkeypatch):
     assert 'Build does not hand off' in build['loom-code/skills/build/SKILL.md']
     for guide in ('implementation', 'integration', 'fix', 'recovery'):
         assert build[f'loom-code/skills/build/references/{guide}.md']
+    implementation = build['loom-code/skills/build/references/implementation.md']
+    lost = [phrase for phrase, text in (
+        ('implementer dispatch is mandatory', implementation), ('observe RED', implementation),
+        ('a directory outside the repository', manifest['contracts']['acceptance'][1]['text']),
+    ) if phrase not in text]
+    assert not lost
     assert 'loom-code/skills/write-plan/references/plan-simplicity.md' in reviewer_contracts
     assert '## Step 6 — Commit and hand off' in reviewer_contracts['loom-code/skills/write-plan/SKILL.md']
     detail = json.loads((output / 'reviewer-complete-1.json').read_text())
