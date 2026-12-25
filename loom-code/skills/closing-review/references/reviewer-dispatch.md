@@ -34,5 +34,6 @@ not review evidence.
 
 Once `finalize-review --check` exits 0, dispatch all `data.reviewer_floor`
 distinct reviewers concurrently in the same turn, unless the host lacks
-concurrent execution support. `reviewer-count` gives that floor; each reviewer
-is fresh-context with a distinct agent identity.
+concurrent execution support. With that check skipped, dispatch the
+`reviewer-count` floor. Every reviewer is fresh-context with a distinct agent
+identity.

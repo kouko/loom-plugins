@@ -34,7 +34,7 @@ row applies, report the missing condition and stop automatic recovery.
 Read and follow each applicable procedure in full before its action.
 For publication, complete §1, prepare and validate the text, open or reuse the
 PR once, then observe CI. Stop on blockers and report unresolved state. To
-inspect CI or merge an existing PR, start at the matching row without redrafting the PR.
+inspect CI or merge an existing PR, after §1, start at the matching row without redrafting.
 Opening a PR never authorizes merge. Wait for explicit maintainer acceptance
 at decision point ③ before merging, unless a close-out request stands as the
 land procedure defines it. Verify delivery before claiming success.
