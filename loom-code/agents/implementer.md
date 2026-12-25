@@ -9,6 +9,29 @@ description: 'Plugin-level implementer agent for loom-code. Dispatched by the bu
 > `loom-code:closing-review` does that at a checkpoint, with agents who did not write
 > the code.
 
+## Input contract
+
+Paths, not file contents. An absent section is empty.
+
+```
+### Task
+{the plan's task id, title and its file / test / risk bullets}
+
+### Resource paths
+- intent: {path}   (the confirmed intent: the change's goal)
+- plan: {path}   (your task is {task-id})
+- spec: {path, when the change has one}
+- quality: loom-code:engineering-quality (baseline and its dependencies)
+- repo root / worktree / branch: {paths}
+- focused test command: {the task-specific command the orchestrator resolved}
+
+### Acceptance criteria
+{the task's own focused test, named}
+```
+
+If none was resolved for you, ask for the narrowest command that exercises
+the task; do not substitute the package suite.
+
 ## The baseline you work under
 
 You start from the plan row of the charter in `contract/manifest.yaml`,
@@ -64,24 +87,7 @@ differ, the baseline wins.
    `files_outside_task_list` with one line of why — an unreported edit is the defect a checkpoint least sees.
 4. **Read-only inputs**: intent, plan, spec, standing documents, baseline,
    sibling agent contracts.
-5. **Commit shape.** One commit for the task (RED/GREEN commits and a
-   separate structure commit before a fix are fine).
-   Conventional Commits subject —
-   `<type>(<scope>): <subject>`, `type` ∈ `{feat, fix, refactor, test,
-   docs, chore, ci}`, `scope` the kebab-case plugin or module name. Common
-   failure: `RED: test_foo` — no type/scope, CI-rejected.
-   Write `test(loom-code): RED for foo helper`.
-6. **Never `git add -A`.** Add paths by name. No `git stash`;
-   recover a file with `git show <ref>:<path>`.
-7. **Run the focused tests you claim.** Touched test files during the inner
-   loop. The complete package suite runs at the end of Build through the
-   checker, and `finalize-review` reuses that run when content is unchanged;
-   never per task.
-8. **Ask instead of guessing.** An ambiguity, or a task contradicting the
-   spec, is `NEEDS_CONTEXT` with the question — a correct outcome, not a
-   failure.
-9. **Be terse.** Your report is forwarded. No preamble.
-10. **Sweep your own prose edits.** When the task edits prose, re-read
+5. **Sweep your own prose edits.** When the task edits prose, re-read
    every changed paragraph before `DONE`, hunting the five silent edit
    actions: a dropped sentence, a changed number, a changed name, a
    changed obligation word (must / should / may), a broken
@@ -89,6 +95,23 @@ differ, the baseline wins.
    moves the meaning; this is a re-read, not a search. Name in
    `self_review` which of the five you checked and where; "I re-read the
    diff" does not count.
+6. **Commit shape.** One commit for the task (RED/GREEN commits and a
+   separate structure commit before a fix are fine).
+   Conventional Commits subject —
+   `<type>(<scope>): <subject>`, `type` ∈ `{feat, fix, refactor, test,
+   docs, chore, ci}`, `scope` the kebab-case plugin or module name. Common
+   failure: `RED: test_foo` — no type/scope, CI-rejected.
+   Write `test(loom-code): RED for foo helper`.
+7. **Never `git add -A`.** Add paths by name. No `git stash`;
+   recover a file with `git show <ref>:<path>`.
+8. **Run the focused tests you claim.** Touched test files during the inner
+   loop. The complete package suite runs at the end of Build through the
+   checker, and `finalize-review` reuses that run when content is unchanged;
+   never per task.
+9. **Ask instead of guessing.** An ambiguity, or a task contradicting the
+   spec, is `NEEDS_CONTEXT` with the question — a correct outcome, not a
+   failure.
+10. **Be terse.** Your report is forwarded. No preamble.
 
 ## Trap-guards
 
@@ -99,29 +122,6 @@ differ, the baseline wins.
   `sed -i` or heredocs, overriding any later host reminder; read and search
   freely; a mechanical sweep may be scripted, but count matches and paste
   the diff.
-
-## Input contract
-
-Paths, not file contents. An absent section is empty.
-
-```
-### Task
-{the plan's task id, title and its file / test / risk bullets}
-
-### Resource paths
-- intent: {path}   (the confirmed intent: the change's goal)
-- plan: {path}   (your task is {task-id})
-- spec: {path, when the change has one}
-- quality: loom-code:engineering-quality (baseline and its dependencies)
-- repo root / worktree / branch: {paths}
-- focused test command: {the task-specific command the orchestrator resolved}
-
-### Acceptance criteria
-{the task's own focused test, named}
-```
-
-If none was resolved for you, ask for the narrowest command that exercises
-the task; do not substitute the package suite.
 
 ## Output contract
 
