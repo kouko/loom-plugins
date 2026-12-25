@@ -112,7 +112,7 @@ def test_specPointer_onNoAndAbsentBranches_notInstalledYes() -> None:
     """A3 positive (spec-pointer-on-no-and-absent-branches); negative
     (installed-yes-branch-has-no-pointer)."""
     step4 = _section(_STEP4)
-    no = step4.split("**`no`**", 1)[1].split("**`yes`", 1)[0]
+    no = step4.split("Otherwise it is `no`.", 1)[1].split("**`no`**", 1)[0]
     installed = step4.split("**`yes`, spec missing, `loom-design` installed**", 1)[1]
     installed = installed.split("**`yes`", 1)[0]
     absent = step4.split("**`yes`, spec missing, `loom-design` not installed**", 1)[1]
@@ -128,7 +128,7 @@ def test_specPointer_onNoAndAbsentBranches_notInstalledYes() -> None:
 
 def test_noBranchSpecPointer_firesOnAlreadyWrittenSpec() -> None:
     """A resumed `no` run whose spec is already on disk reaches the reference."""
-    no = _section(_STEP4).split("**`no`**", 1)[1].split("**`yes`", 1)[0]
+    no = _section(_STEP4).split("Otherwise it is `no`.", 1)[1].split("**`no`**", 1)[0]
     pointer = next(s for s in _flat(no).split(". ") if "self-written-spec" in s)
     assert "already wrote `docs/loom/<change-id>/spec.md`" in pointer
     assert "read `references/self-written-spec.md`" in pointer
