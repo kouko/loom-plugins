@@ -1,0 +1,60 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-24-loom-memory-build-capture-and-recall",
+  "content_digest": "48f2280298cb08c3b88e4de2f7dc80da306c39a5",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+        "ran_at": "2026-12-25T02:02:35.011548+00:00",
+        "content_digest": "48f2280298cb08c3b88e4de2f7dc80da306c39a5"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/loom-memory/test_triage_host_memory.py",
+      "artifact": "loom-workflow/tests/loom-memory/test_triage_host_memory.py",
+      "result": "pass",
+      "command_digest": "643ba4fe1d8b76e1a6bccd1648758bdfc494672c687631feebc693839e6680b8"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code-r2",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "review_target_sha": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-docs-r2",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "docs",
+      "verdict": "PASS",
+      "review_target_sha": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "important",
+      "dimension": "tests",
+      "anchor": "loom-workflow/skills/loom-memory/scripts/triage_host_memory.py:204",
+      "disposition": "deferred",
+      "reason": "Non-blocking follow-up test for --mark-triaged CLI path; disclosed in PR Verification and Follow-ups."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "2fa2f186f88a5f5a1e302244407dd7885ff6a434",
+  "tested_commit": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+  "reviewed_commit": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+  "acceptance_status": []
+}
