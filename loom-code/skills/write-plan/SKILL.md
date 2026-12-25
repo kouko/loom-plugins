@@ -227,12 +227,29 @@ restatement stays in the user's language.
   `user-decided — <what they chose and why>` line each. Carry forward applicable
   records per Planning policies.
 
-**Forks you decided yourself.** Check existing decisions, project evidence,
-tests, and applicable external sources; decide the technical choice and record
-it on its task in one line, what you chose and the reason, as `agent-decided`,
-for the acceptance test report at decision point ③. Disclose material user consequences even when
-no question is needed. A late unresolved user outcome or missing authorization
-is asked when needed.
+**Forks you decided yourself.** For every such fork, and before changing any
+existing part:
+
+1. **Look up.** Check existing decisions, project evidence, tests, and applicable
+   external sources. Search decisions by changed file, or by topic for a new part
+   or a cross-file choice.
+2. **Judge** each earlier decision per `loom-workflow:git-memory`. One whose reason
+   no longer leads to this choice yields to the present need: move every caller and
+   existing data over, then remove the old way; never keep both. Otherwise keep it.
+   If obeying one needs a detour, special case or duplicate, re-evaluate it first.
+   Without loom-workflow, read in full the relevant commits from
+   `git log --follow --oneline -n 20 -- <file>` (folder: no `--follow`) or
+   `git log -i --grep=<word> --oneline -n 20`; if a reason is unknown, say so and
+   keep the decision unless new evidence is against it. Ask before a replacement
+   that changes the user's outcome, visible behaviour, anything used outside this
+   repository, a confirmed requirement or a ratified rule, weakens a safeguard, or
+   needs authorization; otherwise replace, then tell the user.
+3. **Decide the technical choice** and record it with its reason in one line on
+   its task, as `agent-decided`, for the acceptance test report at decision
+   point ③. In Current State Evidence or the task's Risk line, say which decisions
+   are kept or replaced and why, or that none was found.
+4. **Disclose** material user consequences even when no question is needed. Ask
+   about late unresolved user outcomes or missing authorization.
 
 When an unresolved fact could change that choice, consider
 `loom-code:engineering-research`; it returns evidence or uncertainty to

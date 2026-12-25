@@ -4,9 +4,17 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
-## [5.46.0] — 2026-12-25 — State rules before the steps that need them
+## [5.47.0] — 2026-12-25 — State rules before the steps that need them
 
 - `loom-visualization`, `second-opinion`, `skill-on-demand` and `skill-retro`: rules and checks that were stated after the step needing them now come before it. Their meaning is unchanged.
+
+## [5.46.0] — 2026-12-25 — Judge a recalled decision by its premises
+
+- `git-memory`: `protocols/recall.md` now treats a past decision as evidence, not a constraint. Before, the agent was told to cite the decision and not re-derive it.
+- `git-memory`: the agent checks an earlier decision before changing something it covers, and at once when obeying it would need a detour, a special case or a duplicate. It asks whether the recorded reason still holds, and whether that reason would still lead to the same choice today, knowing the present need. User and agent decisions get the same check.
+- `git-memory`: the check decides which side wins. When either answer is no or new evidence defeats the reason, the present need wins: every caller and existing data moves over and the old way is removed. When both are yes, the decision stays and the agent says what it checked. Preference alone does not replace a decision. When no reason was recorded, the agent says so and keeps the decision unless there is new evidence against it.
+- `git-memory`: a replacement needs a question first when it changes the user's outcome, visible behavior, anything used outside the repository, a confirmed requirement or a ratified rule, weakens a safeguard, spends money, sends data outside, cannot be undone or loosens authorization. Any other replacement is reported afterwards. A met condition for reconsidering is a reason to ask, not permission.
+- `git-memory`: searching one file's history now uses `git log --follow`, so decisions made before the file was renamed are found.
 
 ## [5.45.1] — 2026-12-25 — Check CLAUDE.md imports @AGENTS.md during loom-memory triage
 

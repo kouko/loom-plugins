@@ -25,3 +25,20 @@ covers only code written before the flow began
 1. Write the smallest failing test and run it to observe RED.
 2. Implement the minimum change and run it to GREEN.
 3. Refactor only while the focused suite stays green.
+
+**When obeying an earlier decision, the plan's included, needs a detour, a special
+case or a duplicate**, the main agent re-evaluates it before that work goes on,
+whoever noticed: does its recorded reason still hold, and would it still lead to
+this choice today, knowing the present need? Preferring another approach is not a
+no.
+
+- **Either answer is no, or new evidence defeats the reason** → the present need
+  wins. Update the plan or task handoff: move every caller and existing data over,
+  then remove the old way; never keep both. Tell the user.
+- **Ask the user before any replacement** that would change their outcome, visible
+  behaviour, anything used outside this repository, a confirmed requirement or a
+  ratified rule; weaken a safeguard; or spend money, send data outside, be
+  irreversible or loosen authorization.
+- **Both are yes** → keep it, extending it a little if needed, and say so in the
+  handoff. With no recorded reason, say so and keep it unless new evidence is against
+  it.

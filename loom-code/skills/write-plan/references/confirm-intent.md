@@ -85,7 +85,11 @@ twice.
 
 2. **The engineering one-way doors found so far**, in consequence form, per
    `one-way-door.md`; load that file first, it decides what is disclosed and
-   what is asked. A pinned user choice is not asked again. Ask for an
+   what is asked. Before composing, look up earlier decisions on the parts the
+   request names, the way step 5's **Forks you decided yourself** says, so that
+   a question about replacing one can join this message; step 5 covers files
+   found later. A pinned user choice is not asked again unless new facts or
+   needs are shown to defeat its reason. Ask for an
    unresolved outcome preference only when alternatives materially change what
    the user receives, or for missing authorization. A class (e) action
    on the user's existing data needs explicit consent even when there is no
