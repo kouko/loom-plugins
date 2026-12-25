@@ -518,8 +518,8 @@ def _check_modules(skill):
     for source in [skill / "SKILL.md", compatibility] + files:
         text = _read(source)
         for target in re.findall(r"`((?:\.\./|references/|templates/|scripts/)?[\w-]+(?:/[\w-]+)*\.(?:md|py))`", text):
-            if target in {"index.md", "README.md", "log.md"}:
-                continue  # store artifacts, not bundled resources
+            if target in {"index.md", "README.md", "log.md", "AGENTS.md"}:
+                continue  # store/repo artifacts, not bundled resources
             assert (source.parent / target).is_file(), (source, target)
     for name, path in selected.items():
         text = _read(skill / path)
@@ -596,3 +596,75 @@ def test_record_exclusions_precede_repo_wide_usefulness():
     assert not affirms("Do not " + example, *rule)
     assert affirms(record, *rule)
     assert "repo-wide usefulness never overrides an exclusion" in record
+
+
+# ---------------------------------------------------------------------------
+# W1-01: AGENTS.md concise index + targeted recall + host-memory triage
+# ---------------------------------------------------------------------------
+
+
+def test_triage_requires_user_confirmation_and_desensitization() -> None:
+    """A3 positive: SKILL.md documents ## Host-memory triage with 3-column
+    proposal, SessionStart + manual triggers, and desensitization before write."""
+    triage = _flat(_section(_skill_md_text(), "Host-memory triage"))
+    for column in ("repo-worthy", "keep local", "likely stale"):
+        assert column in triage, f"triage section must name proposal column {column!r}"
+    assert "sessionstart" in triage and "scripts/triage_host_memory.py" in triage
+    rule = ("desensitize", "local paths", "personal info")
+    example = "desensitize local paths and personal info before writing."
+    assert affirms(example, *rule)
+    assert not affirms("never " + example, *rule)
+    assert affirms(triage, *rule), "triage must require desensitizing before writing"
+
+
+def test_triage_forbids_unconfirmed_writes() -> None:
+    """A3 negative + A5 host limits: triage forbids unconfirmed writes to
+    docs/loom/memory/ or AGENTS.md or deleting host memory, and discloses
+    unsupported hosts."""
+    triage = _flat(_section(_skill_md_text(), "Host-memory triage"))
+    assert "explicit user confirmation" in triage
+    assert "docs/loom/memory/" in triage and "agents.md" in triage
+    assert "never write" in triage and "delete" in triage
+    assert "codex" in triage and "sqlite" in triage and "skipped" in triage
+    assert "agy" in triage and "opencode" in triage and "no per-repo memory store" in triage
+
+
+def test_agents_md_index_and_targeted_recall() -> None:
+    """A4 positive: SKILL.md and references/recall.md center recall on
+    AGENTS.md concise index plus targeted search inside docs/loom/memory/."""
+    safeguards = _flat(_section(_skill_md_text(), "Shared safeguards"))
+    recall = _flat(_operation("Recall"))
+    rule = ("use", "agents.md", "targeted search")
+    example = "use `agents.md` as the concise index with targeted search."
+    assert affirms(example, *rule)
+    assert not affirms("do not " + example, *rule)
+    for label, text in (("Shared safeguards", safeguards), ("Recall", recall)):
+        assert affirms(text, *rule), f"{label} must affirm using AGENTS.md with targeted search"
+        assert "grep" in text or "single-file" in text, (
+            f"{label} must describe targeted search (grep or single-file read)"
+        )
+        assert "docs/loom/memory/" in text, f"{label} must scope search to docs/loom/memory/"
+
+
+def test_no_mandatory_full_index_read() -> None:
+    """A4 negative: neither SKILL.md nor references/recall.md requires
+    reading the full index.md into context."""
+    safeguards = _flat(_section(_skill_md_text(), "Shared safeguards"))
+    recall = _flat(_operation("Recall"))
+    assert "read `index.md` first" not in safeguards
+    assert "read `index.md`:" not in recall
+    assert "full `index.md`" in safeguards or "full `index.md`" in recall
+
+
+def test_existing_memory_tools_unchanged() -> None:
+    """A5 boundary: existing loom_memory.py commands remain documented
+    alongside scripts/triage_host_memory.py."""
+    text = _skill_md_text()
+    for token in (
+        "scripts/loom_memory.py",
+        "`init <store>`",
+        "`validate <store>`",
+        "`regenerate-index <store>`",
+        "scripts/triage_host_memory.py",
+    ):
+        assert token in text, f"SKILL.md must keep/document {token!r}"
