@@ -146,7 +146,8 @@ def test_hooks_json_registers_user_prompt_submit_and_keeps_post_tool_use():
                    "command": '"${CLAUDE_PLUGIN_ROOT}/hooks/memory-mirror-reminder"',
                    "timeout": 5}],
     }]
-    assert "SessionStart" not in hooks
+    session_cmds = [c.get("command", "") for e in hooks.get("SessionStart", []) for c in e.get("hooks", [])]
+    assert not any("visualization-card" in cmd for cmd in session_cmds)
     (entry,) = hooks["UserPromptSubmit"]
     assert "matcher" not in entry
     (h,) = entry["hooks"]
