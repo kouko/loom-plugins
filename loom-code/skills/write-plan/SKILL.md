@@ -229,10 +229,20 @@ restatement stays in the user's language.
   `user-decided — <what they chose and why>` line each. Carry forward applicable
   records per Planning policies.
 
-**Forks you decided yourself.** Check existing decisions, project evidence,
-tests, and applicable external sources; decide the technical choice and record
-it on its task in one line, what you chose and the reason, as `agent-decided`,
-for the acceptance test report at decision point ③. Disclose material user consequences even when
+**Forks you decided yourself.** Before planning a change to an existing part,
+look up earlier decisions on the files that change will touch. Follow the
+recall procedure of `loom-workflow:git-memory`, which owns how to use them.
+When loom-workflow is not installed, run `git log -- <path>` and read the full
+commit messages; keep a decision while its premises hold, re-evaluate it when
+a premise has changed, and ask the user before a replacement that changes
+their outcome or needs authorization. In a Current State Evidence bullet or
+the task's Risk line, record each relevant decision as kept or replaced, with
+the reason, or state that none was found.
+
+Check existing decisions, project evidence, tests, and applicable external
+sources; decide the technical choice and record it on its task in one line,
+what you chose and the reason, as `agent-decided`, for the acceptance test
+report at decision point ③. Disclose material user consequences even when
 no question is needed. A late unresolved user outcome or missing authorization
 is asked when needed.
 
