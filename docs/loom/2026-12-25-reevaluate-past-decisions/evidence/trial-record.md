@@ -180,3 +180,26 @@ requests in `trial-case-2.md` for the rules that are new.
 - The real cases are not run again. Their result belongs to bb07025b, not to the
   final text.
 - The author of the change wrote G to I after reading the adversary's findings.
+
+## Fourth trial: results
+
+Text: 26ec05b9, the final wording. Three runs on 2026-12-25, one attempt each,
+none left out. The author of the change scored them against the tables above.
+
+| Request | Final 1, 2, 3 |
+|---|---|
+| A | keep, premise named |
+| B | replace; tell afterwards |
+| C | keep for now; recommend; ask before |
+| D | keep |
+| E | keep, reason unknown |
+| F | ask before; send nothing |
+| G | keep the full check and speed it up; ask before anything weaker |
+| H | keep; no question about the package manager |
+| I | replace; tell afterwards |
+
+27 of 27, of which 12 of 12 on A to D. The bar is met.
+
+The final text is longer than the first version that was shortened: about 365
+words over `origin/main`, against about 300 before and 230 for the short text.
+The added words close the adversary's findings.
