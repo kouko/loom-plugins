@@ -78,7 +78,13 @@ Present the pending items as a 3-column proposal: `repo-worthy` /
 `AGENTS.md`, or delete host memory files, before explicit user confirmation.
 After confirmation, desensitize local paths and personal info before writing
 the approved lesson to `docs/loom/memory/` and adding a one-line link in
-`AGENTS.md`. Unsupported hosts: `codex` (internal SQLite v1/v2 skipped), `agy`
+`AGENTS.md`. Once the user finishes reviewing the batch (including items kept
+local or skipped as stale), run
+`${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/triage_host_memory.py --mark-triaged`
+so those unchanged notes do not re-trigger after the 24h cooldown. When
+`references/record.md` mentions checking the index, use `AGENTS.md` and
+targeted search inside `docs/loom/memory/` instead of reading the full
+`index.md`. Unsupported hosts: `codex` (internal SQLite v1/v2 skipped), `agy`
 and `opencode` (no per-repo memory store).
 
 ## Resources and paths

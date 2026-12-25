@@ -9,7 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `loom-memory`: adds stdlib-only `scripts/triage_host_memory.py` with `--hook` mode to scan and deduplicate pending host-memory notes read-only (never mutating repo or host notes).
 - `hooks/hooks.json`: wires `triage_host_memory.py --hook` to `SessionStart` with a default threshold of 1 and a 24h cooldown (fail-open on malformed input).
 - `loom-memory`: re-centers recall on `AGENTS.md` without mandatory full `docs/loom/memory/index.md` reads; keeps targeted recall and existing `loom_memory.py` tools unchanged.
-- `loom-memory`: inlines `## Host-memory triage` requiring explicit user confirmation and desensitization before any write, and documents honest host scope (Claude Code Markdown store vs Codex/agy/OpenCode).
+- `loom-memory`: inlines `## Host-memory triage` requiring explicit user confirmation and desensitization before any write, documents `--mark-triaged`, and documents honest host scope (Claude Code Markdown store vs Codex/agy/OpenCode).
+- budget-exception: SessionStart::triage_host_memory.py — user explicitly requested automatic SessionStart detection of un-triaged local host memory notes.
 
 ## [5.44.2] — 2026-12-24 — Refactor whats-next into goal-driven single-branch runs
 
