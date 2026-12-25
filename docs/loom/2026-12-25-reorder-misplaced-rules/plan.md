@@ -46,9 +46,9 @@ charter: 1.1
 ### Wave 2 — release
 
 **W2-01 Release the three plugins**  after: W1-01, W1-02, W1-03, W1-04, W1-05, W1-06  acceptance: 6
-- Files: three .claude-plugin/plugin.json, three CHANGELOG.md, plugin README*.md, README.md, version pin tests, derived manifests
+- Files: three .claude-plugin/plugin.json, three CHANGELOG.md, plugin README*.md, README.md, version pin tests, derived manifests, scripts/controlled_role_dogfood.py
 - Test: A6 positive: package-suite-passes; negative: stale-version-rejected.
-- Risk: agent-decided: minor bump each because station guidance changes; derived manifests come from `scripts/sync_codex_manifests.py --all`.
+- Risk: agent-decided: minor bump each because station guidance changes; derived manifests come from the sync script. The dogfood excerpt anchor follows the moved implementer-dispatch paragraph, or the excerpt silently loses it.
 
 ## Simplicity check
 - Leave the intake check in place and only repoint `no` — taken
