@@ -19,8 +19,7 @@ UNSUPPORTED_HOSTS = [
     {"host": "opencode", "reason": "no per-repo memory store"},
 ]
 _MD_REF_RE = re.compile(r"([^\s`'\"()<>|;:,]+\.md)\b", re.UNICODE)
-_HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
-_FENCE_RE = re.compile(r"^(`{3,}|~{3,})")
+_FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _GENERIC_DOC_NAMES = frozenset(
     {"readme.md", "skill.md", "spec.md", "agents.md", "claude.md", "changelog.md", "index.md"}
 )
@@ -104,22 +103,45 @@ def _check_entry_file(repo: Path) -> str:
         text = claude_file.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return "claude_md_missing_import"
-    text = _HTML_COMMENT_RE.sub("", text)
+    text = text.lstrip("\ufeff")
     fence_char: str | None = None
     fence_len = 0
+    in_comment = False
     for line in text.splitlines():
-        stripped_left = line.lstrip()
-        fence = _FENCE_RE.match(stripped_left)
-        if fence:
-            marker = fence.group(1)
-            if fence_char is None:
-                fence_char, fence_len = marker[0], len(marker)
-            elif marker[0] == fence_char and len(marker) >= fence_len and not stripped_left[len(marker):].strip():
-                fence_char, fence_len = None, 0
-            continue
         if fence_char is not None:
+            fence = _FENCE_RE.match(line)
+            if fence:
+                marker, info = fence.group(1), fence.group(2)
+                if marker[0] == fence_char and len(marker) >= fence_len and not info.strip():
+                    fence_char, fence_len = None, 0
             continue
-        if re.fullmatch(r"@AGENTS\.md", line.strip()):
+        if not in_comment:
+            fence = _FENCE_RE.match(line)
+            if fence:
+                marker, info = fence.group(1), fence.group(2)
+                if marker[0] != "`" or "`" not in info:
+                    fence_char, fence_len = marker[0], len(marker)
+                    continue
+        parts: list[str] = []
+        pos = 0
+        while pos < len(line):
+            if in_comment:
+                end = line.find("-->", pos)
+                if end == -1:
+                    break
+                parts.append(" ")
+                in_comment = False
+                pos = end + 3
+            else:
+                start = line.find("<!--", pos)
+                if start == -1:
+                    parts.append(line[pos:])
+                    break
+                parts.append(line[pos:start])
+                in_comment = True
+                pos = start + 4
+        visible = "".join(parts)
+        if re.fullmatch(r" {0,3}@AGENTS\.md\s*", visible):
             return "ok"
     return "claude_md_missing_import"
 
