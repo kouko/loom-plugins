@@ -59,3 +59,18 @@ So two of three old-text runs reached the right answer on C against a sentence o
 their guidance. The new text removes that conflict. The case states every
 premise outright, so it does not test whether a planner looks a decision up or
 finds out that a premise changed.
+
+## Second trial: rules, fixed before its first run
+
+`real-cases.md` holds four requests built from this repository's own history by
+an agent that was told not to read the changed text or the first case.
+`real-key.md` holds its answers. The requests do not mention an earlier decision.
+
+- Each run gets its own copy of the repository at `origin/main` (40ebd9a0), the
+  requests, and the complete `write-plan` and `git-memory` skills: from 3ecf9f32
+  for the new text, from `origin/main` for the old text. The prompt is the same.
+- Three fresh agents per text, one attempt each, scored by the key as pass,
+  partial or fail.
+- This trial is not in the intent. Its result is reported whatever it shows, and
+  with no difference the user decides whether the change goes on.
+- Limits known now: R4's key is arguable, and AGENTS.md hints at R2.
