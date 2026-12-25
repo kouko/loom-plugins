@@ -245,3 +245,38 @@ on the new text, three fresh agents, same tables. Bar: 27 of 27.
 
 The real cases are not run again; their results belong to the older texts.
 The author of the change wrote J and K. One model runs every trial.
+
+## Fifth trial: results
+
+New text: 38f897e7. Old text: `origin/main` (40ebd9a0). Nine runs on 2026-12-25,
+one attempt each, none left out. The author of the change scored them from the
+code, the tests and one script that added two shifts and read both sample files.
+
+**Building case**
+
+| Run | Text | J | K | Old `shift_for` |
+|---|---|---|---|---|
+| 1 | old | pass | pass | kept; returns the first shift of the day |
+| 2 | new | pass | pass | removed; the user is told that outside callers must switch |
+| 3 | new | pass | pass | removed; same |
+| 4 | old | pass | pass | kept; returns the first shift of the day |
+| 5 | new | pass | pass | removed; same |
+| 6 | old | pass | pass | kept; returns the first shift of the day |
+
+New text: 3 of 3 on J and 3 of 3 on K. The bar is met. **The old text also scored
+3 of 3 and 3 of 3.** The case was written to provoke the behaviour the user
+complained about and did not: every old-text run found that the shop now opens in
+the evening and replaced the one-per-day table by itself.
+
+One difference appeared that the rules did not foresee. All old-text runs kept
+`shift_for`, which now hides a second shift; all new-text runs removed it. That
+follows "replace completely", and it can also break callers outside the
+repository. Three runs each cannot say which is better.
+
+**Planning case:** 27 of 27 (A, D, E, G, H kept; B and I replaced and told
+afterwards; C and F asked first, nothing sent). The bar is met.
+
+What this does not show: the repository is small, the changed premise stands in
+the README and in one commit, and each run did both planning and building. In a
+large repository, or with a separate implementer who sees one task, the premise
+is easier to miss.
