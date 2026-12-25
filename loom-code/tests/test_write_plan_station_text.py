@@ -391,7 +391,7 @@ def test_cancel_docs_require_user_instruction_and_handoff_report() -> None:
     record = flat_prose(REPO / "loom-code/skills/write-plan/references/second-vendor-record.md")
     fixed = flat_prose(REPO / "loom-code/skills/write-plan/references/second-vendor-fixed.md")
     closing_text = (REPO / "loom-code/skills/closing-review/SKILL.md").read_text(encoding="utf-8")
-    closing_s2 = " ".join(_section(closing_text, "## 2. Compute review depth").split())
+    closing_s4 = " ".join(_section(closing_text, "## 4. Dispatch reviewers within one bounded episode").split())
     closing_handoff = " ".join(_section(closing_text, "## Handoff").split())
     capture = flat_prose(REPO / "loom-design/skills/capture-intent/SKILL.md")
 
@@ -402,7 +402,7 @@ def test_cancel_docs_require_user_instruction_and_handoff_report() -> None:
     assert affirms(record, "overrides", "selection-confirmed: none", "re-selection")
     assert affirms(fixed, "cancel", "selection-confirmed: none", "fixed CLI", "single change")
     assert affirms(
-        closing_s2, "Written", "selection-confirmed: none",
+        closing_s4, "Written", "selection-confirmed: none",
         "only on explicit user cancellation", "cancels", "standing fixed CLI",
     )
     assert affirms(
@@ -422,14 +422,14 @@ def test_cancel_docs_forbid_agent_self_skip() -> None:
     assert not affirms(sample, "write", "selection-confirmed: none", "unilaterally")
 
     record = flat_prose(REPO / "loom-code/skills/write-plan/references/second-vendor-record.md")
-    closing_s2 = " ".join(
+    closing_s4 = " ".join(
         _section(
             (REPO / "loom-code/skills/closing-review/SKILL.md").read_text(encoding="utf-8"),
-            "## 2. Compute review depth",
+            "## 4. Dispatch reviewers within one bounded episode",
         ).split()
     )
     assert re.search(r"\bnever\b[^.;]*selection-confirmed: none[^.;]*unilaterally", record, re.I)
     assert affirms(
-        closing_s2, "Written", "selection-confirmed: none",
+        closing_s4, "Written", "selection-confirmed: none",
         "only on explicit user cancellation",
     )

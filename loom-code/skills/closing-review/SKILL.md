@@ -108,6 +108,13 @@ mechanical checks passed; a suite still running has not passed.
 
 For missing required items, suspend dispatch and follow absence recovery.
 
+## 3. Run acceptance testing before reviewers
+
+When acceptance testing is needed, finish it and commit its report before
+dispatching the first reviewers.
+
+## 4. Dispatch reviewers within one bounded episode
+
 Unless reviewers are skipped, a second vendor is selected by any of: the
 standing fixed CLI, the per-change `ask` answer, a committed
 `user-decided — second-vendor selection-confirmed: <vendor>` plan line, or a
@@ -122,13 +129,6 @@ selection, do not load that procedure or start external execution. Selection
 never replaces independent incumbent review or accepted raw-result validation;
 execution success alone supplies no verdict.
 <!-- /gate -->
-
-## 3. Run acceptance testing before reviewers
-
-When acceptance testing is needed, finish it and commit its report before
-dispatching the first reviewers.
-
-## 4. Dispatch reviewers within one bounded episode
 
 Apply the episode limits before dispatch. Stop at `NON_CONVERGENT` or
 `EXECUTION_FAILED`. Return fixes to `loom-code:build` and repeat §2–4 on
