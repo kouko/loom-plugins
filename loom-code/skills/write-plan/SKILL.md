@@ -236,15 +236,16 @@ existing part:
    external sources. Search decisions by changed file, or by topic for a new part
    or a cross-file choice.
 2. **Judge** each earlier decision per `loom-workflow:git-memory`. One whose reason
-   no longer holds yields to the present need and is replaced completely; otherwise
-   keep it. If obeying one needs a detour, special case or duplicate, re-evaluate
-   it first.
+   no longer leads to this choice yields to the present need: move every caller and
+   existing data over, then remove the old way; never keep both. Otherwise keep it.
+   If obeying one needs a detour, special case or duplicate, re-evaluate it first.
    Without loom-workflow, read in full the relevant commits from
    `git log --follow --oneline -n 20 -- <file>` (folder: no `--follow`) or
    `git log -i --grep=<word> --oneline -n 20`; if a reason is unknown, say so and
-   keep the decision. Ask before a replacement that changes the user's outcome,
-   visible behaviour or a confirmed requirement, weakens a safeguard, or needs
-   authorization; otherwise replace, then tell the user.
+   keep the decision unless new evidence is against it. Ask before a replacement
+   that changes the user's outcome, visible behaviour, anything used outside this
+   repository, a confirmed requirement or a ratified rule, weakens a safeguard, or
+   needs authorization; otherwise replace, then tell the user.
 3. **Decide the technical choice** and record it with its reason in one line on
    its task, as `agent-decided`, for the acceptance test report at decision
    point ③. In Current State Evidence or the task's Risk line, say which decisions

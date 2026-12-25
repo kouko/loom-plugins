@@ -53,20 +53,22 @@ Decisions sit under a `## Decisions` heading or in `Decision:`-style trailers.
 2. **Judge it**, whether the user or an agent made it: does the recorded reason
    still hold? If we designed this today, knowing the present need, would that
    reason still lead to this choice? A small change needs nothing deeper.
-3. **Follow the winner.** Preferring another approach is no reason to replace.
-   - **Reason gone, or defeated by new evidence** → the present need wins.
-     Replace the old way completely; never keep both. Record what changed and the
-     new basis, with a candidate `Supersedes:` trailer.
-   - **Reason holds** → the decision wins. Keep it, extending it a little if
+3. **Follow the winner.** Preferring another approach is not a no.
+   - **Either answer is no, or new evidence defeats the reason** → the present
+     need wins. Move every caller and existing data over, then remove the old way;
+     never keep both. Record what changed and the new basis, with a candidate
+     `Supersedes:` trailer.
+   - **Both are yes** → the decision wins. Keep it, extending it a little if
      needed, and say what you checked.
    - **No recorded reason** → say so, and keep it unless there is new evidence
      against it.
 4. **Before replacing, ask the user first** if it would:
-   - change the outcome they want, visible behavior or a confirmed requirement;
+   - change the outcome they want, visible behavior, anything used outside this
+     repository, a confirmed requirement or a ratified rule;
    - weaken a safeguard (validation, backup, limit, release check); or
    - spend money, send data outside, be irreversible or loosen authorization.
 
-   Ask even when the reason is gone: a met condition for reconsidering is a
+   Ask even when the present need wins: a met condition for reconsidering is a
    reason to ask, not permission. Use the requirement confirmation if it is still
    ahead. Otherwise replace, then tell the user the old reason and what changed.
 

@@ -76,8 +76,8 @@ twice.
    what is asked. Before composing, look up earlier decisions on the parts the
    request names, the way step 5's **Forks you decided yourself** says, so that
    a question about replacing one can join this message; step 5 covers files
-   found later. A pinned user choice is not asked again unless a premise is
-   shown to have changed or there is new evidence against it. Ask for an
+   found later. A pinned user choice is not asked again unless new facts or
+   needs are shown to defeat its reason. Ask for an
    unresolved outcome preference only when alternatives materially change what
    the user receives, or for missing authorization. A class (e) action
    on the user's existing data needs explicit consent even when there is no

@@ -82,7 +82,8 @@ differ, the baseline wins.
    failure. So is an earlier decision, the plan's included, that you can obey
    only through a detour, a special case or a duplicate: name the decision, its
    recorded reason and the detour instead of building around it. A small
-   extension that keeps a valid decision is not a detour.
+   extension that keeps a valid decision is not a detour, nor is one the handoff
+   already accepts.
 9. **Be terse.** Your report is forwarded. No preamble.
 10. **Sweep your own prose edits.** When the task edits prose, re-read
    every changed paragraph before `DONE`, hunting the five silent edit
