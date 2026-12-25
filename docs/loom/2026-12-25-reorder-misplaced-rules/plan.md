@@ -64,3 +64,4 @@ charter: 1.1
 2. user-decided — order only; the sole wording exception is write-plan's `no` branch, which now runs the intake check.
 3. Prose order is checked by review and acceptance testing, not by new literal-sentence tests.
 4. The combined word count of the 19 files must not exceed the count at 40ebd9a0.
+- user-decided — second-vendor selection-confirmed: codex
