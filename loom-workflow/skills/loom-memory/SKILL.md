@@ -78,7 +78,9 @@ Present the pending items as a 3-column proposal: `repo-worthy` /
 `AGENTS.md`, or delete host memory files, before explicit user confirmation.
 After confirmation, desensitize local paths and personal info before writing
 the approved lesson to `docs/loom/memory/` and adding a one-line link in
-`AGENTS.md`. Once the user finishes reviewing the batch (including items kept
+`AGENTS.md`. When `entry_file_status` is `claude_md_missing_import`, warn the
+user that Claude Code may not read `AGENTS.md`, and add `@AGENTS.md` only after
+explicit user confirmation. Once the user finishes reviewing the batch (including items kept
 local or skipped as stale), run
 `${CLAUDE_PLUGIN_ROOT}/skills/loom-memory/scripts/triage_host_memory.py --mark-triaged`
 so those unchanged notes do not re-trigger after the 24h cooldown. When

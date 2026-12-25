@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.45.1] — 2026-12-25 — Check CLAUDE.md imports @AGENTS.md during loom-memory triage
+
+- `loom-memory`: adds a read-only `entry_file_status` check (`ok` / `claude_md_missing_import` / `missing_agents_md`) to `scripts/triage_host_memory.py` CLI JSON, ignoring HTML comments and fenced code blocks when checking for a standalone `@AGENTS.md` line.
+- `triage_host_memory.py --hook`: warns in `SessionStart` `additionalContext` when `CLAUDE.md` exists without importing `@AGENTS.md` (even when no pending host-memory notes meet the threshold), without modifying `CLAUDE.md`.
+- `loom-memory`: updates `SKILL.md` to warn when `entry_file_status` is `claude_md_missing_import` and require explicit user confirmation before adding `@AGENTS.md`.
+
 ## [5.45.0] — 2026-12-25 — Re-center loom-memory on AGENTS.md and add auto-triggered host-memory triage
 
 - `loom-memory`: adds stdlib-only `scripts/triage_host_memory.py` with `--hook` mode to scan and deduplicate pending host-memory notes read-only (never mutating repo or host notes).
