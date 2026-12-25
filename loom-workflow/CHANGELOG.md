@@ -6,9 +6,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [5.46.0] — 2026-12-25 — Judge a recalled decision by its premises
 
-- `git-memory`: `protocols/recall.md` now treats a past decision as evidence, not a constraint. The agent keeps it when its premises still hold and re-evaluates it when a premise changed or new evidence appears. Before, it was told to cite the decision and not re-derive it.
-- `git-memory`: the same check applies to user and agent decisions. Replacing one that affects only internals is reported afterwards; one that changes the user's outcome, visible behavior or a confirmed requirement needs a question first, and so does anything that weakens a safeguard, spends money, sends data outside, cannot be undone or loosens authorization. A met condition for reconsidering is a reason to ask, not permission.
-- `git-memory`: preference alone does not replace a decision, and a missing reason is reported as unknown.
+- `git-memory`: `protocols/recall.md` now treats a past decision as evidence, not a constraint. Before, the agent was told to cite the decision and not re-derive it.
+- `git-memory`: the agent checks an earlier decision before changing something it covers, and at once when obeying it would need a detour, a special case or a duplicate. It asks whether the recorded reason still holds, and whether that reason would still lead to the same choice today, knowing the present need. User and agent decisions get the same check.
+- `git-memory`: the check decides which side wins. When the reason no longer holds or new evidence defeats it, the present need wins and the old way is replaced completely. When the reason holds, the decision stays and the agent says what it checked. Preference alone does not replace a decision. When no reason was recorded, the agent says so and keeps the decision unless there is new evidence against it.
+- `git-memory`: a replacement needs a question first when it changes the user's outcome, visible behavior or a confirmed requirement, weakens a safeguard, spends money, sends data outside, cannot be undone or loosens authorization. Any other replacement is reported afterwards. A met condition for reconsidering is a reason to ask, not permission.
 - `git-memory`: searching one file's history now uses `git log --follow`, so decisions made before the file was renamed are found.
 
 ## [5.45.1] — 2026-12-25 — Check CLAUDE.md imports @AGENTS.md during loom-memory triage
