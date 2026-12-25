@@ -1,0 +1,52 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-25-loom-memory-entry-file-check",
+  "content_digest": "a83943ca8e3992de127fbd88f9a8bf3207e6e77f",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "51833420b1a037db50bf9d817ab4acd35b295b6a",
+        "ran_at": "2026-12-25T03:30:23.966210+00:00",
+        "content_digest": "a83943ca8e3992de127fbd88f9a8bf3207e6e77f"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-workflow/tests/loom-memory/test_triage_host_memory.py",
+      "artifact": "loom-workflow/tests/loom-memory/test_triage_host_memory.py",
+      "result": "pass",
+      "command_digest": "643ba4fe1d8b76e1a6bccd1648758bdfc494672c687631feebc693839e6680b8"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "review_target_sha": "51833420b1a037db50bf9d817ab4acd35b295b6a",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-docs",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "docs",
+      "verdict": "PASS",
+      "review_target_sha": "51833420b1a037db50bf9d817ab4acd35b295b6a",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "559fd50f417ecb3274ee1f1d77d9aab2b3816fc6",
+  "tested_commit": "51833420b1a037db50bf9d817ab4acd35b295b6a",
+  "reviewed_commit": "51833420b1a037db50bf9d817ab4acd35b295b6a",
+  "acceptance_status": []
+}
