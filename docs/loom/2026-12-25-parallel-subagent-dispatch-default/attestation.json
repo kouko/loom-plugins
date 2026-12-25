@@ -1,0 +1,49 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-25-parallel-subagent-dispatch-default",
+  "content_digest": "bad3f1f8c8b33f9b14c4c8a35c936af7b759279d",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "6121e48159447ae4d6e9d84037f545d5849d8243",
+        "ran_at": "2026-12-25T07:46:38.443952+00:00",
+        "content_digest": "bad3f1f8c8b33f9b14c4c8a35c936af7b759279d"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "No executable code/gate defect; adversary identified prose write-race and weak prose-pin coverage, both fixed and tightened in e72073bd2 and 6121e4815."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "review_target_sha": "6121e48159447ae4d6e9d84037f545d5849d8243",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-docs",
+      "vendor": "google",
+      "model": "gemini-helium-medium",
+      "lens": "docs",
+      "verdict": "PASS",
+      "review_target_sha": "6121e48159447ae4d6e9d84037f545d5849d8243",
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "bd888cbd0634ae8e58e5a27cd1330b6b560d8d21",
+  "tested_commit": "6121e48159447ae4d6e9d84037f545d5849d8243",
+  "reviewed_commit": "6121e48159447ae4d6e9d84037f545d5849d8243",
+  "acceptance_status": []
+}

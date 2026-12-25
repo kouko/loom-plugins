@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.126.4] — 2026-12-25 — Default to parallel dispatch for independent subagent work
+
+- `build/references/implementation.md` now defaults to dispatching tasks with genuinely independent file sets or read-only research scopes in parallel in the same turn, while keeping tasks with overlapping files, shared symbols, or producer/consumer dependencies sequential.
+- `closing-review/references/acceptance.md` now defaults to splitting independent Acceptance lines across parallel fresh-context `acceptance-tester` subagents in the same turn, with one final fresh-context tester or the orchestrator assembling the single canonical report and evidence file.
+- `closing-review/references/reviewer-dispatch.md` now dispatches all `data.reviewer_floor` distinct reviewers in parallel in the same turn once `finalize-review --check` exits 0, unless the host lacks concurrent execution support.
+
 ## [3.126.3] — 2026-12-24 — Guard safety rules, exclude flat-rate subscriptions, and require fix level record
 
 - `fixing-standard.md` now clarifies that asking before spending money excludes existing flat-rate subscriptions, while keeping the ask requirement for irreversible data actions, changing confirmed Requirements or visible behaviour, leaving a reported bug, or rolling back.
