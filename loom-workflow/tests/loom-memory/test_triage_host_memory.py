@@ -419,3 +419,39 @@ def test_entry_check_never_modifies_claude_or_agents_md(tmp_path):
     _run_script(["--hook"], stdin=payload_no, config_dir=config, state_file=state)
     assert not (repo_no_agents / "AGENTS.md").exists()
     assert not (repo_no_agents / "CLAUDE.md").exists()
+
+
+def test_entryfile_bom_recognized(tmp_path):
+    """A UTF-8 BOM before @AGENTS.md must still be recognized as an active import."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo / "CLAUDE.md").write_bytes(b"\xef\xbb\xbf@AGENTS.md\n")
+    proc = _run_script(["--repo", str(repo)], config_dir=tmp_path / "claude", state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["entry_file_status"] == "ok"
+
+
+def test_entryfile_fencedcomment_preservesimport(tmp_path):
+    """Comment markers inside fenced code blocks must not swallow an active @AGENTS.md line."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo / "CLAUDE.md").write_text(
+        "```html\n<!-- example\n```\n\n@AGENTS.md\n\n```html\n-->\n```\n",
+        encoding="utf-8",
+    )
+    proc = _run_script(["--repo", str(repo)], config_dir=tmp_path / "claude", state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["entry_file_status"] == "ok"
+
+
+def test_entryfile_unclosedcomment_rejected(tmp_path):
+    """@AGENTS.md after an unclosed HTML comment must not be classified as active."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo / "CLAUDE.md").write_text("# Claude\n<!-- unclosed comment\n@AGENTS.md\n", encoding="utf-8")
+    proc = _run_script(["--repo", str(repo)], config_dir=tmp_path / "claude", state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["entry_file_status"] == "claude_md_missing_import"
