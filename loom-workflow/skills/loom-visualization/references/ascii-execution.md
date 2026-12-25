@@ -1,5 +1,14 @@
 ## Step 4 — Generate and verify the ASCII
 
+Width rules the checks depend on:
+
+- Chinese and Japanese characters take two cells; the scripts measure this,
+  so never count characters by eye.
+- Keep emoji and pictographic symbols out of box labels and table cells.
+  Their width differs between terminals, so no check can make them align.
+- Keep ambiguous-width symbols (`→`, `★`, `·`, `°`, Greek letters) out of
+  the column that sets a box's width. Use the generators' arrows (`▼ ▲ ► ◄`).
+
 Where the template names a generator, generate; do not hand-pad:
 
 ```
@@ -38,15 +47,6 @@ from a diagram with a blank line, because a block holding a connector is
 checked whole. The one exception is `seq` output: it is correct
 by construction, its blank off-span lifelines sit outside the seam model, and
 it is sent unedited.
-
-Width rules the checks depend on:
-
-- Chinese and Japanese characters take two cells; the scripts measure this,
-  so never count characters by eye.
-- Keep emoji and pictographic symbols out of box labels and table cells.
-  Their width differs between terminals, so no check can make them align.
-- Keep ambiguous-width symbols (`→`, `★`, `·`, `°`, Greek letters) out of
-  the column that sets a box's width. Use the generators' arrows (`▼ ▲ ► ◄`).
 
 ## ASCII failures to refuse
 
