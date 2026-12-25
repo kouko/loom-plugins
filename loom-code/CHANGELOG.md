@@ -1,8 +1,10 @@
 # Changelog
 
-## [3.127.0] — 2026-12-25 — Plans look up earlier decisions on what they change
+## [3.127.0] — 2026-12-25 — Planning and building let go of decisions whose reason is gone
 
-- For every technical choice, and before changing an existing part, `write-plan` looks up earlier decisions by the files it will touch, or by topic for a new part. It uses `loom-workflow:git-memory`, or a short `git log` procedure when loom-workflow is not installed. The plan says which decisions it keeps or replaces and why, or that none was found. No field or check was added.
+- For every technical choice, and before changing an existing part, `write-plan` looks up earlier decisions by the files it will touch, or by topic for a new part. A decision whose reason no longer holds yields to the present need and is replaced completely; one whose reason holds stays. A plan that needs a detour, a special case or a duplicate to obey a decision re-evaluates it first. The full rule is in `loom-workflow:git-memory`; a short version covers repositories without loom-workflow. The plan says which decisions it keeps or replaces and why, or that none was found. No field or check was added.
+- During `build`, an implementer that can obey an earlier decision, the plan's included, only through a detour, a special case or a duplicate stops and reports it instead of building around it. The main agent re-evaluates the decision before that work goes on.
+- You are asked before a replacement that changes your outcome, visible behaviour or a confirmed requirement, weakens a safeguard, or needs authorization. Other replacements are reported afterwards.
 - When `write-plan` confirms the intent itself, it looks up decisions on the parts you named first, so a question about replacing one can join that confirmation.
 - An earlier decision of yours is not asked again unless a premise is shown to have changed or there is new evidence against it. The confirmed intent and `PRINCIPLES.md` stay binding as before. `closing-review` judges repeated questions by the same rule.
 

@@ -141,8 +141,9 @@ Past decisions are **pulled** on demand, not preloaded. Read
 `protocols/recall.md` when:
 
 - the user asks why an old decision, branch, or PR exists;
-- non-trivial work begins in a concrete file or module; or
-- planning weighs an alternative that may already have been rejected.
+- non-trivial work begins in a concrete file or module;
+- planning weighs an alternative that may already have been rejected; or
+- obeying an earlier decision would need a detour, a special case or a duplicate.
 
 ## License
 

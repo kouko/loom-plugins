@@ -28,7 +28,7 @@ charter: 1.1
 ### Wave 3 — let go when following it bends the design
 
 **W3-01 Rewrite the recall rule around four points**  after: W2-01  acceptance: 7
-- Files: loom-workflow/skills/git-memory/protocols/recall.md, loom-workflow/CHANGELOG.md
+- Files: loom-workflow/skills/git-memory/protocols/recall.md, loom-workflow/skills/git-memory/SKILL.md, loom-workflow/CHANGELOG.md
 - Test: A7 positive: stale_decision_replaced_whole; negative: detour_kept_beside_it.
 - Risk: agent-decided — order becomes when, judge, act, ask, because agents follow a stated precedence better than a request to report. Command pins in `test_git_memory_compaction.py` are preserved. Shorter than the text it replaces.
 
