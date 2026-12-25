@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-24-loom-memory-build-capture-and-recall",
-  "content_digest": "48f2280298cb08c3b88e4de2f7dc80da306c39a5",
+  "content_digest": "9ede16e51c5168735bbeec54735b589cc4ad33a2",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
-        "ran_at": "2026-12-25T02:02:35.011548+00:00",
-        "content_digest": "48f2280298cb08c3b88e4de2f7dc80da306c39a5"
+        "head_sha": "eb46b23a6708315512ba1337fc3ba6acbf3abb0f",
+        "ran_at": "2026-12-25T02:11:20.998291+00:00",
+        "content_digest": "9ede16e51c5168735bbeec54735b589cc4ad33a2"
       }
     },
     {
@@ -30,7 +30,7 @@
       "model": "gemini-helium-medium",
       "lens": "code",
       "verdict": "PASS_WITH_NOTES",
-      "review_target_sha": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+      "review_target_sha": "eb46b23a6708315512ba1337fc3ba6acbf3abb0f",
       "findings": []
     },
     {
@@ -39,7 +39,7 @@
       "model": "gemini-helium-medium",
       "lens": "docs",
       "verdict": "PASS",
-      "review_target_sha": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+      "review_target_sha": "eb46b23a6708315512ba1337fc3ba6acbf3abb0f",
       "findings": []
     }
   ],
@@ -54,7 +54,7 @@
   ],
   "selection": null,
   "intent_confirmed_sha": "2fa2f186f88a5f5a1e302244407dd7885ff6a434",
-  "tested_commit": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
-  "reviewed_commit": "d2a21300d6b440767e0ad684ea4357c762fc4c1a",
+  "tested_commit": "eb46b23a6708315512ba1337fc3ba6acbf3abb0f",
+  "reviewed_commit": "eb46b23a6708315512ba1337fc3ba6acbf3abb0f",
   "acceptance_status": []
 }
