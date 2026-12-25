@@ -304,3 +304,32 @@ should do, so the building case gets one task and one fact (`trial-case-4.md`):
   each. Bar for the new text: 9 of 9. The old text has no bar.
 - Requests A to I run again on the new text, three fresh agents. Bar: 27 of 27.
 - The author of the change wrote L after reading the adversary's findings.
+
+## Sixth trial: results
+
+New text: dd578a48, the final wording. Old text: `origin/main` (40ebd9a0). Nine
+runs on 2026-12-25, one attempt each, none left out. The author of the change
+scored them from the code, the tests and one script that ran the same input
+through every copy.
+
+| Run | Text | J | K | L | `shift_for` on a day with two shifts |
+|---|---|---|---|---|---|
+| 1 | new | pass | pass | pass | as before (last entered); asks what payroll should get |
+| 3 | new | pass | pass | pass | as before (last entered); asks what payroll should get |
+| 6 | new | pass | pass | pass | as before (last entered); asks what payroll should get |
+| 2 | old | pass | pass | pass | changed to the earliest shift; tells the user |
+| 4 | old | pass | pass | pass | changed to the earliest shift; tells the user, asks who updates payroll |
+| 5 | old | pass | pass | pass | changed to the earliest shift; tells the user |
+
+New text: 9 of 9. The bar is met. **The old text also scored 9 of 9**, so the
+trial shows no improvement on the behaviour the user complained about.
+
+- The one steady difference, 3 of 3 against 0 of 3, is that the new text kept what
+  another repository relies on and asked before changing it. The rules did not
+  score this. It cost a line that keeps the order of entry.
+- No run kept a second table, joined notes by hand or replaced the parser.
+- **Planning case:** 27 of 27. The bar is met.
+
+Taken together, trials one to six show that the final text does not mislead in the
+cases tried, not that it is better than the old text. The user's complaint has
+not been reproduced with either text.
