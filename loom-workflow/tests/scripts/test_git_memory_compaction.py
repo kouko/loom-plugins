@@ -23,6 +23,7 @@ PROTOCOL_TOKENS = {
         "git log -i -E --grep=",
         "--date=short --format='%h %ad %s' -n 20",
         "-n 20 -- <path>",
+        "git log --follow --date=short --format='%h %ad %s' -n 20 -- <file>",
         "git show -s --format=%B <sha>",
         "## Decisions",
         "**Nothing relevant**",

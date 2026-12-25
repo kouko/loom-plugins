@@ -15,8 +15,8 @@ Claude Code-only mod, `file-preview`:
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
 | [`loom-design`](loom-design/README.md) | 2.37.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.126.4 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
-| [`loom-workflow`](loom-workflow/README.md) | 5.45.1 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`second-opinion`](loom-workflow/skills/second-opinion/README.md)), editable diagrams for standalone or Loom discussions. |
+| [`loom-code`](loom-code/README.md) | 3.127.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-workflow`](loom-workflow/README.md) | 5.46.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`second-opinion`](loom-workflow/skills/second-opinion/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](claude-only/file-preview/README.md) | 0.2.5 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
@@ -109,7 +109,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.126.4. Five stations carry one change from plan to PR with
+Version 3.127.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All CLI commands define optional advisory next steps; five have direct
 JSON modes and one has a checked station consumer. Advice changes neither
@@ -139,7 +139,7 @@ agents that the stations dispatch.
 
 ## loom-workflow
 
-Version 5.45.1. Workflow tools used around the stations; most work without
+Version 5.46.0. Workflow tools used around the stations; most work without
 `loom-code`. Explicitly requested outside
 code, plan or decision reviews need it. See
 [Where loom-workflow plugs in](#where-loom-workflow-plugs-in) for how they

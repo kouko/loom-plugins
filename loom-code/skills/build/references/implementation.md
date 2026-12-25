@@ -25,3 +25,20 @@ sequential. Parallel implementers sharing one worktree must not commit
 concurrently; use isolated worktrees or serialize commits via the orchestrator.
 No dispatch ledger is created. An implementation agent never acts
 as its own closing reviewer.
+
+**When obeying an earlier decision, the plan's included, needs a detour, a special
+case or a duplicate**, the main agent re-evaluates it before that work goes on,
+whoever noticed: does its recorded reason still hold, and would it still lead to
+this choice today, knowing the present need? Preferring another approach is not a
+no.
+
+- **Either answer is no, or new evidence defeats the reason** → the present need
+  wins. Update the plan or task handoff: move every caller and existing data over,
+  then remove the old way; never keep both. Tell the user.
+- **Ask the user before any replacement** that would change their outcome, visible
+  behaviour, anything used outside this repository, a confirmed requirement or a
+  ratified rule; weaken a safeguard; or spend money, send data outside, be
+  irreversible or loosen authorization.
+- **Both are yes** → keep it, extending it a little if needed, and say so in the
+  handoff. With no recorded reason, say so and keep it unless new evidence is against
+  it.
