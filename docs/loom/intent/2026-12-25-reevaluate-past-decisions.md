@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — 只改寫給 agent 看的既有說明，不改使用者輸入或閱讀的介面
-status: confirmed 2026-12-25
+status: confirmed 2026-12-25 (renewed the same day for Acceptance 2, 7 and 8)
 intent_confirmed_sha: c620e4a850faadd3b91789eeecc255395a412b46
 publication: automatic — authorized 2026-12-25 by kouko
 
