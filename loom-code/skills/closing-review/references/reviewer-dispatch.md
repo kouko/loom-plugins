@@ -32,5 +32,5 @@ Dispatch nobody until it exits 0: correct the input, or return the change to
 Build when the committed content is at fault. It runs no suite, adversarial
 program or reviewer, though pytest may list tests, which imports them; it is
 not review evidence. Once `finalize-review --check` exits 0, dispatch all
-`data.reviewer_floor` distinct reviewers in parallel in the same turn, unless
+`data.reviewer_floor` distinct reviewers concurrently in the same turn, unless
 the host lacks concurrent execution support.

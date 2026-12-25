@@ -138,5 +138,5 @@ def test_parallel_dispatch_defaults_and_boundaries():
     assert pins_exact_sentence(
         reviewer_dispatch,
         "Once `finalize-review --check` exits 0, dispatch all `data.reviewer_floor` distinct reviewers "
-        "in parallel in the same turn, unless the host lacks concurrent execution support.",
+        "concurrently in the same turn, unless the host lacks concurrent execution support.",
     )
