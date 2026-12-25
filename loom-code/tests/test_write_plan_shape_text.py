@@ -1,4 +1,5 @@
 """The live plan contract has one ordinary task-id form."""
+# concern: a rule that belongs to one step 4 branch moves into text every branch follows.
 
 import re
 from pathlib import Path
@@ -133,6 +134,13 @@ def test_noBranchSpecPointer_firesOnAlreadyWrittenSpec() -> None:
     assert "already wrote `docs/loom/<change-id>/spec.md`" in pointer
     assert "read `references/self-written-spec.md`" in pointer
     assert not has_negation(pointer), pointer
+
+
+def test_specPointer_beforeBranches_namesNoBranch() -> None:
+    """Text above the step 4 branches sends only `no` to the self-written spec."""
+    shared = _flat(re.split(r"^\*\*`(?:no|yes)`", _section(_STEP4), maxsplit=1, flags=re.M)[0])
+    unscoped = [s for s in shared.split(". ") if "self-written-spec" in s and "`no`" not in s]
+    assert not unscoped, unscoped
 
 
 def test_selfWrittenSpec_hasNoBranchHeadings() -> None:
