@@ -30,7 +30,7 @@ charter: 1.1
 **W3-01 Rewrite the recall rule around four points**  after: W2-01  acceptance: 7
 - Files: loom-workflow/skills/git-memory/protocols/recall.md, loom-workflow/skills/git-memory/SKILL.md, loom-workflow/CHANGELOG.md
 - Test: A7 positive: stale_decision_replaced_whole; negative: detour_kept_beside_it.
-- Risk: agent-decided — order becomes when, judge, act, ask, because agents follow a stated precedence better than a request to report. Command pins in `test_git_memory_compaction.py` are preserved. Shorter than the text it replaces.
+- Risk: agent-decided — order becomes when, judge, act, ask, because agents follow a stated precedence better than a request to report. Command pins in `test_git_memory_compaction.py` are preserved. About as long as the text it replaces, because the adversary's five fixes added words.
 
 **W3-02 Apply it in planning and building**  after: W3-01  acceptance: 8
 - Files: loom-code/skills/write-plan/SKILL.md, loom-code/skills/build/references/implementation.md, loom-code/agents/implementer.md, loom-code/CHANGELOG.md
