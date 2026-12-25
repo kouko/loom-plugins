@@ -8,7 +8,11 @@ Dispatch the `loom-code:acceptance-tester` agent fresh-context, never an agent
 that touched any part of the change, with the
 [report format](acceptance-test-report.md). It writes
 `docs/loom/<change-id>/acceptance-test-report.md` and
-`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. Commit the report
+`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. When multiple
+Acceptance lines are independent, default to splitting them across parallel
+fresh-context `acceptance-tester` subagents in the same turn, with one final
+fresh-context tester or the orchestrator assembling their results into the
+single canonical report and evidence file. Commit the report
 and its evidence before `finalize-review`, which reads the tested commit from
 the report's `Tried on ... at <sha>` line. Later valid edits to the
 report or to files directly under the change's `evidence/` keep the functional

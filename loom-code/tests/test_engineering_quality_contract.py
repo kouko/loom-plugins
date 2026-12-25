@@ -105,3 +105,45 @@ def test_fix_guide_requires_fix_level_record():
         "3 Detailed design and construction",
         "fixing-standard.md",
     )
+
+
+def test_parallel_dispatch_defaults_and_boundaries():
+    implementation = rule_prose(PLUGIN / "skills" / "build" / "references" / "implementation.md")
+    assert affirms(
+        implementation,
+        "default to dispatching",
+        "in parallel in the same turn",
+        "independent file sets",
+        "independent read-only research scopes",
+    )
+    assert affirms(
+        implementation,
+        "Keep tasks with",
+        "sequential",
+        "overlapping files",
+        "shared symbols",
+        "producer/consumer dependencies",
+    )
+
+    acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
+    assert affirms(
+        acceptance,
+        "default to splitting",
+        "parallel fresh-context `acceptance-tester` subagents",
+        "independent",
+        "single canonical report and evidence file",
+        "final fresh-context tester or the orchestrator",
+    )
+    assert "Tried on ... at <sha>" in acceptance
+    assert "never an agent that touched any part of the change" in acceptance
+
+    reviewer_dispatch = rule_prose(
+        PLUGIN / "skills" / "closing-review" / "references" / "reviewer-dispatch.md"
+    )
+    assert affirms(
+        reviewer_dispatch,
+        "dispatch all `data.reviewer_floor` distinct reviewers",
+        "in parallel in the same turn",
+        "`finalize-review --check` exits 0",
+        "unless the host lacks concurrent execution support",
+    )
