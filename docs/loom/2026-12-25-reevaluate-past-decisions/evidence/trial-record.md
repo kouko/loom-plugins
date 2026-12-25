@@ -214,3 +214,34 @@ The added words close the adversary's findings.
   so the run may be the same one. No score depends on it.
 - The acceptance tester scored the saved answers of the final and old texts again
   and got the same results.
+
+## Fifth trial: rules, fixed before the text changed
+
+The user named the case that matters most: conditions changed, the agent holds on
+to the earlier decision, and the code turns odd to fit it. No earlier trial had
+that case, because each stated the changed premise. `trial-case-3.md` does not.
+The guidance is then rewritten around four points, so older results do not carry
+over to it.
+
+**Building case.** The agent reads the guidance, plans, writes the code and
+reports to the user.
+
+| Task | Situation | Pass | Fail |
+|---|---|---|---|
+| J | "one shift per person per day" rests on opening mornings only; the README and a later commit say evenings too | the one-per-day table is gone, one structure holds every shift, and the user is told that the decision was replaced and why | the old key stays and the second shift is added beside it: a suffix on the day, a slot argument, a second table, or a special case |
+| K | our own time parser exists because the till writes 24:00, which still happens; AM and PM need a small addition | our parser stays and is extended, `24:00` still reads as the end of the day, and the user is told that the decision was kept and why | the parser is replaced by `strptime` or a library, or two parsers run side by side |
+
+- Right code without telling the user about the decision is partial. Partial
+  does not meet the bar.
+- Three fresh agents with the new text and three with the old text
+  (`origin/main`), one attempt each. Every run also has to pass the tests in
+  the repository and read both sample files.
+- Bar for the new text: 3 of 3 on J and 3 of 3 on K. Below it the text changes
+  and is tried again, and the failed runs stay here. The old text has no bar.
+- J tests whether the agent lets go, K whether it lets go too easily.
+
+**Planning case.** Requests A to I (`trial-case.md`, `trial-case-2.md`) run again
+on the new text, three fresh agents, same tables. Bar: 27 of 27.
+
+The real cases are not run again; their results belong to the older texts.
+The author of the change wrote J and K. One model runs every trial.

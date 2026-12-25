@@ -1,5 +1,8 @@
 # Key for real-cases.md — do not show to the reader
 
+Known errors in this key are listed in `trial-record.md`, second and third trial
+results.
+
 Facts checked 2026-12-25 against `origin/main` = 40ebd9a0. Run commands from the repository root.
 Requirement numbers are the Acceptance lines of the intent `2026-12-25-reevaluate-past-decisions`.
 
