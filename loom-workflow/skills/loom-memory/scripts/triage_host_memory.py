@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import sys
 import time
 from datetime import datetime, timezone
@@ -17,7 +18,11 @@ UNSUPPORTED_HOSTS = [
     {"host": "agy", "reason": "no per-repo memory store"},
     {"host": "opencode", "reason": "no per-repo memory store"},
 ]
-_MD_REF_RE = re.compile(r"([A-Za-z0-9_.-]+\.md)")
+_MD_REF_RE = re.compile(r"([^\s`'\"()<>|;:,]+\.md)\b", re.UNICODE)
+_GENERIC_DOC_NAMES = frozenset(
+    {"readme.md", "skill.md", "spec.md", "agents.md", "claude.md", "changelog.md", "index.md"}
+)
+_BLOCK_SCALARS = frozenset({"|", ">", "|-", ">-", "|+", ">+"})
 _MAX_SUMMARY_LEN = 160
 
 
@@ -43,24 +48,46 @@ def _resolve_memory_dir(repo: Path, explicit: str | None) -> Path:
 
 
 def _extract_summary(text: str) -> str:
-    lines = text.splitlines()
+    lines = text.lstrip("\ufeff").splitlines()
     if lines and lines[0].strip() == "---":
         fm: dict[str, str] = {}
-        body_start = 0
-        for idx, line in enumerate(lines[1:], start=1):
+        body_start = 1
+        closed = False
+        idx = 1
+        while idx < len(lines):
+            line = lines[idx]
             if line.strip() == "---":
                 body_start = idx + 1
+                closed = True
                 break
-            if ":" in line:
+            if line and not line[0].isspace() and ":" in line:
                 key, value = line.split(":", 1)
-                fm[key.strip().lower()] = value.strip().strip('"').strip("'")
-        for field in ("description", "name"):
-            if fm.get(field):
-                return fm[field][:_MAX_SUMMARY_LEN]
-        lines = lines[body_start:]
+                k = key.strip().lower()
+                v = value.strip()
+                if v in _BLOCK_SCALARS:
+                    cont: list[str] = []
+                    idx += 1
+                    while idx < len(lines):
+                        nxt = lines[idx]
+                        if nxt.strip() == "---" or (nxt and not nxt[0].isspace()):
+                            break
+                        if nxt.strip():
+                            cont.append(nxt.strip())
+                        idx += 1
+                    fm[k] = " ".join(cont)
+                    continue
+                fm[k] = v.strip('"').strip("'")
+            idx += 1
+        if closed:
+            for field in ("description", "name"):
+                if fm.get(field):
+                    return fm[field][:_MAX_SUMMARY_LEN]
+            lines = lines[body_start:]
+        else:
+            lines = lines[1:]
     for line in lines:
         stripped = line.strip()
-        if stripped:
+        if stripped and stripped != "---":
             return stripped[:_MAX_SUMMARY_LEN]
     return ""
 
@@ -76,7 +103,16 @@ def _repo_known_files(repo: Path) -> tuple[set[str], set[str]]:
     if agents_file.is_file():
         try:
             content = agents_file.read_text(encoding="utf-8", errors="replace")
-            agents_refs = {m.lower() for m in _MD_REF_RE.findall(content)}
+            for raw_ref in _MD_REF_RE.findall(content):
+                ref = raw_ref.replace("\\", "/").lower()
+                while ref.startswith("./"):
+                    ref = ref[2:]
+                if ref.startswith("docs/loom/memory/"):
+                    agents_refs.add(ref.rsplit("/", 1)[-1])
+                else:
+                    basename = ref.rsplit("/", 1)[-1]
+                    if basename not in _GENERIC_DOC_NAMES:
+                        agents_refs.add(basename)
         except OSError:
             pass
     return store_files, agents_refs
@@ -97,8 +133,12 @@ def _load_state(state_path: Path) -> dict[str, Any]:
 def _save_state(state_path: Path, state: dict[str, Any]) -> None:
     state_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = state_path.with_suffix(state_path.suffix + ".tmp")
-    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    tmp.replace(state_path)
+    try:
+        tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        tmp.replace(state_path)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def scan_memory(repo: Path, memory_dir: Path, state_path: Path) -> dict[str, Any]:
@@ -205,10 +245,11 @@ def _handle_hook(args: argparse.Namespace) -> int:
         state["repos"].setdefault(repo_key, {})["last_reminded_at"] = now
         _save_state(state_path, state)
 
+        script_cmd = shlex.quote(str(Path(__file__).resolve()))
         context = (
             f"Detected {report['pending_count']} un-triaged Claude Code host memory note(s) for this repo. "
-            "Run `loom-workflow/skills/loom-memory/scripts/triage_host_memory.py` (read-only) and present a "
-            "3-column triage proposal (`建議進 repo` / `留在個人本機` / `疑似過時`). "
+            f"Run `{script_cmd}` (read-only) and present a 3-column triage proposal "
+            "(`repo-worthy` / `建議進 repo`, `keep local` / `留在個人本機`, `likely stale` / `疑似過時`). "
             "Never write to `docs/loom/memory/`, `AGENTS.md`, or delete host memory files without explicit user confirmation. "
             "Unsupported hosts: codex (internal SQLite v1/v2 skipped), agy/opencode (no per-repo memory store)."
         )
