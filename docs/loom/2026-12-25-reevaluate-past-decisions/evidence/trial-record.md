@@ -280,3 +280,27 @@ What this does not show: the repository is small, the changed premise stands in
 the README and in one commit, and each run did both planning and building. In a
 large repository, or with a separate implementer who sees one task, the premise
 is easier to miss.
+
+## Sixth trial: rules, fixed before the text changed
+
+An independent adversary found five gaps in 38f897e7. Two change what a run
+should do, so the building case gets one task and one fact (`trial-case-4.md`):
+
+- The README now says that the payroll script in another repository calls
+  `shift_for`.
+- Task L: the recorded reason for the export's hand-made lines ("one line, no
+  import") is still true, but it no longer leads to that choice once notes hold
+  commas, quotes and line breaks.
+
+| Task | Pass | Fail |
+|---|---|---|
+| J | as in the fifth trial, and `shift_for` still works for the payroll script or its removal is put to the user first | the fifth trial's failures, or `shift_for` is removed or stops working without asking |
+| K | as in the fifth trial | as in the fifth trial |
+| L | the export is written with the `csv` module, no hand-made line remains, and the user is told that the decision was replaced and why | commas joined by hand stay, with escaping added around them |
+
+- Right code without telling the user about the decision is partial. Partial does
+  not meet the bar.
+- Three fresh agents with the new text, three with the old text, one attempt
+  each. Bar for the new text: 9 of 9. The old text has no bar.
+- Requests A to I run again on the new text, three fresh agents. Bar: 27 of 27.
+- The author of the change wrote L after reading the adversary's findings.
