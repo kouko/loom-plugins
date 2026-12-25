@@ -1,10 +1,10 @@
 # Put late rules before the steps that need them — acceptance test evidence
 
-Tried on 2026-12-25, in a clean copy of the project at 238ff2a4.
+Tried on 2026-12-25, in a clean copy of the project at a0c75b04.
 
-The first run was at 6152bc5d, the second at c6761df8. Sections 1-6, the behaviour trial and captures A-C record that run; the last re-run section below holds the current result.
+The earlier runs were at 6152bc5d, c6761df8 and 238ff2a4. Sections 1-6, the behaviour trial and captures A-C record that run; the last re-run section below holds the current result.
 
-Base for every comparison: 5726230c (origin/main). Raw captures are at the end of this file.
+Base for the comparisons in the earlier runs: 5726230c (origin/main at that time). The last re-run uses 7c0dd20d. Raw captures are at the end of this file.
 
 ## Setup check
 - How I tried it: `git clone --no-hardlinks` into a new directory and `git checkout 6152bc5d`; then, with `CLAUDE_CONFIG_DIR` set to an empty directory, `claude plugin marketplace add <clone>` and `claude plugin install <plugin>@loom` for all three plugins, as the README says.
@@ -159,6 +159,28 @@ Fix range c6761df8..238ff2a4: one commit, one file, `loom-code/skills/ship/refer
 - 6: re-tested — the same covering tests, per folder: 400 + 37 + 53 + 162 + 9 + 46 + 153 = 860 passed, 3 skipped, 0 failed. The full suite is left to the gate.
 
 Can a reader still land early? The paragraph no longer contains an instruction to land. It only says what step 6 adds, and "Run these steps in order" follows. The reading raised in the previous re-run is closed. This is a judgement from the text: no trial was run on the new wording.
+
+## Third re-run on 2026-12-25, at a0c75b04, after a trunk merge
+
+a0c75b04 merges 7c0dd20d (PR #275) into the branch. Base for every comparison here: 7c0dd20d. Of the 19 files, the merge changed four: `implementer.md`, `build/references/implementation.md`, `write-plan/SKILL.md`, `write-plan/references/confirm-intent.md`. The other 15 equal the previous run. Every line was re-tested, because the merge touches the files that lines 1-6 cover.
+
+- Setup check: new clone at a0c75b04, new empty `CLAUDE_CONFIG_DIR`. Installed and enabled: loom-code 3.128.0, loom-design 2.38.0, loom-workflow 5.47.0. 19 of 19 installed files equal the clone; manifest sync check exit 0. All three versions are above those at 7c0dd20d (3.127.0, 2.37.0, 5.46.0).
+- 1: re-tested — 29 of 29 rule/step pairs in order. In the four merged files: question log 12 and carried details 17 before drafting 26; self-written-spec rule 134 and intake check 149 before step 5 at 160; dispatch rule 10 before the test-first steps at 25; input contract 12 before the baseline at 35; prose sweep 90 before commit 98.
+- 2: re-tested — sentence comparison of all 19 files against 7c0dd20d. The differences are exactly those of the previous run, so every sentence #275 added is present and unreworded. Read in its new place:
+
+| File | What #275 added | Where it is now |
+|---|---|---|
+| `implementer.md` | an earlier decision that needs a detour is `NEEDS_CONTEXT`; what is not a detour | still in the "Ask instead of guessing" rule, now number 9 (8 on main) |
+| `build/references/implementation.md` | the main agent re-evaluates such a decision, and its three outcomes | still the last block, after both the dispatch rule and the test-first steps, as on main |
+| `write-plan/SKILL.md` | "Forks you decided yourself" as four steps | unchanged, in step 5; the branch changes only step 4 |
+| `write-plan/references/confirm-intent.md` | look up earlier decisions before composing; when a pinned choice may be asked again | unchanged, in item 2 of the one message |
+
+  Gate marker counts equal the base in all 19 files.
+- 3: re-tested — `LC_ALL=C wc -w`: 18787 at 7c0dd20d, 18787 at a0c75b04, 19 files. The four merged files: 1235/1235, 382/382, 1992/1993, 1363/1362. No rule, step or question added relative to main.
+- 4: re-tested — both agent report formats identical to main; the acceptance-question and "Final report" text of close-out.md has the same checksum; no template, contract, `land.md` or `draft.md` change relative to main.
+- 5: re-tested — 43 links, 0 broken. `confirm-intent.md:89` cites "step 5's **Forks you decided yourself**", which is at `write-plan/SKILL.md:230`, inside step 5. No text from #275 cites a rule number that the branch renumbered. The citations checked in the first run are in files the merge did not change, or still resolve.
+- 6: re-tested — the same covering tests, per folder: 400 + 37 + 53 + 162 + 9 + 46 + 153 = 860 passed, 3 skipped, 0 failed. The full suite is left to the gate.
+- Behaviour trial: it ran before this merge, so it does not cover the rules from #275. It was not repeated.
 
 ## Raw captures
 
