@@ -29,7 +29,7 @@ TOOLS = [
 # Only contract excerpts used by the established pilot; anchor drift fails visibly.
 CONTRACTS = {
     'implementer': [('agents/implementer.md', '## Output contract', None),
-                    ('skills/build/references/implementation.md', 'Unless `tdd` is skipped', None),
+                    ('skills/build/references/implementation.md', 'Unless `implementer` is skipped', None),
                     ('skills/build/SKILL.md', 'Run focused tests after each task', '## 4. Hand off'),
                     ('skills/build/references/integration.md', '# End-of-Build checks', None),
                     ('skills/build/references/fix.md', 'Repeat the end-of-Build checks', None),
@@ -42,7 +42,7 @@ CONTRACTS = {
                  ('skills/write-plan/SKILL.md', '**Simplicity check.** After the draft exists', 'After both checks pass, apply the post-plan instructions'),
                  ('skills/write-plan/SKILL.md', '## Step 6 — Commit and hand off', None)],
     'acceptance': [('skills/closing-review/references/acceptance.md', '## 3. Run acceptance testing', None),
-                   ('agents/acceptance-tester.md', '## What you do', '## Traps')],
+                   ('agents/acceptance-tester.md', 'When the station hands you a directory', '## Traps')],
 }
 
 

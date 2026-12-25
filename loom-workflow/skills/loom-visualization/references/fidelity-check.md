@@ -39,6 +39,28 @@ well on naive reconstruction without being faithful — the reader is
 copying. When round 1 comes back suspiciously aligned, check whether the
 page gave the answer away.
 
+### What gates
+
+Not every finding blocks. The split follows what the reader would *do*
+with the belief, and it is the same shape as `docs-review`'s
+instruction/evidence classes:
+
+| Finding | Gates? |
+|---|---|
+| A statement the reader believes that the source contradicts | **Yes** |
+| A hallucination — anything with no basis in the source | **Yes** |
+| A dropped clause that changes what gets built | **Yes** |
+| A dropped *reason* — the instruction survives, the justification does not | No — recorded |
+| Compression, emphasis, ordering | No — recorded |
+
+The line is whether the reader ends up **wrong** or merely **short**. A
+gap sends them back to the source; a false belief does not, because they
+have no reason to look. That asymmetry is why the first three gate and
+the rest do not — and why a run producing many recorded findings can
+still be safer than one producing a single confident error.
+
+A finding whose class is unclear gates. Fail closed.
+
 ### Recording the verdict
 
 Write the outcome to `<name>.fidelity.md` beside the page, opening with:
@@ -74,28 +96,6 @@ the page still reads 忠實度檢查：未執行 — the check ran, and the page
 says it did not, which is the same class of lie in the other direction.
 `--stamp` prints exactly what it wrote; if it says the markdown has no
 `fidelity_checked:` line, the verdict was **not** recorded.
-
-### What gates
-
-Not every finding blocks. The split follows what the reader would *do*
-with the belief, and it is the same shape as `docs-review`'s
-instruction/evidence classes:
-
-| Finding | Gates? |
-|---|---|
-| A statement the reader believes that the source contradicts | **Yes** |
-| A hallucination — anything with no basis in the source | **Yes** |
-| A dropped clause that changes what gets built | **Yes** |
-| A dropped *reason* — the instruction survives, the justification does not | No — recorded |
-| Compression, emphasis, ordering | No — recorded |
-
-The line is whether the reader ends up **wrong** or merely **short**. A
-gap sends them back to the source; a false belief does not, because they
-have no reason to look. That asymmetry is why the first three gate and
-the rest do not — and why a run producing many recorded findings can
-still be safer than one producing a single confident error.
-
-A finding whose class is unclear gates. Fail closed.
 
 ### The fix cycle, and where it stops
 

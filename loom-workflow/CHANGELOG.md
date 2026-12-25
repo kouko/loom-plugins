@@ -4,6 +4,10 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.47.0] — 2026-12-25 — State rules before the steps that need them
+
+- `loom-visualization`, `second-opinion`, `skill-on-demand` and `skill-retro`: rules and checks that were stated after the step needing them now come before it. Their meaning is unchanged.
+
 ## [5.46.0] — 2026-12-25 — Judge a recalled decision by its premises
 
 - `git-memory`: `protocols/recall.md` now treats a past decision as evidence, not a constraint. Before, the agent was told to cite the decision and not re-derive it.

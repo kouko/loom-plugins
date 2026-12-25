@@ -23,9 +23,17 @@ Use evidence proportionate to the engineering question.
    in one sentence. Recheck applicability when the question changes; similar
    terminology or an earlier report alone does not establish equivalence.
 
-3. Fill consequential gaps. Gather evidence when a factual uncertainty,
-   contradiction, repeated failed attempt, or unverified assumption could
-   change the decision. For current project behavior, inspect local code,
+3. Fill consequential gaps. Initial conversation and artifact orientation may
+   establish the question, current revision and existing evidence. Before
+   collecting new substantive evidence or executing a new experiment, read
+   [research methods](references/research-methods.md) and
+   [source policy](references/source-policy.md). Reused evidence still requires
+   applicability checks. Choose the smallest method or combination that resolves
+   the consequential gap; do not run every method or visit a fixed number of
+   sites. Record the chosen method and why it fits.
+
+   Gather evidence when a factual uncertainty, contradiction, repeated
+   failed attempt, or unverified assumption could change the decision. For current project behavior, inspect local code,
    configuration, tests, and history. For external support or practice, use
    applicable original documentation and relevant implementations or reports;
    do not infer industry consensus from a few examples. When feasibility
@@ -60,16 +68,7 @@ Use evidence proportionate to the engineering question.
    return the explicitly unsaved draft instead. Ordinary implementation and
    delivery verification remains the owning task's responsibility.
 
-## Research method and source selection
-
-Initial conversation and artifact orientation may establish the question,
-current revision and existing evidence. Before collecting new substantive
-evidence or executing a new experiment, read
-[research methods](references/research-methods.md) and
-[source policy](references/source-policy.md). Reused evidence still requires
-applicability checks. Choose the smallest method or combination that resolves
-the consequential gap; do not run every method or visit a fixed number of sites.
-Record the chosen method and why it fits.
+## Repository research
 
 For GitHub/GitLab repository research about behavior or implementation, inspect
 the relevant source code and connected execution path. README, documentation,

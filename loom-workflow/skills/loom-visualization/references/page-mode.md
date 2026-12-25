@@ -188,6 +188,35 @@ turning point purple, conclusion cyan.
 Check the spec's escaping traps: no unescaped `"` in a label, `|` in an
 edge label, or literal newline inside a node.
 
+## What this page is not
+
+When the source is **operative** — written to be acted on rather than
+merely read — this page explains why it decided what it decided. **It is
+not that document, and it does not replace reading it.** A technical
+specification is the obvious case; a policy, a contract, a clinical
+protocol, a regulation and a style guide are the same case, and the
+warning below applies word for word to each.
+
+Say the risk the way it actually runs, and update it when the risk
+changes — two earlier wordings went stale, each accurate about a failure
+mode the tool had moved past. The note now says both, and no more than is
+true: **instructions are carried, reasons are abridged, and anything
+outside a quotation is this page's rendering of the source, which
+governs.** If a later run shows the residue has moved again, move this
+sentence with it — an accurate warning about the wrong failure is still a
+wrong warning.
+
+That limit is measured, not modest: six rounds against one dense brief,
+the last of which passed with every clause carried and its residue
+entirely in the reasons behind them. So when the source is operative, say
+so on the page. The provenance note should name the source and state
+plainly that anyone acting on it must work from it, not from this page.
+Verbatim blockquotes narrow the gap; they do not close it.
+
+None of this applies to what the page is actually for: across every
+round the reasoning itself came through intact, and the hallucination
+check found nothing invented in any round it ran.
+
 ## Step 4 — Write the markdown
 
 **The markdown is the artifact. The HTML is derived from it.** Never
@@ -346,35 +375,6 @@ After a PASS, honor the recorded publishing choice. Re-run the converter with
 `--artifact` (it drops the document skeleton and mermaid CDN script supplied by
 Artifacts), load `artifact-design` as required by the Artifact tool, and publish.
 On FAIL, do not convert or publish the Artifact.
-
-## What this page is not
-
-When the source is **operative** — written to be acted on rather than
-merely read — this page explains why it decided what it decided. **It is
-not that document, and it does not replace reading it.** A technical
-specification is the obvious case; a policy, a contract, a clinical
-protocol, a regulation and a style guide are the same case, and the
-warning below applies word for word to each.
-
-Say the risk the way it actually runs, and update it when the risk
-changes — two earlier wordings went stale, each accurate about a failure
-mode the tool had moved past. The note now says both, and no more than is
-true: **instructions are carried, reasons are abridged, and anything
-outside a quotation is this page's rendering of the source, which
-governs.** If a later run shows the residue has moved again, move this
-sentence with it — an accurate warning about the wrong failure is still a
-wrong warning.
-
-That limit is measured, not modest: six rounds against one dense brief,
-the last of which passed with every clause carried and its residue
-entirely in the reasons behind them. So when the source is operative, say
-so on the page. The provenance note should name the source and state
-plainly that anyone acting on it must work from it, not from this page.
-Verbatim blockquotes narrow the gap; they do not close it.
-
-None of this applies to what the page is actually for: across every
-round the reasoning itself came through intact, and the hallucination
-check found nothing invented in any round it ran.
 
 ## Failure modes to refuse
 

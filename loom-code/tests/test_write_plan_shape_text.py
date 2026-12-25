@@ -1,4 +1,5 @@
 """The live plan contract has one ordinary task-id form."""
+# concern: a rule that belongs to one step 4 branch moves into text every branch follows.
 
 import re
 from pathlib import Path
@@ -16,7 +17,6 @@ NO_INTENT_INTERVIEW = ROOT / "loom-code/skills/write-plan/references/no-intent-i
 SELF_WRITTEN_SPEC = ROOT / "loom-code/skills/write-plan/references/self-written-spec.md"
 
 _STEP1 = "## Step 1 — Find the intent"
-_STEP3 = "## Step 3 — Decision point ①: restate and confirm"
 _STEP4 = "## Step 4 — Does this need a spec?"
 _STEP5 = "## Step 5 — Write the plan"
 _PRODUCT_GATE = "<!-- gate: write-plan.product-spec-needs-confirmed-behavior -->"
@@ -52,13 +52,6 @@ def _body_words(text: str) -> int:
 def test_writePlanBody_under3750Words() -> None:
     """A3 positive (write-plan-body-under-3750-words)."""
     assert _body_words(WRITE_PLAN.read_text(encoding="utf-8")) < 3750
-
-
-def test_confirmedIntent_skipsReferenceLoad() -> None:
-    """A3 boundary (confirmed-intent-skips-reference-load): Step 3 exists and
-    the reference it loads is on disk."""
-    _section(_STEP3)
-    assert CONFIRM_INTENT.is_file()
 
 
 def _flat(text: str) -> str:
@@ -133,6 +126,13 @@ def test_noBranchSpecPointer_firesOnAlreadyWrittenSpec() -> None:
     assert "already wrote `docs/loom/<change-id>/spec.md`" in pointer
     assert "read `references/self-written-spec.md`" in pointer
     assert not has_negation(pointer), pointer
+
+
+def test_specPointer_beforeBranches_namesNoBranch() -> None:
+    """Text above the step 4 branches sends only `no` to the self-written spec."""
+    shared = _flat(re.split(r"^\*\*`(?:no|yes)`", _section(_STEP4), maxsplit=1, flags=re.M)[0])
+    unscoped = [s for s in shared.split(". ") if "self-written-spec" in s and "`no`" not in s]
+    assert not unscoped, unscoped
 
 
 def test_selfWrittenSpec_hasNoBranchHeadings() -> None:

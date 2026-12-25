@@ -49,6 +49,8 @@ until the two cards are of **comparable length before anonymisation** — a
 length difference is itself a tell that identifies the incumbent — and drop no
 claim while doing it.
 
+After normalisation, if both cards make substantially the same claim, **degrade to a single leg**, skip blind judging, and disclose that result. This is available **never before normalisation**.
+
 ### When the normaliser authored the incumbent
 
 The normaliser must not be the executor that authored the incumbent proposal.
@@ -65,8 +67,6 @@ as-is, unsoftened.
 
 These are **two separate controls** and **either one alone is insufficient**.
 Neither substitutes for the other or for the second run: **a prompt reminder is not a substitute for a second run**. **Reusing one session for both orders** invalidates the pair. Reject a pair **anonymised but judged in a single order**; one **judged in both orders with the origins visible**; one where **only the forward run carries a verdict**; or a judge learning the incumbent, which **voids every verdict from that leg**. De-anonymize **only after every scheduled swap run has a verdict**. Opposite verdicts are **recorded as inconclusive rather than averaged**.
-
-After normalisation, if both cards make substantially the same claim, **degrade to a single leg**, skip blind judging, and disclose that result. This is available **never before normalisation**.
 
 Blindness concerns the **packet**, not everything the proposer could read. Before
 claiming it, ask whether `scope_boundary` could contain the incumbent. If yes or

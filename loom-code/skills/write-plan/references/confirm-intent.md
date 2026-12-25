@@ -9,6 +9,18 @@ above this file.
 `kind: product` changes what a user reads, types, or sees happen;
 `kind: engineering` covers internal work, tooling, tests, and docs.
 
+**Write down every question you asked.** Keep a running list from this
+point (every question put to the user at ①, and at ② if you run it here)
+as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
+`done` / `consequence`, for the plan's `## Questions asked` section.
+
+**Keep a carried-details list**: only what the command or screen does or
+how it reacts, and only what the user stated or answered with an explicit yes.
+A proposal left unanswered, deferred, or answered about something else is
+dropped; so are inferred detail and background or usage remarks. Quote the
+user's words, or the proposal they said yes to, with nothing added. It never
+enters the intent file.
+
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 When this station performs code-only intake, use the same capture boundary:
 ask only for missing required-field content, never a fixed intake question
@@ -119,18 +131,6 @@ reason as `agent-decided`.
 The closing-review station has a dimension for exactly this, `user-judgment-leak`,
 and it returns NEEDS_REVISION when it finds one. Ask nothing about spec
 quality, task splitting, or review verdicts.
-
-**Write down every question you asked.** Keep a running list from this
-point (every question put to the user at ①, and at ② if you run it here)
-as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
-`done` / `consequence`, for the plan's `## Questions asked` section.
-
-**Keep a carried-details list** too: only what the command or screen does or
-how it reacts, and only what the user stated or answered with an explicit yes.
-A proposal left unanswered, deferred, or answered about something else is
-dropped; so are inferred detail and background or usage remarks. Quote the
-user's words, or the proposal they said yes to, with nothing added. It never
-enters the intent file.
 
 **On "yes":**
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.128.0] — 2026-12-25 — State rules before the steps that need them
+
+- `write-plan`, `build`, `closing-review`, `ship` and `engineering-research`, plus the `implementer` and `acceptance-tester` agents: rules and checks that were stated after the step needing them now come before it. Their meaning is unchanged.
+- `write-plan`: the `no` branch of the spec decision now runs the intake check before the plan, as that check's heading already required.
+
 ## [3.127.0] — 2026-12-25 — Planning and building let go of decisions whose reason is gone
 
 - For every technical choice, and before changing an existing part, `write-plan` looks up earlier decisions by the files it will touch, or by topic for a new part. A decision whose reason no longer leads to the same choice yields to the present need: every caller and existing data moves over and the old way is removed. Otherwise the decision stays. A plan that needs a detour, a special case or a duplicate to obey a decision re-evaluates it first. The full rule is in `loom-workflow:git-memory`; a short version covers repositories without loom-workflow. The plan says which decisions it keeps or replaces and why, or that none was found. No field or check was added.

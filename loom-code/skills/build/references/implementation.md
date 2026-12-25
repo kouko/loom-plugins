@@ -7,14 +7,6 @@ owning task; preserve Build's scope and authorization. This optional handoff
 does not replace tests, advance user decisions or make routine lookups a new
 prerequisite.
 
-Unless `tdd` is skipped by the user's plain-words instruction — a skip that
-covers only code written before the flow began
-(the consulted `baseline`, Code-first backfill) — for every behavior change:
-
-1. Write the smallest failing test and run it to observe RED.
-2. Implement the minimum change and run it to GREEN.
-3. Refactor only while the focused suite stays green.
-
 Unless `implementer` is skipped, implementer dispatch is mandatory for every
 implementation task, and the main agent must not substitute itself as
 implementer. Before dispatching a wave or batch, identify which tasks have
@@ -25,6 +17,14 @@ sequential. Parallel implementers sharing one worktree must not commit
 concurrently; use isolated worktrees or serialize commits via the orchestrator.
 No dispatch ledger is created. An implementation agent never acts
 as its own closing reviewer.
+
+Unless `tdd` is skipped by the user's plain-words instruction — a skip that
+covers only code written before the flow began
+(the consulted `baseline`, Code-first backfill) — for every behavior change:
+
+1. Write the smallest failing test and run it to observe RED.
+2. Implement the minimum change and run it to GREEN.
+3. Refactor only while the focused suite stays green.
 
 **When obeying an earlier decision, the plan's included, needs a detour, a special
 case or a duplicate**, the main agent re-evaluates it before that work goes on,
