@@ -19,6 +19,8 @@ UNSUPPORTED_HOSTS = [
     {"host": "opencode", "reason": "no per-repo memory store"},
 ]
 _MD_REF_RE = re.compile(r"([^\s`'\"()<>|;:,]+\.md)\b", re.UNICODE)
+_HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+_FENCE_RE = re.compile(r"^(`{3,}|~{3,})")
 _GENERIC_DOC_NAMES = frozenset(
     {"readme.md", "skill.md", "spec.md", "agents.md", "claude.md", "changelog.md", "index.md"}
 )
@@ -90,6 +92,36 @@ def _extract_summary(text: str) -> str:
         if stripped and stripped != "---":
             return stripped[:_MAX_SUMMARY_LEN]
     return ""
+
+
+def _check_entry_file(repo: Path) -> str:
+    if not (repo / "AGENTS.md").is_file():
+        return "missing_agents_md"
+    claude_file = repo / "CLAUDE.md"
+    if not claude_file.is_file():
+        return "ok"
+    try:
+        text = claude_file.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return "claude_md_missing_import"
+    text = _HTML_COMMENT_RE.sub("", text)
+    fence_char: str | None = None
+    fence_len = 0
+    for line in text.splitlines():
+        stripped_left = line.lstrip()
+        fence = _FENCE_RE.match(stripped_left)
+        if fence:
+            marker = fence.group(1)
+            if fence_char is None:
+                fence_char, fence_len = marker[0], len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_len and not stripped_left[len(marker):].strip():
+                fence_char, fence_len = None, 0
+            continue
+        if fence_char is not None:
+            continue
+        if re.fullmatch(r"@AGENTS\.md", line.strip()):
+            return "ok"
+    return "claude_md_missing_import"
 
 
 def _repo_known_files(repo: Path) -> tuple[set[str], set[str]]:
@@ -197,6 +229,7 @@ def scan_memory(repo: Path, memory_dir: Path, state_path: Path) -> dict[str, Any
         "total_count": len(notes),
         "pending_count": pending_count,
         "duplicate_count": duplicate_count,
+        "entry_file_status": _check_entry_file(repo),
         "unsupported_hosts": UNSUPPORTED_HOSTS,
     }
 
@@ -231,7 +264,9 @@ def _handle_hook(args: argparse.Namespace) -> int:
         memory_dir = _resolve_memory_dir(repo, args.memory_dir)
         report = scan_memory(repo, memory_dir, state_path)
         threshold = max(int(args.min_new), 1)
-        if report["pending_count"] < threshold:
+        has_pending = report["pending_count"] >= threshold
+        missing_import = report["entry_file_status"] == "claude_md_missing_import"
+        if not has_pending and not missing_import:
             return 0
 
         state = _load_state(state_path)
@@ -245,14 +280,23 @@ def _handle_hook(args: argparse.Namespace) -> int:
         state["repos"].setdefault(repo_key, {})["last_reminded_at"] = now
         _save_state(state_path, state)
 
-        script_cmd = shlex.quote(str(Path(__file__).resolve()))
-        context = (
-            f"Detected {report['pending_count']} un-triaged Claude Code host memory note(s) for this repo. "
-            f"Run `{script_cmd}` (read-only) and present a 3-column triage proposal "
-            "(`repo-worthy` / `建議進 repo`, `keep local` / `留在個人本機`, `likely stale` / `疑似過時`). "
-            "Never write to `docs/loom/memory/`, `AGENTS.md`, or delete host memory files without explicit user confirmation. "
-            "Unsupported hosts: codex (internal SQLite v1/v2 skipped), agy/opencode (no per-repo memory store)."
-        )
+        parts: list[str] = []
+        if has_pending:
+            script_cmd = shlex.quote(str(Path(__file__).resolve()))
+            parts.append(
+                f"Detected {report['pending_count']} un-triaged Claude Code host memory note(s) for this repo. "
+                f"Run `{script_cmd}` (read-only) and present a 3-column triage proposal "
+                "(`repo-worthy` / `建議進 repo`, `keep local` / `留在個人本機`, `likely stale` / `疑似過時`). "
+                "Never write to `docs/loom/memory/`, `AGENTS.md`, or delete host memory files without explicit user confirmation. "
+                "Unsupported hosts: codex (internal SQLite v1/v2 skipped), agy/opencode (no per-repo memory store)."
+            )
+        if missing_import:
+            parts.append(
+                "Warning: `CLAUDE.md` exists at repo root but does not import `@AGENTS.md`, "
+                "so Claude Code may not read `AGENTS.md` memory links. "
+                "Never modify `CLAUDE.md` without explicit user confirmation; ask the user before adding `@AGENTS.md`."
+            )
+        context = " ".join(parts)
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}}))
     except Exception:
         return 0

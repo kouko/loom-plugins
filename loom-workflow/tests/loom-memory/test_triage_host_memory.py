@@ -278,3 +278,144 @@ def test_hook_commandpath_portable(tmp_path):
     assert proc.returncode == 0
     ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
     assert "`loom-workflow/skills/loom-memory/scripts/triage_host_memory.py`" not in ctx
+
+
+def test_entry_file_status_states(tmp_path):
+    """entry_file_status classifies AGENTS.md / CLAUDE.md root pairs accurately."""
+    config = tmp_path / "claude"
+    state = tmp_path / "state.json"
+
+    # AGENTS.md only -> ok
+    repo_agents_only = tmp_path / "agents-only"
+    repo_agents_only.mkdir()
+    (repo_agents_only / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    proc = _run_script(["--repo", str(repo_agents_only)], config_dir=config, state_file=state)
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["entry_file_status"] == "ok"
+
+    # AGENTS.md + CLAUDE.md with standalone @AGENTS.md (whitespace + CRLF) -> ok
+    repo_imported = tmp_path / "imported"
+    repo_imported.mkdir()
+    (repo_imported / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo_imported / "CLAUDE.md").write_bytes(b"# Claude\r\n  @AGENTS.md  \r\n")
+    proc = _run_script(["--repo", str(repo_imported)], config_dir=config, state_file=state)
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["entry_file_status"] == "ok"
+
+    # AGENTS.md + CLAUDE.md without @AGENTS.md -> claude_md_missing_import
+    repo_missing_import = tmp_path / "missing-import"
+    repo_missing_import.mkdir()
+    (repo_missing_import / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo_missing_import / "CLAUDE.md").write_text("# Claude only\n", encoding="utf-8")
+    proc = _run_script(["--repo", str(repo_missing_import)], config_dir=config, state_file=state)
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["entry_file_status"] == "claude_md_missing_import"
+
+    # Missing AGENTS.md (with and without CLAUDE.md) -> missing_agents_md
+    for name, with_claude in (("no-agents-no-claude", False), ("no-agents-with-claude", True)):
+        repo = tmp_path / name
+        repo.mkdir()
+        if with_claude:
+            (repo / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
+        proc = _run_script(["--repo", str(repo)], config_dir=config, state_file=state)
+        assert proc.returncode == 0
+        assert json.loads(proc.stdout)["entry_file_status"] == "missing_agents_md"
+
+
+def test_entry_file_ignores_fenced_or_commented_import(tmp_path):
+    """@AGENTS.md in code fences, HTML comments, or inline text is not active."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo / "CLAUDE.md").write_text(
+        "# Claude\n"
+        "See @AGENTS.md for details.\n"
+        "```\n@AGENTS.md\n```\n"
+        "~~~\n@AGENTS.md\n~~~\n"
+        "<!--\n@AGENTS.md\n-->\n",
+        encoding="utf-8",
+    )
+    proc = _run_script(["--repo", str(repo)], config_dir=tmp_path / "claude", state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout)["entry_file_status"] == "claude_md_missing_import"
+
+
+def test_hook_warns_when_claude_md_missing_import(tmp_path):
+    """--hook warns about missing @AGENTS.md import even with zero pending notes, respecting cooldown."""
+    config = tmp_path / "claude"
+    state = tmp_path / "state.json"
+
+    # Case 1: pending_count == 0
+    repo_zero = tmp_path / "repo-zero"
+    repo_zero.mkdir()
+    (repo_zero / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo_zero / "CLAUDE.md").write_text("# Claude\n", encoding="utf-8")
+    payload_zero = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo_zero)})
+    proc = _run_script(["--hook"], stdin=payload_zero, config_dir=config, state_file=state)
+    assert proc.returncode == 0
+    ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "CLAUDE.md" in ctx
+    assert "@AGENTS.md" in ctx
+    assert "without explicit user confirmation" in ctx
+    assert "un-triaged" not in ctx
+
+    # Cooldown suppresses repeat warning
+    proc_cool = _run_script(["--hook"], stdin=payload_zero, config_dir=config, state_file=state)
+    assert (proc_cool.returncode, proc_cool.stdout) == (0, "")
+
+    # Case 2: pending_count > 0 includes both notices
+    repo_both = tmp_path / "repo-both"
+    repo_both.mkdir()
+    (repo_both / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo_both / "CLAUDE.md").write_text("# Claude\n", encoding="utf-8")
+    memdir = _make_memory_dir(config, repo_both)
+    (memdir / "lesson.md").write_text("Lesson\n", encoding="utf-8")
+    payload_both = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo_both)})
+    proc_both = _run_script(["--hook"], stdin=payload_both, config_dir=config, state_file=state)
+    assert proc_both.returncode == 0
+    ctx_both = json.loads(proc_both.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "un-triaged" in ctx_both
+    assert "CLAUDE.md" in ctx_both
+    assert "@AGENTS.md" in ctx_both
+
+
+def test_hook_no_warning_when_entry_ok(tmp_path):
+    """--hook emits no CLAUDE.md warning when entry_file_status is ok."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
+    (repo / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
+    config = tmp_path / "claude"
+    memdir = _make_memory_dir(config, repo)
+    (memdir / "lesson.md").write_text("Lesson\n", encoding="utf-8")
+    payload = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo)})
+    proc = _run_script(["--hook"], stdin=payload, config_dir=config, state_file=tmp_path / "state.json")
+    assert proc.returncode == 0
+    ctx = json.loads(proc.stdout)["hookSpecificOutput"]["additionalContext"]
+    assert "CLAUDE.md" not in ctx
+
+
+def test_entry_check_never_modifies_claude_or_agents_md(tmp_path):
+    """CLI and --hook never modify CLAUDE.md or create AGENTS.md."""
+    config = tmp_path / "claude"
+    state = tmp_path / "state.json"
+
+    repo_missing_import = tmp_path / "missing-import"
+    repo_missing_import.mkdir()
+    agents = repo_missing_import / "AGENTS.md"
+    claude = repo_missing_import / "CLAUDE.md"
+    agents.write_text("# Agents orig\n", encoding="utf-8")
+    claude.write_text("# Claude orig\n", encoding="utf-8")
+    _run_script(["--repo", str(repo_missing_import)], config_dir=config, state_file=state)
+    payload = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo_missing_import)})
+    _run_script(["--hook"], stdin=payload, config_dir=config, state_file=state)
+    assert agents.read_text(encoding="utf-8") == "# Agents orig\n"
+    assert claude.read_text(encoding="utf-8") == "# Claude orig\n"
+
+    repo_no_agents = tmp_path / "no-agents"
+    repo_no_agents.mkdir()
+    _run_script(["--repo", str(repo_no_agents)], config_dir=config, state_file=state)
+    payload_no = json.dumps({"hook_event_name": "SessionStart", "cwd": str(repo_no_agents)})
+    _run_script(["--hook"], stdin=payload_no, config_dir=config, state_file=state)
+    assert not (repo_no_agents / "AGENTS.md").exists()
+    assert not (repo_no_agents / "CLAUDE.md").exists()
