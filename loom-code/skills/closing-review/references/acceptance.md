@@ -4,6 +4,23 @@ Use acceptance testing when an Acceptance line cannot be settled mechanically,
 and in a Ship close-out; otherwise omit the report, even for an
 executable, non-narrow change. The checker cannot judge that omission: the
 station and reviewers must require independent evidence when needed.
+
+On every dispatch, tell the acceptance tester whether `package-tests` or
+`finalize-review` is skipped. Also hand it every finding of severity
+`important` or worse that the main agent dismissed. A finding of that
+severity dismissed after the tester's last dispatch, when Ship comes next, is
+listed in the pull request's Verification section instead. On a re-dispatch after a
+fix, also pass the earlier report and evidence file paths and the fix's commit range. The
+tester's steps 3 and 7 govern what is re-tested and the suite row.
+
+When Build's hand-off reports its complete package suite still running, start
+testing now. Until the suite ends, write nothing in the worktree, make no
+commit and do not move HEAD: hand the tester a directory outside the
+repository for its files. When the suite passes, place them at the paths below
+and commit them. On any other end, return the change to Build, keep them, and
+re-dispatch after the fix as a re-test against them. Re-test in the same way
+when a later trunk sync changes the content.
+
 Dispatch the `loom-code:acceptance-tester` agent fresh-context, never an agent
 that touched any part of the change, with the
 [report format](acceptance-test-report.md). It writes
@@ -17,19 +34,3 @@ When `acceptance-test` is skipped and so no report exists, tell the user, in the
 every step skipped by instruction, read from the committed
 `skipped-by-instruction:` lines and described in plain words by what it would
 have done, not as its record id.
-
-On every dispatch, tell the acceptance tester whether `package-tests` or
-`finalize-review` is skipped. Also hand it every finding of severity
-`important` or worse that the main agent dismissed. A finding of that
-severity dismissed after the tester's last dispatch, when Ship comes next, is
-listed in the pull request's Verification section instead. On a re-dispatch after a
-fix, also pass the earlier report and evidence file paths and the fix's commit range. The
-tester's steps 6-7 govern the suite row and what is re-tested.
-
-When Build's hand-off reports its complete package suite still running, start
-testing now. Until the suite ends, write nothing in the worktree, make no
-commit and do not move HEAD: hand the tester a directory outside the
-repository for its files. When the suite passes, place them at the paths above
-and commit them. On any other end, return the change to Build, keep them, and
-re-dispatch after the fix as a re-test against them. Re-test in the same way
-when a later trunk sync changes the content.

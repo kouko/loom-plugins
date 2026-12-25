@@ -3,11 +3,10 @@
 After Build commits completed functional content, run
 `"<loom-code>/scripts/loom-python" --ready --script checked_readonly.py reviewer-count <change-id>`.
 
-Only when it exits 0 with `status: passed`, dispatch `data.reviewer_floor`
-fresh-context reviewers with distinct agent identities. On any other result
-dispatch no reviewer, assume no default floor, report the diagnostic and its
-suggested step without acting on it, and stop: no automatic retry or text
-fallback. `finalize-review` recomputes the floor; never declare or override it.
+Unless it exits 0 with `status: passed`, dispatch no reviewer, assume no
+default floor, report the diagnostic and its suggested step
+without acting on it, and stop: no automatic retry or text fallback.
+`finalize-review` recomputes the floor; never declare or override it.
 
 Reviewer independence is a quality requirement, not a ledger field. Give each
 reviewer the branch base, changed paths, intent, spec when present, plan, and
@@ -32,3 +31,6 @@ Dispatch nobody until it exits 0: correct the input, or return the change to
 Build when the committed content is at fault. It runs no suite, adversarial
 program or reviewer, though pytest may list tests, which imports them; it is
 not review evidence.
+
+Then dispatch `reviewer-count`'s `data.reviewer_floor` fresh-context reviewers
+with distinct agent identities.
