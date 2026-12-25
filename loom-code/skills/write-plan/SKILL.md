@@ -229,18 +229,27 @@ restatement stays in the user's language.
   `user-decided — <what they chose and why>` line each. Carry forward applicable
   records per Planning policies.
 
-**Forks you decided yourself.** Before changing an existing part, look up
-earlier decisions on its files with `loom-workflow:git-memory`, which owns how
-to use them. Without loom-workflow, use `git log -- <path>`: keep a decision
-while its premises hold, and ask before replacing one when that changes the
-user's outcome or needs authorization. In Current State Evidence or the task's
-Risk line, say which are kept or replaced and why, or that none was found.
+**Forks you decided yourself.** Check existing decisions, project evidence,
+tests, and applicable external sources; decide the technical choice and record
+it on its task in one line, what you chose and the reason, as `agent-decided`,
+for the acceptance test report at decision point ③. Disclose material user consequences even when
+no question is needed. A late unresolved user outcome or missing authorization
+is asked when needed.
 
-Check project evidence, tests, and applicable external sources; decide the
-technical choice and record it on its task in one line, what you chose and the
-reason, as `agent-decided`, for the acceptance test report at decision point ③.
-Disclose material user consequences even when no question is needed. A late
-unresolved user outcome or missing authorization is asked when needed.
+Look up existing decisions for every such fork and before changing any existing
+part: by the files being changed, and by topic for a new part or a choice not
+tied to one file. `loom-workflow:git-memory` owns how to find and use them. In
+Current State Evidence or the task's Risk line, say which are kept or replaced
+and why, or that none was found.
+
+Without loom-workflow, list subjects with
+`git log --follow --oneline -n 20 -- <file>` (drop `--follow` for a folder) or
+`git log -i --grep=<word> --oneline -n 20` for a topic, then read the relevant
+commits in full. Keep a decision while its premises hold, and one with no
+recorded reason unless there is new evidence against it. Ask before replacing
+one when that changes the user's outcome, visible behaviour or a confirmed
+requirement, weakens a safeguard, or needs authorization; a met condition for
+reconsidering is a reason to ask, not permission.
 
 When an unresolved fact could change that choice, consider
 `loom-code:engineering-research`; it returns evidence or uncertainty to

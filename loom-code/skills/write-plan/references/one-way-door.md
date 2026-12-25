@@ -38,11 +38,13 @@ Any one of these flags a consequence to disclose:
 
 ## The four gates, in order
 
-1. **Check first.** If an existing user decision whose premises still hold,
-   the intent's Acceptance or Constraints, or `PRINCIPLES.md` pins the choice,
-   do not ask again. Follow it and cite the line. Check project evidence and
-   applicable external sources for technical questions; external sources do
-   not supply the user's preference or authorization.
+1. **Check first.** If an existing user decision, the intent's Acceptance
+   or Constraints, or `PRINCIPLES.md` pins the choice, do not ask again.
+   Follow it and cite the line. Of these, reopen only an earlier user
+   decision, and only when a premise is shown to have changed or there is new
+   evidence against it. Check project evidence and applicable
+   external sources for technical questions; external sources do not supply
+   the user's preference or authorization.
 2. **Measure first.** Compare candidates on the user's sample when feasible.
    Decide a technical result from the evidence and record why. If the
    result exposes an unresolved outcome preference, ask about that outcome.

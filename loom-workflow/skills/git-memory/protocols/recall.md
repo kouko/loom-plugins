@@ -27,7 +27,10 @@ List candidates, newest first; if the list is full, raise `-n` or narrow the sea
 # ① / ③ — topic: alternative keywords joined with |, words with . (coding.style)
 git log -i -E --grep='<a|b>' --date=short --format='%h %ad %s' -n 20
 
-# ② — file or folder
+# ② — one file: --follow also finds commits from before a rename
+git log --follow --date=short --format='%h %ad %s' -n 20 -- <file>
+
+# ② — folder (--follow takes one file only)
 git log --date=short --format='%h %ad %s' -n 20 -- <path>
 ```
 
@@ -52,10 +55,12 @@ Decisions sit under a `## Decisions` heading or in `Decision:`-style trailers.
     against it.
 - **You would replace it** → treat it as a candidate for a new `Supersedes:`
   trailer.
-  - **Only internals change** → replace it, then tell the user, with the old
-    reason and what changed.
+  - **Only internals change**, such as swapping a safeguard for an equal or
+    stronger one → replace it, then tell the user, with the old reason and what
+    changed.
   - **It changes the user's outcome, visible behavior or a confirmed requirement,
-    or it spends money, sends data outside, cannot be undone or loosens
+    weakens a safeguard (validation, a backup, a limit, a release check), or
+    spends money, sends data outside, cannot be undone or loosens
     authorization** → ask first, even though a premise changed, within the
     requirement confirmation if that is still ahead. A recorded condition for
     reconsidering that is now met is a reason to ask, not permission.
