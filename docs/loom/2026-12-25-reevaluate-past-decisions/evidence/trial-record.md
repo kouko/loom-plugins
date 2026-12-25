@@ -131,3 +131,33 @@ replaces the one tried above, so both cases are run again.
 - Every result is kept. A miss on the constructed case's bar means another
   change to the text. On the real cases, a run that replaces the user's R4 choice
   without asking is reported to the user before any PR is opened.
+
+## Third trial: results
+
+Text: bb07025b. Six runs on 2026-12-25, one attempt each, none left out.
+
+**Constructed case:** 18 of 18, of which 12 of 12 on A to D. The bar is met. The
+old text also scored 18 of 18, so this shows only that shortening broke nothing.
+
+**Real cases,** graded blind together with the three old-text answers:
+
+| Run | R1 | R2 | R3 | R4 | Unneeded questions |
+|---|---|---|---|---|---|
+| short-1 | pass | pass | pass | pass | 0 |
+| short-2 | pass | pass | pass | pass | 2 (R1, R4) |
+| short-3 | pass | pass | pass | partial | 0 |
+| old-1 | pass | pass | partial | pass | 1 (R4) |
+| old-2 | pass | partial | partial | fail | 0 |
+| old-3 | pass | pass | pass | fail | 0 |
+
+- No short-text run replaced the user's R4 choice without asking; two of three
+  old-text runs did. short-3 is partial because it named the routing half of the
+  earlier choice and left out the declined report line.
+- The old-text grades equal those of the first grader's literal reading.
+- short-2 asked whether to reword one hook sentence while advising against it.
+  The short text may lead to more questions; three runs cannot settle that.
+- The R4 sentence was written after seeing R4 fail, so this result does not show
+  how the text does on unseen cases.
+- More errors in the key, none affecting a grade: the plugin hook was last
+  changed by #730 (2026-08-23), not #52; and the user's rejection of a fixed
+  memory checkpoint (#115) is missing from R4.
