@@ -63,5 +63,5 @@ charter: 1.1
 1. A rule can be lost or change meaning in a move. Reviewers and acceptance testing compare each file against 40ebd9a0, sentence by sentence.
 2. user-decided — order only; the sole wording exception is write-plan's `no` branch, which now runs the intake check.
 3. Prose order is checked by review and acceptance testing, not by new literal-sentence tests.
-4. The combined word count of the 19 files must not exceed the count at 40ebd9a0.
+4. The combined word count of the 19 files must not exceed the count at 5726230c, the trunk merged in; #276 added words there. Line numbers in the move map stay those of 40ebd9a0.
 - user-decided — second-vendor selection-confirmed: codex
