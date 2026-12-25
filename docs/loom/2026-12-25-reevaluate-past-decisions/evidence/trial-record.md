@@ -203,3 +203,14 @@ none left out. The author of the change scored them against the tables above.
 The final text is longer than the first version that was shortened: about 365
 words over `origin/main`, against about 300 before and 230 for the short text.
 The added words close the adversary's findings.
+
+## Corrections after acceptance testing
+
+- The word counts above cover only `recall.md` and `write-plan/SKILL.md`. Over
+  all five changed guidance files the additions are 310 words for the first
+  version, 243 for the short one and 458 for the final text.
+- In "First trial: runs", the two quotations credited to old 2 are in the saved
+  answer numbered old-1. The saved files are numbered separately from the table,
+  so the run may be the same one. No score depends on it.
+- The acceptance tester scored the saved answers of the final and old texts again
+  and got the same results.
