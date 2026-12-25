@@ -1,10 +1,10 @@
 # Put late rules before the steps that need them — acceptance test evidence
 
-Tried on 2026-12-25, in a clean copy of the project at a0c75b04.
+Tried on 2026-12-25, in a clean copy of the project at 52716365.
 
-The earlier runs were at 6152bc5d, c6761df8 and 238ff2a4. Sections 1-6, the behaviour trial and captures A-C record that run; the last re-run section below holds the current result.
+The earlier runs were at 6152bc5d, c6761df8, 238ff2a4 and a0c75b04. Sections 1-6, the behaviour trial and captures A-C record the first run; the last re-run section below holds the current result.
 
-Base for the comparisons in the earlier runs: 5726230c (origin/main at that time). The last re-run uses 7c0dd20d. Raw captures are at the end of this file.
+Base for the comparisons in the earlier runs: 5726230c (origin/main at that time). The last two re-runs use 7c0dd20d. Raw captures are at the end of this file.
 
 ## Setup check
 - How I tried it: `git clone --no-hardlinks` into a new directory and `git checkout 6152bc5d`; then, with `CLAUDE_CONFIG_DIR` set to an empty directory, `claude plugin marketplace add <clone>` and `claude plugin install <plugin>@loom` for all three plugins, as the README says.
@@ -181,6 +181,49 @@ a0c75b04 merges 7c0dd20d (PR #275) into the branch. Base for every comparison he
 - 5: re-tested — 43 links, 0 broken. `confirm-intent.md:89` cites "step 5's **Forks you decided yourself**", which is at `write-plan/SKILL.md:230`, inside step 5. No text from #275 cites a rule number that the branch renumbered. The citations checked in the first run are in files the merge did not change, or still resolve.
 - 6: re-tested — the same covering tests, per folder: 400 + 37 + 53 + 162 + 9 + 46 + 153 = 860 passed, 3 skipped, 0 failed. The full suite is left to the gate.
 - Behaviour trial: it ran before this merge, so it does not cover the rules from #275. It was not repeated.
+
+## Fourth re-run on 2026-12-25, at 52716365, after review round 1
+
+Fix range a0c75b04..52716365: 859fae24, d73410a0, 52716365, plus the report commit 4e4220d2. Of the 19 files, four changed: `closing-review/SKILL.md`, `reviewer-dispatch.md`, `ship/SKILL.md`, `acceptance-tester.md`. Base: 7c0dd20d. Every line was re-tested.
+
+**Correction to my earlier runs.** They checked reading order and sentence sets, not the paths that jump over a block. So they marked lines 1 and 2 `works` although some paths missed the outside-reviewer selection, ship §1 or the reviewer floor, and although tester step 4 could be read as overriding step 3. Those verdicts were too high. The jump table below is the check that was missing.
+
+- Setup check: new clone at 52716365, new empty `CLAUDE_CONFIG_DIR`. Installed and enabled: loom-code 3.128.0, loom-design 2.38.0, loom-workflow 5.47.0. 19 of 19 installed files equal the clone; manifest sync check exit 0.
+- 1: re-tested — 29 of 29 rule/step pairs in order, and every path in the jump table reaches its block. In `closing-review/SKILL.md` the selection block (line 118) and its gate (125) now stand before the episode limits (133) and packet preparation (137). At the base the limits (118) came first and the block (122) followed, still before packet preparation (137). The pair script uses packet preparation as its step, so it shows this pair as "before" in both versions.
+- 2: re-tested — sentence comparison of all 19 files against 7c0dd20d, reading each difference:
+  - `closing-review/SKILL.md`: identical sentence set; block and gate are both in §4, as at the base.
+  - `acceptance-tester.md` step 4: a first run still walks every line and UI flow in order, and uses the intent when the spec is skipped. "On a re-run, only step 3's re-tested rows" says what the re-test rule already said when it came last.
+  - `reviewer-dispatch.md`: "With that check skipped, dispatch the `reviewer-count` floor" restores the base rule to dispatch `data.reviewer_floor` once `reviewer-count` exits 0, which did not depend on `--check`.
+  - `ship/SKILL.md`: "after §1" for an existing PR restores what the position of §1 gave at the base.
+  - The other differences are those accepted in the earlier runs. Gate marker counts equal the base in all 19 files.
+- 3: re-tested — 18787 words in both versions, 19 files (base/now: acceptance-tester 850/846, reviewer-dispatch 317/321, ship 690/692). The words added in 52716365 and d73410a0 restore rules the base expressed by position or by a wider sentence. None adds a rule, step or question.
+- 4: re-tested — both agent report formats identical to the base; the look-up paragraph and "Final report" section of close-out.md have the same checksum; no template, contract, `land.md` or `draft.md` change.
+- 5: re-tested — 43 links, 0 broken. The new citations "step 3's re-tested rows" and "after §1" point to the right places. The fixes change no step or section number.
+- 6: re-tested — the same covering tests, per folder: 400 + 37 + 53 + 162 + 9 + 46 + 153 = 860 passed, 3 skipped, 0 failed. The full suite is left to the gate.
+- Behaviour trial: not repeated, so it does not cover these fixes. Its S4 new-text run used the old §2 place of the selection block.
+
+### Jump table
+
+Checked by reading both versions, not by running an agent.
+
+| Moved block | Paths walked | Result |
+|---|---|---|
+| closing-review: outside-reviewer selection | in order; §1 "continue to §3"; suite still running, so §3 first; repeat §2-4; reviewers skipped | every path to a reviewer dispatch passes the start of §4; the skip is named in the block |
+| reviewer-dispatch: input check | in order; `--check` skipped; `reviewer-count` failing | floor stated for the first two; the last dispatches nobody and stops |
+| closing-review acceptance: hand-over, running suite | first dispatch; re-dispatch; suite running; `acceptance-test` skipped | reached; the skip paragraph stands on its own |
+| ship: tables now before §1 | publication; CI; merge of an existing PR; close-out; delivery or recovery only | §1 is named for the first three; close-out step 3 publishes, so §1 applies. Delivery or recovery only no longer passes §1 first; `delivery.md` has its own local-only rule, so no rule is lost |
+| close-out: keep worktree, look-up list | in order; back to step 2; stop at step 5; refusal; obstacle; ordinary acceptance afterwards | both stand above the steps; for the last, `land.md` carries the keep flag |
+| write-plan step 4: `no` branch | trigger holds; no trigger; spec exists | all go to the intake check |
+| confirm-intent: question log, carried details | step 3; interview without loom-design; correction; already confirmed | reached; an already confirmed intent skips the file, as at the base |
+| implementer: input contract, prose sweep | normal task; fix task | reached before the baseline and before the commit rule |
+| build implementation: dispatch rule | `implementer` skipped; `tdd` skipped; fixes | each skip still removes only its own part |
+| build adversarial: commands, committing a case | first dispatch; no case kept; re-dispatch | reached; the adversary reads the file first |
+| acceptance-tester: re-test rule, outside directory | first run; re-run | step 4 no longer overrides step 3 |
+| engineering-research: methods first | current project; external sources; experiment; existing evidence is enough | reached before any new evidence; the last needs none |
+| page-mode, fidelity check, ASCII rules | in order; publish after PASS; FAIL and fix cycle; hand drawing | reached; nothing jumps past a moved block |
+| discovery | dynamic search; pin-only; cancelled | reached before the steps; pin-only skips only the search |
+| explore: same claim | same claim; different claims; normaliser wrote the incumbent | reached after normalising and before judging |
+| skill-retro step 2; concept start time | in order | reached before dispatch and before work starts |
 
 ## Raw captures
 
