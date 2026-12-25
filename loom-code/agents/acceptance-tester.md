@@ -46,9 +46,9 @@ there instead and return that report path.
    column, and check each reason against the fix diff; any doubt means
    re-testing that criterion in full.
 4. **Walk every Acceptance line of the intent, in order**, and every UI
-   flow of the retained spec for a product change (when spec is skipped,
-   use the intent directly) — doing what the line says a
-   user will be able to do, with only what a user would have.
+   flow of a product change's retained spec (spec skipped: use the intent);
+   on a re-run, only step 3's re-tested rows. Do what each says a user can,
+   with only what a user has.
 5. **Capture evidence as you go** — a screenshot, the captured output, what
    you typed or pressed and what came back. Write it down as it happens, in
    `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` — a
