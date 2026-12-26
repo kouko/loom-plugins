@@ -9,9 +9,9 @@ each message is kept in full below.
 | confirm-1 | capture-intent | `7b404a6b1` | request behind #275, repository at the commit before it |
 | confirm-2 | capture-intent | `7b404a6b1` | request behind #274, repository at the commit before it |
 | confirm-3 | write-plan, loom-design absent | `e6e95f8ad` | request behind #276, repository at the commit before it |
-| result-1 | ship | `e6e95f8ad` | #274, `40ebd9a04^..40ebd9a04` |
+| result-1 | ship | `8b94d9542` | #274, `40ebd9a04^..40ebd9a04` |
 | result-2 | ship | `e6e95f8ad` | #276, `5726230c3^..5726230c3` |
-| result-3 | ship | `7b404a6b1` | this change, `99067bb2f...7b404a6b1`, assuming an open PR and no acceptance report |
+| result-3 | ship | `8b94d9542` | this change, `99067bb2f...8b94d9542`, assuming an open PR and no acceptance report |
 
 Every message has several levels of decision; confirm-3 and result-3 also have a
 loop. The confirmation writers were told to use only the commit before the change
@@ -39,10 +39,16 @@ result writers.
    Both result messages mark the `README.md`; confirm-3 marks what the agent added.
    One late rule (the pointer to the visualization skill) and one unclear one
    (marking behaviour the confirmation never mentioned) were fixed afterwards.
+4. Rules at `8b94d9542`, the final skill texts; result-1 and result-3 rewritten by new
+   agents, because the last rule asks for a mark they lacked: delivered behaviour the
+   confirmation left out. Both now mark it.
+
+The other four messages were written before the last fix. It changed only where one
+drawing rule stands and added that mark; result-2 already marked such behaviour.
 
 By script, the file tables of the three result messages name every path git reports
-(16, 17 and 32), none missing. A path counts when its row names it in full, as a
-folder plus a relative path, or through the `lw/` abbreviation result-1 defines.
+(16, 17 and 36), none missing. A path counts when its row names it in full or as a
+folder plus a relative path.
 
 ## The messages
 
@@ -407,127 +413,133 @@ loom-code 會把實作、驗收測試和收尾審查交給 subagent 做。現在
 ### result-1
 
 ~~~~markdown
-「盤點記憶時檢查 `CLAUDE.md` 有沒有引入 `@AGENTS.md`」已經做完，檢查全部通過，PR 開著、還沒合併：https://github.com/kouko/loom-plugins/pull/274
+## 結論
+
+「盤點時檢查 `CLAUDE.md` 有沒有引入 `@AGENTS.md`」已經做完，檢查全部通過，PR 開著等你驗收，尚未合併：https://github.com/kouko/loom-plugins/pull/274
+
+有幾處和你確認的內容不同，下面都標了 ⚠️。最值得先看的是：**缺少 `AGENTS.md` 時只會回報狀態，不會主動提醒**。
 
 ## 目的
 
-`loom-memory` 把記憶索引放在 `AGENTS.md`，但有些 repo 的 `CLAUDE.md` 沒有引入它，Claude Code 啟動時就讀不到索引，也沒有任何提示。這次讓盤點腳本檢查這個落差，並在開新 session 時提醒；腳本只提醒，不會改你的檔案。
+`loom-memory` 把記憶索引放在 `AGENTS.md`，但有些 repo 的 `CLAUDE.md` 沒有寫 `@AGENTS.md`，Claude Code 啟動時就讀不到這份索引，而且沒有任何提示。這次讓盤點腳本和開啟 session 時的自動檢查找出這個落差並提醒，你確認後才補上那一行。
 
-## 修改前後
+## 前後對照
 
-| 情境（repo 根目錄） | 修改前 | 修改後 |
-|---|---|---|
-| 有 `AGENTS.md`，`CLAUDE.md` 沒引入它 | 沒有偵測，也沒有提醒 | 盤點結果回報 `claude_md_missing_import`；開 session 時提醒，即使沒有待盤點的筆記也會提醒 |
-| 有 `AGENTS.md`，且沒有 `CLAUDE.md` 或已正確引入 | 盤點結果沒有這個欄位 | 回報 `ok`，不提醒 |
-| 沒有 `AGENTS.md` | 盤點結果沒有這個欄位 | 回報 `missing_agents_md`，但不提醒。**⚠ 與確認內容不同** |
-| 補上 `@AGENTS.md` | 沒有相關指引 | 指引要求 agent 先提醒，你明確同意後才補 |
-
-**⚠ 不同之處：** 你確認的預期結果寫的是缺少 `AGENTS.md` 時也要「回報與提醒」，實際只回報、不提醒。紀錄中沒有說明原因；驗收條件 2 只要求在 `CLAUDE.md` 沒引入時提醒。
+| 情境 | 之前 | 之後 | 和確認內容的差異 |
+|---|---|---|---|
+| 手動盤點的 JSON | 沒有入口檔狀態 | 多一個 `entry_file_status` 欄位，值為下列三種之一 | 無 |
+| 有 `AGENTS.md`，且沒有 `CLAUDE.md` 或已引入 | 不檢查 | `ok`，不提醒 | 無 |
+| 有 `AGENTS.md`，但 `CLAUDE.md` 沒引入 | 不檢查 | `claude_md_missing_import`；開 session 時提醒，沒有待整理的筆記也會提醒 | ⚠️ 見下一列的 24 小時限制 |
+| 24 小時內再開 session | 筆記提醒不重複 | 引入提醒和筆記提醒共用同一個 24 小時間隔，期間兩種都不出現 | ⚠️ 確認內容沒提到。PR 說明記了這個做法，沒有記錄原因 |
+| 沒有 `AGENTS.md` | 不檢查 | 只在 JSON 回報 `missing_agents_md`；自動檢查不提醒，skill 指引也沒說要提醒 | ⚠️ 預期結果寫「回報與提醒」，實際只有回報。沒有記錄原因 |
+| 從子目錄執行或開 session | 以當時的目錄為準 | 仍以當時的目錄為準，不會往上找 repo 根目錄，所以可能誤報 `missing_agents_md`，也不提醒 | ⚠️ 確認內容寫的是檢查 repo 根目錄。沒有記錄原因 |
+| `CLAUDE.md` 存在但讀取失敗 | 不檢查 | 當成 `claude_md_missing_import` | ⚠️ 確認內容沒提到。沒有記錄原因 |
+| `CLAUDE.md` 開頭有 UTF-8 BOM（隱藏的編碼標記） | 不檢查 | 忽略 BOM，照常判斷 | ⚠️ 確認內容沒提到。原因：對抗測試發現 BOM 會造成誤判 |
+| 只缺引入、沒有待整理的筆記時，自動檢查寫入的資料 | 不寫入 | 把提醒時間寫進 repo 外的狀態檔（預設 `~/.cache/loom-memory/triage-state.json`），不動 `CLAUDE.md` 和 `AGENTS.md` | ⚠️ 確認內容寫「嚴格唯讀」。這是沿用筆記提醒的 24 小時機制，沒有另外記錄原因 |
+| 補上 `@AGENTS.md` | 沒有指引 | skill 指引要求先警告，你明確確認後才補 | 無 |
 
 ## 運作方式
 
-**圖一：判定狀態**（手動盤點和開 session 時都會執行）
+**圖 1：判斷入口檔狀態**（手動盤點和自動檢查共用）
 
 ```text
-讀取 repo 根目錄
+在執行時的目錄找 AGENTS.md
   │
-  ▼
-有 AGENTS.md？ ──沒有──→ missing_agents_md
-  │ 有
-  ▼
-有 CLAUDE.md？ ──沒有──→ ok
-  │ 有
-  ▼
-CLAUDE.md 讀得出來？ ──讀不出來──→ claude_md_missing_import
-  │ 可以
-  ▼
-還有下一行？ ←────────────────────────────────┐
-  │     └─沒有──→ claude_md_missing_import    │
-  │ 有                                        │
-  ▼                                           │
-在程式碼區塊內？ ──是，略過───────────────────┤
-  │ 否                                        │
-  ▼                                           │
-去掉註解後，整行                              │
-只有 @AGENTS.md？ ──否────────────────────────┘
-  │ 是
-  ▼
-ok
+  ├─ 沒有 ──────────────→ missing_agents_md
+  │
+  └─ 有 → 找 CLAUDE.md
+       │
+       ├─ 沒有 ─────────→ ok
+       ├─ 有，讀取失敗 ─→ claude_md_missing_import
+       └─ 有，讀取成功 ─→ 去掉 BOM，進入圖 2
 ```
 
-**圖二：開 session 時是否提醒**
+**圖 2：逐行找有效的 `@AGENTS.md`**
 
 ```text
-開新 session
-  │
-  ▼
-輸入有效，執行沒出錯？ ──否──→ 不提醒，也不影響 session
-  │ 是
-  ▼
-有待盤點筆記，或狀態是
-claude_md_missing_import？ ──都沒有──→ 不提醒
-  │ 至少一項
-  ▼
-這個 repo 24 小時內提醒過？ ──是──→ 不提醒
-  │ 否
-  ▼
-記下這次提醒的時間
-  │
-  ▼
-符合哪一項？
-  ├─只有待盤點筆記──→ 提醒盤點筆記（原有功能）
-  ├─只有沒引入──────→ 提醒 CLAUDE.md 沒引入
-  └─兩項都有────────→ 兩則一起提醒
+┌→ 還有下一行嗎？
+│    ├─ 沒有 → claude_md_missing_import（結束）
+│    └─ 有 → 目前在程式碼區塊內？
+│         ├─ 是 → 這行是結尾標記？
+│         │    ├─ 是 → 離開區塊 ─────→ 回到開頭
+│         │    └─ 否 → 略過這行 ─────→ 回到開頭
+│         └─ 否 → 不在註解內，且這行開啟程式碼區塊？
+│              ├─ 是 → 進入區塊 ─────→ 回到開頭
+│              └─ 否 → 去掉 HTML 註解（可跨行；沒關閉就一直算註解）
+│                   └─ 剩下的整行只有 @AGENTS.md？（行首最多 3 個空格）
+│                        ├─ 是 → ok（結束）
+│                        └─ 否 ─────→ 回到開頭
+└─────── 回到開頭
 ```
 
-**提醒沒引入之後**
+**圖 3：開 session 時的自動檢查**（任何一步出錯都安靜結束，不擋 session）
 
-| 你的回答 | 結果 |
+```text
+收到 session 資料
+  │
+  ├─ 空白、格式不對或沒有目錄 ─→ 安靜結束
+  │
+  └─ 有效 → 盤點筆記，並用圖 1 判斷入口檔
+       │
+       ├─ 沒有待整理的筆記，也不是缺引入 ─→ 安靜結束
+       │   （missing_agents_md 本身不會觸發提醒）
+       │
+       └─ 至少符合一項 → 24 小時內提醒過？
+            │
+            ├─ 是 ─→ 安靜結束
+            │
+            └─ 否 → 記下提醒時間，再看符合哪一項
+                 ├─ 只有待整理的筆記 ─→ 只提醒筆記
+                 ├─ 只有缺引入 ───────→ 只提醒 CLAUDE.md
+                 └─ 兩項都有 ─────────→ 兩個提醒一起出現
+```
+
+**看到 `claude_md_missing_import` 之後**
+
+| 你的回覆 | 結果 |
 |---|---|
-| 同意 | agent 補上 `@AGENTS.md` |
-| 不同意或沒回答 | 不改檔；狀態沒變的話，24 小時後開 session 會再提醒 |
+| 明確同意 | agent 補上 `@AGENTS.md` |
+| 不同意或還沒回覆 | `CLAUDE.md` 維持原樣 |
 
 ## 實際檔案
 
-確認過的需求沒有列出預期檔案清單，所以下表只標出違反限制的檔案。`loom-workflow/` 簡寫為 `lw/`。
+確認的內容裡沒有預期檔案清單，所以這裡只標出違反限制或進入排除範圍的變更。沒有檔案進入排除範圍。
 
 | 動作 | 檔案 | 用途 | 實際改了什麼 |
 |---|---|---|---|
-| 修改 | `lw/skills/loom-memory/scripts/triage_host_memory.py` | 盤點腳本 | 新增狀態判定、`entry_file_status` 欄位和沒引入時的提醒 |
-| 修改 | `lw/skills/loom-memory/SKILL.md` | 給 agent 的指引 | 新增「先提醒，明確同意後才補」 |
-| 修改 | `lw/tests/loom-memory/test_triage_host_memory.py` | 盤點腳本的測試 | 新增 8 個測試：狀態、提醒、不改檔和 3 個邊界情況 |
-| 修改 | `lw/CHANGELOG.md` | 更新紀錄 | 新增 5.45.1 的說明 |
-| 修改 | `README.md` **⚠ 違反限制** | repo 首頁 | 只改 `loom-workflow` 的版號。它在 `loom-workflow` 之外，而限制是「僅修改 `loom-workflow` plugin」；原因是發版規範要求同步這裡的版號 |
-| 修改 | `lw/.claude-plugin/plugin.json`、`lw/README.md`、`lw/README.ja.md`、`lw/README.zh-TW.md`、`lw/tests/scripts/test_release_metadata.py` | 版號與版號測試 | 只有 5.45.0 → 5.45.1 |
-| 修改 | `lw/.codex-plugin/plugin.json`、`lw/package.json`、`lw/plugin.json` | 由同步腳本產生的設定檔 | 只有 5.45.0 → 5.45.1 |
-| 新增 | `docs/loom/intent/2026-12-25-loom-memory-entry-file-check.md`、`docs/loom/2026-12-25-loom-memory-entry-file-check/plan.md`、`docs/loom/2026-12-25-loom-memory-entry-file-check/attestation.json` | 這次變更的需求、計畫與審查紀錄 | 全新檔案；也在 `loom-workflow` 之外，是流程本身的紀錄 |
-| 刪除 | 無 | — | 沒有刪除任何檔案 |
+| 修改 | `loom-workflow/skills/loom-memory/scripts/triage_host_memory.py` | 盤點腳本，也是自動檢查的程式 | 新增入口檔判斷、JSON 欄位和缺引入的提醒 |
+| 修改 | `loom-workflow/skills/loom-memory/SKILL.md` | skill 指引 | 加一句：缺引入時先警告，確認後才補 `@AGENTS.md` |
+| 修改 | `loom-workflow/tests/loom-memory/test_triage_host_memory.py` | 盤點腳本的測試 | 新增 8 個測試：三種狀態、程式碼區塊與註解、提醒與不提醒、不改檔，以及 3 個邊界案例 |
+| 修改 | `loom-workflow/CHANGELOG.md` | 版本紀錄 | 新增 5.45.1 的說明 |
+| 修改 | `README.md`（repo 根目錄） | repo 總覽 | 兩處版號 5.45.0 → 5.45.1。⚠️ 超出「僅修改 `loom-workflow` plugin」的限制；原因：repo 的發版規則要求同步這裡的版號 |
+| 修改 | 只改版號：`loom-workflow/.claude-plugin/plugin.json`、`loom-workflow/README.md`、`loom-workflow/README.ja.md`、`loom-workflow/README.zh-TW.md`、`loom-workflow/tests/scripts/test_release_metadata.py`；由腳本產生：`loom-workflow/.codex-plugin/plugin.json`、`loom-workflow/package.json`、`loom-workflow/plugin.json` | 發佈資訊與版號測試 | 5.45.0 → 5.45.1 |
+| 新增 | `docs/loom/intent/2026-12-25-loom-memory-entry-file-check.md`、`docs/loom/2026-12-25-loom-memory-entry-file-check/plan.md`、`docs/loom/2026-12-25-loom-memory-entry-file-check/attestation.json` | 這次變更的需求、計畫與審查紀錄 | 新建。⚠️ 位置也在 `loom-workflow` 之外；它們是 loom 流程自己的紀錄，沒有另外記錄原因 |
+
+沒有刪除任何檔案。
 
 ## 完成條件
 
-這次沒有獨立的驗收測試，也沒有驗收報告。以下結果依據程式差異、自動測試和審查紀錄。
+這次沒有獨立驗收測試，也沒有驗收報告。以下結果是依程式碼差異、自動化測試和審查紀錄判斷的。
 
-| # | 條件 | 結果 | 依據 |
-|---|---|---|---|
-| 1 | 盤點結果能分辨三種狀態 | 達成 | 三種狀態都有測試；程式碼區塊和註解裡的範例不會被當成引入 |
-| 2 | `CLAUDE.md` 沒引入時，開 session 會明確提醒 | 達成 | 測試涵蓋有、沒有待盤點筆記兩種情況 |
-| 3 | 不自動改檔，同意後才協助補上 | 達成 | 測試確認執行前後 `CLAUDE.md`、`AGENTS.md` 不變，也不會被建立；指引已寫明要先同意 |
-| 4 | 測試全部通過，並同步版號 | 達成 | 完整測試套件通過；各處版號都是 5.45.1 |
+| 條件 | 結果 | 依據 |
+|---|---|---|
+| 1. JSON 能分辨三種狀態 | ⚠️ 部分達成：在 repo 根目錄執行時正確，從子目錄執行可能誤報 | 三種狀態都有測試並通過；子目錄的情況是從程式碼看出，沒有測試 |
+| 2. 缺引入時，自動檢查會提醒 | ⚠️ 部分達成：會提醒，但 24 小時內不重複，從子目錄開 session 也可能漏掉 | 提醒與 24 小時間隔有測試並通過；子目錄的情況同上 |
+| 3. 不自動改檔，確認後才補 | 達成：不會修改 `CLAUDE.md` 或建立 `AGENTS.md`；只在 repo 外記錄提醒時間 | 不改檔有測試並通過；「確認後才補」是 `SKILL.md` 的文字指引，沒有實際演練 |
+| 4. 測試通過並同步 patch 版號 | 達成 | 完整測試套件通過，版號都是 5.45.1 |
 
-## 合併前要知道的事
+## 合併前要知道
 
-- **可能誤報：** 只認整行單獨的 `@AGENTS.md`。我實際試過，`CLAUDE.md` 是指向 `AGENTS.md` 的符號連結、寫成 `@./AGENTS.md`，或寫在句子裡（`See @AGENTS.md here`），都會被判為沒引入。
-- **不能單獨關掉提醒：** 如果你刻意不引入，每隔 24 小時後開 session 仍會再提醒。
-- **提醒可能延後：** 它和筆記盤點共用 24 小時間隔，剛收過筆記提醒的 repo 要等間隔過了才會看到。
-- **只看開 session 時的資料夾：** 從子資料夾開啟時不會往上找根目錄，因此可能不提醒。
-- **對既有資料的影響：** 不會改動 repo 檔案或既有筆記，只會在本機快取記下提醒時間。
-- **未修的審查意見（1 項，不影響合併）：** 指引只寫「補上 `@AGENTS.md`」，沒有明說要補進 `CLAUDE.md`。
+- **可能誤報缺引入：** 只認得獨立一行的 `@AGENTS.md`。寫在句子裡（例如 `See @AGENTS.md`）或寫成 `@./AGENTS.md` 都會被當成沒引入；`CLAUDE.md` 若是指向 `AGENTS.md` 的連結檔，也會誤報。
+- **對既有資料的影響：** 不會改動現有的記憶筆記、`CLAUDE.md` 或 `AGENTS.md`。更新後，缺引入的 repo 即使沒有待整理的筆記，也會開始收到提醒。
+- **審查留下一個未修的小問題：** `SKILL.md` 只寫「補上 `@AGENTS.md`」，沒有寫明要補到 `CLAUDE.md`。審查者認為不影響合併。
+- **指引有一處沒跟上：** `SKILL.md` 仍寫著「有未整理的筆記時」才會自動觸發，沒提到缺引入也會觸發。
 
-## 你同意之後
+## 回答「接受」代表什麼
 
-我會合併這個 PR，並清掉這次變更的分支和工作資料夾。
+我會合併 PR #274，並清掉這次變更的分支和 worktree。
 
-你接受這個結果，並同意合併 PR #274 嗎？
+你接受這個結果，包含上面標 ⚠️ 的差異，並同意合併嗎？
 ~~~~
 
 ### result-2
@@ -683,131 +695,197 @@ agent 遇到多項彼此獨立的工作時，仍習慣只派一個 subagent 依�
 ~~~~markdown
 ## 結論
 
-PR 已開啟，檢查全部通過，正在等你決定是否合併：https://example.invalid/pull/1
+修改已完成，PR 已開啟，所有檢查都通過，正在等你決定能否合併：https://example.invalid/pull/1
 
-規則已經改好，但還沒有獨立驗收報告和審查證明，也沒有留下你要求的訊息試寫紀錄（完成條件第 9 條）。
+這次沒有獨立驗收報告，也沒有審查紀錄。下面的結果依據 git 差異、測試和試寫紀錄。
 
 ## 目的
 
-你不看 diff，而是靠開始前的確認訊息和完成後的結果說明做決定，但這兩則訊息可能漏掉完整流程，也沒有檔案清單。這次讓兩則訊息用一致的順序說明目的、前後對照、完整流程和檔案，讓你能直接對照當初要的和實際得到的。
+你不看 diff，靠「開始前的確認訊息」和「完成後的結果說明」做決定。但確認訊息可能漏掉流程，結果說明沒有固定格式，兩者也都沒有檔案清單。這次讓兩則訊息用一致的順序，寫出完整流程和檔案清單，你可以直接對照當初要的和實際得到的。
 
 ## 修改前後對照
 
-標示「※」的地方和你當初確認的內容不同，原因列在表格下方。
+「⚠ 不同」是和你確認的內容不一樣；「⚠ 未提」是當初確認時沒寫到的行為。沒有標記的都和確認內容一致。
 
-| 項目 | 修改前 | 修改後（實際完成） |
+**開始前的確認訊息**（除非註明，有沒有安裝 `loom-design` 都一樣）
+
+| 項目 | 修改前 | 修改後 |
 |---|---|---|
-| 確認訊息的流程說明 | 前後對照表已呈現流程時可以省略；沒安裝 `loom-design` 時，只在有用或你要求時才畫 | 只要有判斷或迴圈就說明完整流程，每個分支都有條件和結果；兩種安裝方式都適用 |
-| 確認訊息的檔案清單 | 沒有，規則還要求盡量不寫檔案 | 列出預計新增、修改、刪除的檔案、用途和這次的內容，並標明是預計；需求檔保存同一份 |
-| 確認訊息的結尾 | 授權範圍寫在前段，後面還可能有其他事項 | ※1 授權範圍移到最後，並以請你確認的問題結尾 |
-| 結果說明的格式 | 只要求說明結果並附上驗收報告 | 固定依八個部分說明，沒有內容的部分省略 |
-| 結果說明的檔案清單 | 沒有要求 | 依 git 差異列出所有檔案，和預計不同的標明原因；※2 開發紀錄也可以合併成一列 |
-| 沒有驗收報告時 | 沒有說明怎麼寫 | ※3 仍逐條列出結果和依據，並寫明沒有獨立驗收 |
-| 事先要求做到合併 | 不再多問，報告列出各步驟的結果 | 不再多問，報告另外包含第 2 到第 7 部分；※4 先前的提問已說明過的，不再重複 |
-| PR 內文 | 九個標題，各自撰寫 | 九個標題不變；目的、對照、流程和檔案清單改用結果說明的內容 |
-| 規則的寫作順序 | 部分規則寫在需要它的步驟之後 | ※5 這次改到的說明檔中，規則移到需要它的步驟之前 |
+| 流程 | 前後對照表看得出流程就可以省略；沒安裝 `loom-design` 時，覺得有用或你要求才畫 | 有判斷或迴圈就寫完整流程，每個分支都有條件和結果，對照表不能取代 |
+| 太長的流程圖 | 有安裝時以約七格為限；沒安裝時沒有規定 | ⚠ 未提：可以拆成幾張有名稱的圖，但分支都要保留。原因：試寫後補上 |
+| 檔案清單 | 沒有，而且要求盡量不寫檔案 | 列出預計新增、修改、刪除的檔案、用途和改動，標明是預計，需求檔存同一份 |
+| 清單的合併列 | 沒有 | ⚠ 未提：需求、計畫、審查等紀錄，以及只改版號或由程式產生的檔案，可以合併成一列並寫出全部檔名。原因：試寫後補上 |
+| 清單以外的檔案路徑 | 盡量不寫 | ⚠ 不同：確認的檔案清單寫「移除盡量不寫檔案的規則」，實際上清單以外仍盡量不寫。沒有記錄原因 |
+| agent 自己補的內容 | 有安裝時標在表格或一句話裡；沒安裝時沒有規定 | ⚠ 未提：兩種情況都要標「agent 補充，請確認」，也可以標在流程圖裡。原因：試寫發現缺口 |
+| 查舊決定的時機（沒安裝時） | 寫訊息前才查 | ⚠ 未提：列預計檔案之前就查，因為舊決定可能改變清單。原因：試寫發現順序錯誤 |
+| 「回答『對』代表什麼」的位置 | 後面還可能接其他問題 | ⚠ 未提：固定放在最後，並以詢問你是否同意的問句結尾。原因：試寫發現其他事項會落在授權說明之後 |
 
-- **※1、※2、※3：** 請新的 agent 試用規則時，發現這些內容沒有固定的位置、來源或順序，所以補上。
-- **※4：** 沒有記錄原因。
-- **※5：** 計畫記錄這是你指定的要求，沿用 PR #277 的標準。
+**完成後的結果說明**
+
+| 項目 | 修改前 | 修改後 |
+|---|---|---|
+| 請你接受結果的訊息 | 只要求說明結果，有驗收報告就附上 | 固定八個部分依序寫，沒有內容的省略 |
+| 檔案清單 | 沒有 | 從 git 取得，涵蓋分支動到的每個檔案；和預計不同的標明原因 |
+| 和確認內容的差異 | 沒有要求標明 | 逐項標明。⚠ 未提：範圍也包括限制和不做的事，以及確認時沒寫到的行為。原因：試寫時漏標 |
+| 缺少資料時 | 沒有規定 | ⚠ 未提：沒有驗收報告、預計清單或差異原因時，要直接說沒有，不能編造。原因：試寫發現缺口 |
+| 你事先要求做到合併 | 完成報告只列各步驟的結果 | 不多問，完成報告加上第 2 到第 7 項。⚠ 不同：若先前請你接受時已就同一份內容說明過，就不再重複；沒有記錄原因 |
+| 「可以」代表什麼 | 沒有要求說明 | 說明會合併並清理分支。⚠ 未提：你要求保留工作目錄和分支時，改為說明會保留；沒有記錄原因 |
+| PR 內文 | 九個標題，各段自行撰寫 | 九個標題不變，相關段落使用同一份目的、前後對照、流程和檔案清單 |
+
+**兩邊共同的規則**
+
+| 項目 | 修改前 | 修改後 |
+|---|---|---|
+| 需求檔能不能放檔案清單 | 不行，一律放在計畫 | ⚠ 未提：開放放一份整體的預計清單；各項工作的檔案仍放在計畫。原因：不改就和新規則衝突 |
+| 規則文字的順序 | 有些規則寫在要用到它的步驟之後 | ⚠ 未提：這次改到的說明都改成先寫規則、再寫步驟。原因：你在確認後要求，已記在計畫裡 |
+| `loom-code` 版號 | 3.130.0 | ⚠ 不同：確認時寫 3.130.0，實際是 3.131.0。原因：3.130.0 已被另一個變更使用 |
 
 ## 怎麼運作
 
+**圖 1：開始前的確認**
+
 ```text
-圖一：從確認到合併
-
- [1] 送出確認訊息：完整流程、預計的檔案
-  ├─ 你要求修改 ──→ 改寫後重新送出 [1]
-  │ 你回答「對」
+你提出需求
+  │
   ▼
- [2] 實作、審查、開 PR、等檢查結果
-  ├─ 檢查沒通過 ──→ 修正後重做 [2]；無法排除就停下回報
-  │ 通過
-  ▼
- [3] 你已經事先要求做到合併嗎？
-  ├─ 沒有，或附帶流程無法自行檢查的條件 ──→ 到 [5]
-  │ 有
-  ▼
- [4] 有必須由你決定的事嗎？
-  │  （例如影響既有資料，或未決問題關係到完成條件）
-  ├─ 有 ──→ 到 [5]
-  └─ 沒有 → 先整理報告內容，再合併並清理分支
-            → 完成報告：各步驟結果，加上第 2 到第 7 部分（結束）
-
- [5] 送出結果說明：第 1 到第 8 部分，最後詢問能否合併
-  ├─ 你要求修改 ──→ 回到 [2]
-  └─ 你回答「可以」→ 合併並清理分支；你要求保留時就留著
-                     → 簡短回報，不重複結果說明（結束）
+必要的事都清楚了嗎？
+  ├─ 否 → 繼續問你，還不請你確認 → 回到這個判斷
+  └─ 是
+      ▼
+依儲存庫現況查出目前行為和預計檔案，寫目的和前後對照
+      ▼
+做出來的行為有判斷或迴圈嗎？
+  ├─ 沒有 ───────────────→ 省略流程
+  ├─ 只有一層判斷 ───────→ 用表格寫出每個分支
+  └─ 兩層以上，或有迴圈 ─→ 用文字流程圖寫出每個分支
+      ▼（三種都接著往下）
+列出預計檔案、完成條件、其他要你知道或決定的事，最後問你
+      ▼
+你的回答
+  ├─ 要修改 ─────────────→ 改內容，重新請你確認
+  ├─ 對，但不要自動開 PR → 開始實作，不自動開 PR
+  └─ 對 ─────────────────→ 開始實作，審查和檢查通過後開 PR
+      ▼
+實作時，檔案和預計的不同嗎？
+  ├─ 相同 ───────────────→ 照常完成
+  └─ 不同 → 你得到的結果也改變嗎？
+              ├─ 沒有 → 不用重新確認，在結果說明標明原因
+              └─ 有 ──→ 重新請你確認
 ```
 
-撰寫訊息時，各部分依下表決定寫法。前兩類適用於兩種訊息，其餘只適用於結果說明。
+**圖 2：完成後到合併**
 
-| 判斷 | 情況 | 寫法 |
+```text
+實作完成，PR 已開啟
+  │
+  ▼
+檢查都通過了嗎？
+  ├─ 否 → 修得好嗎？
+  │         ├─ 可以 → 修正後重新檢查
+  │         └─ 不行 → 停下，告訴你卡在哪裡、需要你決定什麼
+  └─ 是
+      ▼
+你已經要求做到合併了嗎？
+  ├─ 沒有 ──────────────────────────→ 請你接受結果（接圖 3）
+  ├─ 有，但附了我無法檢查的條件 ────→ 請你接受結果（接圖 3）
+  │   （例如「等某人看過再合併」）
+  ├─ 只要求做一部分，或說先不要合併 → 不合併
+  ├─ 看不出是不是要合併 → 先問一次要不要合併
+  │         ├─ 要 ──→ 視為已要求，接「已要求」
+  │         └─ 不要 → 不合併
+  └─ 已要求 → 有必須由你決定的事嗎？
+              （例如影響既有資料、有畫面流程要看、
+                待決問題牽涉完成條件或會造成損害）
+              ├─ 有 ──→ 請你接受結果，列出所有未決事項（接圖 3）
+              └─ 沒有 → 不多問，直接合併（接圖 4）
+```
+
+**圖 3：請你接受結果**
+
+```text
+依序寫：結論、目的、前後對照、怎麼運作、實際檔案、
+        完成條件的結果、合併前要知道的事、「可以」代表什麼
+  │
+  ▼
+你的回答
+  ├─ 要修改 → 修改後重新審查和檢查，回到圖 2
+  └─ 可以 ──→ 合併（接圖 4）
+```
+
+**圖 4：合併之後**
+
+```text
+合併
+  │
+  ▼
+你要求保留工作目錄嗎？
+  ├─ 是 → 保留工作目錄和分支
+  └─ 否 → 清理工作目錄和分支
+      ▼（兩種都接著往下）
+合併的這份內容，先前請你接受時已經說明過了嗎？
+  ├─ 是 → 只回報合併和清理的結果
+  └─ 否 → 另外說明第 2 到第 7 項，不再問問題
+```
+
+**寫結果說明時的判斷**
+
+| 情況 | 是 | 否 |
 |---|---|---|
-| 行為有沒有分支 | 沒有 | 省略流程說明 |
-| | 只有一層判斷 | 用表格 |
-| | 兩層以上的判斷，或有迴圈 | 用文字流程圖；太長就拆成幾張，但保留每個分支。PR 內文改用 Mermaid |
-| 有沒有刪除檔案 | 有 | 列出檔案 |
-| | 沒有 | 寫明沒有刪除 |
-| 行為和當初確認的是否相同 | 相同 | 不另外標示 |
-| | 不同 | 標明差異和原因；沒有紀錄時寫明沒有記錄原因 |
-| 需求檔有沒有預計的檔案清單 | 有 | 逐一比對，不同的標明原因，預計要改卻沒動的也算 |
-| | 沒有 | 寫明當初沒有確認清單，不標差異 |
-| 有沒有驗收報告 | 有 | 依報告列出每條結果，並附上報告 |
-| | 沒有 | 列出每條結果和依據，並寫明沒有獨立驗收 |
+| 做出來的行為有判斷或迴圈 | 寫完整流程，做法和圖 1 相同；PR 內文改用 Mermaid | 省略流程 |
+| 需求檔有預計檔案清單 | 逐一對照，不同的標明原因 | 說明當初沒有確認清單，只標出違反限制或屬於不做範圍的改動 |
+| 差異有記錄原因 | 寫出原因 | 說明沒有記錄原因 |
+| 有獨立驗收報告 | 依報告列出結果，並附上報告 | 仍逐條列出結果和依據，並說明沒有獨立驗收 |
 
-## 實際的檔案
+## 實際的檔案清單
 
-依 git 差異，這個分支共動到 32 個檔案：新增 3 個，修改 29 個，沒有刪除或改名。標示「※」的地方和預計清單不同。
+共 36 個檔案：新增 4 個，修改 32 個，沒有刪除。沒有檔案改動違反限制，或屬於「不做的事」。
 
-| 動作 | 檔案 | 用途 | 實際改動 |
-|---|---|---|---|
-| 新增 | `loom-code/skills/ship/references/result-message.md` | 結果說明的格式 | 規定要先收集哪些資料，以及八個部分的順序和寫法 |
-| 修改 | `loom-code/skills/ship/SKILL.md` | `ship` 的入口 | 指向新的格式檔。※ 另外把程序表移到授權規則之後，並提前判斷你是否已要求合併；原因是※5 的順序要求 |
-| 修改 | `loom-code/skills/ship/references/land.md` | 詢問能否合併和執行合併的程序 | 改用新格式說明結果。※ 另外依執行順序重排並分段；原因同上 |
-| 修改 | `loom-code/skills/ship/references/close-out.md` | 事先要求做到合併時的程序 | 完成報告加入第 2 到第 7 部分，並在合併前先整理內容。※ 另外把停止和修復規則移到步驟之前；原因同上 |
-| 修改 | `loom-code/skills/ship/references/draft.md` | PR 內文的寫法 | 使用同一份目的、對照、流程和檔案清單。※ 另外把撰寫規則移到標題範本之前；原因同上 |
-| 修改 | `loom-code/skills/write-plan/references/confirm-intent.md` | 沒安裝 `loom-design` 時的確認訊息規則 | 加入完整流程和預計檔案清單。※ 另外重排規則，並把授權範圍移到最後；原因是※1 和※5 |
-| 修改 | `loom-design/skills/capture-intent/references/confirmation-ready-template.md` | 確認訊息的格式 | 強化流程規則，加入預計檔案清單；「不寫檔案」的規則不再適用於這份清單。※ 另外重排規則，並把授權範圍移到最後；原因同上 |
-| 修改 | `loom-design/skills/capture-intent/SKILL.md` | `capture-intent` 的入口 | 允許需求檔保存預計檔案清單。※ 另外重排規則，並把授權範圍移到最後；原因同上 |
-| 修改 | `loom-code/contract/manifest.yaml` | 各種文件可以寫什麼的規定 | ※ 不在預計清單內。原規定不准需求檔列檔案，因此改為允許一份整體的預計清單 |
-| 修改 | `loom-code/tests/test_ship_station_text.py` | `ship` 規則的測試 | 新增兩項測試，檢查結果說明的順序和三處用法 |
-| 修改 | `loom-code/tests/test_simplified_station_text.py` | loom-code 規則文字的測試 | 新增兩項測試，檢查沒安裝 `loom-design` 時的流程和檔案清單，以及需求檔可列清單 |
-| 修改 | `loom-design/tests/spec/test_capture_intent_contract.py` | `capture-intent` 規則的測試 | 新增一項測試，檢查流程、檔案清單和訊息順序；同時更新版號 |
-| 修改 | `loom-code/CHANGELOG.md` | loom-code 的更新紀錄 | 新增 3.131.0 的說明 |
-| 修改 | `loom-design/CHANGELOG.md` | loom-design 的更新紀錄 | 新增 2.40.0 的說明 |
-| 修改（只改版號） | `README.md`、`loom-code/.claude-plugin/plugin.json`、`loom-code/README.md`、`loom-code/README.ja.md`、`loom-code/README.zh-TW.md`、`loom-code/tests/test_write_plan_station_text.py`、`loom-design/.claude-plugin/plugin.json`、`loom-design/README.md`、`loom-design/README.ja.md`、`loom-design/README.zh-TW.md` | 版號、說明文件和版號測試 | `loom-design` 是 2.40.0。※ `loom-code` 原本預計 3.130.0，但該版號已由另一項變更使用，所以改為 3.131.0 |
-| 修改（程式同步產生） | `loom-code/.codex-plugin/plugin.json`、`loom-code/plugin.json`、`loom-code/package.json`、`loom-design/.codex-plugin/plugin.json`、`loom-design/plugin.json`、`loom-design/package.json` | 其他環境使用的版號檔 | 同步上列版號 |
-| 新增 | `docs/loom/intent/2026-12-26-confirmation-and-ship-messages-show-flow-and-files.md`、`docs/loom/2026-12-26-confirmation-and-ship-messages-show-flow-and-files/plan.md` | 這次變更的需求和計畫 | 記錄確認的內容和工作安排。※ 原本預計也有驗收和審查紀錄，但分支上沒有，也沒有記錄原因 |
-| 刪除 | 無 | | |
+| 動作 | 檔案 | 用途 | 實際改動 | 和預計清單的差異 |
+|---|---|---|---|---|
+| 新增 | `loom-code/skills/ship/references/result-message.md` | 結果說明的格式 | 規定如何蒐集資料，以及八個部分的順序和寫法 | 無 |
+| 新增 | `docs/loom/intent/2026-12-26-confirmation-and-ship-messages-show-flow-and-files.md`、`docs/loom/2026-12-26-confirmation-and-ship-messages-show-flow-and-files/plan.md`、`docs/loom/2026-12-26-confirmation-and-ship-messages-show-flow-and-files/evidence/message-trials.md` | 這次變更的紀錄 | 需求、計畫、六則試寫訊息和每輪發現的問題 | ⚠ 多了試寫紀錄，用來證明第 9 條；預計的驗收和審查紀錄沒有產生，沒有記錄原因 |
+| 修改 | `loom-code/skills/ship/SKILL.md` | `ship` 的入口 | 指向新格式；先判斷你是否已要求合併；程序表移到授權說明之後 | ⚠ 多了順序調整，原因是你的順序要求 |
+| 修改 | `loom-code/skills/ship/references/land.md` | 詢問能否合併和合併的程序 | 依新格式請你接受結果；分成判斷要求、說明結果、合併三段 | ⚠ 多了順序調整，原因同上 |
+| 修改 | `loom-code/skills/ship/references/close-out.md` | 你事先要求做到合併時的程序 | 完成報告加入第 2 到第 7 項，合併前先蒐集內容；中途停下時也用新格式；停止條件移到步驟之前 | ⚠ 多了順序調整，原因同上 |
+| 修改 | `loom-code/skills/ship/references/draft.md` | PR 內文的寫法 | 使用同一份目的、對照、流程和檔案清單；規則移到九個標題之前 | ⚠ 多了順序調整，原因同上 |
+| 修改 | `loom-code/skills/write-plan/references/confirm-intent.md` | 沒安裝 `loom-design` 時的確認訊息規則 | 加入完整流程、預計檔案清單、標示 agent 補充的內容；授權說明移到最後 | ⚠ 多了標示規則和順序調整，原因是試寫發現缺口和你的順序要求 |
+| 修改 | `loom-design/skills/capture-intent/references/confirmation-ready-template.md` | 有安裝時的確認訊息格式 | 流程不能省略，加入預計檔案清單，先列出動筆前要查清楚的事 | ⚠ 清單以外仍盡量不寫檔案路徑，沒有記錄原因；另有順序調整，原因同上 |
+| 修改 | `loom-design/skills/capture-intent/SKILL.md` | `capture-intent` 的入口 | 需求檔保存預計檔案清單；規則移到步驟之前；授權說明移到最後 | ⚠ 多了順序調整，原因是試寫發現缺口和你的順序要求 |
+| 修改 | `loom-code/contract/manifest.yaml` | 規定各種文件能放什麼 | 允許需求檔放一份整體的預計檔案清單 | ⚠ 不在預計清單。原因：原規則要求檔案清單一律放在計畫，會和新規則衝突 |
+| 修改 | `loom-code/contract/templates/intent.md`、`loom-code/skills/write-plan/references/intent.md`、`loom-design/skills/capture-intent/templates/intent.md` | 需求檔範本，三份內容相同 | 「預期結果」的提示加入預計檔案清單 | ⚠ 不在預計清單。原因：對抗測試發現原提示和新規則矛盾 |
+| 修改 | `loom-code/tests/test_ship_station_text.py`、`loom-code/tests/test_simplified_station_text.py` | 防止規則被改掉 | 新增結果格式、流程、檔案清單和順序的檢查 | 無，檔名原本就留到計畫階段決定 |
+| 修改 | `loom-design/tests/spec/test_capture_intent_contract.py` | 防止規則被改掉，並檢查版號 | 新增確認訊息的檢查，版號改為 2.40.0 | 無，同上 |
+| 修改 | `loom-code/CHANGELOG.md`、`loom-design/CHANGELOG.md` | 更新紀錄 | 各加一段這次的變更 | ⚠ `loom-code` 是 3.131.0，不是 3.130.0。原因：3.130.0 已被使用 |
+| 修改（只改版號，部分由程式同步） | `README.md`；`loom-code/.claude-plugin/plugin.json`、`loom-code/.codex-plugin/plugin.json`、`loom-code/plugin.json`、`loom-code/package.json`、`loom-code/README.md`、`loom-code/README.ja.md`、`loom-code/README.zh-TW.md`、`loom-code/tests/test_write_plan_station_text.py`；`loom-design/.claude-plugin/plugin.json`、`loom-design/.codex-plugin/plugin.json`、`loom-design/plugin.json`、`loom-design/package.json`、`loom-design/README.md`、`loom-design/README.ja.md`、`loom-design/README.zh-TW.md` | 讓已安裝的副本收到更新 | `loom-code` 3.131.0、`loom-design` 2.40.0 | ⚠ `loom-code` 的版號不同，原因同上 |
 
 ## 完成條件的結果
 
-這次沒有獨立驗收。以下結果的依據是分支上的實際內容和 PR 檢查；第 1 到第 8 條只能確認規則已經寫好，不能確認 agent 每次都會照做。
+這次沒有獨立驗收。以下是我依規則文字、測試和試寫紀錄做的判斷；測試檢查的是規則有沒有寫對，不是實際訊息寫得好不好。我在本機跑了四個相關測試檔，127 項全部通過。
 
 | # | 完成條件 | 結果 | 依據 |
 |---|---|---|---|
-| 9 | 請沒看過討論的 agent 試寫至少三則確認訊息和三則結果說明，兩種都至少一則包含多層判斷，每則都符合規則且和儲存庫紀錄一致 | **未確認** | 提交紀錄提到曾請新的 agent 試用並修正問題，但沒有記下則數和逐則結果；計畫中的試寫紀錄檔也不存在 |
-| 1 | 兩種訊息都說明完整流程，不用對照表代替 | 規則已完成 | 三份格式說明都有這條規則，並有測試檢查 |
-| 2 | 確認訊息和需求檔列出預計的檔案，並標明是預計 | 規則已完成 | 規則已寫入，並有測試檢查 |
-| 3 | 第 1、2 條對確認訊息的要求，有沒有安裝 `loom-design` 都適用 | 規則已完成 | 兩邊各有規則和測試 |
-| 4 | 結果說明依序包含八個部分，沒有內容就省略 | 規則已完成 | 新的格式檔，並有測試檢查順序 |
-| 5 | 檔案清單涵蓋所有檔案，和預計不同的標明原因 | 規則已完成 | 格式檔規定從 git 取得清單；沒有程式檢查清單是否正確，這是當初排除的範圍 |
-| 6 | 實際行為和確認內容不同時標明 | 規則已完成 | 格式檔已有規定，並有測試檢查 |
-| 7 | 事先要求做到合併時不多問，報告包含同樣的內容 | 規則已完成 | 程序已更新，並有測試檢查；還沒有實際執行的紀錄 |
-| 8 | PR 內文九個標題不變，並使用相同內容 | 規則已完成 | 測試確認九個標題相同；PR 檢查通過 |
-| 10 | 完整測試通過，版號、CHANGELOG 和 README 一致 | 成立 | PR 檢查全部通過，包含兩個 plugin 的版號測試；分支上沒有另外執行完整測試的紀錄 |
+| 9 | 六則試寫都符合規則，內容和紀錄一致 | **部分成立** | 已有三則確認訊息和三則結果說明，都包含多層判斷，三則結果說明的檔案清單也用程式核對過。但其中三則是依較早版本的規則寫的，最後一次規則修正後也沒有重新試寫；紀錄也沒有逐則寫出是否符合最終規則 |
+| 1 | 兩種訊息都寫完整流程 | 成立 | 規則文字、測試、試寫 |
+| 2 | 確認訊息和需求檔列出預計檔案 | 成立 | 規則文字、測試、試寫；這次的需求檔也有清單 |
+| 3 | 有沒有安裝 `loom-design` 都適用 | 成立 | 兩份規則各有測試；兩種情況都有試寫 |
+| 4 | 請你接受結果時依序寫八個部分 | 成立 | 規則文字、順序測試、試寫 |
+| 5 | 檔案清單沒有遺漏或多列，差異有原因 | 成立 | 規則要求從 git 取得；三則試寫沒有遺漏 |
+| 6 | 標明和確認內容的差異 | 成立 | 規則文字、測試；試寫發現的漏標已補規則 |
+| 7 | 事先要求合併時不多問，報告內容相同 | 成立，但沒有試寫過 | 規則文字、測試；若同一份內容已說明過，就不重複 |
+| 8 | PR 九個標題不變，內容使用同一份資料 | 成立，但沒有試寫過 PR 內文 | 測試比對九個標題，PR 檢查通過 |
+| 10 | 完整測試通過，版號和文件一致 | 成立 | PR 檢查全部通過；版號一致由測試確認。我沒有在本機跑完整測試 |
 
 ## 合併前要知道的事
 
-- **還沒有審查證明。** 分支上沒有收尾審查的紀錄，所以我無法確認是否有未修改的審查意見；提交紀錄也沒有提到。
-- **訊息會變長。** 流程和檔案都要寫出來，因此規則允許省略空的部分，並合併版號檔、同步產生的檔案和開發紀錄。
-- **兩份確認訊息規則要一起維護。** 兩個 plugin 可以分開安裝，所以各有一份。兩邊的測試會檢查相同的重點，但不會逐字比對。
-- **不影響既有資料。** 這次只改說明文字、規定、測試和版號，不會改寫以前的需求檔或 PR。
+- **沒有審查紀錄：** 我無法列出審查意見，也不能保證沒有未修改的意見。commit 中記錄的問題都已修正。
+- **沒有程式會檢查訊息：** 規則靠 agent 照做，訊息漏寫流程或檔案時不會被自動擋下。新增檢查程式原本就在這次的範圍外。
+- **訊息會變長：** 空的部分會省略，紀錄、版號和程式產生的檔案可以合併成一列。
+- **規則有兩份：** 有沒有安裝 `loom-design` 各用一份，以後可能改得不一致；目前兩邊的測試檢查相同的重點。
+- **既有資料：** 不會改動。以前的需求檔沒有預計檔案清單，之後的結果說明會直接寫明沒有確認過清單。
 
 ## 回答「可以」代表什麼
 
-我會在目前沒有獨立驗收和審查證明的情況下合併這個 PR，並清理分支。如果想先補齊試寫紀錄、驗收和審查，請告訴我，我會先完成再請你決定。
+我會在沒有獨立驗收報告和審查紀錄的情況下合併這個 PR，並清理它的分支和工作目錄。想保留工作目錄和分支，請一起告訴我。
 
-可以合併嗎？
+你接受這個結果，可以合併嗎？
 ~~~~
