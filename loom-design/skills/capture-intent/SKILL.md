@@ -93,8 +93,8 @@ scope dimensions, or guarantees.
 
 Any section may use a Markdown table or a Mermaid `flowchart` when it reads more
 easily. Acceptance stays a numbered list, a diagram in any section shows no UI
-reactions or state transitions, and a product Problem's Mermaid node ids hold no
-identifiers either. In chat, show text tables or text diagrams, not Mermaid.
+reactions or state transitions beyond the Proposed outcome's flow, and a product
+Problem's Mermaid node ids hold no identifiers either. In chat, show text tables or text diagrams, not Mermaid.
 
 <!-- gate: capture-intent.product-problem-plain-words -->
 **A product Problem section is written in plain words only.** No file
@@ -134,8 +134,8 @@ settled", the expected files included. Then write
   file list, or fix.
 - **Proposed outcome** — a connected description of the purpose and of how the
   result behaves for the user, every branch with its condition, result and
-  reason; include the expected file list, which Step 4's altitude pass keeps;
-  no other implementation design.
+  reason; include the expected file list, and Step 4's altitude pass keeps both
+  the flow and the list; no other implementation design.
 - **Acceptance** — numbered observable delivery outcomes that acceptance
   testing in a clean environment can decide pass or fail; no value claim,
   scenario, test step, UI placement, architecture, or task split. "The code is
@@ -177,8 +177,8 @@ For `kind: product` only, follow "Product principles" in
 
 <!-- gate: capture-intent.no-confirmed-without-restatement -->
 2. Make one altitude pass over the draft: **Keep, neutralize, defer, reopen, or
-   delete**. Defer behaviour to spec and method to plan; delete unsupported
-   detail. The pass creates no fields, IDs, requirements, scenarios, or product
+   delete**. Defer behaviour beyond the Proposed outcome's flow to spec and method
+   to plan; delete unsupported detail. The pass creates no fields, IDs, requirements, scenarios, or product
    behaviour.
 <!-- /gate -->
 

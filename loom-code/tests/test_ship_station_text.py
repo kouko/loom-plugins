@@ -205,6 +205,13 @@ def test_result_message_gathers_from_git_then_writes_the_parts_in_order() -> Non
                    "behaviour the confirmation left out")
     assert affirms(prose, "Mark", "difference from the expected list", "reason")
     assert affirms(prose, "confirmed is", "Proposed outcome, Acceptance, Constraints and Out of scope")
+    assert affirms(prose, "When `docs/loom/<change-id>/spec.md` exists, read it", "Requirements and UI flows",
+                   "carried details", "user-decided Design decision lines")
+    assert "An agent-decided line is not something the user confirmed." in prose
+    assert affirms(prose, "include", "user-decided lines in the plan's Risks")
+    assert affirms(prose, "Include", "later requirement change by the user")
+    assert ("The message accounts for every path it prints, both paths of a rename included, "
+            "and for no other.") in prose
     assert ("no list was confirmed and mark only the file changes that break a Constraint "
             "or enter Out of scope.") in prose
     assert affirms(prose, "list", "findings left unfixed", "attestation", "reviewers' results",
@@ -234,7 +241,12 @@ def test_ship_procedures_use_the_result_format_in_working_order() -> None:
     shown = "an acceptance question already showed them for the content being merged"
     assert f"unless {shown}" in report
     assert f"only when {shown}" in " ".join(_result_message().split())
-    sections = re.findall(r"^## (?!2\.)(.+)$", _procedure("draft"), re.M)
+    draft = _procedure("draft")
+    assert affirms(" ".join(draft.split()), "use its parts 2 to 5", "headings below name them")
+    bodies = dict(re.findall(r"^## (.+)\n<([^>]+)>", draft, re.M))
+    assert "the actual-files table" in bodies["Implementation"]
+    assert "before and after, then how it works" in bodies["Behaviour change"]
+    sections = re.findall(r"^## (?!2\.)(.+)$", draft, re.M)
     assert tuple(sections) == CONTEXTUAL_PR_HEADINGS
 
 

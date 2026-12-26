@@ -112,7 +112,7 @@ artifacts:           # per-change AND standing artifact charters (§2a); fields 
         - "Open questions"
         - "Material user-outcome or scope choices remain open; only non-material unsupported detail is deleted"
       must_not:
-        - {kind: "requirement-level behaviour", goes_to: spec}
+        - {kind: "requirement-level behaviour (the confirmed flow of the result is allowed)", goes_to: spec}
         - {kind: "task split or per-task files (one estimated file list for the whole change is allowed)", goes_to: plan}
         - {kind: "design rationale",             goes_to: spec}
         - {kind: "verification history",         goes_to: attestation}

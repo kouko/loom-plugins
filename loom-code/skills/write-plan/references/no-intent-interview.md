@@ -16,9 +16,9 @@ When you write the intent, apply the intent-writing rules in
   is done; write the file yourself from their answers. A feature or
   bug-fix request already describes the change: run the short interview
   and write the file; offer the template path only when the user asks for
-  it. Keep it short — an
-  engineering intent is normally three to five lines, and writing it by
-  hand beats interviewing. The user never hand-writes the file. When you
+  it. Keep the prose
+  short — an engineering intent normally needs a few lines, plus the flow and
+  the expected file list, and writing it by hand beats interviewing. The user never hand-writes the file. When you
   write it, `## Open questions` must be non-empty — the checker requires
   the section to have content, so with nothing open write exactly `- none`
   under the heading rather than leaving it blank.

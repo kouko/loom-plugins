@@ -160,7 +160,8 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
     for removed in ("Only if the before/after", "Never repeat what", "Leave out files"):
         assert removed not in template, removed
     outcome = _flat(_text()).split("- **Proposed outcome**", 1)[1].split("- **Acceptance**", 1)[0]
-    assert affirms(outcome, "include", "expected file list", "altitude pass keeps")
+    assert affirms(outcome, "include", "expected file list", "altitude pass keeps both the flow and the list;")
+    assert "Defer behaviour beyond the Proposed outcome's flow to spec" in _flat(_section(_text(), STEP_4))
     assert "read `references/confirmation-ready-template.md`" in _flat(_section(_text(), "## Step 1 — Interview"))
 
 
