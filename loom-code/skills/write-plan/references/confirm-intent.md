@@ -75,6 +75,7 @@ the intent must remain `open`.
 - Mark what you added rather than the user `(agent added - confirm)`, written in
   the user's language, in the table, the flowchart or one short sentence; never
   present an inference as the user's words.
+- Follow the existing visualization skill when available.
 
 **Every question in the message must be one of three types, or the
 consequence form for an unresolved user outcome or authorization**, and you check the list before
@@ -103,10 +104,9 @@ not stop twice.
    guarantees; do not infer unspecified restrictions from goals or examples. For
    example, "results may differ" does not mean "the method cannot change"; do
    not copy example facts. Preserve supplied ordering and conditions that affect
-   acceptance. Keep sections proportionate and avoid repetition. Follow the
-   existing visualization skill when available. Outside the expected files, avoid
-   paths, identifiers, and mechanism names unless needed to understand the
-   request.
+   acceptance. Keep sections proportionate and avoid repetition. Outside the
+   expected files, avoid paths, identifiers, and mechanism names unless needed to
+   understand the request.
 
    Cover what is needed in the user's plain language, in this order, omitting
    empty parts:

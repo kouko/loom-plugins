@@ -201,7 +201,8 @@ def test_result_message_gathers_from_git_then_writes_the_parts_in_order() -> Non
     assert not affirms(prose.replace("explain the complete", "do not explain the complete"), *flow)
     assert "The before/after comparison never replaces this." in prose
     assert "...HEAD" in prose and " -M " in prose
-    assert affirms(prose, "Mark", "difference from the confirmed behaviour")
+    assert affirms(prose, "Mark", "difference from the confirmed behaviour",
+                   "behaviour the confirmation left out")
     assert affirms(prose, "Mark", "difference from the expected list", "reason")
     assert affirms(prose, "confirmed is", "Proposed outcome, Acceptance, Constraints and Out of scope")
     assert ("no list was confirmed and mark only the file changes that break a Constraint "

@@ -128,7 +128,7 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     """Without loom-design the message keeps the same flow and file rules."""
     prose = " ".join(PLAN_CONFIRM.split())
     parts = ("**Earlier decisions.**", "**Expected file list.**", "Proposed outcome holds",
-             "(agent added - confirm)", "Compose **one message**",
+             "(agent added - confirm)", "existing visualization skill", "Compose **one message**",
              "**Purpose.**", "**Before and after.**", "**How it will work.**",
              "**Expected files.**", "**Scope and acceptance.**", "**The engineering one-way doors",
              "**The carried details", "**What the user is confirming.**")

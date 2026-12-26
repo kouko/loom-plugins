@@ -49,8 +49,9 @@ parts:
 2. **Purpose.** Two or three sentences: the original problem and what this
    change does about it.
 3. **Before and after.** What was actually delivered, as a table or text frames.
-   Mark each difference from the confirmed behaviour. For something new, show
-   only the after and say that nothing existed before.
+   Mark each difference from the confirmed behaviour, including delivered
+   behaviour the confirmation left out. For something new, show only the after
+   and say that nothing existed before.
 4. **How it works.** Whenever the resulting behaviour has a decision or a loop,
    explain the complete logic from start to end, every branch with its condition
    and its result. The before/after comparison never replaces this. Two or more
