@@ -1,53 +1,50 @@
 # Message trials (Acceptance 9)
 
-Three fresh agents, none of which had seen the discussion or taken part in the
-change, each wrote one confirmation message and one result message from the rule
-texts alone. Two rounds were run; the second used the rules as fixed after the
-first, at `7b404a6b1`, and its six messages are kept in full below.
+Fresh agents that had not seen the discussion or taken part in the change wrote
+confirmation and result messages from the rule texts alone. The last version of
+each message is kept in full below.
 
-| Message | Written from | Subject | Decision levels |
+| Message | Written from | Rules at | Subject |
 |---|---|---|---|
-| confirm-1 | capture-intent | request behind #275, repository at the commit before it | several, with a question to the user |
-| confirm-2 | capture-intent | request behind #274, repository at the commit before it | several |
-| confirm-3 | write-plan, loom-design absent | request behind #276, repository at the commit before it | several, with loops |
-| result-1 | ship | #274, `40ebd9a04^..40ebd9a04` | several |
-| result-2 | ship | #276, `5726230c3^..5726230c3` | several |
-| result-3 | ship | this change, `99067bb2f...7b404a6b1`, assuming an open PR and no acceptance report | several, with loops |
+| confirm-1 | capture-intent | `7b404a6b1` | request behind #275, repository at the commit before it |
+| confirm-2 | capture-intent | `7b404a6b1` | request behind #274, repository at the commit before it |
+| confirm-3 | write-plan, loom-design absent | `e6e95f8ad` | request behind #276, repository at the commit before it |
+| result-1 | ship | `e6e95f8ad` | #274, `40ebd9a04^..40ebd9a04` |
+| result-2 | ship | `e6e95f8ad` | #276, `5726230c3^..5726230c3` |
+| result-3 | ship | `7b404a6b1` | this change, `99067bb2f...7b404a6b1`, assuming an open PR and no acceptance report |
 
-The confirmation writers were told to use only the commit before the change and
-its ancestors. result-3 states facts as they were at `7b404a6b1`; its PR link and
-passed checks were assumptions given to the writer.
+Every message has several levels of decision; confirm-3 and result-3 also have a
+loop. The confirmation writers were told to use only the commit before the change
+and its ancestors. The open PRs and passed checks were assumptions given to the
+result writers.
 
-## Round 1, rules at `db84a9e67`
+## Requests given to the confirmation writers
 
-All six messages carried a full flow and a file table. The writers reported gaps in
-the rules, fixed in `7b404a6b1`: one-way doors and carried details landed after the
-authorisation sentence; the lookup of earlier decisions came after the file list
-it can change; no source was named for unfixed review findings; nothing said what
-to write without an acceptance report, without a recorded reason for a
-difference, or that the message ends with a question.
+- confirm-1: 「修改既有部分時，agent 不一定會去看當時的決定；真的查到時又直接照抄，不管前提是否已經改變，甚至為了配合舊決定而繞路或加特例。我要 agent 先查相關檔案的舊決定，確認當時的理由現在是否還成立：成立就沿用並寫出確認了什麼；不成立就以目前需求為準，直接換掉舊做法，不要新舊並存。只影響內部做法的可以直接換、事後告訴我；會改變我要的結果、看得到的行為或已確認需求的，先問我；削弱防護、花錢、對外傳資料、不可復原或放寬授權，一定先問。不能只因偏好不同就推翻；找不到理由要說明原因不明。不要新增檢查程式或必填欄位。」
+- confirm-2: 「loom-memory 改用 AGENTS.md 當共用的記憶索引，但有些 repo 已經有 CLAUDE.md 卻沒寫 @AGENTS.md，Claude Code 就讀不到索引。我要盤點腳本和它的 --hook 提醒一併檢查根目錄這兩個檔案的狀態：正常、CLAUDE.md 沒引入、沒有 AGENTS.md。沒引入時要提醒我，我確認後才補上；腳本本身保持唯讀。註解或程式碼區塊裡的 @AGENTS.md 範例不能算。只改 loom-workflow。」
+- confirm-3: 「就算工作裡有很多彼此獨立的項目，agent 預設還是只派一個 subagent 依序做，我一直要催它多開。我要 loom-code 在 Build 實作、驗收測試、收尾審查這三個階段，開工前先判斷哪些工作彼此獨立，獨立的就在同一回合平行派出；會改到同一批檔案、共用符號或有先後依賴的才依序做。審查和驗收的獨立性規則不能變弱，驗收最後仍合成一份報告。只改 loom-code。」
 
-## Round 2, rules at `7b404a6b1`
+## What each round found
 
-| Check | Result |
-|---|---|
-| Full flow with every branch, beside the before/after table | 6 of 6 |
-| Parts in the prescribed order, ending with the question | 6 of 6 |
-| Expected file list marked as an estimate, unknown parts stated, "nothing deleted" stated | 3 of 3 |
-| Actual file list equals git, by script | 3 of 3: 16, 17 and 32 paths, none missing |
-| Differences from the confirmed content marked with a reason, or "no reason recorded" | 3 of 3 |
-| Absence of an independent acceptance test stated | 3 of 3 |
+1. Rules at `db84a9e67`, six messages. Gaps: one-way doors and carried details
+   landed after the authorisation sentence; earlier decisions were looked up after
+   the file list they can change; no source for unfixed review findings; nothing
+   said what to write without an acceptance report or a recorded reason, or that
+   the message ends with a question. Fixed in `7b404a6b1`.
+2. Rules at `7b404a6b1`, six messages. Gaps: result-1 and result-2 did not mark the
+   root `README.md` although each intent limits the change to one plugin, because
+   Constraints were not compared; the write-plan text had no rule for marking what
+   the agent added. Fixed by `e6e95f8ad`.
+3. Rules at `e6e95f8ad`; confirm-3, result-1 and result-2 rewritten by new agents.
+   Both result messages mark the `README.md`; confirm-3 marks what the agent added.
+   One late rule (the pointer to the visualization skill) and one unclear one
+   (marking behaviour the confirmation never mentioned) were fixed afterwards.
 
-The orchestrator judged the first two and the last two rows by reading; the file
-comparison counts a path when its table row names it in full or as a folder plus
-a relative path.
+By script, the file tables of the three result messages name every path git reports
+(16, 17 and 32), none missing. A path counts when its row names it in full, as a
+folder plus a relative path, or through the `lw/` abbreviation result-1 defines.
 
-Two gaps remained after this round and were fixed afterwards: result-1 listed the
-root `README.md` without saying that the intent's Constraints allowed changes to one
-plugin only, because Constraints were not part of the comparison; and the
-write-plan text had no rule for marking what the agent added.
-
-## The six round 2 messages
+## The messages
 
 ### confirm-1
 
@@ -308,354 +305,375 @@ agent 說明缺少引入，問你要不要補
 ### confirm-3
 
 ~~~~markdown
-請確認我對需求的理解。
+我把你的需求整理如下，請確認。
 
 ## 目的
 
-loom-code 負責把確認過的需求做成 PR，會依序經過 Build 實作、驗收測試、收尾審查，每個階段都會把工作派給 subagent。
+loom-code 會把實作、驗收測試和收尾審查交給 subagent 做。現在就算工作裡有很多彼此獨立的項目，agent 預設還是只派一個 subagent 依序做，你得一直催它多開。
 
-目前就算工作裡有很多彼此獨立的項目，agent 預設仍只派一個 subagent 依序做，你得一直催它多開。現行規則也沒有要求它平行：Build 把同時派出多個 subagent 寫成「可選」，驗收測試固定交給一個 agent 逐條做，收尾審查沒有說明多位審查者要不要同時派出。
+這次修改後，agent 在這三個階段開工前，會自己先判斷哪些工作彼此獨立，並在同一回合平行派出獨立的工作。你不用再催。
 
-這次改完後，agent 會在三個階段開工前先判斷哪些工作彼此獨立，並主動在同一回合平行派出，不用你提醒。
+## 修改前後
 
-## 修改前後對照
-
-| 項目 | 修改前（目前的規則） | 修改後（預期） |
+| 階段 | 修改前 | 預期修改後 |
 |---|---|---|
-| 開工前的判斷 | 三個階段都沒有要求先判斷哪些工作彼此獨立 | 三個階段都要先判斷 |
-| Build 實作 | 每項任務都要派給 subagent；同時派出多個是「可選」 | 每項任務仍要派給 subagent；獨立的任務預設在同一回合派出 |
-| 驗收測試 | 一個 agent 逐條試完所有完成條件 | 彼此獨立的條件分給多個 agent，在同一回合派出 |
-| 驗收報告 | 一份 | 仍是一份，由各 agent 的結果合成 |
-| 收尾審查 | 審查人數由規則計算；沒有說明是否同時派出 | 人數的算法不變；獨立的審查工作在同一回合派出 |
-| 有衝突或先後依賴的工作 | Build 只對真正獨立的任務允許平行 | 三個階段都一樣：會改到同一批檔案、共用符號或有先後依賴的，依序做 |
+| Build 實作 | 規則寫明同時派多個 subagent「可做可不做」 | 獨立的工作預設在同一回合平行派出 |
+| 驗收測試 | 一個測試者依序試完所有驗收條件，寫一份報告 | 獨立的驗收條件分給多個測試者同時試，最後仍合成一份報告 |
+| 收尾審查 | 規則要求每位審查者各自獨立，但沒有要求同時派出 | 同一輪的審查者在同一回合一起派出 |
 
-## 怎麼運作
+## 運作方式
 
-三個階段的順序和現在相同，改變的是每個階段內怎麼派工。
+三個階段都照這個流程判斷：
 
-```text
-圖一：三個階段的順序
-
- [A] Build 實作：依圖二派工，做完後執行現有的結尾檢查
-  ├─ 沒通過 ──→ 修正後重做檢查；無法排除就停下回報
-  │ 通過
-  ▼
- [B] 需要獨立驗收嗎？
-  ├─ 不需要，或你要求略過 ──→ 直接到 [D]
-  │ 需要
-  ▼
- [C] 驗收測試：依圖二派工，全部完成後合成一份報告
-  ▼
- [D] 收尾審查：依圖二派工，審查者會讀到驗收報告
-  ├─ 要修改 ──→ 連同驗收發現的問題回到 [A]
-  │             最多審查三個版本，仍沒通過就停下回報
-  │ 通過
-  ▼
- 三個階段完成，進入開 PR 的步驟
+```
+┌──────────────────────────────────────────────────┐
+│ 列出這個階段要做的工作                           │
+└─────────────────────────┬────────────────────────┘
+                          │
+                          ▼
+┌─────────────────────────┴────────────────────────┐
+│ 會改到同一批檔案、共用符號，或有先後依賴嗎？     │◄──────┐
+└─────────┬─────────────────────────────┬──────────┘       │
+          │ 否                          │ 是               │
+          ▼                             ▼                  │
+┌─────────┴────────────┐    ┌───────────┴──────────┐       │
+│ 獨立：同一回合一起派 │    │ 依序：輪到它時才派   │       │
+└─────────┬────────────┘    └───────────┬──────────┘       │
+          ▼                             ▼                  │
+┌─────────┴─────────────────────────────┴──────────┐       │
+│ 等這一回合派出的工作都完成                       │       │
+└─────────────────────────┬────────────────────────┘       │
+                          │                                │
+                          ▼                                │
+┌─────────────────────────┴────────────────────────┐       │
+│ 還有工作沒派出嗎？                               ├─ 是 ──┘
+└─────────────────────────┬────────────────────────┘
+                          │ 否
+                          ▼
+┌─────────────────────────┴────────────────────────┐
+│ 這個階段完成                                     │
+└──────────────────────────────────────────────────┘
 ```
 
-```text
-圖二：每個階段怎麼決定平行或依序
+平行只發生在同一個階段內。需要驗收測試時，審查者仍然等驗收報告完成後才開始，和現在一樣（agent 補充，請確認）。以前試過讓驗收和審查同時開始，每輪約省一分鐘，費用卻多約 30%，所以沒有採用。
 
- [1] 列出這個階段的工作
-  ▼
- [2] 還有沒完成的工作嗎？
-  ├─ 沒有 ──→ 這個階段的派工結束，回到圖一
-  │ 有
-  ▼
- [3] 逐項判斷：要先等另一項工作完成嗎？
-  ├─ 要 ────→ 這一輪不派，等下次回到 [2] 再判斷
-  │ 不用
-  ▼
- [4] 會和這一輪的其他工作改到同一批檔案或共用符號嗎？
-  ├─ 會 ────→ 有衝突的只派其中一項，其餘等下次回到 [2]
-  │ 不會
-  ▼
- [5] 在同一回合派出這一輪的所有工作（只有一項就派一個）
-  ▼
- [6] 收到結果：有工作失敗或被擋住嗎？
-  ├─ 有，能處理 ──→ 依現有規則重試或修正，再回到 [2]
-  ├─ 有，不能處理 → 停下回報
-  └─ 沒有 ────────→ 回到 [2]
-```
+## 預計異動的檔案
 
-## 預計的檔案
+這是依 repo 目前狀態做的估計。之後檔案若有出入，只要你得到的結果不變，就不會再請你確認一次。
 
-以下依儲存庫目前的內容（loom-code 3.126.3）推估。之後檔案有出入，只要你得到的結果不變，就不會再請你確認一次。
-
-| 動作 | 檔案 | 用途 | 這次的內容 |
+| 異動 | 檔案 | 用途 | 這次改什麼 |
 |---|---|---|---|
-| 修改 | `loom-code/skills/build/SKILL.md` | Build 的入口 | 派工前先判斷哪些任務獨立 |
-| 修改 | `loom-code/skills/build/references/implementation.md` | Build 派出實作任務的規則 | 把平行從「可選」改為獨立任務的預設做法，寫明何時依序 |
-| 修改 | `loom-code/skills/closing-review/SKILL.md` | 驗收測試和收尾審查的入口 | 兩個階段開工前都先判斷，獨立的同一回合派出 |
-| 修改 | `loom-code/skills/closing-review/references/acceptance.md` | 派出驗收測試的規則 | 分配完成條件、平行派出，並合成一份報告 |
-| 修改 | `loom-code/skills/closing-review/references/reviewer-dispatch.md` | 派出審查者的規則 | 同一輪的審查者在同一回合派出 |
-| 修改 | `loom-code/agents/acceptance-tester.md` | 驗收 agent 的工作說明 | 可以只負責分到的條件，並交回可合併的結果 |
-| 修改 | `loom-code/contract/manifest.yaml` | loom-code 各項機制的摘要 | 更新平行派工和驗收的說明 |
-| 修改 | `loom-code/tests/test_simplified_station_text.py`、`loom-code/tests/test_acceptance_test_report_shape.py` | 檢查規則文字的測試 | 檢查新的派工規則，以及報告仍是一份 |
-| 修改 | `loom-code/CHANGELOG.md` | 更新紀錄 | 說明這次的改變 |
-| 修改（只改版號） | `loom-code/.claude-plugin/plugin.json`、`loom-code/README.md`、`loom-code/README.ja.md`、`loom-code/README.zh-TW.md`、`README.md`、`loom-code/tests/test_write_plan_station_text.py` | 版號和版號測試 | 升到下一個 minor 版，目前推估是 3.127.0 |
-| 修改（程式同步產生） | `loom-code/.codex-plugin/plugin.json`、`loom-code/plugin.json`、`loom-code/package.json` | 其他環境使用的版號檔 | 同步新版號 |
-| 新增 | `docs/loom/` 下這次變更的需求、計畫、驗收和審查紀錄 | 開發紀錄 | 由流程產生 |
-| 刪除 | 無 | | |
+| 新增 | `docs/loom/` 下這次變更的需求、計畫、驗收報告與證據、審查紀錄 | 保存這次變更的過程 | 隨流程產生 |
+| 修改 | `loom-code/skills/build/SKILL.md` | Build 的入口 | 加入開工前先判斷獨立性 |
+| 修改 | `loom-code/skills/build/references/implementation.md` | 實作時怎麼派 subagent | 把「可做可不做」改成獨立的預設平行，並寫明何時依序 |
+| 修改 | `loom-code/skills/closing-review/SKILL.md` | 驗收與審查的入口 | 加入開工前先判斷獨立性 |
+| 修改 | `loom-code/skills/closing-review/references/acceptance.md` | 驗收測試怎麼派 | 獨立的驗收條件分開派，結果合成一份報告 |
+| 修改 | `loom-code/skills/closing-review/references/reviewer-dispatch.md` | 審查者怎麼派 | 同一輪的審查者同一回合派出 |
+| 修改 | `loom-code/agents/acceptance-tester.md` | 測試者的工作說明 | 從試完全部條件，改成也能只試分到的條件 |
+| 修改 | `loom-code/skills/write-plan/SKILL.md` | 寫計畫時標示工作的先後 | 「可以同時做」改成和 Build 的新預設一致 |
+| 修改 | `loom-code/contract/manifest.yaml` | 各項機制的摘要 | 更新平行派出與驗收測試的摘要 |
+| 修改 | `loom-code/tests/test_simplified_station_text.py`、`loom-code/tests/test_acceptance_test_report_shape.py` | 檢查上述規則的測試 | 改成檢查新的規則 |
+| 修改 | 版本相關：`loom-code/` 的 `CHANGELOG.md`、`README.md`、`README.ja.md`、`README.zh-TW.md`、`.claude-plugin/plugin.json`、`tests/test_write_plan_station_text.py`，以及根目錄 `README.md` | 記錄與檢查版本 | 更新版號；根目錄 `README.md` 另外修正 Build「一次做一項」的描述 |
+| 修改 | 由腳本產生：`loom-code/` 的 `.codex-plugin/plugin.json`、`plugin.json`、`package.json` | 其他工具讀取的版本資料 | 同步版號 |
 
-還無法確定的部分：
+- 預計不刪除任何檔案。
+- 目前還不能確定的有兩點：平行實作時要不要改 `loom-code/agents/implementer.md`，以避免彼此的 commit 混在一起；以及各工具的對照說明要不要跟著改。
 
-- 驗收報告的格式檔、寫計畫時的平行說明，以及 Antigravity CLI 和 OpenCode 的工具對照是否也要改，要到計畫階段才能判斷。
-- 除了上面列出的測試，是否還有其他測試要跟著調整。
+## 範圍與驗收
 
-根目錄的 `README.md` 和 `docs/loom/` 不在 `loom-code` 資料夾內，但只會更新 loom-code 的版號和這次的紀錄。
+**完成後要能看到：**
 
-## 範圍和完成條件
+1. 三個階段開工前，agent 都會先判斷哪些工作彼此獨立。
+2. 獨立的工作會在同一回合平行派出，不用你催。
+3. 會改到同一批檔案、共用符號或有先後依賴的工作，仍然依序做。
+4. 驗收測試分給多個測試者時，最後仍是一份報告，並涵蓋每一條驗收條件（後半句是 agent 補充，請確認）。
+5. 審查和驗收的獨立性規則沒有變弱：做的人不審查也不驗收自己的成果，審查者彼此獨立，審查人數的算法也不變。
 
-只改 loom-code，不改 loom-design 和 loom-workflow。
+**範圍：** 只改 loom-code 的行為，不改 loom-design 和 loom-workflow。loom-code 資料夾外只會動到上表的變更紀錄和根目錄 `README.md`（agent 補充，請確認）。
 
-1. Build 實作、驗收測試、收尾審查在開工前，都會先判斷哪些工作彼此獨立。
-2. 彼此獨立的工作會在同一回合平行派出，不需要你提醒。
-3. 會改到同一批檔案、共用符號或有先後依賴的工作，會依序做。
-4. 驗收分給多個 agent 時，最後仍只有一份報告，每條完成條件都有結果。
-5. 審查和驗收的獨立性規則沒有變弱：做過這次修改的 agent 不能驗收或審查它，每位審查者仍各自做判斷，審查人數的算法不變。
+## 對你的影響
 
-## 這個做法的影響
+目前沒有發現難以回復的選擇，也不會動到你既有的資料。之後想改回來，再發一版還原規則即可。
 
-目前沒有發現難以復原的決定，也不會動到你既有的資料。有四件事先讓你知道：
+多個測試者會各自準備乾淨的測試環境，所以驗收測試的用量可能增加。增加多少還沒有量過。
 
-- **會取代先前的一個決定。** 先前的規則把「任務必須派給 subagent」和「是否同時派出」分開，並把後者定為可選。這次只改後者，前者保留。
-- **驗收和審查之間仍有先後。** 平行只發生在各階段內，因為審查者要先讀到驗收報告。2026-09-24 試過讓兩者同時開始，每輪約省一分鐘，成本約增加 30%，所以當時沒有採用。
-- **同時改檔案有已知風險。** 過去的紀錄顯示，多個 agent 在同一份工作目錄平行提交時，曾把別人的檔案一起提交。防止方式會在計畫階段決定。
-- **實際能否同時執行，取決於使用的工具。** Antigravity CLI 能不能同時執行多個 subagent，目前還沒有驗證。
+## 你要確認的事
 
-## 回答「對」代表什麼
+回答「對」，代表你同意以上內容，也授權我在收尾審查和開 PR 前的檢查都通過後，自動推送分支（不會強制推送），並開一個可供合併的 PR。合併是另外的決定，這次回答不包含合併。如果不想自動開 PR，在 PR 開啟前告訴我就好。
 
-我會開始進行這次修改。收尾審查和開 PR 前的檢查都通過後，我會以非強制方式推送分支，並開一個等待合併的 PR。合併仍由你另外決定。如果不想自動開 PR，可以在 PR 開啟前告訴我。
-
-這是你要的嗎？
+以上內容對嗎？
 ~~~~
 
 ### result-1
 
 ~~~~markdown
-「盤點記憶時檢查 `CLAUDE.md` 有沒有引入 `AGENTS.md`」已經做完，PR 檢查全部通過，還沒合併，等你驗收：https://github.com/kouko/loom-plugins/pull/274
+「盤點記憶時檢查 `CLAUDE.md` 有沒有引入 `@AGENTS.md`」已經做完，檢查全部通過，PR 開著、還沒合併：https://github.com/kouko/loom-plugins/pull/274
 
 ## 目的
 
-記憶索引現在放在 `AGENTS.md`，但有些 repo 的 `CLAUDE.md` 沒有寫 `@AGENTS.md`，Claude Code 啟動時就讀不到索引，也沒有任何提醒。這次讓盤點程式一併檢查這件事：發現漏掉就提醒，你同意後才補上。
+`loom-memory` 把記憶索引放在 `AGENTS.md`，但有些 repo 的 `CLAUDE.md` 沒有引入它，Claude Code 啟動時就讀不到索引，也沒有任何提示。這次讓盤點腳本檢查這個落差，並在開新 session 時提醒；腳本只提醒，不會改你的檔案。
 
 ## 修改前後
 
-| 情況 | 之前 | 之後 |
+| 情境（repo 根目錄） | 修改前 | 修改後 |
 |---|---|---|
-| 有 `AGENTS.md`，`CLAUDE.md` 沒有引入它 | 不檢查，也不提醒 | 盤點結果標為 `claude_md_missing_import`；開新對話時也會提醒，即使沒有待整理的記憶 |
-| 有 `AGENTS.md`，沒有 `CLAUDE.md` 或已正確引入 | 不檢查 | 盤點結果標為 `ok`，不提醒 |
-| 沒有 `AGENTS.md` | 不檢查 | 盤點結果標為 `missing_agents_md`。**與確認內容不同**：預期結果寫著缺少 `AGENTS.md` 時也要「回報與提醒」，實際只在盤點結果回報，開新對話時不提醒；紀錄裡沒有寫原因 |
-| 補上 `@AGENTS.md` | 沒有相關說明 | agent 先提醒你，你明確同意後才加 |
+| 有 `AGENTS.md`，`CLAUDE.md` 沒引入它 | 沒有偵測，也沒有提醒 | 盤點結果回報 `claude_md_missing_import`；開 session 時提醒，即使沒有待盤點的筆記也會提醒 |
+| 有 `AGENTS.md`，且沒有 `CLAUDE.md` 或已正確引入 | 盤點結果沒有這個欄位 | 回報 `ok`，不提醒 |
+| 沒有 `AGENTS.md` | 盤點結果沒有這個欄位 | 回報 `missing_agents_md`，但不提醒。**⚠ 與確認內容不同** |
+| 補上 `@AGENTS.md` | 沒有相關指引 | 指引要求 agent 先提醒，你明確同意後才補 |
 
-## 怎麼運作
+**⚠ 不同之處：** 你確認的預期結果寫的是缺少 `AGENTS.md` 時也要「回報與提醒」，實際只回報、不提醒。紀錄中沒有說明原因；驗收條件 2 只要求在 `CLAUDE.md` 沒引入時提醒。
 
-**圖 1：判斷狀態（手動盤點和開新對話時都會做）**
+## 運作方式
 
-```text
-有 AGENTS.md 嗎？
-  ├─ 沒有 ─→ missing_agents_md
-  └─ 有 ───→ 有 CLAUDE.md 嗎？
-               ├─ 沒有 ─→ ok
-               └─ 有 ───→ 讀得到內容嗎？
-                            ├─ 讀不到 ─→ claude_md_missing_import
-                            └─ 讀得到 ─→ 逐行檢查，略過程式碼區塊和註解，
-                                         有單獨一行 @AGENTS.md 嗎？
-                                           ├─ 有 ───→ ok
-                                           └─ 沒有 ─→ claude_md_missing_import
-```
-
-手動盤點會把這個狀態列在結果裡。開新對話時則接圖 2。
-
-**圖 2：開新對話時要不要提醒**
+**圖一：判定狀態**（手動盤點和開 session 時都會執行）
 
 ```text
-有待整理的記憶，或狀態是 claude_md_missing_import？
-  ├─ 都沒有 ───→ 不提醒
-  └─ 至少一項 ─→ 這個 repo 在 24 小時內提醒過嗎？
-                   ├─ 提醒過 ─→ 不提醒
-                   └─ 沒有 ───→ 記下提醒時間，把符合的項目交給 agent
-                                  ├─ 只有待整理的記憶 ─→ 只提醒整理記憶
-                                  ├─ 只有漏掉引入 ─────→ 只提醒漏掉引入
-                                  └─ 兩項都有 ─────────→ 兩項一起提醒
-
-過程中發生任何錯誤 ─→ 不提醒，也不影響對話
+讀取 repo 根目錄
+  │
+  ▼
+有 AGENTS.md？ ──沒有──→ missing_agents_md
+  │ 有
+  ▼
+有 CLAUDE.md？ ──沒有──→ ok
+  │ 有
+  ▼
+CLAUDE.md 讀得出來？ ──讀不出來──→ claude_md_missing_import
+  │ 可以
+  ▼
+還有下一行？ ←────────────────────────────────┐
+  │     └─沒有──→ claude_md_missing_import    │
+  │ 有                                        │
+  ▼                                           │
+在程式碼區塊內？ ──是，略過───────────────────┤
+  │ 否                                        │
+  ▼                                           │
+去掉註解後，整行                              │
+只有 @AGENTS.md？ ──否────────────────────────┘
+  │ 是
+  ▼
+ok
 ```
 
-**圖 3：發現漏掉引入之後**
+**圖二：開 session 時是否提醒**
 
 ```text
-agent 告訴你 Claude Code 可能讀不到 AGENTS.md，問要不要補
-  ├─ 你同意 ───→ 在 CLAUDE.md 加上 @AGENTS.md
-  └─ 你沒同意 ─→ 不改檔；滿 24 小時後開新對話會再提醒
+開新 session
+  │
+  ▼
+輸入有效，執行沒出錯？ ──否──→ 不提醒，也不影響 session
+  │ 是
+  ▼
+有待盤點筆記，或狀態是
+claude_md_missing_import？ ──都沒有──→ 不提醒
+  │ 至少一項
+  ▼
+這個 repo 24 小時內提醒過？ ──是──→ 不提醒
+  │ 否
+  ▼
+記下這次提醒的時間
+  │
+  ▼
+符合哪一項？
+  ├─只有待盤點筆記──→ 提醒盤點筆記（原有功能）
+  ├─只有沒引入──────→ 提醒 CLAUDE.md 沒引入
+  └─兩項都有────────→ 兩則一起提醒
 ```
+
+**提醒沒引入之後**
+
+| 你的回答 | 結果 |
+|---|---|
+| 同意 | agent 補上 `@AGENTS.md` |
+| 不同意或沒回答 | 不改檔；狀態沒變的話，24 小時後開 session 會再提醒 |
 
 ## 實際檔案
 
-需求裡沒有確認過預計檔案清單，所以這裡不標示檔案差異。
+確認過的需求沒有列出預期檔案清單，所以下表只標出違反限制的檔案。`loom-workflow/` 簡寫為 `lw/`。
 
 | 動作 | 檔案 | 用途 | 實際改了什麼 |
 |---|---|---|---|
-| 修改 | `loom-workflow/skills/loom-memory/scripts/triage_host_memory.py` | 盤點記憶、開新對話時提醒 | 新增入口檔檢查、盤點結果的 `entry_file_status` 欄位，以及漏掉引入時的提醒 |
-| 修改 | `loom-workflow/skills/loom-memory/SKILL.md` | agent 整理記憶的說明 | 新增一句：漏掉引入時先提醒，你明確同意後才加 |
-| 修改 | `loom-workflow/tests/loom-memory/test_triage_host_memory.py` | 盤點程式的測試 | 新增 8 個測試，涵蓋狀態判斷、提醒、不改檔和 3 個特殊寫法 |
-| 修改 | `loom-workflow/CHANGELOG.md` | 版本更新紀錄 | 新增 5.45.1 的說明 |
-| 修改（只改版號） | 根目錄 `README.md`；`loom-workflow/` 下的 `.claude-plugin/plugin.json`、`.codex-plugin/plugin.json`、`plugin.json`、`package.json`、`README.md`、`README.ja.md`、`README.zh-TW.md`、`tests/scripts/test_release_metadata.py` | 讓已安裝的副本收得到更新 | 5.45.0 改為 5.45.1 |
-| 新增 | `docs/loom/intent/2026-12-25-loom-memory-entry-file-check.md`；`docs/loom/2026-12-25-loom-memory-entry-file-check/` 下的 `plan.md`、`attestation.json` | 這次變更自己的紀錄 | 需求、計畫、測試與審查結果 |
-
-沒有刪除檔案。
+| 修改 | `lw/skills/loom-memory/scripts/triage_host_memory.py` | 盤點腳本 | 新增狀態判定、`entry_file_status` 欄位和沒引入時的提醒 |
+| 修改 | `lw/skills/loom-memory/SKILL.md` | 給 agent 的指引 | 新增「先提醒，明確同意後才補」 |
+| 修改 | `lw/tests/loom-memory/test_triage_host_memory.py` | 盤點腳本的測試 | 新增 8 個測試：狀態、提醒、不改檔和 3 個邊界情況 |
+| 修改 | `lw/CHANGELOG.md` | 更新紀錄 | 新增 5.45.1 的說明 |
+| 修改 | `README.md` **⚠ 違反限制** | repo 首頁 | 只改 `loom-workflow` 的版號。它在 `loom-workflow` 之外，而限制是「僅修改 `loom-workflow` plugin」；原因是發版規範要求同步這裡的版號 |
+| 修改 | `lw/.claude-plugin/plugin.json`、`lw/README.md`、`lw/README.ja.md`、`lw/README.zh-TW.md`、`lw/tests/scripts/test_release_metadata.py` | 版號與版號測試 | 只有 5.45.0 → 5.45.1 |
+| 修改 | `lw/.codex-plugin/plugin.json`、`lw/package.json`、`lw/plugin.json` | 由同步腳本產生的設定檔 | 只有 5.45.0 → 5.45.1 |
+| 新增 | `docs/loom/intent/2026-12-25-loom-memory-entry-file-check.md`、`docs/loom/2026-12-25-loom-memory-entry-file-check/plan.md`、`docs/loom/2026-12-25-loom-memory-entry-file-check/attestation.json` | 這次變更的需求、計畫與審查紀錄 | 全新檔案；也在 `loom-workflow` 之外，是流程本身的紀錄 |
+| 刪除 | 無 | — | 沒有刪除任何檔案 |
 
 ## 完成條件
 
-這次沒有獨立驗收測試。以下結果依據自動測試、變更內容，以及兩位獨立審查者的通過結果。
+這次沒有獨立的驗收測試，也沒有驗收報告。以下結果依據程式差異、自動測試和審查紀錄。
 
 | # | 條件 | 結果 | 依據 |
 |---|---|---|---|
-| 1 | 盤點結果能分辨三種狀態 | 達成 | 三種狀態都有測試；開發時另外抓到 3 種特殊寫法會誤判，已修正並通過測試 |
-| 2 | 開新對話時提醒漏掉引入 | 達成 | 測試涵蓋沒有待整理記憶、兩項都有、24 小時內不重複，以及正常時不提醒 |
-| 3 | 程式不改 `CLAUDE.md`、不建立 `AGENTS.md`；說明寫明同意後才補 | 達成 | 測試確認執行後檔案沒有變動；說明文字已加入 |
-| 4 | 測試全部通過，版號與發佈資料同步 | 達成 | 完整測試通過；版號都是 5.45.1 |
+| 1 | 盤點結果能分辨三種狀態 | 達成 | 三種狀態都有測試；程式碼區塊和註解裡的範例不會被當成引入 |
+| 2 | `CLAUDE.md` 沒引入時，開 session 會明確提醒 | 達成 | 測試涵蓋有、沒有待盤點筆記兩種情況 |
+| 3 | 不自動改檔，同意後才協助補上 | 達成 | 測試確認執行前後 `CLAUDE.md`、`AGENTS.md` 不變，也不會被建立；指引已寫明要先同意 |
+| 4 | 測試全部通過，並同步版號 | 達成 | 完整測試套件通過；各處版號都是 5.45.1 |
 
-## 合併前要知道
+## 合併前要知道的事
 
-- **只認單獨一行的 `@AGENTS.md`。** 寫在句子裡或用其他路徑寫法，都會被當成沒有引入，可能多提醒。
-- **不想補也會繼續提醒。** 沒有單獨關掉這項提醒的設定；每次提醒至少間隔 24 小時。
-- **只看開啟對話時所在的資料夾。** 從 repo 的子資料夾開啟時，會在那裡找這兩個檔案，可能因此沒有提醒。
-- **不影響既有資料。** 程式不改 repo 裡的檔案，只在 repo 外的個人快取記下提醒時間。
-- **一項審查小意見沒有修。** 說明裡的「加上 `@AGENTS.md`」可以更明確寫成「加到 `CLAUDE.md`」，不影響功能。
+- **可能誤報：** 只認整行單獨的 `@AGENTS.md`。我實際試過，`CLAUDE.md` 是指向 `AGENTS.md` 的符號連結、寫成 `@./AGENTS.md`，或寫在句子裡（`See @AGENTS.md here`），都會被判為沒引入。
+- **不能單獨關掉提醒：** 如果你刻意不引入，每隔 24 小時後開 session 仍會再提醒。
+- **提醒可能延後：** 它和筆記盤點共用 24 小時間隔，剛收過筆記提醒的 repo 要等間隔過了才會看到。
+- **只看開 session 時的資料夾：** 從子資料夾開啟時不會往上找根目錄，因此可能不提醒。
+- **對既有資料的影響：** 不會改動 repo 檔案或既有筆記，只會在本機快取記下提醒時間。
+- **未修的審查意見（1 項，不影響合併）：** 指引只寫「補上 `@AGENTS.md`」，沒有明說要補進 `CLAUDE.md`。
 
-## 回答「接受」之後
+## 你同意之後
 
-我會合併這個 PR，並清掉這次的分支和工作目錄；想保留工作目錄和分支的話，請一起告訴我。
+我會合併這個 PR，並清掉這次變更的分支和工作資料夾。
 
-以上結果你接受嗎？包括缺少 `AGENTS.md` 時，開新對話不會提醒這一點。
+你接受這個結果，並同意合併 PR #274 嗎？
 ~~~~
 
 ### result-2
 
 ~~~~markdown
-## 結論
-
-變更已完成，PR 的檢查全部通過，等你決定是否合併：https://github.com/kouko/loom-plugins/pull/276
+**「互不衝突的工作預設平行分派」已完成，所有檢查都通過，尚未合併，等你驗收。**
+PR：https://github.com/kouko/loom-plugins/pull/276
 
 ## 目的
 
-你在 `ekotoba` 的長 session 裡催了 8 次「能不能多開 subagent」，agent 才臨時拆開當下那一步，因為 `loom-code` 的指引預設一次只派一個。這次把 Build 實作、驗收測試和收尾審查的指引改成：先找出彼此獨立的工作，預設在同一回合一起派出；會互相影響的工作仍然依序做。
+agent 遇到多項彼此獨立的工作時，仍習慣只派一個 subagent 依序做完；在 `ekotoba` 的長 session 裡，你催了 8 次才換來臨時拆分。原因是 loom-code 的指引本來就寫成「平行可有可無」或「派一個」。這次把實作、驗收測試、收尾審查三處指引改成：先找出互相獨立的工作，預設在同一回合一起派出；會互相影響的仍依序做。
 
 ## 修改前後
 
-「與確認內容不同」標出你當初確認的需求裡沒有的規則。
-
-| 階段 | 修改前 | 修改後 |
-|---|---|---|
-| Build 實作 | 同時派多個 agent 只是「可選」 | 派工前先找出獨立的任務，預設同一回合平行派出；檔案重疊、共用符號或有先後依賴的任務依序做 |
-| Build 的 commit | 沒有規定 | **與確認內容不同（多加）**：共用同一個 worktree 時不可同時 commit。紀錄沒有寫明加這條的原因 |
-| 驗收測試 | 派一位測試者做完所有條件 | 多條彼此獨立的條件，預設同一回合分給多位沒參與過這次變更的測試者，最後彙整成一份報告和一份證據檔 |
-| 驗收結果的寫入 | 由那位測試者直接寫正式檔案 | **與確認內容不同（多加）**：分頭測試的人不可直接寫正式檔案，只由一位彙整者寫入。原因：對抗檢查發現同時寫入會互相覆蓋 |
-| 收尾審查 | 規定要派幾位，沒說要同時派 | 事前檢查通過後，同一回合派出所有規定的審查者；執行環境不支援並行時例外 |
+| 情境 | 修改前 | 修改後 | 與你確認的內容相比 |
+|---|---|---|---|
+| 實作：同一批有多個任務 | 平行派工可有可無 | 派工前先找出檔案不重疊、或只做唯讀查證的獨立任務，預設同回合平行派出；檔案重疊、共用符號或有先後依賴的依序做 | 相符 |
+| 實作：多個 subagent 共用一個工作目錄 | 沒有規定 | 不可同時 commit；各用獨立工作目錄，或由主 agent 安排逐一 commit | **多出的規則**：對抗檢查後的修正，用來避免平行工作互相干擾 |
+| 驗收測試：多條驗收條件互相獨立 | 派一位測試者，由它寫報告 | 預設同回合分給多位沒參與實作的測試者，最後彙整成一份報告和一份證據檔 | 相符 |
+| 驗收測試：誰能寫正式檔案 | 沒有平行時的規定 | 各測試者只回傳結果或寫各自的暫存檔，只有一位彙整者能寫正式檔案；由主 agent 彙整時必須原樣抄錄，不可改判定 | **多出的規則**：對抗檢查發現平行測試者會互相覆寫檔案 |
+| 收尾審查：派出審查者 | 沒寫要同時派 | 派審查者前的檢查通過後，同回合派出規定人數的所有審查者；執行環境不支援並行時除外 | 相符 |
 
 ## 運作方式
 
-**圖一：Build 實作**
+**圖一：實作派工**
 
 ```text
 準備派出一批任務
-  │
-  ▼
-檔案重疊、共用符號，或有先後依賴？ ──是──▶ 這些任務依序執行
-  │否（各有獨立的檔案或唯讀查證範圍）
-  ▼
-同一回合平行派出
-  │
-  ▼
-共用同一個 worktree？ ──否（各用獨立 worktree）──▶ 可各自 commit
-  │是
-  ▼
-不可同時 commit，由主 agent 安排依序 commit
+        │
+        ▼
+和其他任務檔案重疊、共用符號，或有先後依賴？
+        │
+        ├─ 是 ─→ 依序執行
+        │
+        └─ 否（檔案獨立，或只做唯讀查證）
+                │
+                ▼
+          同一回合平行派出
+                │
+                ▼
+          多個實作者共用同一個工作目錄？
+                │
+                ├─ 是 ─→ 不可同時 commit，
+                │        由主 agent 安排逐一 commit
+                │
+                └─ 否 ─→ 各自在獨立工作目錄 commit
 ```
 
 **圖二：驗收測試**
 
 ```text
-有條件無法靠機械檢查判定，或你要求一路做到合併？
-  │是                       └─否──▶ 不做驗收測試，也沒有報告
-  ▼
-有多條彼此獨立的條件？ ──否──▶ 由一位測試者測完，
-  │是                           直接寫正式報告和證據檔
-  ▼
-同一回合平行派出多位測試者
-  │
-  ▼
-每位回傳結果，或寫到各自的暫存檔
-  │
-  ▼
-由誰彙整？
-  ├─ 一位沒參與過這次變更的測試者 ──▶ 寫正式報告和證據檔
-  └─ 主 agent ──▶ 照抄各條判定與證據，不可改判定，
-                  再寫正式報告和證據檔
+需要驗收測試？
+（有條件無法機械判定，或要求一路做到合併）
+        │
+        ├─ 否 ─→ 不做驗收測試，也不產生報告
+        │
+        └─ 是
+            │
+            ▼
+      有多條互相獨立的驗收條件？
+            │
+            ├─ 否 ─→ 派一位測試者，由它寫正式報告與證據檔
+            │
+            └─ 是 ─→ 同一回合派出多位測試者，
+                     各自回傳結果或寫自己的暫存檔
+                          │
+                          ▼
+                     由誰彙整？
+                          │
+                          ├─ 另一位沒參與實作的測試者
+                          │     ─→ 寫入正式報告與證據檔
+                          │
+                          └─ 主 agent
+                                ─→ 原樣抄錄，不改判定，
+                                   寫入正式報告與證據檔
 ```
 
 **圖三：收尾審查**
 
 ```text
-計算需要幾位審查者
-  │
-  ▼
-計算成功？ ──否──▶ 不派審查者，回報問題並停止
-  │是
-  ▼
-執行派出前的檢查 ◀───────────────────────────┐
-  │                                          │
-  ▼                                          │
-檢查通過？ ──否──▶ 輸入有誤：修正輸入 ───────┤
-  │是          └─▶ 內容有誤：退回 Build 修正 ┘
-  ▼
-執行環境支援並行？ ──否──▶ 仍要派足人數，但不要求同時派出
-  │是
-  ▼
-同一回合派出所有規定的審查者
+查詢需要幾位審查者
+        │
+        ▼
+查詢成功？
+        │
+        ├─ 否 ─→ 不派審查者，回報問題後停止
+        │
+        └─ 是
+            │
+            ▼
+      派審查者前的檢查通過？ ◀──────────────┐
+            │                               │
+            ├─ 否 ─→ 修正輸入 ──────────────┘
+            │        （若是已提交的內容有錯，退回實作）
+            │
+            └─ 是
+                │
+                ▼
+          執行環境支援並行？
+                │
+                ├─ 是 ─→ 同一回合派出所有審查者
+                │
+                └─ 否 ─→ 不要求同時派，人數不變
 ```
 
-## 實際變更的檔案
+## 實際檔案
 
-共 17 個：新增 3 個、修改 14 個，沒有刪除檔案。當初確認的需求沒有列出預計檔案清單，所以這裡不標示檔案差異。
+你確認的需求沒有列出預期檔案清單，所以這裡只標出違反限制或超出範圍的檔案。
 
-| 動作 | 檔案 | 用途 | 實際改了什麼 |
+| 動作 | 檔案 | 用途 | 實際變更 |
 |---|---|---|---|
-| 修改 | `loom-code/skills/build/references/implementation.md` | Build 的派工指引 | 平行派工從可選改成預設；寫明依序執行的情況與 commit 限制 |
-| 修改 | `loom-code/skills/closing-review/references/acceptance.md` | 驗收測試指引 | 獨立條件預設分給多位測試者；正式檔案只由一位彙整者寫入 |
-| 修改 | `loom-code/skills/closing-review/references/reviewer-dispatch.md` | 派出審查者的指引 | 事前檢查通過後，同一回合派出所有審查者 |
-| 修改 | `loom-code/tests/test_engineering_quality_contract.py` | 指引內容的測試 | 新增一個測試，鎖住上面三份指引的關鍵句子 |
+| 修改 | `loom-code/skills/build/references/implementation.md` | 實作派工指引 | 平行派工從可有可無改為預設，寫明依序執行的例外與 commit 限制 |
+| 修改 | `loom-code/skills/closing-review/references/acceptance.md` | 驗收測試指引 | 預設把獨立條件分給多位測試者，並限定單一彙整者寫正式檔案 |
+| 修改 | `loom-code/skills/closing-review/references/reviewer-dispatch.md` | 審查派工指引 | 加入檢查通過後同回合派出所有審查者 |
+| 修改 | `loom-code/tests/test_engineering_quality_contract.py` | 指引文字的測試 | 新增一個測試，鎖住上述三份指引的關鍵句子 |
 | 修改 | `loom-code/CHANGELOG.md` | 版本紀錄 | 新增 3.126.4 的說明 |
-| 修改（只改版號） | `loom-code/.claude-plugin/plugin.json`、`loom-code/README.md`、`loom-code/README.ja.md`、`loom-code/README.zh-TW.md`、`loom-code/tests/test_write_plan_station_text.py`、根目錄 `README.md` | 版號來源、說明與版號測試 | 3.126.3 改為 3.126.4 |
-| 修改（腳本產生） | `loom-code/.codex-plugin/plugin.json`、`loom-code/plugin.json`、`loom-code/package.json` | 其他工具用的 plugin 資訊 | 同步為 3.126.4 |
-| 新增 | `docs/loom/intent/2026-12-25-parallel-subagent-dispatch-default.md`，以及 `docs/loom/2026-12-25-parallel-subagent-dispatch-default/` 下的 `plan.md`、`attestation.json` | 這次變更自己的紀錄 | 需求、計畫、測試與審查結果 |
+| 修改 | `README.md`（repo 根目錄） | 整個 repo 的說明 | 兩處 loom-code 版號改為 3.126.4。**不符合「僅修改 loom-code plugin」的限制**：此檔在 plugin 資料夾外，但 repo 的發版規則要求同步這裡的版號 |
+| 修改 | `loom-code/.claude-plugin/plugin.json`、`loom-code/.codex-plugin/plugin.json`、`loom-code/package.json`、`loom-code/plugin.json`、`loom-code/README.md`、`loom-code/README.ja.md`、`loom-code/README.zh-TW.md`、`loom-code/tests/test_write_plan_station_text.py` | 版號同步 | 只把 3.126.3 改為 3.126.4 |
+| 新增 | `docs/loom/intent/2026-12-25-parallel-subagent-dispatch-default.md`、`docs/loom/2026-12-25-parallel-subagent-dispatch-default/plan.md`、`docs/loom/2026-12-25-parallel-subagent-dispatch-default/attestation.json` | 這次變更的紀錄 | 需求、計畫、審查結果 |
+
+沒有刪除檔案。
 
 ## 完成條件
 
-四條都達成。這次沒有做獨立驗收測試；以下結果依據實際的檔案差異、完整測試套件的通過紀錄，以及兩位獨立審查者的「通過」。
+這次**沒有做獨立驗收測試**，以下結果依據實際差異、完整測試套件，以及程式與文件兩位獨立審查者的通過結論。
 
-| 條件 | 結果 | 依據 |
+| 驗收條件 | 結果 | 依據 |
 |---|---|---|
-| 1. Build 預設平行派出獨立任務，有重疊或依賴的依序做 | 達成 | 指引已寫明，新測試鎖住這些句子 |
-| 2. 獨立的驗收條件預設分給多位測試者，最後彙整成一份 | 達成 | 指引已寫明，新測試鎖住這些句子；原有的獨立性與「在哪個版本測試」規則仍在 |
-| 3. 事前檢查通過後，同一回合派出所有審查者 | 達成 | 指引已寫明，新測試鎖住這個句子 |
-| 4. 新舊測試全部通過，並更新版號與發佈資料 | 達成 | 完整測試套件通過；版號都已改為 3.126.4 |
+| 1. 實作指引要求先檢查獨立性，預設同回合平行，相依者依序 | 達成 | 指引內文；新測試鎖住這些句子 |
+| 2. 驗收指引預設分給多位獨立測試者，最後彙整成單一報告與證據檔，原有獨立性規則不變 | 達成 | 指引內文；新測試鎖住這些句子，也檢查原有規則仍在 |
+| 3. 審查指引要求檢查通過後同回合派出所有審查者 | 達成 | 指引內文；新測試鎖住這句 |
+| 4. 既有與新增測試全部通過，版號與發佈資料同步 | 達成 | 完整測試套件通過；PR 檢查全部通過；版號一致為 3.126.4 |
 
-## 合併前要知道的事
+## 合併前要知道
 
-- **還沒有實際效果的證據。** 測試只確認指引有寫這些規則，沒有證明 agent 在長 session 裡會照做。這次也沒有加入強制平行的機制，這原本就不在範圍內。
-- **不影響既有資料。** 改的是指引、測試、版號與紀錄，沒有改檢查程式或報告格式。
-- **審查留下三個不擋合併的小問題，尚未修正：**
-  1. 測試者自己的說明檔 `loom-code/agents/acceptance-tester.md` 沒有補上「分頭測試時回傳結果或寫暫存檔」，仍寫著要直接寫正式檔案。派工時若沒交代清楚，測試者可能照舊寫入。
-  2. `loom-code/CHANGELOG.md` 描述審查者時用「in parallel」，和指引的「concurrently」用詞不一致。
-  3. `test_engineering_quality_contract.py` 有兩個既有檢查只比對部分文字，可以改得更嚴格。
+- **尚未證實實際效果**：這次改的是給 agent 讀的指引，測試只確認文字存在。沒有紀錄顯示曾實際跑一次來確認 agent 會照做，或能快多少。
+- **沒有強制機制**：沒有加 hook 或排程器，這也在你確認的範圍外；同時能跑幾個 subagent 仍受執行環境限制。
+- **現有資料不受影響**：已安裝的 loom-code 要更新到 3.126.4 才會用到新指引。
+- **三個不阻擋合併的審查小問題未修**：
+  - `CHANGELOG.md` 寫 "in parallel"，審查指引則寫 "concurrently"，用詞不一致。
+  - `loom-code/agents/acceptance-tester.md` 還沒補上平行時該回傳結果或寫暫存檔，目前靠派工時的指示告知。
+  - `test_engineering_quality_contract.py` 有兩項檢查只比對部分文字，可以改得更嚴格。
 
-## 你回答「接受」代表什麼
+## 你回答「是」代表
 
-我會合併這個 PR，並清掉這次變更的分支和 worktree。
+我會合併這個 PR，並清理這次變更的分支與工作目錄。
 
 你接受這個結果，要我合併嗎？
 ~~~~
