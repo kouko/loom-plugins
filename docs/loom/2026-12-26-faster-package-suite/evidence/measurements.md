@@ -1,8 +1,9 @@
 # Measurements: complete package suite, before and after
 
 Taken 2026-12-26 on one 16-CPU Mac. Before: `a616d0f29`. After: `91aa6dba7`,
-which holds every speed change; the later commits change release metadata and
-merge the trunk.
+the first complete version. Acceptance testing then showed that its pause test
+checked less than before. `0f886c547` restored the full check, so the totals of
+the final version are the ones in `acceptance-test-evidence.md`, not these.
 
 Method: two clones; the command of `docs/loom/KICKOFF-DEFAULTS.md`; each run
 started only when the one-minute load was at most 6 and no other package-test
@@ -42,7 +43,7 @@ Single runs under other load, so they show direction only.
 |---|---|---|
 | Install tests skip ignored folders (whole file, 4 workers) | 15.1 s | 1.7 to 2.5 s |
 | One git call for program markers (change-store test) | 42.4 s | 15.0 s |
-| One full observation per host (two pause tests) | 24.1 s, 26.7 s | about 1.3 s each |
+| Reused process answers in the two pause tests, final version | 24.1 s, 26.7 s | 5.4 s, 5.9 s |
 | Groups together (sum of groups against wall time, run 6) | 131.0 s | 82.8 s |
 
 No technique was dropped.
@@ -51,6 +52,6 @@ No technique was dropped.
 
 - Every one of the 4,319 collected tests and shell commands of the old version is in the new one; 10 were added.
 - The three "after" runs gave identical counts: 2,968 passed and 3 skipped in `code`, and the same count in every other session.
-- 22 mutations of the pause checks, on two hosts, gave the same result with the old and the new pause test.
+- 39 mutations of the stop check, on two hosts, gave the same result with the old and the final pause test.
 - Old and new `tree_programs` agree on all 4,174 files under `docs/loom`.
 - The 0.5-second test took at most 0.16 s beside the `code` group.

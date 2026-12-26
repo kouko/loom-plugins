@@ -49,7 +49,7 @@ charter: 1.1
 - Turn bytecode writing off for concurrent groups instead of guarding each copying test — taken
 - Run the whole mermaid group first instead of splitting out `npm ci` — taken
 - Leave the change-store test file unedited — taken
-- Reuse the existing `resolve_publish_executable` stub for repeated payloads — taken
+- Reuse the existing `resolve_publish_executable` stub for repeated payloads — declined: acceptance testing showed that it hides a wrong pause after the first lookup
 - Decide workflow-python's place by measurement, not by waiting for a failure — taken
 
 ## Questions asked
