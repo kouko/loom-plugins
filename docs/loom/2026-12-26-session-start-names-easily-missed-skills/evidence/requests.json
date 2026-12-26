@@ -1,0 +1,130 @@
+[
+ {
+  "q": "我們的 IoT 閘道用 SQLite 存感測器資料，現在有三個 process 會同時寫入。WAL 模式到底撐不撐得住多個 writer 同時寫？撐不住的話我就要改用 Postgres 了。",
+  "label": "engineering-research"
+ },
+ {
+  "q": "想把訂單通知從輪詢改成 PostgreSQL 的 LISTEN/NOTIFY，但我們前面有一層 PgBouncer 跑 transaction pooling，這樣還能用嗎？另外 payload 大小有沒有上限？",
+  "label": "engineering-research"
+ },
+ {
+  "q": "公司要賣一套閉源的影片剪輯桌面軟體，打算把 FFmpeg 包進安裝檔，裡面會用到 x264。授權上這樣可以嗎，還是得換別的編碼器？",
+  "label": "engineering-research"
+ },
+ {
+  "q": "診所預約 App 要在 iOS 背景每 15 分鐘同步一次班表，BGAppRefreshTask 能保證這個頻率嗎？不行的話我們就得改走推播。",
+  "label": "engineering-research"
+ },
+ {
+  "q": "We're moving image resizing for our real-estate listings to AWS Lambda, and some originals are 40 MB. Can a function behind API Gateway accept an upload that big directly, or do we have to go through S3 presigned URLs?",
+  "label": "engineering-research"
+ },
+ {
+  "q": "社内の帳票システムでPDFを生成していて、縦書きと外字に対応したPythonライブラリを選びたいです。ReportLabとWeasyPrintは縦書きにちゃんと対応していますか？結果次第で採用する方を決めます。",
+  "label": "engineering-research"
+ },
+ {
+  "q": "我們在做給長輩用的用藥提醒 App，還沒決定漏吃藥時要一直響到按掉，還是改通知家人。長輩和照顧者實際上遇到漏藥都怎麼處理？幫我找些依據再來選。",
+  "label": "design-research"
+ },
+ {
+  "q": "記帳 App 的新手第一次打開，要先逼他設預算，還是先讓他記第一筆？團隊兩派吵很久了，想知道哪一種比較留得住人，有沒有研究或別家的實例可以看。",
+  "label": "design-research"
+ },
+ {
+  "q": "我想做一個給獨立咖啡店用的盤點工具，但其實不清楚店長平常什麼時候盤、用紙還是手機、最痛的是哪一段。先幫我弄清楚這些，我再決定第一版要做什麼。",
+  "label": "design-research"
+ },
+ {
+  "q": "線上課程平台的影片播完後，要自動跳下一堂還是停下來讓學生做小測驗？我想先知道哪種對學習效果和完課率比較好，再定播放頁怎麼做。",
+  "label": "design-research"
+ },
+ {
+  "q": "We run a bike-share app and are torn between showing the nearest dock first or the dock most likely to have a bike. Before we settle on the map screen, what do riders actually care about when they're in a hurry to get to work?",
+  "label": "design-research"
+ },
+ {
+  "q": "保育園の連絡帳アプリを企画しています。保護者は朝の忙しい時間に何を入力するのが負担で、先生からは何を一番知りたいのか、調査や口コミなどの根拠を集めてもらえますか。それを見て最初の画面の内容を決めたいです。",
+  "label": "design-research"
+ },
+ {
+  "q": "我要開一個新的寵物美容預約平台，有店家後台、飼主 App 和一支 API，團隊三個人。幫我決定技術要用哪一套，還有 repo 要放一起還是分開。",
+  "label": "architecture-design"
+ },
+ {
+  "q": "我們的電商後端是一包 Django，訂單、庫存、會員的程式互相 import 得亂七八糟。我想重新劃清楚這三塊的界線，規定誰可以呼叫誰，之後大家照著走。",
+  "label": "architecture-design"
+ },
+ {
+  "q": "現在 CI 只有一個 job，從 lint 跑到部署要 40 分鐘。想重新規劃成幾個階段，哪些在 PR 跑、哪些合併後才跑、什麼情況擋部署，專案是 Go 後端加 React 前端。",
+  "label": "architecture-design"
+ },
+ {
+  "q": "這個 repo 之後要放一個 Python 的氣象資料處理專案，會有爬蟲、清洗、預測模型和報表四部分。先幫我把資料夾怎麼分、共用的程式放哪裡定下來，還不用寫功能。",
+  "label": "architecture-design"
+ },
+ {
+  "q": "Our Flutter app for field technicians has grown to 60 screens, all sitting in one lib/screens folder with API calls inside the widgets. I want to decide on a layering and a folder layout by feature that the whole team will follow from now on.",
+  "label": "architecture-design"
+ },
+ {
+  "q": "在庫管理システムを新しく作り直します。今はPHPの一枚岩ですが、今後は倉庫ごとの処理と共通の処理を分けたいので、全体の構成とモジュールの分け方、使う言語やフレームワークを一緒に決めてほしいです。",
+  "label": "architecture-design"
+ },
+ {
+  "q": "我的食譜網站是 Next.js 寫的，想讓使用者可以把食譜加到收藏，然後在個人頁看到收藏清單。幫我做。",
+  "label": "capture-intent"
+ },
+ {
+  "q": "健身房的會員系統現在只能一筆一筆看出席紀錄，幫我加一個匯出 CSV 的按鈕，可以選日期區間。",
+  "label": "capture-intent"
+ },
+ {
+  "q": "結帳頁有個問題，用了折價券之後再改商品數量，折扣金額還停在舊的數字，要重新整理才會對。幫我修好。",
+  "label": "capture-intent"
+ },
+ {
+  "q": "我們的請假系統在跨年的時候會算錯天數，12/30 請到 1/2 會顯示負的，麻煩處理一下。",
+  "label": "capture-intent"
+ },
+ {
+  "q": "Please add dark mode to my podcast player web app. It should follow the system setting by default, with a toggle in the settings page.",
+  "label": "capture-intent"
+ },
+ {
+  "q": "図書館の予約サイトに、予約した本が用意できたらメールでお知らせする機能を付けてください。バックエンドはRailsです。",
+  "label": "capture-intent"
+ },
+ {
+  "q": "チャットアプリで、画像を送ると同じ画像が2枚投稿されることがあります。送信ボタンを素早く2回押すと起きるようなので、直してください。",
+  "label": "capture-intent"
+ },
+ {
+  "q": "HTTP 狀態碼 409 是什麼意思？",
+  "label": "none"
+ },
+ {
+  "q": "這行 Python 在做什麼：`result = {k: v for k, v in sorted(d.items(), key=lambda x: -x[1])[:3]}`",
+  "label": "none"
+ },
+ {
+  "q": "幫我把這段濃縮成兩句話：「本週倉庫搬遷已完成八成，剩下冷藏區預計下週三搬完。期間出貨會延後一天，客服已通知受影響的 42 位客戶。舊倉庫的租約月底到期，鑰匙由行政部統一歸還。」",
+  "label": "none"
+ },
+ {
+  "q": "下個月要去京都玩三天，帶爸媽不想走太多路，有什麼行程建議？",
+  "label": "none"
+ },
+ {
+  "q": "Fix the spelling in this README line and give it back to me: \"This libary recieves webhook events and fowards them to your server.\"",
+  "label": "none"
+ },
+ {
+  "q": "In this function, rename `x` to `totalPrice` and show me the result: `function f(items) { let x = 0; for (const i of items) x += i.price; return x; }`",
+  "label": "none"
+ },
+ {
+  "q": "gitで直前のコミットメッセージだけを書き換えるコマンドって何でしたっけ？まだpushはしていません。",
+  "label": "none"
+ }
+]
