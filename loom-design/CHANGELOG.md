@@ -12,6 +12,11 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.39.0] — 2026-12-26 — Motive check and before/after confirmation format
+
+### Changed
+- **`capture-intent` (`SKILL.md`, `references/confirmation-ready-template.md`, `references/motive.md`)** — Run an internal motive check before asking or drafting (including checking whether a replacement should drop legacy compatibility and stating the core assumption on user-proposed approaches), and split confirmation messages into unsettled (choice only) vs settled (Purpose, standalone Before and after comparison, conditional How it will work, Source, Done when, What yes authorises).
+
 ## [2.38.0] — 2026-12-25 — State the prototype time limit before building
 
 - `prototype`: in the concept reference, the time limit and the instruction to record the start time were stated after the build step needing them and now come before it. Their meaning is unchanged.
