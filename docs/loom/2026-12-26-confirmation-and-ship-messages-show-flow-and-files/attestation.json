@@ -1,0 +1,95 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-26-confirmation-and-ship-messages-show-flow-and-files",
+  "content_digest": "9bc6aadbc83c39924b0fb6a4101e1fc0ea5a3d93",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "1e90da8f1b728cd84406e0aec5e0edfdabf5e2c5",
+        "ran_at": "2026-12-26T10:59:14.670304+00:00",
+        "content_digest": "9bc6aadbc83c39924b0fb6a4101e1fc0ea5a3d93"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "The adversary compared every protective rule before and after and found none dropped, weakened or late; its five findings were wording gaps, fixed in text (one, pre-existing weak test coverage, is disclosed), and a kept case could only have pinned a sentence that did not exist yet."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/skills/ship/references/land.md",
+      "text": "tests (non-blocking): 12 of 15 protective sentences the adversary altered one at a time were not caught by any test; most predate this change, one is in the new result-message.md.",
+      "fix": "Pin the unprotected sentences in a follow-up change."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "c6b5dcd2c1c13531384809372e7f31a55234a71d",
+  "tested_commit": "1e90da8f1",
+  "reviewed_commit": "6ad0e227a575b337d2fbff64718f86af9fc114f4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    },
+    {
+      "acceptance": 10,
+      "status": "works"
+    }
+  ]
+}
