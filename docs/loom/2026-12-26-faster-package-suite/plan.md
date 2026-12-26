@@ -18,15 +18,15 @@ charter: 1.1
 - Test: A2 positive: same-programs-found; negative: many-files-few-git-calls.
 - Risk: agent-decided: `tree_programs` reads blobs through one `git cat-file --batch` in bytes mode. Results stay identical, leading whitespace and quoted names included; coverage in test_adversarial_probe_cap_coverage.py and test_selection_finalize.py is preserved.
 
-**W1-02 Check malformed pauses without repeating the full delivery observation**  after: none  acceptance: 2
+**W1-02 Check malformed pauses without restarting identical processes**  after: none  acceptance: 2
 - Files: loom-code/tests/test_delivery_stop.py
 - Test: A2 positive: every-malformed-pause-still-blocks; negative: valid-pause-suppresses.
-- Risk: agent-decided: keep every payload and one real observation per host; for the rest a recording `resolve_publish_executable` stub proves the pause check was passed. Existing coverage preserved.
+- Risk: agent-decided: every payload runs `_delivery_stop` to its end with the original assertion. The first payload really runs each process; later ones reuse answers to identical `subprocess.run` calls, since the repository stays unchanged. Existing coverage preserved.
 
 **W1-03 Copy plugins as an install delivers them**  after: none  acceptance: 2
 - Files: tests/test_loom_plugin_install_layout.py
 - Test: A2 positive: installed-layout-unchanged; boundary: ignored-folders-not-copied.
-- Risk: agent-decided: skip `node_modules`, `__pycache__`, `.pytest_cache` and `pytest-cache-files-*`, which git ignores and no install delivers. Existing assertions and coverage stay.
+- Risk: agent-decided: skip `node_modules`, `__pycache__` and `.pytest_cache`, which git ignores, and `pytest-cache-files-*`, which is untracked, not ignored; no install delivers them. Existing assertions and coverage stay.
 
 ### Wave 2 — run groups together
 

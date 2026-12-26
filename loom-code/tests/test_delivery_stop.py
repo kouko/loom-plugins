@@ -1,8 +1,10 @@
 """Documented Stop framing around the same single-shot delivery observer."""
 # concern: malformed pause metadata or stale review can trigger publication reminders or hide unconfirmed delivery.
 import json
+import os
 import signal
 import shlex
+import subprocess
 from io import StringIO
 from pathlib import Path
 import pytest
@@ -69,20 +71,21 @@ def test_pause_metadata_only_suppresses_valid_pauses(reviewed_delivery, monkeypa
         if host == "claude":
             assert stop(monkeypatch, repo, host=host, **{field: [{"id": "task-1"}]}) == ({}, "")
     monkeypatch.setattr(publish, "resolve_publish_executable", original)
-    assert stop(monkeypatch, repo, host=host, stop_hook_active="true")[0]
-    # A full observation starts about 90 processes; for the rest, reaching the first lookup proves no pause.
-    lookups = []
-    def recorded_lookup(name):
-        lookups.append(name)
-        raise OSError("lookup reached")
-    monkeypatch.setattr(publish, "resolve_publish_executable", recorded_lookup)
-    for payload in ({"stop_hook_active": 1},
+    # The repository stays the same between payloads: the first payload really runs every process,
+    # later ones reuse the answer to an identical call.
+    run, answers, recorded = subprocess.run, {}, {}
+    def remembered_run(*args, **kwargs):
+        key = repr((args, sorted(kwargs.items()), os.getcwd(), sorted(os.environ.items())))
+        if key not in recorded:
+            answers[key] = run(*args, **kwargs)
+        return recorded.get(key) or answers[key]
+    monkeypatch.setattr(subprocess, "run", remembered_run)
+    for payload in ({"stop_hook_active": "true"}, {"stop_hook_active": 1},
                     *({field: value} for field in ("background_tasks", "session_crons")
                       for value in (None, [], {}, "task", [1], [{}], [{"id": ""}], [{"id": 1}], [{"id": "ok"}, None])),
                     *([{"background_tasks": [{"id": "task"}]}, {"session_crons": [{"id": "cron"}]}] if host == "codex" else [])):
-        lookups.clear()
-        assert stop(monkeypatch, repo, host=host, **payload)[0], payload
-        assert lookups == ["git"], payload
+        assert stop(monkeypatch, repo, host=host, **payload)[0]
+        recorded.update(answers)
 
 
 def test_user_boundaries_and_irrelevant_hooks_can_stop(reviewed_delivery, monkeypatch):
