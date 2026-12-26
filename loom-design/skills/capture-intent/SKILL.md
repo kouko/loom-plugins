@@ -53,7 +53,9 @@ review mechanics, or verification is put to the user. With `loom-code` alone,
 Read `references/interview.md`. For `kind: product`, also read
 `references/product.md`, which adds rules to every step below.
 
-Ask only for missing required fields, otherwise draft; problems or outcomes may
+Read `references/motive.md` and complete its check before asking or drafting.
+Then ask only for missing required fields and the one question that check may
+require, otherwise draft; problems or outcomes may
 precede features or implementation. Keep going until every Step 2 section can be
 filled in without guessing, affected people and today's workaround included.
 For consequential evidence gaps, use `loom-design:design-research`, then resume.
@@ -102,8 +104,9 @@ Write `docs/loom/intent/<change-id>.md` from `templates/intent.md`:
   `needs-design: yes — CLI surface changes, no ui-flows cover due dates`.
 - **Problem** — present pain, affected people, and consequence; no diagnosis,
   file list, or fix.
-- **Proposed outcome** — wanted capability or state; no complete scenarios,
-  UI reactions, state transitions, or implementation design.
+- **Proposed outcome** — a connected description of the purpose and of how the
+  result behaves for the user, every branch with its condition, result and
+  reason; no implementation design.
 - **Acceptance** — numbered observable delivery outcomes that acceptance
   testing in a clean environment can decide pass or fail; no value claim,
   scenario, test step, UI placement, architecture, or task split. "The code is
@@ -121,7 +124,8 @@ Write `docs/loom/intent/<change-id>.md` from `templates/intent.md`:
   nothing is open; the checker rejects an empty section. Downstream
   spec and engineering questions go in the hand-off instead.
 
-Use only user-supplied product claims: add no product nouns, interfaces, states,
+Use only user-supplied product claims, or inferences labelled as such for the
+user to confirm: add no product nouns, interfaces, states,
 scope dimensions, or guarantees.
 
 Any section may use a Markdown table or a Mermaid `flowchart` when it reads more
