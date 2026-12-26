@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.131.1] — 2026-12-26 — Checking which committed files are programs takes one git call
+
+- To find committed files that start with a `#!` line, the checker now reads their contents with one git call instead of one call per file. The results are identical.
+- Repository-only: a complete package suite run now executes most of its test groups at the same time.
+
 ## [3.131.0] — 2026-12-26 — Confirmation and result messages show the full flow and the files
 
 - When `loom-design` is not installed, the confirmation message from `write-plan` now explains the complete flow whenever the result has a decision or a loop: every branch with its condition and result. A before/after comparison no longer stands in for it.
