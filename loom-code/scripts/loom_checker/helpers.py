@@ -10,6 +10,8 @@ import re
 import sys
 import yaml
 import hashlib
+import io
+import subprocess
 
 
 def _contract_dir() -> Path:
@@ -341,6 +343,33 @@ def is_program_path(path: str) -> bool:
     return Path(path).suffix.casefold() in PROGRAM_SUFFIXES
 
 
+def _marked_blobs(repo: Path, blobs: list[str]) -> set[str]:
+    """The ids in `blobs` whose content starts with `#!` after whitespace.
+
+    One `git cat-file --batch` answers for all of them. An object git cannot
+    give is not marked, and neither is any object when git itself fails.
+    """
+    try:
+        replies = io.BytesIO(subprocess.run(
+            ["git", "-C", str(repo).encode("utf-8", "surrogateescape"), "cat-file", "--batch"],
+            input="".join(f"{blob}\n" for blob in blobs).encode(),
+            capture_output=True, timeout=GIT_TIMEOUT,
+        ).stdout)
+    except (OSError, subprocess.TimeoutExpired):
+        return set()
+    marked = set()
+    for blob in blobs:
+        header = replies.readline().split()
+        if len(header) != 3:  # `<id> missing`, against `<id> <type> <size>`
+            continue
+        content = replies.read(int(header[2]))
+        replies.read(1)  # the newline git writes after each object
+        # Decoded as `run_git` decodes: `str.strip` drops Unicode whitespace.
+        if content.decode("utf-8", "surrogateescape").strip().startswith("#!"):
+            marked.add(blob)
+    return marked
+
+
 def tree_programs(repo: Path, head_sha: str, paths) -> set[str]:
     """The subset of `paths` the selected commit holds as executable files.
 
@@ -356,6 +385,7 @@ def tree_programs(repo: Path, head_sha: str, paths) -> set[str]:
     if not rest:
         return found
     listing = git_maybe(repo, "ls-tree", head_sha, "--", *rest) or ""
+    unanswered = {}
     for line in listing.splitlines():
         meta, _, name = line.partition("\t")
         fields = meta.split()
@@ -364,8 +394,12 @@ def tree_programs(repo: Path, head_sha: str, paths) -> set[str]:
         if fields[0].endswith("755"):
             found.add(name)
             continue
-        if (git_maybe(repo, "show", f"{head_sha}:{name}") or "").startswith("#!"):
-            found.add(name)
+        # A name git quoted, or the listing's strip cut, names no asked file.
+        if name in rest:
+            unanswered[name] = fields[2]
+    if unanswered:
+        marked = _marked_blobs(repo, list(unanswered.values()))
+        found.update(name for name, blob in unanswered.items() if blob in marked)
     return found
 
 

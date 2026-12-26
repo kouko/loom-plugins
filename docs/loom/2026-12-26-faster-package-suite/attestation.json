@@ -1,0 +1,130 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-26-faster-package-suite",
+  "content_digest": "e4c942de314194768b284fc7876f39e9f090ecd5",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "45679a30bb4c8e5f8ab1c36890e5909d84f6b8ca",
+        "ran_at": "2026-12-26T12:54:58.597741+00:00",
+        "content_digest": "e4c942de314194768b284fc7876f39e9f090ecd5"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest tests/test_run_package_tests.py",
+      "artifact": "tests/test_run_package_tests.py",
+      "result": "pass",
+      "command_digest": "00fadc1b616461c6ef384520d08370a578c3bc329eb75a41adbbd8a7d187205c"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "b1c4343b2cd2854bc5d04b10e984e8c9777e6ec0",
+      "review_target_sha": "502cb9eb2cf33e5620dd73da610aa0087b36225b",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "scripts/run_package_tests.py :: except BaseException:\n        for number in handled:\n            signal.signal(number, signal.SIG_IGN)",
+          "text": "issue (non-blocking): A second signal that arrives after the first one raises SystemExit, but before this loop ignores further signals, raises again and skips commands.stop(). The run then waits for all running tests and prints no closing failure list, although the docstring promises one 'interrupted or not'. I sent two signals at most 300 microseconds apart: 5 of 60 runs did not stop early and printed no list. The exit code was still nonzero (130 or 143) and the window is very small, so this is a nit.",
+          "fix": "Make exit_on_signal set every number in `handled` to SIG_IGN as its first action, before it raises SystemExit; keep the loop in the except block for exceptions that are not signals."
+        }
+      ],
+      "notes": [
+        "tree_programs: the old and new versions returned the identical set (712 programs) for 5,756 paths: every file in the target commit, two directories and one absent name. Time fell from 123.9 s to 0.6 s.",
+        "Changed tests: the five changed test files gave 133 passed and no skips. The diff removes no assertion or payload. The pause test reuses an answer only for an identical call (arguments, options, folder, environment) that really ran in an earlier payload, and every payload still runs the Stop check to its end. No tracked file lies in a folder the install copy now skips.",
+        "Not independently checked: the timings, the 12 pause-test mutations and GitHub CI. The first two are recorded in acceptance-test-evidence.md; CI needs the PR."
+      ]
+    },
+    {
+      "reviewer": "reviewer-docs",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "b1c4343b2cd2854bc5d04b10e984e8c9777e6ec0",
+      "review_target_sha": "502cb9eb2cf33e5620dd73da610aa0087b36225b",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "scripts/run_package_tests.py :: group runs to its end whatever fails, its output is printed whole when it ends,",
+          "text": "nitpick (non-blocking): The module docstring says every group runs to its end whatever fails. `_run_group` breaks out of `workflow-mermaid` when `npm ci` fails, so its two validators never run. The run's own failure line reports this correctly; only the docstring overstates it.",
+          "fix": "Add the exception to the docstring, for example: 'Every group runs to its end whatever fails, except that a failed `npm ci` skips the validators that need it'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/CHANGELOG.md :: Repository-only: a complete package suite run now executes most of its test groups at the same time.",
+          "text": "suggestion (non-blocking): The entry records the concurrency but not the other visible change to the complete run. It no longer stops at the first failure; it finishes the other groups and closes with a list of the failed groups and commands (Acceptance 3).",
+          "fix": "Append to that bullet: 'A failure no longer stops the run; it ends with a list of every failed group and command.'"
+        }
+      ],
+      "notes": [
+        "Other documents: AGENTS.md, KICKOFF-DEFAULTS.md, the package-runner passages in docs/loom/memory, the three plugin READMEs, the root README and the CI `--only` calls were checked. None became wrong through this change. The root README's CI sentence omits `workflow-mermaid`, but that predates this change.",
+        "Checked: medians, percentages, group sums, session totals and added-test counts agree across measurements.md, the acceptance evidence and the report. The five changed test files were run at HEAD: 133 passed. Timings, mutation results and the 4,174-file comparison are recorded facts that I did not reproduce.",
+        "Acceptance 1 is reported as `works`, although overlap with another project's tests during runs 1 to 4 is unknown. The report discloses this next to the result, so it is not a finding."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "66d48ab0bae4b5163128e8e47ffa675fddb653dd",
+  "tested_commit": "45679a30b",
+  "reviewed_commit": "502cb9eb2cf33e5620dd73da610aa0087b36225b",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "not_verified"
+    }
+  ]
+}

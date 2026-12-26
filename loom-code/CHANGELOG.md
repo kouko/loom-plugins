@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.132.1] — 2026-12-26 — Checking which committed files are programs takes one git call
+
+- To find committed files that start with a `#!` line, the checker now reads their contents with one git call instead of one call per file. The results are identical.
+- Repository-only: a complete package suite run now executes most of its test groups at the same time.
+
 ## [3.132.0] — 2026-12-26 — Refusals name the uncommitted files, and incomplete reviews are refused
 
 - When the working tree is not clean, `finalize-review` (with or without `--check`), `package-tests` and `reviewer-count` now name the absolute path of the folder they checked and the uncommitted files, so a run in the wrong worktree is easy to recognise. Files inside untracked folders are listed one by one, non-ASCII names stay readable, and past ten files the rest are given as a count.
