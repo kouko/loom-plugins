@@ -1,5 +1,5 @@
 # finalize-review names dirty files and refuses incomplete reviews — plan
-intent: 2026-12-26-finalize-review-names-dirty-files-and-refuses-placeholder-reviews@be0eb6e14
+intent: 2026-12-26-finalize-review-names-dirty-files-and-refuses-placeholder-reviews@87891eb7d
 charter: 1.1
 
 ## Current State Evidence
