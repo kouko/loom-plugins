@@ -54,6 +54,6 @@ The message, in this order:
    the user changes.
 5. **Done when.** A short numbered list derived from the above.
 6. **The other items of Step 4's message**, in its order: one-way doors, policy
-   question, carried details, complexity result.
+   question, carried details, complexity result, product principles.
 7. **What yes authorises.** As Step 4 states it, ending the message with the
    question asking for the yes.

@@ -5,11 +5,11 @@ One format for telling the user what a change delivered, used in three places:
 | Use | Parts of "Write" |
 |---|---|
 | Acceptance question at decision point ③ (`land`, or a stopped `close-out`) | 1 to 8 |
-| Final report of a `close-out` that asked no question | 2 to 7, beside its step results |
+| Final report of a `close-out` | 2 to 7, beside its step results |
 | PR body (`draft`) | 2 to 5, under the headings `draft` names |
 
-When land follows an ordinary yes to this message, the closing report does not
-repeat it.
+The report after a merge leaves out parts 2 to 7 only when an acceptance question
+already showed them for the content being merged.
 
 ## Gather
 
@@ -25,7 +25,7 @@ body may predate later commits.
    `git fetch origin <trunk>`, run on the change branch:
 
    ```text
-   git -c core.quotePath=false diff --name-status -M origin/<trunk>...HEAD
+   git -c core.quotePath=false diff --no-relative --name-status -M origin/<trunk>...HEAD
    ```
 
    The message accounts for every path it prints, both paths of a rename

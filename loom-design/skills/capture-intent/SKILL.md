@@ -239,7 +239,9 @@ order.
 
 5. **Any complexity check result.**
 
-6. **What yes authorises.** This closes the restatement. Opening the PR
+6. **The product principles**, when Step 3 ran their interview.
+
+7. **What yes authorises.** This closes the restatement. Opening the PR
    automatically is the default. Say explicitly, in plain words, that answering
    yes starts the work and authorizes a later non-forced push and a Ready PR
    awaiting merge after `closing-review` and the PR-opening checks pass, that

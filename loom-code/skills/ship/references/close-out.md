@@ -101,6 +101,6 @@ confirmed or was left out at the maintainer's request; otherwise report it as in
 State the observed result of each step: commit, verification, push, PR, checks,
 merge, removal of the remote branch, removal of the local branch, and the
 return to the trunk. Name each skipped step. Then give parts 2 to 7 of the
-result message format, unless an acceptance question already showed them, and
-attach the acceptance test report when one exists. List every open question that
-step 5 let pass. The report asks no acceptance question.
+result message format, unless an acceptance question already showed them for
+the content being merged, and attach the acceptance test report when one exists.
+List every open question that step 5 let pass. The report asks no acceptance question.

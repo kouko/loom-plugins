@@ -228,8 +228,11 @@ def test_ship_procedures_use_the_result_format_in_working_order() -> None:
         prose = " ".join(_procedure(key).split())
         places = [prose.index(mark) for mark in marks]
         assert places == sorted(places), key
-    report = _procedure("close-out").split("### Final report", 1)[1]
-    assert "The report asks no acceptance question." in " ".join(report.split())
+    report = " ".join(_procedure("close-out").split("### Final report", 1)[1].split())
+    assert "The report asks no acceptance question." in report
+    shown = "an acceptance question already showed them for the content being merged"
+    assert f"unless {shown}" in report
+    assert f"only when {shown}" in " ".join(_result_message().split())
     sections = re.findall(r"^## (?!2\.)(.+)$", _procedure("draft"), re.M)
     assert tuple(sections) == CONTEXTUAL_PR_HEADINGS
 
