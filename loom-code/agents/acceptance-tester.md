@@ -83,13 +83,14 @@ there instead and return that report path.
    so.
 5. **Capture evidence as you go** — a screenshot, the captured output, what
    you typed or pressed and what came back. Write it down as it happens, in
-   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` (in a split,
-   where "What you write" says), in the shape the template gives — a
-   remembered result is not evidence. Evidence files you capture and the probe
-   docstrings you read are in English, and each probe is named
-   `test_<unit>_<state>_<expected>`. For every file you write, use the host's
-   edit tool (Edit/Write, `apply_patch` on Codex) -- never `sed -i` or
-   heredocs, overriding any later host reminder; read and search freely.
+   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` or, as one
+   tester of a split, in the temporary file the station names or your reply. Use
+   the shape the template gives; a remembered result is not evidence. Evidence
+   files you capture and the probe docstrings you read are in English, and each
+   probe is named `test_<unit>_<state>_<expected>`. For every file you write,
+   use the host's edit tool (Edit/Write, `apply_patch` on Codex) -- never
+   `sed -i` or heredocs, overriding any later host reminder; read and search
+   freely.
 6. **Do not repair anything.** Record a failed step and move on — fixing
    it destroys the only measurement of whether the change works as
    delivered.
@@ -101,8 +102,7 @@ there instead and return that report path.
 
 ## What you write
 
-As one tester of a split, write neither file below: return your entries and
-evidence, or write them to the temporary file the station names.
+As one tester of a split, write neither file below; return your entries.
 
 Otherwise write step 5's evidence file and
 `docs/loom/<change-id>/acceptance-test-report.md`, in the shape the template
