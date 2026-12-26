@@ -36,7 +36,7 @@ charter: 1.1
 - Risk: agent-decided: minor bumps for station guidance. An unmerged change already holds loom-code 3.130.0, so take 3.131.0; merge the trunk first if it lands.
 
 ## Simplicity check
-- Leave both intent template copies unchanged and state the rule in the station texts — taken
+- Leave both intent template copies unchanged and state the rule in the station texts — declined: contradicts the station texts, see Risk 5
 - Limit the release files to the two released plugins — taken
 
 ## Questions asked
@@ -47,3 +47,4 @@ charter: 1.1
 2. The write-plan and capture-intent rules can drift apart; both suites pin the same sentences.
 3. The contract manifest was not in the confirmed file list; the user's outcome is unchanged, so the result message must name it as a difference.
 4. user-decided — in every skill text this change edits, text order matches execution order: each rule, input and check is stated before the step that needs it (PR #277's standard).
+5. agent-decided — the intent template copies (contract, write-plan, capture-intent) now allow the expected file list after all: the adversary showed that their placeholder contradicts the station texts. capture-intent/references/product.md is not changed; its restatement gets a place in the message order.
