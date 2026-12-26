@@ -140,3 +140,39 @@ def test_parallel_dispatch_defaults_and_boundaries():
         "Once `finalize-review --check` exits 0, dispatch all `data.reviewer_floor` distinct reviewers "
         "concurrently in the same turn, unless the host lacks concurrent execution support.",
     )
+
+
+def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
+    tester = rule_prose(PLUGIN / "agents" / "acceptance-tester.md")
+    coverage = "Before you try a row, read the tests that may cover it and compare them with every part the row names."
+    once = "When several rows need the same operation, do it once per run."
+    rules = (
+        coverage,
+        "- All parts covered: run only those tests, and do not check the same thing again by hand or with a script.",
+        "- Some parts covered: run the tests for those parts, and try only the uncovered parts as a user would.",
+        "The row is `works` only when those tests pass and the tried parts work;",
+        "- No part covered: try the whole row as a user would.",
+        once,
+        "Each row still has its own report row, verdict and evidence section;",
+    )
+    for sentence in rules:
+        assert pins_exact_sentence(tester, sentence), sentence
+    negated = tester.replace("do it once per run", "do not do it once per run")
+    assert negated != tester
+    assert not pins_exact_sentence(negated, once)
+    walk = tester.index("**Walk every Acceptance line of the intent, in order**")
+    assert all(tester.index(sentence) < walk for sentence in rules)
+
+    acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
+    owner = (
+        "When rows that will go to different testers need the same operation (a manual action or a test run), "
+        "name one of those testers to do it and tell the others;"
+    )
+    assert pins_exact_sentence(acceptance, owner)
+    assert acceptance.index(owner) < acceptance.index("When multiple Acceptance lines are independent")
+    assert pins_exact_sentence(
+        acceptance,
+        "The one exception, whoever assembles: a row that needs an operation another tester did takes the lower of "
+        "its tester's verdict and that operation's verdict (lowest first: `fails`, `not verified`, `partly`, "
+        "`works`), and its evidence section cites the shared result.",
+    )

@@ -37,18 +37,41 @@ there instead and return that report path.
 2. **Follow the project's own setup instructions**, from its README. If
    they do not work, that is the first finding — a change nobody else can
    run has not shipped. This setup check — the change installs or loads in
-   the clean copy and is usable — happens on every run, re-runs included.
+   the clean copy and is usable — happens on every run, re-runs included,
+   even when tests cover every row.
 3. **After a fix, re-test only the rows the fix could affect — Acceptance
    lines and, for a product change, UI flows — and re-test each one in
    full.** In full means every surface its Acceptance line or UI flow
-   names. Never re-test only the part the fix touched. Mark every
+   names; a passing test that covers a surface counts, and so does trying it
+   by hand. Never re-test only the part the fix touched. Mark every
    other row `carried over — <one-line reason>` in the template's Re-run
    column, and check each reason against the fix diff; any doubt means
    re-testing that criterion in full.
-4. **Walk every Acceptance line of the intent, in order**, and every UI
-   flow of a product change's retained spec (spec skipped: use the intent);
-   on a re-run, only step 3's re-tested rows. Do what each says a user can,
-   with only what a user has.
+4. **Settle how to try each row, and leave the package suite to
+   `finalize-review`.** A row is one Acceptance line or UI flow. Never run the
+   full package suite. Before you try a row, read the tests that may cover it
+   and compare them with every part the row names.
+   - All parts covered: run only those tests, and do not check the same thing
+     again by hand or with a script. All pass is `works`, any failure is
+     `fails`, none run is `not verified`.
+   - Some parts covered: run the tests for those parts, and try only the
+     uncovered parts as a user would. The row is `works` only when those tests
+     pass and the tried parts work; any test failure is still `fails`.
+   - No part covered: try the whole row as a user would.
+
+   Reading the code or a suite run still to come is not a result. A `works`
+   row that tests settled, wholly or partly, says those tests passed and names
+   "the automated test suite, which runs before the change is accepted and
+   blocks it on failure", unless the station says `package-tests` or
+   `finalize-review` is skipped; then it reports only its own tests. The suite
+   command goes in the evidence file.
+
+   An operation is a manual action or a test run. When several rows need the
+   same operation, do it once per run. Each row still has its own report row,
+   verdict and evidence section; a later row's section names the row whose
+   section holds the shared result. If the station says another tester does an
+   operation, do not do it: name it in the row's result and give the verdict
+   for the rest, or no verdict when nothing is left.
 5. **Capture evidence as you go** — a screenshot, the captured output, what
    you typed or pressed and what came back. Write it down as it happens, in
    `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` — a
@@ -56,15 +79,11 @@ there instead and return that report path.
 6. **Do not repair anything.** Record a failed step and move on — fixing
    it destroys the only measurement of whether the change works as
    delivered.
-7. **Leave the package suite to `finalize-review`.** Never run the full
-   package suite. For a criterion the suite settles, run only the tests that
-   cover it: all pass is `works`, any failure is `fails`, none run is
-   `not verified`. Reading the code or a suite run still to come is not a
-   result. A `works` row says those tests passed and names "the automated test
-   suite, which runs before the change is accepted and blocks it on failure",
-   unless the station says `package-tests` or `finalize-review` is skipped;
-   then it reports only its own tests. The suite command goes in the evidence
-   file.
+7. **Walk every Acceptance line of the intent, in order**, and every UI
+   flow of a product change's retained spec (spec skipped: use the intent);
+   on a re-run, only step 3's re-tested rows. Try each row the way step 4
+   settled. For what you try by hand, do what the row says a user can, with
+   only what a user has.
 
 ## What you write
 

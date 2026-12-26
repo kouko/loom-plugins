@@ -11,7 +11,8 @@ On every dispatch, tell the acceptance tester whether `package-tests` or
 severity dismissed after the tester's last dispatch, when Ship comes next, is
 listed in the pull request's Verification section instead. On a re-dispatch after a
 fix, also pass the earlier report and evidence file paths and the fix's commit range. The
-tester's steps 3 and 7 govern what is re-tested and the suite row.
+tester's steps 3 and 4 govern what is re-tested and how each row is tried,
+including a row the suite settles.
 
 When Build's hand-off reports its complete package suite still running, start
 testing now. Until the suite ends, write nothing in the worktree, make no
@@ -25,7 +26,11 @@ Dispatch the `loom-code:acceptance-tester` agent fresh-context, never an agent
 that touched any part of the change, with the
 [report format](acceptance-test-report.md). It writes
 `docs/loom/<change-id>/acceptance-test-report.md` and
-`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. When multiple
+`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.
+
+When rows that will go to different testers need the same operation (a manual
+action or a test run), name one of those testers to do it and tell the others;
+the named tester returns that operation's own verdict and evidence. When multiple
 Acceptance lines are independent, default to splitting them across parallel
 fresh-context `acceptance-tester` subagents in the same turn, instructing each
 per-line tester to return its results or write to a distinct temporary file
@@ -34,9 +39,15 @@ rather than writing directly to
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`. Only one final
 assembler—either a fresh-context tester or the orchestrator—writes those two
 canonical files; when the orchestrator assembles, it transcribes per-line
-verdicts and evidence verbatim without altering verdicts. Commit the report
-and its evidence before `finalize-review`, which reads the tested commit from
-the report's `Tried on ... at <sha>` line. Later valid edits to the
+verdicts and evidence verbatim without altering verdicts. The one exception,
+whoever assembles: a row that needs an operation another tester did takes the
+lower of its tester's verdict and that operation's verdict (lowest first:
+`fails`, `not verified`, `partly`, `works`), and its evidence section cites the
+shared result. When its tester gave no verdict, the operation's verdict stands
+alone.
+
+Commit the report and its evidence before `finalize-review`, which reads the
+tested commit from the report's `Tried on ... at <sha>` line. Later valid edits to the
 report or to files directly under the change's `evidence/` keep the functional
 digest; files in its subdirectories, such as probe programs, change it.
 When `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,
