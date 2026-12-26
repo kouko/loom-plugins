@@ -1,0 +1,147 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-26-finalize-review-names-dirty-files-and-refuses-placeholder-reviews",
+  "content_digest": "57ac984f69c18c38115c70c6cdb9a992b591cda8",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "b21c9e0f9232e8899f94c7ec6638f1005a7e4150",
+        "ran_at": "2026-12-26T11:35:47.991108+00:00",
+        "content_digest": "57ac984f69c18c38115c70c6cdb9a992b591cda8"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_verdict_content.py",
+      "artifact": "loom-code/tests/test_verdict_content.py",
+      "result": "pass",
+      "command_digest": "de3ae66c6a9604da5e50bced6654e81d75db0ec3f08e903c3ce1c3ea6e73be0c"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "closing-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "a616d0f299607bdfa380345e43244544a31adf14",
+      "review_target_sha": "da8d0e841a02b7bfb61b4473d2c16b8527f890b2",
+      "dimension_scores": {
+        "security": "PASS — file and folder names are quoted when they hold control characters, so they cannot forge a BLOCK line; review targets must be bare hex before they reach git",
+        "architecture": "PASS — one status parser serves four commands, and one content check serves native and outside verdicts; committed attestations are not re-judged by it",
+        "correctness": "PASS — traced every refusal path, the digest reordering and the lazy stop before the outside-row unpacking; the 10 changed test files pass",
+        "naming": "PASS",
+        "tests": "PASS — ran all 10 changed test files: 306 passed, none skipped; the new cases drive the command line and pair accepted with refused inputs",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — code, help, manifest and changelog agree on the required fields; sync_codex_manifests.py --all --check is clean and the version is 3.132.0 in the manifests, README and pin test read",
+        "external-surface-grounding": "PASS — the git status -z format is cited beside STATUS_ARGS, and rename entries are tested",
+        "principles-conformance": "PASS — the target check recomputes ancestry and content digest from the repository, and the new checks arrive with regression tests",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — the undetectable invented review is disclosed in the intent, plan, changelog and acceptance report",
+        "deletion-first": "PASS — one nit: a target rule that production no longer reaches"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "loom-code/scripts/loom_checker/reviewers.py:330-332",
+          "text": "suggestion (non-blocking): finalize.py now always passes repo, as attestation.py already did, so the `repo is None` exact-HEAD branch is reachable only from tests that call attach_outside_receipt directly. It keeps a second target rule that contradicts the documented ancestor rule.",
+          "fix": "Make repo, change_id, content_digest and manifest required keyword arguments of outside_verdict_failure and attach_outside_receipt, delete the `repo is None` branch, and pass a small repository from the direct-call tests in test_loom_attestation.py and test_external_review_adversarial.py."
+        }
+      ],
+      "notes": [
+        "Not run, per the lens rules: the complete package suite. No real outside CLI review was tried; the acceptance evidence discloses that its outside review was simulated.",
+        "The comparison of 262 committed attestations was not repeated; attestation.py is absent from the diff, and its call to outside_verdict_failure keeps the same target rule."
+      ]
+    },
+    {
+      "reviewer": "closing-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "a616d0f299607bdfa380345e43244544a31adf14",
+      "review_target_sha": "da8d0e841a02b7bfb61b4473d2c16b8527f890b2",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS",
+        "user-judgment-leak": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/closing-review/references/refusal.md:3-10",
+          "text": "nitpick (non-blocking): The opening says a refusal caused only by the listed items needs no Build round, but the new Uncommitted files item sends listed functional files to Build. The preamble allows an item to override only the no-review-round part; the specific item still routes the reader correctly.",
+          "fix": "Change the preamble to 'needs no Build round and no new review round, unless its item says otherwise'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/contract/manifest.yaml:222",
+          "text": "nitpick (non-blocking): The updated verdicts grammar lists the optional stored fields but leaves out probe_confirmations. finalization.md now tells the orchestrator to copy every other field of the reviewer's output, and finalize.py stores verdict rows whole, so a committed attestation can carry that field. Nothing I read enforces this grammar against verdict rows.",
+          "fix": "Add `probe_confirmations?` to the verdicts grammar, after `notes?`."
+        }
+      ],
+      "notes": [
+        "Checked by reading: required fields, target rule (HEAD or an ancestor with the same functional content), stricter-never-milder rule, line-range anchors, outside-only extras and fix-round output agree across reviewer.md, the four references, --help, the manifest and the changelog, and match reviewers.py and finalize.py. The old 'target must equal HEAD' wording is gone from these files, and its relaxation is deliberate (Acceptance 5).",
+        "Ran test_verdict_content.py, test_dirty_tree_message.py and test_write_plan_station_text.py at the review target: 81 passed, and the worktree stayed clean. The complete suite was not run, as instructed.",
+        "Standards were consulted from the installed loom-code 3.131.0 engineering-quality skill (docs and code-design). The acceptance tester's comparison of 262 committed attestations was not repeated; I only read that attestation.py applies no new score or lens check."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "adversary-reviewed-sha-any-text",
+      "severity": "nit",
+      "raised_by": "adversary",
+      "anchor": "loom-code/scripts/loom_checker/reviewers.py :: the reviewed_sha it was given",
+      "text": "reviewed_sha accepts any nonblank text; an invented value still yields an attestation.",
+      "resolution": "Left as a known limitation: only a deliberate bypass reaches it, the same limit as a deliberately invented complete review, disclosed in the acceptance test report."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "8f87c4f417be7c5bf358bdb3279a50506f899827",
+  "tested_commit": "b21c9e0f9",
+  "reviewed_commit": "da8d0e841a02b7bfb61b4473d2c16b8527f890b2",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}
