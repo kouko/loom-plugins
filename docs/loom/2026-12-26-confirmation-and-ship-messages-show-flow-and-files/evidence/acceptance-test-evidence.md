@@ -1,5 +1,9 @@
 # 確認訊息和 ship 結果說明都列出完整流程與檔案清單 — acceptance test evidence
 
+Commit ids here are those before the branch was rebased onto `deb0888ec`, a
+documents-only trunk update. After it: 7b404a6b1 is 0f006b631, e6e95f8ad is
+1ac8e168d, 8b94d9542 is f5d95fc3c and 4bf8cd0b1 is a3fbab925.
+
 Tried on 2026-12-26, in a clean copy of the project at 4bf8cd0b1.
 
 - First run: three testers at `e6e95f8ad`, each in a clean clone. Re-run: one tester in a new clone, first at `8b94d9542`, then at `4bf8cd0b1`. The second commit changes only `evidence/message-trials.md`; line 9 was judged on it, and the tests of line 10 were run at both. The clones stayed clean; nothing was published or merged.
