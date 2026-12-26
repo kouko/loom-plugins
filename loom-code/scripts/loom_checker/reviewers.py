@@ -43,6 +43,8 @@ _REVIEW_DIMENSIONS = {
     "principles": frozenset({"principles-conformance"}),
     "plan": frozenset({"deletion-first"}),
 }
+# write-plan alone dispatches `plan`, on a draft; closing review never does.
+_CLOSING_LENSES = tuple(sorted(set(_REVIEW_DIMENSIONS) - {"plan"}))
 
 
 class _UniqueKeyLoader(yaml.SafeLoader):
@@ -69,12 +71,14 @@ def _valid_finding_anchor(anchor: str) -> bool:
     path, separator, quote = anchor.partition(" :: ")
     if separator:
         return bool(path.strip() and quote.strip())
-    match = re.fullmatch(r"(.+):([0-9]+)", anchor)
-    return bool(match and match.group(1).strip() and
-                re.search(r"[1-9]", match.group(2)))
+    match = re.fullmatch(r"(.+):([0-9]{1,9})(?:-([0-9]{1,9}))?", anchor)
+    if not match or not match.group(1).strip():
+        return False
+    start = int(match.group(2))
+    return 0 < start <= int(match.group(3) or start)
 
 
-_CANONICAL_SCORES = frozenset({"PASS", "PASS_WITH_NOTES", "NEEDS_REVISION"})
+_CANONICAL_SCORES = ("PASS", "PASS_WITH_NOTES", "NEEDS_REVISION")  # mildest first
 
 
 def _canonical_score(score: str) -> str | None:
@@ -88,34 +92,36 @@ def _canonical_score(score: str) -> str | None:
     return None
 
 
-def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
-    """Check the required owning-reviewer fields before accepting outside YAML."""
-    if not isinstance(parsed, dict):
-        return "selected outside execution lacks required reviewer YAML"
-    if (any(parsed.get(key) != verdict.get(key) for key in
-            ("verdict", "lens", "findings", "dimension_scores")) or
-            parsed.get("notes", []) != verdict.get("notes", [])):
-        return "selected outside execution output differs from its verdict"
-    lens = verdict.get("lens")
+def _strictness_required(severities: list[str]) -> int:
+    """The mildest `_CANONICAL_SCORES` index these finding severities allow."""
+    if "fatal" in severities or severities.count("important") >= 2:
+        return 2
+    return 1 if "important" in severities else 0
+
+
+def _review_content_failure(review: dict) -> str | None:
+    """Why a review's own content is not what `agents/reviewer.md` returns, as
+    a phrase that follows the reviewer's name. A score or an overall verdict
+    may be stricter than the findings imply, never milder."""
+    lens = review.get("lens")
     expected = _REVIEW_DIMENSIONS.get(lens) if isinstance(lens, str) else None
-    scores = parsed.get("dimension_scores")
-    if (expected is None or not isinstance(scores, dict) or set(scores) != expected or
+    if expected is None:
+        return "lacks required reviewer YAML: a review lens"
+    if not isinstance(review.get("reviewed_sha"), str) or not review["reviewed_sha"].strip():
+        return "lacks required reviewer YAML: the reviewed_sha it was given"
+    scores = review.get("dimension_scores")
+    if (not isinstance(scores, dict) or set(scores) != expected or
             any(not isinstance(score, str) or
                 (_canonical_score(score) is None
                  and not re.fullmatch(r"N/A — .+", score))
-                for score in scores.values()) or
-            not isinstance(parsed.get("reviewed_sha"), str) or
-            not parsed["reviewed_sha"].strip() or
-            parsed["reviewed_sha"] != verdict.get("reviewed_sha") or
-            parsed.get("review_target_sha") != verdict.get("review_target_sha") or
-            not isinstance(parsed.get("review_target_sha"), str)):
-        return "selected outside execution lacks required reviewer YAML"
-    findings = parsed.get("findings")
+                for score in scores.values())):
+        return "lacks required reviewer YAML: complete, valid dimension scores for its lens"
+    findings = review.get("findings")
     if not isinstance(findings, list):
-        return "selected outside execution lacks required reviewer YAML"
+        return "lacks required reviewer YAML: a findings list"
     for finding in findings:
         if (not isinstance(finding, dict) or
-                finding.get("severity") not in {"fatal", "important", "nit"} or
+                finding.get("severity") not in ("fatal", "important", "nit") or
                 not isinstance(finding.get("dimension"), str) or
                 finding["dimension"] not in expected or
                 not isinstance(finding.get("anchor"), str) or
@@ -123,7 +129,35 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
                 not isinstance(finding.get("text"), str) or
                 not finding["text"].strip() or
                 not isinstance(finding.get("fix"), str) or not finding["fix"].strip()):
-            return "selected outside execution has malformed reviewer findings"
+            return "has malformed reviewer findings"
+    strictest = _strictness_required([finding["severity"] for finding in findings])
+    for dimension, score in scores.items():
+        # N/A judges nothing, so it is as mild as PASS.
+        level = _CANONICAL_SCORES.index(_canonical_score(score) or "PASS")
+        if level < _strictness_required([finding["severity"] for finding in findings
+                                         if finding["dimension"] == dimension]):
+            return "has a dimension score milder than its findings"
+        strictest = max(strictest, level)
+    if review.get("verdict") not in _CANONICAL_SCORES[strictest:]:
+        return "has an overall verdict milder than its scores or findings"
+    return None
+
+
+def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
+    """Check an outside reviewer's raw YAML against its attributed verdict."""
+    if not isinstance(parsed, dict):
+        return "selected outside execution lacks required reviewer YAML"
+    if (any(parsed.get(key) != verdict.get(key) for key in
+            ("verdict", "lens", "findings", "dimension_scores")) or
+            parsed.get("notes", []) != verdict.get("notes", [])):
+        return "selected outside execution output differs from its verdict"
+    content_failure = _review_content_failure(parsed)
+    if content_failure:
+        return f"selected outside execution {content_failure}"
+    if (parsed["reviewed_sha"] != verdict.get("reviewed_sha") or
+            parsed.get("review_target_sha") != verdict.get("review_target_sha") or
+            not isinstance(parsed.get("review_target_sha"), str)):
+        return "selected outside execution lacks required reviewer YAML"
     notes = parsed.get("notes", [])
     if not isinstance(notes, list) or len(notes) > 3 or any(not isinstance(n, str) for n in notes):
         return "selected outside execution has malformed reviewer notes"
@@ -154,26 +188,6 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
             for entry in confirmations + (attributed if isinstance(attributed, list) else []))
             and confirmations != attributed):
         return "selected outside execution native confirmation list differs from its verdict"
-    canonical_scores = {dimension: _canonical_score(score)
-                        for dimension, score in scores.items()}
-    for dimension, score in canonical_scores.items():
-        relevant = [finding["severity"] for finding in findings
-                    if finding["dimension"] == dimension]
-        if (("fatal" in relevant or relevant.count("important") >= 2)
-                and score != "NEEDS_REVISION") or (
-                    "important" in relevant and score not in
-                    {"PASS_WITH_NOTES", "NEEDS_REVISION"}):
-            return "selected outside execution dimension score contradicts findings"
-    severity = [finding["severity"] for finding in findings]
-    if ("NEEDS_REVISION" in canonical_scores.values() or "fatal" in severity or
-            severity.count("important") >= 2):
-        expected_verdict = "NEEDS_REVISION"
-    elif "PASS_WITH_NOTES" in canonical_scores.values() or "important" in severity:
-        expected_verdict = "PASS_WITH_NOTES"
-    else:
-        expected_verdict = "PASS"
-    if parsed.get("verdict") != expected_verdict:
-        return "selected outside execution overall verdict contradicts scores or findings"
     return None
 
 
@@ -233,12 +247,54 @@ def outside_composition_problems(verdicts: list[dict], family: str | None) -> li
     return problems
 
 
-def unknown_lens_problems(verdicts: list[dict]) -> list[str]:
-    """Why planned reviewers' lenses are not ones the reviewer contract has.
-    A blank lens is `outside_composition_problems`' to judge."""
-    lenses = {str(v.get("lens", "")).strip() for v in verdicts} - {""}
-    return [f"unknown review lens {lens!r}; use one of {', '.join(sorted(_REVIEW_DIMENSIONS))}"
-            for lens in sorted(lenses - set(_REVIEW_DIMENSIONS))]
+def reviewer_label(verdict: object, position: int) -> str:
+    """How a refusal names a verdict: its reviewer, else its 1-based position."""
+    name = str(verdict.get("reviewer") or "").strip() if isinstance(verdict, dict) else ""
+    return f"reviewer {name!r}" if name else f"reviewer verdict {position}"
+
+
+def planned_lens_problems(verdicts: list[dict]) -> list[str]:
+    """Why planned reviewers' lenses are not closing review's, one per lens."""
+    named: dict[str, list[str]] = {}
+    for position, verdict in enumerate(verdicts, 1):
+        lens = verdict.get("lens")
+        if lens not in _CLOSING_LENSES:
+            blank = lens is None or not str(lens).strip()
+            problem = "blank review lens" if blank else f"unknown review lens {lens!r}"
+            named.setdefault(problem, []).append(reviewer_label(verdict, position))
+    return [f"{', '.join(labels)}: {problem}; closing review uses one of "
+            f"{', '.join(_CLOSING_LENSES)}" for problem, labels in named.items()]
+
+
+def _target_has_head_content(
+    repo: Path, target: str, head_sha: str, change_id: str, content_digest: str,
+    manifest: dict | None,
+) -> bool:
+    """Whether the reviewed commit is in HEAD's history with HEAD's functional
+    content, so that only publication records were committed after the review."""
+    return (git_ok(repo, "merge-base", "--is-ancestor", target, head_sha) and
+            functional_content_digest(repo, target, change_id, manifest) == content_digest)
+
+
+def returned_verdict_failure(
+    verdict: dict, head_sha: str, *, repo: Path, change_id: str,
+    content_digest: str, manifest: dict,
+) -> str | None:
+    """Why a returned closing-review verdict cannot support an attestation, as
+    a phrase that follows the reviewer's name. Only finalize-review asks:
+    committed attestations are not re-judged by it."""
+    if verdict.get("lens") not in _CLOSING_LENSES:
+        return "lacks required reviewer YAML: a closing-review lens"
+    failure = _review_content_failure(verdict)
+    if failure:
+        return failure
+    target = verdict.get("review_target_sha")
+    if (not isinstance(target, str) or not re.fullmatch(r"[0-9a-f]{7,64}", target) or
+            not _target_has_head_content(
+                repo, target, head_sha, change_id, content_digest, manifest)):
+        return ("has a review target that is missing or does not have the functional "
+                "content now being finalized")
+    return None
 
 
 def outside_verdict_failure(
@@ -269,8 +325,8 @@ def outside_verdict_failure(
         if target != head_sha:
             return "selected outside execution review target does not match finalization HEAD"
     elif (change_id is None or content_digest is None or
-          not git_ok(repo, "merge-base", "--is-ancestor", target, head_sha) or
-          functional_content_digest(repo, target, change_id, manifest) != content_digest):
+          not _target_has_head_content(
+              repo, target, head_sha, change_id, content_digest, manifest)):
         return "selected outside execution review target is stale or outside validation ancestry"
     if (receipt["status"] != "completed" or receipt["family"] != family or
             receipt["model"] != verdict.get("model") or
@@ -313,7 +369,9 @@ def outside_verdict_failure(
 
 
 def attach_outside_receipt(
-    verdicts: list[dict], family: str | None, head_sha: str,
+    verdicts: list[dict], family: str | None, head_sha: str, *,
+    repo: Path | None = None, change_id: str | None = None,
+    content_digest: str | None = None, manifest: dict | None = None,
 ) -> tuple[list[dict], str | None]:
     """Verify the runner output and keep only a digest-bound receipt."""
     if family is None:
@@ -352,7 +410,9 @@ def attach_outside_receipt(
         "reviewer": verdict.get("reviewer"),
         "review_target_sha": verdict.get("review_target_sha"),
     }
-    return prepared, outside_verdict_failure(prepared, family, head_sha)
+    return prepared, outside_verdict_failure(
+        prepared, family, head_sha, repo=repo, change_id=change_id,
+        content_digest=content_digest, manifest=manifest)
 
 
 _REVIEW_PROTECTED_PARTS = frozenset(

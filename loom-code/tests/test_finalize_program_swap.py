@@ -17,7 +17,7 @@ from loom_checker.command_handlers import finalize as finalize_handler
 
 from loom_checker.xcresult import snapshot_digest
 from test_selection_finalize import CHANGE, NO_PROGRAM, PASSING, commit_all, finalize, git
-from test_selection_finalize import graduate, make_narrow_repo, make_repo, review_input, written
+from test_selection_finalize import graduate, make_narrow_repo, make_repo, review_input, reviewed_input, written
 from test_selection_finalize import no_host_session  # noqa: F401
 
 PROBES = f"docs/loom/{CHANGE}/evidence/probes"
@@ -89,8 +89,8 @@ def test_failed_native_result_dropped_refused(tmp_path: Path, monkeypatch) -> No
     monkeypatch.setattr(finalize_handler, "acquire_native_result", lambda _: {
         **chosen, "snapshot": snapshot, "snapshot_digest": snapshot_digest(snapshot)})
     monkeypatch.chdir(repo)
-    native = review_input(tmp_path, PASSING, [
-        {**item(SWIFT, "native-xcresult"), "native_result": chosen}])
+    native = reviewed_input(repo, review_input(tmp_path, PASSING, [
+        {**item(SWIFT, "native-xcresult"), "native_result": chosen}]))
     errors = io.StringIO()
     assert finalize_handler.cmd_finalize_review(
         [CHANGE, "--input", str(native)], io.StringIO(), errors) == 1
@@ -173,7 +173,7 @@ def test_command_that_never_started_is_not_recorded(tmp_path: Path) -> None:
 def test_interrupted_program_is_recorded(tmp_path: Path, monkeypatch) -> None:
     """Stopping finalize-review while the program runs is not a pass either."""
     repo = suite_repo(tmp_path)
-    supplied = review_input(tmp_path, PASSING, [item(FAILING)])
+    supplied = reviewed_input(repo, review_input(tmp_path, PASSING, [item(FAILING)]))
     monkeypatch.chdir(repo)
     run = subprocess.run
 
