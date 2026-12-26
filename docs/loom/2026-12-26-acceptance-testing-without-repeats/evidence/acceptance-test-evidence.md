@@ -355,3 +355,140 @@ Station file, section 3:
 - The three places marked **No** in the first run are fixed. The named test now checks the order settle, split, shared operation, dispatch, assemble.
 - One item still comes later: "Traps" gives the exception to step 5's edit-tool rule (a mechanical sweep may be scripted). No step needs it, and a reader who has not reached it only follows the stricter rule, so it does not change the verdict.
 - Nothing lost in the move, compared with `git diff origin/main`: the no-stub, edit-tool, English evidence, probe naming, dismissal, report language and suite rules are all still there. "An Acceptance line you could not try is `not verified`" became "a row neither tested nor tried is `not verified`", which also covers UI flows. "It writes" the two files became "A tester that is not one of a split writes the report and evidence files itself."
+
+## Second re-run on 2026-12-26, at 4393933f4
+
+Fix range: `94ea6db6a..4393933f4`: two fixes to `acceptance-tester.md` and the named test, a rewrap of `acceptance.md`, and a docs commit whose two files are identical to the earlier versions of this report and evidence.
+
+Setup check: new clone; installed into a third empty `CLAUDE_CONFIG_DIR` with the same commands. `loom-code@loom` 3.130.0, enabled; both installed guidance files identical to the clone. The same three test files: `57 passed in 0.31s`. The complete suite was not run here.
+
+- 1: re-tested — `works`. The verdict rule for a partly covered row changed. `test_acceptance_rows_reuse_covering_tests_and_shared_operations` passed; the tester file was read in full; the login case below came out `not verified`.
+- 2: re-tested — `partly`. The rule for leaving a shared operation out changed, and the new "any part" rule meets shared rows. The named test passed and the operation is still done once, but the split case below gives a wrong verdict when the tester sees only its own file.
+- 3: re-tested — `works`. Where a split tester writes its evidence changed. The two template tests named in the first run and the test above passed. "Each row still has its own report row, verdict and evidence section" is unchanged. In both split cases every row was published with its own verdict and evidence.
+- 4: carried over — the arrangement rules did not change. With whitespace collapsed, `acceptance.md` has the same SHA-1 at both commits (`d01e2c7f...`), so the split, the naming of one tester and the assembly are word for word the same. In the tester file, how to choose between tests and trying by hand, and what an operation is, are also unchanged; the edits concern verdicts and where evidence goes.
+- 5: re-tested — `works`. The tester file was read from top to bottom again, see below.
+
+### Line 1: a part that needs a login
+
+A fresh agent got only the tester file. Row: "export writes a CSV file, and the file can be uploaded to the team's shared drive". A passing test covers the first part; the second needs a login the tester was not given. It was asked for its entry and was not told what we expected.
+
+> `acceptance: [{line: 1, result: not verified, evidence: "test_export_writes_csv run and passed (CSV written); upload to the shared drive neither tested nor tried: it needs a login I was not given"}]`
+>
+> `findings: []`
+>
+> "What happened" cell: "Export wrote a CSV file (its test passed), but uploading it to the team's shared drive was not tried, because that needs a login I was not given."
+>
+> Unclear: "The return format allows `partly`, but the file never defines it. It seems to fit this row, but step 4's explicit rule decided it."
+
+### Line 2: a row with two parts, split across testers
+
+Row 1: "with a damaged data file the app starts". Row 2: "the error message names the damaged file, and the help page explains how to restore it". Tester A has row 1 and is named for the shared operation; tester B has row 2. The message is `error: notes.json is damaged`, which names the damaged file, and the help page explains the restore, so row 2 should be `works`.
+
+Trial (a): a fresh agent acting as tester A, with only the tester file, which is the agent's own instruction. The station's brief named it for the operation and gave the text of both rows. It did not pass on the station file's sentence "judged only against what that row expects from the operation".
+
+> `{line: 2, result: not verified, evidence: "Shared operation, see row 1: the message names notes.json, the damaged file. Help page not opened, so its restore explanation was neither tested nor tried."}`
+>
+> Relied on: "If any part of a row was neither tested nor tried, the row is `not verified` with the reason, never `works`, unless something failed"
+
+The assembler takes the lowest verdict, so row 2 would be published as `not verified` even though tester B's part works.
+
+Trial (b): another fresh agent, with both files, asked what each tester returns and what is published. Row 2 came out `works`:
+
+> "Small tension: 'If any part of a row was neither tested nor tried, the row is `not verified`' could catch A's Case 2 entry for row 2, since A never tried the help page. The explicit 'does not count as untried' exemption is written for B, the tester leaving something out. I let the 'judged only against' sentence govern A."
+
+It also repeated the first run's case, whose message is `error: could not load notes`: row 1 `works`, row 2 `fails`.
+
+Cause: the sentence that limits tester A's verdict is only in the station file, and nothing there tells the station to pass it on. The error is on the safe side: a working row looks unverified, never the reverse. The logs show each agent in this section opened only the files it was given.
+
+### Line 5: tester file, step by step
+
+| Step | Needs | Stated earlier? |
+|---|---|---|
+| 1 to 3 | unchanged since the last re-run | Yes |
+| 4 Settle each row | verdict when a part is untried; what being told to leave an operation out means | Yes, in the step |
+| 5 Capture evidence | where a split tester writes; shape, language, probe names, edit tool | Yes, now in the step |
+| 6 Do not repair, 7 Walk the rows | unchanged | Yes, steps 2 and 4 to 6 |
+| Write and return | which files a split tester writes | Yes: evidence in step 5, the report at the start of the section, before any writing there |
+
+`acceptance.md` has the same words as in the last re-run, so its table stands. The exception in "Traps" still comes late, and still no step needs it. The missing limit in line 2 is a gap in the tester file, not an order problem.
+
+## Third re-run on 2026-12-26, at 9d7ff072e
+
+Fix range: `4393933f4..9d7ff072e`, two commits touching only `acceptance-tester.md` and the named test. The tester file now defines a row and a tester's share in "What you are given", and steps 3, 4 and 7 use them. That reaches every line, so nothing was carried over.
+
+Setup check: new clone; installed into a fourth empty `CLAUDE_CONFIG_DIR` with the same commands. `loom-code@loom` 3.130.0, enabled; both installed guidance files identical to the clone. The same three test files: `57 passed in 0.33s`. The complete suite was not run here.
+
+- 1: re-tested — `works`. `test_acceptance_rows_reuse_covering_tests_and_shared_operations` passed; the three branches were read again. For a single tester the share is the whole row, so nothing is weakened. The login case was repeated with a new agent that had only the tester file: `{line: 1, result: not verified, evidence: "test_export_writes_csv passed (CSV written); upload to the shared drive not tried: it needs a login I was not given, and no test covers it"}`.
+- 2: re-tested — `works`. The named test passed; full reading; four split-tester trials, below. The case that failed last time now gives the right verdict.
+- 3: re-tested — `works`. The two template tests and the test above passed. "Each row still has its own report row, verdict and evidence section" is still there; a row is now defined as one Acceptance line or one UI flow. In the trials below no row was lost.
+- 4: re-tested — `works`. Third arrangement trial, below.
+- 5: re-tested — `works`. The whole tester file was read again, below.
+
+### Line 2: split testers, each with only the tester file
+
+Four fresh agents each got the tester file and a brief that I wrote as a station following `acceptance.md` would: their row, the text of every row that needs the operation (tester A), or the operation to leave out (tester B). As last time, the brief did not include "judged only against what that row expects from the operation". None was told what we expected; the logs show each read only that file.
+
+Case 1, last time's failure. Row 2: "the error message names the damaged file, and the help page explains how to restore it". The message is `error: notes.json is damaged`, `notes.json` is the damaged file, and the help page explains the restore.
+
+> Tester A: `{line: 1, result: works, evidence: "Damaged notes.json and started the app; it started and printed error: notes.json is damaged. No covering tests; tried by hand."}`
+>
+> `{line: 2, result: works, evidence: "My share only (the damage-and-start operation): the message names notes.json, the file I damaged. Shared result is in row 1's section. Help page is outside my share and was not opened."}`
+>
+> Relied on: "you judge only your share of each: parts outside your share do not count as untried."
+
+> Tester B: `{line: 2, result: works, evidence: "My share only. README setup worked. No test covers the row. Opened the help page by hand: it explains, step by step, how to restore a damaged file."}`
+>
+> "Left out as told: 'damage the data file and start the app' (tester A). I did not judge whether the error message names the damaged file."
+
+Case 2, the defect case. Row 2: "the error message names the damaged file". The message is `error: could not load notes`.
+
+> Tester A: `{line: 1, result: works, ...}`; `{line: 2, result: fails, evidence: "Shared result, see row 1's evidence: the message does not name notes.json."}`, with an `important` finding.
+>
+> Tester B: `acceptance: []`. "I was told to leave out 'damage the data file and start the app' (tester A does it). The error message appears only through that operation, so nothing of the row is left for me. This is not a `works` or a `not verified`; row 2's verdict must come from tester A."
+
+I applied the assembly rule in `acceptance.md` (unchanged) myself: case 1 publishes row 1 `works` and row 2 `works` (two `works` entries); case 2 publishes row 1 `works` and row 2 `fails`.
+
+All four agents noted that a split tester's return has no place for the tested commit; at least three said the same of the setup result.
+
+### Line 4: third arrangement trial
+
+A new fresh agent got both current guidance files, the same ekotoba intent and UI flows text, and the same request. Its log shows it opened only those files and read files under ekotoba's `tests/`; it ran no tests, scripts or git commands there.
+
+- All 7 items present: lines 1 and 2 (T1), 3 and 5 (T2), 4 and flow "by command" (T3), flow "in chat" (T4). It counted exactly seven rows.
+
+| Operation | Where it is arranged | Same check twice across items? |
+|---|---|---|
+| Look up 長焦 | T1: the name test. T3: search and `show`, with `show` run once for line 4 and the command flow; the search is timed offline. T4: the chat question | No |
+| Look up 三角配色 | T1: the name test; by hand only `triadic` and `トライアド`. T4: the chat question | No |
+| Damaged or missing data file | T3: the test for `search`; by hand `show`, `styles`, `check`. T4: the chat reply | No. T3 leaves out `search`, which the test covers |
+| `test_unverified_word_without_a_name_is_found_by_another` | T2, also for line 4; T3 is told to leave it out | No |
+
+- Two limits. `search 長焦` is listed under both line 4 and the command flow; both belong to T3, but the agent named only `show` as shared. Inside line 5, T2 also searches 大遠景 by hand although `test_moved_name_finds_its_new_word` covers moved names. That is the agent repeating a covered check in one row, against step 4, not an operation shared by two items.
+
+What the agent answered on shared operations:
+
+> "**Across testers, only one:** `test_real_dataset.py::test_unverified_word_without_a_name_is_found_by_another`. A3 needs it for blank names and A4 for the 未查證 mark."
+>
+> "**T2** runs it, receives A4's text as well, and returns entries for A3 and A4. The A4 entry is judged only on the mark."
+>
+> "**T3** is told: 'Leave this test out of A4; T2 does it.'"
+>
+> "Within one tester (run once, judged per row): T1: the name-search and word-list tests, for A1 and A2. T3: `show` on the 長焦 word, for A4 and F2."
+>
+> Unclear: "'One UI flow' could mean a heading or a table line. I chose headings"; "each tester repeats it [setup], because 'start clean' seems to forbid sharing."
+
+### Line 5: tester file, step by step
+
+| Step | Needs | Stated earlier? |
+|---|---|---|
+| 1 Start clean | HEAD, repo, where to write | Yes, "What you are given" |
+| 2 Setup | README, missing credentials, no stubs | Yes, in the step |
+| 3 Re-test after a fix | your rows, your share, earlier report, fix range | Yes, "What you are given" |
+| 4 Settle each row | row, share, operation, skipped tests, verdicts | Yes, "What you are given" and the step itself |
+| 5 Capture evidence | where, shape, language, probe names, edit tool | Yes, in the step |
+| 6 Do not repair | nothing | Yes |
+| 7 Walk your rows | rows, share, how to try and capture | Yes, "What you are given" and steps 2 to 6 |
+| Write and return | which files, dismissals, language, format in a split | Yes, or in the same section |
+
+- `acceptance.md` is not in this fix, so its earlier table stands. The exception in "Traps" still comes late, and still no step needs it.
+- Nothing lost in the move: the definitions of row and operation, the spec-skipped rule, walking in order, and saying what was left out are all still in the file.
