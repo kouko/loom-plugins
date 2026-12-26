@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.129.0] — 2026-12-26 — New sessions say when to use three easily missed skills
+
+- New sessions now say when to use `loom-code:engineering-research`, `loom-design:design-research` and `loom-design:architecture-design`. The two `loom-design` skills apply only when that plugin is installed. Routine lookups and small edits need none of the three.
+- `using-loom-code` now sends a change without a confirmed intent to `loom-design:capture-intent`, or to `write-plan` when `loom-design` is not installed. Before, it always chose `write-plan`, while the session-start text already named `capture-intent`.
+
 ## [3.128.0] — 2026-12-25 — State rules before the steps that need them
 
 - `write-plan`, `build`, `closing-review`, `ship` and `engineering-research`, plus the `implementer` and `acceptance-tester` agents: rules and checks that were stated after the step needing them now come before it. Their meaning is unchanged.

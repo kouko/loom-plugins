@@ -10,7 +10,7 @@ Use this when you want Loom to handle implementation work, engineering research 
 
 ## What you get
 
-A handoff to write-plan, build, closing-review, ship, maintain, external-review, engineering-research or engineering-quality. The chosen skill owns its prerequisites, execution, permissions and output.
+A handoff to write-plan, build, closing-review, ship, maintain, external-review, engineering-research or engineering-quality. A change without a confirmed intent goes to loom-design:capture-intent, or to write-plan when loom-design is not installed. The chosen skill owns its prerequisites, execution, permissions and output.
 
 ## How to use
 
