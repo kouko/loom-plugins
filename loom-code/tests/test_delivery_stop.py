@@ -69,11 +69,20 @@ def test_pause_metadata_only_suppresses_valid_pauses(reviewed_delivery, monkeypa
         if host == "claude":
             assert stop(monkeypatch, repo, host=host, **{field: [{"id": "task-1"}]}) == ({}, "")
     monkeypatch.setattr(publish, "resolve_publish_executable", original)
-    for payload in ({"stop_hook_active": "true"}, {"stop_hook_active": 1},
+    assert stop(monkeypatch, repo, host=host, stop_hook_active="true")[0]
+    # A full observation starts about 90 processes; for the rest, reaching the first lookup proves no pause.
+    lookups = []
+    def recorded_lookup(name):
+        lookups.append(name)
+        raise OSError("lookup reached")
+    monkeypatch.setattr(publish, "resolve_publish_executable", recorded_lookup)
+    for payload in ({"stop_hook_active": 1},
                     *({field: value} for field in ("background_tasks", "session_crons")
                       for value in (None, [], {}, "task", [1], [{}], [{"id": ""}], [{"id": 1}], [{"id": "ok"}, None])),
                     *([{"background_tasks": [{"id": "task"}]}, {"session_crons": [{"id": "cron"}]}] if host == "codex" else [])):
-        assert stop(monkeypatch, repo, host=host, **payload)[0]
+        lookups.clear()
+        assert stop(monkeypatch, repo, host=host, **payload)[0], payload
+        assert lookups == ["git"], payload
 
 
 def test_user_boundaries_and_irrelevant_hooks_can_stop(reviewed_delivery, monkeypatch):
