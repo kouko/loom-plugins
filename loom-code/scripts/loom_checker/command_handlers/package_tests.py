@@ -23,6 +23,7 @@ import sys
 from loom_checker.attestation import _command_digest
 from loom_checker.digest import functional_content_digest
 from loom_checker.helpers import UsageError
+from loom_checker.helpers import dirty_tree_reason
 from loom_checker.helpers import git_text
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
@@ -70,9 +71,9 @@ def matching_suite_run(repo: Path, change_id: str, head_sha: str, command: str) 
 
 
 def _run_and_record(repo: Path, change_id: str, out, err) -> list[tuple[str, str]]:
-    status_before = git_text(repo, "status", "--porcelain")
-    if status_before:
-        raise UsageError("package-tests needs a clean working tree; commit functional content first.")
+    dirty = dirty_tree_reason(repo)
+    if dirty:
+        raise UsageError(f"package-tests needs a clean working tree: {dirty}")
     head_sha = git_text(repo, "rev-parse", "HEAD")
     command, source = declared_test_command(repo)
     if command is None or command.strip().lower() == NO_PACKAGE_TESTS:
@@ -96,7 +97,7 @@ def _run_and_record(repo: Path, change_id: str, out, err) -> list[tuple[str, str
         return [("package-tests.run", f"`{command}` exited {completed.returncode}{suffix}")]
     if git_text(repo, "rev-parse", "HEAD") != head_sha:
         return [("package-tests.stable-tree", "HEAD moved during the package suite; no record written")]
-    if git_text(repo, "status", "--porcelain") != status_before:
+    if git_text(repo, "status", "--porcelain"):
         return [("package-tests.stable-tree", "working tree changed during the package suite; no record written")]
     _progress(err, "passed")
     path = _write_record(repo, {

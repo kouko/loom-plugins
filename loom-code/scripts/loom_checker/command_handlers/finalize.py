@@ -14,6 +14,7 @@ from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
 from loom_checker.helpers import artifact_text
+from loom_checker.helpers import dirty_tree_reason
 from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
 from loom_checker.helpers import git_text
@@ -315,8 +316,9 @@ def _input_problems(
     execution is asked of them.
     """
     head_sha = valid.head_sha
-    if git_text(repo, "status", "--porcelain"):
-        yield "finalize.clean-tree", "commit functional content before finalizing review"
+    dirty = dirty_tree_reason(repo)
+    if dirty:
+        yield "finalize.clean-tree", dirty
     if committed_branch_delta(repo, change_id, head_sha) is None:
         yield ("finalize.delta",
                "cannot recompute this branch's committed delta, so which "
