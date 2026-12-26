@@ -1,0 +1,117 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-26-session-start-names-easily-missed-skills",
+  "content_digest": "737b7ccbc622048738a4f4f1309ed009e5c12163",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "aa39bc8043b5a2fd02815b55c146bdfeac33c547",
+        "ran_at": "2026-12-26T08:04:49.788112+00:00",
+        "content_digest": "737b7ccbc622048738a4f4f1309ed009e5c12163"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "16 live mixed-request trials and 7 text mutations reproduced no behaviour defect; the only finding is a test-coverage gap, which adversarial.md says to report without a new test"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "loom-code/hooks/session-start:92",
+          "text": "suggestion (non-blocking): 'Skip both loom-design skills when that plugin is absent' restates the condition on lines 90 and 91, and the entry sentence repeats the rule from line 86.",
+          "fix": "Delete the Skip sentence and its pin, and shorten the entry sentence; or record that the wording is kept because the trials measured it."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-code/hooks/session-start:89",
+          "text": "suggestion (non-blocking): 'tool or library choice' on line 89 and 'technology choices' on line 91 both match a request such as choosing a database, with no tie-break.",
+          "fix": "Say 'whether a tool or library fits' on line 89 and 'project-wide technology choices' on line 91."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "loom-code/tests/test_session_start_words.py:97",
+          "text": "suggestion (non-blocking): the lead-in's scope and 'Loading a research skill does not start a change' are not pinned by a test.",
+          "fix": "Assert that both exact sentences are in the context."
+        },
+        {
+          "severity": "nit",
+          "anchor": "loom-code/hooks/session-start:92",
+          "text": "suggestion (non-blocking): 'A plain feature or bug-fix request still starts at' repeats the entry rule from the routing paragraph above.",
+          "fix": "Delete it and re-run the capture-intent controls, or keep it as a deliberate guard."
+        },
+        {
+          "severity": "nit",
+          "anchor": "docs/loom/2026-12-26-session-start-names-easily-missed-skills/acceptance-test-report.md",
+          "text": "issue (non-blocking): 665 and 799 count the decoded context, while the 2639 cap is defined on the raw JSON output (648 and 777).",
+          "fix": "Use 648 and 777, or state what is counted."
+        },
+        {
+          "severity": "nit",
+          "anchor": "docs/loom/2026-12-26-session-start-names-easily-missed-skills/evidence/acceptance-test-evidence.md",
+          "text": "issue (non-blocking): the re-run cites blind2.json, which is not committed.",
+          "fix": "Cite requests.json after confirming the contents are identical."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/tests/test_session_start_words.py:97",
+      "text": "tests (non-blocking): three sentences that keep the reminder from overriding the entry rule are not pinned by a test.",
+      "fix": "Pin the three sentences in test_session_start_words.py."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "ade863fc1e8ea3d2609be0f6e014a82b65a5c4c6",
+  "tested_commit": "e3188c5d0",
+  "reviewed_commit": "6254f6989ea84411fb38fe05c2a65afa9d628630",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

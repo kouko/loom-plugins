@@ -4,9 +4,10 @@
 # What it injects, and nothing else:
 #   1. one line naming the station order,
 #   2. one paragraph naming which requests enter loom (in any repo),
-#   3. the three human decision points in plain words,
-#   4. the entry station's mandatory reference route for the full summary table,
-#   5. the repo's KICKOFF-DEFAULTS lines when that file exists.
+#   3. when to load three skills whose listed descriptions a host may cut,
+#   4. the three human decision points in plain words,
+#   5. the entry station's mandatory reference route for the full summary table,
+#   6. the repo's KICKOFF-DEFAULTS lines when that file exists.
 #
 # Station names and decision-point owners are DERIVED at runtime from
 # loom-code/contract/manifest.yaml — the contract package is the single
@@ -83,6 +84,12 @@ body="You have loom-code. Software-development work runs through stations, one a
 Station order: ${flow}; ${tail_station} on alerts.
 
 Any software-development request that adds a feature or fixes a bug starts at ${entry_station} (${fallback_station} when loom-design is not installed) before you edit any file — in any repository, even when the user never says loom and there is no docs/loom folder. A user asking for a bug to be fixed starts there too, even when it reads as a bug report; ${tail_station} takes alerts, CI or regression failures and dogfood incidents that arrive outside an active change without a user's fix request. Outside an active change, a feature or bug-fix request goes through loom however small; inside one, the work continues in that change's station. Other edits that add no feature and fix no bug (a typo, a rename that changes no behaviour, comment or doc wording) and work that is not software development (research, notes) go direct unless the user asks for loom.
+
+Three Loom skills are easy to miss. Outside an active change's own steps, load one before you research or design:
+- loom-code:engineering-research: an unconfirmed technical fact (capability, limit, version, licence, tool or library choice) could change an engineering decision.
+- loom-design:design-research (only if loom-design is installed): a design decision needs evidence about user needs, usage context, priorities or behaviour options, including how others in the field approach the design.
+- loom-design:architecture-design (only if loom-design is installed): setting or changing a project's module boundaries, folder layout, technology choices or CI stages.
+Skip both loom-design skills when that plugin is absent. Loading a research skill does not start a change. A plain feature or bug-fix request still starts at ${entry_station} (${fallback_station} when loom-design is not installed). Routine lookups and small edits need none of these three.
 
 When the user requests execution or confirms pending work, continue with the next authorized action in the same turn. Acknowledging the request or describing future work is not completion.
 
