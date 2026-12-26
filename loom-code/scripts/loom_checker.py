@@ -443,7 +443,7 @@ temporary input outside the repository so the checkout stays clean.
 --check validates the input before reviewers are dispatched and reports every
 problem found as its own BLOCK line, exit 1. Verdict rows then name planned
 reviewers: reviewer, vendor and lens, with any verdict ignored. It applies the
-same rules as finalization, also refuses an unknown lens, and prints a NOTICE
+same rules as finalization except those on returned verdicts, and prints a NOTICE
 for a command that will need a reviewer confirmation. It runs no package
 suite, adversarial program, native acquisition or reviewer and writes no
 attestation or record; pytest may collect test names, without running tests,
@@ -464,7 +464,9 @@ this is not ready-to-submit review evidence:
   "verdicts": [{
     "reviewer": "<actual reviewer id>", "vendor": "<actual vendor>",
     "model": "<actual model>", "lens": "<actual review lens>",
-    "verdict": "<original verdict>", "findings": []
+    "verdict": "<original verdict>", "reviewed_sha": "<original diff base>",
+    "review_target_sha": "<commit whose content was reviewed>",
+    "dimension_scores": {"<dimension>": "<original score>"}, "findings": []
   }],
   "findings": [],
   "adversarial": [{"command": "<artifact-bound execution command>",
@@ -474,11 +476,12 @@ Repeat verdict rows for the required reviewers. Empty findings arrays are
 appropriate only when the source has none; top-level findings carry every
 unresolved adversarial finding from Build. Finalization accepts only PASS or
 PASS_WITH_NOTES verdicts; a failing judgment requires the normal fix/review
-route, not relabelling. Preserve scores and notes from the actual review too.
-For a selected outside reviewer, retain its complete external_review runner
-result, dimension_scores, notes and reviewed_sha; review_target_sha is the
-concrete HEAD supplied to that review, not the diff base. The raw review output
-must match the attributed verdict. Do not manufacture a receipt.
+route, not relabelling. Copy every field of each reviewer's original output,
+notes included; <loom-code>/agents/reviewer.md defines the format. The
+review_target_sha is not the diff base: it must be HEAD or an ancestor of it
+with the same functional content. For a selected outside reviewer, also retain
+its complete external_review runner result; the raw review output must match the
+attributed verdict. Do not manufacture a receipt.
 
 Use the actual committed probe and supported runner command from Build's
 handoff. Where required, copy the reviewer's probe confirmation as

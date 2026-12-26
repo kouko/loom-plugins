@@ -50,6 +50,15 @@ def manifest() -> dict:
     return {"publication_only_paths": ["docs/loom/<change-id>/attestation.json"]}
 
 
+def complete(repo: Path, **row) -> dict:
+    """A passing verdict on the repo's HEAD, as its reviewer returns it."""
+    head = git(repo, "rev-parse", "HEAD")
+    return {"model": "test", "verdict": "PASS", "findings": [],
+            "reviewed_sha": head, "review_target_sha": head,
+            "dimension_scores": dict.fromkeys(
+                reviewers._REVIEW_DIMENSIONS[row["lens"]], "PASS"), **row}
+
+
 PROBE = f"docs/loom/{CHANGE}/evidence/probes/test_probe.py"
 
 
@@ -703,8 +712,7 @@ def test_finalize_binds_selected_outside_runner_output_to_verdict(tmp_path: Path
     review_input = tmp_path / "review-input.json"
     review_input.write_text(json.dumps({
         "verdicts": [
-            {"reviewer": "native", "vendor": "openai", "model": "test",
-             "lens": "docs", "verdict": "PASS", "findings": []},
+            complete(repo, reviewer="native", vendor="openai", lens="docs"),
             {"reviewer": "outside-1", "vendor": "anthropic", "model": "sonnet",
              "lens": "docs", "reviewed_sha": base_sha,
              "review_target_sha": head, "verdict": "PASS", "findings": [],
@@ -872,8 +880,7 @@ def test_external_dispatch_gate_integrates_runner_verdict_and_attestation(tmp_pa
     assert len(calls) == 3
 
     verdicts = [
-        {"reviewer": "native", "vendor": "anthropic", "model": "sonnet",
-         "lens": "docs", "verdict": "PASS", "findings": []},
+        complete(repo, reviewer="native", vendor="anthropic", lens="docs"),
         {"reviewer": "outside", "vendor": "openai", "model": "gpt-6.1-sol",
          "lens": "docs", "reviewed_sha": base_sha,
          "review_target_sha": head, "verdict": "PASS",
@@ -908,12 +915,13 @@ def test_external_dispatch_gate_integrates_runner_verdict_and_attestation(tmp_pa
     assert "review_output" not in receipt
 
     (repo / f"docs/loom/{CHANGE}/attestation.json").unlink()
-    verdicts[1]["lens"] = "skill"
+    # Both rows name one lens, so only the raw output differs from its verdict.
+    verdicts[0]["lens"] = verdicts[1]["lens"] = "skill"
     review_input.write_text(json.dumps({"verdicts": verdicts, "findings": [],
                                         "adversarial": []}), encoding="utf-8")
     assert any("output differs from its verdict" in reason for _, reason in
                finalize._finalize(repo, CHANGE, ["--input", str(review_input)], StringIO()))
-    verdicts[1]["lens"] = "docs"
+    verdicts[0]["lens"] = verdicts[1]["lens"] = "docs"
     for malformed in (
         raw.replace("  deletion-first: PASS\n", ""),
         raw.replace("  omission: PASS", "  omission: UNKNOWN"),
@@ -1164,13 +1172,8 @@ def test_finalize_review_runs_and_writes_matching_attestation(tmp_path: Path) ->
     probe = commit_probe(repo)
     review_input = tmp_path / "review-input.json"
     review_input.write_text(json.dumps({
-        "verdicts": [{
-            "reviewer": "reviewer-1", "vendor": "openai", "model": "test",
-            "lens": "code", "verdict": "PASS", "findings": [],
-        }, {
-            "reviewer": "reviewer-2", "vendor": "other", "model": "test",
-            "lens": "code", "verdict": "PASS", "findings": [],
-        }],
+        "verdicts": [complete(repo, reviewer="reviewer-1", vendor="openai", lens="code"),
+                     complete(repo, reviewer="reviewer-2", vendor="other", lens="code")],
         "findings": [],
         "adversarial": [{"command": f"python3 {probe}", "artifact": probe}],
     }), encoding="utf-8")
@@ -1217,10 +1220,7 @@ def test_finalize_review_accepts_one_reviewer_for_low_risk_change(tmp_path: Path
     commit(repo, "docs")
     review_input = tmp_path / "review-input.json"
     review_input.write_text(json.dumps({
-        "verdicts": [{
-            "reviewer": "reviewer-1", "vendor": "openai", "model": "test",
-            "lens": "docs", "verdict": "PASS", "findings": [],
-        }],
+        "verdicts": [complete(repo, reviewer="reviewer-1", vendor="openai", lens="docs")],
         "findings": [],
         # The delta is one low-risk doc, so the adversarial step is auto-skipped
         # and the change records no adversarial run at all.
@@ -1251,8 +1251,8 @@ def test_finalize_surfaces_failed_command_output(tmp_path: Path, monkeypatch) ->
     review_input = tmp_path / "review-input.json"
     review_input.write_text(json.dumps({
         "verdicts": [
-            {"reviewer": "r1", "vendor": "openai", "model": "test", "lens": "code", "verdict": "PASS", "findings": []},
-            {"reviewer": "r2", "vendor": "openai", "model": "test", "lens": "skill", "verdict": "PASS", "findings": []},
+            complete(repo, reviewer="r1", vendor="openai", lens="code"),
+            complete(repo, reviewer="r2", vendor="openai", lens="skill"),
         ],
         "findings": [],
         "adversarial": [{"command": f"python3 {probe}", "artifact": probe}],
@@ -1305,10 +1305,7 @@ def test_fixed_default_cancelled_by_none(
 
     review_input = tmp_path / "review-input.json"
     review_input.write_text(json.dumps({
-        "verdicts": [{
-            "reviewer": "reviewer-1", "vendor": incumbent_vendor, "model": "test",
-            "lens": "docs", "verdict": "PASS", "findings": [],
-        }],
+        "verdicts": [complete(repo, reviewer="reviewer-1", vendor=incumbent_vendor, lens="docs")],
         "findings": [],
         "adversarial": [],
     }), encoding="utf-8")

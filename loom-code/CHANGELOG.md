@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.132.0] — 2026-12-26 — Refusals name the uncommitted files, and incomplete reviews are refused
+
+- When the working tree is not clean, `finalize-review` (with or without `--check`), `package-tests` and `reviewer-count` now name the absolute path of the folder they checked and the uncommitted files, so a run in the wrong worktree is easy to recognise. Files inside untracked folders are listed one by one, non-ASCII names stay readable, and past ten files the rest are given as a count.
+- New finalization refuses a verdict that is incomplete, stale or milder than its own findings. Every reviewer, not only a selected outside one, must have a nonblank `reviewer`, `vendor` and `model`, a closing-review lens, a valid score for each of that lens's dimensions, well-formed findings, `reviewed_sha`, and a `review_target_sha` that is HEAD or an ancestor of it with the same functional content. A score or verdict may be stricter than the findings, never milder. The refusal names the reviewer and the kind of problem, and asks for the original output or a real review.
+- Orchestrators must now copy every field of each reviewer's original output into the finalization input, including `dimension_scores`, `reviewed_sha`, `review_target_sha` and `notes`, and never fill one in themselves. A reviewer resumed after a fix returns its full scores and the current `review_target_sha` again, with only unresolved findings in `findings`.
+- Commits that add only the acceptance report or other publication records after a review need no new review. This now also holds when finalizing with a selected outside review, whose target previously had to be HEAD itself.
+- A finding may give a line range as its anchor, such as `x.py:318-319`.
+- `closing-review`'s guides, the `reviewer` agent, `finalize-review --help` and the contract manifest describe the same required content, and the refusal guide says what to do for each kind of refusal.
+- Attestations already committed stay valid and are not checked against the new requirements.
+- A complete review that someone deliberately invents still cannot be detected; these checks catch dropped, outdated and contradictory review data.
+
 ## [3.131.0] — 2026-12-26 — Confirmation and result messages show the full flow and the files
 
 - When `loom-design` is not installed, the confirmation message from `write-plan` now explains the complete flow whenever the result has a decision or a loop: every branch with its condition and result. A before/after comparison no longer stands in for it.

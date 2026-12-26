@@ -83,7 +83,8 @@ def test_check_mode_valid_input_passes(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("reviewers, reasons", [
     ([planned("anthropic", "code"), planned("openai", "docs")], ["same review lens"]),
-    ([planned("anthropic", ""), planned("openai", "")], ["same review lens"]),
+    ([planned("anthropic", ""), planned("openai", "")],
+     ["same review lens", "blank review lens"]),
     ([planned("anthropic", "vibes"), planned("openai", "vibes")], ["unknown review lens 'vibes'"]),
     ([planned("openai", reviewer="a"), planned("openai", reviewer="b")],
      ["no distinct incumbent", "exactly one attributed verdict"]),

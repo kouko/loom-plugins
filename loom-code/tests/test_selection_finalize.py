@@ -97,9 +97,27 @@ def review_input(tmp_path: Path, verdicts: list, adversarial: list) -> Path:
     return path
 
 
+def reviewed(repo: Path, verdicts: list) -> list:
+    """The bare `PASSING` rows as complete reviews of the repo's HEAD; any
+    other row is returned as it is."""
+    head = git(repo, "rev-parse", "HEAD")
+    return [dict(row, reviewed_sha=head, review_target_sha=head, dimension_scores=CODE_SCORES)
+            if row in PASSING else row for row in verdicts]
+
+
+def reviewed_input(repo: Path, input_path: Path) -> Path:
+    """A copy of the input whose `PASSING` rows are complete reviews."""
+    supplied = json.loads(input_path.read_text(encoding="utf-8"))
+    supplied["verdicts"] = reviewed(repo, supplied["verdicts"])
+    path = input_path.with_name(f"reviewed-{input_path.name}")
+    path.write_text(json.dumps(supplied), encoding="utf-8")
+    return path
+
+
 def finalize(repo: Path, input_path: Path, env: dict | None = None) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(CHECKER), "finalize-review", CHANGE, "--input", str(input_path)],
+        [sys.executable, str(CHECKER), "finalize-review", CHANGE,
+         "--input", str(reviewed_input(repo, input_path))],
         capture_output=True, text=True, cwd=str(repo), env=dict(os.environ, **(env or {})),
     )
 
@@ -119,6 +137,13 @@ PASSING = [
     {"reviewer": "r2", "vendor": "other", "model": "m", "lens": "code", "verdict": "PASS", "findings": []},
 ]
 
+# Every dimension of the reviewer contract's `code` lens (agents/reviewer.md).
+CODE_SCORES = dict.fromkeys((
+    "security", "architecture", "correctness", "naming", "tests", "refactoring",
+    "cross-task-coherence", "external-surface-grounding", "principles-conformance",
+    "architecture-conformance", "deliberate-simplification", "deletion-first",
+), "PASS")
+
 
 def test_finalize_progress_before_child_exit(tmp_path: Path) -> None:
     repo = make_repo(tmp_path, "python3 wait.py")
@@ -128,7 +153,7 @@ def test_finalize_progress_before_child_exit(tmp_path: Path) -> None:
         f"while not Path({str(release)!r}).exists():\n    time.sleep(0.01)\n",
     )
     write_probes(repo, 1)
-    input_path = review_input(tmp_path, PASSING, ADVERSARIAL)
+    input_path = reviewed_input(repo, review_input(tmp_path, PASSING, ADVERSARIAL))
     process = subprocess.Popen(
         [sys.executable, str(CHECKER), "finalize-review", CHANGE, "--input", str(input_path)],
         cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -193,7 +218,7 @@ def test_finalize_stdout_unchanged(tmp_path: Path) -> None:
 def test_finalize_progress_stream_failure(tmp_path: Path, monkeypatch, failure, broken) -> None:
     repo = make_repo(tmp_path)
     write_probes(repo, 1)
-    input_path = review_input(tmp_path, PASSING, ADVERSARIAL)
+    input_path = reviewed_input(repo, review_input(tmp_path, PASSING, ADVERSARIAL))
     monkeypatch.chdir(repo)
     attempts = []
 

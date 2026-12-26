@@ -19,12 +19,10 @@ SCRIPTS = Path(__file__).resolve().parents[2] / "loom-code" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from loom_checker import attestation as attestation_module  # noqa: E402
+from test_selection_finalize import PASSING, reviewed  # noqa: E402
 
 CHECKER = SCRIPTS / "loom_checker.py"
 CHANGE = "2026-10-29-example"
-PASSING = [
-    {"reviewer": "r1", "vendor": "openai", "model": "m", "lens": "code", "verdict": "PASS", "findings": []},
-]
 
 
 def git(repo: Path, *args: str) -> str:
@@ -77,7 +75,8 @@ def test_finalize_ignored_uv_lock_writes_attestation_that_validates(tmp_path: Pa
     """finalize-review in a repo that commits no lockfile writes an attestation that revalidates."""
     repo = ignored_lock_repo(tmp_path)
     review = tmp_path / "review-input.json"
-    review.write_text(json.dumps({"verdicts": PASSING, "findings": [], "adversarial": []}), encoding="utf-8")
+    review.write_text(json.dumps({"verdicts": reviewed(repo, PASSING[:1]), "findings": [], "adversarial": []}),
+                      encoding="utf-8")
 
     result = subprocess.run(
         [sys.executable, str(CHECKER), "finalize-review", CHANGE, "--input", str(review)],

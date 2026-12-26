@@ -109,6 +109,53 @@ def git_ok(repo: Path, *args: str) -> bool:
     return git_maybe(repo, *args) is not None
 
 
+# -z: raw names, never quoted or escaped: https://git-scm.com/docs/git-status
+STATUS_ARGS = ("status", "--porcelain", "-z", "--untracked-files=all")
+
+
+DIRTY_FILES_SHOWN = 10
+
+
+def show_text(text: str) -> str:
+    """A path or git message as one unambiguous line: quoted when it holds a
+    newline or other control character, so it cannot forge a BLOCK line."""
+    return text if text.isprintable() else repr(text)
+
+
+def status_paths(status: str) -> list[str]:
+    """The paths in unstripped STATUS_ARGS output, one per entry. A rename or
+    copy names its new path; the old path git puts in the next field is skipped."""
+    paths = []
+    fields = iter(status.split("\0"))
+    for entry in fields:
+        if not entry:
+            continue
+        paths.append(entry[3:])
+        if "R" in entry[:2] or "C" in entry[:2]:
+            next(fields, None)
+    return paths
+
+
+def dirty_tree_reason(repo: Path) -> str | None:
+    """Which folder was checked, what is uncommitted there and what to do
+    about it; None when the tree is clean. A git failure fails closed."""
+    status = run_git(repo, *STATUS_ARGS, timeout=GIT_TIMEOUT, strip=False)
+    if status is None:
+        raise UsageError(f"`git {' '.join(STATUS_ARGS)}` failed or timed out in {repo}.")
+    paths = status_paths(status)
+    if not paths:
+        return None
+    shown = ", ".join(show_text(path) for path in paths[:DIRTY_FILES_SHOWN])
+    if len(paths) > DIRTY_FILES_SHOWN:
+        shown += f", and {len(paths) - DIRTY_FILES_SHOWN} more"
+    noun = "file" if len(paths) == 1 else "files"
+    return (
+        f"{len(paths)} uncommitted {noun} in {show_text(str(repo))}: {shown}. "
+        "If this is the wrong folder, run the command again in the right one; "
+        "if these changes belong to this work, commit them first."
+    )
+
+
 def repo_root(start: Path) -> Path:
     """The git work tree holding `start` -- every path rule is relative to it."""
     anchor = start if start.is_dir() else start.parent

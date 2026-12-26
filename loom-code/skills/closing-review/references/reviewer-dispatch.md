@@ -12,16 +12,13 @@ Reviewer independence is a quality requirement, not a ledger field. Give each
 reviewer the branch base, changed paths, intent, spec when present, plan, and
 the applicable lens: `code`, `docs`, `spec`, `spec+adversarial`, `design`,
 `principles` or `skill`. Reviewers read the lens definitions themselves and return the
-structured YAML required by `<loom-code>/agents/reviewer.md`; the orchestrator converts
-the accepted fields to the temporary JSON consumed by finalization.
-A conforming verdict scores its lens's dimensions, gives every finding an
-anchor and a concrete fix, and is no milder than its findings: any fatal or two
-important ones mean `NEEDS_REVISION`, one important at least `PASS_WITH_NOTES`.
+structured YAML required by `<loom-code>/agents/reviewer.md`, which defines a
+conforming verdict; the orchestrator copies every returned field to the
+temporary JSON consumed by finalization.
 For branch-end review, send both `reviewed_sha` (the diff base) and
 `review_target_sha` (the committed HEAD being judged). Finalization requires
-the target to equal HEAD; later attestation validation allows publication-only
-commits after that target while requiring the target to be an ancestor with the
-same functional content digest.
+the target to be HEAD or an ancestor of it with the same functional content
+digest, so publication-only commits after the review need no new one.
 
 Before dispatching the round's reviewers, write the planned review input (§5): each
 reviewer's `reviewer`, `vendor` and `lens` without a verdict, and every

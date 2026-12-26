@@ -14,6 +14,7 @@ from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
 from loom_checker.helpers import artifact_text
+from loom_checker.helpers import dirty_tree_reason
 from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
 from loom_checker.helpers import git_text
@@ -36,13 +37,16 @@ from loom_checker.probes import stored_probe_programs
 from loom_checker.probes import probe_directory
 from loom_checker.probes import runs_pytest
 from loom_checker.probes import suite_collection
+from loom_checker.reviewers import _from_family
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import committed_branch_delta
+from loom_checker.reviewers import planned_lens_problems
 from loom_checker.reviewers import required_reviewer_count
+from loom_checker.reviewers import returned_verdict_failure
+from loom_checker.reviewers import reviewer_label
 from loom_checker.reviewers import attach_outside_receipt
 from loom_checker.reviewers import outside_composition_problems
 from loom_checker.reviewers import selected_outside_family
-from loom_checker.reviewers import unknown_lens_problems
 from loom_checker.rule_checks.evidence_coverage import acceptance_coverage
 from loom_checker.rule_checks.commit_identity import report_tested_commit
 from dataclasses import dataclass
@@ -315,8 +319,9 @@ def _input_problems(
     execution is asked of them.
     """
     head_sha = valid.head_sha
-    if git_text(repo, "status", "--porcelain"):
-        yield "finalize.clean-tree", "commit functional content before finalizing review"
+    dirty = dirty_tree_reason(repo)
+    if dirty:
+        yield "finalize.clean-tree", dirty
     if committed_branch_delta(repo, change_id, head_sha) is None:
         yield ("finalize.delta",
                "cannot recompute this branch's committed delta, so which "
@@ -325,6 +330,11 @@ def _input_problems(
                f"({', '.join(sorted(TRUNK_BRANCH_NAMES))}), or fetch it")
         return
     valid.manifest = load_manifest()
+    digest = functional_content_digest(repo, head_sha, change_id, valid.manifest)
+    if digest is None:
+        yield "finalize.digest", "cannot compute functional content digest"
+        return
+    valid.digest = digest
     skip = auto_skipped_steps(repo, change_id, head_sha)
     for problem in _verdict_problems(repo, change_id, review_input, skip, valid, planned):
         yield "finalize.verdicts", problem
@@ -377,11 +387,6 @@ def _input_problems(
                    f"every adversarial program this change stored or graduated must be "
                    f"supplied; missing: {', '.join(unsupplied)} (a new suite test with a "
                    f"`concern:` line counts as one; supply it with its command)")
-    digest = functional_content_digest(repo, head_sha, change_id, valid.manifest)
-    if digest is None:
-        yield "finalize.digest", "cannot compute functional content digest"
-        return
-    valid.digest = digest
     try:
         dropped = sorted(set(_failed_programs(repo, digest)).difference(valid.supplied))
     except ValueError as exc:
@@ -406,10 +411,12 @@ def _verdict_problems(
         if any(not isinstance(v, dict) for v in verdicts):
             yield "every planned reviewer must be an object with reviewer, vendor and lens"
         verdicts = [v for v in verdicts if isinstance(v, dict)]
-    elif any(not isinstance(v, dict) or v.get("verdict") not in {
-        "PASS", "PASS_WITH_NOTES"
-    } for v in verdicts):
-        yield "every reviewer verdict must pass"
+    else:
+        blocking = [reviewer_label(v, position) for position, v in enumerate(verdicts, 1)
+                    if not isinstance(v, dict)
+                    or v.get("verdict") not in ("PASS", "PASS_WITH_NOTES")]
+        if blocking:
+            yield f"every reviewer verdict must pass; not passing: {', '.join(blocking)}"
     valid.reviewers = {str(v.get("reviewer", "")).strip() for v in verdicts}
     valid.reviewers.discard("")
     reviewer_floor = (0 if "reviewers" in skip
@@ -418,13 +425,26 @@ def _verdict_problems(
         needed = "two" if reviewer_floor == 2 else "one"
         yield f"{needed} distinct reviewers are required"
     family = selected_outside_family(repo, change_id, valid.head_sha)
+    # A wrong composition stops the real run here, so past this line a selected
+    # outside family has exactly one verdict.
+    yield from outside_composition_problems(verdicts, family)
     if planned:
-        yield from outside_composition_problems(verdicts, family)
-        yield from unknown_lens_problems(verdicts)
+        yield from planned_lens_problems(verdicts)
         return
-    valid.verdicts, outside_failure = attach_outside_receipt(verdicts, family, valid.head_sha)
+    target = {"repo": repo, "change_id": change_id,
+              "content_digest": valid.digest, "manifest": valid.manifest}
+    valid.verdicts, outside_failure = attach_outside_receipt(
+        verdicts, family, valid.head_sha, **target)
+    retry = ("get this reviewer's original output or a real review of the current "
+             "content, and never fill in the fields yourself")
     if outside_failure:
-        yield outside_failure
+        [outside] = _from_family(verdicts, family)
+        label = reviewer_label(outside, verdicts.index(outside) + 1)
+        yield f"{label}: {outside_failure}; {retry}"
+    for position, verdict in enumerate(verdicts, 1):
+        failure = returned_verdict_failure(verdict, valid.head_sha, **target)
+        if failure:
+            yield f"{reviewer_label(verdict, position)} {failure}; {retry}"
 
 
 def _adversarial_item_problems(
