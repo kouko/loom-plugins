@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.130.0] — 2026-12-26 — Acceptance testing stops repeating work
+
+- The `acceptance-tester` agent first checks whether automated tests cover every part of an Acceptance line or UI flow. When they do, it runs only those tests; when they cover some parts, it also tries the uncovered parts by hand; when they cover none, it tries the whole row by hand as before.
+- An operation that several rows need is done once, and the other rows cite its result. When those rows go to different testers, `closing-review` names one tester to do it, and a row that depends on it takes the lower of its own verdict and the operation's. Each row keeps its own report row, verdict and evidence section.
+- The tester's steps are reordered so the rules on tests, evidence and not repairing come before the step that walks the rows.
+- The number of testers and the default parallel split are unchanged.
+
 ## [3.128.0] — 2026-12-25 — State rules before the steps that need them
 
 - `write-plan`, `build`, `closing-review`, `ship` and `engineering-research`, plus the `implementer` and `acceptance-tester` agents: rules and checks that were stated after the step needing them now come before it. Their meaning is unchanged.
