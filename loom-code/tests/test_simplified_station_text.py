@@ -144,7 +144,7 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     assert "never present an inference as the user's words" in prose
     assert "needs no new confirmation unless the outcome for the user changes" in prose
     assert affirms(prose, "Proposed outcome holds", "how the result behaves",
-                   "every branch with its condition and its result", "Mermaid `flowchart`",
+                   "every branch with its condition, result and reason", "Mermaid `flowchart`",
                    "expected file list", "author pass keeps all of these")
     assert "Behaviour beyond the Proposed outcome's flow defers to spec" in prose
     for removed in ("useful or requested flow", "loom-design", "confirmation-ready-template"):

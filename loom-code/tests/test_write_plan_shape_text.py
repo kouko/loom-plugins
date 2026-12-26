@@ -84,6 +84,11 @@ def test_intakeReferences_holdMovedRules_bodyDoesNot() -> None:
             assert rule in ref, (name, rule)
             if "<!--" not in rule:
                 assert rule not in body, rule
+    interview = _flat(NO_INTENT_INTERVIEW.read_text(encoding="utf-8"))
+    steps = ("hand the user the template path", "ask what the problem is",
+             "intent-writing rules", "exactly `- none`", "write the file yourself")
+    places = [interview.index(step) for step in steps]
+    assert places == sorted(places), "interview text follows the working order"
     assert "**No plan is written without a confirmed intent.**" in body
     assert "When this station performs code-only intake" not in body
 

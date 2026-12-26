@@ -22,10 +22,12 @@ body may predate later commits.
    the user also confirmed the carried details recorded in it (command or screen
    behaviour the user stated or agreed to), its user-decided Design decision lines
    and, when it has a `confirmed-behavior:` line, its Requirements and UI flows.
-   An agent-decided line is not something the user confirmed. When a plan exists,
-   include the user-decided lines in the plan's Risks, where one-way doors are
-   recorded if the spec is absent. Include any later requirement change by the
-   user that the plan or spec records.
+   An agent-decided line is not something the user confirmed, but behaviour in
+   the confirmed Requirements or UI flows counts as confirmed even when an
+   agent-decided line also covers it. When a plan exists, include the
+   user-decided lines in the plan's Risks, where one-way doors are recorded if
+   the spec is absent. Include any later requirement change by the user that the
+   plan or spec records.
 2. Establish the behaviour actually delivered from the diff and the
    verification evidence, not from the intent or plan.
 3. Take the file list from git, never from memory or the plan. After

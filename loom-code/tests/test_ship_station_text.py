@@ -207,7 +207,9 @@ def test_result_message_gathers_from_git_then_writes_the_parts_in_order() -> Non
     assert affirms(prose, "confirmed is", "Proposed outcome, Acceptance, Constraints and Out of scope")
     assert affirms(prose, "When `docs/loom/<change-id>/spec.md` exists, read it", "Requirements and UI flows",
                    "carried details", "user-decided Design decision lines")
-    assert "An agent-decided line is not something the user confirmed." in prose
+    assert ("An agent-decided line is not something the user confirmed, but behaviour in the "
+            "confirmed Requirements or UI flows counts as confirmed even when an agent-decided "
+            "line also covers it.") in prose
     assert affirms(prose, "include", "user-decided lines in the plan's Risks")
     assert affirms(prose, "Include", "later requirement change by the user")
     assert ("The message accounts for every path it prints, both paths of a rename included, "

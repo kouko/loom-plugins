@@ -35,10 +35,11 @@ script-generated files may each share one row that names them all. A later
 difference in files needs no new confirmation unless the outcome for the user
 changes.
 
-Any intent section may use a Markdown table or a Mermaid `flowchart`; Acceptance stays a
-numbered list, diagrams stay at intent altitude (no UI reactions or state
-transitions beyond the Proposed outcome's flow), a product Problem holds no
-identifiers (Mermaid node ids included), and chat shows text tables or text diagrams, not Mermaid.
+Any intent section may use a Markdown table or a Mermaid `flowchart`;
+Acceptance stays a numbered list, diagrams stay at intent altitude (no UI
+reactions or state transitions beyond the Proposed outcome's flow), a product
+Problem holds no identifiers (Mermaid node ids included), and chat shows text
+tables or text diagrams, not Mermaid.
 
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 When this station performs code-only intake, use the same capture boundary:
@@ -52,7 +53,7 @@ Visible effects with an unknown surface and no spec require
 `needs-design: yes` with a surface-neutral reason; internal files alone do not.
 Problem holds present pain, who it affects, and the consequence, with no
 diagnosis or fix; Proposed outcome holds the wanted capability, how the
-result behaves, every branch with its condition and its result (a Mermaid
+result behaves, every branch with its condition, result and reason (a Mermaid
 `flowchart` for a loop or two or more levels of decision), and the expected
 file list, and the author pass keeps all of these;
 Acceptance holds each observable delivery outcome, not value, complete
