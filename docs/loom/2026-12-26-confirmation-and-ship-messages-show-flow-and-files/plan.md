@@ -1,5 +1,5 @@
 # Confirmation and ship messages show flow and files — plan
-intent: 2026-12-26-confirmation-and-ship-messages-show-flow-and-files@af75fdde
+intent: 2026-12-26-confirmation-and-ship-messages-show-flow-and-files@66176d67
 charter: 1.1
 
 ## Current State Evidence
