@@ -37,7 +37,7 @@ Every "none" run ended with a normal answer; none was cut off by an error or a u
   - `loom-design:design-research (only if loom-design is installed): a design decision needs evidence about user needs, ...`
   - `loom-design:architecture-design (only if loom-design is installed): setting or changing a project's module boundaries, folder layout, technology choices or CI stages.`
   - `Routine lookups and small edits need none of these three.`
-- Length: 799 words, against 665 at base and a cap of 2639.
+- Length: 777 words, against 648 at base and a cap of 2639, counted on the raw hook output in an empty repository. (Corrected after review; the first figures, 799 and 665, counted the decoded text.)
 - Evidence: captured output; `test_names_three_easily_missed_skills_with_their_conditions` passed.
 
 ## 2. 只安裝 `loom-code` 時，agent 不會因開場提示而嘗試使用 `design-research` 或 `architecture-design`。
@@ -114,7 +114,7 @@ The sections above are the first run, at aa39bc804. `git diff --name-only aa39bc
 - 6: carried over — no code, test, manifest, CHANGELOG or README changed. The complete package suite was not run here; `finalize-review` runs it.
 
 ### Line 2: how I tried it
-- Requests: indices 6 to 21 of the implementer's `blind2.json`: 6 design-research, 6 architecture-design, 4 feature or bug. One branch run each per host. Indices 11 and 17 got two more branch runs on Codex. Trunk text (cc0c48df3) ran as a comparison: 8, 11, 16 and 17 on Claude Code; 11 and 17 twice each on Codex.
+- Requests: indices 6 to 21 of `requests.json` (the runner read an identical copy named `blind2.json`): 6 design-research, 6 architecture-design, 4 feature or bug. One branch run each per host. Indices 11 and 17 got two more branch runs on Codex. Trunk text (cc0c48df3) ran as a comparison: 8, 11, 16 and 17 on Claude Code; 11 and 17 twice each on Codex.
 - The runner was a modified copy of the implementer's. It took the text from this clone's hook, let every run continue past the first skill to its own end, and kept the complete event stream. The limit was 170 seconds.
 - Claude Code (`claude -p`): `--plugin-dir <clone>/loom-code`, `loom-design@loom` and `loom-workflow@loom` set to false in `enabledPlugins`, `--max-turns 12` (4 for requests 12 and 18, which ended normally). A PreToolUse hook denied Skill, Bash, Write, Edit, Agent, NotebookEdit and MCP calls, so a skill call shows a choice, not a loaded skill.
 - Codex: `codex exec --json --ephemeral -s read-only --disable hooks -c developer_instructions=<hook text>`, plus `-c plugins.<name>.enabled=false` for loom-design@loom, loom-workflow@loom, and loom-design, loom-workflow and loom-code@created-by-me-remote. The loom-code skills it opened were the installed 3.128.0 copies; the text was this commit's.
