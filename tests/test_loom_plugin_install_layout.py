@@ -69,6 +69,12 @@ DESIGN_SKILLS = {
 DESIGN_EXECUTABLE = "scripts/principles/validate_principles_output.py"
 
 
+# Untracked local folders that no real install delivers.
+NOT_DELIVERED = shutil.ignore_patterns(
+    "node_modules", "__pycache__", ".pytest_cache", "pytest-cache-files-*"
+)
+
+
 def _install_plugin(source_name: str, destination: Path) -> Path:
     manifest = json.loads(
         (REPO_ROOT / source_name / ".claude-plugin" / "plugin.json").read_text(
@@ -76,7 +82,7 @@ def _install_plugin(source_name: str, destination: Path) -> Path:
         )
     )
     installed_root = destination / source_name / manifest["version"]
-    shutil.copytree(REPO_ROOT / source_name, installed_root)
+    shutil.copytree(REPO_ROOT / source_name, installed_root, ignore=NOT_DELIVERED)
     return installed_root
 
 
@@ -89,7 +95,7 @@ def _install_agy_plugin(source_name: str, plugins_dir: Path) -> Path:
         (REPO_ROOT / source_name / "plugin.json").read_text(encoding="utf-8")
     )
     installed_root = plugins_dir / manifest["name"]
-    shutil.copytree(REPO_ROOT / source_name, installed_root)
+    shutil.copytree(REPO_ROOT / source_name, installed_root, ignore=NOT_DELIVERED)
     return installed_root
 
 
@@ -104,6 +110,31 @@ def _agy_visible_skills(plugins_dir: Path) -> set[tuple[str, str]]:
         for short in _skill_short_names(plugin_root):
             owners.setdefault(short, []).append(plugin_root.name)
     return {(plugins[0], short) for short, plugins in owners.items() if len(plugins) == 1}
+
+
+@pytest.mark.parametrize("install", [_install_plugin, _install_agy_plugin])
+def test_install_copy_skips_ignored_folders_only(
+    install, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An installed copy keeps delivered files and drops local caches and node_modules."""
+    source = tmp_path / "source" / "sample"
+    delivered = {".claude-plugin/plugin.json", "plugin.json", "tests/mermaid/package.json"}
+    ignored = {
+        "tests/mermaid/node_modules/dep/index.js",
+        "scripts/__pycache__/tool.pyc",
+        ".pytest_cache/README.md",
+        "tests/pytest-cache-files-ab12/README.md",
+    }
+    for relative in delivered | ignored:
+        path = source / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{"name": "sample", "version": "1.0.0"}', encoding="utf-8")
+    monkeypatch.setattr(sys.modules[__name__], "REPO_ROOT", source.parent)
+
+    root = install("sample", tmp_path / "installed")
+
+    copied = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    assert copied == delivered
 
 
 def test_agy_install_every_skill_folder_discoverable(tmp_path: Path) -> None:
