@@ -143,9 +143,13 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
                      .read_text(encoding="utf-8"))
     parts = ("which files are expected to change", "(agent added - confirm)",
              "**Purpose.**", "**Before and after.**", "**How it will work.**",
-             "**Expected files.**", "**Done when.**")
+             "**Expected files.**", "**Done when.**", "one-way doors", "**What yes authorises.**")
     places = [template.index(part) for part in parts]
     assert places == sorted(places)
+    message = _section(_text(), STEP_4).split("Compose **one message**", 1)[1]
+    items = re.findall(r"^\d\. \*\*(.+?)\*\*", message, re.M)
+    assert items[0] == "The restatement." and items[-1] == "What yes authorises."
+    assert "Ready PR awaiting merge" in _flat(message).split("**What yes authorises.**", 1)[1]
     flow = ("explain", "complete logic from start to end", "every branch with its condition")
     files = ("show", "files expected to be added, modified and deleted", "purpose")
     assert affirms(template, *flow) and affirms(template, *files)

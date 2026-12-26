@@ -204,6 +204,11 @@ def test_result_message_gathers_from_git_then_writes_the_parts_in_order() -> Non
     assert affirms(prose, "Mark", "difference from the confirmed behaviour")
     assert affirms(prose, "Mark", "difference from the expected list", "reason")
     assert "no list was confirmed" in prose
+    assert affirms(prose, "list", "findings left unfixed", "attestation", "reviewers' results",
+                   "PR body", "commit messages")
+    conditions = prose.split("**Completion conditions.**", 1)[1].split("**Before merging.**", 1)[0]
+    assert "Without an acceptance test report, still give each result" in conditions
+    assert "there was no independent acceptance test" in conditions
 
 
 # A7, A8: three users of that format, each stating its rules before the step that needs them

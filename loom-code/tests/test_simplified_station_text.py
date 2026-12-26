@@ -127,9 +127,11 @@ def test_shared_intent_contract_names_altitude_without_new_schema() -> None:
 def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     """Without loom-design the message keeps the same flow and file rules."""
     prose = " ".join(PLAN_CONFIRM.split())
-    parts = ("**Expected file list.**", "Proposed outcome holds", "Compose **one message**",
+    parts = ("**Earlier decisions.**", "**Expected file list.**", "Proposed outcome holds",
+             "Compose **one message**",
              "**Purpose.**", "**Before and after.**", "**How it will work.**",
-             "**Expected files.**", "**Scope and acceptance.**")
+             "**Expected files.**", "**Scope and acceptance.**", "**The engineering one-way doors",
+             "**The carried details", "**What the user is confirming.**")
     places = [prose.index(part) for part in parts]
     assert places == sorted(places)
     flow = ("explain", "complete logic from start to end", "every branch with its condition")

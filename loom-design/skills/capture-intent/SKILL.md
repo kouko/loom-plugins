@@ -202,16 +202,11 @@ For `kind: product` only, follow "Product principles" in
 4. **Only for `second-vendor: ask`**, read `references/second-vendor.md`.
 
 Compose **one message**. Everything below goes into it; you do not stop
-twice, and this is the only stop this station makes.
+twice, and this is the only stop this station makes. Send the items in this
+order.
 
 1. **The restatement.** Once required facts are settled, follow
-   `references/confirmation-ready-template.md`.
-
-   Opening the PR automatically is the default. Say explicitly, in plain words,
-   that answering yes authorizes a later non-forced push and a Ready PR awaiting
-   merge after `closing-review` and the PR-opening checks pass, that merge remains
-   a separate decision, and that the user may opt out before the PR is opened.
-   Never add that consequence after the user has answered.
+   `references/confirmation-ready-template.md`, Purpose to Done when.
 
 2. **The engineering one-way doors found so far**, in consequence form. A
    product change's doors, class (e) included, wait for decision point ②;
@@ -243,6 +238,14 @@ twice, and this is the only stop this station makes.
    details never appear in this message.
 
 5. **Any complexity check result.**
+
+6. **What yes authorises.** This closes the restatement. Opening the PR
+   automatically is the default. Say explicitly, in plain words, that answering
+   yes starts the work and authorizes a later non-forced push and a Ready PR
+   awaiting merge after `closing-review` and the PR-opening checks pass, that
+   merge remains a separate decision, and that the user may opt out before the PR
+   is opened. Never add that consequence after the user has answered. End the
+   message with the question asking for the yes.
 
 <!-- gate: capture-intent.no-confirmed-without-restatement -->
 A fork with materially different outcomes for the user or scope needs an
