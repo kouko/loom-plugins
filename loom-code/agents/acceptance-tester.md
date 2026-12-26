@@ -76,11 +76,14 @@ there instead and return that report path.
    same operation, do it once per run. Judge its result separately for each
    row, against what that row expects. Each row still has its own report row,
    verdict and evidence section; a later row's section names the row whose
-   section holds the shared result. If the station names you for an operation,
-   return an entry for each row it lists. If it tells you to leave one out,
-   judge only the rest of the row and say what you left out, which does not
-   count as untried; when nothing is left, return no entry for that row and say
-   so.
+   section holds the shared result.
+
+   When the station divides a row between testers, judge only your share: parts
+   outside it do not count as untried. If you are named for an operation, your
+   share of each listed row is that operation: return an entry for each, and
+   still judge your own rows whole. If you are told to leave an operation out,
+   your share is the rest of the row: say what you left out, and when nothing is
+   left, return no entry for that row and say so.
 5. **Capture evidence as you go** — a screenshot, the captured output, what
    you typed or pressed and what came back. Write it down as it happens, in
    `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` or, as one

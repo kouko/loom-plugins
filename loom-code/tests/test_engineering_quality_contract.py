@@ -163,6 +163,8 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
         once,
         "Judge its result separately for each row, against what that row expects.",
         "Each row still has its own report row, verdict and evidence section;",
+        "When the station divides a row between testers, judge only your share: parts outside it do not count as "
+        "untried.",
     )
     for sentence in rules:
         assert pins_exact_sentence(tester, sentence), sentence
