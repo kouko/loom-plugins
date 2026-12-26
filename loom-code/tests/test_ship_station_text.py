@@ -14,9 +14,14 @@ from pathlib import Path
 
 import pytest
 
+from loom_checker.rule_checks.publish import CONTEXTUAL_PR_HEADINGS
 from prose_pin import affirms, has_negation, split_sentences
 
 SHIP = Path(__file__).resolve().parents[1] / "skills" / "ship" / "SKILL.md"
+
+
+def _result_message() -> str:
+    return (SHIP.parent / "references/result-message.md").read_text(encoding="utf-8")
 
 
 def _routes(skill, heading="Recovery procedures"):
@@ -180,6 +185,71 @@ def test_ship_text_calls_open_pr_not_publish() -> None:
     assert "--repair open-pr --confirm-authorized" in text
     assert "--repair publish" not in text
     assert not re.search(r"^## \d\. Publish", text, re.M)
+
+
+# A1, A4, A5, A6: the one result format, in the order the agent works
+def test_result_message_gathers_from_git_then_writes_the_parts_in_order() -> None:
+    assert "](references/result-message.md)" in SHIP.read_text(encoding="utf-8")
+    prose = " ".join(_result_message().split())
+    parts = ("## Gather", "--name-status", "Compare", "## Write", "**Conclusion.**", "**Purpose.**",
+             "**Before and after.**", "**How it works.**", "**Actual files.**",
+             "**Completion conditions.**", "**Before merging.**", "**What yes means.**")
+    places = [prose.index(part) for part in parts]
+    assert places == sorted(places)
+    flow = ("explain", "complete logic from start to end", "every branch with its condition")
+    assert affirms(prose, *flow)
+    assert not affirms(prose.replace("explain the complete", "do not explain the complete"), *flow)
+    assert "The before/after comparison never replaces this." in prose
+    assert "...HEAD" in prose and " -M " in prose
+    assert affirms(prose, "Mark", "difference from the confirmed behaviour",
+                   "behaviour the confirmation left out")
+    assert affirms(prose, "Mark", "difference from the expected list", "reason")
+    assert affirms(prose, "confirmed is", "Proposed outcome, Acceptance, Constraints and Out of scope")
+    assert affirms(prose, "When `docs/loom/<change-id>/spec.md` exists, read it", "Requirements and UI flows",
+                   "carried details", "user-decided Design decision lines")
+    assert ("An agent-decided line is not something the user confirmed, but behaviour in the "
+            "confirmed Requirements or UI flows counts as confirmed even when an agent-decided "
+            "line also covers it.") in prose
+    assert affirms(prose, "include", "user-decided lines in the plan's Risks")
+    assert affirms(prose, "Include", "later requirement change by the user")
+    assert ("The message accounts for every path it prints, both paths of a rename included, "
+            "and for no other.") in prose
+    assert ("no list was confirmed and mark only the file changes that break a Constraint "
+            "or enter Out of scope.") in prose
+    assert affirms(prose, "list", "findings left unfixed", "attestation", "reviewers' results",
+                   "PR body", "commit messages")
+    conditions = prose.split("**Completion conditions.**", 1)[1].split("**Before merging.**", 1)[0]
+    assert "Without an acceptance test report, still give each result" in conditions
+    assert "there was no independent acceptance test" in conditions
+
+
+# A7, A8: three users of that format, each stating its rules before the step that needs them
+def test_ship_procedures_use_the_result_format_in_working_order() -> None:
+    order = {
+        "land": ("A close-out request is", "](result-message.md)", "merge checkpoint",
+                 "add `--keep-worktree`", "--repair land --accepted-by"),
+        "close-out": ("](result-message.md)", "### When verification or land refuses",
+                      "### Obstacles", "1. **Commit**", "gather the final report's content",
+                      "adding `--close-out`", "### Final report", "parts 2 to 7"),
+        "draft": ("](result-message.md)", "Use a Markdown table", "Mermaid", "## Context",
+                  "deterministic secrets scan"),
+    }
+    for key, marks in order.items():
+        prose = " ".join(_procedure(key).split())
+        places = [prose.index(mark) for mark in marks]
+        assert places == sorted(places), key
+    report = " ".join(_procedure("close-out").split("### Final report", 1)[1].split())
+    assert "The report asks no acceptance question." in report
+    shown = "an acceptance question already showed them for the content being merged"
+    assert f"unless {shown}" in report
+    assert f"only when {shown}" in " ".join(_result_message().split())
+    draft = _procedure("draft")
+    assert affirms(" ".join(draft.split()), "use its parts 2 to 5", "headings below name them")
+    bodies = dict(re.findall(r"^## (.+)\n<([^>]+)>", draft, re.M))
+    assert "the actual-files table" in bodies["Implementation"]
+    assert "before and after, then how it works" in bodies["Behaviour change"]
+    sections = re.findall(r"^## (?!2\.)(.+)$", draft, re.M)
+    assert tuple(sections) == CONTEXTUAL_PR_HEADINGS
 
 
 # ship-text-separates-authorization-from-acceptance

@@ -136,6 +136,35 @@ def test_step_4_runs_complexity_check_in_the_one_message() -> None:
         assert sentence in step_4, sentence
 
 
+def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
+    """The flow covers every branch and is never replaced by the comparison;
+    the estimated file list is in the message and allowed in the saved intent."""
+    template = _flat((SKILL.parent / "references/confirmation-ready-template.md")
+                     .read_text(encoding="utf-8"))
+    parts = ("which files are expected to change", "(agent added - confirm)",
+             "**Purpose.**", "**Before and after.**", "**How it will work.**",
+             "**Expected files.**", "**Done when.**", "one-way doors", "**What yes authorises.**")
+    places = [template.index(part) for part in parts]
+    assert places == sorted(places)
+    message = _section(_text(), STEP_4).split("Compose **one message**", 1)[1]
+    items = re.findall(r"^\d\. \*\*(.+?)\*\*", message, re.M)
+    assert items[0] == "The restatement." and items[-1] == "What yes authorises."
+    assert "Ready PR awaiting merge" in _flat(message).split("**What yes authorises.**", 1)[1]
+    flow = ("explain", "complete logic from start to end", "every branch with its condition")
+    files = ("show", "files expected to be added, modified and deleted", "purpose")
+    assert affirms(template, *flow) and affirms(template, *files)
+    assert not affirms(template.replace("explain the complete", "do not explain the complete"), *flow)
+    assert "The before/after comparison never replaces this." in template
+    assert affirms(template, "Label", "estimate", "current state")
+    assert "needs no new confirmation unless the outcome for the user changes" in template
+    for removed in ("Only if the before/after", "Never repeat what", "Leave out files"):
+        assert removed not in template, removed
+    outcome = _flat(_text()).split("- **Proposed outcome**", 1)[1].split("- **Acceptance**", 1)[0]
+    assert affirms(outcome, "include", "expected file list", "altitude pass keeps both the flow and the list;")
+    assert "Defer behaviour beyond the Proposed outcome's flow to spec" in _flat(_section(_text(), STEP_4))
+    assert "read `references/confirmation-ready-template.md`" in _flat(_section(_text(), "## Step 1 — Interview"))
+
+
 STEP_1 = "## Step 1 — Interview"
 
 
@@ -388,21 +417,21 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.39.0"
-    assert codex_manifest["version"] == "2.39.0"
-    assert agy_manifest["version"] == "2.39.0"
-    assert package_manifest["version"] == "2.39.0"
-    assert "## [2.39.0]" in changelog
+    assert claude_manifest["version"] == "2.40.0"
+    assert codex_manifest["version"] == "2.40.0"
+    assert agy_manifest["version"] == "2.40.0"
+    assert package_manifest["version"] == "2.40.0"
+    assert "## [2.40.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.39.0 |",
-        "loom-design/README.md": "**Version**: 2.39.0",
-        "loom-design/README.ja.md": "**Version**: 2.39.0",
-        "loom-design/README.zh-TW.md": "**Version**: 2.39.0",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.40.0 |",
+        "loom-design/README.md": "**Version**: 2.40.0",
+        "loom-design/README.ja.md": "**Version**: 2.40.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.40.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
-    assert "## loom-design\n\nVersion 2.39.0." in (REPO / "README.md").read_text(encoding="utf-8")
+    assert "## loom-design\n\nVersion 2.40.0." in (REPO / "README.md").read_text(encoding="utf-8")
 
 
 def test_capture_intent_bare_branch_absent() -> None:

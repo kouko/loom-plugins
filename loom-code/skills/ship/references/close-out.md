@@ -14,15 +14,49 @@ local branch and the later `land --cleanup <branch>` command. Run
 `git ls-remote --heads origin <branch>` and report the state you observe for the
 remote branch, or unconfirmed when the lookup fails.
 
-Whichever step stopped the close-out, look up every item listed here before
-composing the acceptance question. It presents the result as decision point ③
-does and names everything still open: the refusal's own reason, every Acceptance
-line that lacks a recorded `works`, any UI flow in the spec, a missing acceptance
-test report, each existing-data disclosure, and every open question in the
-report, those step 5 lets pass included.
+### When the acceptance question is needed
 
-Run these steps in order without asking another question, unless a stop below
-applies, and note each step's observed result.
+Whichever step stopped the close-out, look up every item listed here before
+composing the acceptance question. It follows the
+[result message format](result-message.md), with the acceptance test report
+attached or linked, and names everything still open: the refusal's own reason,
+every Acceptance line that lacks a recorded `works`, any UI flow in the spec, a
+missing acceptance test report, each existing-data disclosure, and every open
+question in the report, those step 5 lets pass included.
+
+On ordinary acceptance, run land without `--close-out`.
+
+### When verification or land refuses
+
+- **`close-out refused: verification absent` or `stale`**, either status from
+  `open-pr`, a refused PR body included, or the refusal for a missing acceptance
+  test report keeps the request: return to step 2 and run closing-review even
+  when the content is unchanged. Stop when closing-review ends without valid
+  verification or a required report, or when the same refusal or status repeats
+  for the same HEAD. After this stop the request still stands:
+  repeating it resumes at step 2, and only the maintainer's explicit
+  statement to merge without valid verification is ordinary acceptance.
+- **Any other `close-out refused:` reason** spends the request: ask the acceptance question.
+- **Every other refusal** is an obstacle.
+
+### Obstacles
+
+Repair and retry until the merge completes: a failed check through the `ci`
+procedure, a branch merely behind the trunk through
+`"<loom-code>/scripts/loom-python" --repair sync-trunk`, a conflict with the
+trunk through `loom-code:build`, because `sync-trunk` refuses conflicts, and a
+release version already taken by moving to the next free one. A repair that
+commits a file returns to step 2.
+
+Stop only for a blocker you cannot repair or a decision that belongs to the
+maintainer; an open question that step 5 lets pass is neither. Name the step you
+stopped at, the steps already done, and what the maintainer has to decide or
+supply.
+
+### Steps
+
+Run these steps in order without asking another question, unless a stop above or
+in step 5 applies, and note each step's observed result.
 
 1. **Commit** the work the change still owes: finish unfinished plan tasks
    through `loom-code:build` first.
@@ -50,48 +84,23 @@ applies, and note each step's observed result.
    Continue to the merge past every other open question, such as an input
    outside every Acceptance line or a failure that existed before the change,
    and list each one in the final report.
-6. **Merge** with the land procedure's command plus `--close-out`. It also
-   removes the remote and local branch.
+6. **Merge.** First gather the final report's content by the result message
+   format, because land removes the branch. Then follow the land procedure's
+   Merge section, adding `--close-out` to its command. It also removes the
+   remote and local branch.
 7. **Return to the trunk** in the checkout land's `next:` line names, or the
    current one when none is printed: switch to the trunk and confirm that its
    HEAD contains the merge commit. Land's own output is no substitute for
    this check. Leave other work found there untouched.
 
-### When verification or land refuses
-
-- **`close-out refused: verification absent` or `stale`**, either status from
-  `open-pr`, a refused PR body included, or the refusal for a missing acceptance
-  test report keeps the request: return to step 2 and run closing-review even
-  when the content is unchanged. Stop when closing-review ends without valid
-  verification or a required report, or when the same refusal or status repeats
-  for the same HEAD. After this stop the request still stands:
-  repeating it resumes at step 2, and only the maintainer's explicit
-  statement to merge without valid verification is ordinary acceptance.
-- **Any other `close-out refused:` reason** spends the request: ask the acceptance question.
-- **Every other refusal** is an obstacle.
-
-On ordinary acceptance, run land without `--close-out`.
-
-### Obstacles
-
-Repair and retry until the merge completes: a failed check through the `ci`
-procedure, a branch merely behind the trunk through
-`"<loom-code>/scripts/loom-python" --repair sync-trunk`, a conflict with the
-trunk through `loom-code:build`, because `sync-trunk` refuses conflicts, and a
-release version already taken by moving to the next free one. A repair that
-commits a file returns to step 2.
-
-Stop only for a blocker you cannot repair or a decision that belongs to the
-maintainer; an open question that step 5 lets pass is neither. Name the step you
-stopped at, the steps already done, and what the maintainer has to decide or
-supply.
-
 ### Final report
-
-State the observed result of each step: commit, verification, push, PR, checks,
-merge, removal of the remote branch, removal of the local branch, and the
-return to the trunk. Attach the acceptance test report when one exists, and
-name each skipped step. List every open question that step 5 let pass.
 
 Report the close-out as complete only when every step is finished and
 confirmed or was left out at the maintainer's request; otherwise report it as incomplete and name each open step.
+
+State the observed result of each step: commit, verification, push, PR, checks,
+merge, removal of the remote branch, removal of the local branch, and the
+return to the trunk. Name each skipped step. Then give parts 2 to 7 of the
+result message format, unless an acceptance question already showed them for
+the content being merged, and attach the acceptance test report when one exists.
+List every open question that step 5 let pass. The report asks no acceptance question.

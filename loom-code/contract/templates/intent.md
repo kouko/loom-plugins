@@ -11,7 +11,7 @@ publication: automatic — authorized <YYYY-MM-DD> by <name> # optional; only af
 <present pain, who it affects, and consequence; no diagnosis or fix. product: no file paths, function/class identifiers, or script filenames>
 
 ## Proposed outcome
-<wanted capability or state; no scenario, UI reaction, state transition, or implementation>
+<wanted capability or state, how the result behaves with every branch, its condition and its result, and the expected file list; no UI placement or other implementation>
 
 ## Acceptance
 1. <observable delivery outcomes, not scenarios or implementation; each line provable by independent acceptance testing>

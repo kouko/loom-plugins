@@ -1,13 +1,14 @@
 ## 5. Land after acceptance
 
-After all checks pass, present the result and the acceptance test report when one
-exists (decision point ③). Opening the PR never authorizes or invokes merge; only
-the maintainer's explicit acceptance does. Never type `gh pr merge` yourself:
-merge through land, which checks the live PR body and discloses verification.
-PR-opening authorization, including `publication: automatic`, is not
-acceptance; without a close-out request, always present the result and ask at
-decision point ③ before running land. Before running land, invoke
-`loom-workflow:git-memory` for the merge checkpoint.
+Opening the PR never authorizes or invokes merge; only the maintainer's explicit
+acceptance does. PR-opening authorization, including `publication: automatic`,
+is not acceptance. Never type `gh pr merge` yourself: merge through land, which
+checks the live PR body and discloses verification.
+
+### Judge the request
+
+On the trunk, or on a branch with no committed intent, the close-out rule in
+this section does not apply.
 
 A close-out request is the maintainer's acceptance given in advance: skip the
 question and follow the `close-out` procedure. Judge it by intent: a message the
@@ -44,21 +45,32 @@ The request stands until the merge, a withdrawal, or a refusal or step 5 finding
 that spends it under the `close-out` procedure; work the maintainer adds
 afterwards needs a new request. The close-out finishes unfinished plan tasks
 through `loom-code:build` first, then continues.
-On the trunk, or on a branch with no committed intent, this rule does not apply.
 
-On that acceptance, take the root of the change branch's worktree —
+### Present the result and ask
+
+After all checks pass, and without a close-out request, always ask for
+acceptance (decision point ③) before running land. Compose the message by the
+[result message format](result-message.md), and attach or link the acceptance
+test report when one exists.
+
+### Merge
+
+On acceptance, given in advance or in answer to the question, invoke
+`loom-workflow:git-memory` for the merge checkpoint before running land.
+
+Take the root of the change branch's worktree —
 `git rev-parse --show-toplevel` run from that worktree, never the
-task or main checkout — and land the change as one Bash command:
+task or main checkout. `<name>` is the maintainer who accepted; it must match the
+intent originator or the PR-opening authorizer. When the maintainer asks to keep
+the worktree, add `--keep-worktree` to the land command. Always render the
+absolute `cd`; never rely on the Bash tool's workdir, because Codex may report
+the task root rather than the executor worktree, and `land` acts on the worktree
+it runs in. Land the change as one Bash command:
 
 ```text
 cd '<absolute worktree root>' && "<loom-code>/scripts/loom-python" --repair land --accepted-by <name>
 ```
 
-`<name>` is the maintainer who accepted; it must match the intent originator or
-the PR-opening authorizer. When the maintainer asks to keep the worktree, add
-`--keep-worktree` to that land command. Always render that absolute `cd`;
-never rely on the Bash tool's workdir, because Codex may report the task root
-rather than the executor worktree, and `land` acts on the worktree it runs in.
 Without `--keep-worktree`, `land` removes that worktree, so the agent's next
 Bash command starts with the `cd` printed on land's `next:` line. When no
 `next:` line is printed, keep the current directory. With `--keep-worktree`,
