@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.130.0] — 2026-12-26 — Acceptance testing stops repeating work
+
+- The `acceptance-tester` agent first checks whether automated tests cover every part of an Acceptance line or UI flow. When they do, it runs only those tests; when they cover some parts, it also tries the uncovered parts by hand; when they cover none, it tries the whole row by hand as before.
+- An operation that several rows need is done once, and its result is judged separately against what each row expects. When those rows go to different testers, `closing-review` names one tester to do it and return an entry for each of them. A row with entries from several testers takes the lowest verdict; a row missing an expected entry is `not verified` unless another entry is `fails`. Each row keeps its own report row, verdict and evidence section.
+- The tester's steps are reordered so the rules on tests, evidence and not repairing come before the step that walks the rows.
+- The number of testers and the default parallel split are unchanged.
+
 ## [3.129.0] — 2026-12-26 — New sessions say when to use three easily missed skills
 
 - New sessions now say when to use `loom-code:engineering-research`, `loom-design:design-research` and `loom-design:architecture-design`. The two `loom-design` skills apply only when that plugin is installed. Routine lookups and small edits need none of the three.
