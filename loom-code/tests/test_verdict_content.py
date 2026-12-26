@@ -7,6 +7,8 @@ refusals under test.
 # concern: Made-up reviewer names with PASS must not produce an attestation.
 from __future__ import annotations
 
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +32,7 @@ DOCS_SCORES = dict.fromkeys(
     ("omission", "ambiguity", "inconsistency", "incorrect-fact",
      "missing-population", "deletion-first"), "PASS")
 RETRY = "original output or a real review"
+FINALIZATION = CHECKER.parents[1] / "skills/closing-review/references/finalization.md"
 
 
 def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str) -> subprocess.CompletedProcess:
@@ -202,3 +205,25 @@ def test_committed_attestation_without_scores_stays_valid(tmp_path: Path) -> Non
     assert validate(repo, attestation) == []
     (repo / f"docs/loom/{CHANGE}/attestation.json").unlink()
     refused(repo, run(repo, tmp_path, [old]), "reviewer 'ann'", RETRY)
+
+
+@pytest.mark.parametrize("dropped", [
+    None, "lens", "verdict", "reviewed_sha", "review_target_sha", "dimension_scores", "findings",
+])
+def test_documented_input_example_finalizes_once_filled_with_a_review(
+    tmp_path: Path, dropped: str | None,
+) -> None:
+    """The example's own fields, and no others, carry a real review's values."""
+    repo = make_narrow_repo(tmp_path)
+    example = re.search(r"```json\n(.*?)```", FINALIZATION.read_text(encoding="utf-8"), re.S)
+    [documented] = json.loads(example.group(1))["verdicts"]
+    review = verdict(repo)
+    filled = {field: review[field] for field in documented}
+    if dropped:
+        del filled[dropped]
+    result = run(repo, tmp_path, [filled])
+    if dropped:
+        refused(repo, result, "reviewer 'ann'")
+    else:
+        assert result.returncode == 0, result.stderr
+        assert (repo / f"docs/loom/{CHANGE}/attestation.json").exists()

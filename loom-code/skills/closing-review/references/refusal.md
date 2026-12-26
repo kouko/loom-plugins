@@ -1,9 +1,20 @@
 # Handle a refusal
 
 While the functional content, committed programs included, is unchanged, a
-refusal whose only causes are among these needs no Build round and no new
-review round:
+refusal whose only causes are among these needs no Build round, and no new
+review round unless its item asks for a review:
 
+- **Uncommitted files:** the refusal names the folder it checked. If that is not
+  this change's worktree, re-run in the right one. If it is, commit the listed
+  publication records and re-run; listed functional files go to Build.
+- **A field lost while copying a verdict:** restore it from that reviewer's
+  original output.
+- **No real review, or a review of different functional content:** dispatch a
+  review of the current content within the episode's limits. Never fill in the
+  fields.
+- **An original output that is itself incomplete, malformed or contradictory:**
+  return it to that reviewer, who alone may correct it, under the retry limit
+  for a malformed response.
 - **The reviewer confirmation:** it is missing; it is malformed; its reviewer
   gave no verdict this round; its `reviewed_sha` lacks HEAD's functional content;
   or its quote does not match its own run of the probe. In each case, obtain a

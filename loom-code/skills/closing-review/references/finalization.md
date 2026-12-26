@@ -7,7 +7,11 @@ the same file before any verdict exists.
 ```json
 {
   "verdicts": [
-    {"reviewer":"<id>","vendor":"<vendor>","model":"<model>","lens":"code","verdict":"PASS","findings":[]}
+    {"reviewer":"<id>","vendor":"<vendor>","model":"<model>",
+     "lens":"<lens>","verdict":"<verdict>",
+     "reviewed_sha":"<sha>","review_target_sha":"<sha>",
+     "dimension_scores":{"<dimension>":"<score>"},
+     "findings":[]}
   ],
   "findings": [],
   "adversarial": [
@@ -15,6 +19,11 @@ the same file before any verdict exists.
   ]
 }
 ```
+
+`reviewer`, `vendor` and `model` say who reviewed. Copy every other field from
+that reviewer's original output, whose format `../../../agents/reviewer.md`
+defines; never fill one in yourself. A selected outside reviewer's row also
+carries what [`external-dispatch.md`](external-dispatch.md) adds.
 
 When Build's hand-off records a no-program outcome, the
 `adversarial` list holds it and its reason, with nothing beside it:

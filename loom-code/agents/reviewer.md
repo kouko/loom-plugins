@@ -92,8 +92,10 @@ never run.
 
 Severity levels, how they map to a verdict, and the rules for unrun
 checks, `N/A` and opaque findings live in the "Severity and verdict"
-section of `loom-code/skills/closing-review/references/lenses.md`. Two caps apply
-on top of them.
+section of `loom-code/skills/closing-review/references/lenses.md`. That mapping
+is a minimum: a dimension score may be stricter than its findings, and the
+overall verdict stricter than its scores and findings, never milder. Two caps
+apply on top of them.
 
 **Style, when the repo declares `docs-lint`.** Read
 `docs/loom/KICKOFF-DEFAULTS.md`. When it carries a `docs-lint: <command>`
@@ -124,8 +126,12 @@ one. You are given your own previous `findings` list and the delta since
 that round's reviewed commit (the fix commits only, not the whole
 checkpoint again):
 
-- Mark each of your previous findings `fixed` or `unfixed`, against the
+- Judge each of your previous findings `fixed` or `unfixed`, against the
   fix delta you were just given.
+- Return the complete Output below again: every dimension score of your lens
+  as it now stands, and the current `review_target_sha`. `findings` holds only
+  unresolved findings; report the `fixed` and `dismissed` ones together in one
+  `notes` bullet.
 - Raise no new finding outside that delta, unless the fix itself broke
   something the delta touches — you are re-reading your own list, not
   re-reviewing the checkpoint.
@@ -148,7 +154,7 @@ dimension_scores:
 findings:
   - severity: fatal | important | nit
     dimension: <one of your lens's dimensions>
-    anchor: "<path>:<line>"      # or "<path> :: <verbatim quote>" for prose
+    anchor: "<path>:<line>"      # or "<path>:<start>-<end>", or "<path> :: <verbatim quote>" for prose
     text: "<label> (<decoration>): <what is wrong, in one or two sentences>"
     fix: "<the concrete change that would close it>"
 notes: []                        # optional, at most three bullets
@@ -160,11 +166,10 @@ probe_confirmations:             # optional, only when probe output was handed t
     native_run: {run_id: "<bundle rootId.hash>", snapshot_digest: "<sha256>", artifact: "<source path>", target: "<bundle target>", test_id: "<opaque nodeIdentifier>", source_blob: "<git blob>", build_sha: "<commit>", provenance: "<committed evidence path>", provenance_blob: "<git blob>"} # native route instead of source_to_test
 ```
 
-For outside reviews, a dimension may use an exact canonical score followed by
-` — ` and nonblank rationale. Preserve the full dimension score string in the
-attributed verdict for comparison with the raw YAML; use only the canonical
-score token for finding severity and overall-verdict consistency. The overall
-verdict remains a bare canonical token. Blank or ambiguous scores are rejected.
+Apart from `N/A — <reason>`, a dimension score is an exact canonical score,
+alone or followed by ` — ` and nonblank rationale; only the canonical token counts for consistency with
+findings and the overall verdict. The overall verdict is a bare canonical token.
+Blank or ambiguous scores are rejected.
 
 **Text probe confirmations.** When handed adversarial programs' output files and
 the commit they ran at, run no probe yourself and judge only that output.
