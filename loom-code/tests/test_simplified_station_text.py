@@ -124,6 +124,33 @@ def test_shared_intent_contract_names_altitude_without_new_schema() -> None:
     assert "question-id" not in CONTRACT_MANIFEST
 
 
+def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
+    """Without loom-design the message keeps the same flow and file rules."""
+    prose = " ".join(PLAN_CONFIRM.split())
+    parts = ("**Expected file list.**", "Proposed outcome holds", "Compose **one message**",
+             "**Purpose.**", "**Before and after.**", "**How it will work.**",
+             "**Expected files.**", "**Scope and acceptance.**")
+    places = [prose.index(part) for part in parts]
+    assert places == sorted(places)
+    flow = ("explain", "complete logic from start to end", "every branch with its condition")
+    files = ("list", "files expected to be added, modified and deleted", "purpose")
+    assert affirms(prose, *flow) and affirms(prose, *files)
+    assert not affirms(prose.replace("explain the complete", "do not explain the complete"), *flow)
+    assert "The before/after comparison never replaces this." in prose
+    assert affirms(prose, "Label", "estimate", "current state")
+    assert "needs no new confirmation unless the outcome for the user changes" in prose
+    assert affirms(prose, "Proposed outcome holds", "expected file list", "author pass keeps")
+    for removed in ("useful or requested flow", "loom-design", "confirmation-ready-template"):
+        assert removed not in prose, removed
+
+
+def test_intent_charter_allows_one_estimated_file_list() -> None:
+    rows = [line for line in CONTRACT_MANIFEST.splitlines() if "task split" in line]
+    assert len(rows) == 1 and "goes_to: plan" in rows[0]
+    assert "per-task files" in rows[0]
+    assert "one estimated file list for the whole change is allowed" in rows[0]
+
+
 def test_build_obligations_yield_to_a_bound_selection() -> None:
     assert "For every behavior change:" not in BUILD
     assert "For every behavior change:" not in IMPLEMENTATION

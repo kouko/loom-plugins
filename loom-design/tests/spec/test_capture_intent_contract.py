@@ -136,6 +136,30 @@ def test_step_4_runs_complexity_check_in_the_one_message() -> None:
         assert sentence in step_4, sentence
 
 
+def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
+    """The flow covers every branch and is never replaced by the comparison;
+    the estimated file list is in the message and allowed in the saved intent."""
+    template = _flat((SKILL.parent / "references/confirmation-ready-template.md")
+                     .read_text(encoding="utf-8"))
+    parts = ("which files are expected to change", "(agent added - confirm)",
+             "**Purpose.**", "**Before and after.**", "**How it will work.**",
+             "**Expected files.**", "**Done when.**")
+    places = [template.index(part) for part in parts]
+    assert places == sorted(places)
+    flow = ("explain", "complete logic from start to end", "every branch with its condition")
+    files = ("show", "files expected to be added, modified and deleted", "purpose")
+    assert affirms(template, *flow) and affirms(template, *files)
+    assert not affirms(template.replace("explain the complete", "do not explain the complete"), *flow)
+    assert "The before/after comparison never replaces this." in template
+    assert affirms(template, "Label", "estimate", "current state")
+    assert "needs no new confirmation unless the outcome for the user changes" in template
+    for removed in ("Only if the before/after", "Never repeat what", "Leave out files"):
+        assert removed not in template, removed
+    outcome = _flat(_text()).split("- **Proposed outcome**", 1)[1].split("- **Acceptance**", 1)[0]
+    assert affirms(outcome, "include", "expected file list", "altitude pass keeps")
+    assert "read `references/confirmation-ready-template.md`" in _flat(_section(_text(), "## Step 1 — Interview"))
+
+
 STEP_1 = "## Step 1 — Interview"
 
 

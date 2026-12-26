@@ -53,12 +53,8 @@ review mechanics, or verification is put to the user. With `loom-code` alone,
 Read `references/interview.md`. For `kind: product`, also read
 `references/product.md`, which adds rules to every step below.
 
-Read `references/motive.md` and complete its check before asking or drafting.
-Then ask only for missing required fields and the one question that check may
-require, otherwise draft; problems or outcomes may
-precede features or implementation. Keep going until every Step 2 section can be
-filled in without guessing, affected people and today's workaround included.
-For consequential evidence gaps, use `loom-design:design-research`, then resume.
+Read `references/motive.md` and complete its check, then read
+`references/confirmation-ready-template.md`, both before asking or drafting.
 
 **Every question you ask must be of type `what`** — what do you want, what
 happens today, what would you be able to do. If the user would have to read
@@ -79,13 +75,45 @@ As you ask, keep two hand-off lists, never in the intent:
   usage context such as when or where the user runs it. Quote the user's words, or
   the proposal the user accepted; add no explanation, implication, or inference.
 
+Then ask only for missing required fields and the one question the motive check
+may require, otherwise draft; problems or outcomes may
+precede features or implementation. Keep going until every Step 2 section can be
+filled in without guessing, affected people and today's workaround included.
+For consequential evidence gaps, use `loom-design:design-research`, then resume.
+
 ## Step 2 — Write the intent
 
 Write the intent and decision-point dialogue in the user's language; plans,
 specs, reviews, evidence, tests, and commits are English; acceptance test reports
 and PR bodies use the user's language.
 
-Write `docs/loom/intent/<change-id>.md` from `templates/intent.md`:
+Use only user-supplied product claims, or inferences labelled as such for the
+user to confirm: add no product nouns, interfaces, states,
+scope dimensions, or guarantees.
+
+Any section may use a Markdown table or a Mermaid `flowchart` when it reads more
+easily. Acceptance stays a numbered list, a diagram in any section shows no UI
+reactions or state transitions, and a product Problem's Mermaid node ids hold no
+identifiers either. In chat, show text tables or text diagrams, not Mermaid.
+
+<!-- gate: capture-intent.product-problem-plain-words -->
+**A product Problem section is written in plain words only.** No file
+paths, no function or class identifiers, no script filenames: the user reads
+it to recognise their own problem, and the checker rule
+`intent.product-no-identifiers` rejects the file otherwise.
+Engineering intents may name paths freely.
+<!-- /gate -->
+
+<!-- gate: capture-intent.no-confirmed-without-restatement -->
+Publication and second-reviewer authorisation never enter the intent's sections.
+The sole exception, in Constraints when plan is skipped, records the family
+selected for code review or an explicit per-change cancellation of a fixed
+reviewer as `- user-decided — second-vendor selection-confirmed: <vendor|none>`.
+<!-- /gate -->
+
+Gather what `references/confirmation-ready-template.md` lists under "Direction
+settled", the expected files included. Then write
+`docs/loom/intent/<change-id>.md` from `templates/intent.md`:
 
 - `originator: <the user's name>`, `kind:`, and
   `status: open` until Step 5.
@@ -106,7 +134,8 @@ Write `docs/loom/intent/<change-id>.md` from `templates/intent.md`:
   file list, or fix.
 - **Proposed outcome** — a connected description of the purpose and of how the
   result behaves for the user, every branch with its condition, result and
-  reason; no implementation design.
+  reason; include the expected file list, which Step 4's altitude pass keeps;
+  no other implementation design.
 - **Acceptance** — numbered observable delivery outcomes that acceptance
   testing in a clean environment can decide pass or fail; no value claim,
   scenario, test step, UI placement, architecture, or task split. "The code is
@@ -123,23 +152,6 @@ Write `docs/loom/intent/<change-id>.md` from `templates/intent.md`:
   must not infer. Either keeps the intent `open`. Write exactly `- none` when
   nothing is open; the checker rejects an empty section. Downstream
   spec and engineering questions go in the hand-off instead.
-
-Use only user-supplied product claims, or inferences labelled as such for the
-user to confirm: add no product nouns, interfaces, states,
-scope dimensions, or guarantees.
-
-Any section may use a Markdown table or a Mermaid `flowchart` when it reads more
-easily. Acceptance stays a numbered list, a diagram in any section shows no UI
-reactions or state transitions, and a product Problem's Mermaid node ids hold no
-identifiers either. In chat, show text tables or text diagrams, not Mermaid.
-
-<!-- gate: capture-intent.product-problem-plain-words -->
-**A product Problem section is written in plain words only.** No file
-paths, no function or class identifiers, no script filenames: the user reads
-it to recognise their own problem, and the checker rule
-`intent.product-no-identifiers` rejects the file otherwise.
-Engineering intents may name paths freely.
-<!-- /gate -->
 
 ## Step 3 — Standing documents
 
@@ -168,17 +180,31 @@ For `kind: product` only, follow "Product principles" in
    delete**. Defer behaviour to spec and method to plan; delete unsupported
    detail. The pass creates no fields, IDs, requirements, scenarios, or product
    behaviour.
-
-   Publication and second-reviewer authorisation never enter the intent's sections.
-   The sole exception, in Constraints when plan is skipped, records the family
-   selected for code review or an explicit per-change cancellation of a fixed
-   reviewer as `- user-decided — second-vendor selection-confirmed: <vendor|none>`.
 <!-- /gate -->
+
+3. **Judge the engineering one-way doors found so far**, and a product change's
+   when no spec will be written. The five classes are:
+   **(a) Hard to swap later**; **(b) Creates money or a standing
+   obligation**; **(c) Limits what the user can do in future**; **(d) Sets the
+   ceiling on output quality**; and **(e) An irreversible action on the user's
+   existing state**. They flag a consequence to disclose, not an automatic
+   choice for the user. Hard to swap later alone does not require a user question.
+   Three or more trade-offs alone do not require a user question.
+
+   Four gates, in order: **check** the intent's Acceptance and Constraints
+   and `PRINCIPLES.md` first — an axis already pinned there is not asked:
+   pick what complies and say which line pinned it; **measure** when the
+   candidates can be compared quickly on the user's own samples, then make the
+   technical choice `agent-decided` and record the reason; **threshold** — for class (d), any axis differing by at
+   least 20%, or the presence versus absence of money, privacy or coverage flags
+   a consequence, not a question; **merge**, applied in the message's item 2.
+
+4. **Only for `second-vendor: ask`**, read `references/second-vendor.md`.
 
 Compose **one message**. Everything below goes into it; you do not stop
 twice, and this is the only stop this station makes.
 
-1. **The restatement.** Once required facts are settled, read
+1. **The restatement.** Once required facts are settled, follow
    `references/confirmation-ready-template.md`.
 
    Opening the PR automatically is the default. Say explicitly, in plain words,
@@ -191,26 +217,14 @@ twice, and this is the only stop this station makes.
    product change's doors, class (e) included, wait for decision point ②;
    when no spec will be written, disclose their consequences here.
 
-   The five classes are: **(a) Hard to swap later**; **(b) Creates money or a standing
-   obligation**; **(c) Limits what the user can do in future**; **(d) Sets the
-   ceiling on output quality**; and **(e) An irreversible action on the user's
-   existing state**. They flag a consequence to disclose, not an automatic
-   choice for the user. Hard to swap later alone does not require a user question.
-   Three or more trade-offs alone do not require a user question. Class (e)
-   counts without a fork: rewriting, deleting, or sending the user's existing data
-   off their machine requires explicit consent. If Constraints or `PRINCIPLES.md`
-   already pinned the choice or authorized the action, do not ask again; restate
-   the handling and consequence.
+   Class (e) counts without a fork: rewriting, deleting, or sending the user's
+   existing data off their machine requires explicit consent. If Constraints or
+   `PRINCIPLES.md` already pinned the choice or authorized the action, do not ask
+   again; restate the handling and consequence.
 
-   Four gates, in order: **check** the intent's Acceptance and Constraints
-   and `PRINCIPLES.md` first — an axis already pinned there is not asked:
-   pick what complies and say which line pinned it; **measure** when the
-   candidates can be compared quickly on the user's own samples, then make the
-   technical choice `agent-decided` and record the reason; **threshold** — for class (d), any axis differing by at
-   least 20%, or the presence versus absence of money, privacy or coverage flags
-   a consequence, not a question; **merge** — ask here only when alternatives
-   materially change the user's outcome and the user's preference remains
-   unresolved after checking, or when an action requires authorization.
+   The **merge** gate: ask here only when alternatives materially change the
+   user's outcome and the user's preference remains unresolved after checking, or
+   when an action requires authorization.
 
    Disclose the user-relevant consequence of a major choice and the reason
    for an agent-decided option. When a user outcome is unresolved, state the
@@ -218,9 +232,9 @@ twice, and this is the only stop this station makes.
    the irreversible consequence and safeguard (for example, what is rewritten, what stops reading
    it, and where the backup is kept).
 
-3. **The cross-model review question, only for `second-vendor: ask`.** Read
-   `references/second-vendor.md`, and ask as it says unless a direct user request
-   already covers the change's code review.
+3. **The cross-model review question, only for `second-vendor: ask`.** Ask as
+   `references/second-vendor.md` says unless a direct user request already covers
+   the change's code review.
    `suggest` (also the meaning of a missing line) and a fixed CLI add no
    question here; `write-plan` owns the post-plan notice.
 
