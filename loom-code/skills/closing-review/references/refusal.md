@@ -8,7 +8,8 @@ review round unless its item asks for a review:
   this change's worktree, re-run in the right one. If it is, commit the listed
   publication records and re-run; listed functional files go to Build.
 - **A field lost while copying a verdict:** restore it from that reviewer's
-  original output.
+  original output, or `reviewer`, `vendor` and `model` from who actually
+  ran that review.
 - **No real review, or a review of different functional content:** dispatch a
   review of the current content within the episode's limits. Never fill in the
   fields.

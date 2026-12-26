@@ -1,6 +1,5 @@
 """A dirty-tree refusal names the checked folder and the uncommitted files, so
 its reader can tell a wrong folder from work that still needs a commit."""
-# concern: A hostile file name must not forge a BLOCK line in a dirty-tree refusal.
 from __future__ import annotations
 
 import subprocess

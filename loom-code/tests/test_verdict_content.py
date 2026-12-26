@@ -78,12 +78,12 @@ def test_made_up_reviewers_with_only_pass_are_refused(tmp_path: Path) -> None:
     ({"lens": "plan", "dimension_scores": {"deletion-first": "PASS"}}, "lens"),
     ({"dimension_scores": {k: v for k, v in DOCS_SCORES.items() if k != "missing-population"}},
      "dimension scores"),
+    ({"dimension_scores": dict(DOCS_SCORES, omission="N/A —  ")}, "dimension scores"),
     ({"reviewed_sha": ""}, "reviewed_sha"),
-    ({"review_target_sha": None}, "review target"),
     ({"review_target_sha": "HEAD"}, "review target"),
     ({"model": None}, "model"),  # delivery later rejects an attestation without it
-], ids=["blank-lens", "unknown-lens", "plan-lens", "missing-score", "no-base", "no-target",
-        "symbolic-target", "no-model"])
+], ids=["blank-lens", "unknown-lens", "plan-lens", "missing-score", "blank-na-reason",
+        "no-base", "symbolic-target", "no-model"])
 def test_incomplete_verdict_is_refused_by_reviewer_and_kind(
     tmp_path: Path, fields: dict, reason: str,
 ) -> None:

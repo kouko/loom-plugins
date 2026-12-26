@@ -81,13 +81,17 @@ def _valid_finding_anchor(anchor: str) -> bool:
 _CANONICAL_SCORES = ("PASS", "PASS_WITH_NOTES", "NEEDS_REVISION")  # mildest first
 
 
-def _canonical_score(score: str) -> str | None:
+def _score_token(score: str) -> str | None:
+    """The canonical score or `N/A` that a dimension score states, or None when
+    it is not in the reviewer's format. `N/A` always needs a reason."""
     if score in _CANONICAL_SCORES:
         return score
-    token, separator, rationale = score.partition(" — ")
-    if (separator and token in _CANONICAL_SCORES and rationale.strip()
-            and not re.match(r"(?:PASS_WITH_NOTES|NEEDS_REVISION|PASS)\b",
-                             rationale.strip())):
+    token, _, rationale = score.partition(" — ")
+    rationale = rationale.strip()
+    if not rationale:
+        return None
+    if token == "N/A" or (token in _CANONICAL_SCORES and not re.match(
+            r"(?:PASS_WITH_NOTES|NEEDS_REVISION|PASS)\b", rationale)):
         return token
     return None
 
@@ -111,9 +115,7 @@ def _review_content_failure(review: dict) -> str | None:
         return "lacks required reviewer YAML: the reviewed_sha it was given"
     scores = review.get("dimension_scores")
     if (not isinstance(scores, dict) or set(scores) != expected or
-            any(not isinstance(score, str) or
-                (_canonical_score(score) is None
-                 and not re.fullmatch(r"N/A — .+", score))
+            any(not isinstance(score, str) or _score_token(score) is None
                 for score in scores.values())):
         return "lacks required reviewer YAML: complete, valid dimension scores for its lens"
     findings = review.get("findings")
@@ -132,8 +134,9 @@ def _review_content_failure(review: dict) -> str | None:
             return "has malformed reviewer findings"
     strictest = _strictness_required([finding["severity"] for finding in findings])
     for dimension, score in scores.items():
+        token = _score_token(score)
         # N/A judges nothing, so it is as mild as PASS.
-        level = _CANONICAL_SCORES.index(_canonical_score(score) or "PASS")
+        level = 0 if token == "N/A" else _CANONICAL_SCORES.index(token)
         if level < _strictness_required([finding["severity"] for finding in findings
                                          if finding["dimension"] == dimension]):
             return "has a dimension score milder than its findings"
@@ -288,6 +291,9 @@ def returned_verdict_failure(
     failure = _review_content_failure(verdict)
     if failure:
         return failure
+    for key in ("reviewer", "vendor", "model"):
+        if not isinstance(verdict.get(key), str) or not verdict[key].strip():
+            return f"lacks a nonblank {key} saying who actually ran the review"
     target = verdict.get("review_target_sha")
     if (not isinstance(target, str) or not re.fullmatch(r"[0-9a-f]{7,64}", target) or
             not _target_has_head_content(

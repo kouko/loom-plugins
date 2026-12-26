@@ -34,8 +34,9 @@ When Build's hand-off records a no-program outcome, the
   ]
 ```
 
-The `findings` input carries every unresolved adversarial finding that Build's
-hand-off lists.
+The top-level `findings` input carries every unresolved adversarial finding that
+Build's hand-off lists; `finalize-review` records these without judging them, so
+any fatal or important one must already be fixed in Build.
 
 Copy each returned `probe_confirmations` entry into that probe's `adversarial` item as
 `"confirmation": {"reviewer": "<id>", "reviewed_sha": "<sha>", "quote": "<lines>"}`.
