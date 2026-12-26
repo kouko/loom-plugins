@@ -14,7 +14,7 @@ charter: 1.1
 ### Wave 1 — less repeated work
 
 **W1-01 Read program markers in one git call**  after: none  acceptance: 2
-- Files: loom-code/scripts/loom_checker/helpers.py, loom-code/tests/test_adversarial_probe_cap_coverage.py
+- Files: loom-code/scripts/loom_checker/helpers.py, loom-code/tests/test_tree_programs.py
 - Test: A2 positive: same-programs-found; negative: many-files-few-git-calls.
 - Risk: agent-decided: `tree_programs` reads blobs through one `git cat-file --batch` in bytes mode. Results stay identical, leading whitespace and quoted names included; coverage in test_adversarial_probe_cap_coverage.py and test_selection_finalize.py is preserved.
 
