@@ -473,6 +473,28 @@ def test_full_run_finishes_every_group_and_lists_each_failure(tmp_path: Path) ->
     assert "Traceback" not in result.stdout + result.stderr
 
 
+def test_full_run_group_without_commands_is_not_called_passed(tmp_path: Path) -> None:
+    """A group that ran nothing must not read like one whose tests passed."""
+    repo, env = _family(tmp_path, {}, {"npm": "exit 0", "node": "exit 0"})
+
+    result = _full_run(repo, env)
+
+    assert "=== workflow-mermaid: passed" in result.stdout, result.stdout + result.stderr
+    assert loom_family_commands(repo, only="design") == []
+    assert "=== design: passed" not in result.stdout
+
+
+def test_failure_summary_ascii_output_lists_the_command(tmp_path: Path) -> None:
+    """The closing list survives a path that the output encoding cannot hold."""
+    repo, env = _family(
+        tmp_path, {f"{SHELL}/test-\u6e2c.sh": "exit 3\n"}, {"npm": "exit 0", "node": "exit 0"})
+
+    result = _full_run(repo, {**env, "PYTHONIOENCODING": "ascii"})
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "(exit 3)" in result.stdout.partition("Failed groups")[2], result.stderr
+
+
 def test_only_group_streams_and_stops_at_the_first_failure(tmp_path: Path) -> None:
     repo, env = _family(tmp_path, {
         f"{SHELL}/test-a.sh": "echo a-ran; exit 7\n", f"{SHELL}/test-b.sh": "echo b-ran\n",
