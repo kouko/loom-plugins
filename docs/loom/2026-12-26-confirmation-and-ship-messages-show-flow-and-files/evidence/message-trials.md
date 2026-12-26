@@ -1,7 +1,7 @@
 # Message trials (Acceptance 9)
 
 Commit ids here are those before the branch was rebased onto `deb0888ec`, a
-documents-only trunk update. After it: 7b404a6b1 is 0f006b631, e6e95f8ad is
+documents-only trunk update. After it: db84a9e67 is 90fc7a911, 7b404a6b1 is 0f006b631, e6e95f8ad is
 1ac8e168d, 8b94d9542 is f5d95fc3c and 4bf8cd0b1 is a3fbab925.
 
 Fresh agents that had not seen the discussion or taken part in the change wrote
