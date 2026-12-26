@@ -395,7 +395,7 @@ from pathlib import Path
 def test_meet():
     assert Path("mermaid-done").exists()
     assert os.environ["PYTHONDONTWRITEBYTECODE"] == "1"
-    Path("ready-{name}").touch()
+    Path(f"ready-{os.getpid()}").touch()
     deadline = time.monotonic() + 20
     while len(list(Path().glob("ready-*"))) < 4:
         assert time.monotonic() < deadline, "the groups did not overlap"
@@ -434,15 +434,9 @@ def test_groups_together_cover_exactly_the_full_inventory() -> None:
 
 
 def test_full_run_overlaps_the_groups_once_mermaid_is_finished(tmp_path: Path) -> None:
-    meet = {
-        name: MEET.replace("{name}", name) for name in ("code", "design", "python", "shell")
-    }
     repo, env = _family(tmp_path, {
-        "tests/test_meet.py": meet["code"],
-        "loom-design/tests/test_meet.py": meet["design"],
-        f"{SHELL}/test_meet.py": meet["python"],
-        "meet_shell.py": meet["shell"],
-        f"{SHELL}/test-meet.sh": f'"{sys.executable}" -c "import meet_shell; meet_shell.test_meet()"\n',
+        **{f"{root}/test_meet.py": MEET for root in ("tests", "loom-design/tests", SHELL)},
+        f"{SHELL}/test-meet.sh": f'PYTHONPATH=tests "{sys.executable}" -c "import test_meet as t; t.test_meet()"\n',
     }, {"npm": "sleep 0.3", "node": "exit 0"})
 
     result = _full_run(repo, env)
@@ -508,7 +502,7 @@ def test_only_group_streams_and_stops_at_the_first_failure(tmp_path: Path) -> No
 @pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM])
 def test_interrupted_full_run_leaves_no_test_process(tmp_path: Path, number: int) -> None:
     repo, env = _family(tmp_path, {
-        f"{SHELL}/test-a.sh": "echo before-stop\nsleep 60 &\necho $$ $! > pids.tmp\nmv pids.tmp pids\nwait\n",
+        f"{SHELL}/test-a.sh": "trap 'exit 0' INT\necho before-stop\nsleep 60 &\necho $$ $! > pids.tmp\nmv pids.tmp pids\nwait\n",
         f"{SHELL}/test-b.sh": "touch b-ran\n",
     }, {"npm": "exit 0", "node": "exit 0", "mv": f'exec "{shutil.which("mv")}" "$@"'})
     runner = subprocess.Popen(
@@ -528,6 +522,8 @@ def test_interrupted_full_run_leaves_no_test_process(tmp_path: Path, number: int
         output, _ = runner.communicate(timeout=20)
         assert runner.returncode == 128 + number, output
         assert "before-stop" in output
+        assert "test-a.sh (interrupted: exit 0)" in output  # its exit code is not a pass
+        assert "test-b.sh (not run: interrupted)" in output
         assert not (repo / "b-ran").exists()
         deadline = time.monotonic() + 5
         while alive := [pid for pid in pids if _alive(pid)]:

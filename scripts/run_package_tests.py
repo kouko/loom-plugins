@@ -29,8 +29,9 @@ Without `--only`, the groups run in the order of `PHASES`: `workflow-mermaid`
 alone, because it reinstalls a `node_modules` folder that other groups read,
 then the rest at the same time. Commands inside a group stay sequential. Every
 group runs to its end whatever fails, its output is printed whole when it ends,
-and the run closes with a list of the failed groups and commands. With `--only`,
-and in the `--then` mode, output streams and the first failure stops the run.
+and the run closes, interrupted or not, with a list of the failed groups and
+commands. With `--only`, and in the `--then` mode, output streams and the first
+failure stops the run.
 
 Whole directories are handed to pytest, and a nested git repository placed
 inside one of them -- a linked worktree, a clone dropped in `vendor/`, a
@@ -202,6 +203,8 @@ class _Commands:
         code = process.wait()
         with self._lock:
             self._running.discard(process)
+            if self._stopped:  # Even exit 0 does not show that it ran to its end.
+                return f"interrupted: exit {code}"
         return f"exit {code}" if code else None
 
     def stop(self) -> None:
@@ -241,20 +244,24 @@ def _run_group(
                     break
         output.seek(0)
         text = output.read()
-    verdict = "FAILED" if failures else "passed"
+    verdict = "FAILED" if failures else "passed" if inventory else "nothing to run"
     return f"=== {group}: {verdict} in {time.monotonic() - started:.1f}s ===", failures, text
 
 
-def _print_group(heading: str, failures: list[str], text: bytes) -> None:
-    lines = "".join(f"{failure}\n" for failure in failures)
-    sys.stdout.flush()
-    # Bytes, because a test may print what the terminal's encoding cannot decode.
-    sys.stdout.buffer.write(
-        f"{heading}\n".encode() + text
-        + (b"" if not text or text.endswith(b"\n") else b"\n")
-        + lines.encode(errors="surrogateescape")
-    )
+def _print_block(heading: str, text: bytes) -> None:
+    """Write bytes: the terminal's encoding may not hold a path or a test's output."""
+    end = b"" if not text or text.endswith(b"\n") else b"\n"
+    sys.stdout.buffer.write(f"{heading}\n".encode() + text + end)
     sys.stdout.buffer.flush()
+
+
+def _print_failed(failed: dict[str, list[str]]) -> None:
+    if failed:
+        lines = "\n".join(
+            "\n    ".join([f"- {group}", *failures]) for group, failures in failed.items()
+        )
+        # A path that is not valid UTF-8 holds surrogates; this restores its bytes.
+        _print_block("\nFailed groups:", lines.encode(errors="surrogateescape"))
 
 
 def _run_every_group(repo: Path, verbosity: str) -> int:
@@ -272,6 +279,13 @@ def _run_every_group(repo: Path, verbosity: str) -> int:
     ]
     pool = ThreadPoolExecutor()
     pending = {}
+
+    def report(future) -> None:
+        heading, failures, text = future.result()
+        if failures:
+            failed[pending[future]] = failures
+        _print_block(heading, text)
+
     try:
         for number in handled:
             signal.signal(number, exit_on_signal)
@@ -281,26 +295,19 @@ def _run_every_group(repo: Path, verbosity: str) -> int:
                 for group in phase
             }
             for future in as_completed(list(pending)):
-                heading, failures, text = future.result()
-                group = pending.pop(future)
-                _print_group(heading, failures, text)
-                if failures:
-                    failed[group] = failures
+                report(future)
+                del pending[future]
     except BaseException:
         for number in handled:
             signal.signal(number, signal.SIG_IGN)
         commands.stop()
         for future in pending:
-            _print_group(*future.result())
+            report(future)
+        _print_failed(failed)
         raise
     finally:
         pool.shutdown()
-    if failed:
-        print("\nFailed groups:")
-        for group, failures in failed.items():
-            print(f"- {group}")
-            for failure in failures:
-                print(f"    {failure}")
+    _print_failed(failed)
     return 1 if failed else 0
 
 
