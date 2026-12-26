@@ -150,9 +150,12 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
         coverage,
         "- All parts covered: run only those tests, and do not check the same thing again by hand or with a script.",
         "- Some parts covered: run the tests for those parts, and try only the uncovered parts as a user would.",
+        "All pass is `works`, any failure is `fails`, none run is `not verified`.",
         "The row is `works` only when those tests pass and the tried parts work;",
+        "any test failure is still `fails`.",
         "- No part covered: try the whole row as a user would.",
         once,
+        "Judge its result separately for each row, against what that row expects.",
         "Each row still has its own report row, verdict and evidence section;",
     )
     for sentence in rules:
@@ -166,13 +169,16 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
     acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
     owner = (
         "When rows that will go to different testers need the same operation (a manual action or a test run), "
-        "name one of those testers to do it and tell the others;"
+        "name one of those testers to do it and give it the text of every row that needs it."
     )
     assert pins_exact_sentence(acceptance, owner)
     assert acceptance.index(owner) < acceptance.index("When multiple Acceptance lines are independent")
-    assert pins_exact_sentence(
-        acceptance,
-        "The one exception, whoever assembles: a row that needs an operation another tester did takes the lower of "
-        "its tester's verdict and that operation's verdict (lowest first: `fails`, `not verified`, `partly`, "
-        "`works`), and its evidence section cites the shared result.",
-    )
+    for sentence in (
+        "for each of the others it returns a normal acceptance entry (verdict and evidence), judged only against "
+        "what that row expects from the operation.",
+        "The one exception, whoever assembles: a row with entries from more than one tester takes the lowest "
+        "verdict (lowest first: `fails`, `not verified`, `partly`, `works`) and keeps the evidence of each.",
+        "If a tester assigned to a row returns neither an entry for it nor word that nothing was left to judge, "
+        "the row is `not verified`, unless another entry is `fails`.",
+    ):
+        assert pins_exact_sentence(acceptance, sentence), sentence

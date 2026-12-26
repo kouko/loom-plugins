@@ -29,8 +29,10 @@ that touched any part of the change, with the
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.
 
 When rows that will go to different testers need the same operation (a manual
-action or a test run), name one of those testers to do it and tell the others;
-the named tester returns that operation's own verdict and evidence. When multiple
+action or a test run), name one of those testers to do it and give it the text
+of every row that needs it. It judges its own rows whole; for each of the others
+it returns a normal acceptance entry (verdict and evidence), judged only against
+what that row expects from the operation. Tell the other testers which operation to leave out. When multiple
 Acceptance lines are independent, default to splitting them across parallel
 fresh-context `acceptance-tester` subagents in the same turn, instructing each
 per-line tester to return its results or write to a distinct temporary file
@@ -40,11 +42,11 @@ rather than writing directly to
 assembler—either a fresh-context tester or the orchestrator—writes those two
 canonical files; when the orchestrator assembles, it transcribes per-line
 verdicts and evidence verbatim without altering verdicts. The one exception,
-whoever assembles: a row that needs an operation another tester did takes the
-lower of its tester's verdict and that operation's verdict (lowest first:
-`fails`, `not verified`, `partly`, `works`), and its evidence section cites the
-shared result. When its tester gave no verdict, the operation's verdict stands
-alone.
+whoever assembles: a row with entries from more than one tester takes the lowest
+verdict (lowest first: `fails`, `not verified`, `partly`, `works`) and keeps the
+evidence of each. If a tester assigned to a row returns neither an entry for it
+nor word that nothing was left to judge, the row is `not verified`, unless
+another entry is `fails`.
 
 Commit the report and its evidence before `finalize-review`, which reads the
 tested commit from the report's `Tried on ... at <sha>` line. Later valid edits to the

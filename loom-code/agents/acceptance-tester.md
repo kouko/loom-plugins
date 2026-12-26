@@ -67,11 +67,13 @@ there instead and return that report path.
    command goes in the evidence file.
 
    An operation is a manual action or a test run. When several rows need the
-   same operation, do it once per run. Each row still has its own report row,
+   same operation, do it once per run. Judge its result separately for each
+   row, against what that row expects. Each row still has its own report row,
    verdict and evidence section; a later row's section names the row whose
-   section holds the shared result. If the station says another tester does an
-   operation, do not do it: name it in the row's result and give the verdict
-   for the rest, or no verdict when nothing is left.
+   section holds the shared result. If the station names you for an operation,
+   return an entry for each row it lists. If it tells you to leave one out,
+   judge the rest of the row and say what you left out; when nothing is left,
+   return no entry for that row and say so.
 5. **Capture evidence as you go** — a screenshot, the captured output, what
    you typed or pressed and what came back. Write it down as it happens, in
    `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` — a
