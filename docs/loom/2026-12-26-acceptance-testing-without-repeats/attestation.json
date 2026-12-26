@@ -1,0 +1,82 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-26-acceptance-testing-without-repeats",
+  "content_digest": "69a31b5446157389b474f37db0fef2ab5ad43fdf",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "One wording defect found in the shared-operation verdict rule, reproduced by an agent trial and fixed in the guidance text; a program could only pin a sentence, which the existing prose test now does."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill-1",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/agents/acceptance-tester.md :: reason, never `works`, unless something failed; then it is `fails`. A `works`",
+          "text": "suggestion (non-blocking): the return format offers `partly`, and nothing says when it applies.",
+          "fix": "Add one sentence to step 4 defining `partly`."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "docs/loom/2026-12-26-acceptance-testing-without-repeats/acceptance-test-report.md :: 項目之間重疊的操作各只安排一次",
+          "text": "issue (non-blocking): the evidence limit on `search 長焦` is not visible in the report's row 4.",
+          "fix": "Add a clause to row 4 stating the limit."
+        }
+      ],
+      "reviewed_sha": "a09c7873985cca48f9f3c0f0f00a514869ce3ed4",
+      "review_target_sha": "a30e1802c1bc0b1ed764487a747033e8b99c8a8b"
+    },
+    {
+      "reviewer": "reviewer-code-1",
+      "vendor": "claude",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "findings": [],
+      "reviewed_sha": "a09c7873985cca48f9f3c0f0f00a514869ce3ed4",
+      "review_target_sha": "a30e1802c1bc0b1ed764487a747033e8b99c8a8b"
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "86cc3e089439e730b64f6b8a73ddc0b30f60c8f6",
+  "tested_commit": "9d7ff072e",
+  "reviewed_commit": "a30e1802c1bc0b1ed764487a747033e8b99c8a8b",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}
