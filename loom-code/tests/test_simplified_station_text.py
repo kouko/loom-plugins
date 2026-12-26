@@ -128,7 +128,7 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     """Without loom-design the message keeps the same flow and file rules."""
     prose = " ".join(PLAN_CONFIRM.split())
     parts = ("**Earlier decisions.**", "**Expected file list.**", "Proposed outcome holds",
-             "Compose **one message**",
+             "(agent added - confirm)", "Compose **one message**",
              "**Purpose.**", "**Before and after.**", "**How it will work.**",
              "**Expected files.**", "**Scope and acceptance.**", "**The engineering one-way doors",
              "**The carried details", "**What the user is confirming.**")
@@ -140,6 +140,8 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     assert not affirms(prose.replace("explain the complete", "do not explain the complete"), *flow)
     assert "The before/after comparison never replaces this." in prose
     assert affirms(prose, "Label", "estimate", "current state")
+    assert affirms(prose, "Mark", "you added rather than the user", "user's language", "flowchart")
+    assert "never present an inference as the user's words" in prose
     assert "needs no new confirmation unless the outcome for the user changes" in prose
     assert affirms(prose, "Proposed outcome holds", "expected file list", "author pass keeps")
     for removed in ("useful or requested flow", "loom-design", "confirmation-ready-template"):

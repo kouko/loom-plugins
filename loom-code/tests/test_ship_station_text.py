@@ -203,7 +203,9 @@ def test_result_message_gathers_from_git_then_writes_the_parts_in_order() -> Non
     assert "...HEAD" in prose and " -M " in prose
     assert affirms(prose, "Mark", "difference from the confirmed behaviour")
     assert affirms(prose, "Mark", "difference from the expected list", "reason")
-    assert "no list was confirmed" in prose
+    assert affirms(prose, "confirmed is", "Proposed outcome, Acceptance, Constraints and Out of scope")
+    assert ("no list was confirmed and mark only the file changes that break a Constraint "
+            "or enter Out of scope.") in prose
     assert affirms(prose, "list", "findings left unfixed", "attestation", "reviewers' results",
                    "PR body", "commit messages")
     conditions = prose.split("**Completion conditions.**", 1)[1].split("**Before merging.**", 1)[0]

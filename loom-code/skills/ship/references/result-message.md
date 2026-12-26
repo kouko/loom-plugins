@@ -16,8 +16,9 @@ repeat it.
 Do this at each use, before land removes the branch; an earlier message or PR
 body may predate later commits.
 
-1. Read the confirmed intent. What the user confirmed is its Proposed outcome and
-   its Acceptance, both; the expected files are in the Proposed outcome.
+1. Read the confirmed intent. What the user confirmed is its Proposed outcome,
+   Acceptance, Constraints and Out of scope; the expected files are in the
+   Proposed outcome.
 2. Establish the behaviour actually delivered from the diff and the
    verification evidence, not from the intent or plan.
 3. Take the file list from git, never from memory or the plan. After
@@ -36,7 +37,8 @@ body may predate later commits.
 5. Compare the delivered behaviour and files with what the user confirmed, and
    note the reason for each difference. When the record gives none, say that no
    reason was recorded; never invent one. When the intent has no expected file
-   list, say that no list was confirmed and mark no file differences.
+   list, say that no list was confirmed and mark only the file changes that
+   break a Constraint or enter Out of scope.
 
 ## Write
 
@@ -58,7 +60,8 @@ parts:
 5. **Actual files.** A table of the files added, modified (renames included) and
    deleted, each with its purpose and what actually changed in it. Mark each
    difference from the expected list with its reason, an expected file left
-   untouched included. The change's own records (intent, plan, reviews),
+   untouched included, and likewise each file change that breaks a Constraint or
+   enters Out of scope. The change's own records (intent, plan, reviews),
    version-only files and script-generated files may each share one row that names
    them all. Say so when nothing is deleted.
 6. **Completion conditions.** The result of each Acceptance line, those not

@@ -72,6 +72,9 @@ the intent must remain `open`.
 
 - Load `one-way-door.md`; it decides what is disclosed and what is asked.
 - Follow Planning policies in the entry.
+- Mark what you added rather than the user `(agent added - confirm)`, written in
+  the user's language, in the table, the flowchart or one short sentence; never
+  present an inference as the user's words.
 
 **Every question in the message must be one of three types, or the
 consequence form for an unresolved user outcome or authorization**, and you check the list before
