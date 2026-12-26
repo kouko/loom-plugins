@@ -46,3 +46,4 @@ charter: 1.1
 1. Longer messages may be harder to read; empty parts are omitted and derived or version-only files share one row.
 2. The write-plan and capture-intent rules can drift apart; both suites pin the same sentences.
 3. The contract manifest was not in the confirmed file list; the user's outcome is unchanged, so the result message must name it as a difference.
+4. user-decided — in every skill text this change edits, text order matches execution order: each rule, input and check is stated before the step that needs it (PR #277's standard).
