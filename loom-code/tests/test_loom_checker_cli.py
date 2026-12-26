@@ -154,7 +154,10 @@ def test_reviewer_count_cli_preserves_output_and_dirty_tree_error(tmp_path: Path
     assert (result.returncode, result.stdout, result.stderr) == (
         2,
         "",
-        "reviewer-count needs a clean tree with completed functional content.\n"
+        "reviewer-count needs a clean tree with completed functional content: "
+        f"1 uncommitted file in {repo.resolve()}: guide.md. "
+        "If this is the wrong folder, run the command again in the right one; "
+        "if these changes belong to this work, commit them first.\n"
         'Help: "<loom-code>/scripts/loom-python" --ready reviewer-count --help '
         '(replace <loom-code> with the installed loom-code plugin directory).\n'
         'Suggested next step: Inspect the diagnostic and command help; select the intended repository, preserve outstanding work and establish a clean completed change before deliberately rerunning.\n',

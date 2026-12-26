@@ -40,7 +40,7 @@ charter: 1.1
 - Test: A1 positive: median-of-three-alternating; boundary: idle-machine-only. A2 positive: same-test-ids; negative: missing-id. A4 positive: three-equal-runs; negative: differing-counts.
 - Risk: agent-decided: compare collected test ids by script; record load before each run; revert any edit that shows no gain. Below one quarter, report the numbers and let the user decide.
 
-**W2-03 Release loom-code 3.131.1**  after: W2-02  acceptance: 5
+**W2-03 Release loom-code 3.132.1**  after: W2-02  acceptance: 5
 - Files: loom-code/**/p*.json, loom-code/*.md, README.md, loom-code/tests/test_write_plan_station_text.py
 - Test: A5 positive: release-metadata-synchronized; negative: stale-version-string.
 - Risk: agent-decided: patch bump. Another open branch may take the same number; sync the trunk first and take the next free one.

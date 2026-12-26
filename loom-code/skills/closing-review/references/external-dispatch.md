@@ -50,17 +50,11 @@ host refusal, never a login diagnosis.
 On completion, this station validates the raw YAML against
 `../../../agents/reviewer.md`, attributes it to the selected model family, and accepts only a conforming verdict. One whole-output `yaml` or
 `YAML` fence and nonempty finding text without a Conventional Comments label
-are accepted without changing their content. Every finding still needs a
-nonblank path with a positive line number or nonblank quote; dimension scores
-must meet their findings' severity, and the overall verdict must agree with
-the scores and findings. For outside results, a dimension may use an exact
-canonical score followed by ` — ` and nonblank rationale. Copy the full
-dimension score strings and `notes` into the attributed verdict, besides its
-ordinary fields, for comparison with the raw YAML, and preserve
-`review_target_sha` in both; use only the canonical score token for finding severity and
-overall-verdict consistency. The overall verdict remains a bare canonical
-token. Blank or ambiguous scores are rejected. Duplicate YAML mapping keys
-at any depth are rejected.
+are accepted without changing their content. Copy every field, `notes` and full
+dimension score strings included, unchanged into the attributed verdict for
+comparison with the raw YAML. An outside verdict also needs a full-length
+`review_target_sha` and at most three `notes`; duplicate YAML mapping keys at
+any depth are rejected.
 
 A retry under that skill, for the same digest and reviewer identity, is not a
 review round; a second failure ends the episode as `EXECUTION_FAILED`.

@@ -20,10 +20,13 @@ from __future__ import annotations
 from loom_checker.command_handlers.land import _git_reason
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.cli_advice import write_suggestion
+from loom_checker.helpers import STATUS_ARGS
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import TRUNK_CANDIDATES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import repo_root
+from loom_checker.helpers import show_text
+from loom_checker.helpers import status_paths
 from pathlib import Path
 import os
 import subprocess
@@ -91,20 +94,14 @@ def _trunk_name(git: str, repo: Path) -> str | None:
 
 
 def _status(git: str, repo: Path) -> str | None:
-    code, stdout, _detail = _git(git, repo, "status", "--porcelain", "-z", "--untracked-files=all")
+    code, stdout, _detail = _git(git, repo, *STATUS_ARGS)
     return stdout if code == 0 else None
-
-
-def _show(text: str) -> str:
-    """A path or git message as one unambiguous line: quoted when it holds a
-    newline or other control character, so it cannot forge a BLOCK line."""
-    return text if text.isprintable() else repr(text)
 
 
 def _snapshot(git: str, repo: Path) -> str | None:
     """Status including ignored files: the before/after restore check must
     notice an ignored file a merge deleted."""
-    code, stdout, _detail = _git(git, repo, "status", "--porcelain", "-z", "--untracked-files=all", "--ignored")
+    code, stdout, _detail = _git(git, repo, *STATUS_ARGS, "--ignored")
     return stdout if code == 0 else None
 
 
@@ -229,8 +226,8 @@ def cmd_sync_trunk(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
     if status is None:
         return _block(err, f"cannot read the status of {repo}.")
     if status:
-        paths = [entry[3:] for entry in status.split("\0") if len(entry) > 3]
-        shown = ", ".join(_show(path) for path in paths[:5]) +(", ..." if len(paths) > 5 else "")
+        paths = status_paths(status)
+        shown = ", ".join(show_text(path) for path in paths[:5]) +(", ..." if len(paths) > 5 else "")
         return _block(err, f"the worktree has uncommitted or untracked changes ({shown}); commit or remove them first.")
 
     remote_ref = f"refs/remotes/origin/{trunk}"
@@ -264,16 +261,16 @@ def cmd_sync_trunk(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
     if unchecked is not None:
         return _block(
             err,
-            f"cannot check untracked files against origin/{trunk}: {_show(unchecked)}",
+            f"cannot check untracked files against origin/{trunk}: {show_text(unchecked)}",
             f"the merge was not attempted; {branch} is still at {head} and the worktree is untouched.",
         )
     # A merge-tree failure (None) falls back to merge-then-abort; that is safe
     # only because the collision guard above has already passed.
     preflight = _preflight_conflicts(git, repo, tip)
     if collisions or preflight:
-        reasons = [f"conflict: {_show(path)}" for path in preflight or []]
+        reasons = [f"conflict: {show_text(path)}" for path in preflight or []]
         reasons += [
-            f"ignored or untracked path {_show(path)} collides with a path origin/{trunk} tracks; "
+            f"ignored or untracked path {show_text(path)} collides with a path origin/{trunk} tracks; "
             "move it out of the worktree first, or the merge would overwrite it."
             for path in collisions
         ]
@@ -348,11 +345,11 @@ def _refuse(
     err, verb: str, branch: str, trunk: str, repo: Path, head: str,
     code: int | None, detail: str, conflicts: list[str], restored: bool,
 ) -> int:
-    reasons = [f"conflict: {_show(path)}" for path in conflicts]
+    reasons = [f"conflict: {show_text(path)}" for path in conflicts]
     if not conflicts:
         reason = detail if code is None else _git_reason(detail, f"{verb} failed")
         action = f"rebasing {branch} onto" if verb == "rebase" else "merging"
-        reasons.append(f"{action} origin/{trunk} failed without a conflict: {_show(reason)}")
+        reasons.append(f"{action} origin/{trunk} failed without a conflict: {show_text(reason)}")
     if restored:
         line = f"the {verb} was aborted; {branch} is back at {head} with a clean worktree."
         if conflicts:

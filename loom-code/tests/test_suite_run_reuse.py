@@ -19,6 +19,7 @@ from loom_checker import attestation as attestation_module
 from loom_checker import verification
 from loom_checker.command_handlers import package_tests as package_tests_module
 from loom_checker.command_handlers.package_tests import matching_suite_run
+from test_selection_finalize import PASSING, reviewed
 
 CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "loom_checker.py"
 CHANGE = "2026-12-07-example"
@@ -126,10 +127,6 @@ def test_edited_or_handwritten_record_rejected(tmp_path: Path) -> None:
 
 
 COUNTED = "python3 count.py"
-PASSING = [
-    {"reviewer": "r1", "vendor": "openai", "model": "m", "lens": "code", "verdict": "PASS", "findings": []},
-    {"reviewer": "r2", "vendor": "other", "model": "m", "lens": "code", "verdict": "PASS", "findings": []},
-]
 NO_PROGRAM = {"no_program": "every attack failed and no repository test covers it"}
 
 
@@ -156,7 +153,8 @@ def executions(counter: Path) -> int:
 
 def finalize(repo: Path, tmp_path: Path) -> subprocess.CompletedProcess:
     path = tmp_path / "review-input.json"
-    path.write_text(json.dumps({"verdicts": PASSING, "findings": [], "adversarial": [NO_PROGRAM]}),
+    path.write_text(json.dumps({"verdicts": reviewed(repo, PASSING), "findings": [],
+                                "adversarial": [NO_PROGRAM]}),
                     encoding="utf-8")
     return subprocess.run(
         [sys.executable, str(CHECKER), "finalize-review", CHANGE, "--input", str(path)],

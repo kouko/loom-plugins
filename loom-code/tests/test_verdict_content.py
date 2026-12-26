@@ -1,0 +1,232 @@
+"""finalize-review accepts a reviewer verdict only in the reviewer's own format.
+
+Every input here is written out in full and handed straight to the command:
+the shared `finalize` test helper completes bare rows, which would hide the
+refusals under test.
+"""
+# concern: Made-up reviewer names with PASS must not produce an attestation.
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+from test_selection_finalize import CHANGE
+from test_selection_finalize import CHECKER
+from test_selection_finalize import CODE_SCORES
+from test_selection_finalize import commit_all
+from test_selection_finalize import git
+from test_selection_finalize import make_narrow_repo
+from test_selection_finalize import make_reported_repo
+from test_selection_finalize import no_host_session  # noqa: F401
+from test_selection_finalize import review_input
+from test_selection_finalize import validate
+from test_selection_finalize import written
+
+DOCS_SCORES = dict.fromkeys(
+    ("omission", "ambiguity", "inconsistency", "incorrect-fact",
+     "missing-population", "deletion-first"), "PASS")
+RETRY = "original output or a real review"
+FINALIZATION = CHECKER.parents[1] / "skills/closing-review/references/finalization.md"
+
+
+def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(CHECKER), "finalize-review", CHANGE,
+         "--input", str(review_input(tmp_path, verdicts, [])), *flags],
+        capture_output=True, text=True, cwd=str(repo),
+    )
+
+
+def verdict(repo: Path, name: str = "ann", **fields) -> dict:
+    """A complete docs verdict on HEAD, as `agents/reviewer.md` returns it."""
+    return {"reviewer": name, "vendor": "openai", "model": "m", "verdict": "PASS",
+            "lens": "docs", "reviewed_sha": git(repo, "rev-parse", "main"),
+            "review_target_sha": git(repo, "rev-parse", "HEAD"),
+            "dimension_scores": dict(DOCS_SCORES), "findings": [], **fields}
+
+
+def finding(severity: str, anchor: str = "docs/guide.md:1") -> dict:
+    return {"severity": severity, "dimension": "omission", "anchor": anchor,
+            "text": "issue: a missing fact", "fix": "Add the fact"}
+
+
+def refused(repo: Path, result: subprocess.CompletedProcess, *reasons: str) -> None:
+    assert result.returncode == 1, result.stdout
+    [block] = [line for line in result.stderr.splitlines() if line.startswith("BLOCK ")]
+    assert block.startswith("BLOCK finalize.verdicts: ")
+    assert all(reason in block for reason in reasons), block
+    assert not (repo / f"docs/loom/{CHANGE}/attestation.json").exists()
+
+
+def test_made_up_reviewers_with_only_pass_are_refused(tmp_path: Path) -> None:
+    repo = make_narrow_repo(tmp_path)
+    refused(repo, run(repo, tmp_path, [
+        {"reviewer": "a123", "vendor": "test", "verdict": "PASS"},
+        {"reviewer": "b456", "vendor": "test", "verdict": "PASS"},
+    ]), "reviewer 'a123'", "lens", RETRY)
+
+
+@pytest.mark.parametrize("fields, reason", [
+    ({"lens": " "}, "lens"),
+    ({"lens": "vibes"}, "lens"),
+    ({"lens": "plan", "dimension_scores": {"deletion-first": "PASS"}}, "lens"),
+    ({"dimension_scores": {k: v for k, v in DOCS_SCORES.items() if k != "missing-population"}},
+     "dimension scores"),
+    ({"dimension_scores": dict(DOCS_SCORES, omission="N/A —  ")}, "dimension scores"),
+    ({"reviewed_sha": ""}, "reviewed_sha"),
+    ({"review_target_sha": "HEAD"}, "review target"),
+    ({"model": None}, "model"),  # delivery later rejects an attestation without it
+], ids=["blank-lens", "unknown-lens", "plan-lens", "missing-score", "blank-na-reason",
+        "no-base", "symbolic-target", "no-model"])
+def test_incomplete_verdict_is_refused_by_reviewer_and_kind(
+    tmp_path: Path, fields: dict, reason: str,
+) -> None:
+    repo = make_narrow_repo(tmp_path)
+    result = run(repo, tmp_path, [verdict(repo, "ann"), verdict(repo, "bob", **fields)])
+    refused(repo, result, "reviewer 'bob'", reason, RETRY)
+    assert "missing-population" not in result.stderr  # no list to fill in
+
+
+def test_unnamed_reviewer_is_refused_by_position(tmp_path: Path) -> None:
+    repo = make_narrow_repo(tmp_path)
+    refused(repo, run(repo, tmp_path, [verdict(repo), verdict(repo, "", findings=None)]),
+            "reviewer verdict 2", "findings", RETRY)
+
+
+@pytest.mark.parametrize("lens", ["", "plan"])
+def test_check_refuses_a_lens_closing_review_does_not_have(tmp_path: Path, lens: str) -> None:
+    repo = make_narrow_repo(tmp_path)
+    planned = {"reviewer": "ann", "vendor": "openai", "lens": "docs"}
+    assert run(repo, tmp_path, [planned], "--check").returncode == 0
+    refused(repo, run(repo, tmp_path, [dict(planned, lens=lens)], "--check"),
+            "reviewer 'ann'", "review lens")
+
+
+@pytest.mark.parametrize("overall, omission, severities, reason", [
+    ("PASS", "PASS_WITH_NOTES", ["important"], "overall verdict"),
+    ("PASS_WITH_NOTES", "PASS", ["important"], "dimension score"),
+    ("PASS_WITH_NOTES", "NEEDS_REVISION", ["important", "important"], "overall verdict"),
+    ("PASS_WITH_NOTES", "PASS_WITH_NOTES", ["important"], None),
+    ("PASS_WITH_NOTES", "PASS_WITH_NOTES", [], None),
+    ("PASS_WITH_NOTES", "PASS", ["nit"], None),
+    ("PASS", "N/A — no guide\nin this repo\n", [], None),
+], ids=["mild-verdict", "mild-score", "blocked", "consistent", "stricter-score", "stricter-verdict",
+        "wrapped-na-reason"])
+def test_verdict_may_be_stricter_than_its_findings_never_milder(
+    tmp_path: Path, overall: str, omission: str, severities: list[str], reason: str | None,
+) -> None:
+    repo = make_narrow_repo(tmp_path)
+    result = run(repo, tmp_path, [verdict(
+        repo, verdict=overall, dimension_scores=dict(DOCS_SCORES, omission=omission),
+        findings=[finding(severity) for severity in severities])])
+    if reason:
+        refused(repo, result, "reviewer 'ann'", reason, RETRY)
+    else:
+        assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("lines, accepted", [
+    ("1-3", True), ("3-3", True), ("3-1", False), ("0-3", False), ("1-", False),
+])
+def test_mixed_lenses_and_line_range_anchors(tmp_path: Path, lines: str, accepted: bool) -> None:
+    repo = make_narrow_repo(tmp_path)
+    result = run(repo, tmp_path, [
+        verdict(repo, "ann", lens="code", dimension_scores=dict(CODE_SCORES)),
+        verdict(repo, "bob", findings=[finding("nit", f"docs/guide.md:{lines}")]),
+    ])
+    if accepted:
+        assert result.returncode == 0, result.stderr
+    else:
+        refused(repo, result, "reviewer 'bob'", "findings", RETRY)
+
+
+def test_resumed_round_with_only_unresolved_findings_is_accepted(tmp_path: Path) -> None:
+    """The fix removed one of two findings; the target is the fixed HEAD."""
+    repo = make_narrow_repo(tmp_path)
+    (repo / "docs/guide.md").write_text("# guide\n\nThe missing fact.\n", encoding="utf-8")
+    commit_all(repo, "fix round")
+    result = run(repo, tmp_path, [verdict(
+        repo, verdict="PASS_WITH_NOTES", findings=[finding("important")],
+        dimension_scores=dict(DOCS_SCORES, omission="PASS_WITH_NOTES — one finding left"))])
+    assert result.returncode == 0, result.stderr
+
+
+def outside(row: dict) -> dict:
+    """`row` as returned by a completed Claude run, raw output included."""
+    raw = {key: value for key, value in row.items() if key not in {"reviewer", "vendor", "model"}}
+    return dict(row, vendor="anthropic", model="sonnet", external_review={
+        "status": "completed", "reason": None, "executor": "claude",
+        "requested_model": "sonnet", "requested_effort": "high",
+        "requested_family": "anthropic", "evidence_level": "accepted-explicit-settings",
+        "observed_model": "claude-sonnet-4-5", "observed_effort": None,
+        "review_output": yaml.safe_dump(raw)})
+
+
+@pytest.mark.parametrize("stale", [None, "ann", "out"])
+def test_review_survives_report_commits_but_not_code_commits(
+    tmp_path: Path, stale: str | None,
+) -> None:
+    """`stale` names the reviewer who judged the content before the last change."""
+    repo = make_reported_repo(tmp_path)
+    before = git(repo, "rev-parse", "HEAD")
+    intent = repo / f"docs/loom/intent/{CHANGE}.md"
+    intent.write_text(intent.read_text(encoding="utf-8").replace(
+        "## Constraints\n- none",
+        "## Constraints\n- user-decided — second-vendor selection-confirmed: claude"),
+        encoding="utf-8")
+    reviewed = commit_all(repo, "select an outside reviewer")
+    report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
+    report.write_text(
+        f"Tried on 2026-09-23, in a clean copy of the project at {reviewed}.\n\n"
+        "| 1 | the guide exists | works | it is there | — |\n", encoding="utf-8")
+    commit_all(repo, "report only")
+    rows = {name: verdict(repo, name, review_target_sha=before if name == stale else reviewed,
+                          verdict="PASS_WITH_NOTES", findings=[finding("nit", "docs/guide.md:1-1")])
+            for name in ("ann", "out")}
+
+    result = run(repo, tmp_path, [rows["ann"], outside(rows["out"])])
+
+    if stale:
+        refused(repo, result, f"reviewer '{stale}'", "review target", RETRY)
+    else:
+        assert result.returncode == 0, result.stderr
+        assert validate(repo, written(repo)) == []
+
+
+def test_committed_attestation_without_scores_stays_valid(tmp_path: Path) -> None:
+    repo = make_narrow_repo(tmp_path)
+    assert run(repo, tmp_path, [verdict(repo)]).returncode == 0
+    old = {"reviewer": "ann", "vendor": "openai", "model": "m", "lens": "docs",
+           "verdict": "PASS", "findings": []}
+    attestation = dict(written(repo), verdicts=[old])
+    assert validate(repo, attestation) == []
+    (repo / f"docs/loom/{CHANGE}/attestation.json").unlink()
+    refused(repo, run(repo, tmp_path, [old]), "reviewer 'ann'", RETRY)
+
+
+@pytest.mark.parametrize("dropped", [
+    None, "lens", "verdict", "reviewed_sha", "review_target_sha", "dimension_scores", "findings",
+])
+def test_documented_input_example_finalizes_once_filled_with_a_review(
+    tmp_path: Path, dropped: str | None,
+) -> None:
+    """The example's own fields, and no others, carry a real review's values."""
+    repo = make_narrow_repo(tmp_path)
+    example = re.search(r"```json\n(.*?)```", FINALIZATION.read_text(encoding="utf-8"), re.S)
+    [documented] = json.loads(example.group(1))["verdicts"]
+    review = verdict(repo)
+    filled = {field: review[field] for field in documented}
+    if dropped:
+        del filled[dropped]
+    result = run(repo, tmp_path, [filled])
+    if dropped:
+        refused(repo, result, "reviewer 'ann'")
+    else:
+        assert result.returncode == 0, result.stderr
+        assert (repo / f"docs/loom/{CHANGE}/attestation.json").exists()
