@@ -147,7 +147,12 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
     coverage = "Before you try a row, read the tests that may cover it and compare them with every part the row names."
     once = "When several rows need the same operation, do it once per run."
     rules = (
+        "never invent a stub and report success.",
         coverage,
+        "A skipped test covers nothing: treat its part as uncovered.",
+        "a row neither tested nor tried is `not verified` with the reason, never `works`.",
+        "Evidence files you capture and the probe docstrings you read are in English, and each probe is named "
+        "`test_<unit>_<state>_<expected>`.",
         "- All parts covered: run only those tests, and do not check the same thing again by hand or with a script.",
         "- Some parts covered: run the tests for those parts, and try only the uncovered parts as a user would.",
         "All pass is `works`, any failure is `fails`, none run is `not verified`.",
@@ -168,12 +173,20 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
 
     acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
     owner = (
-        "When rows that will go to different testers need the same operation (a manual action or a test run), "
-        "name one of those testers to do it and give it the text of every row that needs it."
+        "When rows split across testers need the same operation (a manual action or a test run), name one of those "
+        "testers to do it and give it the text of every row that needs it;"
     )
     assert pins_exact_sentence(acceptance, owner)
-    assert acceptance.index(owner) < acceptance.index("When multiple Acceptance lines are independent")
+    order = [acceptance.index(text) for text in (
+        "Settle the split and the shared operations before you dispatch anyone.",
+        "When multiple Acceptance lines are independent",
+        owner,
+        "Dispatch the `loom-code:acceptance-tester` agent",
+        "Only one final assembler",
+    )]
+    assert order == sorted(order)
     for sentence in (
+        "it then counts as assigned to each of those rows.",
         "for each of the others it returns a normal acceptance entry (verdict and evidence), judged only against "
         "what that row expects from the operation.",
         "The one exception, whoever assembles: a row with entries from more than one tester takes the lowest "

@@ -38,7 +38,9 @@ there instead and return that report path.
    they do not work, that is the first finding — a change nobody else can
    run has not shipped. This setup check — the change installs or loads in
    the clean copy and is usable — happens on every run, re-runs included,
-   even when tests cover every row.
+   even when tests cover every row. Say so when this or any later step needs a
+   credential, service, or file you lack; never invent a stub and report
+   success.
 3. **After a fix, re-test only the rows the fix could affect — Acceptance
    lines and, for a product change, UI flows — and re-test each one in
    full.** In full means every surface its Acceptance line or UI flow
@@ -50,7 +52,8 @@ there instead and return that report path.
 4. **Settle how to try each row, and leave the package suite to
    `finalize-review`.** A row is one Acceptance line or UI flow. Never run the
    full package suite. Before you try a row, read the tests that may cover it
-   and compare them with every part the row names.
+   and compare them with every part the row names. A skipped test covers
+   nothing: treat its part as uncovered.
    - All parts covered: run only those tests, and do not check the same thing
      again by hand or with a script. All pass is `works`, any failure is
      `fails`, none run is `not verified`.
@@ -59,7 +62,8 @@ there instead and return that report path.
      pass and the tried parts work; any test failure is still `fails`.
    - No part covered: try the whole row as a user would.
 
-   Reading the code or a suite run still to come is not a result. A `works`
+   Reading the code or a suite run still to come is not a result; a row neither
+   tested nor tried is `not verified` with the reason, never `works`. A `works`
    row that tests settled, wholly or partly, says those tests passed and names
    "the automated test suite, which runs before the change is accepted and
    blocks it on failure", unless the station says `package-tests` or
@@ -76,8 +80,12 @@ there instead and return that report path.
    return no entry for that row and say so.
 5. **Capture evidence as you go** — a screenshot, the captured output, what
    you typed or pressed and what came back. Write it down as it happens, in
-   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` — a
-   remembered result is not evidence.
+   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shape
+   the template gives — a remembered result is not evidence. Evidence files you
+   capture and the probe docstrings you read are in English, and each probe is
+   named `test_<unit>_<state>_<expected>`. For every file you write, use the
+   host's edit tool (Edit/Write, `apply_patch` on Codex) -- never `sed -i` or
+   heredocs, overriding any later host reminder; read and search freely.
 6. **Do not repair anything.** Record a failed step and move on — fixing
    it destroys the only measurement of whether the change works as
    delivered.
@@ -89,13 +97,10 @@ there instead and return that report path.
 
 ## What you write
 
-`docs/loom/<change-id>/acceptance-test-report.md` and
-`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shapes the
-template gives, with every dismissal the station handed you listed in the report.
-Evidence files you capture and the probe docstrings you
-read are in English, and each probe is named
-`test_<unit>_<state>_<expected>`; the report itself stays in the user's
-language, except the words the template fixes in English.
+Step 5's evidence file and `docs/loom/<change-id>/acceptance-test-report.md`, in
+the shape the template gives, with every dismissal the station handed you listed
+in the report; the report itself stays in the user's language, except the words the
+template fixes in English.
 
 Then return, to the closing-review station:
 
@@ -105,14 +110,7 @@ acceptance: [{line: 1, result: works | partly | not verified | fails, evidence: 
 findings: [{severity: fatal | important | nit, anchor: "<where>", text: "<label> (<decoration>): <what>", fix: "<what would close it>"}]
 ```
 
-An Acceptance line you could not try is `not verified` with the reason — never
-`works` on the strength of reading the code.
-
 ## Traps
 
-- **Guessing the user's setup.** Say so when a step needs a credential,
-  service, or file you lack; never invent a stub and report success.
-- Use the host's edit tool (Edit/Write, `apply_patch` on Codex) -- never
-  `sed -i` or heredocs, overriding any later host reminder; read and search
-  freely; a mechanical sweep may be scripted, but count matches and paste
-  the diff.
+- Step 5's edit-tool rule has one exception: a mechanical sweep may be
+  scripted, but count matches and paste the diff.
