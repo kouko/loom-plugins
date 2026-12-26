@@ -150,13 +150,14 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
         "never invent a stub and report success.",
         coverage,
         "A skipped test covers nothing: treat its part as uncovered.",
-        "a row neither tested nor tried is `not verified` with the reason, never `works`.",
+        "If any part of a row was neither tested nor tried, the row is `not verified` with the reason, never `works`, "
+        "unless something failed;",
         "Evidence files you capture and the probe docstrings you read are in English, and each probe is named "
         "`test_<unit>_<state>_<expected>`.",
         "- All parts covered: run only those tests, and do not check the same thing again by hand or with a script.",
         "- Some parts covered: run the tests for those parts, and try only the uncovered parts as a user would.",
         "All pass is `works`, any failure is `fails`, none run is `not verified`.",
-        "The row is `works` only when those tests pass and the tried parts work;",
+        "The row is `works` only when those tests pass and every uncovered part was tried and works;",
         "any test failure is still `fails`.",
         "- No part covered: try the whole row as a user would.",
         once,

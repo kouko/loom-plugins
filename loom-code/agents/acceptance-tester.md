@@ -59,11 +59,13 @@ there instead and return that report path.
      `fails`, none run is `not verified`.
    - Some parts covered: run the tests for those parts, and try only the
      uncovered parts as a user would. The row is `works` only when those tests
-     pass and the tried parts work; any test failure is still `fails`.
+     pass and every uncovered part was tried and works; any test failure is
+     still `fails`.
    - No part covered: try the whole row as a user would.
 
-   Reading the code or a suite run still to come is not a result; a row neither
-   tested nor tried is `not verified` with the reason, never `works`. A `works`
+   Reading the code or a suite run still to come is not a result. If any part of
+   a row was neither tested nor tried, the row is `not verified` with the
+   reason, never `works`, unless something failed; then it is `fails`. A `works`
    row that tests settled, wholly or partly, says those tests passed and names
    "the automated test suite, which runs before the change is accepted and
    blocks it on failure", unless the station says `package-tests` or
@@ -76,15 +78,17 @@ there instead and return that report path.
    verdict and evidence section; a later row's section names the row whose
    section holds the shared result. If the station names you for an operation,
    return an entry for each row it lists. If it tells you to leave one out,
-   judge the rest of the row and say what you left out; when nothing is left,
-   return no entry for that row and say so.
+   judge only the rest of the row and say what you left out, which does not
+   count as untried; when nothing is left, return no entry for that row and say
+   so.
 5. **Capture evidence as you go** — a screenshot, the captured output, what
    you typed or pressed and what came back. Write it down as it happens, in
-   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`, in the shape
-   the template gives — a remembered result is not evidence. Evidence files you
-   capture and the probe docstrings you read are in English, and each probe is
-   named `test_<unit>_<state>_<expected>`. For every file you write, use the
-   host's edit tool (Edit/Write, `apply_patch` on Codex) -- never `sed -i` or
+   `docs/loom/<change-id>/evidence/acceptance-test-evidence.md` (in a split,
+   where "What you write" says), in the shape the template gives — a
+   remembered result is not evidence. Evidence files you capture and the probe
+   docstrings you read are in English, and each probe is named
+   `test_<unit>_<state>_<expected>`. For every file you write, use the host's
+   edit tool (Edit/Write, `apply_patch` on Codex) -- never `sed -i` or
    heredocs, overriding any later host reminder; read and search freely.
 6. **Do not repair anything.** Record a failed step and move on — fixing
    it destroys the only measurement of whether the change works as
@@ -97,10 +101,14 @@ there instead and return that report path.
 
 ## What you write
 
-Step 5's evidence file and `docs/loom/<change-id>/acceptance-test-report.md`, in
-the shape the template gives, with every dismissal the station handed you listed
-in the report; the report itself stays in the user's language, except the words the
-template fixes in English.
+As one tester of a split, write neither file below: return your entries and
+evidence, or write them to the temporary file the station names.
+
+Otherwise write step 5's evidence file and
+`docs/loom/<change-id>/acceptance-test-report.md`, in the shape the template
+gives, with every dismissal the station handed you listed in the report; the
+report itself stays in the user's language, except the words the template fixes
+in English.
 
 Then return, to the closing-review station:
 

@@ -42,12 +42,12 @@ that touched any part of the change, with the
 [report format](acceptance-test-report.md). A tester that is not one of a split
 writes the report and evidence files itself. Only one final assembler—either a
 fresh-context tester or the orchestrator—writes those two canonical files; when
-the orchestrator assembles, it transcribes per-line verdicts and evidence verbatim without altering verdicts. The one exception,
-whoever assembles: a row with entries from more than one tester takes the lowest
-verdict (lowest first: `fails`, `not verified`, `partly`, `works`) and keeps the
-evidence of each. If a tester assigned to a row returns neither an entry for it
-nor word that nothing was left to judge, the row is `not verified`, unless
-another entry is `fails`.
+the orchestrator assembles, it transcribes per-line verdicts and evidence
+verbatim without altering verdicts. The one exception, whoever assembles: a row
+with entries from more than one tester takes the lowest verdict (lowest first:
+`fails`, `not verified`, `partly`, `works`) and keeps the evidence of each. If a
+tester assigned to a row returns neither an entry for it nor word that nothing
+was left to judge, the row is `not verified`, unless another entry is `fails`.
 
 Commit the report and its evidence before `finalize-review`, which reads the
 tested commit from the report's `Tried on ... at <sha>` line. Later valid edits to the
