@@ -92,6 +92,45 @@ def test_routes_software_development_requests_into_loom(empty_repo):
     assert "this repo runs through stations" not in context
 
 
+# A1 positive: reminder-names-three-uses; boundary: routine-lookup-excluded
+# A2 positive: design-skills-conditional; negative: unconditional-design-skill
+def test_names_three_easily_missed_skills_with_their_conditions(empty_repo):
+    context = _context(_run(empty_repo))
+    installed = "only if loom-design is installed"
+    pins = [
+        ("loom-code:engineering-research", "could change an engineering decision"),
+        ("loom-design:design-research", "user needs", installed),
+        ("loom-design:architecture-design", "module boundaries", installed),
+        ("Skip both loom-design skills", "when that plugin is absent"),
+        ("Routine lookups and small edits", "need none of these three"),
+    ]
+    for pin in pins:
+        sample = " ".join((pin[0], *pin[2:], pin[1])) + "."
+        assert affirms(sample, *pin)
+        assert not affirms(f"Never assume {sample}", *pin)
+        assert affirms(context, *pin), pin
+    for line in context.splitlines():
+        if "loom-design:design-research" in line or "loom-design:architecture-design" in line:
+            assert installed in line
+    assert context.index("Any software-development request") < context.index(
+        "Three Loom skills") < context.index("When the user requests execution")
+
+
+# A3 positive: router-matches-hook-entry; boundary: router-without-loom-design
+def test_router_and_hook_send_a_missing_intent_to_the_same_entry(empty_repo):
+    fallback = "write-plan when loom-design is not installed"
+    assert f"starts at capture-intent ({fallback})" in _context(_run(empty_repo))
+    router = (REPO / "loom-code/skills/using-loom-code/SKILL.md").read_text(encoding="utf-8")
+    rows = [line.split("|")[1:3] for line in router.splitlines() if line.startswith("| ")]
+    loads = {state.strip(): load.strip() for state, load in rows if "write-plan" in load}
+    assert loads == {
+        "Plan or start a change whose intent is absent or unconfirmed":
+            "By name: `loom-design:capture-intent`, or `loom-code:write-plan` when loom-design is not installed",
+        "Plan a change with a confirmed intent and no implementation plan yet":
+            "[write-plan](../write-plan/SKILL.md)",
+    }
+
+
 def test_names_every_station_in_manifest_order(empty_repo, manifest):
     context = _context(_run(empty_repo))
     names = [s["name"] for s in manifest["stations"]]

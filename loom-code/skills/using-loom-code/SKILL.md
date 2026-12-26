@@ -12,7 +12,8 @@ follow its linked SKILL.md. A directly named skill goes straight to that skill.
 
 | Request or current state | Load |
 |---|---|
-| Plan or start a change; no implementation plan yet, including an absent or unconfirmed intent | [write-plan](../write-plan/SKILL.md) |
+| Plan or start a change whose intent is absent or unconfirmed | By name: `loom-design:capture-intent`, or `loom-code:write-plan` when loom-design is not installed |
+| Plan a change with a confirmed intent and no implementation plan yet | [write-plan](../write-plan/SKILL.md) |
 | Implement a committed plan with a confirmed intent | [build](../build/SKILL.md) |
 | Build completed, or functional changes invalidated review evidence | [closing-review](../closing-review/SKILL.md) |
 | Open or reuse a PR awaiting merge for a branch, normally one with a matching review attestation | [ship](../ship/SKILL.md) |
