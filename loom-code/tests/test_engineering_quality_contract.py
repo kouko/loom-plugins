@@ -147,6 +147,8 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
     coverage = "Before you try a row, read the tests that may cover it and compare them with every part the row names."
     once = "When several rows need the same operation, do it once per run."
     rules = (
+        "As one tester of a split, your rows are the ones the station gave you, and you judge only your share of each: "
+        "parts outside your share do not count as untried.",
         "never invent a stub and report success.",
         coverage,
         "A skipped test covers nothing: treat its part as uncovered.",
@@ -159,19 +161,17 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
         "All pass is `works`, any failure is `fails`, none run is `not verified`.",
         "The row is `works` only when those tests pass and every uncovered part was tried and works;",
         "any test failure is still `fails`.",
-        "- No part covered: try the whole row as a user would.",
+        "- No part covered: try your whole share of the row as a user would.",
         once,
         "Judge its result separately for each row, against what that row expects.",
         "Each row still has its own report row, verdict and evidence section;",
-        "When the station divides a row between testers, judge only your share: parts outside it do not count as "
-        "untried.",
     )
     for sentence in rules:
         assert pins_exact_sentence(tester, sentence), sentence
     negated = tester.replace("do it once per run", "do not do it once per run")
     assert negated != tester
     assert not pins_exact_sentence(negated, once)
-    walk = tester.index("**Walk every Acceptance line of the intent, in order**")
+    walk = tester.index("**Walk your rows in order**")
     assert all(tester.index(sentence) < walk for sentence in rules)
 
     acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
