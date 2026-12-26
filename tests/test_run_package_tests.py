@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 RUNNER = REPO / "scripts" / "run_package_tests.py"
 sys.path.insert(0, str(RUNNER.parent))
-from run_package_tests import TEST_ROOTS, loom_family_commands, split_groups  # noqa: E402
+from run_package_tests import GROUPS, TEST_ROOTS, loom_family_commands, split_groups  # noqa: E402
 
 
 def test_split_groups_separates_on_double_dash() -> None:
@@ -45,6 +50,12 @@ def test_loom_family_only_requires_a_group_name() -> None:
     )
     assert result.returncode == 2
     assert "--only needs a group" in result.stderr
+    unknown = subprocess.run(
+        [sys.executable, str(RUNNER), "--loom-family", "--only", "nope"],
+        capture_output=True, text=True,
+    )
+    assert unknown.returncode == 2
+    assert "unknown Loom group 'nope'" in unknown.stderr
 
 
 def test_loom_family_preset_covers_every_ci_test_surface() -> None:
@@ -373,3 +384,142 @@ def test_ci_run_shell_tests_do_not_invoke_the_claude_cli() -> None:
     ]
     assert offenders == []
 
+
+# --- the full run: groups together, every failure reported -------------------
+
+SHELL = "loom-workflow/tests"
+# Every group's file waits until all four are running; run one by one they time out.
+MEET = """
+import os, time
+from pathlib import Path
+def test_meet():
+    assert Path("mermaid-done").exists()
+    assert os.environ["PYTHONDONTWRITEBYTECODE"] == "1"
+    Path("ready-{name}").touch()
+    deadline = time.monotonic() + 20
+    while len(list(Path().glob("ready-*"))) < 4:
+        assert time.monotonic() < deadline, "the groups did not overlap"
+        time.sleep(0.02)
+"""
+
+
+def _family(tmp_path: Path, files: dict[str, str], tools: dict[str, str]) -> tuple[Path, dict[str, str]]:
+    """A repository holding `files`, and an environment whose PATH holds only
+    git, bash and `tools`, so npm and node are the fakes given here or absent."""
+    repo, tools_dir = tmp_path / "repo", tmp_path / "bin"
+    repo.mkdir()
+    tools_dir.mkdir()
+    _git(repo, "init", "-q")
+    for name, text in {f"{SHELL}/mermaid-validator-negative.sh": "touch mermaid-done\n", **files}.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+    real = {name: f'exec "{shutil.which(name)}" "$@"' for name in ("git", "bash", "touch", "sleep")}
+    for name, body in {**real, **tools}.items():
+        (tools_dir / name).write_text(f"#!/bin/sh\n{body}\n")
+        (tools_dir / name).chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
+    return repo, {**env, "PATH": str(tools_dir), "PYTEST_XDIST_AUTO_NUM_WORKERS": "1"}
+
+
+def _full_run(repo: Path, env: dict[str, str], *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(RUNNER), "--loom-family", *args],
+        cwd=repo, env=env, capture_output=True, text=True, errors="replace", timeout=60,
+    )
+
+
+def test_groups_together_cover_exactly_the_full_inventory() -> None:
+    by_group = [c for group in GROUPS for c in loom_family_commands(REPO, only=group)]
+    assert sorted(by_group) == sorted(loom_family_commands(REPO))
+
+
+def test_full_run_overlaps_the_groups_once_mermaid_is_finished(tmp_path: Path) -> None:
+    meet = {
+        name: MEET.replace("{name}", name) for name in ("code", "design", "python", "shell")
+    }
+    repo, env = _family(tmp_path, {
+        "tests/test_meet.py": meet["code"],
+        "loom-design/tests/test_meet.py": meet["design"],
+        f"{SHELL}/test_meet.py": meet["python"],
+        "meet_shell.py": meet["shell"],
+        f"{SHELL}/test-meet.sh": f'"{sys.executable}" -c "import meet_shell; meet_shell.test_meet()"\n',
+    }, {"npm": "sleep 0.3", "node": "exit 0"})
+
+    result = _full_run(repo, env)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert all(f"=== {group}: passed" in result.stdout for group in GROUPS)
+    assert "Failed groups" not in result.stdout
+
+
+def test_full_run_finishes_every_group_and_lists_each_failure(tmp_path: Path) -> None:
+    """npm is absent, so its group cannot start; the others still run to the end."""
+    repo, env = _family(tmp_path, {
+        "loom-design/tests/test_good.py": "def test_good():\n    pass\n",
+        f"{SHELL}/test-a.sh": "printf 'a-out \\377\\n'; echo a-err >&2; exit 7\n",
+        f"{SHELL}/test-b.sh": "echo b-ran\n",
+    }, {"node": "echo node-ran"})
+
+    result = _full_run(repo, env)
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    output, _, summary = result.stdout.partition("Failed groups")
+    assert "a-out \ufffd\na-err\n" in output
+    assert "b-ran" in output and "=== design: passed" in output
+    assert "node-ran" not in output and not (repo / "mermaid-done").exists()
+    assert "workflow-mermaid" in summary and "npm ci" in summary
+    assert "workflow-shell" in summary and "test-a.sh" in summary
+    assert "design" not in summary and "test-b.sh" not in summary
+    assert "Traceback" not in result.stdout + result.stderr
+
+
+def test_only_group_streams_and_stops_at_the_first_failure(tmp_path: Path) -> None:
+    repo, env = _family(tmp_path, {
+        f"{SHELL}/test-a.sh": "echo a-ran; exit 7\n", f"{SHELL}/test-b.sh": "echo b-ran\n",
+    }, {})
+
+    result = _full_run(repo, env, "--only", "workflow-shell")
+
+    assert (result.returncode, result.stdout) == (7, "a-ran\n")
+
+
+@pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM])
+def test_interrupted_full_run_leaves_no_test_process(tmp_path: Path, number: int) -> None:
+    repo, env = _family(tmp_path, {
+        f"{SHELL}/test-a.sh": "echo before-stop\nsleep 60 &\necho $$ $! > pids.tmp\nmv pids.tmp pids\nwait\n",
+        f"{SHELL}/test-b.sh": "touch b-ran\n",
+    }, {"npm": "exit 0", "node": "exit 0", "mv": f'exec "{shutil.which("mv")}" "$@"'})
+    runner = subprocess.Popen(
+        [sys.executable, str(RUNNER), "--loom-family"], cwd=repo, env=env,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        # A suite started in the background ignores SIGINT and passes that on.
+        preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL),
+    )
+    pids: list[int] = []
+    try:
+        deadline = time.monotonic() + 20
+        while not (repo / "pids").exists():
+            assert time.monotonic() < deadline and runner.poll() is None
+            time.sleep(0.02)
+        pids = [int(pid) for pid in (repo / "pids").read_text().split()]
+        runner.send_signal(number)
+        output, _ = runner.communicate(timeout=20)
+        assert runner.returncode == 128 + number, output
+        assert "before-stop" in output
+        assert not (repo / "b-ran").exists()
+        deadline = time.monotonic() + 5
+        while alive := [pid for pid in pids if _alive(pid)]:
+            assert time.monotonic() < deadline, f"still running: {alive}"
+            time.sleep(0.02)
+    finally:
+        runner.kill()
+        for pid in filter(_alive, pids):
+            os.kill(pid, signal.SIGKILL)
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True

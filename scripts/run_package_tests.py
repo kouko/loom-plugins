@@ -25,6 +25,13 @@ which CI selects with `--only`, are:
   outside the roots' `local/` folders.
 - `workflow-mermaid`: the Mermaid validator and its negative check.
 
+Without `--only`, the groups run in the order of `PHASES`: `workflow-mermaid`
+alone, because it reinstalls a `node_modules` folder that other groups read,
+then the rest at the same time. Commands inside a group stay sequential. Every
+group runs to its end whatever fails, its output is printed whole when it ends,
+and the run closes with a list of the failed groups and commands. With `--only`,
+and in the `--then` mode, output streams and the first failure stops the run.
+
 Whole directories are handed to pytest, and a nested git repository placed
 inside one of them -- a linked worktree, a clone dropped in `vendor/`, a
 submodule -- would have its test files collected and run as this repository's.
@@ -42,8 +49,15 @@ reaches across trees.
 """
 from __future__ import annotations
 
+import os
+import shlex
+import signal
 import subprocess
 import sys
+import tempfile
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "loom-code" / "scripts"))
@@ -57,7 +71,13 @@ TEST_ROOTS = (
     "claude-only/file-preview/tests",
 )
 DESIGN_ROOT, WORKFLOW_ROOT = "loom-design/tests", "loom-workflow/tests"
-GROUPS = {"code", "design", "workflow-python", "workflow-shell", "workflow-mermaid"}
+# The groups of one phase run at the same time; a phase starts when the last one ended.
+PHASES = (
+    ("workflow-mermaid",),
+    ("code", "design", "workflow-python", "workflow-shell"),
+)
+GROUPS = {group for phase in PHASES for group in phase}
+STOP_GRACE_SECONDS = 5
 
 
 def split_groups(argv: list[str]) -> list[list[str]]:
@@ -155,6 +175,135 @@ def loom_family_commands(
     return commands
 
 
+class _Commands:
+    """Runs commands for several threads, and can stop all of them at once."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._running: set[subprocess.Popen] = set()
+        self._stopped = False
+        # Some tests copy plugin folders while other groups import from them.
+        self._env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+
+    def run(self, command: list[str], output) -> str | None:
+        """Run `command` with its output in the file; return why it failed, or None."""
+        with self._lock:
+            if self._stopped:
+                return "not run: interrupted"
+            try:
+                # Its own session, so that stop() reaches its descendants too.
+                process = subprocess.Popen(
+                    command, stdin=subprocess.DEVNULL, stdout=output,
+                    stderr=subprocess.STDOUT, env=self._env, start_new_session=True,
+                )
+            except OSError as error:
+                return f"cannot start: {error}"
+            self._running.add(process)
+        code = process.wait()
+        with self._lock:
+            self._running.discard(process)
+        return f"exit {code}" if code else None
+
+    def stop(self) -> None:
+        """Interrupt every running command, then kill whatever is left of it."""
+        with self._lock:
+            self._stopped = True
+            running = list(self._running)
+        self._signal(running, signal.SIGINT)
+        deadline = time.monotonic() + STOP_GRACE_SECONDS
+        while any(p.poll() is None for p in running) and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self._signal(running, signal.SIGKILL)
+
+    @staticmethod
+    def _signal(processes: list[subprocess.Popen], number: int) -> None:
+        for process in processes:
+            try:
+                os.killpg(process.pid, number)
+            except (ProcessLookupError, PermissionError):
+                pass  # Nothing is left; macOS reports a group of zombies as EPERM.
+
+
+def _run_group(
+    commands: _Commands, group: str, inventory: list[list[str]]
+) -> tuple[str, list[str], bytes]:
+    """Run one group to its end; return its heading, failures and whole output."""
+    failures: list[str] = []
+    started = time.monotonic()
+    # A file, not a pipe: a process a test leaves behind cannot hold the group open.
+    with tempfile.TemporaryFile(buffering=0) as output:
+        for command in inventory:
+            reason = commands.run(command, output)
+            if reason:
+                failures.append(f"{shlex.join(command)} ({reason})")
+                if command[0] == "npm":
+                    failures[-1] += "; the validators need it and did not run"
+                    break
+        output.seek(0)
+        text = output.read()
+    verdict = "FAILED" if failures else "passed"
+    return f"=== {group}: {verdict} in {time.monotonic() - started:.1f}s ===", failures, text
+
+
+def _print_group(heading: str, failures: list[str], text: bytes) -> None:
+    lines = "".join(f"{failure}\n" for failure in failures)
+    sys.stdout.flush()
+    # Bytes, because a test may print what the terminal's encoding cannot decode.
+    sys.stdout.buffer.write(
+        f"{heading}\n".encode() + text
+        + (b"" if not text or text.endswith(b"\n") else b"\n")
+        + lines.encode(errors="surrogateescape")
+    )
+    sys.stdout.buffer.flush()
+
+
+def _run_every_group(repo: Path, verbosity: str) -> int:
+    inventory = {group: loom_family_commands(repo, verbosity, group) for group in GROUPS}
+    commands = _Commands()
+    failed: dict[str, list[str]] = {}
+
+    def exit_on_signal(number: int, _frame) -> None:
+        raise SystemExit(128 + number)
+
+    # A signal the caller ignores (nohup, a background job) stays ignored.
+    handled = [
+        number for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+        if signal.getsignal(number) != signal.SIG_IGN
+    ]
+    pool = ThreadPoolExecutor()
+    pending = {}
+    try:
+        for number in handled:
+            signal.signal(number, exit_on_signal)
+        for phase in PHASES:
+            pending = {
+                pool.submit(_run_group, commands, group, inventory[group]): group
+                for group in phase
+            }
+            for future in as_completed(list(pending)):
+                heading, failures, text = future.result()
+                group = pending.pop(future)
+                _print_group(heading, failures, text)
+                if failures:
+                    failed[group] = failures
+    except BaseException:
+        for number in handled:
+            signal.signal(number, signal.SIG_IGN)
+        commands.stop()
+        for future in pending:
+            _print_group(*future.result())
+        raise
+    finally:
+        pool.shutdown()
+    if failed:
+        print("\nFailed groups:")
+        for group, failures in failed.items():
+            print(f"- {group}")
+            for failure in failures:
+                print(f"    {failure}")
+    return 1 if failed else 0
+
+
 def main(argv: list[str]) -> int:
     if argv and argv[0] == "--loom-family":
         verbosity = "-v" if "-v" in argv[1:] else "-q"
@@ -165,6 +314,8 @@ def main(argv: list[str]) -> int:
         if only is not None and only not in GROUPS:
             print(f"run_package_tests: unknown Loom group {only!r}", file=sys.stderr)
             return 2
+        if only is None:
+            return _run_every_group(Path.cwd(), verbosity)
         for command in loom_family_commands(Path.cwd(), verbosity, only):
             code = subprocess.call(command)
             if code != 0:
