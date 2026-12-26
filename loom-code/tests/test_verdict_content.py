@@ -81,8 +81,9 @@ def test_made_up_reviewers_with_only_pass_are_refused(tmp_path: Path) -> None:
     ({"reviewed_sha": ""}, "reviewed_sha"),
     ({"review_target_sha": None}, "review target"),
     ({"review_target_sha": "HEAD"}, "review target"),
+    ({"model": None}, "model"),  # delivery later rejects an attestation without it
 ], ids=["blank-lens", "unknown-lens", "plan-lens", "missing-score", "no-base", "no-target",
-        "symbolic-target"])
+        "symbolic-target", "no-model"])
 def test_incomplete_verdict_is_refused_by_reviewer_and_kind(
     tmp_path: Path, fields: dict, reason: str,
 ) -> None:
@@ -114,7 +115,9 @@ def test_check_refuses_a_lens_closing_review_does_not_have(tmp_path: Path, lens:
     ("PASS_WITH_NOTES", "PASS_WITH_NOTES", ["important"], None),
     ("PASS_WITH_NOTES", "PASS_WITH_NOTES", [], None),
     ("PASS_WITH_NOTES", "PASS", ["nit"], None),
-], ids=["mild-verdict", "mild-score", "blocked", "consistent", "stricter-score", "stricter-verdict"])
+    ("PASS", "N/A — no guide\nin this repo\n", [], None),
+], ids=["mild-verdict", "mild-score", "blocked", "consistent", "stricter-score", "stricter-verdict",
+        "wrapped-na-reason"])
 def test_verdict_may_be_stricter_than_its_findings_never_milder(
     tmp_path: Path, overall: str, omission: str, severities: list[str], reason: str | None,
 ) -> None:
