@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.40.0] — 2026-12-26 — The confirmation message shows the full flow and the expected files
+
+- `capture-intent`: whenever the result has a decision or a loop, the confirmation message now explains the complete flow from start to end, every branch with its condition and result. Before, the flow could be left out when the before/after comparison already showed it.
+- `capture-intent`: the message and the saved intent now list the files expected to be added, modified and deleted, each with its purpose and what will change in it. The list is labelled an estimate and says what cannot be determined yet. A later difference in files needs no new confirmation unless your outcome changes.
+- `capture-intent`: the entry and the confirmation template now state each rule, input and check before the step that needs it. The questions you are asked and what your yes authorizes are unchanged.
+
 ## [2.39.0] — 2026-12-26 — Motive check and before/after confirmation format
 
 ### Changed

@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.131.0] — 2026-12-26 — Confirmation and result messages show the full flow and the files
+
+- When `loom-design` is not installed, the confirmation message from `write-plan` now explains the complete flow whenever the result has a decision or a loop: every branch with its condition and result. A before/after comparison no longer stands in for it.
+- That message and the saved intent also list the files expected to be added, modified and deleted, each with its purpose and what will change in it. The list is labelled an estimate; a later difference in files needs no new confirmation unless your outcome changes. The contract manifest now allows this one list in an intent.
+- `ship` has one format for telling you the result, in the new `references/result-message.md`. The question asking you to accept the change gives, in order: conclusion, purpose, before and after, how it works, actual files, completion conditions, what to know before merging, and what yes means. Empty parts are left out.
+- The file list comes from git and accounts for every file the branch changed. Differences from the confirmed behaviour are marked, and differences from the expected files are marked with the reason.
+- When you asked for the merge in advance, no extra question is asked; the final report gives the purpose through what to know before merging in the same format. The PR body keeps its nine headings and uses the same purpose, comparison, flow and file list.
+- `write-plan`'s confirmation guide and the `ship` entry, `draft`, `land` and `close-out` guides now state each rule before the step that needs it. When you are asked and what authorizes a merge are unchanged.
+
 ## [3.130.0] — 2026-12-26 — Acceptance testing stops repeating work
 
 - The `acceptance-tester` agent first checks whether automated tests cover every part of an Acceptance line or UI flow. When they do, it runs only those tests; when they cover some parts, it also tries the uncovered parts by hand; when they cover none, it tries the whole row by hand as before.
