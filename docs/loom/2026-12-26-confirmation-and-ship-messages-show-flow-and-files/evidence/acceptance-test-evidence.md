@@ -1,12 +1,15 @@
 # 確認訊息和 ship 結果說明都列出完整流程與檔案清單 — acceptance test evidence
 
-Commit ids here are those before the branch was rebased onto `deb0888ec`, a
-documents-only trunk update. After it: 7b404a6b1 is 0f006b631, e6e95f8ad is
-1ac8e168d, 8b94d9542 is f5d95fc3c and 4bf8cd0b1 is a3fbab925.
+Commit ids of the first run and the first re-run are those before the branch was
+rebased onto `deb0888ec`, a documents-only trunk update. After it: db84a9e67 is
+90fc7a911, 7b404a6b1 is 0f006b631, e6e95f8ad is 1ac8e168d, 8b94d9542 is f5d95fc3c
+and 4bf8cd0b1 is a3fbab925. `f5e0644f0`, `3df2a3bee` and `1e90da8f1` are ids after the rebase.
 
-Tried on 2026-12-26, in a clean copy of the project at 4bf8cd0b1.
+Tried on 2026-12-26, in a clean copy of the project at 1e90da8f1.
 
-- First run: three testers at `e6e95f8ad`, each in a clean clone. Re-run: one tester in a new clone, first at `8b94d9542`, then at `4bf8cd0b1`. The second commit changes only `evidence/message-trials.md`; line 9 was judged on it, and the tests of line 10 were run at both. The clones stayed clean; nothing was published or merged.
+- Third re-run: same tester and clone, updated to `1e90da8f1`. That commit reorders `no-intent-interview.md`, asks for the reason of each branch in `confirm-intent.md`, says in Gather step 1 of `result-message.md` that confirmed Requirements and UI flows outrank an agent-decided line, and changes three tests. Results are in the "Third re-run" parts and in the last dated section.
+- Second re-run: one tester in a new clone at `3df2a3bee`, after the closing-review fix `f5e0644f0`. Its results are in the "Second re-run" parts of sections 2, 3, 6, 9 and 10, in "Text order" and in the last dated section. The fix changes what the saved intent must keep (`confirm-intent.md`, `no-intent-interview.md`, `capture-intent/SKILL.md`, the three intent templates, `contract/manifest.yaml`), what ship compares with (`result-message.md`, Gather step 1), and three test files. The clone stayed clean; trial files were made in a second, throwaway clone.
+- First run: three testers at `e6e95f8ad`, each in a clean clone. First re-run: one tester in a new clone, first at `8b94d9542`, then at `4bf8cd0b1`. The second commit changes only `evidence/message-trials.md`; line 9 was judged on it, and the tests of line 10 were run at both. The clones stayed clean; nothing was published or merged.
 - Fix range between the runs: `e6e95f8ad..8b94d9542`. It moves the visualization-skill rule in `confirm-intent.md` into "Before composing the message", extends the marking sentence in part 3 of `result-message.md`, extends two tests, and replaces three trial messages.
 - Limit of all composed messages here except those in `message-trials.md`: the tester who wrote them also judged them. They show that the rules can be followed, not how often another agent follows them.
 - Short names: "D" and "E" are the confirmation messages in Appendix A; "S" is the result message in Appendix B; "M" is the final report in Appendix C.
@@ -29,6 +32,9 @@ Tried on 2026-12-26, in a clean copy of the project at 4bf8cd0b1.
 
 - `loom_checker.py intent` on that intent reported only `intent.needs-design-reason`, because the trial file was not committed; it did not object to the list.
 - Evidence: the above; `test_intent_charter_allows_one_estimated_file_list`; `tests/test_contract_template_copies.py`.
+- Second re-run, saved intent: wrote the intent of section 3's second re-run (Appendix D). Its Proposed outcome keeps the add, modify and delete rows with purpose and content, the estimate label and what cannot be determined yet; the rows equal those of message E. Both modified paths exist. The altitude pass removes nothing, because the text now names the list among what it keeps.
+- Second re-run, confirmation message: the fix changes no sentence about the message's file list. The covering tests passed at `3df2a3bee`: `test_confirmation_message_shows_full_flow_and_expected_files`, `test_code_only_confirmation_shows_full_flow_and_expected_files`. No new message was composed.
+- Third re-run at `1e90da8f1`: the file-list rules are unchanged; the updated trial intent (Appendix D) still holds the same list, and both tests pass.
 
 ## 3. 第 1、2 條對確認訊息的要求，在安裝和沒安裝 `loom-design` 時都成立。
 - How I tried it (re-run): new invented request, one message per rule set at HEAD:
@@ -42,6 +48,35 @@ Tried on 2026-12-26, in a clean copy of the project at 4bf8cd0b1.
 - The moved rule now stands in the preparation list, before "Compose **one message**", and is read before the first drawing. Only the write-plan text names the visualization skill; that was already so at the base `99067bb2f` and lines 1 and 2 do not ask for it.
 - Limit: no host session was started with loom-design uninstalled.
 - Evidence: Appendix A; both suites' station-text tests (line 10).
+- Second re-run: took the request and message E above (three levels of decision and a loop) and wrote the intent to save after the yes, by `confirm-intent.md`, `no-intent-interview.md` and the write-plan template only. Committed it on a branch of a throwaway clone and ran the checker:
+
+```text
+loom_checker.py intent docs/loom/intent/2026-12-26-sync-several-plugins.md   exit 0
+```
+
+| Asked of the Proposed outcome | write-plan text (no loom-design) | capture-intent text | Trial intent (Appendix D) |
+|---|---|---|---|
+| Wanted capability | yes | yes, as purpose | present |
+| Every branch with condition and result | yes | yes | all outcomes of E's chart: `--all`, no name, wrong name, sync, `--check` equal or different, both summaries |
+| Reason of each branch | not asked | asked | absent |
+| Mermaid flowchart for two levels or a loop | yes | yes (`confirmation-ready-template.md`) | present |
+| Expected file list | yes | yes | present |
+| Kept by the author or altitude pass | "keeps all of these" | "keeps both the flow and the list" | nothing removed |
+
+- The missing "reason" in the write-plan text is the only difference; lines 1 to 3 ask for condition and result, not for a reason.
+- Observation: `confirm-intent.md` says of the carried-details list "It never enters the intent file", while the flow now holds the same behaviour in the agent's words. I read the first as being about the quoted list.
+- Third re-run at `1e90da8f1`: `confirm-intent.md` now asks for "every branch with its condition, result and reason", as capture-intent does, so the difference in the table above is gone. Added a reason for each branch to the trial intent and ran the checker again on a branch from `1e90da8f1`: exit 0. The three intent templates still name only condition and result; the station texts that govern the writing ask for the reason.
+- `no-intent-interview.md` compared with its version at `3df2a3bee`, condition by condition; none is lost:
+
+| Condition before | Now |
+|---|---|
+| Hand over the template path and stop, unless the user wants to describe the change now | step 1 |
+| A feature or bug-fix request goes straight to the interview; template only when asked for | step 1 |
+| Interview replaces step 3's restate-and-confirm; its three questions | step 2 |
+| Apply the rules in `confirm-intent.md`; short prose plus flow and file list | step 3 |
+| Open questions not empty, exactly `- none` | step 3 |
+| The agent writes the file, never the user; form of `<change-id>` | step 4 |
+| Only when `loom-design` is not installed | opening sentence |
 
 ## 4. `ship` 請使用者接受結果時，訊息依序包含結論、目的、修改前後對照、怎麼運作、實際的檔案清單、完成條件的結果、合併前要知道的事，以及回答「可以」代表什麼；沒有內容的部分會省略。
 - How I tried it (first run): listed the headings of the three result messages.
@@ -84,6 +119,30 @@ no AGENTS.md:    missing_agents_md;        first session silent;   second sessio
 
 - S from the first run agrees: it marks a changed method with its reason, a missed limit (2 attempts instead of 3) and a behaviour never mentioned (only blank notes), the last two with 「沒有記錄原因」.
 - Evidence: the output and table above; Appendix B; the extended assertion in `test_result_message_gathers_from_git_then_writes_the_parts_in_order`.
+- Second re-run: applied the new Gather step 1 to #246 (`b32121c89`, change `2026-12-23-fix-file-preview-text-and-paths`), whose spec has `confirmed-behavior: 2026-12-23 @2f4923a`. Its plan has no user-decided Risk. Ran the delivered diff loader on a scratch repository, both views, with the same result in each:
+
+```text
+new.txt      ok-rows 3 rows, all added: true, truncated: false
+empty.txt    no-changes
+bin.dat      unavailable: binary file
+ignored.txt  ok-rows 1 rows, all added: true, truncated: false
+long.txt     ok-rows 3000 rows, all added: true, kept 2500, truncated: true
+```
+
+- The composed part (excerpt, diff views only):
+
+| 情境 | 修改前 | 修改後 | 和確認內容相比 | Source of the judgement |
+|---|---|---|---|---|
+| 還沒加入 git 的新檔案 | 顯示無法比較 | 每一行顯示為新增 | 相同 | intent 3; spec REQ-3 |
+| 空的新檔案 | 顯示無法比較 | 「No changes」 | 相同 | only in the spec's UI flows |
+| 不是文字的新檔案 | 顯示無法比較 | 「Cannot compare: binary file」 | 相同 | only in the spec's UI flows |
+| 太長的新檔案 | 顯示無法比較 | 只顯示開頭，標明「File truncated」 | **不同**：確認的是每一行。原因：Claude Code 的面板有上限 | spec REQ-3 and UI flows; reason in the PR body |
+| 被 git 忽略的檔案 | 顯示無法比較 | 每一行顯示為新增 | **確認時沒有提到**。原因：它同樣不在 git 裡 | only an agent-decided Design decision line |
+
+- With the old step 1 (intent only), rows 2 and 3 would have been marked as not mentioned. The "修改前" column comes from the intent's Problem, the PR body and reading `diff.ts` at `b32121c89^` (any untracked file: "file is not tracked by git"); I did not run the older version.
+- Observation: a behaviour can stand both in an agent-decided line and in confirmed UI flows (in #248, a pressed view button starts at the top). I read it as confirmed, because the UI flows are; the text at `3df2a3bee` does not spell this case out.
+- Third re-run at `1e90da8f1`: the text now settles that case. Judged the table again. "空的新檔案" stands both in an agent-decided line and in the confirmed UI flows, so it counts as confirmed: 相同, unmarked. The long file stays marked as different. "被 git 忽略的檔案" is named only in an agent-decided line, so it stays marked as not mentioned; a reader who takes REQ-3 ("a file that git does not track yet") to include ignored files would leave it unmarked. The delivered code is the same commit, so it was not run again.
+- Evidence: the output above; `test_result_message_gathers_from_git_then_writes_the_parts_in_order`, which now pins the spec and plan sources.
 
 ## 7. 使用者事先要求做到合併時，不會多問一次，完成報告包含同樣的目的、前後對照、完整流程、檔案清單、結果和注意事項。
 - How I tried it (first run): walked four situations by `SKILL.md`, `close-out.md`, `land.md` and `result-message.md` over the real records of #279 and #280. Merge, cleanup and CI were not performed; their results in the messages are assumptions.
@@ -140,6 +199,10 @@ script of 40ebd9a04: run from a subfolder -> missing_agents_md; BOM before @AGEN
 - An earlier pass of this re-run, at `8b94d9542`, found result-1 and result-3 short of the last rule (behaviour the confirmation left out was unmarked). Both were then rewritten; the table judges the new texts.
 - That the writers had not seen the discussion is the record's statement; I could not check it.
 - Evidence: `evidence/message-trials.md`; the output here and under line 6.
+- Second re-run: read the six messages again against the rules at `3df2a3bee`. The message texts are the same as at `4bf8cd0b1`; only the note on commit ids was added.
+  - confirm-1 to confirm-3: the fix changes what the saved intent keeps, not what the message says. Nothing to judge anew.
+  - result-1 (#274) and result-2 (#276): neither change has a spec, and neither plan has a user-decided line, so step 1 adds no source. The plan Risk that allows the root `README.md` is not user-decided, so marking that file stays right.
+  - result-3 (this change): no spec, but the plan's Risk 4 (text order) is user-decided, so it now counts as confirmed. The message marks that row 「⚠ 未提」, which it defines as not mentioned at the original confirmation, and adds 「你在確認後要求，已記在計畫裡」. The mark is superfluous under the new rule; the content is true and no difference is hidden. Nit; still conforms to lines 1 to 8.
 
 ## 10. 完整 package 測試通過，有改動的 plugin 版號、CHANGELOG 和 README 一致。
 - How I tried it (re-run): `uv run --offline --isolated --with-requirements requirements-package-tests.lock python -m pytest -q -p no:cacheprovider`, one session per test root, then `python3 scripts/sync_codex_manifests.py --check --all`.
@@ -156,16 +219,36 @@ manifest check                                                                  
 - The 3 skipped tests need the real agy CLI. `loom-code` is 3.131.0 and `loom-design` 2.40.0 in the manifests, READMEs, root `README.md` and CHANGELOGs.
 - Not run by me: the complete suite, `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`. The main agent ran it at `8b94d9542` and reports exit 0; I did not see its output. A failure blocks acceptance.
 - Evidence: the output above.
+- Second re-run at `3df2a3bee`, same command:
+
+```text
+loom-code: write_plan_station_text, ship_station_text, simplified_station_text, loom_publish   173 passed
+loom-code: contract_charter, contract_manifest                                                  32 passed
+loom-design: test_capture_intent_contract                                                       35 passed
+loom-workflow: test_release_metadata                                                            15 passed
+root: sync_codex_manifests, file_preview_registration, contract_template_copies                 42 passed, 3 skipped
+sync_codex_manifests.py --check --all                                                           exit 0
+check_contract_citations.py                                                                     exit 0
+loom_checker.py charter                                                                         exit 0
+```
+
+- The 3 skipped tests need the real agy CLI. Versions read by grep: `loom-code` 3.131.0 and `loom-design` 2.40.0 in all four manifests, the three READMEs, the top CHANGELOG entry, and both places each in the root `README.md`.
+- Third re-run at `1e90da8f1`: the same tests and checks with the same results (173, 32, 35 and 15 passed; 42 passed, 3 skipped; three checks exit 0), plus `test_write_plan_shape_text.py`, which pins the interview order: 24 passed. No version or CHANGELOG file changed.
+- Complete suite: not run by me. The main agent reports exit 0 at `3df2a3bee` and started it again at `1e90da8f1`; I have not seen that result. Added by the main agent afterwards: it passed (exit 0) at `1e90da8f1`.
 
 ## Text order (user request after confirmation, plan Risk 4)
 - How I tried it: read `ship/SKILL.md`, `land.md`, `close-out.md`, `draft.md`, `result-message.md`, `confirm-intent.md`, `capture-intent/SKILL.md` and `confirmation-ready-template.md` from top to bottom, asking at each step whether a rule, input or check it needs comes later.
 - What came back: no instance found. `ship/SKILL.md` section 1 points ahead to the `close-out` row and `confirm-intent.md` points to later steps, each by name.
+- Second re-run: read the files the fix edited. `result-message.md` names all confirmed sources in Gather step 1, before the comparison in step 5. `confirm-intent.md` and `capture-intent/SKILL.md` state what the Proposed outcome holds before the pass that must keep it. The fix adds no late rule.
+- One instance in `no-intent-interview.md`, which was not read in the earlier runs: lines 16 to 18 say to write the file, and lines 21 to 24 then say that Open questions must not be empty. The fix edited the sentence between them, not this order; the text predates the change, and the checker rejects an empty section. Nit.
+- Third re-run at `1e90da8f1`: that instance is fixed. The interview now runs route, interview, rules, write. The other two edited texts keep their order. No instance found.
 
 ## Decisions stated in the report
 - Version: `loom-code/CHANGELOG.md` has 3.130.0 as "Acceptance testing stops repeating work", merged as #280 (`99067bb2f`).
-- Manifest: `loom-code/contract/manifest.yaml` changed `task split or file lists` to `task split or per-task files (one estimated file list for the whole change is allowed)`; it is not in the intent's expected list; plan Risk 3 records it.
+- Manifest: `loom-code/contract/manifest.yaml` changed `task split or file lists` to `task split or per-task files (one estimated file list for the whole change is allowed)`; it is not in the intent's expected list; plan Risk 3 records it. The fix `f5e0644f0` also changed `requirement-level behaviour` to `requirement-level behaviour (the confirmed flow of the result is allowed)`.
+- Templates: `loom-code/contract/templates/intent.md`, `loom-code/skills/write-plan/references/intent.md` and `loom-design/skills/capture-intent/templates/intent.md` now ask for the flow and the expected file list in the Proposed outcome (plan Risk 5 for the list, the fix for the flow). They and `no-intent-interview.md` are not in the intent's expected list either.
 - One format: `land.md`, `close-out.md` and `draft.md` all point to `result-message.md`; no file under `loom-code/scripts` changed (plan W1-02 Risk).
-- Weak coverage: reported by the adversary's earlier check, not measured by this run: 15 protective sentences in the ship, write-plan and capture-intent texts were altered one at a time, and no test caught 12 of them. At least 14 of the 15 concern rules that predate this change; one is in the new `result-message.md`.
+- Weak coverage: reported by the adversary's earlier check, not measured by this run: 15 protective sentences in the ship, write-plan and capture-intent texts were altered one at a time, and no test caught 12 of them. At least 14 of the 15 concern rules that predate this change; one is in the new `result-message.md`. The fix adds assertions for several sentences, among them the file accounting sentence of `result-message.md`; the count was not measured again.
 
 ## Re-run on 2026-12-26, at 4bf8cd0b1
 - 1: carried over — "How it will work" and "How it works" are unchanged; the fix moves one drawing rule and extends part 3.
@@ -177,6 +260,27 @@ manifest check                                                                  
 - 7: carried over — `close-out.md` and `land.md` are unchanged.
 - 8: carried over — `draft.md` and the checks are unchanged; the covering tests were run again.
 - 9: re-tested — all six messages, see section 9.
+- 10: re-tested — see section 10.
+
+## Second re-run on 2026-12-26, at 3df2a3bee
+Reasons checked against `git show f5e0644f0`.
+- 1: carried over — "How it will work" and "How it works" are unchanged; the fix changes the saved intent and what ship compares with.
+- 2: re-tested — a saved intent by the new text, and the covering tests, see section 2.
+- 3: re-tested — the same intent compared with what capture-intent requires, see section 3.
+- 4: carried over — the parts and their order in "Write" are unchanged.
+- 5: carried over — Gather step 3 and part 5 are unchanged; step 1 still takes the expected files from the Proposed outcome.
+- 6: re-tested — the new Gather step 1 on #246 and its running code, see section 6.
+- 7: carried over — `close-out.md`, `land.md` and `ship/SKILL.md` are unchanged.
+- 8: carried over — `draft.md`, `loom-code/scripts` and `.github` are unchanged; only assertions were added, and they pass.
+- 9: re-tested — all six messages against the changed rules, see section 9.
+- 10: re-tested — see section 10.
+
+## Third re-run on 2026-12-26, at 1e90da8f1
+Reasons checked against `git show 1e90da8f1`.
+- 1, 4, 5, 7, 8: carried over — the message parts, flow and file-list rules, `close-out.md`, `land.md`, `draft.md` and the checks are unchanged.
+- 2, 3: re-tested — trial intent with reasons, and the interview text condition by condition, see sections 2 and 3.
+- 6: re-tested — the #246 table under the new precedence sentence, see section 6.
+- 9: carried over — the new sentence concerns specs, and no trial subject has one; the other edits concern the saved intent, not the message.
 - 10: re-tested — see section 10.
 
 ## Appendix A. Confirmation messages of the re-run (line 3)
@@ -506,4 +610,56 @@ Step results are assumptions made for the exercise.
 - **沒有修改的審查小意見：** 安裝條件和起點規則各重複一次；「選擇工具」和「技術選擇」可能同時符合同一個請求；提醒的適用範圍和「載入研究 skill 不代表開始變更」沒有測試。
 
 驗收報告：`docs/loom/2026-12-26-session-start-names-easily-missed-skills/acceptance-test-report.md`
+~~~~
+
+## Appendix D. Saved intent of the second re-run, without loom-design (lines 2, 3)
+
+The Proposed outcome in full, as of the third re-run, which added the table of
+reasons; the other sections repeat message E.
+
+~~~~markdown
+## Proposed outcome
+一次可以給多個 plugin 名稱；打錯的會跳過，其他的照常處理，最後一起列出。
+
+```mermaid
+flowchart TD
+  A[開始] --> B{有 --all？}
+  B -->|有| C[照現在的方式處理全部，結束]
+  B -->|沒有| D{有給名稱？}
+  D -->|沒有| E[用法錯誤，結束]
+  D -->|有| F[取下一個名稱]
+  F --> G{名稱存在？}
+  G -->|不存在| H[記為打錯]
+  G -->|存在| I{有加 --check？}
+  I -->|沒有| J[同步]
+  I -->|有| K{內容相同？}
+  K -->|相同| L{還有名稱？}
+  K -->|不同| M[記為不同步]
+  H --> L
+  J --> L
+  M --> L
+  L -->|有| F
+  L -->|沒有| N{有打錯或不同步？}
+  N -->|有| O[列出來，算沒過]
+  N -->|沒有| P[算通過]
+```
+
+| 分支 | 原因 |
+|---|---|
+| 有 `--all` 時照現在的方式 | 使用者要求不要動 |
+| 沒給名稱時顯示用法錯誤 | 沿用現況，沒有東西可以處理 |
+| 名稱打錯就跳過，繼續下一個 | 使用者要求；各 plugin 的同步互不影響 |
+| `--check` 檢查完所有名稱才算沒過 | 一次看到所有不同步的 plugin（agent 補充，使用者已確認） |
+| 有打錯或不同步就算沒過，否則通過 | 使用者要求打錯算沒過；不同步沿用現況 |
+
+預計的檔案清單（依 1e90da8f1 的現況推估，實際可能不同）：
+
+| 動作 | 檔案 | 用途 | 這次的內容 |
+|---|---|---|---|
+| 修改 | `scripts/sync_codex_manifests.py` | 同步各 plugin 的設定檔 | 接受多個名稱、跳過打錯的、最後列出 |
+| 修改 | `tests/test_sync_codex_manifests.py` | 上面指令的測試 | 加入多個名稱、打錯、不同步和 `--all` 不變的測試 |
+| 新增 | `docs/loom/` 下這次變更的需求、計畫和審查紀錄 | 開發紀錄 | 由流程產生 |
+| 刪除 | 無 | | |
+
+還無法判斷是否需要規格和驗收報告。
 ~~~~
