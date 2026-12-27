@@ -28,10 +28,13 @@ which CI selects with `--only`, are:
 Without `--only`, the groups run in the order of `PHASES`: `workflow-mermaid`
 alone, because it reinstalls a `node_modules` folder that other groups read,
 then the rest at the same time. Commands inside a group stay sequential. Every
-group runs to its end whatever fails, its output is printed whole when it ends,
-and the run closes, interrupted or not, with a list of the failed groups and
-commands. With `--only`, and in the `--then` mode, output streams and the first
-failure stops the run.
+group runs to its end whatever fails, except that the two Mermaid validators
+are skipped when the `npm ci` they need fails. A group's output is printed
+whole when it ends, and the run closes, interrupted or not, with a list of the
+failed groups and commands. The first signal stops every command, and those cut
+short or not started count as failed; later signals, and one that arrives when
+every command has ended, change nothing. With `--only`, and in the `--then`
+mode, output streams and the first failure stops the run.
 
 Whole directories are handed to pytest, and a nested git repository placed
 inside one of them -- a linked worktree, a clone dropped in `vendor/`, a
@@ -183,6 +186,7 @@ class _Commands:
         self._lock = threading.Lock()
         self._running: set[subprocess.Popen] = set()
         self._stopped = False
+        self.cut_short = False  # True once stop() kept a command from running to its end.
         # Some tests copy plugin folders while other groups import from them.
         self._env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
 
@@ -190,6 +194,7 @@ class _Commands:
         """Run `command` with its output in the file; return why it failed, or None."""
         with self._lock:
             if self._stopped:
+                self.cut_short = True
                 return "not run: interrupted"
             try:
                 # Its own session, so that stop() reaches its descendants too.
@@ -204,6 +209,7 @@ class _Commands:
         with self._lock:
             self._running.discard(process)
             if self._stopped:  # Even exit 0 does not show that it ran to its end.
+                self.cut_short = True
                 return f"interrupted: exit {code}"
         return f"exit {code}" if code else None
 
@@ -268,46 +274,41 @@ def _run_every_group(repo: Path, verbosity: str) -> int:
     inventory = {group: loom_family_commands(repo, verbosity, group) for group in GROUPS}
     commands = _Commands()
     failed: dict[str, list[str]] = {}
+    stopped_by: int | None = None
 
-    def exit_on_signal(number: int, _frame) -> None:
-        raise SystemExit(128 + number)
+    def stop_once(number: int, _frame=None) -> None:
+        """Handle a signal without raising, so that the run below still reports every group."""
+        nonlocal stopped_by
+        if stopped_by is None:
+            # Set first: a signal during stop() would call it again and wait for its lock forever.
+            stopped_by = number
+            commands.stop()
 
-    # A signal the caller ignores (nohup, a background job) stays ignored.
-    handled = [
-        number for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
-        if signal.getsignal(number) != signal.SIG_IGN
-    ]
     pool = ThreadPoolExecutor()
-    pending = {}
-
-    def report(future) -> None:
-        heading, failures, text = future.result()
-        if failures:
-            failed[pending[future]] = failures
-        _print_block(heading, text)
-
     try:
-        for number in handled:
-            signal.signal(number, exit_on_signal)
+        for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            # A signal the caller ignores (nohup, a background job) stays ignored.
+            if signal.getsignal(number) != signal.SIG_IGN:
+                signal.signal(number, stop_once)
+        # After a stop the remaining groups still go through here, to be listed as not run.
         for phase in PHASES:
-            pending = {
+            groups = {
                 pool.submit(_run_group, commands, group, inventory[group]): group
                 for group in phase
             }
-            for future in as_completed(list(pending)):
-                report(future)
-                del pending[future]
+            for future in as_completed(groups):
+                heading, failures, text = future.result()
+                if failures:
+                    failed[groups[future]] = failures
+                _print_block(heading, text)
     except BaseException:
-        for number in handled:
-            signal.signal(number, signal.SIG_IGN)
-        commands.stop()
-        for future in pending:
-            report(future)
-        _print_failed(failed)
+        stop_once(0)  # Not a signal: for example, stdout is closed.
         raise
     finally:
         pool.shutdown()
     _print_failed(failed)
+    if commands.cut_short:
+        return 128 + stopped_by
     return 1 if failed else 0
 
 

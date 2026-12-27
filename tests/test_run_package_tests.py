@@ -499,12 +499,17 @@ def test_only_group_streams_and_stops_at_the_first_failure(tmp_path: Path) -> No
     assert (result.returncode, result.stdout) == (7, "a-ran\n")
 
 
+# Runs until it is interrupted, then claims to have passed; its processes are in `pids`.
+RUNS_ON = "trap 'exit 0' INT\necho before-stop\nsleep 60 &\necho $$ $! > pids.tmp\nmv pids.tmp pids\nwait\n"
+MV = {"mv": f'exec "{shutil.which("mv")}" "$@"'}
+
+
 @pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM])
 def test_interrupted_full_run_leaves_no_test_process(tmp_path: Path, number: int) -> None:
     repo, env = _family(tmp_path, {
-        f"{SHELL}/test-a.sh": "trap 'exit 0' INT\necho before-stop\nsleep 60 &\necho $$ $! > pids.tmp\nmv pids.tmp pids\nwait\n",
+        f"{SHELL}/test-a.sh": RUNS_ON,
         f"{SHELL}/test-b.sh": "touch b-ran\n",
-    }, {"npm": "exit 0", "node": "exit 0", "mv": f'exec "{shutil.which("mv")}" "$@"'})
+    }, {"npm": "exit 0", "node": "exit 0", **MV})
     runner = subprocess.Popen(
         [sys.executable, str(RUNNER), "--loom-family"], cwd=repo, env=env,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -525,14 +530,18 @@ def test_interrupted_full_run_leaves_no_test_process(tmp_path: Path, number: int
         assert "test-a.sh (interrupted: exit 0)" in output  # its exit code is not a pass
         assert "test-b.sh (not run: interrupted)" in output
         assert not (repo / "b-ran").exists()
-        deadline = time.monotonic() + 5
-        while alive := [pid for pid in pids if _alive(pid)]:
-            assert time.monotonic() < deadline, f"still running: {alive}"
-            time.sleep(0.02)
+        _assert_gone(pids)
     finally:
         runner.kill()
         for pid in filter(_alive, pids):
             os.kill(pid, signal.SIGKILL)
+
+
+def _assert_gone(pids: list[int]) -> None:
+    deadline = time.monotonic() + 5
+    while alive := [pid for pid in pids if _alive(pid)]:
+        assert time.monotonic() < deadline, f"still running: {alive}"
+        time.sleep(0.02)
 
 
 def _alive(pid: int) -> bool:
@@ -541,3 +550,150 @@ def _alive(pid: int) -> bool:
     except ProcessLookupError:
         return False
     return True
+
+
+# Runs the complete suite with one of its functions wrapped by the code put at PATCH,
+# so that a signal arrives at a fixed point of the main thread, not at a point in time.
+DRIVER = f"""
+import os, signal, sys, threading, time
+sys.path.insert(0, {str(RUNNER.parent)!r})
+import run_package_tests as runner
+signal.signal(signal.SIGINT, signal.default_int_handler)
+signal.signal(signal.SIGTERM, signal.SIG_DFL)
+as_completed = runner.as_completed
+PATCH
+sys.exit(runner.main(["--loom-family"]))
+"""
+# Calls `act()` once test-a.sh runs, and sends SIGTERM while stop() holds the lock.
+WHILE_RUNNING = """
+def when_running(futures):
+    if len(futures) > 1:
+        deadline = time.monotonic() + 15
+        while not os.path.exists("pids"):
+            assert time.monotonic() < deadline, "test-a.sh did not start"
+            time.sleep(0.02)
+        act()
+    return as_completed(futures)
+runner.as_completed = when_running
+
+class SignalOnceHeld:
+    def __init__(self):
+        self.lock = threading.Lock()
+    def __enter__(self):
+        self.lock.acquire()
+        if threading.current_thread() is threading.main_thread():
+            signal.raise_signal(signal.SIGTERM)
+    def __exit__(self, *_):
+        self.lock.release()
+class Commands(runner._Commands):
+    def __init__(self):
+        super().__init__()
+        self._lock = SignalOnceHeld()
+runner._Commands = Commands
+"""
+
+
+def _driven_run(repo: Path, env: dict[str, str], patch: str) -> subprocess.CompletedProcess:
+    """Run the suite under DRIVER; it must end soon and leave no process of RUNS_ON."""
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", DRIVER.replace("PATCH", patch)],
+            cwd=repo, env=env, capture_output=True, text=True, timeout=20,
+        )
+    finally:
+        started = repo / "pids"
+        pids = [int(pid) for pid in started.read_text().split()] if started.exists() else []
+        try:
+            _assert_gone(pids)
+        finally:
+            for pid in filter(_alive, pids):
+                os.kill(pid, signal.SIGKILL)
+    return result
+
+
+def test_second_signal_does_not_break_the_stop(tmp_path: Path) -> None:
+    """After SIGINT, SIGTERM arrives inside stop() and at every later line of the run."""
+    repo, env = _family(
+        tmp_path, {f"{SHELL}/test-a.sh": RUNS_ON}, {"npm": "exit 0", "node": "exit 3", **MV})
+
+    result = _driven_run(repo, env, WHILE_RUNNING + """
+def act():
+    def signal_again(_frame, event, _arg):
+        if event == "line":
+            signal.raise_signal(signal.SIGTERM)
+        return signal_again
+    sys._getframe(2).f_trace = signal_again  # the caller of as_completed
+    sys.settrace(lambda *_: None)
+    signal.raise_signal(signal.SIGINT)
+""")
+
+    assert result.returncode == 128 + signal.SIGINT, result.stdout + result.stderr
+    summary = result.stdout.partition("Failed groups")[2]
+    assert "validate_mermaid.mjs (exit 3)" in summary
+    assert "test-a.sh (interrupted: exit 0)" in summary
+
+
+def test_signal_during_the_error_path_does_not_hang(tmp_path: Path) -> None:
+    repo, env = _family(
+        tmp_path, {f"{SHELL}/test-a.sh": RUNS_ON}, {"npm": "exit 0", "node": "exit 0", **MV})
+
+    result = _driven_run(repo, env, WHILE_RUNNING + """
+def act():
+    raise BrokenPipeError("stdout is closed")
+""")
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "BrokenPipeError: stdout is closed" in result.stderr
+
+
+@pytest.mark.parametrize("group", ["workflow-mermaid", "code", "workflow-shell"])
+def test_signal_while_groups_are_submitted_lists_every_group(tmp_path: Path, group: str) -> None:
+    """The first phase, and the first and the last group of the second one."""
+    repo, env = _family(tmp_path, {
+        **{f"{root}/test_x.py": "def test_x():\n    pass\n" for root in ("tests", "loom-design/tests", SHELL)},
+        f"{SHELL}/test-a.sh": "sleep 60\n",
+    }, {"npm": "exit 0", "node": "exit 3"})
+
+    result = _driven_run(repo, env, f"""
+class Pool(runner.ThreadPoolExecutor):
+    def submit(self, function, commands, group, inventory):
+        future = super().submit(function, commands, group, inventory)
+        if group == {group!r}:
+            signal.raise_signal(signal.SIGTERM)
+        return future
+runner.ThreadPoolExecutor = Pool
+""")
+
+    assert result.returncode == 128 + signal.SIGTERM, result.stdout + result.stderr
+    summary = result.stdout.partition("Failed groups")[2]
+    assert set(re.findall(r"^- (.+)$", summary, re.M)) == set(GROUPS)
+
+
+BEFORE_LIST = """
+print_failed = runner._print_failed
+def signal_then_print(failed):
+    signal.raise_signal(signal.SIGTERM)
+    print_failed(failed)
+runner._print_failed = signal_then_print
+"""
+AFTER_LAST_GROUP = """
+def signal_at_the_end(futures):
+    yield from as_completed(futures)
+    if len(futures) > 1:
+        signal.raise_signal(signal.SIGTERM)
+runner.as_completed = signal_at_the_end
+"""
+
+
+@pytest.mark.parametrize("patch, node, code", [
+    (BEFORE_LIST, "exit 3", 1), (AFTER_LAST_GROUP, "exit 0", 0),
+], ids=["failure", "no-failure"])
+def test_signal_after_every_group_ended_keeps_the_result(
+    tmp_path: Path, patch: str, node: str, code: int
+) -> None:
+    repo, env = _family(tmp_path, {}, {"npm": "exit 0", "node": node})
+
+    result = _driven_run(repo, env, patch)
+
+    assert result.returncode == code, result.stdout + result.stderr
+    assert ("validate_mermaid.mjs (exit 3)" in result.stdout.partition("Failed groups")[2]) == bool(code)
