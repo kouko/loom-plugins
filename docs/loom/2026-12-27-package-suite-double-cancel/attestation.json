@@ -1,0 +1,119 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-27-package-suite-double-cancel",
+  "content_digest": "716de73d25fe3bcd92a7e4fdf7692b2d0847cae5",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "74a2db3137cd8188c25733412930224922d6a32c",
+        "ran_at": "2026-12-27T03:52:04.377508+00:00",
+        "content_digest": "716de73d25fe3bcd92a7e4fdf7692b2d0847cae5"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "5,212 signal placements, 5 environment attacks and 11 mutants exposed no behaviour defect, so no case fails against the change."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "code-reviewer-1",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "3f3053c860d4a47fe9658b169d57d6fb35076194",
+      "review_target_sha": "c30110e8279f8a9170b90481750a2d48ffda268f",
+      "dimension_scores": {
+        "security": "PASS — no new input, shell interpolation or privilege surface; signals go only to process groups the runner created",
+        "architecture": "PASS — one normal reporting path replaces the duplicate cancel path; stopping stays inside _Commands",
+        "correctness": "PASS — the handler sets its flag before taking the non-reentrant lock, the main thread never holds that lock elsewhere, and stopped_by is always a signal number where 128 + stopped_by is returned; this matches every row of the intent's outcome table",
+        "naming": "PASS — stop_once, stopped_by and cut_short say what they are",
+        "tests": "PASS — tests/test_run_package_tests.py: 35 passed, none skipped; against the base runner 6 of the 7 new cases fail for the named behaviour, and the seventh guards the error path this change rewrites",
+        "refactoring": "PASS — the report closure and the pending bookkeeping are removed; shared test text is extracted without changing any assertion",
+        "cross-task-coherence": "PASS — single task; the delta matches its title and the plan's Files line",
+        "external-surface-grounding": "PASS — only Python standard-library signal, threading and subprocess behaviour is used, and real-signal tests exercise it; no third-party surface is added",
+        "principles-conformance": "PASS — regression tests accompany the change and no gate or net mechanism is added; no plugin file changed, so no version bump is due",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — no unannotated shortcut found",
+        "deletion-first": "PASS — cut_short and stop_once each carry required behaviour; no smaller shape found and no behaviour beyond the intent"
+      },
+      "findings": [],
+      "notes": [
+        "RED check: I ran the new test file against the base runner in a temporary folder outside the repository. test_signal_during_the_error_path_does_not_hang also passes on the base, so it is a regression guard, not RED evidence.",
+        "The new cases wrap runner internals (_Commands._lock, _print_failed, as_completed) to place signals at fixed points. I accept this because the plan requires fixed points and the command line offers no way to set them; assertions still use the exit code, output and surviving processes.",
+        "GitHub CI (Acceptance 5) has not run and must be confirmed on the PR. As instructed, I did not run the complete package suite."
+      ]
+    },
+    {
+      "reviewer": "docs-reviewer-1",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "3f3053c860d4a47fe9658b169d57d6fb35076194",
+      "review_target_sha": "faaf6fca9256bd9fe8b57c39d792e113d6437768",
+      "dimension_scores": {
+        "omission": "PASS — the runner docstring states the Mermaid exception, the effect of a first signal, later signals and late signals, and how cut-short commands are counted",
+        "ambiguity": "PASS — the changed absolutes (first signal stops every command; later signals change nothing) match stop_once, cut_short and the exit-code path in _run_every_group",
+        "inconsistency": "PASS — one unresolved nit only: a test id named in the plan has no matching test",
+        "incorrect-fact": "PASS — the acceptance report now says Acceptance 4's wording was checked by reading; no unresolved finding",
+        "missing-population": "PASS — the sweep, timing and pytest-id numbers state their scope and the commits compared",
+        "deletion-first": "PASS — the new docstring sentences replace a wrong claim or describe delivered cancel behaviour; no station or contract text was added and nothing exceeds the intent"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "docs/loom/2026-12-27-package-suite-double-cancel/plan.md :: A4 positive: docstring-names-exception",
+          "text": "nitpick (non-blocking): The plan names a positive test for the docstring wording, but tests/test_run_package_tests.py has none. The wording was verified by reading, so the plan and the delivered tests disagree.",
+          "fix": "Change the plan entry to say the docstring is checked by reading, for example `A4 positive: docstring-names-exception (read at review)`. Do not add a test that pins the prose."
+        }
+      ],
+      "notes": [
+        "Previous findings: the incorrect-fact nit on the acceptance report is fixed in faaf6fca9; none dismissed. The two PASS_WITH_NOTES scores in my earlier output were a scoring error, since each rested on a single nit.",
+        "Checked at c30110e82, and unaffected by the report-only commit since: tests/test_run_package_tests.py gave 35 passed; the CI workflows use --only, as the plan says; no other document found describes the runner's cancel behaviour wrongly. Not re-run: the tester's signal sweep, base-commit timings and the 4355/4362 collection counts.",
+        "The evidence file discloses one untested case: a cancel before the signal handlers are installed. No test has started and no failure is known then, so it does not contradict the Acceptance lines."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "scripts/run_package_tests.py, _run_every_group, signal registration loop",
+      "text": "tests (non-blocking): two mutants survive the 10 selected signal, interrupt and failure-list tests: removing SIGHUP from the handled signals, and dropping the SIG_IGN check so ignored signals are handled. Both behaviours predate this change and worked when run: SIGHUP gave exit 129 with the full list, and an ignored SIGINT stayed ignored. This is a coverage gap, not a defect.",
+      "fix": "None needed for this change. If wanted, add signal.SIGHUP to the parameters of test_interrupted_full_run_leaves_no_test_process, which adds no lines."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "0e7ad6cc969183e04d6448638de4c2d378123cc4",
+  "tested_commit": "74a2db3137cd8188c25733412930224922d6a32c",
+  "reviewed_commit": "faaf6fca9256bd9fe8b57c39d792e113d6437768",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "not_verified"
+    }
+  ]
+}
