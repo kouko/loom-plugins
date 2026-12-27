@@ -13,7 +13,7 @@ Tried on 2026-12-27, in a clean copy of the project at 74a2db3137cd8188c25733412
 | 4 | 執行程式的說明寫明：Mermaid 套件安裝失敗時，會略過需要它的兩個檢查。 | works | 說明已寫明這個例外，對應的測試也確認程式確實這樣做。 | — |
 | 5 | 完整 package 測試和 CI 通過，既有測試沒有刪除或放寬。 | not verified | 既有的 4355 個 pytest 測試都還在，另外新增 7 個，沒有放寬；完整 package 測試已通過。GitHub CI 要等 PR 開啟才會執行，所以還沒驗證。 | — |
 
-第 1 到 4 條也各有自動測試，我只執行了這個程式自己的測試檔，35 個全部通過。這些測試也屬於 the automated test suite, which runs before the change is accepted and blocks it on failure。
+第 1 到 3 條各有自動測試；第 4 條的說明文字由我直接閱讀確認，自動測試只確認它描述的行為。我只執行了這個程式自己的測試檔，35 個全部通過。這些測試也屬於 the automated test suite, which runs before the change is accepted and blocks it on failure。
 
 ## 對你既有的資料做了什麼
 
