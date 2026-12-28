@@ -1,0 +1,130 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-28-align-agent-instructions",
+  "content_digest": "fcb52ed20d8b7d53bf8877d24139e03ac98ff3a5",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "8dbfca7bc1ca1c6adfa7260b6169554b6d011fa6",
+        "ran_at": "2026-12-28T05:31:22.205262+00:00",
+        "content_digest": "fcb52ed20d8b7d53bf8877d24139e03ac98ff3a5"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Attacks on the asking rule, role paths, dead-link check and skill-retro sizing found only two nits: a citation form no role uses today and a narrow margin in an approximate prose limit; neither is a behaviour defect that earns a case. Both were fixed afterwards."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code-1",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "e95c84d3b0b74801301dff30b78795f5abb771be",
+      "review_target_sha": "855a4797902e6f7c4630d8bb36f88f397a684645",
+      "dimension_scores": {
+        "security": "PASS — privacy-scan.py changes only comments, and both fail-closed BLOCK conditions in privacy-judge-spec.md are intact",
+        "architecture": "PASS — the wider dead-link check is a private helper behind the existing find_broken_crossrefs entry",
+        "correctness": "PASS — role files resolve against the plugin root, and the hook output, token ratio, price and size limit match the intent",
+        "naming": "PASS",
+        "tests": "PASS — I ran every changed test file and all passed with none skipped; one prose-pin nit below",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — manifests, CHANGELOGs, READMEs and pin tests agree on 3.135.0, 2.42.1 and 5.49.0; one leftover count claim is a nit below",
+        "external-surface-grounding": "PASS — I fetched the cited models overview page: claude-sonnet-5-6, $2 per input MTok, 1M context, roughly 2.5M Unicode characters per 1M tokens",
+        "principles-conformance": "PASS — the new ask cases stay in consequence form and never require reading code, as non-negotiable 1 demands",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — the privacy-scan.py shortcut keeps its ceiling and upgrade path after its dead reference was removed",
+        "deletion-first": "PASS — one ratio constant and one small estimate function used by the preview and the limit test; no new flag, config or blocking script"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-design/.codex-plugin/plugin.json:35",
+          "text": "issue (non-blocking): The shipped Codex description still calls decision point 1 'the first of the three the user ever answers'. That is the fixed-count claim this change removes from the hook and READMEs. Acceptance 1 names only those two surfaces, and no agent acts on this text.",
+          "fix": "Change the phrase in longDescription to 'the first of the three planned decision points', then run `python3 scripts/sync_codex_manifests.py --all` and confirm the wording survives."
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_agent_model_frontmatter.py:81-92",
+          "text": "issue (non-blocking): test_only_the_three_writing_roles_carry_the_edit_tool_rule pins prose by plain substring. It has no negation rejection and no synthetic affirmative and negated samples, which tests standard section 5 requires. A negated edit rule in a role file would still pass.",
+          "fix": "Use the existing `affirms` helper from loom-code/scripts/prose_pin.py for the edit-tool rule and the reviewer's 'Only read and search' rule. Add one accepted and one rejected synthetic sample for each, inside this same test."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-skill-2",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "e95c84d3b0b74801301dff30b78795f5abb771be",
+      "review_target_sha": "855a4797902e6f7c4630d8bb36f88f397a684645",
+      "dimension_scores": {
+        "omission": "PASS — every plugin path cited in the four role files falls under a prefix that file defines; `<loom-code>` and `<plugin-root>` are defined where used; all eight Acceptance lines have delivered text",
+        "ambiguity": "PASS — the session-start text gives three ask cases and a default for everything else; the only finding is a nit on the skill-retro size reserve",
+        "inconsistency": "PASS — the ask rule agrees with one-way-door.md, confirm-intent.md, write-plan step 4 and seven READMEs in three languages; both parallel-dispatch lists name the same exceptions; the fail-closed privacy conditions keep their direction against the base",
+        "incorrect-fact": "PASS — model id claude-sonnet-5-6, $2 per input MTok, the 1M window and 2.5M characters per 1M tokens match the official models page I opened; the cross-reference and citation checkers both report OK",
+        "missing-population": "PASS — the new ratio, limit and price each name their unit and source, and estimates are labelled approximate",
+        "user-judgment-leak": "PASS — questions stay limited to outcomes, authorization and station-required asks, phrased as consequences; replacing a confirmed choice needs new facts",
+        "deletion-first": "PASS — the new root paragraphs and ask cases answer failures named in the intent, and the rest of the prose change is mostly removal"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-workflow/skills/skill-retro/SKILL.md:18",
+          "text": "suggestion (non-blocking): The 2,400,000-character limit leaves about 40K estimated tokens for the prompt and output, but a dispatched general-purpose agent also spends window on its host system prompt, tool definitions and permitted source reads. Because the ratio is only approximate, a session just under the limit could still overflow.",
+          "fix": "Lower the limit to 2,250,000 characters (an estimated 900K tokens), update the test that ties the limit to the ratio and the CHANGELOG figure, and say the reserve also covers host overhead and source reads."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "48d90f75a3fe2485eff87b0e589b4a032ee869aa",
+  "tested_commit": "8dbfca7b",
+  "reviewed_commit": "855a4797902e6f7c4630d8bb36f88f397a684645",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}
