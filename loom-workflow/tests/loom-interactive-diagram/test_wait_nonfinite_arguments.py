@@ -26,7 +26,7 @@ def test_wait_nonfinite_rejected(tmp_path, option, value):
             [sys.executable, str(SCRIPT), str(diagram), option, value],
             text=True,
             capture_output=True,
-            timeout=0.5,
+            timeout=45,  # hang guard only: it includes Python startup
         )
     except subprocess.TimeoutExpired:
         pytest.fail(f"{option}={value} left the waiter running")

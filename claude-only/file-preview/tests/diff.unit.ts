@@ -7,6 +7,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { capRows, layoutDiff, loadDiff, type DiffResult, type DiffRow, type RunFn } from '../hooks/diff.ts'
 
+// Ignore the caller's git environment and config: an inherited GIT_DIR would
+// send the real-git test's writes into the caller's repository.
+for (const name of Object.keys(process.env)) if (name.startsWith('GIT_')) delete process.env[name]
+Object.assign(process.env, { GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' })
+
 describe('loadDiff', () => {
   // A5 positive: hunk with context, -2 lines, +3 lines → rows include 'replace' pairs and 'add'-only row
   test('hunks-aligned-left-right: parses diff with context, removals, additions', async () => {

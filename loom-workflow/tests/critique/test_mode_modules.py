@@ -49,7 +49,9 @@ def policy_mentions(skill, mode):
     for line in (skill / "SKILL.md").read_text().splitlines():
         if line.startswith("#"):
             section = line
-        if re.search(r"`" + mode + r"`|mode: " + mode + r"\b", line):
+        # A description may name the mode in any wording; the body marks it as code.
+        named = r"\b" + mode if section == "frontmatter" else r"`" + mode + r"`|mode: " + mode + r"\b"
+        if re.search(named, line):
             found.add(section)
     return found
 
@@ -58,11 +60,11 @@ def retire_policy(skill, mode):
     """Clean shared policy in a retirement fixture, leaving the sibling intact."""
     entry = skill / "SKILL.md"
     text = entry.read_text()
-    old_description = "Judge proposals (mode: proposal) or simplify a change (mode: complexity)."
-    description = ("Simplify a change (mode: complexity)." if mode == "proposal"
-                   else "Judge proposals (mode: proposal).")
-    assert text.count(old_description) == 1
-    text = text.replace(old_description, description)
+    sibling = "complexity" if mode == "proposal" else "proposal"
+    # Replace the whole description, so its wording can change freely.
+    text, replaced = re.subn(r"^description: \|\n(?:  .*\n)+",
+                             f"description: |\n  Critique (mode: {sibling}).\n", text, flags=re.M)
+    assert replaced == 1
     # The selection list and combined sequencing are public policy, not mode rules.
     text = "\n".join(line for line in text.split("\n") if f"| `{mode}` |" not in line)
     start = text.index("Run only the mode the caller names.")
@@ -159,7 +161,8 @@ def test_locate_actual_rule_rejects_entry_leak(tmp_path):
     copied = copy_skill(tmp_path)
     entry = copied / "SKILL.md"
     original = entry.read_text()
-    rule = (copied / routes(copied)["complexity"]).read_text().split("\n\n")[1]
+    procedure = (copied / routes(copied)["complexity"]).read_text()
+    rule = next(p for p in procedure.split("\n\n") if p.strip() and not p.startswith(("#", "```")))
     assert rule not in original
     entry.write_text(original + "\n\n" + rule)
     assert entry.read_text() != original

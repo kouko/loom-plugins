@@ -13,8 +13,8 @@
 #   3. an explicit fail-closed -> BLOCK branch (not an emergent default)
 #   4. the compose-commit-only quality_note advisory (non-blocking)
 #
-# Assertions scope to a measured neighborhood around the gate's anchor
-# string, per docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md
+# Assertions scope to the text from each anchor to the end of its section,
+# per docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md
 # — a whole-file substring check goes false-green when a generic phrase
 # pre-exists elsewhere in the file.
 #
@@ -31,19 +31,8 @@ FAIL_COUNT=0
 pass() { echo "PASS — $1"; PASS_COUNT=$((PASS_COUNT + 1)); }
 fail() { echo "FAIL — $1"; FAIL_COUNT=$((FAIL_COUNT + 1)); }
 
-# Extract N lines starting at the line matching anchor $1 (fixed-string),
-# joined into one space-separated string so a markdown line-wrap can't
-# split a phrase in a way that hides it from a substring check.
-window_after() {
-  local anchor="$1" n="$2" file="$3"
-  local start
-  start="$(grep -Fn "$anchor" "$file" | head -1 | cut -d: -f1)"
-  if [ -z "$start" ]; then
-    echo ""
-    return
-  fi
-  sed -n "${start},$((start + n))p" "$file" | tr '\n' ' '
-}
+source "$(dirname "$0")/section_after.sh" \
+  || { echo "FAIL — cannot load section_after.sh"; exit 1; }
 
 # -------------------------------------------------------------------------
 # Check 0 — the file exists at all.
@@ -63,7 +52,7 @@ fi
 # Check 1 — the privacy gate neighborhood exists and runs the layer-1
 # deterministic scan (scripts/privacy-scan.py) as the first check.
 
-WIN="$(window_after "Privacy gate (fail-closed)" 30 "$COMPOSE_COMMIT_MD")"
+WIN="$(section_after "Privacy gate (fail-closed)" "$COMPOSE_COMMIT_MD")"
 if [ -z "$WIN" ]; then
   fail "anchor 'Privacy gate (fail-closed)' not found in compose-commit.md"
 elif ! echo "$WIN" | grep -qF "privacy-scan.py"; then
@@ -109,7 +98,7 @@ fi
 # Check 4 — the compose-commit-ONLY quality_note advisory: non-blocking,
 # never escalates, points at the same SSOT spec.
 
-WIN_Q="$(window_after "Quality advisory" 15 "$COMPOSE_COMMIT_MD")"
+WIN_Q="$(section_after "Quality advisory" "$COMPOSE_COMMIT_MD")"
 if [ -z "$WIN_Q" ]; then
   fail "anchor 'Quality advisory' not found in compose-commit.md"
 elif ! echo "$WIN_Q" | grep -qiF "quality_note"; then

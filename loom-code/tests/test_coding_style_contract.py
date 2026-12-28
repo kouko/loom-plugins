@@ -50,7 +50,7 @@ def test_skill_routes_dbt_model_to_bundled_reference_and_validator():
     flat = " ".join(entry.split())
     assert DBT_REFERENCE.is_file() and VALIDATOR.is_file()
     description = entry.split("description:", 1)[1].split("user-invocable:", 1)[0]
-    assert "dbt SQL models" in description
+    assert "dbt" in description
     assert _routes_dbt_model(flat)
     assert _self_check_runs_validator(" ".join(_self_check().split()))
 

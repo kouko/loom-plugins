@@ -56,7 +56,7 @@ def test_ship_risk_placeholder_cites_agent_decided_doors() -> None:
 def _door_criteria(text: str) -> tuple[str, str]:
     """The definition sentence and the five-class section."""
     head, _, rest = text.partition("\n## The five classes\n")
-    return head.split("\n\n", 1)[1].splitlines()[0], rest.split("\n## ", 1)[0].strip()
+    return next(s for s in head.splitlines() if s.startswith("A one-way door is")), rest.split("\n## ", 1)[0].strip()
 
 
 def test_ship_bundles_current_risk_guidance():

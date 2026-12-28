@@ -18,6 +18,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import external_review  # noqa: E402
 from loom_checker import reviewers  # noqa: E402
+from test_external_review import HANG_GUARD, start_limit_when_ready  # noqa: E402
 
 
 def test_outside_receipt_preserves_optional_swift_mapping() -> None:
@@ -106,13 +107,13 @@ def test_codex_app_server_descendant_holds_stdout_times_out(tmp_path):
     """A codex whose child keeps stdout open must still time out promptly."""
     fake = tmp_path / "bin" / "codex"
     fake.parent.mkdir()
-    fake.write_text("#!/bin/sh\nsleep 30 &\nsleep 30\n")
+    fake.write_text("#!/bin/sh\nsleep 60 &\nsleep 60\n")
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     env = dict(os.environ, PATH=f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
     try:
         out = subprocess.run([sys.executable, "-c", DRIVER, str(SCRIPTS)],
                              env=env, cwd=tmp_path, capture_output=True,
-                             text=True, timeout=10)
+                             text=True, timeout=45)  # below the fake's 60 s
     except subprocess.TimeoutExpired:
         raise AssertionError("discovery hung past its 2s timeout")
     assert json.loads(out.stdout)["reason"] == "discovery-timeout: 2s", out
@@ -122,33 +123,35 @@ def test_unreadPromptOverPipeBuffer_timesOutAtLimit(tmp_path, monkeypatch):
     """A CLI that never reads the review prompt must still stop at the limit.
 
     The prompt (1 MiB) exceeds the pipe buffer, so writing it blocks until
-    the child reads or exits. The fake answers the probe, then sleeps 60 s
-    without reading the remaining review prompt; the review limit is 6 s,
-    leaving margin for the measured ~2.8s cold Python startup.
+    the child reads or exits. The fake answers its first run, the probe;
+    its second run, the review, sleeps 60 s without reading anything.
     """
     import io
     import time
     fake = tmp_path / "bin" / "claude"
     started = tmp_path / "review-started"
     fake.parent.mkdir()
+    probed = tmp_path / "probed"
     fake.write_text(
         f"#!{sys.executable}\nimport json, os, sys, time\n"
-        "if b'single word ok' in os.read(0, 4096):\n"
+        f"if not os.path.exists({str(probed)!r}):\n"
+        f"    open({str(probed)!r}, 'w').close()\n"
         "    print(json.dumps({'result': 'ok', 'modelUsage': {'claude-sonnet-4-5': {}}}))\n"
         "    sys.exit(0)\n"
         f"open({str(started)!r}, 'w').write(str(os.getpid()))\n"
         "time.sleep(60)\n")
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+    start_limit_when_ready(monkeypatch, started)
     out = io.StringIO()
     start = time.monotonic()
     external_review.main(
         ["--executor", "claude", "--model", "sonnet", "--effort", "high",
          "--family", "anthropic", "--scope", str(tmp_path),
-         "--probe-timeout-seconds", "5", "--review-timeout-seconds", "6"],
+         "--probe-timeout-seconds", "2", "--review-timeout-seconds", "3"],
         stdin=io.StringIO("x" * (1 << 20)), out=out)
-    assert json.loads(out.getvalue())["reason"] == "execution-timeout: 6s", out.getvalue()
+    assert json.loads(out.getvalue())["reason"] == "execution-timeout: 3s", out.getvalue()
     assert started.exists(), "review must reach the blocked-input branch before timing out"
     with pytest.raises(ProcessLookupError):
         os.kill(int(started.read_text()), 0)
-    assert time.monotonic() - start < 15
+    assert time.monotonic() - start < HANG_GUARD

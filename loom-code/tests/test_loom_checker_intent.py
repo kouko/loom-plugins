@@ -13,7 +13,6 @@ import sys
 from pathlib import Path
 
 CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "loom_checker.py"
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 INTENT_BODY = """
 ## Problem
@@ -378,18 +377,6 @@ def test_the_glob_set_in_use_is_printed(tmp_path: Path) -> None:
     assert "interface-surfaces" in result.stdout
     assert "**/cli/**" in result.stdout
     assert "manifest default" in result.stdout
-
-
-# --- the repo's own first v10 intent --------------------------------------
-
-
-def test_the_repos_own_intent_is_accepted(tmp_path: Path) -> None:
-    """Everything recomputed from the file itself passes. The only rule it
-    cannot satisfy is the commit-message half of needs-design-reason: the
-    commit that landed this intent predates the rule, and HEAD moves on."""
-    intent = REPO_ROOT / "docs/loom/intent/2026-09-02-simple-loom-flow.md"
-    result = run_checker("intent", str(intent), cwd=REPO_ROOT)
-    assert blocked_rules(result) <= {"intent.needs-design-reason"}, result.stderr
 
 
 # --- the base of the diff (W0-03 review fix 1) -----------------------------

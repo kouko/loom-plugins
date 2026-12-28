@@ -18,6 +18,13 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 PLUGIN = REPO / "loom-code"
 SSOT = PLUGIN / ".claude-plugin/plugin.json"
+# A version belongs to loom-code when only punctuation, a README link, the
+# marketplace name or a version word stands between the two; any other word
+# (`Python 3.12.1`) names something else.
+LABELLED_VERSION = re.compile(
+    r"loom-code(?:[\W_]|README|md|loom|version|v|to|at|バージョン|版本)*(\d+\.\d+\.\d+)",
+    re.IGNORECASE,
+)
 
 
 def _version(path: Path) -> str:
@@ -95,23 +102,8 @@ def test_no_readme_states_a_loom_code_version_other_than_the_manifest(
     text = (REPO / readme).read_text(encoding="utf-8")
     current = _version(SSOT)
     others = [
-        f"{readme}:{n}: {line.strip()}"
-        for n, line in enumerate(text.splitlines(), 1)
-        for found in re.findall(r"\b3\.\d+\.\d+\b", line)
-        if found != current
+        f"{readme}:{text.count(chr(10), 0, found.start(1)) + 1}: {found.group(1)}"
+        for found in LABELLED_VERSION.finditer(text)
+        if found.group(1) != current
     ]
     assert not others, others
-
-
-def test_contract_manifest_version_is_untouched_as_the_changelog_claims() -> None:
-    """The 3.7.3 entry asserts the contract manifest version stays 2.3.1. Read
-    the claim out of the changelog and check it against the file rather than
-    trusting the sentence."""
-    changelog = (PLUGIN / "CHANGELOG.md").read_text(encoding="utf-8")
-    entry = changelog.split("## [3.7.2]")[0]
-    claimed = re.search(r"contract manifest version stays (\d+\.\d+\.\d+)", entry)
-    assert claimed, "3.7.3 entry: no contract-manifest-version claim to check"
-    manifest = (PLUGIN / "contract/manifest.yaml").read_text(encoding="utf-8")
-    actual = re.search(r"^version: (\d+\.\d+\.\d+)", manifest, re.M)
-    assert actual, "loom-code/contract/manifest.yaml: no version line"
-    assert actual.group(1) == claimed.group(1)

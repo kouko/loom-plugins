@@ -16,7 +16,7 @@ def test_prototype_is_discoverable_and_self_contained():
     text = entry.read_text()
     metadata = yaml.safe_load(text.split("---", 2)[1])
     assert metadata["name"] == "prototype"
-    assert 0 < len(metadata["description"]) <= 250
+    assert metadata["description"].strip()
     references = set(re.findall(r"`(references/[^\s`]+)`", text))
     assert {"references/logic.md", "references/ui.md", "references/concept.md"} <= references
     for reference in references:

@@ -18,6 +18,8 @@
 
 set -u
 
+source "$(dirname "$0")/isolate_git.sh" || exit 1
+
 SCRIPT="$(cd "$(dirname "$0")/../skills/git-memory/scripts" && pwd)/memory-grep.sh"
 
 PASS_COUNT=0

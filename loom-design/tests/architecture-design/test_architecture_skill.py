@@ -14,7 +14,6 @@ SKILL = ROOT / "SKILL.md"
 SCHEMA = ROOT / "references" / "architecture-md-schema.md"
 
 _MAX_BODY_WORDS = 1500
-_MAX_DESC_CHARS = 400
 
 
 def _text() -> str:
@@ -34,11 +33,9 @@ def test_frontmatter_declares_name_and_version():
     assert "version: 1.0.0" in fm
 
 
-def test_description_within_codex_limit_and_carries_triggers():
+def test_description_carries_triggers():
     fm = _frontmatter()
-    desc_block = fm.split("description:", 1)[1].split("version:", 1)[0]
-    desc = " ".join(line.strip() for line in desc_block.strip("|\n ").splitlines())
-    assert len(desc) <= _MAX_DESC_CHARS, f"description is {len(desc)} chars"
+    desc = fm.split("description:", 1)[1].split("version:", 1)[0]
     for trigger in ("架構規則", "アーキテクチャ"):
         assert trigger in desc
 

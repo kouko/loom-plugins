@@ -34,11 +34,9 @@ def test_review_uses_one_computed_reviewer_floor_without_prose_allowlist() -> No
 
 
 def _station_skill(entry: Path) -> str:
-    text = entry.read_text(encoding="utf-8")
-    route = re.search(r"^Read `([^`]+)` for the station summary\.$", text, re.M)
-    if route:
-        text += (entry.parent / route.group(1)).read_text(encoding="utf-8")
-    return text
+    summary = entry.parent / "references/station-summary.md"
+    return entry.read_text(encoding="utf-8") + (
+        summary.read_text(encoding="utf-8") if summary.is_file() else "")
 
 
 def _design_skill(name: str) -> str:
@@ -61,7 +59,6 @@ def test_station_summaries_do_not_duplicate_reviewer_counts() -> None:
         assert "one in the small lane, two or more in the full lane" not in flat
     for tool in TOOL_SKILLS:
         flat = " ".join(_design_skill(tool).split())
-        assert "## Station summary" not in flat, tool
         assert "one in the small lane, two or more in the full lane" not in flat
 
 
@@ -168,19 +165,13 @@ def test_review_dispatches_nothing_for_skipped_steps() -> None:
     assert "## 3. Run blind and adversarial checks" not in (REVIEW_GUIDES / "acceptance.md").read_text()
 
 
-# One shared sentence for the step-list lines Ship builds itself; its example
-# is the checker's own mapping, so prose and code cannot drift apart.
-STEP_NAMES_SENTENCE = (
-    "In the `<steps>` of the `Skipped by instruction:` line, write "
-    "`acceptance-test` as `acceptance-test (independent acceptance testing)`; every other "
-    "step reads as recorded."
-)
-
-
-def test_ship_step_names_example_matches_the_checker_mapping() -> None:
-    examples = re.findall(r"write `([^`]+)` as `([^`]+)`", STEP_NAMES_SENTENCE)
-    assert dict(examples) == {
-        "acceptance-test": "acceptance-test (independent acceptance testing)"}
+def test_ship_explains_a_skipped_acceptance_test_in_plain_words() -> None:
+    rule = ("write", "`acceptance-test` as `acceptance-test (independent acceptance testing)`",
+            "`Skipped by instruction:`")
+    sample = f"In the {rule[2]} line, {rule[0]} {rule[1]}."
+    assert affirms(sample, *rule)
+    assert not affirms(sample.replace("write", "never write"), *rule)
+    assert affirms(SHIP_PROSE, *rule)
 
 
 def test_ship_renders_selection_disclosure_and_skipped_intent_decision() -> None:

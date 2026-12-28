@@ -12,10 +12,17 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
-## [2.42.1] — 2026-12-28 — The README says when you are asked
+## [2.42.2] — 2026-12-28 — The README says when you are asked
 
 - README only: it now describes three planned decision points, the first two in `loom-design`, instead of saying a change asks you three things.
 - It also names when else you are asked: a choice that changes your outcome, visible behaviour or a confirmed requirement is still open, or new facts would replace such a choice, even one you confirmed earlier; an action needs authorization you have not given; or the current station's procedure says to ask. The skills are unchanged.
+
+## [2.42.1] — 2026-12-28 — Tests no longer depend on your environment
+
+- Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings.
+- Repository-only: a check that compared a file with its own committed copy was removed, because it always passed once the file was committed.
+- Repository-only: a skill description can be reworded or made longer if it keeps its few trigger words and all descriptions together stay within the total limit, and the repeated checks of the station summary were merged into one.
+- The plugin's behaviour is unchanged.
 
 ## [2.42.0] — 2026-12-28 — The station summary no longer lets the agent omit acceptance testing
 

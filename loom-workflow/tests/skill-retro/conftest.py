@@ -14,6 +14,9 @@ Paired with `pytest.ini` in the same dir, which redirects `.pytest_cache/` to
 The tests live in loom-workflow/tests/skill-retro/, apart from the scripts
 they import by bare module name, so the skill's scripts directory goes on
 sys.path here.
+
+That `pytest.ini` also keeps the parent `conftest.py` from being loaded, so the
+session is isolated from the caller's environment here.
 """
 
 import shutil
@@ -22,6 +25,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "skills" / "skill-retro" / "scripts"))
+sys.path.append(str(Path(__file__).resolve().parents[3] / "loom-code" / "tests"))
+
+from isolated_environment import isolate  # noqa: E402
+
+isolate()
 
 
 def pytest_sessionfinish(session, exitstatus):  # noqa: ARG001  (pytest signature)

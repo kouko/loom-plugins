@@ -92,7 +92,8 @@ def test_artifact_schemas_declare_fields_and_templates(manifest):
 
 def test_markdown_templates_carry_declared_fields(manifest):
     """Every frontmatter field / section the schema declares appears in the
-    template; JSON keys and intent frontmatter must also be declared, so
+    template, a section with a placeholder to fill in; JSON keys and intent
+    frontmatter must also be declared, so
     template additions cannot silently escape the schema. Skips an
     artifact with no template file at all (`template: null` -- W0-01's
     acceptance-test-report and dispatch, which are prose rather than
@@ -105,6 +106,9 @@ def test_markdown_templates_carry_declared_fields(manifest):
         for f in schema.get("fields", []):
             key = f["name"]
             assert key in tmpl, f"{name}: field {key!r} not in template {schema['template']}"
+            if f["kind"] == "section":
+                section = re.search(rf"^## {re.escape(key)}\b.*?(?=^## |\Z)", tmpl, re.M | re.S)
+                assert section and re.search(r"<\w[^>]*>", section.group()), f"{name}: no placeholder under {key!r}"
         if schema["template"].endswith(".json"):
             actual = set(json.loads(tmpl))
             declared = {field["name"] for field in schema["fields"] if field["kind"] == "json"}

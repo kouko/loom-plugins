@@ -17,10 +17,10 @@ Claude Code-only mod, `file-preview`:
 
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
-| [`loom-design`](loom-design/README.md) | 2.42.1 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
+| [`loom-design`](loom-design/README.md) | 2.42.2 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
 | [`loom-code`](loom-code/README.md) | 3.135.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.49.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`second-opinion`](loom-workflow/skills/second-opinion/README.md)), editable diagrams for standalone or Loom discussions. |
-| [`file-preview`](claude-only/file-preview/README.md) | 0.2.5 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
+| [`file-preview`](claude-only/file-preview/README.md) | 0.2.6 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
 Each plugin keeps its own manifest, version, tests and changelog. Plugin
 links open its README; skill links below open the detailed usage guide.
@@ -95,7 +95,7 @@ acceptance. Existing maps remain readable history without migration or rewriting
 
 ## loom-design
 
-Version 2.42.1. Turns a rough idea into a confirmed intent and a risk-declared
+Version 2.42.2. Turns a rough idea into a confirmed intent and a risk-declared
 spec, and provides product-definition tools and optional design research and prototyping. Requires `loom-code` for
 planning onward; intent and spec work alone.
 
@@ -172,7 +172,7 @@ Old names: `retro` → `project-retro`; `distill-sessions` → `skill-retro`. Th
 
 ## file-preview
 
-Version 0.2.5. A standalone Claude Code mod, independent of the Loom flow and
+Version 0.2.6. A standalone Claude Code mod, independent of the Loom flow and
 of the other plugins: file paths in a reply's text and in file tool rows are
 clickable, with no separate link row, and clicking one previews the file
 beside the conversation in an English pane — Markdown rendered,

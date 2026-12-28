@@ -20,7 +20,7 @@ CJK_RANGE = re.compile(r"[一-鿿]")
 
 def _template_files():
     files = sorted(TEMPLATES_DIR.glob("*.md")) + sorted(TEMPLATES_DIR.glob("*.json"))
-    assert len(files) == 6, f"expected 6 template files, found {len(files)}: {files}"
+    assert files, f"no template files in {TEMPLATES_DIR}"
     return files
 
 

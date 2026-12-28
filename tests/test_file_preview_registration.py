@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from sync_codex_manifests import CLAUDE_ONLY  # noqa: E402
 
 PLUGIN = REPO / "claude-only/file-preview"
-CURRENT = "0.2.5"
+CURRENT = "0.2.6"
 SHARED = {"loom-code", "loom-design", "loom-workflow"}
 
 
@@ -75,5 +75,6 @@ def test_plugin_listed_and_versions_synchronized() -> None:
     root = (REPO / "README.md").read_text(encoding="utf-8")
     row = re.search(r"^\| \[`file-preview`\]\(claude-only/file-preview/README\.md\) \| (\d+\.\d+\.\d+) \|", root, re.M)
     assert row and row.group(1) == CURRENT
-    section = re.search(r"^## file-preview\n\nVersion (\d+\.\d+\.\d+)\.", root, re.M)
-    assert section and section.group(1) == CURRENT
+    section = root.split("\n## file-preview\n", 1)[1].split("\n## ", 1)[0]
+    line = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
+    assert line and line.group(1) == CURRENT

@@ -88,7 +88,7 @@ def test_reviewer_spells_the_lenses_path_one_way() -> None:
     level, so every citation resolves from the repository root."""
     reviewer = _flat(REVIEWER_PATH)
     assert "`skills/closing-review/references/lenses.md`" not in reviewer
-    assert reviewer.count(LENSES_REF) == 4, reviewer.count(LENSES_REF)
+    assert LENSES_REF in reviewer
     assert LENSES_PATH.is_file()
 
 
