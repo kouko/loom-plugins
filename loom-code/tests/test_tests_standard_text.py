@@ -36,6 +36,9 @@ MOVED_RULES = (
     "must confirm, before counting it as evidence, that the mutation landed",
     "must lie in the code, fixture or text the test covers",
     "and that the unmutated version passes",
+    "hardcoding mutable totals, unique-match counts, or single historical exceptions is a finding",
+    "Locking a full-text hash of a growing dataset in a unit test is a finding",
+    "A test coupled to ambient context",
 )
 # Every rule sentence, pinned whole: a count-only pin lets "is a finding"
 # flip to "is not a finding" unseen.
@@ -67,6 +70,15 @@ RULE_SENTENCES = (
     "Unnecessary helpers and harnesses are findings.",
     "A test of a test is a finding, except the synthetic self-tests §5 requires.",
     "The fix for any finding adds at most one test, extending an existing test first.",
+    "Logic tests use small fixed fixtures for exact outputs (the known-good literals in §2).",
+    "Tests over growing real datasets assert invariants or properties (such as referential "
+    "integrity, containment, or preventing unintended deletion), and hardcoding mutable totals, "
+    "unique-match counts, or single historical exceptions is a finding.",
+    "Snapshot tests lock small, stable contracts with volatile fields stripped.",
+    "Locking a full-text hash of a growing dataset in a unit test is a finding.",
+    "A test coupled to ambient context — real system clocks, time zones, local paths, "
+    "unisolated network, or shared mutable state across tests — is a finding.",
+    "Inject or isolate ambient context instead.",
 )
 # The mutation rule's sentences, pinned in §1, the section every pointer names.
 SECTION_1_SENTENCES = (
@@ -91,7 +103,8 @@ BASELINE_POINTER = (
 LENS_POINTER = (
     "every rule in the consulted `tests` standard — tests that cannot fail for the behaviour "
     "they name, tautological assertions, tests coupled to the implementation, module entry versus "
-    "internal-function tests, prose-pin tests, new tests against existing cases — is judged here, and a breach of it is a finding;"
+    "internal-function tests, prose-pin tests, new tests against existing cases, "
+    "tests coupled to mutable data or ambient context — is judged here, and a breach of it is a finding;"
 )
 
 
