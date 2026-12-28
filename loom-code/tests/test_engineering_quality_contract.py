@@ -227,7 +227,10 @@ def test_only_the_user_or_the_checker_exempts_acceptance_testing():
         "Run acceptance testing if behavior changes.",
     ):
         assert AGENT_OMISSION.search(omission), omission
-    assert not AGENT_OMISSION.search("Run acceptance testing unless the user's skip is recorded.")
+    permitted = ("fresh-context review and, unless the user skipped it or the checker exempts the change, "
+                 "independent acceptance testing;")
+    assert permitted in rule_prose(PLUGIN / "skills/closing-review/references/lenses.md")
+    assert not AGENT_OMISSION.search(permitted)
     surfaces = [repo / name for name in ("README.md", "PRINCIPLES.md", "AGENTS.md", "docs/loom/README.md")]
     for plugin in ("loom-code", "loom-design", "loom-workflow"):
         surfaces += (repo / plugin).glob("README*.md")
