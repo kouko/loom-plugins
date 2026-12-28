@@ -1,13 +1,14 @@
 # Fix brittle tests — acceptance test evidence
 
-Tried on 2026-12-28, in a clean copy of the project at e06b5641e.
+Tried on 2026-12-28, in a clean copy of the project at d33a633a8.
 
 Three fresh testers, none of whom changed the code, worked in fresh clones and
 throwaway repositories. `main` below is origin/main at e95c84d3b. Whole-inventory runs
 used `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`.
 
 Rounds: b4c0909d5 (all lines), e560822b2 (lines 4 to 7), d428f12d2 (lines 4, 5 and 7),
-e06b5641e (lines 1 to 3). The samples on main were run once, in the first round.
+e06b5641e (lines 1 to 3 in full), d33a633a8 (the one test file changed since, and line 7).
+The samples on main were run once, in the first round.
 
 ## 1. `GIT_DIR` 指向另一個 repo 時執行會建立暫存 repo 的測試，那個 repo 的 commit 和設定都不變。
 - How I tried it: at e06b5641e, every pytest session that the package runner lists, each folder with its own `pytest.ini` separately, plus `run_package_tests.py --loom-family --only workflow-shell`. `GIT_DIR` pointed at a decoy's `.git`, then at its `.git/worktrees/wt`. Commits, refs, config, status, worktree list and a SHA-256 of every file were compared.
@@ -91,3 +92,9 @@ e06b5641e (lines 1 to 3). The samples on main were run once, in the first round.
 - 4, 5: carried over — `git diff d428f12d2 e06b5641e` touches four change records, two changelogs, the isolation helper and its test, and the loom-herdr description test. For that test, two rewordings gave 27 passed, and a description that never names herdr failed.
 - 6: carried over — `git diff e560822b2 e06b5641e` is empty for the wait and time-limit tests and the programs under test.
 - 7: carried over — no further check was removed or loosened; both loom-herdr rows match the test. The tester found one wrong phrase in the handoff row of the trigger-word table; it was corrected afterwards.
+
+## Re-run on 2026-12-28, at d33a633a8
+- 1, 2, 3: re-tested — only `loom-code/tests/test_isolated_environment.py`, the one test file changed since e06b5641e: 11 passed in the baseline and in each of the six environments, 0 outcomes differing, 0 decoy files changed, signer and hooks called 0 times. It also gave 11 passed with the machine's default Python 3.12.11 (conda). The full-scope numbers in sections 1 to 3 are from e06b5641e; `git diff e06b5641e d33a633a8` changes no isolation code, `conftest.py`, shell test, script or other test.
+- 4, 5, 6: carried over — the same diff touches only change records and that test file.
+- 7: re-tested — the edited passages of `changed-tests.md` match: seven shell tests load `section_after.sh`, the six named `conftest.py` files are the ones that call `isolate()`, and the handoff row again lists what the tests require.
+- Not verified by the tester: pytest installed only with `pip install --user`. The implementer ran that case: 11 passed.
