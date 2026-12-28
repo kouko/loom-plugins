@@ -399,9 +399,9 @@ def test_no_check_breaks_when_kinds_are_edited_added_and_removed(
     for kind in unrouted_types():
         _add_kind(folder, kind, f"{RECIPE_STEM}{kind}.md", added_recipe(kind))
 
-    # The copy has no `.git`, and some of these checks list the tracked files.
-    git_dir = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT,
-                             capture_output=True, text=True, check=True).stdout.strip()
+    # Some of these checks list the tracked files, so the copy is a repository.
+    for command in (["init", "-q"], ["add", "."]):
+        subprocess.run(["git", *command], cwd=tmp_path, check=True, capture_output=True)
     targets = [*sorted(tests.glob("test_adversary_*.py")),
                *(tests / name for name in ("test_build_mechanical_checks.py",
                                            "test_review_convergence_contract.py",
@@ -411,6 +411,6 @@ def test_no_check_breaks_when_kinds_are_edited_added_and_removed(
         [sys.executable, "-m", "pytest", "-q", "-rfE", "-p", "no:cacheprovider",
          "-k", f"not {request.node.originalname}", *map(str, targets)],
         cwd=tmp_path, capture_output=True, text=True, timeout=300,
-        env={**os.environ, "GIT_DIR": git_dir, "PYTHONDONTWRITEBYTECODE": "1"},
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     assert run.returncode == 0, run.stdout + run.stderr

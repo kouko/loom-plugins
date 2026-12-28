@@ -1,0 +1,83 @@
+"""Every pytest session ignores the caller's git, Loom and zsh settings.
+
+pytest does not load a parent `conftest.py` for a folder that has its own
+`pytest.ini`, so each folder holding either file is started as its own session.
+A probe test runs there, in a copy that holds only those files and the shared
+module, under settings that would break it or redirect its commit.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+TEST_ROOTS = ("tests", "loom-code/tests", "loom-design/tests", "loom-workflow/tests")
+SETUP_FILES = sorted(
+    path.relative_to(ROOT)
+    for root in TEST_ROOTS for name in ("conftest.py", "pytest.ini")
+    for path in (ROOT / root).rglob(name) if "node_modules" not in path.parts
+)
+SESSION_FOLDERS = sorted({path.parent.as_posix() for path in SETUP_FILES} | set(TEST_ROOTS))
+
+PROBE = '''
+import os
+import subprocess
+
+
+def test_probe(tmp_path):
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    git("init")
+    git("config", "user.name", "Probe")
+    git("config", "user.email", "probe@example.invalid")
+    git("commit", "--allow-empty", "-m", "probe")
+    assert git("branch", "--show-current") == "main"
+    zsh_or_loom = {"LOOM_CODE_MODE", "XDG_CONFIG_HOME", "ZDOTDIR"}
+    assert not [k for k in os.environ if k.startswith("GIT_") or k in zsh_or_loom]
+    assert os.listdir(os.environ["HOME"]) == [".gitconfig"]
+'''
+
+
+def _files(folder: Path) -> dict[str, bytes]:
+    return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("folder", SESSION_FOLDERS)
+def test_session_ignores_and_never_writes_to_the_callers_setup(folder: str, tmp_path: Path) -> None:
+    copy = tmp_path / "copy"
+    for relative in [*SETUP_FILES, Path("loom-code/tests/isolated_environment.py")]:
+        (copy / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / relative, copy / relative)
+    (copy / folder / "test_probe.py").write_text(PROBE, encoding="utf-8")
+
+    other = tmp_path / "other"
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    before = _files(other)
+
+    home = tmp_path / "home"
+    (home / "hooks").mkdir(parents=True)
+    hook = home / "hooks" / "pre-commit"
+    hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    hook.chmod(0o755)
+    settings = home / ".gitconfig"
+    settings.write_text(
+        "[init]\n\tdefaultBranch = other\n[commit]\n\tgpgSign = true\n"
+        f"[gpg]\n\tprogram = /usr/bin/false\n[core]\n\thooksPath = {hook.parent}\n",
+        encoding="utf-8")
+
+    run = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"{folder}/test_probe.py"],
+        cwd=copy, capture_output=True, text=True, timeout=120,
+        env={**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home), "ZDOTDIR": str(home),
+             "GIT_CONFIG_GLOBAL": str(settings), "GIT_DIR": str(other / ".git"),
+             "LOOM_CODE_MODE": "off"},
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert _files(other) == before
