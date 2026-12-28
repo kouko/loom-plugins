@@ -1,33 +1,34 @@
 # Fix brittle tests — acceptance test evidence
 
-Tried on 2026-12-28, in a clean copy of the project at d428f12d2.
+Tried on 2026-12-28, in a clean copy of the project at e06b5641e.
 
 Three fresh testers, none of whom changed the code, worked in fresh clones and
 throwaway repositories. `main` below is origin/main at e95c84d3b. Whole-inventory runs
 used `uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q`.
 
-Rounds: b4c0909d5 (all lines), e560822b2 (lines 4 to 7), d428f12d2 (lines 4, 5 and 7).
+Rounds: b4c0909d5 (all lines), e560822b2 (lines 4 to 7), d428f12d2 (lines 4, 5 and 7),
+e06b5641e (lines 1 to 3). The samples on main were run once, in the first round.
 
 ## 1. `GIT_DIR` 指向另一個 repo 時執行會建立暫存 repo 的測試，那個 repo 的 commit 和設定都不變。
-- How I tried it: at b4c0909d5, every pytest session that the package runner lists, each folder with its own `pytest.ini` separately, plus `run_package_tests.py --loom-family --only workflow-shell`. `GIT_DIR` pointed at a decoy's `.git`, then at its `.git/worktrees/wt`. Commits, refs, config, status, worktree list and a SHA-256 of every file were compared.
+- How I tried it: at e06b5641e, every pytest session that the package runner lists, each folder with its own `pytest.ini` separately, plus `run_package_tests.py --loom-family --only workflow-shell`. `GIT_DIR` pointed at a decoy's `.git`, then at its `.git/worktrees/wt`. Commits, refs, config, status, worktree list and a SHA-256 of every file were compared.
 - What came back:
 
 | Environment | pytest | Shell group | Outcomes differing | Decoy files changed |
 |---|---|---|---|---|
-| baseline | 4379 passed, 8 skipped | exit 0 | n/a | 0 |
-| `GIT_DIR` normal | 4379 passed, 8 skipped | exit 0 | 0 | 0 |
-| `GIT_DIR` linked worktree | 4379 passed, 8 skipped | exit 0 | 0 | 0 |
+| baseline | 4377 passed, 8 skipped | exit 0 | n/a | 0 |
+| `GIT_DIR` normal | 4377 passed, 8 skipped | exit 0 | 0 | 0 |
+| `GIT_DIR` linked worktree | 4377 passed, 8 skipped | exit 0 | 0 | 0 |
 
 - Evidence: on main, a sample changed 350 and 347 decoy files (commits 1 to 152 and 1 to 146) and left `user.name=Test Harness` in its config. `test-agy-validate-skill-folder.sh` exited 0 there while it set `core.bare=true`.
 
 ## 2. 使用者啟用了無法使用的 commit 簽章，或設定了會拒絕 commit 的全域 git hook 時，測試結果和沒有這些設定時相同。
-- How I tried it: the same scope at b4c0909d5, with a `HOME` that sets `commit.gpgSign`, `tag.gpgSign` and a signer that exits 1, then one with `core.hooksPath` whose `pre-commit` and `commit-msg` exit 1.
-- What came back: 4379 passed, 8 skipped and shell exit 0 in both; 0 outcomes differ from the baseline, test by test; the signer and the hooks were called 0 times.
+- How I tried it: the same scope at e06b5641e, with a `HOME` that sets `commit.gpgSign`, `tag.gpgSign` and a signer that exits 1, then one with `core.hooksPath` whose `pre-commit` and `commit-msg` exit 1.
+- What came back: 4377 passed, 8 skipped and shell exit 0 in both; 0 outcomes differ from the baseline, test by test; the signer and the hooks were called 0 times.
 - Evidence: on main, the same sample gave 248 failed and 27 errors in each case, with 285 signer calls and 286 hook calls.
 
 ## 3. 環境中有 `LOOM_CODE_MODE=off` 或 `GIT_CONFIG_GLOBAL` 時，測試結果和沒有這些設定時相同。
-- How I tried it: the same scope at b4c0909d5, with each variable set in turn.
-- What came back: 4379 passed, 8 skipped and shell exit 0 in both; 0 outcomes differ.
+- How I tried it: the same scope at e06b5641e, with each variable set in turn.
+- What came back: 4377 passed, 8 skipped and shell exit 0 in both; 0 outcomes differ.
 - Evidence: on main, 15 and 99 sampled tests failed.
 - Not tested: signing or hooks set in `/etc/gitconfig`, the `local/` test folders and the Mermaid group.
 
@@ -83,3 +84,10 @@ Rounds: b4c0909d5 (all lines), e560822b2 (lines 4 to 7), d428f12d2 (lines 4, 5 a
 - 5: re-tested — `works`, as in section 5.
 - 6: carried over — `git diff e560822b2 d428f12d2` is empty for the wait and time-limit tests, the shared test setup and the programs under test.
 - 7: re-tested — `works`, as in section 7.
+
+## Re-run on 2026-12-28, at e06b5641e
+- 1, 2, 3: re-tested — `works`, as in sections 1 to 3. The isolation had changed: it now keeps the per-user Python folder. The first run at b4c0909d5 was also `works`, with 4379 passed, 8 skipped and 0 outcomes differing.
+- Per-user packages: with a Python 3.12.11 outside a virtual environment and a throwaway `HOME` that held a one-line package, a child Python imported it in all 6 sessions tried; at d428f12d2 all 6 failed. The folder's paths, times and SHA-256 were unchanged.
+- 4, 5: carried over — `git diff d428f12d2 e06b5641e` touches four change records, two changelogs, the isolation helper and its test, and the loom-herdr description test. For that test, two rewordings gave 27 passed, and a description that never names herdr failed.
+- 6: carried over — `git diff e560822b2 e06b5641e` is empty for the wait and time-limit tests and the programs under test.
+- 7: carried over — no further check was removed or loosened; both loom-herdr rows match the test. The tester found one wrong phrase in the handoff row of the trigger-word table; it was corrected afterwards.

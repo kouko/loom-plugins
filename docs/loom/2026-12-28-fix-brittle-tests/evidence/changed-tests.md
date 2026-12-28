@@ -162,7 +162,7 @@ descriptions with neutral text and reading every test that then failed.
 | `architecture-design` | "架構規則", "アーキテクチャ" |
 | `design-system` | "視覺設計系統", "デザインシステム" |
 | `critique` | "proposal", "complexity" |
-| `handoff` | "handoff", "recap-state", "in-session", and "wrap up", "save state" or "pick up where we left off" |
+| `handoff` | "handoff", "recap-state", "in-session", and "wrap up" or "save state" |
 | `loom-herdr` | one sentence with "herdr" and "only" or "explicitly"; and one sentence with "not", "background", "parallel" and "delegat" |
 | `loom-interactive-diagram` | "diagram", "saved", "draw.io" |
 | `loom-memory` | "your own memory" |
