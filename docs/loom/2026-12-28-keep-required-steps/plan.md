@@ -1,5 +1,5 @@
 # Keep required steps — plan
-intent: 2026-12-28-keep-required-steps@0f0639ffe
+intent: 2026-12-28-keep-required-steps@d00aea0b4
 charter: 1.1
 
 ## Current State Evidence
@@ -49,11 +49,12 @@ charter: 1.1
 
 ## Questions asked
 ① — what — "第 1 項要選 A、B 還是 C？" — answer: "a"
+① — consequence — "第 4 項要改成哪一種？A 接受晚一次，B 每次呼叫都附簡短提醒，C 這次不做" — answer: "Ａ"
 
 ## Risks
 1. user-decided — the agent may never omit acceptance testing on its own; a recorded user skip or the existing narrow rule are the only exceptions.
 2. user-decided — merge without another question when every check passes and every Acceptance line works; stop and ask otherwise.
-3. The agy text is a reminder only. Whether agy writes the checkpoint before or after calling the hook is unverified; if after, the text arrives one model call later.
+3. user-decided — Acceptance 4 now says second model call at the latest: live agy 1.6.4 called the hook before writing the checkpoint. W1-02 code, tests and retry counts carry over; no review round had started.
 4. In-progress changes without a report will be refused at their next finalization; existing attestations stay valid.
 5. The new refusal runs after the `finalize.delta` return, because an unreadable delta makes every step look skipped.
 user-decided — second-vendor selection-confirmed: gemini
