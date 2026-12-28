@@ -15,9 +15,9 @@ The cases this module makes:
   its own row rather than being absent, and a row naming a file that is not
   there is caught;
 - no-file-hand-lists-a-recipe (A5 boundary): nothing outside the kind's
-  routing row, the recipe, its own test module and the change records writes
-  the name of any kind's recipe or of its test module, routed or not, so a
-  kind's removal leaves no reference behind;
+  routing row, the recipe, its own test module, the change records and the
+  changelogs writes the name of any kind's recipe or of its test module, routed
+  or not, so a kind's removal leaves no reference behind;
 - no-check-depends-on-todays-kinds (A3, A4, A5): no text scan sees a count of
   the recipes or a pin written as a pattern, so the checks that read the
   recipes also run on a copy whose kinds were edited, added and removed.
@@ -351,8 +351,8 @@ def test_no_new_file_hand_lists_a_routed_recipe() -> None:
     A file that writes one would be left dangling by that kind's removal. The
     removal rewrites the kind's routing row and deletes the recipe with its
     own test file, and `docs/loom/` records where a rule lived at a commit
-    already made. Everywhere else the count is zero, in the protocol's prose
-    and the other recipes too.
+    already made, as a CHANGELOG.md does. Everywhere else the count is zero, in
+    the protocol's prose and the other recipes too.
     """
     routed = routed_recipes()
     assert routed, "the routing table names no recipe file"
@@ -365,7 +365,8 @@ def test_no_new_file_hand_lists_a_routed_recipe() -> None:
         protocol = str(PROTOCOL.relative_to(ROOT))
         for kind in routed.get(recipe, ()):
             texts[protocol] = texts[protocol].replace(f"| `{kind}` | [`{recipe}`]({recipe}) |", "")
-        hand_listing |= {rel for rel, text in texts.items() if recipe in text or own_test in text}
+        hand_listing |= {rel for rel, text in texts.items()
+                         if Path(rel).name != "CHANGELOG.md" and (recipe in text or own_test in text)}
     assert hand_listing == set(), sorted(hand_listing)
 
 
