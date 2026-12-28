@@ -222,6 +222,10 @@ def test_loom_change_goal_lists_stations_in_order() -> None:
         == LOOM_STATIONS_IN_ORDER
     )
     assert "`Outcome`" in section and "`Verification`" in section
+    # An unconfirmed product spec changes what both fields say, not only the end.
+    unconfirmed = section.split("\n\n")[3]
+    assert "`kind: product`" in unconfirmed
+    assert "`Outcome`" in unconfirmed and "`Verification`" in unconfirmed
 
 
 def test_loom_steps_stay_conditional() -> None:

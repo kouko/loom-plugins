@@ -79,10 +79,10 @@ step's evidence in the conversation:
    then the reviewers' verdicts, then the attestation result.
 5. `loom-code:ship` — the PR's URL, state and check results.
 
-When a `kind: product` change needs a spec the user has not confirmed yet, the
-goal instead ends once the spec's confirmation question is posted in the
-conversation, and lists no later step, because a goal cannot depend on a
-person answering.
+While a `kind: product` change needs a spec the user has not confirmed,
+`Outcome` adds that the run completes once the spec's confirmation question is
+posted. `Verification` still lists the later steps, marked as following the
+user's answer, so the goal does not depend on it.
 
 Find where the change stands from the repository — the spec, retained plan,
 commits, acceptance test report, attestation and PR — not from memory. List a step
