@@ -5,7 +5,7 @@ Signal[] (from friction_signals.py), groups by target Skill invocation
 glob, attaches per-session signals, computes a crune-style reusability
 score, and ranks the high-friction skills.
 
-Five exports per plan T5:
+Five exports:
 
 - ``aggregate_by_skill(events, signals, target_pattern)`` — filter +
   group + signal-join.
@@ -15,9 +15,9 @@ Five exports per plan T5:
   trees a signal's friction-fingerprint appears in.
 - ``rank_top_n(records, n=5)`` — min_session_count-filtered + sorted desc.
 - ``AGGREGATE_THRESHOLDS`` module constant — ``min_session_count=3``,
-  ``cross_project_count=2`` per plan Q5.
+  ``cross_project_count=2``.
 
-T4 🟡 dedup (Path A, preferred): ``dedup_signals(signals)`` fingerprints
+Dedup: ``dedup_signals(signals)`` fingerprints
 each Signal as ``sha256(kind + session + sorted_evidence_event_ids)``
 and keeps one representative per fingerprint cluster. Two Signals whose
 evidence sets are subset-related (the inflation pattern emitted by
@@ -31,8 +31,6 @@ Project identity comes from invocation ``Event.project_path`` values.
 An explicit ``session_to_project`` mapping overrides those values for legacy
 callers. Missing identities remain unknown; session IDs never substitute for
 projects.
-
-Per Plan Part 1 §Task 5.
 """
 
 from __future__ import annotations
@@ -47,7 +45,7 @@ from event import Event
 from friction_signals import Signal
 
 # ---------------------------------------------------------------------------
-# Q5 baked aggregation thresholds (plan T5 §(d) verbatim).
+# Baked aggregation thresholds.
 # ---------------------------------------------------------------------------
 
 AGGREGATE_THRESHOLDS: dict[str, int] = {
@@ -63,7 +61,7 @@ _MAX_SEVERITY_WEIGHT = 3
 # of "now" score in [0,1]; events older than the window saturate at 0.
 _RECENCY_WINDOW_DAYS = 30
 
-# Crune 4-signal weights (without /insights facets; plan T5 §(b)).
+# Crune 4-signal weights (without /insights facets).
 _W_FREQUENCY = 0.35
 _W_TIME_COST = 0.25
 _W_CROSS_PROJECT = 0.25
@@ -86,7 +84,7 @@ class AggregateRecord:
     Fields:
 
     - ``skill_name``: the value from ``event.skill_invocation`` that this
-      bucket groups on (e.g. ``"loom-code:brainstorming"``).
+      bucket groups on (e.g. ``"loom-code:build"``).
     - ``sessions``: distinct session ids in which this skill was invoked.
     - ``event_count``: total invocations across all sessions (one event
       per recognized Skill call).
@@ -121,7 +119,7 @@ class AggregateRecord:
 
 
 # ---------------------------------------------------------------------------
-# Signal dedup (T4 🟡 carry-forward — Path A).
+# Signal dedup.
 # ---------------------------------------------------------------------------
 
 
@@ -139,7 +137,7 @@ def _event_identity(event: Event) -> str:
 
 
 def signal_fingerprint(signal: Signal) -> str:
-    """sha256 over ``kind + normalized evidence text`` per plan T5 §(c).
+    """sha256 over ``kind + normalized evidence text``.
 
     The fingerprint deliberately omits ``session`` and ``ts`` so the same
     friction shape detected in two different project trees produces the
@@ -400,8 +398,6 @@ def reusability_score(rec: AggregateRecord) -> float:
     ``0.35*frequency_norm + 0.25*time_cost_norm + 0.25*cross_project_norm +
     0.15*recency_norm``. Each input is clamped to [0,1] before weighting so
     the score is always in [0,1].
-
-    Plan T5 §(b) verbatim.
     """
     f = _clamp(rec.frequency_norm)
     t = _clamp(rec.time_cost_norm)
@@ -454,7 +450,7 @@ def fingerprint_count(
     Missing/empty mappings contribute no project. Returns 0 when no signal
     has a known project, including when ``rec.signals`` is empty.
 
-    Per plan T5 §(c): "within-run in-memory count" (claude-coach
+    This is a "within-run in-memory count" (claude-coach
     pattern). Persistent ledger deferred to v0.2.
     """
     if not rec.signals:
@@ -482,8 +478,6 @@ def rank_top_n(
 
     Accepts either a list[AggregateRecord] or the dict returned by
     ``aggregate_by_skill`` (caller convenience).
-
-    Plan T5 §(e) verbatim, default ``n=5``.
     """
     if isinstance(records, dict):
         records = list(records.values())

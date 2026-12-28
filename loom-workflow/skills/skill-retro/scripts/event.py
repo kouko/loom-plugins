@@ -5,10 +5,7 @@ later adapters (codex / gemini) populate the same shape with their own
 agent literal so downstream Stage 2-5 code stays adapter-agnostic.
 
 Schema is the contract between scripts/ingest.py (writer) and Stage 2-5
-consumers (facets.py / friction_signals.py / aggregate.py — landed in
-T3-T5 of Part 1).
-
-Per loom-workflow/skills/skill-retro Plan Part 1 §Task 2.
+consumers (facets.py / friction_signals.py / aggregate.py).
 """
 
 from __future__ import annotations
@@ -49,7 +46,7 @@ class Event:
     - facet: when the session has a matching `/insights` facets JSON
       under `~/.claude/usage-data/facets/<session_id>.json`, the parsed
       FacetRecord; None otherwise. Populated post-ingest by
-      `facets.attach_facets_to_events` (T3); ingest itself does not set
+      `facets.attach_facets_to_events`; ingest itself does not set
       this. Forward-reference string avoids the circular import that
       would result from `from facets import FacetRecord` here, since
       facets.py imports Event from this module.

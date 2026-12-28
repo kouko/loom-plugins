@@ -1,13 +1,12 @@
 """ingest.py — Claude Code and Codex session JSONL → Event[] adapters.
 
-External surface (memory project_external_surface_grounding_discipline.md):
+External surface:
 Claude Code stores per-session transcripts as JSONL files under
 `~/.claude/projects/<project-encoded>/<sessionId>.jsonl`. This is an
 **undocumented 1st-party Anthropic internal format**; verified against
 Claude Code v2.1.144 on 2026-05-22.
 
-Observed line shape (deviations from the research-memo quoted schema
-are recorded in the implementer status output, not silently patched):
+Observed line shape:
 
 - Top-level records may carry `type` ∈
   {`user`, `assistant`, `attachment`, `queue-operation`,
@@ -22,7 +21,7 @@ are recorded in the implementer status output, not silently patched):
     a `list[dict]` with items typed `text`, `tool_use`, `tool_result`,
     `thinking` (assistant only).
 
-Per the plan, this adapter:
+This adapter:
 
 - Walks `~/.claude/projects/**/*.jsonl` by default (caller may override
   `root`).
@@ -34,8 +33,6 @@ Per the plan, this adapter:
   crash a multi-hour ingest).
 - Yields one Event per `user` / `assistant` record (generator pattern;
   do NOT materialize the full list — sessions can exceed 100 MB).
-
-Per Plan Part 1 §Task 2.
 """
 
 from __future__ import annotations
