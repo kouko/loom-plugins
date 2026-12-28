@@ -4,6 +4,8 @@
 
 - On Antigravity CLI, the Loom flow instructions repeated after a conversation compaction arrive on the second model call, not the first, because agy records the compaction only after calling the hook for the first. 3.134.0 did not say so; the behaviour is unchanged.
 - The acceptance test report, reviews and attestation for the 3.134.0 change are added. Its code reached main in 3.134.1 before they were finished.
+- The `tests` review lens no longer says that prose changes need acceptance testing only when behavior changes. Only your recorded request to skip it or the checker's narrow-change rule exempts a change.
+- When `finalize-review` refuses because the acceptance test report is missing, the message now also shows how to record your request to skip acceptance testing, so a mistyped record is easy to correct.
 
 ## [3.134.1] — 2026-12-28 — Prevent brittle data and context tests in tests standard
 
