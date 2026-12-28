@@ -7,7 +7,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ## [5.48.0] — 2026-12-28 — A goal for an active Loom change lists the remaining steps
 
 - `goal-create`: a goal to finish an active Loom change now lists the remaining Loom steps in order, up to the end you already authorised: merged if you agreed to merge, otherwise an open PR waiting for merge. Steps you asked to skip are left out.
-- When a product change still needs a spec you have not confirmed, the goal ends at that confirmation question.
+- When a product change still needs a spec you have not confirmed, the goal still lists every step, and the run completes once the confirmation question is posted.
 - Other goals are unchanged, and listing a step grants no permission to push or merge.
 
 ## [5.47.0] — 2026-12-25 — State rules before the steps that need them
