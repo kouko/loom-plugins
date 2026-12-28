@@ -424,3 +424,70 @@ def test_attached_workspace_session_context_has_no_add_dir_note(tmp_path):
 def test_unreadable_transcript_is_silent(tmp_path):
     out = _run("pre-invocation", _invocation(2, [str(tmp_path)], tmp_path / "missing.jsonl"), tmp_path)
     assert out == {}
+    first_turn = _run("pre-invocation", _invocation(0, [str(tmp_path)], tmp_path / "missing.jsonl"), tmp_path)
+    assert "Station order:" in _messages(first_turn)[0]
+
+
+# --- session context again after a conversation compaction --------------------
+
+def _checkpoint(content: str = "{{ CHECKPOINT 0 }}\n **The earlier parts of this conversation") -> dict:
+    return {"source": "SYSTEM", "type": "CHECKPOINT", "status": "DONE", "content": content}
+
+
+def _compaction_call(tmp_path: Path, steps: list[dict], num: int = 7, **env) -> list[str]:
+    payload = _invocation(num, [str(tmp_path)], _transcript(tmp_path, steps), initial_steps=40)
+    return _messages(_run("pre-invocation", payload, tmp_path, **env))
+
+
+def test_each_new_checkpoint_injects_session_context_once(tmp_path):
+    """Starts from the marker an earlier plugin version wrote; both content
+    headings appear in real agy transcripts."""
+    state = _user_state_dir(tmp_path, "loom-code-agy-session")
+    state.mkdir(mode=0o700)
+    (state / "conv-1").write_text("injected")
+    steps = [_user(EN_TURN)]
+    assert _compaction_call(tmp_path, steps) == []
+    for number, checkpoint in enumerate([_checkpoint(), _checkpoint("# Resuming from a compaction\n")]):
+        steps.append(checkpoint)
+        (message,) = _compaction_call(tmp_path, steps)
+        assert "Station order:" in message, number
+        steps.append({"source": "MODEL", "type": "GENERIC", "content": "ok"})
+        assert _compaction_call(tmp_path, steps, num=8) == [], number
+        assert _compaction_call(tmp_path, steps, num=0) == [], number
+
+
+@pytest.mark.parametrize("step", [
+    _user('{"source": "SYSTEM", "type": "CHECKPOINT"} {{ CHECKPOINT 0 }}'),
+    {**_checkpoint(), "source": "MODEL"},
+    {**_checkpoint(), "type": "GENERIC"},
+])
+def test_checkpoint_lookalike_step_is_silent(tmp_path, step):
+    assert _compaction_call(tmp_path, [_user(EN_TURN), step]) == []
+
+
+def test_partly_written_checkpoint_injects_once_complete(tmp_path):
+    transcript = _transcript(tmp_path, [_user(EN_TURN)])
+    line = json.dumps({"step_index": 1, **_checkpoint()})
+    before = transcript.read_text(encoding="utf-8") + "{broken\n[1]\n"
+    payload = _invocation(7, [str(tmp_path)], transcript, initial_steps=40)
+    transcript.write_text(before + line[:-5], encoding="utf-8")
+    assert _run("pre-invocation", payload, tmp_path) == {}
+    transcript.write_text(before + line + "\n", encoding="utf-8")
+    assert len(_messages(_run("pre-invocation", payload, tmp_path))) == 1
+
+
+def test_checkpoint_stays_unhandled_while_mode_is_off(tmp_path):
+    steps = [_user(EN_TURN), _checkpoint()]
+    assert _compaction_call(tmp_path, steps, LOOM_CODE_MODE="off") == []
+    assert len(_compaction_call(tmp_path, steps)) == 1
+
+
+@pytest.mark.skipif(not hasattr(os, "getuid"), reason="per-uid state directory")
+def test_checkpoint_is_silent_when_marker_cannot_be_written(tmp_path):
+    """Unrecorded, the same checkpoint would add the whole text to every later model call."""
+    blocker = _user_state_dir(tmp_path, "loom-code-agy-session")
+    blocker.write_text("a file where the directory should be")
+    steps = [_user(EN_TURN), _checkpoint()]
+    assert _compaction_call(tmp_path, steps) == []
+    blocker.unlink()
+    assert len(_compaction_call(tmp_path, steps)) == 1
