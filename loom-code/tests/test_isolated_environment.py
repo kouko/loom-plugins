@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import site
 import subprocess
 import sys
 from pathlib import Path
@@ -86,13 +87,18 @@ def test_session_ignores_and_never_writes_to_the_callers_setup(
         f"[gpg]\n\tprogram = /usr/bin/false\n[core]\n\thooksPath = {hook.parent}\n",
         encoding="utf-8")
 
-    inherited = {k: v for k, v in os.environ.items() if k != "PYTHONUSERBASE"}
-    # The replaced HOME would hide a pytest that was installed with `--user`.
-    inherited["PYTHONPATH"] = str(Path(pytest.__file__).parents[1])
+    caller = {k: v for k, v in os.environ.items() if k != "PYTHONUSERBASE"}
+    caller["HOME"] = str(home)
+    # Link this HOME's Python user folder to the real one: pytest may be installed there.
+    user_base = Path(subprocess.run([sys.executable, "-m", "site", "--user-base"],
+                                    env=caller, capture_output=True, text=True).stdout.strip())
+    user_base.parent.mkdir(parents=True, exist_ok=True)
+    user_base.symlink_to(site.getuserbase())
+
     run = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *probes],
         cwd=copy, capture_output=True, text=True, timeout=120,
-        env={**inherited, "HOME": str(home), "CALLER_HOME": str(home),
+        env={**caller, "CALLER_HOME": str(home),
              "XDG_CONFIG_HOME": str(home), "ZDOTDIR": str(home),
              "GIT_CONFIG_GLOBAL": str(settings), "GIT_DIR": str(other / ".git"),
              "LOOM_CODE_MODE": "off"},

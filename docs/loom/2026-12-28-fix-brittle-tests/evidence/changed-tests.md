@@ -61,7 +61,8 @@ The words each description must still contain are listed at the end of this file
 These shell tests are in `loom-workflow/tests/`. They read to the end of a section
 instead of a fixed number of lines, and every required phrase stays. **Narrower**, wherever
 the section is longer than the old window: a required phrase that moves further down
-the same section still passes.
+the same section still passes. They all load the new helper
+`loom-workflow/tests/section_after.sh`, which prints one section of a file.
 
 | Test | Old window | Now | Effect |
 |---|---|---|---|
@@ -125,7 +126,7 @@ tolerates about 20 s for each: the two review-limit tests and
 
 No check was removed from these files:
 
-- `tests/conftest.py`, `loom-code/tests/conftest.py`, `loom-workflow/tests/skill-retro/conftest.py`
+- `tests/conftest.py`, `loom-code/tests/conftest.py`, `loom-workflow/tests/skill-retro/conftest.py`, and the new `loom-design/tests/conftest.py`, `loom-workflow/tests/conftest.py` and `loom-workflow/tests/git-memory/conftest.py`; they all call the new `loom-code/tests/isolated_environment.py`, which the new `loom-code/tests/test_isolated_environment.py` checks
 - `loom-workflow/tests/test-memory-grep-verify.sh`, `test-memory-grep-verify-merged.sh`, `test-memory-grep-verify-strict.sh`, `test-agy-validate-skill-folder.sh`, `test-adversarial-agy-skill-folder.sh`, and the new `isolate_git.sh` they all load
 - `claude-only/file-preview/tests/diff.unit.ts`
 
