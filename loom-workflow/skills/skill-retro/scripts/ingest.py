@@ -139,8 +139,7 @@ def _extract_text_and_skill(
     out of a `message.content` field.
 
     `content` may be a plain string (legacy / slash-command shape) or a
-    list of typed dicts. Both shapes coexist in real fixtures (see
-    test_ingest.py / fixture_sample.jsonl).
+    list of typed dicts. Both shapes coexist in real session logs.
     """
     tool_name: str | None = None
     tool_error: str | None = None
@@ -291,8 +290,6 @@ def ingest_claude_jsonl(
 
     Args:
         root: directory to walk. Defaults to `~/.claude/projects`.
-            For testing, point at the directory holding
-            `fixture_sample.jsonl`.
         exclude_globs: list of glob patterns matched against each file's
             POSIX path. Defaults to `["**/subagents/**"]`.
 
