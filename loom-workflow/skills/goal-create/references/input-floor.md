@@ -92,7 +92,8 @@ not a formula:
    can delegate it to the run itself, under the **Standing decision rule**
    in `goal-shape.md` §2, which lets the run decide, record, and continue
    without stopping to ask. Only an irreversible or outward-facing act
-   still sits outside the run, reserved for the user.
+   still sits outside the run, reserved for the user, apart from the
+   exception `goal-shape.md` §2 names.
 
 ## 5 — Provenance tags
 

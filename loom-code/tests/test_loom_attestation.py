@@ -15,6 +15,7 @@ import pytest
 from loom_checker import attestation as attestation_module
 from loom_checker import digest, probes, reviewers, verification
 from loom_checker.command_handlers import finalize, reviewer_count
+from test_selection_finalize import skip_acceptance_test
 
 
 CHANGE = "2026-09-08-example"
@@ -63,7 +64,8 @@ PROBE = f"docs/loom/{CHANGE}/evidence/probes/test_probe.py"
 
 
 def commit_probe(repo: Path) -> str:
-    """Commit a probe program where the protocol puts one.
+    """Commit a probe program where the protocol puts one, and the recorded
+    skip that stands in for an acceptance report.
 
     `finalize-review` runs only an artifact committed there, so that every
     program it executes is one `adversarial.proportionate` has counted.
@@ -74,6 +76,7 @@ def commit_probe(repo: Path) -> str:
         "# concern: the fixture's own adversarial run\nprint('probe')\n",
         encoding="utf-8",
     )
+    skip_acceptance_test(repo, CHANGE)
     commit(repo, "probe program")
     return PROBE
 

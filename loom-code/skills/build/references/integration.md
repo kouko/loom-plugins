@@ -27,8 +27,7 @@
    whose marker file is committed and not git-ignored; when it is `none`, the complete package suite is skipped:
    the change reaches
    Ship unattested and the PR discloses `absent`.
-5. When acceptance testing is needed, because an Acceptance line cannot be
-   settled mechanically, and is not skipped, call `loom-code:closing-review`
+5. Unless the user skipped acceptance testing, call `loom-code:closing-review`
    while the suite runs, reporting the complete package suite still running.
    Meanwhile write nothing in the worktree, make no commit and keep HEAD where
    it is. When the suite ends, give closing-review the result. Otherwise let

@@ -63,8 +63,7 @@ in step 5 applies, and note each step's observed result.
 2. **Verify.** Unless a committed attestation matches the current content, run
    `loom-code:closing-review` before publishing. Run it, acceptance testing
    included, also when the acceptance test report is missing, unless its skip is
-   recorded or the narrow-change rule applies. Lines settled mechanically do not
-   excuse the report here.
+   recorded or the narrow-change rule applies.
 3. **Publish** through the `draft` and `open` procedures. The request also
    decides opening the PR for an intent without recorded authorization.
    `open-pr` prints the verification status. When `github-rules` reports a

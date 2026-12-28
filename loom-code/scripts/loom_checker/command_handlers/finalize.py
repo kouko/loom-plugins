@@ -38,6 +38,7 @@ from loom_checker.probes import probe_directory
 from loom_checker.probes import runs_pytest
 from loom_checker.probes import suite_collection
 from loom_checker.reviewers import _from_family
+from loom_checker.reviewers import acceptance_test_skipped
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import committed_branch_delta
 from loom_checker.reviewers import planned_lens_problems
@@ -336,6 +337,13 @@ def _input_problems(
         return
     valid.digest = digest
     skip = auto_skipped_steps(repo, change_id, head_sha)
+    if (artifact_text(valid.manifest, "acceptance-test-report", change_id, repo,
+                      commit=head_sha) is None
+            and not acceptance_test_skipped(repo, change_id, head_sha)):
+        path = artifact_path(valid.manifest, "acceptance-test-report", change_id, repo)
+        yield ("finalize.acceptance",
+               f"the acceptance test report is missing: {path.relative_to(repo).as_posix()} is not committed at HEAD; "
+               f"run independent acceptance testing and commit the report")
     for problem in _verdict_problems(repo, change_id, review_input, skip, valid, planned):
         yield "finalize.verdicts", problem
     valid.findings = review_input.get("findings", [])

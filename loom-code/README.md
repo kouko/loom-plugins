@@ -12,7 +12,7 @@ Skill guides open in English unless a matching translation is available.
 > from machines checking machines — the agent that writes is never the agent
 > that reviews.
 
-**Version**: 3.133.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.134.1 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -79,7 +79,7 @@ from this change flow; see their descriptions below.
 |---|---|
 | [`write-plan`](skills/write-plan/README.md) | Turn a confirmed intent into `docs/loom/<change-id>/plan.md`: waved tasks with files, owned Acceptance lines, test cases and risk. Runs ① itself when `loom-design` is absent. |
 | [`build`](skills/build/README.md) | Implement the plan test-first, dispatching one implementer per task, then run the adversary and the complete package suite, which must pass before review. |
-| [`closing-review`](skills/closing-review/README.md) | Run the closing review — acceptance testing as needed, then reviewers on content that passed Build's checks — and generate `docs/loom/<change-id>/attestation.json`. |
+| [`closing-review`](skills/closing-review/README.md) | Run the closing review — acceptance testing, then reviewers on content that passed Build's checks — and generate `docs/loom/<change-id>/attestation.json`. |
 | [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or your request to finish and merge the change. |
 | [`maintain`](skills/maintain/README.md) | Reproduce an incident outside an active unmerged change, attach it to a matching open intent or create one, and hand it to `write-plan`. |
 | [`using-loom-code`](skills/using-loom-code/README.md) | Optional router that picks the station for a general Loom request; every station stays directly callable. |
@@ -101,9 +101,9 @@ The stations dispatch these agents; none reviews its own work.
 
 The checker computes the reviewer count from the whole branch delta; closing
 review uses its checked `reviewer-count` observation — one for a narrow,
-low-risk change, two otherwise or when it cannot tell. Acceptance testing happens
-only when an Acceptance line cannot be settled mechanically, or when a request
-to finish the change through its merge still needs the report.
+low-risk change, two otherwise or when it cannot tell. Acceptance testing runs
+on every change unless you ask to skip it or the checker finds the change narrow
+enough to be exempt; the agent never decides that itself.
 
 ## The three questions you are asked
 

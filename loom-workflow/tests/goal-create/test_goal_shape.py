@@ -9,6 +9,8 @@ Tests verify:
 - Stop-when is not claimed as a shared four-field vendor standard (absence)
 - §2 carries the `derived` tag and the `Outcome` boundary; §4 points at
   `input-floor.md`
+- §3's Loom subsection lists the Loom stations in order, and no other
+  section names one
 
 The prose wording of each section is left to review.
 
@@ -188,3 +190,49 @@ def test_stop_when_section_points_at_input_floor() -> None:
         "Must point at input-floor.md for where a human-dependent fork "
         "goes instead."
     )
+
+
+LOOM_STATIONS_IN_ORDER = [
+    "loom-design:write-spec",
+    "loom-code:write-plan",
+    "loom-code:build",
+    "loom-code:closing-review",
+    "loom-code:ship",
+]
+
+
+def _loom_change_section(content: str) -> str:
+    """Extract §3's Loom subsection, bounded by the next heading."""
+    match = re.search(
+        r"^### Finishing an active Loom change\n\n(.*?)(?=^#)",
+        content,
+        re.DOTALL | re.MULTILINE,
+    )
+    assert match, "Expected the '### Finishing an active Loom change' section."
+    return match.group(1)
+
+
+def test_loom_change_goal_lists_stations_in_order() -> None:
+    """The numbered steps are the stations, by skill name, in flow
+    order, and the two fields that carry the end and the steps are named.
+    The wording of the possible ends is left to review."""
+    section = _loom_change_section(_read_reference())
+    assert (
+        re.findall(r"^\d+\. `([^`]+)`", section, re.MULTILINE)
+        == LOOM_STATIONS_IN_ORDER
+    )
+    assert "`Outcome`" in section and "`Verification`" in section
+    # An unconfirmed product spec changes what both fields say, not only the end.
+    unconfirmed = section.split("\n\n")[3]
+    assert "`kind: product`" in unconfirmed
+    assert "`Outcome`" in unconfirmed and "`Verification`" in unconfirmed
+
+
+def test_loom_steps_stay_conditional() -> None:
+    """Stations appear only in the Loom subsection, so the shape every goal
+    follows carries none; the subsection names the recorded-skip line."""
+    content = _read_reference()
+    section = _loom_change_section(content)
+    rest = content.replace(section, "")
+    assert not [name for name in LOOM_STATIONS_IN_ORDER if name in rest]
+    assert "`skipped-by-instruction:`" in section

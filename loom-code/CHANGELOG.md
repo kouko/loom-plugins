@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.134.1] — 2026-12-28 — Prevent brittle data and context tests in tests standard
+
+- Added §7 to `engineering-quality`'s `tests-standard.md` covering data sensitivity (small fixed fixtures for logic tests, invariants/properties for growing real datasets, no hardcoded mutable totals/unique-match counts/historical exceptions, no full-text hash snapshots of growing datasets in unit tests) and ambient context sensitivity (system clocks, time zones, local paths, unisolated network, shared mutable state).
+- Updated `closing-review`'s `tests` lens row to point to the new rule without restating it.
+
+## [3.134.0] — 2026-12-28 — Acceptance testing can no longer be omitted by the agent
+
+- `finalize-review`, with or without `--check`, now refuses under the new rule `finalize.acceptance` when no acceptance test report is committed. Only two things excuse a missing report: a recorded request from you to skip acceptance testing, or a change the checker finds narrow enough to be exempt. Which changes count as narrow is unchanged.
+- The agent used to decide by itself that acceptance testing was unnecessary when every Acceptance line could be settled mechanically. `closing-review`, `build`, `ship`, the station summary, the contract notes and the READMEs no longer allow that.
+- A change in progress without a report is refused the next time it is finalized. Attestations already committed stay valid.
+- On Antigravity CLI, the Loom flow instructions are repeated once after each conversation compaction. Before, they were given only at the start of a conversation.
+
 ## [3.133.0] — 2026-12-28 — A test-suite or CI line no longer interrupts an agreed merge
 
 - When `loom-design` is not installed, `write-plan` no longer writes "the full test suite passes" or "CI passes" as an Acceptance line. That result may not exist yet when acceptance is tested, so the line was reported as not verified, and a change you had already agreed to merge once checks pass stopped to ask you again.

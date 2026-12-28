@@ -1,4 +1,5 @@
 # concern: Preserve one canonical standards provider and public caller routing when assessment guidance changes.
+import re
 from pathlib import Path
 
 from prose_pin import affirms, pins_exact_sentence, rule_prose
@@ -198,3 +199,29 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
         "the row is `not verified`, unless another entry is `fails`.",
     ):
         assert pins_exact_sentence(acceptance, sentence), sentence
+
+
+# An agent, not the checker or the user, deciding that acceptance testing is unneeded.
+AGENT_OMISSION = re.compile(
+    r"acceptance[^.|]{0,90}(?:settled|checked|is) mechanical|lines settled mechanically"
+    r"|acceptance test(?:ing| report) (?:as|when) needed|mechanical verification requires no"
+    r"|無法機械判定|機械的に判定|視需要先做 acceptance|必要に応じて acceptance", re.I)
+
+
+def test_only_the_user_or_the_checker_exempts_acceptance_testing():
+    repo = PLUGIN.parent
+    acceptance = rule_prose(PLUGIN / "skills/closing-review/references/acceptance.md")
+    assert pins_exact_sentence(
+        acceptance, "Run acceptance testing on every change, with two exceptions: the user's recorded skip and the "
+                    "checker's narrow-change rule.")
+    assert "`finalize.acceptance`" in acceptance
+
+    assert AGENT_OMISSION.search("Test only when an Acceptance line cannot be settled mechanically.")
+    surfaces = [repo / name for name in ("README.md", "PRINCIPLES.md", "AGENTS.md", "docs/loom/README.md")]
+    for plugin in ("loom-code", "loom-design", "loom-workflow"):
+        surfaces += (repo / plugin).glob("README*.md")
+        for folder in ("skills", "agents", "contract"):
+            surfaces += (path for path in (repo / plugin / folder).rglob("*") if path.suffix in {".md", ".yaml"})
+    offenders = [str(path.relative_to(repo)) for path in surfaces
+                 if AGENT_OMISSION.search(" ".join(path.read_text(encoding="utf-8").split()))]
+    assert offenders == []

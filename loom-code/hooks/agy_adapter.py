@@ -7,7 +7,8 @@ on stdout. It has no SessionStart and its PostToolUse cannot inject, so this
 adapter maps agy events onto the handlers Claude Code and Codex already use:
 
     push-gate       PreToolUse(run_command) -> scripts/loom_checker.py push --hook
-    pre-invocation  PreInvocation           -> hooks/session-start (first turn only)
+    pre-invocation  PreInvocation           -> hooks/session-start (first turn, and
+                                               once after each compaction)
                                                + language-anchor on a loom SKILL.md read
 
 Exit status is always 0; decisions travel in the JSON. The checker denies
@@ -154,33 +155,55 @@ def _read_state(path: Path) -> str | None:
         return None
 
 
-def _write_state(path: Path, text: str) -> None:
+def _write_state(path: Path, text: str) -> bool:
     try:
         with os.fdopen(_open_state(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC), "w",
                        encoding="utf-8") as fh:
             fh.write(text)
     except OSError:
-        pass
+        return False
+    return True
 
 
-def _first_turn_session_context(payload: dict) -> tuple[str, Path | None]:
-    """agy resets invocationNum to 0 on every user turn, so the first turn is
-    invocationNum 0 with at most one prior step; a per-conversation marker
-    keeps a resumed or compacted conversation from being re-injected.
+def _step_key(step: dict, line_no: int) -> str:
+    idx = step.get("step_index")
+    is_int = isinstance(idx, int) and not isinstance(idx, bool)
+    return str(idx) if is_int else f"line{line_no}"
 
-    Returns the context and the marker to write once the output is built."""
-    initial_steps = payload.get("initialNumSteps", 0)
-    if payload.get("invocationNum") != 0 or not isinstance(initial_steps, int) or initial_steps > 1:
-        return "", None
+
+def _latest_checkpoint(steps: list[dict]) -> str | None:
+    """The marker value for the newest compaction agy recorded, if any."""
+    for line_no in range(len(steps) - 1, -1, -1):
+        step = steps[line_no]
+        if step.get("source") == "SYSTEM" and step.get("type") == "CHECKPOINT":
+            return f"checkpoint {_step_key(step, line_no)}"
+    return None
+
+
+def _due_session_context(payload: dict, steps: list[dict]) -> str:
+    """The session context when this model call needs it, else "".
+
+    It is due on the first turn and once after each conversation compaction.
+    agy resets invocationNum to 0 on every user turn, so the first turn is
+    invocationNum 0 with at most one prior step. One marker per conversation
+    holds the last checkpoint handled, or "injected" before any, so a resumed
+    conversation is not re-injected."""
     marker = _state_file("loom-code-agy-session", payload)
-    if _read_state(marker) is not None:
-        return "", None
+    handled = _read_state(marker)
+    checkpoint = _latest_checkpoint(steps)
+    initial_steps = payload.get("initialNumSteps", 0)
+    first_turn = (handled is None and payload.get("invocationNum") == 0
+                  and isinstance(initial_steps, int) and initial_steps <= 1)
+    if not first_turn and checkpoint in (None, handled):
+        return ""
     text = _session_context(payload)
-    return (text, marker) if text else ("", None)
-
-
-def _write_marker(marker: Path) -> None:
-    _write_state(marker, "injected")
+    if not text:  # nothing was delivered, so the checkpoint stays unhandled
+        return ""
+    recorded = _write_state(marker, checkpoint or "injected")
+    # An unrecorded first turn repeats at most within that turn's opening call.
+    # An unrecorded checkpoint would repeat the text on every later model call,
+    # filling the context and forcing more compactions, so it stays silent.
+    return text if recorded or first_turn else ""
 
 
 def _load_module(name: str, path: Path):
@@ -191,7 +214,9 @@ def _load_module(name: str, path: Path):
     return module
 
 
-def _read_steps(path: str) -> list[dict]:
+def _read_steps(path) -> list[dict]:
+    if not isinstance(path, str) or not path:
+        return []
     steps = []
     # agy appends while hooks run: a read may end mid multibyte character.
     with open(path, "r", encoding="utf-8", errors="replace") as fh:
@@ -232,14 +257,7 @@ def _reads_loom_skill(step: dict) -> bool:
     return False
 
 
-def _language_anchor(payload: dict) -> str:
-    transcript = payload.get("transcriptPath")
-    if not isinstance(transcript, str) or not transcript:
-        return ""
-    try:
-        steps = _read_steps(transcript)
-    except (OSError, ValueError):
-        return ""
+def _language_anchor(payload: dict, steps: list[dict]) -> str:
     # agy invokes the model again after the view_file result step lands, so look
     # back through the current user turn for the latest loom skill read.
     skill_read = None
@@ -253,9 +271,7 @@ def _language_anchor(payload: dict) -> str:
     if skill_read is None:
         return ""
     line_no, step = skill_read
-    idx = step.get("step_index")
-    is_int = isinstance(idx, int) and not isinstance(idx, bool)
-    step_key = str(idx) if is_int else f"line{line_no}"
+    step_key = _step_key(step, line_no)
 
     text = _load_module("loom_language_anchor", LANGUAGE_ANCHOR).ANCHOR_TEXT
 
@@ -269,17 +285,17 @@ def _language_anchor(payload: dict) -> str:
 
 
 def pre_invocation(payload: dict) -> int:
-    session, marker = _first_turn_session_context(payload)
     try:
-        anchor = _language_anchor(payload)
+        steps = _read_steps(payload.get("transcriptPath"))
     except Exception:  # a transcript problem must not cost the session context
+        steps = []
+    session = _due_session_context(payload, steps)
+    try:
+        anchor = _language_anchor(payload, steps)
+    except Exception:  # nor must an anchor problem
         anchor = ""
-    steps = [{"ephemeralMessage": m} for m in (session, anchor) if m]
-    output = json.dumps({"injectSteps": steps} if steps else {}, ensure_ascii=False)
-    if marker is not None:
-        _write_marker(marker)
-    print(output)
-    return 0
+    messages = [{"ephemeralMessage": m} for m in (session, anchor) if m]
+    return _emit({"injectSteps": messages} if messages else {})
 
 
 def main(argv: list[str]) -> int:

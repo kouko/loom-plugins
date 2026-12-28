@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.133.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.134.1 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -79,7 +79,7 @@ flowchart TD
 |---|---|
 | [`write-plan`](skills/write-plan/README.md) | 確認済みの intent を `docs/loom/<change-id>/plan.md` に変える：ファイル、担当する Acceptance 行、テストケース、リスクを持つ wave 分けされたタスク。`loom-design` がなければ ① を自分で行う。 |
 | [`build`](skills/build/README.md) | タスクごとに implementer を 1 つ割り当て、テストファーストで plan を実装し、最後に adversary と package テスト一式を走らせる。これらが通るまでレビューは始めない。 |
-| [`closing-review`](skills/closing-review/README.md) | クロージングレビュー（必要に応じて acceptance testing、続いて Build の確認を通った内容に対するレビュアーの審査）を行い、`docs/loom/<change-id>/attestation.json` を生成する。 |
+| [`closing-review`](skills/closing-review/README.md) | クロージングレビュー（acceptance testing、続いて Build の確認を通った内容に対するレビュアーの審査）を行い、`docs/loom/<change-id>/attestation.json` を生成する。 |
 | [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理、またはマージまで仕上げる依頼の後に land でマージする。 |
 | [`maintain`](skills/maintain/README.md) | 進行中の未マージ変更の外で起きた障害を再現し、一致する open な intent に結び付けるか新しく作り、`write-plan` に渡す。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 一般的な Loom の依頼に合うステーションを選ぶ任意のルーター。各ステーションは引き続き直接呼び出せる。 |
@@ -103,9 +103,9 @@ flowchart TD
 レビュアーの人数は agent が選ぶのではありません。`loom_checker.py
 reviewer-count` がブランチ全体の差分から計算します — 狭く低リスクな変更なら
 1 人、それ以外や判定できないときは 2 人です。**closing-review はこの検証済みの
-reviewer-count 結果を使用します**。acceptance testing が行われるのは、Acceptance
-行を機械的に判定できないときと、マージまで仕上げる依頼に必要なレポートがまだ
-ないときだけです。
+reviewer-count 結果を使用します**。acceptance testing はすべての
+変更で行われます。例外は、あなたが省略を指示したときと、変更が十分に狭く免除できると
+checker が判定したときだけで、agent が自分の判断で省略することはありません。
 
 ## 訊かれる 3 つの質問
 

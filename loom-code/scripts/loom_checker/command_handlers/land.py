@@ -23,9 +23,8 @@ from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
-from loom_checker.reviewers import auto_skipped_steps
+from loom_checker.reviewers import acceptance_test_skipped
 from loom_checker.rule_checks.intake import HTML_COMMENT
-from loom_checker.rule_checks.intake import prose_lines
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
 from loom_checker.rule_checks.push import github_repo_from_origin
 from loom_checker.verification import identify_change
@@ -1014,24 +1013,12 @@ CLOSE_OUT_ASK_NEXT = (
 )
 
 
-def _acceptance_test_skipped(repo: Path, change_id: str, head: str) -> bool:
-    """A committed instruction to skip the acceptance test, or a delta narrow
-    enough that the review policy skips it."""
-    for artifact, section in (("intent", "Constraints"), ("plan", "Risks")):
-        text = artifact_text(load_manifest(), artifact, change_id, repo, commit=head) or ""
-        _front, sections = parse_document("\n".join(prose_lines(text)))
-        if re.search(r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$",
-                     sections.get(section, ""), re.MULTILINE):
-            return True
-    return "acceptance-test" in auto_skipped_steps(repo, change_id, head)
-
-
 def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
     """Why verified content may not merge unseen, from facts committed at
     `head`; the report's Markdown is never read here."""
     manifest = load_manifest()
     if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
-        if not _acceptance_test_skipped(repo, change_id, head):
+        if not acceptance_test_skipped(repo, change_id, head):
             return CLOSE_OUT_NO_REPORT
     else:
         attestation = json.loads(

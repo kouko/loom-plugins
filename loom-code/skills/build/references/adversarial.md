@@ -100,7 +100,8 @@ Where a case goes: commit it in the first of 1 and 2 that fits, then run
 `"<loom-code>/scripts/loom-python" --repair finalize-review <change-id> --check --input <temporary-json>`
 (`<loom-code>` is the plugin root) with `verdicts` empty and only that case in
 `adversarial`. If `finalize.adversarial` says it must be in the store, move it to
-3. Ignore verdict refusals.
+3. Ignore `finalize.verdicts` and `finalize.acceptance`; reviewers and
+acceptance testing come later.
 
 1. The feature's one table test. Of several, use the best fit; if only an
    ordinary test, use that. Never start a second table.
