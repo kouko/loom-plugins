@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — repairs existing tests and their shared setup only; no command, screen or file format changes
-status: confirmed 2026-12-28
+status: confirmed 2026-12-28 (again the same day, with the three exceptions in Acceptance 4)
 intent_confirmed_sha: 796b5b8ab657a865b3f0f64ee11203bb3663db31
 publication: automatic — authorized 2026-12-28 by kouko
 
