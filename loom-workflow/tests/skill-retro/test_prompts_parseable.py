@@ -457,12 +457,15 @@ def test_retrospective_scope_accepts_current_snapshots_and_readable_targets(surf
     }
     text = ' '.join(sections[surface].split())
     assert 'installed skill' not in text and 'installed target skill' not in text
-    if surface in {'description', 'opening', 'readme'}:
+    if surface == 'description':
+        assert all(re.search(word, text) for word in ('past|completed', 'Claude Code', 'Codex', 'readable'))
+        scope = re.search(r'[^.]*\bcurrent\b[^.]*', text)
+        assert scope and not re.search(r'\b(?:not|never|exclude|forbid)\b', scope.group(), re.I)
+    elif surface in {'opening', 'readme'}:
         scope = re.search(r'[^.]*\bselected (?:past|completed) or current Claude Code (?:or|and) Codex sessions[^.]*', text)
         assert scope
         assert not re.search(r'\b(?:not|never|exclude|forbid)\b', scope.group(), re.I)
-        if surface != 'description':
-            assert 'captured snapshot' in text and 'cutoff' in text
+        assert 'captured snapshot' in text and 'cutoff' in text
         assert 'readable target' in text
     else:
         def permits_readable_target(prose):

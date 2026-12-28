@@ -50,8 +50,7 @@ def test_entry_routes_every_core_resource_directly():
     assert RESOURCES <= targets
     metadata = yaml.safe_load(text.split("---", 2)[1])
     assert metadata["name"] == PACKAGE.name
-    assert isinstance(metadata["description"], str)
-    assert len(metadata["description"]) <= 250
+    assert metadata["description"].strip()
 
 
 def test_code_owns_the_only_discoverable_package_without_design_routing():

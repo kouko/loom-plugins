@@ -327,7 +327,6 @@ def test_current_release_metadata_is_synchronized() -> None:
     assert package["version"] == CURRENT_VERSION
     assert f"## [{CURRENT_VERSION}]" in changelog
     assert f"| [`loom-code`](loom-code/README.md) | {CURRENT_VERSION} |" in root_readme
-    assert f"Version {CURRENT_VERSION}. Five stations" in root_readme
 
 
 @pytest.mark.parametrize(

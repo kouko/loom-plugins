@@ -43,4 +43,4 @@ def test_write_plan_description_loom_code_only_keeps_entry_role():
     text = (CODE / "skills" / "write-plan" / "SKILL.md").read_text(encoding="utf-8")
     description = text.split("---")[1]
     assert "not the entry" not in description, description
-    assert "when loom-design is not installed" in description, description
+    assert "loom-design" in description and "not installed" in description, description

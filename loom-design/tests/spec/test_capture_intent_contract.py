@@ -49,7 +49,6 @@ PLUGIN_JSON = REPO / "loom-design/.claude-plugin/plugin.json"
 MECHANISMS = REPO / "docs/loom/evidence/mechanisms.yaml"
 
 WORD_CAP = 3500
-DESCRIPTION_CAP = 400
 
 # Vocabulary the redesign deletes (concept-model §10). A station written
 # after the cut must not reintroduce any of it.
@@ -265,11 +264,8 @@ def test_frontmatter_name_and_version() -> None:
     assert re.search(r"^version: 1\.0\.0$", text, re.M)
 
 
-def test_description_within_cap() -> None:
-    m = re.search(r"^description: \|\n((?:  .*\n)+)", _text(), re.M)
-    assert m, "description must be a block scalar"
-    description = " ".join(line.strip() for line in m.group(1).splitlines())
-    assert len(description) <= DESCRIPTION_CAP, len(description)
+def test_description_is_a_non_empty_block() -> None:
+    assert re.search(r"^description: \|\n  +\S", _text(), re.M)
 
 
 def test_body_within_word_cap() -> None:
@@ -451,7 +447,10 @@ def test_loom_design_version_2_17_0_consistent() -> None:
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
-    assert "## loom-design\n\nVersion 2.42.1." in (REPO / "README.md").read_text(encoding="utf-8")
+    root = (REPO / "README.md").read_text(encoding="utf-8")
+    section = root.split("\n## loom-design\n", 1)[1].split("\n## ", 1)[0]
+    line = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
+    assert line and line.group(1) == "2.42.1"
 
 
 def test_capture_intent_bare_branch_absent() -> None:

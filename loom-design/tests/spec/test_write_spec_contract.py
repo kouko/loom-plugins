@@ -40,7 +40,6 @@ MANIFEST = REPO / "loom-code/contract/manifest.yaml"
 CHECKER = REPO / "loom-code/scripts/loom_checker.py"
 MECHANISMS = REPO / "docs/loom/evidence/mechanisms.yaml"
 
-DESCRIPTION_CAP = 400
 SPEC_FORMS_CAP = 900
 UI_FLOWS_CAP = 700
 
@@ -145,11 +144,8 @@ def test_frontmatter_name_and_version() -> None:
     assert re.search(r"^version: 1\.0\.0$", text, re.M)
 
 
-def test_description_within_cap() -> None:
-    m = re.search(r"^description: \|\n((?:  .*\n)+)", _text(), re.M)
-    assert m, "description must be a block scalar"
-    description = " ".join(line.strip() for line in m.group(1).splitlines())
-    assert len(description) <= DESCRIPTION_CAP, len(description)
+def test_description_is_a_non_empty_block() -> None:
+    assert re.search(r"^description: \|\n  +\S", _text(), re.M)
 
 
 def test_body_within_word_cap() -> None:

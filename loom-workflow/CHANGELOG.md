@@ -7,7 +7,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ## [5.48.1] — 2026-12-28 — Tests no longer fail because of your environment or ordinary edits
 
 - Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings. Before, an inherited `GIT_DIR` let tests commit into another of your repositories while still passing.
-- Repository-only: rewording a skill description, adding a line to a checked section or a slow program start no longer fails tests when nothing is broken.
+- Repository-only: fewer ordinary edits fail tests. A skill description can be reworded or made longer if it keeps its few trigger words and all descriptions together stay within the total limit. A line can be added to the `git-memory` and memory-store sections that the shell tests read, and waiting tests allow a slower program start.
 - The plugin's behaviour is unchanged.
 
 ## [5.48.0] — 2026-12-28 — A goal for an active Loom change lists the remaining steps

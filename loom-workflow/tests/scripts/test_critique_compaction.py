@@ -89,7 +89,8 @@ def validate_package(skill):
 
 def test_mode_routing_is_declared_before_either_lens():
     text = (SKILL / "SKILL.md").read_text()
-    assert "mode: proposal" in text and "mode: complexity" in text
+    description = text.split("---", 2)[1]
+    assert "proposal" in description and "complexity" in description
     assert text.index("## Choosing the mode") < text.index("## Shared discipline")
     assert text.index("## Shared discipline") < text.index("## Mode procedures")
     assert "## Mode:" not in text
