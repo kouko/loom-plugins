@@ -42,7 +42,8 @@ its anchor — `input-floor.md` §5 lets a standing entry name the reference
 that defines it — so a user need not write it each time.
 
 Outside the run: an irreversible or outward-facing act — merge, deploy,
-send — where `Outcome` already ends.
+send — where `Outcome` already ends. The one exception is a push, PR or merge
+the user already authorised, which the run performs.
 
 ## 3 — `Verification`
 
@@ -55,6 +56,41 @@ no files.** A check whose output never appears in the conversation can never
 be seen to hold, no matter how correctly it actually ran. So the run pastes
 the check's output — test result, lint, diff — into the conversation,
 rather than claiming it passed.
+
+### Finishing an active Loom change
+
+This section applies only when the goal is to finish an active Loom change:
+one whose intent is confirmed and which is not merged. Any other goal gets no
+Loom steps.
+
+`Outcome` names the end the user already authorised: the change is merged if
+the user already agreed to merge; otherwise its PR is open and waiting for
+merge. `Verification` lists the remaining steps below, in order, up to that
+end. It tells the run to load each step's skill by name and to post the
+step's evidence in the conversation:
+
+1. `loom-design:write-spec` — the committed spec's path. List this step only
+   when the confirmed intent says `needs-design: yes` and the spec is missing
+   or, for `kind: product`, not yet confirmed by the user.
+2. `loom-code:write-plan` — the committed plan's path.
+3. `loom-code:build` — the task commits, then the independent adversary's
+   result and the complete test suite's result.
+4. `loom-code:closing-review` — the independent acceptance testing results,
+   then the reviewers' verdicts, then the attestation result.
+5. `loom-code:ship` — the PR's URL, state and check results.
+
+When a `kind: product` change needs a spec the user has not confirmed yet, the
+goal instead ends once the spec's confirmation question is posted in the
+conversation, and lists no later step, because a goal cannot depend on a
+person answering.
+
+Find where the change stands from the repository — the spec, retained plan,
+commits, acceptance test report, attestation and PR — not from memory. List a step
+unless that evidence shows it is complete for the current commits. Leave out
+any step, or part of a step, that the user told the agent to skip, including
+one recorded on a `skipped-by-instruction:` line.
+
+Listing a step grants no permission to push or merge.
 
 ## 4 — `Stop-when`
 
