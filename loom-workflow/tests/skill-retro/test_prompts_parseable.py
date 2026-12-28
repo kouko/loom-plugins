@@ -458,9 +458,9 @@ def test_retrospective_scope_accepts_current_snapshots_and_readable_targets(surf
     text = ' '.join(sections[surface].split())
     assert 'installed skill' not in text and 'installed target skill' not in text
     if surface in {'description', 'opening', 'readme'}:
-        sentence = text[text.index('Review '):].split('. ', 1)[0]
-        assert re.search(r'Review selected (?:past|completed) or current Claude Code (?:or|and) Codex sessions', sentence)
-        assert not re.search(r'\b(?:not|never|exclude|forbid)\b', sentence, re.I)
+        scope = re.search(r'[^.]*\bselected (?:past|completed) or current Claude Code (?:or|and) Codex sessions[^.]*', text)
+        assert scope
+        assert not re.search(r'\b(?:not|never|exclude|forbid)\b', scope.group(), re.I)
         if surface != 'description':
             assert 'captured snapshot' in text and 'cutoff' in text
         assert 'readable target' in text

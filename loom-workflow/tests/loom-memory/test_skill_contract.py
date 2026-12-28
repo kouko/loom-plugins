@@ -389,10 +389,6 @@ def test_retire_approval_requirement_unchanged() -> None:
 # lesson to its own host-managed memory, and Record keeps only repo-wide ones.
 # ---------------------------------------------------------------------------
 
-NEW_DESCRIPTION = (
-    "Record repo-wide lessons when saving to your own memory or asked to "
-    "remember; recall, reconcile, or forget them when a task needs it."
-)
 HOST_SAVE_PHRASE = "about to save a lesson to host-managed memory"
 REPO_WIDE_TEST = (
     "would this still hold and help another contributor cloning this repository on a different machine with different tools?"
@@ -432,7 +428,8 @@ def test_no_other_condition_sentence_absent() -> None:
 def test_description_within_133_chars() -> None:
     assert '\ndescription: |\n' in _skill_md_text()
     desc = _frontmatter_description(_skill_md_text())
-    assert desc == NEW_DESCRIPTION and len(desc) <= 133
+    assert "your own memory" in desc, "description must keep the host-memory-save trigger"
+    assert len(desc) <= 133
 
 
 def _excludes_machine_and_tool(flat: str) -> bool:

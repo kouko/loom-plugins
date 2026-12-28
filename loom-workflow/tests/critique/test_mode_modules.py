@@ -58,11 +58,11 @@ def retire_policy(skill, mode):
     """Clean shared policy in a retirement fixture, leaving the sibling intact."""
     entry = skill / "SKILL.md"
     text = entry.read_text()
-    old_description = "Judge proposals (mode: proposal) or simplify a change (mode: complexity)."
-    description = ("Simplify a change (mode: complexity)." if mode == "proposal"
-                   else "Judge proposals (mode: proposal).")
-    assert text.count(old_description) == 1
-    text = text.replace(old_description, description)
+    sibling = "complexity" if mode == "proposal" else "proposal"
+    # Replace the whole description, so its wording can change freely.
+    text, replaced = re.subn(r"^description: \|\n(?:  .*\n)+",
+                             f"description: |\n  Critique (mode: {sibling}).\n", text, flags=re.M)
+    assert replaced == 1
     # The selection list and combined sequencing are public policy, not mode rules.
     text = "\n".join(line for line in text.split("\n") if f"| `{mode}` |" not in line)
     start = text.index("Run only the mode the caller names.")
