@@ -5,8 +5,11 @@ machines verifying machines along the way. Agents write the intent, spec,
 plan and code; fresh-context agents that did not write them review it, put it
 through independent acceptance testing and attack the result; a
 deterministic checker recomputes the evidence before any PR is opened.
-You are asked only three times: to confirm what the change is, to confirm
-visible product behaviour when there is any, and to accept the result, through the acceptance test report when one is required.
+You have three planned decision points: confirming what the change is, confirming
+visible product behaviour when there is any, and accepting the result, through the acceptance test report when one is required.
+Outside them, you are asked only when a choice that affects the result you want
+is still open or new facts would change one you already made, when an action
+needs your authorization, or when the current step's procedure says to ask.
 
 Loom ships as three independently installable plugins for Claude Code,
 Codex, Antigravity CLI and OpenCode; the same marketplace also publishes one
