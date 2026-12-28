@@ -27,7 +27,7 @@ charter: 1.1
 **W1-03 Remove deadlines that measure machine speed**  acceptance: 6
 - Files: loom-workflow/tests/loom-interactive-diagram/test_wait_nonfinite_arguments.py, loom-workflow/tests/loom-interactive-diagram/test_wait_for_save.py, loom-code/tests/test_external_review.py, loom-code/tests/test_external_review_adversarial.py
 - Test: A6 positive: slow-start-still-passes; negative: hung-program-still-fails.
-- Risk: agent-decided: keep every hang guard and elapsed check, raising bounds well above startup but below the fake child's 60-second sleep (45 seconds). Preserves every case.
+- Risk: agent-decided: hang guards rise to 45 s, below the fakes' 60 s sleep; some product limits are shorter and start once the fake is ready. Five tests lose an input-delivery check that others keep.
 
 **W1-04 Loosen content-bound tests in loom-code**  after: W1-01  acceptance: 4, 5, 7
 - Files: loom-code/tests/test_adversary_routing.py, loom-code/tests/test_reviewer_mechanical_evidence.py, loom-code/tests/test_probes_language_policy.py, loom-code/tests/test_probes_charter_charter.py, loom-code/tests/test_write_plan_station_text.py
@@ -70,3 +70,4 @@ charter: 1.1
 2. Running pytest from inside a loom-workflow test subfolder skips the parent `conftest.py`; run it from the repository root.
 3. Loosening a test can drop protection; each negative case must be shown failing on a deliberate break before the task is done.
 4. user-decided — Acceptance 4 exempts trigger words, the loom-memory Record digest and document word limits. Evidence for the other lines still applies; line 4 is tested again. Same task and review episode.
+5. agent-decided — acceptance fixes widened W1-02, W1-04, W1-05 and W1-06 beyond their Files lines; `evidence/changed-tests.md` holds the full list.

@@ -4,6 +4,7 @@
 
 - Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings. Before, an inherited `GIT_DIR` let tests commit into another of your repositories while still passing.
 - Repository-only: a contract manifest version bump, a new changelog entry or a slow program start no longer fails tests when nothing is broken. Checks that only guarded one past release were removed.
+- Repository-only: a skill description can be reworded or made longer if it keeps its few trigger words and all descriptions together stay within the total limit, and the check that counted gate markers was removed.
 - The plugin's behaviour is unchanged.
 
 ## [3.134.2] — 2026-12-28 — State when Antigravity CLI receives the flow instructions again

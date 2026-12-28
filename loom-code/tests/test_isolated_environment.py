@@ -30,6 +30,7 @@ SESSION_FOLDERS = sorted({path.parent.as_posix() for path in SETUP_FILES} | set(
 PROBE = '''
 import os
 import subprocess
+import sys
 
 
 def test_probe(tmp_path):
@@ -45,6 +46,10 @@ def test_probe(tmp_path):
     zsh_or_loom = {"LOOM_CODE_MODE", "XDG_CONFIG_HOME", "ZDOTDIR"}
     assert not [k for k in os.environ if k.startswith("GIT_") or k in zsh_or_loom]
     assert os.listdir(os.environ["HOME"]) == [".gitconfig"]
+    # A child Python still finds packages installed with `pip install --user`.
+    user_base = subprocess.run([sys.executable, "-m", "site", "--user-base"],
+                               capture_output=True, text=True).stdout.strip()
+    assert user_base.startswith(os.environ["CALLER_HOME"] + os.sep)
 '''
 
 
@@ -81,10 +86,14 @@ def test_session_ignores_and_never_writes_to_the_callers_setup(
         f"[gpg]\n\tprogram = /usr/bin/false\n[core]\n\thooksPath = {hook.parent}\n",
         encoding="utf-8")
 
+    inherited = {k: v for k, v in os.environ.items() if k != "PYTHONUSERBASE"}
+    # The replaced HOME would hide a pytest that was installed with `--user`.
+    inherited["PYTHONPATH"] = str(Path(pytest.__file__).parents[1])
     run = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *probes],
         cwd=copy, capture_output=True, text=True, timeout=120,
-        env={**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home), "ZDOTDIR": str(home),
+        env={**inherited, "HOME": str(home), "CALLER_HOME": str(home),
+             "XDG_CONFIG_HOME": str(home), "ZDOTDIR": str(home),
              "GIT_CONFIG_GLOBAL": str(settings), "GIT_DIR": str(other / ".git"),
              "LOOM_CODE_MODE": "off"},
     )
