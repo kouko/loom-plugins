@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.41.0] — 2026-12-28 — A test-suite or CI line no longer interrupts an agreed merge
+
+- `capture-intent` no longer writes "the full test suite passes" or "CI passes" as an Acceptance line. That result may not exist yet when acceptance is tested, so the line was reported as not verified, and a change you had already agreed to merge once checks pass stopped to ask you again.
+- If you ask for either one, it is recorded in Constraints. Other outcomes in the same request, such as "no existing test is lost", stay in Acceptance.
+- When the change itself alters test or CI behaviour, that behaviour is still an Acceptance line. The tests and CI checks that run before a merge are unchanged.
+
 ## [2.40.0] — 2026-12-26 — The confirmation message shows the full flow and the expected files
 
 - `capture-intent`: whenever the result has a decision or a loop, the confirmation message now explains the complete flow from start to end, every branch with its condition and result. Before, the flow could be left out when the before/after comparison already showed it.

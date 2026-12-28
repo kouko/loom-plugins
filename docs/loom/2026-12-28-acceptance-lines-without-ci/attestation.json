@@ -1,0 +1,112 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-28-acceptance-lines-without-ci",
+  "content_digest": "70f9f26f4b3b1977e33da6ceb1dc808d5bf2430c",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "6b3a472d4bfc73f51dfd411816a3aa6d9c458878",
+        "ran_at": "2026-12-28T02:26:31.812308+00:00",
+        "content_digest": "70f9f26f4b3b1977e33da6ceb1dc808d5bf2430c"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "One nit found, an ambiguity in drafting prose with no deterministic failing behaviour to run; no case kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "skill-reviewer-1",
+      "lens": "skill",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "verdict": "PASS",
+      "reviewed_sha": "f8bee08b344e7248454b49cc7a11ea08fdbb67a6",
+      "review_target_sha": "1f535d09068e193a473792d46bc651ec6336faed",
+      "dimension_scores": {
+        "omission": "PASS — both files that define Acceptance drafting carry the rule, its Constraints destination and the test/CI-behaviour exception",
+        "ambiguity": "PASS — 6b3a472d4 closes the mixed-demand fork; one accepted nit remains",
+        "inconsistency": "PASS — both copies carry the same text; no base polarity clause was dropped or reversed",
+        "incorrect-fact": "PASS — land.py's not-works refusal, the acceptance-tester's package-suite ban, versions and the intent pin were checked against source",
+        "missing-population": "PASS — the report and evidence give draft and control counts, and state the small sample and the hint exposure",
+        "user-judgment-leak": "PASS — the rule adds no user question",
+        "deletion-first": "PASS — one rule per drafting path, tied to the observed PR #285 failure; no new mechanism, field or gate"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-design/skills/capture-intent/SKILL.md:143-147",
+          "text": "nitpick (non-blocking): When a request's own goal is a passing full suite, 'Acceptance never requires the full test suite ... to pass' and 'When the change itself alters test or CI behaviour, that behaviour stays in Acceptance' point different ways. The same text is in confirm-intent.md. Build already accepted this, and the acceptance report tells the user about it.",
+          "fix": "If the rule is next edited, add to both copies and to SUITE_AND_CI_RULE: 'When repairing failing tests is the goal, name the repaired tests or behaviour in Acceptance, not the full suite passing.' No change is needed for this review."
+        }
+      ],
+      "notes": [
+        "I ran the two changed test files, loom-design/tests/spec/test_capture_intent_contract.py and loom-code/tests/test_write_plan_station_text.py: 76 passed. The recomputed intent pin matches 1e65aef15.",
+        "I did not rerun the fresh-agent drafts. The Acceptance results come from the committed evidence, which quotes the relevant sections and discloses that the agents were not blind.",
+        "I found no behaviour beyond the intent. The delta leaves the checker, the merge program and the CI configuration untouched, as Constraints requires."
+      ]
+    },
+    {
+      "reviewer": "code-reviewer-1",
+      "lens": "code",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "verdict": "PASS",
+      "reviewed_sha": "f8bee08b344e7248454b49cc7a11ea08fdbb67a6",
+      "review_target_sha": "1f535d09068e193a473792d46bc651ec6336faed",
+      "dimension_scores": {
+        "security": "PASS — only drafting prose, version metadata and text tests change; no new input, secret or execution path",
+        "architecture": "PASS — the rule sits where each drafting path defines Acceptance; no runtime dependency between the plugins is added",
+        "correctness": "PASS — both copies drop the suite/CI requirement, send a user's demand to Constraints, keep other outcomes and keep the exception for changes to test or CI behaviour; the committed acceptance evidence covers all three lines",
+        "naming": "PASS — SUITE_AND_CI_RULE and the new test name say what they protect",
+        "tests": "PASS — both changed files ran, 76 passed, none skipped; the new test needs the full rule at its exact position in both files, so a missing rule, a negated or altered clause, a lost exception or drift between copies fails",
+        "refactoring": "PASS — two prose copies, below the Rule of Three, held equal by one shared literal",
+        "cross-task-coherence": "PASS — rule, both changelogs, version pins and manifests agree across the two tasks and the fix commit",
+        "external-surface-grounding": "PASS — no call into an external surface is added or changed",
+        "principles-conformance": "PASS — no gate or machine check is weakened; the rule arrives with a regression test and avoids an extra user question",
+        "architecture-conformance": "N/A — the repository has no root ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — no shortcut that needs a ceiling annotation is introduced",
+        "deletion-first": "PASS — no new abstraction, flag or helper; the added text answers the observed failure in PR #285, as recorded in the intent"
+      },
+      "findings": [],
+      "notes": [
+        "Scope: outside docs/loom, the delta touches only the two drafting files, two existing test files, manifests, READMEs and changelogs. No checker, CI workflow, ship or merge file changes, and existing test assertions change only in version numbers.",
+        "Versioning: both minor bumps match across all manifests, the plugin READMEs, both places in the root README, the changelogs and the test pins.",
+        "Not raised as findings: the accepted nit about a request whose own goal is a passing full suite, and the older duplicate version tests that predate this change. I did not reproduce the acceptance drafts; I read their committed evidence."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-design/skills/capture-intent/SKILL.md:143-147; loom-code/skills/write-plan/references/confirm-intent.md:65-68",
+      "text": "suggestion (non-blocking): the rule and its exception overlap when the change's own outcome is a passing suite, so a line requiring the full suite to pass repeatedly stays in Acceptance and would probably be reported as not verified.",
+      "fix": "Optional: have the exception say to state the changed behaviour itself instead of a full-suite pass. Otherwise accept it as a known limitation."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "1e65aef1516685f8b72756e2b03714902362540f",
+  "tested_commit": "6b3a472d4",
+  "reviewed_commit": "1f535d09068e193a473792d46bc651ec6336faed",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    }
+  ]
+}

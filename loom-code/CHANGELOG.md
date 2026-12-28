@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.133.0] — 2026-12-28 — A test-suite or CI line no longer interrupts an agreed merge
+
+- When `loom-design` is not installed, `write-plan` no longer writes "the full test suite passes" or "CI passes" as an Acceptance line. That result may not exist yet when acceptance is tested, so the line was reported as not verified, and a change you had already agreed to merge once checks pass stopped to ask you again.
+- If you ask for either one, it is recorded in Constraints. Other outcomes in the same request, such as "no existing test is lost", stay in Acceptance.
+- When the change itself alters test or CI behaviour, that behaviour is still an Acceptance line. The tests and CI checks that run before a merge are unchanged.
+
 ## [3.132.1] — 2026-12-26 — Checking which committed files are programs takes one git call
 
 - To find committed files that start with a `#!` line, the checker now reads their contents with one git call instead of one call per file. The results are identical.
