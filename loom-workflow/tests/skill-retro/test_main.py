@@ -988,8 +988,8 @@ def test_render_summary_markdown_includes_cost_estimate() -> None:
     assert "- estimated cost: ~$2.00 input @ Sonnet 5.6 rates ($2/Mtok)" in result
 
 
-def test_skill_md_payload_limit_is_the_1m_window_at_the_same_ratio() -> None:
-    """A SKILL.md limit on another ratio would dispatch payloads over the window."""
+def test_skill_md_payload_limit_leaves_room_in_the_1m_window() -> None:
+    """The prompt and output share the 1M window, so the input may not fill it."""
     text = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
     limits = re.findall(r"len\(json\.dumps\(payload\.input\)\) > ([\d_]+)", text)
-    assert [main.estimate_tokens(int(limit)) for limit in limits] == [1_000_000]
+    assert [main.estimate_tokens(int(limit)) for limit in limits] == [960_000]

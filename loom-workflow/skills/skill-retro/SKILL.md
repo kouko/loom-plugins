@@ -15,7 +15,7 @@ Review selected past or current Claude Code or Codex sessions for recurring beha
 
 Local ingestion reads supported Claude Code and Codex session logs and available Claude `/insights` facets. Retain observable user and assistant text, tool calls, and tool outputs. Exclude hidden or encrypted reasoning. A policy stop needs both an observable stop or ask and its reason. Do not write to session records.
 
-`main.py`, `propose.py`, and `report.py` run locally. Before dispatching session-derived text to analysis agents or an optional advisory agent, show the local preview and obtain explicit scope approval. An explicitly named target skips only the target-selection pause; it does not waive approval for outbound analysis. Never send a trajectory above the 1M-token estimate (`len(json.dumps(payload.input)) > 2_500_000` characters); report the exclusion.
+`main.py`, `propose.py`, and `report.py` run locally. Before dispatching session-derived text to analysis agents or an optional advisory agent, show the local preview and obtain explicit scope approval. An explicitly named target skips only the target-selection pause; it does not waive approval for outbound analysis. Never send a trajectory above an estimated 960K tokens (`len(json.dumps(payload.input)) > 2_400_000` characters); the rest of the 1M window is left for the prompt and output. Report the exclusion.
 
 ## Workflow
 

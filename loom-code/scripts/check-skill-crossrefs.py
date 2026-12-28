@@ -5,17 +5,21 @@ Walks every ``loom-code/skills/*/SKILL.md``, every single-level skill
 subfolder file ``skills/*/*/*.md`` (references/, agents/, ...) and the
 plugin-level ``agents/*.md`` and ``references/*.md``. For each RELATIVE markdown link
 ``](path)``, resolves the target against the reading file's directory and
-asserts the target exists on disk. For each backtick span naming a
+asserts the target exists on disk. For each backtick span that is only a
 ``.md`` path with a ``/``, asserts it exists relative to the file's
 directory, its skill directory, the plugin root or the repository root;
 placeholders (``< > * { } $``), URLs, absolute paths and ``docs/``
 protocol paths are skipped.
 
-In the plugin-level ``agents/*.md`` only, a backtick path with any other
-suffix is checked too when it starts with ``loom-code/``, ``contract/`` or
-``scripts/``: role files define those prefixes as plugin files, so each must
-exist under the plugin root. Other non-``.md`` paths may name files in the
-adopting repository and are skipped, as are placeholders.
+In the plugin-level ``agents/*.md`` only, a backtick span that is only a path
+with any other suffix is checked too when it starts with ``loom-code/``,
+``contract/`` or ``scripts/``: role files define those prefixes as plugin
+files, so each such path must exist under the plugin root. Other non-``.md``
+paths may name files in the adopting repository and are skipped, as are
+placeholders.
+
+A path inside a longer backtick span, such as the command
+``python3 scripts/x.py --y``, is NOT checked.
 
 Skipped (not a relative on-disk target):
 - ``http://`` / ``https://`` URLs
@@ -32,7 +36,7 @@ attribute (``](path "title")``) are NOT covered — the loom-code SKILL.md
 convention is title-less inline links, so this matches today's corpus; a
 future author adding a reference-style link should not assume coverage.
 
-- Exit 0: every relative cross-ref resolves.
+- Exit 0: every checked cross-ref resolves.
 - Exit 1: one or more targets are missing; each is printed to stderr as
   ``<skill-md-path>: <link>``.
 
