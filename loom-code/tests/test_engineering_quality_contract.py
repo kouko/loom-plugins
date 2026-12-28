@@ -113,7 +113,8 @@ def test_parallel_dispatch_defaults_and_boundaries():
     for sentence in (
         "Before dispatching a wave or batch, identify which tasks have genuinely independent file sets or "
         "independent read-only research scopes, and default to dispatching them in parallel in the same turn.",
-        "Keep tasks with overlapping files, shared symbols, or producer/consumer dependencies sequential.",
+        "Keep tasks with overlapping files, shared symbols, mirrored code/docs, or producer/consumer "
+        "dependencies sequential.",
         "Parallel implementers sharing one worktree must not commit concurrently;",
         "use isolated worktrees or serialize commits via the orchestrator.",
     ):

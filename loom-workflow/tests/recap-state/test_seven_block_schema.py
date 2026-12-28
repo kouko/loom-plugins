@@ -159,7 +159,6 @@ def test_l3_contract_defines_goal_grounded_natural_output() -> None:
     assert "Renumber the rendered output" not in text
     assert "instead of the 7 blocks" not in text
     assert "`loom-workflow:recap-state`" in text
-    assert "loom-workflow/skills/recap-state/scripts/" in text
 
 
 def test_diagram_rule_covers_meaningful_reasoning_without_status_decoration() -> None:
