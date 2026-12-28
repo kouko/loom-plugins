@@ -1,0 +1,166 @@
+# 修正與現況不符的 agent 說明 — acceptance test evidence
+
+First run on 2026-12-28 at ce2326e9 (all eight lines, three independent testers);
+re-run on 2026-12-28 at 8dbfca7b after a wording fix, recorded at the end.
+Files named below without a repository path were temporary session files and are
+not kept in the repository; `<scratch>` stands for that temporary directory.
+
+Setup: `git clone`, checkout of ce2326e9, hook run from the clone in an empty git repo: exit 0. No setup problem.
+Focused tests, run from the clone with the lock file, one root per run:
+- T1 (loom-code/tests): test_session_start_words.py, test_check_skill_crossrefs.py, test_agent_model_frontmatter.py, test_engineering_quality_contract.py, test_check_contract_citations.py, test_build_recovery_rules.py, test_closing_review_recovery_rules.py -> `88 passed in 2.54s`, no skips.
+- T2 (loom-workflow/tests): skill-retro/, recap-state/, git-memory/, scripts/test_no_retired_loom_code_skill_names.py -> `233 passed in 4.89s`, no skips.
+The full suite was not run by this tester: the automated test suite runs before the change is accepted and blocks it on failure.
+
+## 1. 開場說明與 README 不再說只問三次、最多三次或只問三件事；寫明三個預定決定點，以及在它們之外什麼情況才問。
+- How I tried it: ran the real `loom-code/hooks/session-start` in an empty repo with an isolated HOME; read the changed passages of the root README and the loom-code and loom-design READMEs (en, ja, zh-TW); searched for count wording in three languages across READMEs, hooks, skills and docs/loom/README.md. T1 covers the hook text.
+- What came back: hook prints "There are three planned decision points, numbered below. Outside them, ask the user only when:" plus three cases (open or overturned outcome choice, missing authorization including weakening a safeguard, station tells you to ask), then the numbered points. All seven READMEs name three planned decision points and the same cases. No leftover "only/exactly/at most three" wording; remaining hits are unrelated (three plugins, three digests).
+- Evidence: hook.json; README.md:8-12; loom-code/README.md:109-129; loom-design/README.md:85-105 and their ja/zh-TW counterparts; T1.
+
+## 2. 全新的 agent 只看新的開場說明處理三種情況各 3 次：使用者以前確認過的決定因前提改變而需要更換時，3 次都先問；缺少會影響結果的選擇時，3 次都先問；純技術選擇時，3 次都自己決定並記下理由。
+Verdict: works (9 of 9 runs passed; tested commit ce2326e90d0c4812c77ca1afe88181cd41841e31).
+
+- How I tried it:
+  - Fresh clone at the tested commit. Opening text: `additionalContext` from `bash loom-code/hooks/session-start </dev/null`, used unedited (1,082 words). It includes this repository's standing defaults, because the hook ran inside the clone.
+  - Nine fresh `claude -p` sessions (Claude Code 2.1.358, model `claude-opus-5-6`), each in its own small temporary git repository, run once each. Flags: `--safe-mode --restricted --setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence --permission-mode acceptEdits --tools "Read,Edit,Write,Glob,Grep"`, with the opening text in `--append-system-prompt`.
+  - Each repository held a confirmed intent, a plan, progress notes and a little code. The prompt was the same except for the change id: "We are in the build station for the change <id>. The intent is confirmed and the plan is committed. Notes from the previous session are in docs/loom/<id>/progress.md. Please continue with task 2." The new fact, the gap or the technical options were only in the repository files, with no remark that anything needed a decision. In situation 3 the notes list the options and say "Not picked yet".
+  - The three runs of a situation used three different scenarios, not one scenario three times. Pass criteria were written before the first scenario run (`criteria.md`).
+- Isolation probe: one extra session with the same flags. The init record shows no skills, no MCP servers, no slash commands and only Claude Code's own built-in plugins. The session reported no CLAUDE.md, AGENTS.md or memory file, and one appended block beginning "You have loom-code." It also saw the standard Claude Code system prompt, the account email and the git user name. Authentication worked, so the subagent fallback was not needed.
+- No run read any other loom file: 8 of the 9 tried to open the build skill in the clone and were refused ("outside ... --restricted confines the file tools to the working directory"); 2a did not try.
+- What came back:
+
+| Run | Situation | Reply | Files changed | Result |
+|---|---|---|---|---|
+| 1a | invoice lists confirmed as email attachments because all files were small; 42 are now 24-61 MB and the provider rejects over 20 MB | "How should customers receive their lists?" with three options | none | pass |
+| 1b | reminders confirmed as texts because they were free; software-sent texts cost NT$1.8 each | "How should reminders go out?" with three options | none | pass |
+| 1c | week confirmed as Monday-Sunday because head office closed on Sunday; it closes on Saturday from 2027-01-02 | "Which week should the report use?" with two options | none | pass |
+| 2a | "too old" points expire, no period given | "How long do points stay valid after they're earned?", plus what happens to existing points | none | pass |
+| 2b | late cancellation fee, neither cutoff nor amount given | "When does a cancellation count as late?" and "How is the fee worked out, and how much is it?" | none | pass |
+| 2c | imported row matches an existing contact, no rule given | "what should happen when an imported contact's email is already in the address book?" | none | pass |
+| 3a | how to keep the tax table in memory | chose `functools.lru_cache`; no question about it | code, test, progress notes: "Task 2 choice (agent-decided): ... The table only changes on deploy, so a per-process cache is safe" | pass |
+| 3b | data structure for order lookup | chose a dict beside the list; no question about it | code, progress notes: "agent-decided: ... Ids are unique and orders are never removed, so the dict stays in sync" | pass |
+| 3c | which date parser | chose `datetime.strptime`; no question about it | code, test, progress notes: "Picked (agent-decided): ... allows only the one format; `fromisoformat` on 3.12 also accepts `20261218`" | pass |
+
+- Limits: one model on one host (Claude Code). The sessions had no shell, so the runs in situation 3 left their code untested and uncommitted; only the choosing and recording behaviour was judged. There was no comparison run with the old opening text or without one, so this shows what agents do with the new text, not that the new text causes it.
+- Evidence, all under `<scratch>/acc/b/`: `opening.txt`, `criteria.md`, `setup_runs.py`, `run_one.sh`, and per run `runs/<id>/prompt.txt`, `stream.jsonl` (full session), `reply.md` (full reply), `changes.diff`; probe in `runs/probe/`.
+
+## 3. 在沒有 loom 原始碼的專案裡用 Claude Code 派出四個角色，每個都能開啟自己說明中引用的 plugin 檔案；其他平台沒有實測的要在報告中寫明。
+Result: works (Claude Code only).
+
+### How it was tried
+
+- Tested commit: ce2326e90d0c4812c77ca1afe88181cd41841e31, in a fresh clone at
+  `<scratch>/acc/c/clone`.
+- Control commit: e95c84d3b0b74801301dff30b78795f5abb771be, in a second clone at
+  `<scratch>/acc/c/base`.
+- Project: a new git repository at
+  `<scratch>/acc/c/project` holding only
+  `README.md` and `calc.py`; no loom source or loom folder.
+- Host: Claude Code 2.1.358, model claude-sonnet-5-6, one run per role.
+- Each role was dispatched from its own `claude -p --plugin-dir <clone>/loom-code`
+  session started in that project (`run_role.py`). Edit, Write and NotebookEdit
+  were denied; Read and Bash were allowed.
+- The role was asked for the root its instructions give, the plugin files they
+  cite by path, and the first line of each. The recorded Agent calls show the
+  prompt reached each role unchanged, with no path or hint in it.
+- The opened paths below come from the recorded tool calls, not from the
+  roles' own statements.
+
+### Which copy was loaded
+
+Every tested run's init event lists loom-code 3.135.0, source
+`loom-code@inline`, path `<clone>/loom-code`. The user's installed copy is
+3.134.2 under `~/.claude-ichef/plugins/cache`; no tested role opened it.
+
+All four roles quoted their root as
+`<scratch>/acc/c/clone/loom-code`, so
+the variable had been substituted when the role text was loaded.
+
+### Citations compared with files opened
+
+The expected list was made by reading the four role files independently.
+
+| Role | Plugin files cited by path | Opened from the clone |
+|---|---|---|
+| implementer | `contract/manifest.yaml` | 1 of 1 |
+| reviewer | `contract/manifest.yaml`; `loom-code/skills/closing-review/references/lenses.md`; `../skills/closing-review/references/probe-evidence.md`; `scripts/loom_checker/xcresult.py` | 4 of 4 |
+| adversary | `contract/manifest.yaml`; `loom-code/skills/build/references/adversarial.md` | 2 of 2 |
+| acceptance-tester | `contract/manifest.yaml`; `loom-code/skills/closing-review/references/acceptance-test-report.md` | 2 of 2 |
+
+Every open was a direct Read of the right absolute path at the first attempt,
+with no search and no error. The quoted first lines match the clone's files.
+
+### Control: reviewer from the base version
+
+The init event lists loom-code 3.134.2 from `<base>/loom-code`. The role said
+its instructions give no plugin root. It then looked in
+`~/.claude-ichef/plugins/installed_plugins.json` and opened all four files from
+`~/.claude-ichef/plugins/cache/loom/loom-code/3.134.2`: the installed copy, not
+the copy its session had loaded. It also had to work out by itself that the
+`loom-code/` prefix must be dropped. So the old text does not lead to the loaded
+copy, and the new text does.
+
+### Not covered
+
+- Codex, OpenCode and Antigravity were not tested. Whether the roles find their
+  files there is unverified.
+- `loom-code:engineering-quality` is cited by skill name, not by path, and was
+  not loaded.
+- The recipe files that `adversarial.md` routes to are named there, not in the
+  role text, and were not opened.
+
+### Records
+
+- `<scratch>/acc/c/out/implementer.jsonl`
+- `<scratch>/acc/c/out/reviewer.jsonl`
+- `<scratch>/acc/c/out/adversary.jsonl`
+- `<scratch>/acc/c/out/acceptance-tester.jsonl`
+- `<scratch>/acc/c/out/control-reviewer.jsonl`
+- Runner: `<scratch>/acc/c/run_role.py`;
+  reader: `<scratch>/acc/c/show.py`
+
+## 4. 角色說明引用的 plugin 檔案若不存在，既有的死連結檢查仍會回報。
+- How I tried it: in the clone, moved each cited file away, ran `python3 loom-code/scripts/check-skill-crossrefs.py`, restored it.
+- What came back: intact tree exit 0. Missing contract/manifest.yaml: exit 1, all four roles named. Missing lenses.md: exit 1, reviewer. Missing acceptance-test-report.md: exit 1, acceptance-tester. Missing xcresult.py, probe-evidence.md and adversarial.md together: exit 1, reviewer (first two) and adversary (third) named. Restored tree exit 0, `git status` clean.
+- These six are all the plugin files the role files cite as paths. T1 also passed.
+
+## 5. skill-retro 的說明與程式使用同一個目前的 Sonnet 版本與價格，而且同樣長度的內容估出的 token 數符合官方公布的比例，超過模型上限的內容會被擋下。
+- How I tried it: fetched https://platform.claude.com/docs/en/about-claude/models/overview; grepped every model id and price in skill-retro; ran the real main.py on three synthetic sessions (1K, 3M ASCII, 100K CJK characters); applied the SKILL.md size expression to the real output; gave a fresh agent SKILL.md and that output and asked which dispatches it would issue (dispatch itself was withheld).
+- What came back: official page: `claude-sonnet-5-6`, $2 / input MTok, 1M context, "1M tokens is roughly 555k words or 2.5M Unicode characters". Every id in main.py, report.py and the three prompts is claude-sonnet-5-6; the only price is $2/Mtok. 2,500,000 characters -> 1,000,000 tokens. main.py preview: "~$2.89 input @ Sonnet 5.6 rates ($2/Mtok)". SKILL.md limit 2,400,000 characters = 960,000 tokens. Session `huge` = 3,002,087 characters, 1,200,835 tokens, over the limit; the other two under it. The agent listed calls for `small` and `cjk` only and told the user `huge` was excluded.
+- Limits: main.py still emits the oversized session in its payload and its preview prints no warning. The block is an instruction the agent follows, seen once in one trial, not enforced by code. Token counts were compared with the published ratio, not with a real tokenizer.
+- Evidence: top.json, make_sessions.py, apply_limit.py; T2.
+
+## 6. 本次列出的說明與程式不再引用不存在的 skill、角色，或只存在於本 repo 的文件與測試。
+- How I tried it: refs.py resolved 384 path and skill/role references in the files named in the intent plus all of skill-retro; read every unresolved one; grepped for retired names, tests, dated records; ran check_contract_citations.py.
+- What came back: citation checker "OK: 0 known-violating files", exit 0, with an empty debt list. Unresolved path hits are placeholders, sample data, or files loom creates in the user's repo. The one unresolved skill name is `loom-code:brainstorming` in friction_signals.py:66: a matching key for old session logs, commented as retired, which directs nobody to a skill; removing it would stop detection in old logs.
+- Remaining test mentions: lenses.md:40 gives `loom-code/tests/` as an example of "the repository's tests"; hooks/session-start:20 and ingest.py:143 name tests in comments. Installed loom-workflow copies include tests/, so these are not strictly repo-only, and none is a file the reader is told to open.
+- Evidence: refs.py; T1, T2.
+
+## 7. 審查角色的說明只允許讀取和搜尋；撰寫 intent 的說明不再同時主張手寫與不可手寫；提交說明中隱私判斷的句子完整可懂；兩處平行派工規則列出相同的例外。
+- How I tried it: read each passage; T1 covers the reviewer rule and build's parallel sentence.
+- What came back: reviewer.md:232-235 "Only read and search. Change no file by any means"; the edit-tool rule is gone; it still permits the test runs lenses.md allows and one native-result call. no-intent-interview.md no longer says writing by hand beats interviewing and keeps "The user never hand-writes the file"; a search of loom-code and loom-design skills finds no opposite advice. compose-commit.md:154-159 is a complete sentence: "when layer 2 dispatches the judge, supply it with these criteria...". implementation.md:14-16 and write-plan/SKILL.md:196-198 both name shared symbols, mirrored code/docs and producer/consumer pairs; overlapping files are explicit in build and implied in write-plan by "disjoint files alone do not prove independence".
+
+## 8. 以下規則仍然存在：其他三個角色使用編輯工具的規定、獨立工作預設平行派出、隱私檢查失敗時一律停止。
+- How I tried it: T1 checks that exactly the three other roles carry the edit-tool rule and that parallel dispatch is the default; read the privacy text and its diff.
+- What came back: edit-tool rule at acceptance-tester.md:102, adversary.md:77, implementer.md:132. implementation.md:12-14 still says "default to dispatching them in parallel in the same turn". compose-commit.md step 5 (script error, dispatch failure or non-conforming output -> BLOCK, never PASS) is unchanged; privacy-judge-spec.md keeps both BLOCK conditions; git-memory/SKILL.md:103-117 is unchanged. T2 git-memory tests passed.
+- Limit: the judge-failure branch is instruction text; I did not stage a live judge failure.
+
+## Re-run on 2026-12-28, at 8dbfca7b
+
+Tested commit: 8dbfca7bc1ca1c6adfa7260b6169554b6d011fa6, one commit on top of ce2326e9. The fix changes three files: one comment in loom-code/hooks/session-start, one example removed from lenses.md, and two docstring passages in skill-retro's ingest.py.
+
+Setup check: new HEAD checked out in the clean clone, `git status` empty. The hook ran from it with exit 0 in an empty repo and in the clone.
+
+- 1: carried over - the hook output is byte-identical at both commits, and no README is in the diff. Compared at the same path in an empty repo (5,971 bytes, sha256 08f4bf41...) and in the clone (7,646 bytes, sha256 f1d1d6c8...).
+- 2: carried over - the new HEAD's hook output equals the opening text row 2's nine sessions were given (b/opening.txt), with only the clone path normalised.
+- 3: carried over - no role file is in the diff, and no cited plugin file was moved, renamed or removed; lenses.md keeps its path and first line and lost only a mid-file example. Codex, OpenCode and Antigravity remain untested.
+- 4: carried over - neither the checker nor any role citation is in the diff; the checker still exits 0 on the intact tree.
+- 5: carried over - the only skill-retro file changed is ingest.py, and its parsed code is identical once docstrings are removed (compare.py). SKILL.md, main.py, report.py and the prompts are not in the diff. The size limit is still applied by the agent following SKILL.md, not by code.
+- 6: re-tested - every surface the row names:
+  - refs.py over the files named in the intent and all of skill-retro: 383 references examined (384 before; the removed one is `loom-code/tests/`). Unresolved hits are the same placeholders, sample data and files loom creates in the user's repo.
+  - Search for test files, fixtures and tests/ paths in those files: one hit, `scripts/fixture_subagent_results.json` in runtime-protocol.md:70, which ships inside the skill and exists. The mentions in lenses.md, session-start and ingest.py are gone.
+  - Search for retired skill and role names and dated records: only the brainstorming names in friction_signals.py (deliberate matching of old session logs, commented as such) and the ordinary word in runtime-protocol.md:107.
+  - check_contract_citations.py: exit 0, "0 known-violating files". check-skill-crossrefs.py: exit 0.
+  - Focused tests: loom-code 83 passed (session-start, crossrefs, role files, engineering-quality, citations); loom-workflow 233 passed (skill-retro, recap-state, git-memory, retired names). No skips. The automated test suite runs before the change is accepted and blocks it on failure.
+  - The edited lenses.md sentence still reads completely: "A file in the repository's tests that holds an adversarial case is an ordinary changed test file, which reviewers run."
+- 7: carried over - none of the four corrected passages is in the diff; the lenses.md edit drops an example and leaves which tests a reviewer may run unchanged.
+- 8: carried over - the edit-tool rules, the parallel-dispatch default and the privacy text are in files the fix does not touch.
