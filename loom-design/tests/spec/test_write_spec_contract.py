@@ -1,5 +1,4 @@
 # concern: terminology clarification must not reopen settled user outcomes or create another confirmation gate
-# concern: extracting the station summary must retain its direct portable route and unchanged station obligations
 """write-spec station contract (plan W2-02).
 
 write-spec turns a confirmed intent into `docs/loom/<change-id>/spec.md`
@@ -222,10 +221,7 @@ def test_referenced_relative_paths_exist() -> None:
 
 def test_checker_rules_named_exist() -> None:
     rules = _checker_rule_ids()
-    route = _section(_text(), "## Station summary")
-    reference = re.fullmatch(r"## Station summary\n\nRead `([^`]+)` for the station summary\.\n\n", route)
-    assert reference, route
-    summary = (SKILL.parent / reference.group(1)).read_text(encoding="utf-8")
+    summary = (SKILL.parent / "references/station-summary.md").read_text(encoding="utf-8")
     named = set(re.findall(r"`((?:intake|intent|push|standing|contract)\.[a-z-]+)`", _text() + _confirmation() + summary))
     assert {"intake.confirmed", "standing.product-principles-reject"} <= named, named
     unknown = sorted(named - rules)

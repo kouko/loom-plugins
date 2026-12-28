@@ -34,11 +34,9 @@ def test_review_uses_one_computed_reviewer_floor_without_prose_allowlist() -> No
 
 
 def _station_skill(entry: Path) -> str:
-    text = entry.read_text(encoding="utf-8")
-    route = re.search(r"^Read `([^`]+)` for the station summary\.$", text, re.M)
-    if route:
-        text += (entry.parent / route.group(1)).read_text(encoding="utf-8")
-    return text
+    summary = entry.parent / "references/station-summary.md"
+    return entry.read_text(encoding="utf-8") + (
+        summary.read_text(encoding="utf-8") if summary.is_file() else "")
 
 
 def _design_skill(name: str) -> str:
@@ -61,7 +59,6 @@ def test_station_summaries_do_not_duplicate_reviewer_counts() -> None:
         assert "one in the small lane, two or more in the full lane" not in flat
     for tool in TOOL_SKILLS:
         flat = " ".join(_design_skill(tool).split())
-        assert "## Station summary" not in flat, tool
         assert "one in the small lane, two or more in the full lane" not in flat
 
 

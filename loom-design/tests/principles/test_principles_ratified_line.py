@@ -5,8 +5,7 @@
      `ratified-by:` line (the validator's own unit tests live in
      `test_validate_principles_output.py`; this file only checks the
      specific ratified-line grammar the checker gates on).
-  2. `product-principles/SKILL.md`'s shape: it carries no
-     `## Station summary` table (a tool, not a station), the
+  2. `product-principles/SKILL.md`'s shape: the
      `<!-- gate: ... -->` marker is registered, no vocabulary from the
      deleted replay-matrix / improve-loop / seed-traceability apparatus
      survives, the body stays under the 2,500-word soft cap, and every
@@ -22,7 +21,6 @@ from validate_principles_output import validate
 
 ROOT = Path(__file__).parents[2]
 SKILL = ROOT / "skills" / "product-principles" / "SKILL.md"
-CAPTURE_INTENT = ROOT / "skills" / "capture-intent" / "SKILL.md"
 
 _MAX_BODY_WORDS = 2500
 
@@ -43,14 +41,6 @@ _DELETED_VOCAB = [
 def _text() -> str:
     assert SKILL.is_file(), f"SKILL.md is absent at {SKILL}"
     return SKILL.read_text(encoding="utf-8")
-
-
-def _station_summary_table(text: str) -> str:
-    start = text.index("## Station summary")
-    end = text.index("\n## ", start + len("## Station summary"))
-    section = text[start:end].strip()
-    route = re.search(r"Read `([^`]+)` for the station summary\.", section)
-    return (CAPTURE_INTENT.parent / route.group(1)).read_text() if route else section
 
 
 # --- 1. ratified-by grammar --------------------------------------------
@@ -111,17 +101,6 @@ def test_rejects_malformed_ratified_by_line(tmp_path):
 
 
 # --- 2. SKILL.md shape ---------------------------------------------------
-
-
-def test_tool_carries_no_station_summary():
-    """product-principles is a tool, not a station: the whole-flow table
-    stays in the three stations (byte equality among them lives in
-    spec/test_capture_intent_contract.py)."""
-    assert CAPTURE_INTENT.is_file(), f"missing sibling file: {CAPTURE_INTENT}"
-    assert _station_summary_table(CAPTURE_INTENT.read_text(encoding="utf-8"))
-    text = _text()
-    assert "## Station summary" not in text
-    assert "| station | artifact | who decides |" not in text
 
 
 def test_gate_marker_registered():

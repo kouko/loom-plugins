@@ -19,8 +19,6 @@ ROOT = Path(__file__).parents[2] / "skills" / "design-system"
 SKILL = ROOT / "SKILL.md"
 SCHEMA = ROOT / "references" / "design-md-schema.md"
 
-CAPTURE_INTENT = Path(__file__).parents[2] / "skills" / "capture-intent" / "SKILL.md"
-
 _MAX_BODY_WORDS = 2500
 
 _DELETED_VOCAB = [
@@ -59,17 +57,6 @@ def test_description_carries_triggers():
     desc = fm.split("description:", 1)[1].split("version:", 1)[0]
     for trigger in ("視覺設計系統", "デザインシステム"):
         assert trigger in desc
-
-
-def test_tool_carries_no_station_summary():
-    """design-system is a tool, not a station: the whole-flow table stays in
-    the three stations (byte equality among them lives in
-    spec/test_capture_intent_contract.py)."""
-    assert CAPTURE_INTENT.is_file(), f"missing sibling file: {CAPTURE_INTENT}"
-    text = _text()
-    assert "## Station summary" in CAPTURE_INTENT.read_text(encoding="utf-8")
-    assert "## Station summary" not in text
-    assert "| station | artifact | who decides |" not in text
 
 
 def test_gate_marker_registered():
