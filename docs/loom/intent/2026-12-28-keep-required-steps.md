@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — checker refusal, hook text and skill rules only; no new command, screen or file format
 status: confirmed 2026-12-28
-intent_confirmed_sha: d6b62c7510647f376631d2c5b55e2e8e29b4e34f
+intent_confirmed_sha: 6cb4c9ff7b08310887b9def2e1d4d9ce46cdf15c
 publication: automatic — authorized 2026-12-28 by kouko
 
 ## Problem
@@ -68,7 +68,7 @@ flowchart TD
 1. 沒有驗收報告、使用者沒有要求跳過，且變更不符合自動省略條件時，loom 拒絕產生審查證明，並說明缺少驗收報告。
 2. 使用者要求跳過驗收且已有紀錄，或變更符合自動省略條件時，沒有驗收報告仍可產生審查證明。
 3. loom 的規則和說明文件不再允許 agent 自行判斷是否省略獨立驗收。
-4. 在 agy 上，每次對話壓縮後的下一次模型呼叫會收到流程說明，而且每次壓縮只附上一次；沒有壓縮時不重複附上。
+4. 在 agy 上，每次對話壓縮後，最晚在第二次模型呼叫收到流程說明，而且每次壓縮只附上一次；沒有壓縮時不重複附上。
 5. 為進行中的 loom 變更使用 `goal-create` 時，目標列出從目前位置到使用者已同意終點的剩餘步驟；沒有同意合併時，終點是等待合併的 PR。
 6. 目標和進行中的 loom 變更無關時，`goal-create` 不加入 loom 步驟。
 
@@ -76,6 +76,7 @@ flowchart TD
 - 已經產生的審查證明仍然有效，不要求補做驗收。
 - 自動省略的條件不變。
 - 目標中的步驟不代表使用者同意推送或合併。
+- agy 先呼叫 hook 才寫入壓縮紀錄，所以壓縮後的第一次模型呼叫看不到流程說明；使用者在 2026-12-28 接受晚一次。
 
 ## Out of scope
 - 阻擋直接執行 `gh pr merge`。
