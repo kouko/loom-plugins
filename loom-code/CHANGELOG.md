@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.134.3] — 2026-12-28 — Tests no longer fail because of your environment or ordinary edits
+
+- Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings. Before, an inherited `GIT_DIR` let tests commit into another of your repositories while still passing.
+- Repository-only: a contract manifest version bump, a new changelog entry or a slow program start no longer fails tests when nothing is broken. Checks that only guarded one past release were removed.
+- The plugin's behaviour is unchanged.
+
 ## [3.134.2] — 2026-12-28 — State when Antigravity CLI receives the flow instructions again
 
 - On Antigravity CLI, the Loom flow instructions repeated after a conversation compaction arrive on the second model call, not the first, because agy records the compaction only after calling the hook for the first. 3.134.0 did not say so; the behaviour is unchanged.

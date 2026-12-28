@@ -4,6 +4,12 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.48.1] — 2026-12-28 — Tests no longer fail because of your environment or ordinary edits
+
+- Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings. Before, an inherited `GIT_DIR` let tests commit into another of your repositories while still passing.
+- Repository-only: rewording a skill description, adding a line to a checked section or a slow program start no longer fails tests when nothing is broken.
+- The plugin's behaviour is unchanged.
+
 ## [5.48.0] — 2026-12-28 — A goal for an active Loom change lists the remaining steps
 
 - `goal-create`: a goal to finish an active Loom change now lists the remaining Loom steps in order, up to the end you already authorised: merged if you agreed to merge, otherwise an open PR waiting for merge. Steps you asked to skip are left out.
