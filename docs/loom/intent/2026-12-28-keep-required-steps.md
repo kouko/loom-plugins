@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — checker refusal, hook text and skill rules only; no new command, screen or file format
-status: confirmed 2026-12-28
+status: confirmed 2026-12-28 — Acceptance 4 reconfirmed the same day by kouko
 intent_confirmed_sha: 6cb4c9ff7b08310887b9def2e1d4d9ce46cdf15c
 publication: automatic — authorized 2026-12-28 by kouko
 
