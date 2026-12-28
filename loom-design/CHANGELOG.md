@@ -12,6 +12,10 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.42.0] — 2026-12-28 — The station summary no longer lets the agent omit acceptance testing
+
+- The station summary in `capture-intent` and `write-spec` now says closing review includes an acceptance test report unless you skipped it or the checker exempts the change. Before, it said "when needed", which left the choice to the agent.
+
 ## [2.41.0] — 2026-12-28 — A test-suite or CI line no longer interrupts an agreed merge
 
 - `capture-intent` no longer writes "the full test suite passes" or "CI passes" as an Acceptance line. That result may not exist yet when acceptance is tested, so the line was reported as not verified, and a change you had already agreed to merge once checks pass stopped to ask you again.

@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.134.0] — 2026-12-28 — Acceptance testing can no longer be omitted by the agent
+
+- `finalize-review`, with or without `--check`, now refuses under the new rule `finalize.acceptance` when no acceptance test report is committed. Only two things excuse a missing report: a recorded request from you to skip acceptance testing, or a change the checker finds narrow enough to be exempt. Which changes count as narrow is unchanged.
+- The agent used to decide by itself that acceptance testing was unnecessary when every Acceptance line could be settled mechanically. `closing-review`, `build`, `ship`, the station summary, the contract notes and the READMEs no longer allow that.
+- A change in progress without a report is refused the next time it is finalized. Attestations already committed stay valid.
+- On Antigravity CLI, the Loom flow instructions are repeated once after each conversation compaction. Before, they were given only at the start of a conversation.
+
 ## [3.133.0] — 2026-12-28 — A test-suite or CI line no longer interrupts an agreed merge
 
 - When `loom-design` is not installed, `write-plan` no longer writes "the full test suite passes" or "CI passes" as an Acceptance line. That result may not exist yet when acceptance is tested, so the line was reported as not verified, and a change you had already agreed to merge once checks pass stopped to ask you again.
