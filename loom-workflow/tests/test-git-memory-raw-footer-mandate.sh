@@ -12,12 +12,12 @@
 # Loom PR context is instead owned by Ship: git-memory contributes rationale
 # without adding a competing Memory/raw-footer lifecycle or executable gate.
 #
-# Assertions scope to measured neighborhoods around each claim's anchor
-# string, per docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md
+# Presence assertions scope to the section that holds each claim, per
+# docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md
 # — a whole-file substring presence check goes false-green when a generic
-# phrase pre-exists elsewhere in the file. Check 3 below is a deliberate
-# WHOLE-FILE exception: the phrase "is the supported path" must be
-# eradicated everywhere in SKILL.md and non-loom-pr.md, not just near the hatch.
+# phrase pre-exists elsewhere in the file. Absence assertions are deliberate
+# WHOLE-FILE exceptions: a refuted phrase must be eradicated everywhere, such
+# as "is the supported path" (check 4) in SKILL.md and non-loom-pr.md.
 #
 # Usage:
 #   bash loom-workflow/tests/test-git-memory-raw-footer-mandate.sh
@@ -34,25 +34,14 @@ FAIL_COUNT=0
 pass() { echo "PASS — $1"; PASS_COUNT=$((PASS_COUNT + 1)); }
 fail() { echo "FAIL — $1"; FAIL_COUNT=$((FAIL_COUNT + 1)); }
 
-# Extract N lines starting at the line matching anchor $1 (fixed-string),
-# joined into one space-separated string so a markdown line-wrap can't
-# split a phrase in a way that hides it from a substring check.
-window_after() {
-  local anchor="$1" n="$2" file="$3"
-  local start
-  start="$(grep -Fn "$anchor" "$file" | head -1 | cut -d: -f1)"
-  if [ -z "$start" ]; then
-    echo ""
-    return
-  fi
-  sed -n "${start},$((start + n))p" "$file" | tr '\n' ' '
-}
+source "$(dirname "$0")/section_after.sh" \
+  || { echo "FAIL — cannot load section_after.sh"; exit 1; }
 
 # -------------------------------------------------------------------------
 # Check 1 — non-loom-pr.md's placement-rule neighborhood requires the raw
 # trailer footer as the absolute last block, after even the 🤖 footer, blank-line-separated.
 
-WIN1="$(window_after "## Non-Loom placement and anchoring" 60 "$NON_LOOM_MD")"
+WIN1="$(section_after "## Non-Loom placement and anchoring" "$NON_LOOM_MD")"
 if [ -z "$WIN1" ]; then
   fail "anchor '## Non-Loom placement and anchoring' not found in non-loom-pr.md"
 elif ! echo "$WIN1" | grep -qF "raw trailer block"; then
@@ -74,7 +63,7 @@ fi
 # a non-trailer line after the block emptying %(trailers) vs. the correct
 # absolute-last-block form.
 
-WIN2="$(window_after "## Non-Loom placement and anchoring" 90 "$NON_LOOM_MD")"
+WIN2="$(section_after "## Non-Loom placement and anchoring" "$NON_LOOM_MD")"
 if [ -z "$WIN2" ]; then
   fail "anchor '## Non-Loom placement and anchoring' not found in non-loom-pr.md (check 2)"
 elif ! echo "$WIN2" | grep -qiF "Worked example"; then
@@ -92,8 +81,8 @@ fi
 # retain their two carriers and capture verification. The removed executable
 # finishing gate must not return.
 
-WIN3="$(window_after "## Step 1" 15 "$COMPOSE_PR_MD")"
-MERGE="$(window_after "## Merge and capture verification" 18 "$NON_LOOM_MD")"
+WIN3="$(section_after "## Step 1" "$COMPOSE_PR_MD")"
+MERGE="$(section_after "## Merge and capture verification" "$NON_LOOM_MD")"
 if [ -z "$WIN3" ]; then
   fail "anchor '## Step 1' not found in compose-pr.md"
 elif ! echo "$WIN3" | grep -qF "the caller owns the body schema and publication consent"; then
@@ -132,11 +121,11 @@ fi
 # `---------` divider + `Co-authored-by:` block after the PR body's raw
 # trailer footer and hard-wrapped long trailer lines, so `%(trailers)`
 # did not reliably parse the body's own keys even though the PR body
-# itself ended with the mandated footer correctly. Window scoped after
-# the "Squash-merge caveat" anchor so it spans the caveat blockquote
-# and the paragraphs below it.
+# itself ended with the mandated footer correctly. The required phrases must
+# sit in the caveat section; the refuted phrase must be absent from the whole
+# file, so moving it to another section cannot hide it.
 
-WIN5="$(window_after "Squash-merge caveat" 26 "$NON_LOOM_MD")"
+WIN5="$(section_after "## Squash-merge caveat" "$NON_LOOM_MD")"
 if [ -z "$WIN5" ]; then
   fail "anchor 'Squash-merge caveat' not found in non-loom-pr.md"
 elif ! echo "$WIN5" | grep -qF "best-effort"; then
@@ -147,8 +136,8 @@ elif ! echo "$WIN5" | grep -qF "Co-authored-by"; then
   fail "non-loom-pr.md caveat neighborhood missing the GitHub-UI Co-authored-by append behavior"
 elif ! echo "$WIN5" | grep -qF "guaranteed floor"; then
   fail "non-loom-pr.md caveat neighborhood missing the grep-level 'guaranteed floor' framing"
-elif echo "$WIN5" | grep -qF "parses correctly even on squash"; then
-  fail "non-loom-pr.md caveat neighborhood still asserts the refuted squash-main parse-guarantee phrase"
+elif tr '\n' ' ' < "$NON_LOOM_MD" | grep -qF "parses correctly even on squash"; then
+  fail "non-loom-pr.md still asserts the refuted squash-main parse-guarantee phrase"
 else
   pass "non-loom-pr.md caveat neighborhood reframes the O2 mandate escape as best-effort (PR #576 live finding)"
 fi

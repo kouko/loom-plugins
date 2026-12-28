@@ -7,8 +7,8 @@
 # making a bare declarative "the skill refuses to embed secrets" claim
 # with no named enforcement mechanism.
 #
-# Assertion scopes to the measured neighborhood around the bullet's
-# anchor string, per
+# Assertion scopes to the text from the bullet's anchor string to the next
+# heading, per
 # docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md — a
 # whole-file substring check would go false-green if these terms
 # happened to exist elsewhere in the file with no connection to this
@@ -27,19 +27,8 @@ FAIL_COUNT=0
 pass() { echo "PASS — $1"; PASS_COUNT=$((PASS_COUNT + 1)); }
 fail() { echo "FAIL — $1"; FAIL_COUNT=$((FAIL_COUNT + 1)); }
 
-# Extract N lines starting at the line matching anchor $1 (fixed-string),
-# joined into one space-separated string so a markdown line-wrap can't
-# split a phrase in a way that hides it from a substring check.
-window_after() {
-  local anchor="$1" n="$2" file="$3"
-  local start
-  start="$(grep -Fn "$anchor" "$file" | head -1 | cut -d: -f1)"
-  if [ -z "$start" ]; then
-    echo ""
-    return
-  fi
-  sed -n "${start},$((start + n))p" "$file" | tr '\n' ' '
-}
+source "$(dirname "$0")/section_after.sh" \
+  || { echo "FAIL — cannot load section_after.sh"; exit 1; }
 
 # -------------------------------------------------------------------------
 # Check 1 — the "Secrets or sensitive context" bullet neighborhood names
@@ -47,7 +36,9 @@ window_after() {
 # the privacy-judge-spec.md judge, and fail-closed semantics — not just a
 # bare "the skill refuses" assertion.
 
-WIN1="$(window_after "Secrets or sensitive context" 6 "$SKILL_MD")"
+# The anchor opens a paragraph, so this reads that paragraph and the procedure
+# table below it, and stops before "## Privacy gate", which repeats the terms.
+WIN1="$(section_after "Secrets or sensitive context" "$SKILL_MD")"
 if [ -z "$WIN1" ]; then
   fail "anchor 'Secrets or sensitive context' not found in SKILL.md"
 elif ! echo "$WIN1" | grep -qiF "privacy gate"; then

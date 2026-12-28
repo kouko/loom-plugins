@@ -20,8 +20,7 @@
 # No quality-advisory block here — quality_note is COMMIT-carrier only
 # per privacy-judge-spec.md, so it must NOT appear in this PR-carrier step.
 #
-# Assertions scope to a measured neighborhood around the gate's own
-# heading anchor, per
+# Presence assertions scope to the gate's own section, per
 # docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md — a
 # whole-file substring presence check goes false-green when a generic
 # phrase pre-exists elsewhere in the file.
@@ -39,19 +38,8 @@ FAIL_COUNT=0
 pass() { echo "PASS — $1"; PASS_COUNT=$((PASS_COUNT + 1)); }
 fail() { echo "FAIL — $1"; FAIL_COUNT=$((FAIL_COUNT + 1)); }
 
-# Extract N lines starting at the line matching anchor $1 (fixed-string),
-# joined into one space-separated string so a markdown line-wrap can't
-# split a phrase in a way that hides it from a substring check.
-window_after() {
-  local anchor="$1" n="$2" file="$3"
-  local start
-  start="$(grep -Fn "$anchor" "$file" | head -1 | cut -d: -f1)"
-  if [ -z "$start" ]; then
-    echo ""
-    return
-  fi
-  sed -n "${start},$((start + n))p" "$file" | tr '\n' ' '
-}
+source "$(dirname "$0")/section_after.sh" \
+  || { echo "FAIL — cannot load section_after.sh"; exit 1; }
 
 if [ ! -f "$COMPOSE_PR_MD" ]; then
   fail "compose-pr.md does not exist at $COMPOSE_PR_MD"
@@ -67,7 +55,7 @@ fi
 # layer-1 script invocation and the layer-2 judge pointer to the SSOT
 # spec file (rubric NOT inlined — just the pointer).
 
-WIN1="$(window_after "Privacy gate (fail-closed)" 30 "$COMPOSE_PR_MD")"
+WIN1="$(section_after "Privacy gate (fail-closed)" "$COMPOSE_PR_MD")"
 if [ -z "$WIN1" ]; then
   fail "anchor 'Privacy gate (fail-closed)' not found in compose-pr.md"
 elif ! echo "$WIN1" | grep -qF "scripts/privacy-scan.py"; then
@@ -86,7 +74,7 @@ fi
 # Check 2 — the verdict branch: any layer-1 finding OR a layer-2 BLOCK
 # blocks the PR body and escalates to the human.
 
-WIN2="$(window_after "Privacy gate (fail-closed)" 30 "$COMPOSE_PR_MD")"
+WIN2="$(section_after "Privacy gate (fail-closed)" "$COMPOSE_PR_MD")"
 if [ -z "$WIN2" ]; then
   fail "anchor 'Privacy gate (fail-closed)' not found in compose-pr.md (check 2)"
 elif ! echo "$WIN2" | grep -qF "BLOCKED"; then
@@ -102,7 +90,7 @@ fi
 # script error, a layer-2 dispatch failure, or a non-conforming judge
 # output must all map to BLOCK, never PASS.
 
-WIN3="$(window_after "Privacy gate (fail-closed)" 30 "$COMPOSE_PR_MD")"
+WIN3="$(section_after "Privacy gate (fail-closed)" "$COMPOSE_PR_MD")"
 if [ -z "$WIN3" ]; then
   fail "anchor 'Privacy gate (fail-closed)' not found in compose-pr.md (check 3)"
 elif ! echo "$WIN3" | grep -qiF "script error"; then
@@ -121,16 +109,13 @@ fi
 
 # -------------------------------------------------------------------------
 # Check 4 — no quality-advisory block here: quality_note is COMMIT-carrier
-# only per privacy-judge-spec.md, so this PR-carrier step must not mention
+# only per privacy-judge-spec.md, so the whole PR protocol must not mention
 # it.
 
-WIN4="$(window_after "Privacy gate (fail-closed)" 30 "$COMPOSE_PR_MD")"
-if [ -z "$WIN4" ]; then
-  fail "anchor 'Privacy gate (fail-closed)' not found in compose-pr.md (check 4)"
-elif echo "$WIN4" | grep -qiF "quality_note"; then
-  fail "Privacy gate neighborhood must NOT mention 'quality_note' (COMMIT-carrier only, not PR-carrier)"
+if grep -qiF "quality_note" "$COMPOSE_PR_MD"; then
+  fail "compose-pr.md must NOT mention 'quality_note' (COMMIT-carrier only, not PR-carrier)"
 else
-  pass "Privacy gate neighborhood correctly omits the commit-only quality_note block"
+  pass "compose-pr.md correctly omits the commit-only quality_note block"
 fi
 
 # -------------------------------------------------------------------------
