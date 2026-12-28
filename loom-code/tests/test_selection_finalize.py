@@ -32,6 +32,7 @@ CHANGE = "2026-09-14-example"
 # every program it executes is one `adversarial.proportionate` counted.
 PROBE_0 = f"docs/loom/{CHANGE}/evidence/probes/probe_0.py"
 ADVERSARIAL = [{"command": f"python3 {PROBE_0}", "artifact": PROBE_0}]
+ACCEPTANCE_SKIP = "skipped-by-instruction: acceptance-test 2026-12-28"
 
 
 @pytest.fixture(autouse=True)
@@ -63,11 +64,19 @@ def make_repo(tmp_path: Path, package: str = "python3 -c pass") -> Path:
     kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
     kickoff.parent.mkdir(parents=True)
     kickoff.write_text(f"- package-tests: {package} — fixture (2026-09-14)\n", encoding="utf-8")
+    skip_acceptance_test(repo)  # on the trunk, so the branch delta stays `feature.py`
     commit_all(repo, "base")
     git(repo, "checkout", "-q", "-b", "feature")
     (repo / "feature.py").write_text("ENABLED = True\n", encoding="utf-8")
     commit_all(repo, "feature")
     return repo
+
+
+def skip_acceptance_test(repo: Path, change_id: str = CHANGE) -> None:
+    """Record the user's skip in the plan, for a fixture with no acceptance report."""
+    plan = repo / f"docs/loom/{change_id}/plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(f"# Plan\n\n## Risks\n{ACCEPTANCE_SKIP}\n", encoding="utf-8")
 
 
 def make_narrow_repo(tmp_path: Path) -> Path:
@@ -114,10 +123,12 @@ def reviewed_input(repo: Path, input_path: Path) -> Path:
     return path
 
 
-def finalize(repo: Path, input_path: Path, env: dict | None = None) -> subprocess.CompletedProcess:
+def finalize(
+    repo: Path, input_path: Path, env: dict | None = None, extra: tuple[str, ...] = (),
+) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(CHECKER), "finalize-review", CHANGE,
-         "--input", str(reviewed_input(repo, input_path))],
+         "--input", str(reviewed_input(repo, input_path)), *extra],
         capture_output=True, text=True, cwd=str(repo), env=dict(os.environ, **(env or {})),
     )
 
@@ -288,20 +299,31 @@ def test_mechanical_verification_without_a_report_keeps_evidence_boundaries(
         assert "acceptance-test" not in auto_skipped_steps(repo, CHANGE, head)
     verdicts = PASSING if executable else PASSING[:1]
     probes = ADVERSARIAL if executable else []
-    result = finalize(repo, review_input(tmp_path, verdicts, probes))
+    supplied = review_input(tmp_path, verdicts, probes)
+    result = finalize(repo, supplied)
 
-    assert result.returncode == 0, result.stderr
-    attestation = written(repo)
-    expected_runs = ["package-tests", "adversarial"] if executable else ["package-tests"]
-    assert [run["kind"] for run in attestation["executions"]] == expected_runs
-    assert attestation["selection"] is None  # no typed confirmation was bound
-    if with_intent:
-        assert attestation["tested_commit"] == attestation["reviewed_commit"] == head
-        assert attestation["acceptance_status"] == []  # no independent test claimed
-        assert not report.exists()
-    assert validate(repo, attestation) == []
-    claimed = dict(attestation, acceptance_status=[{"acceptance": 1, "status": "works"}])
-    assert validate(repo, claimed)
+    if executable:
+        for refused in (result, finalize(repo, supplied, extra=("--check",))):
+            assert refused.returncode == 1
+            [block] = [line for line in refused.stderr.splitlines() if line.startswith("BLOCK ")]
+            assert block.startswith("BLOCK finalize.acceptance: ")
+            assert "acceptance test report is missing" in block
+            assert f"docs/loom/{CHANGE}/acceptance-test-report.md" in block
+            assert "run independent acceptance testing and commit the report" in block
+            assert "package-tests started" not in refused.stderr  # refused before any run
+        assert not (repo / f"docs/loom/{CHANGE}/attestation.json").exists()
+    else:
+        assert result.returncode == 0, result.stderr
+        attestation = written(repo)
+        assert [run["kind"] for run in attestation["executions"]] == ["package-tests"]
+        assert attestation["selection"] is None  # no typed confirmation was bound
+        if with_intent:
+            assert attestation["tested_commit"] == attestation["reviewed_commit"] == head
+            assert attestation["acceptance_status"] == []  # no independent test claimed
+            assert not report.exists()
+        assert validate(repo, attestation) == []
+        claimed = dict(attestation, acceptance_status=[{"acceptance": 1, "status": "works"}])
+        assert validate(repo, claimed)
     if with_intent:
         report.write_text(
             f"Tried on 2026-11-02, in a clean copy of the project at {head}.\n\n"
@@ -311,6 +333,38 @@ def test_mechanical_verification_without_a_report_keeps_evidence_boundaries(
         refused = finalize(repo, review_input(tmp_path, verdicts, probes))
         assert refused.returncode == 1
         assert "intake.attestation-coverage" in refused.stderr
+
+
+@pytest.mark.parametrize(("name", "section", "line", "accepted"), [
+    ("intent", "Constraints", ACCEPTANCE_SKIP, True),
+    ("plan", "Risks", ACCEPTANCE_SKIP, True),
+    ("plan", "Risks", "skipped-by-instruction: acceptance-test 2026/12/28", False),
+    ("plan", "Risks", "skipped-by-instruction: reviewers 2026-12-28", False),
+    ("plan", "Risks", f"<!--\n{ACCEPTANCE_SKIP}\n-->", False),
+    ("plan", "Risks", f"```text\n{ACCEPTANCE_SKIP}\n```", False),
+    ("plan", "Simplicity check", ACCEPTANCE_SKIP, False),
+], ids=["intent", "plan", "date-form", "other-step", "comment", "fence", "other-section"])
+def test_only_a_recorded_skip_finalizes_without_a_report(
+    tmp_path: Path, name: str, section: str, line: str, accepted: bool,
+) -> None:
+    repo = make_reported_repo(tmp_path)
+    (repo / f"docs/loom/{CHANGE}/acceptance-test-report.md").unlink()
+    write_probes(repo, 1)
+    if name == "intent":
+        path = repo / f"docs/loom/intent/{CHANGE}.md"
+        text = path.read_text(encoding="utf-8")
+        assert f"## {section}\n" in text
+        path.write_text(text.replace(f"## {section}\n", f"## {section}\n{line}\n"),
+                        encoding="utf-8")
+    else:
+        (repo / f"docs/loom/{CHANGE}/plan.md").write_text(
+            f"# Plan\n\n## {section}\n{line}\n", encoding="utf-8")
+    commit_all(repo, "record")
+
+    result = finalize(repo, review_input(tmp_path, PASSING, ADVERSARIAL))
+
+    assert result.returncode == (0 if accepted else 1), result.stderr
+    assert ("BLOCK finalize.acceptance: " in result.stderr) is not accepted
 
 
 def make_reported_repo(tmp_path: Path) -> Path:
@@ -615,6 +669,7 @@ def test_an_extension_less_program_is_counted_and_keeps_a_delta_wide(
     runner.parent.mkdir(parents=True, exist_ok=True)
     runner.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     runner.chmod(0o755)
+    skip_acceptance_test(repo)
     head = commit_all(repo, "an extension-less probe program")
 
     from loom_checker.probes import committed_probe_programs
@@ -1101,9 +1156,8 @@ def test_selected_outside_review_with_skipped_reviewers_stays_unattested(
 ) -> None:
     repo = make_repo(tmp_path)
     plan = repo / f"docs/loom/{CHANGE}/plan.md"
-    plan.parent.mkdir(parents=True, exist_ok=True)
     plan.write_text(
-        f"## Risks\n{selection}\n",
+        f"## Risks\n{selection}\n{ACCEPTANCE_SKIP}\n",
         encoding="utf-8",
     )
     commit_all(repo, "select outside review")

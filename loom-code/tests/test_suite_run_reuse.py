@@ -19,7 +19,7 @@ from loom_checker import attestation as attestation_module
 from loom_checker import verification
 from loom_checker.command_handlers import package_tests as package_tests_module
 from loom_checker.command_handlers.package_tests import matching_suite_run
-from test_selection_finalize import PASSING, reviewed
+from test_selection_finalize import PASSING, reviewed, skip_acceptance_test
 
 CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "loom_checker.py"
 CHANGE = "2026-12-07-example"
@@ -42,6 +42,7 @@ def make_repo(tmp_path: Path, package: str = PASS_COMMAND) -> Path:
     kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
     kickoff.parent.mkdir(parents=True)
     kickoff.write_text(f"- package-tests: {package} — fixture (2026-12-07)\n", encoding="utf-8")
+    skip_acceptance_test(repo, CHANGE)
     git(repo, "add", ".")
     git(repo, "commit", "-q", "-m", "base")
     return repo

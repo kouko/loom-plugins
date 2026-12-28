@@ -5,12 +5,15 @@ from loom_checker.digest import functional_content_digest
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import _is_host_plumbing
+from loom_checker.helpers import artifact_text
 from loom_checker.helpers import branch_base
 from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
 from loom_checker.helpers import git_text
 from loom_checker.helpers import is_program_path
+from loom_checker.helpers import load_manifest
 from loom_checker.helpers import tree_programs
+from loom_checker.parsing import parse_document
 from loom_checker.rule_checks.publish import _body_sections
 from pathlib import Path
 import hashlib
@@ -614,6 +617,21 @@ def auto_skipped_steps(
     executable = tree_programs(repo, selected, paths) if selected else set()
     narrow = is_narrow_delta(paths, change_id, removed, executable)
     return set(_NARROW_AUTO_SKIP_STEPS) if narrow else set()
+
+
+def acceptance_test_skipped(repo: Path, change_id: str, head: str) -> bool:
+    """A committed instruction to skip the acceptance test, or a delta narrow
+    enough that the review policy skips it."""
+    # Imported here: rule_checks.intake imports this module.
+    from loom_checker.rule_checks.intake import prose_lines
+
+    for artifact, section in (("intent", "Constraints"), ("plan", "Risks")):
+        text = artifact_text(load_manifest(), artifact, change_id, repo, commit=head) or ""
+        _front, sections = parse_document("\n".join(prose_lines(text)))
+        if re.search(r"^skipped-by-instruction: acceptance-test \d{4}-\d{2}-\d{2}$",
+                     sections.get(section, ""), re.MULTILINE):
+            return True
+    return "acceptance-test" in auto_skipped_steps(repo, change_id, head)
 
 
 def required_reviewer_count(

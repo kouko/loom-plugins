@@ -19,6 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from test_selection_finalize import skip_acceptance_test
+
 CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "loom_checker.py"
 
 EXPECTED_RULE_IDS = [
@@ -564,6 +566,9 @@ def test_usage_and_evidence_rejections_keep_diagnostics_and_add_one_hint(tmp_pat
             assert result.stderr.count("Suggested next step:") == 1
             assert "command help" in result.stderr
     malformed.write_text("{}", encoding="utf-8")
+    skip_acceptance_test(repo, "2026-09-09-example")
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "record the skip")
     result = run_checker(*cases[1][0], cwd=repo)
     assert result.returncode == 1 and not result.stdout
     assert result.stderr.startswith("BLOCK finalize.verdicts: review input has no verdicts\n")

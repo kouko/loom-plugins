@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from test_selection_finalize import ACCEPTANCE_SKIP
 from test_selection_finalize import CHANGE
 from test_selection_finalize import CHECKER
 from test_selection_finalize import PASSING
@@ -56,7 +57,8 @@ def marking_repo(tmp_path: Path, outside: bool = False) -> tuple[Path, Path]:
         (repo / path).write_text("// concern: a defect\n", encoding="utf-8")
     if outside:
         (repo / f"docs/loom/{CHANGE}/plan.md").write_text(
-            "## Risks\n- user-decided — second-vendor selection-confirmed: codex\n",
+            "## Risks\n- user-decided — second-vendor selection-confirmed: codex\n"
+            f"{ACCEPTANCE_SKIP}\n",
             encoding="utf-8")
     commit_all(repo, "programs")
     return repo, marks

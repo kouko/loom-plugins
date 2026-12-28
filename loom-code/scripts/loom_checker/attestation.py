@@ -227,9 +227,8 @@ def check_attestation_evidence(
     _, sections = parse_document(intent or "")
     failures = check_attestation_coverage(
         contract, repo, change_id, sections, attestation, commit=head_sha,
-        # Both callers already require successful functional executions and
-        # reviewer evidence. The station decides whether independent testing
-        # is needed; absence alone cannot recompute that semantic decision.
+        # finalize-review refuses a missing report before it writes new
+        # evidence; attestations already written without one stay valid.
         allow_missing_report=True,
     )
     failures += check_commit_identity(contract, repo, change_id, sections, attestation, commit=head_sha)
