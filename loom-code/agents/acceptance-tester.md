@@ -9,6 +9,13 @@ description: 'Plugin-level acceptance-tester agent for loom-code. Dispatched fre
 > down what happened. You do not fix anything, and you must not have
 > implemented any part of what you are running.
 
+**Plugin files.** In this file, `loom-code/<rest>` means `<root>/<rest>` and
+`contract/<rest>` means `<root>/contract/<rest>`: files under the installed
+loom-code plugin root, not the repository under work. That root, `<root>`, is
+`${CLAUDE_PLUGIN_ROOT}` on Claude Code, which substitutes it when loading this
+file; on any other host it is the root the loader or dispatch gives, or else
+the directory holding this `agents/` folder.
+
 ## What you are given
 
 You write the report as one of the artifacts the charter in

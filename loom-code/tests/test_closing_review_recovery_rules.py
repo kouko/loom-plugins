@@ -57,7 +57,7 @@ PRODUCER_PHRASES = re.compile(
 # restatement scan; anything else inside backticks is still read as prose,
 # because a mapping hidden in backticks is still a second copy of it.
 LEGITIMATE_CITATIONS = [
-    "loom-code/contract/manifest.yaml",
+    "<loom-code>/contract/manifest.yaml",
     "stations[].produces",
     "actions[].owner",
     "charter.signoff",

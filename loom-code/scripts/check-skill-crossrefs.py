@@ -11,6 +11,12 @@ directory, its skill directory, the plugin root or the repository root;
 placeholders (``< > * { } $``), URLs, absolute paths and ``docs/``
 protocol paths are skipped.
 
+In the plugin-level ``agents/*.md`` only, a backtick path with any other
+suffix is checked too when it starts with ``loom-code/``, ``contract/`` or
+``scripts/``: role files define those prefixes as plugin files, so each must
+exist under the plugin root. Other non-``.md`` paths may name files in the
+adopting repository and are skipped, as are placeholders.
+
 Skipped (not a relative on-disk target):
 - ``http://`` / ``https://`` URLs
 - anchor-only links (``#section``)
@@ -95,6 +101,10 @@ def _scanned_documents(skills_dir: Path) -> list[Path]:
 # A backtick span naming a `.md` path: at least one `/`, no whitespace.
 _BACKTICK_MD_RE = re.compile(r"`([^`\s]+/[^`\s]*\.md)(?:#[^`\s]*)?`")
 
+# A backtick path that a role file defines as a plugin file.
+_ROLE_PLUGIN_PATH_RE = re.compile(
+    r"`((?:loom-code|contract|scripts)/[^`\s#]+)(?:#[^`\s]*)?`")
+
 # A slash-free backtick `.md` name (`one-way-door.md`).
 _BARE_MD_RE = re.compile(r"`([^`\s/]+\.md)(?:#[^`\s]*)?`")
 
@@ -175,6 +185,20 @@ def _backtick_bases(document: Path, skills_dir: Path) -> list[Path]:
     return bases
 
 
+def _missing_role_plugin_files(text: str, plugin_root: Path) -> list[str]:
+    """Non-``.md`` plugin paths in a role file that the plugin does not ship.
+
+    Resolved against the plugin root alone: a same-named file at the
+    repository root is not the one the role is told to open.
+    """
+    return [
+        path for path in _ROLE_PLUGIN_PATH_RE.findall(text)
+        if _is_checkable_backtick_path(path)
+        and not path.endswith(".md")
+        and not (plugin_root / path.removeprefix("loom-code/")).exists()
+    ]
+
+
 def find_broken_crossrefs(skills_dir) -> list[str]:
     """Return one ``<skill-md-path>: <link>`` string per broken cross-ref.
 
@@ -183,7 +207,8 @@ def find_broken_crossrefs(skills_dir) -> list[str]:
     ``skills/``. A link is broken when its target (relative, anchor
     stripped) does not exist on disk relative to the reading file's own
     directory; a checkable backtick ``.md`` path is broken when it resolves
-    against none of ``_backtick_bases``; a bare backtick name in a
+    against none of ``_backtick_bases``; a role file's other plugin paths
+    follow ``_missing_role_plugin_files``; a bare backtick name in a
     read/load sentence (``_loaded_bare_names``) is broken when it is not
     beside the reading file. Empty list == all references resolve.
     """
@@ -208,6 +233,9 @@ def find_broken_crossrefs(skills_dir) -> list[str]:
                 continue
             bases = _backtick_bases(skill_md, skills_dir)
             if not any((b / path).exists() for b in bases):
+                broken.append(f"{skill_md}: `{path}`")
+        if base == skills_dir.parent / "agents":
+            for path in _missing_role_plugin_files(text, skills_dir.parent):
                 broken.append(f"{skill_md}: `{path}`")
         for name in _loaded_bare_names(text):
             if not (base / name).exists():

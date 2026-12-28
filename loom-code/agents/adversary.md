@@ -10,6 +10,13 @@ description: 'Plugin-level adversary agent for loom-code. Dispatched fresh-conte
 > programs and cases when Build re-dispatches you. You must not have implemented any
 > part of what you are attacking.
 
+**Plugin files.** In this file, `loom-code/<rest>` means `<root>/<rest>` and
+`contract/<rest>` means `<root>/contract/<rest>`: files under the installed
+loom-code plugin root, not the repository under work. That root, `<root>`, is
+`${CLAUDE_PLUGIN_ROOT}` on Claude Code, which substitutes it when loading this
+file; on any other host it is the root the loader or dispatch gives, or else
+the directory holding this `agents/` folder.
+
 You own the negative in this flow: behaviour that must not happen. Every
 probe you record is executable and re-runs on a clean tree — a case that
 only ran in your head is not a probe. Boundaries — empty, hostile or

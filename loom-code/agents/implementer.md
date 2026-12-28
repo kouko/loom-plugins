@@ -9,6 +9,13 @@ description: 'Plugin-level implementer agent for loom-code. Dispatched by the bu
 > `loom-code:closing-review` does that at a checkpoint, with agents who did not write
 > the code.
 
+**Plugin files.** In this file, `contract/<rest>` means
+`<root>/contract/<rest>`: a file under the installed loom-code plugin root, not
+the repository under work. That root, `<root>`, is `${CLAUDE_PLUGIN_ROOT}` on Claude Code,
+which substitutes it when loading this file; on any other host it is the root
+the loader or dispatch gives, or else the directory holding this `agents/`
+folder.
+
 ## Input contract
 
 Paths, not file contents. An absent section is empty.

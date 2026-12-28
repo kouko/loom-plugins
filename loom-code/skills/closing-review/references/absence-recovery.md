@@ -5,7 +5,7 @@ Absence is a distinct antecedent from a failing check. On a re-entry with
 every planned task already committed, that hand-off is not in context, and the
 item this station needs may itself be missing. Neither state is a check
 reporting a failure, and neither routes like one. When an item is absent, read
-`loom-code/contract/manifest.yaml` (`stations[].produces` and
+`<loom-code>/contract/manifest.yaml` (`stations[].produces` and
 `actions[].owner`) for the station that produces the absent item; this file
 keeps no second copy of that mapping. This lookup covers only an item this
 rule names: the adversarial programs, the acceptance test report or the
