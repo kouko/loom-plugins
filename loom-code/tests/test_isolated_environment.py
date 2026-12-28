@@ -1,3 +1,4 @@
+# concern: a test that passes while it writes to the caller's own repository
 """Every pytest session ignores the caller's git, Loom and zsh settings.
 
 pytest does not load a parent `conftest.py` for a folder that has its own
@@ -87,5 +88,17 @@ def test_session_ignores_and_never_writes_to_the_callers_setup(
              "GIT_CONFIG_GLOBAL": str(settings), "GIT_DIR": str(other / ".git"),
              "LOOM_CODE_MODE": "off"},
     )
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert _files(other) == before
+
+
+def test_agySkillFolderShellTest_gitDirOutsideDotGit_leavesCallerRepoUnchanged(tmp_path: Path) -> None:
+    """`git init` marks a GIT_DIR not named `.git` as bare; a linked worktree's hooks set one."""
+    other = tmp_path / "other.git"
+    subprocess.run(["git", "init", "-q", f"--separate-git-dir={other}", str(tmp_path / "tree")], check=True)
+    before = _files(other)
+    run = subprocess.run(
+        ["bash", str(ROOT / "loom-workflow/tests/test-agy-validate-skill-folder.sh")],
+        capture_output=True, text=True, timeout=120, env={**os.environ, "GIT_DIR": str(other)})
     assert run.returncode == 0, run.stdout + run.stderr
     assert _files(other) == before
