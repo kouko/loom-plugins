@@ -5,7 +5,7 @@
 - `finalize-review`, with or without `--check`, now refuses under the new rule `finalize.acceptance` when no acceptance test report is committed. Only two things excuse a missing report: a recorded request from you to skip acceptance testing, or a change the checker finds narrow enough to be exempt. Which changes count as narrow is unchanged.
 - The agent used to decide by itself that acceptance testing was unnecessary when every Acceptance line could be settled mechanically. `closing-review`, `build`, `ship`, the station summary, the contract notes and the READMEs no longer allow that.
 - A change in progress without a report is refused the next time it is finalized. Attestations already committed stay valid.
-- On Antigravity CLI, the Loom flow instructions are repeated once after each conversation compaction, from the second model call on, because agy records the compaction only after calling the hook. Before, they were given only at the start of a conversation.
+- On Antigravity CLI, the Loom flow instructions are repeated once after each conversation compaction, on the second model call, because agy records the compaction only after calling the hook for the first. Before, they were given only at the start of a conversation.
 
 ## [3.133.0] — 2026-12-28 — A test-suite or CI line no longer interrupts an agreed merge
 
