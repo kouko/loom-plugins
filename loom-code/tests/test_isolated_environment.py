@@ -3,7 +3,9 @@
 pytest does not load a parent `conftest.py` for a folder that has its own
 `pytest.ini`, so each folder holding either file is started as its own session.
 A probe test runs there, in a copy that holds only those files and the shared
-module, under settings that would break it or redirect its commit.
+module, under settings that would break it or redirect its commit. One session
+names every folder at once: it takes loom-design's `pytest.ini`, whose importlib
+mode does not put a conftest's own folder on the import path.
 """
 from __future__ import annotations
 
@@ -49,13 +51,19 @@ def _files(folder: Path) -> dict[str, bytes]:
     return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
 
 
-@pytest.mark.parametrize("folder", SESSION_FOLDERS)
-def test_session_ignores_and_never_writes_to_the_callers_setup(folder: str, tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "folders", [*([folder] for folder in SESSION_FOLDERS), SESSION_FOLDERS],
+    ids=[*SESSION_FOLDERS, "all-in-one-session"])
+def test_session_ignores_and_never_writes_to_the_callers_setup(
+    folders: list[str], tmp_path: Path
+) -> None:
     copy = tmp_path / "copy"
     for relative in [*SETUP_FILES, Path("loom-code/tests/isolated_environment.py")]:
         (copy / relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / relative, copy / relative)
-    (copy / folder / "test_probe.py").write_text(PROBE, encoding="utf-8")
+    probes = [f"{folder}/test_probe.py" for folder in folders]
+    for probe in probes:
+        (copy / probe).write_text(PROBE, encoding="utf-8")
 
     other = tmp_path / "other"
     subprocess.run(["git", "init", "-q", str(other)], check=True)
@@ -73,7 +81,7 @@ def test_session_ignores_and_never_writes_to_the_callers_setup(folder: str, tmp_
         encoding="utf-8")
 
     run = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"{folder}/test_probe.py"],
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *probes],
         cwd=copy, capture_output=True, text=True, timeout=120,
         env={**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home), "ZDOTDIR": str(home),
              "GIT_CONFIG_GLOBAL": str(settings), "GIT_DIR": str(other / ".git"),

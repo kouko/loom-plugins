@@ -8,7 +8,12 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from isolated_environment import isolate
+TESTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TESTS.parent / "scripts"))
+# pytest adds this folder itself, except in the importlib mode that a session
+# also naming loom-design's tests takes from their `pytest.ini`.
+sys.path.append(str(TESTS))
+
+from isolated_environment import isolate  # noqa: E402
 
 isolate()
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
