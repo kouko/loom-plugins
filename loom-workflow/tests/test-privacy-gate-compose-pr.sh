@@ -74,12 +74,9 @@ fi
 # Check 2 — the verdict branch: any layer-1 finding OR a layer-2 BLOCK
 # blocks the PR body and escalates to the human.
 
-WIN2="$(section_after "Privacy gate (fail-closed)" "$COMPOSE_PR_MD")"
-if [ -z "$WIN2" ]; then
-  fail "anchor 'Privacy gate (fail-closed)' not found in compose-pr.md (check 2)"
-elif ! echo "$WIN2" | grep -qF "BLOCKED"; then
+if ! echo "$WIN1" | grep -qF "BLOCKED"; then
   fail "Privacy gate neighborhood missing the BLOCKED verdict outcome"
-elif ! echo "$WIN2" | grep -qiF "escalate to the" || ! echo "$WIN2" | grep -qiF "human"; then
+elif ! echo "$WIN1" | grep -qiF "escalate to the" || ! echo "$WIN1" | grep -qiF "human"; then
   fail "Privacy gate neighborhood missing the escalate-to-human branch"
 else
   pass "Privacy gate neighborhood specifies the BLOCKED + escalate-to-human verdict"
@@ -90,18 +87,15 @@ fi
 # script error, a layer-2 dispatch failure, or a non-conforming judge
 # output must all map to BLOCK, never PASS.
 
-WIN3="$(section_after "Privacy gate (fail-closed)" "$COMPOSE_PR_MD")"
-if [ -z "$WIN3" ]; then
-  fail "anchor 'Privacy gate (fail-closed)' not found in compose-pr.md (check 3)"
-elif ! echo "$WIN3" | grep -qiF "script error"; then
+if ! echo "$WIN1" | grep -qiF "script error"; then
   fail "Privacy gate neighborhood missing the layer-1 'script error' fail-closed branch"
-elif ! echo "$WIN3" | grep -qiF "dispatch failure"; then
+elif ! echo "$WIN1" | grep -qiF "dispatch failure"; then
   fail "Privacy gate neighborhood missing the layer-2 'dispatch failure' fail-closed branch"
-elif ! echo "$WIN3" | grep -qiF "non-conforming"; then
+elif ! echo "$WIN1" | grep -qiF "non-conforming"; then
   fail "Privacy gate neighborhood missing the 'non-conforming' judge-output fail-closed branch"
-elif ! echo "$WIN3" | grep -qiF "never as PASS" && ! echo "$WIN3" | grep -qiF "never PASS"; then
+elif ! echo "$WIN1" | grep -qiF "never as PASS" && ! echo "$WIN1" | grep -qiF "never PASS"; then
   fail "Privacy gate neighborhood missing the 'never as PASS' explicit framing"
-elif ! echo "$WIN3" | grep -qiF "explicit branch"; then
+elif ! echo "$WIN1" | grep -qiF "explicit branch"; then
   fail "Privacy gate neighborhood missing the 'explicit branch, not an emergent default' framing"
 else
   pass "Privacy gate neighborhood pins the explicit fail-closed branch (script error / dispatch failure / non-conforming -> BLOCK)"

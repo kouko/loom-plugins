@@ -17,10 +17,7 @@
 
 set -u
 
-# Ignore the caller's git environment and config: an inherited GIT_DIR would
-# send the fixture's commits into the caller's repository.
-unset ${!GIT_@}
-export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+source "$(dirname "$0")/isolate_git.sh" || exit 1
 
 SCRIPT="$(cd "$(dirname "$0")/../skills/git-memory/scripts" && pwd)/memory-grep.sh"
 

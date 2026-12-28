@@ -11,6 +11,8 @@
 
 set -u
 
+source "$(dirname "$0")/isolate_git.sh" || exit 1
+
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 PASS_COUNT=0

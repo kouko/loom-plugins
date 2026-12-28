@@ -63,14 +63,11 @@ fi
 # a non-trailer line after the block emptying %(trailers) vs. the correct
 # absolute-last-block form.
 
-WIN2="$(section_after "## Non-Loom placement and anchoring" "$NON_LOOM_MD")"
-if [ -z "$WIN2" ]; then
-  fail "anchor '## Non-Loom placement and anchoring' not found in non-loom-pr.md (check 2)"
-elif ! echo "$WIN2" | grep -qiF "Worked example"; then
+if ! echo "$WIN1" | grep -qiF "Worked example"; then
   fail "non-loom-pr.md placement neighborhood missing a 'Worked example' heading"
-elif ! echo "$WIN2" | grep -qiF "parses empty"; then
+elif ! echo "$WIN1" | grep -qiF "parses empty"; then
   fail "non-loom-pr.md placement neighborhood missing the 'parses empty' broken-case label"
-elif ! echo "$WIN2" | grep -qiF "true last block"; then
+elif ! echo "$WIN1" | grep -qiF "true last block"; then
   fail "non-loom-pr.md placement neighborhood missing the 'true last block' correct-case label"
 else
   pass "non-loom-pr.md placement neighborhood includes a worked before/after example"

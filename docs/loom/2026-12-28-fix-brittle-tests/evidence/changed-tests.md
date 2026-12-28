@@ -18,6 +18,7 @@ file. "Narrower" marks a case that used to fail a test and no longer does.
 | `tests/test_loom_skill_description_catalog.py::test_candidate_rendered_description_total_counts_router_overhead`, 11 exact lengths | A change in the length of one of 11 skill descriptions | The total budget in the same test. **Narrower:** one description may grow while the total stays within budget. |
 | Same file, `test_frozen_leaf_baseline_is_accounted_before_router_edits`, live skill list | A skill added, removed or renamed without updating the test's lists | `test_router_tables_preserve_direct_leaf_targets` in the same file compares each router table with the skills on disk. Exact skill lists remain for loom-design (`DESIGN_SKILLS` in `tests/test_loom_plugin_install_layout.py`, which includes the router-exempt `prototype`) and loom-code (`test_loom_code_station_names_match_skill_dirs` in `loom-code/tests/test_contract_manifest.py`). **Narrower:** in loom-workflow, a skill added or removed together with its router row passes these checks. The size, hash and count checks on the frozen baseline stay. |
 | Same file, `test_candidate_has_exactly_one_router_per_loom_plugin`, live skill total | An unplanned change in the number of skills | The same router-table comparison and the total budget, with the same narrowing. The check that each plugin has its router stays. |
+| `loom-workflow/tests/test-privacy-gate-compose-pr.sh` checks 2, 3 and `test-git-memory-raw-footer-mandate.sh` check 2, the missing-anchor branch | The section heading being gone | Check 1 of each file reads the same section and reports the missing heading. Checks 2 and 3 now search the text check 1 read, so they still fail too. |
 
 ## Loosened content checks
 
@@ -52,7 +53,7 @@ the same section still passes.
 | Same file, checks 4, 5 | 25, 10 lines | Whole `non-loom-pr.md`, whole `SKILL.md` | The bans are wider; the caveat heading and the checkpoint text must still exist |
 | `test-privacy-gate-compose-commit.sh` checks 1–3, 4 | 30, 15 lines | Gate section; advisory to the next heading | Phrases missing from the section still fail |
 | `test-privacy-gate-compose-pr.sh` checks 1–3 | 30 lines | Gate section | Phrases missing from the section still fail |
-| Same file, check 4 | 30 lines | `quality_note` is banned in the whole file | The ban is wider; checks 1–3 still report a missing gate section |
+| Same file, check 4 | 30 lines | `quality_note` is banned in the whole file | The ban is wider; check 1 still reports a missing gate section |
 | `test-privacy-judge-spec.sh` checks 1–5 | 25 or 30 lines | Each its own section | Phrases missing from their section still fail |
 
 ## Loosened time limits
@@ -77,7 +78,7 @@ is not detected. A program that never ends still fails.
 No check was removed from these files:
 
 - `tests/conftest.py`, `loom-code/tests/conftest.py`, `loom-workflow/tests/skill-retro/conftest.py`
-- `loom-workflow/tests/test-memory-grep-verify.sh`, `test-memory-grep-verify-merged.sh`, `test-memory-grep-verify-strict.sh`
+- `loom-workflow/tests/test-memory-grep-verify.sh`, `test-memory-grep-verify-merged.sh`, `test-memory-grep-verify-strict.sh`, `test-agy-validate-skill-folder.sh`, `test-adversarial-agy-skill-folder.sh`, and the new `isolate_git.sh` they all load
 - `claude-only/file-preview/tests/diff.unit.ts`
 
 `test_no_check_breaks_when_kinds_are_edited_added_and_removed` in
