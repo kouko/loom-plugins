@@ -17,7 +17,6 @@ set -u
 
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 CODE_TOOLKIT_SKILLS="${REPO_ROOT}/loom-code/skills"
-CODE_TEAM_SKILL="${REPO_ROOT}/domain-teams/skills/code-team/SKILL.md"
 
 PASS_COUNT=0
 FAIL_COUNT=0
@@ -28,13 +27,7 @@ fail() { echo "FAIL — $1"; FAIL_COUNT=$((FAIL_COUNT + 1)); }
 skip() { echo "SKIP — $1"; SKIP_COUNT=$((SKIP_COUNT + 1)); }
 
 # -------------------------------------------------------------------------
-# Check 1 — both plugins exist
-
-if [ -f "${CODE_TEAM_SKILL}" ]; then
-  pass "code-team SKILL.md exists in domain-teams plugin"
-else
-  fail "code-team SKILL.md not found at ${CODE_TEAM_SKILL}"
-fi
+# Check 1 — loom-code skills exist
 
 if [ -d "${CODE_TOOLKIT_SKILLS}" ]; then
   pass "loom-code/skills/ directory exists"

@@ -8,11 +8,15 @@ import json
 import runpy
 from pathlib import Path
 
+import yaml
+
 from test_loom_checker_cli import CHECKER, git, make_intent_state_repo, run_checker
 
 
 def test_readonly_json_typed_observations_and_text_parity(tmp_path: Path) -> None:
     repo, _ = make_intent_state_repo(tmp_path, delivered=False)
+    manifest = CHECKER.parents[1] / "contract/manifest.yaml"
+    contract_version = yaml.safe_load(manifest.read_text(encoding="utf-8"))["version"]
     for required, compatible in (("2.0", True), (" 2.00 ", True), ("02.0", False), ("2.99", False)):
         args = ("contract", "--require", "bad", "--require", required)
         text = run_checker(*args, cwd=tmp_path)
@@ -25,7 +29,7 @@ def test_readonly_json_typed_observations_and_text_parity(tmp_path: Path) -> Non
         if not compatible:
             assert f"Suggested next step: {payload['suggested_next']}\n" in text.stderr
         assert payload["schema_version"] == 1 and payload["command"] == "contract"
-        assert payload["data"] == {"contract_version": "2.3.1", "required_version": required, "compatible": compatible}
+        assert payload["data"] == {"contract_version": contract_version, "required_version": required, "compatible": compatible}
         assert payload["status"] == ("passed" if compatible else "blocked")
         assert payload["error"] is None and payload["notices"] == []
         assert bool(payload["diagnostics"]) is not compatible
