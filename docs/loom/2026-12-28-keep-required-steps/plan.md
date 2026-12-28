@@ -57,4 +57,5 @@ charter: 1.1
 3. user-decided — Acceptance 4 now says second model call at the latest: live agy 1.6.4 called the hook before writing the checkpoint. W1-02 code, tests and retry counts carry over; no review round had started.
 4. In-progress changes without a report will be refused at their next finalization; existing attestations stay valid.
 5. The new refusal runs after the `finalize.delta` return, because an unreadable delta makes every step look skipped.
+6. PR #287 was branched from 77d2ba995 and merged this change's code into main before acceptance and review ended. This branch now adds the remaining text, records and release 3.134.2.
 user-decided — second-vendor selection-confirmed: gemini

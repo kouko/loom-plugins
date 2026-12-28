@@ -67,3 +67,18 @@ integration and environment coverage. Unnecessary helpers and harnesses are
 findings. A test of a test is a finding, except the synthetic self-tests §5
 requires. The fix for any finding adds at most one test,
 extending an existing test first.
+
+## 7. Tests do not couple to mutable data or ambient context
+
+Logic tests use small fixed fixtures for exact outputs (the known-good
+literals in §2). Tests over growing real datasets assert invariants or
+properties (such as referential integrity, containment, or preventing
+unintended deletion), and hardcoding mutable totals, unique-match counts, or
+single historical exceptions is a finding.
+
+Snapshot tests lock small, stable contracts with volatile fields stripped.
+Locking a full-text hash of a growing dataset in a unit test is a finding.
+
+A test coupled to ambient context — real system clocks, time zones, local
+paths, unisolated network, or shared mutable state across tests — is a
+finding. Inject or isolate ambient context instead.

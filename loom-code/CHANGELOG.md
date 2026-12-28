@@ -1,11 +1,21 @@
 # Changelog
 
+## [3.134.2] — 2026-12-28 — State when Antigravity CLI receives the flow instructions again
+
+- On Antigravity CLI, the Loom flow instructions repeated after a conversation compaction arrive on the second model call, not the first, because agy records the compaction only after calling the hook for the first. 3.134.0 did not say so; the behaviour is unchanged.
+- The acceptance test report, reviews and attestation for the 3.134.0 change are added. Its code reached main in 3.134.1 before they were finished.
+
+## [3.134.1] — 2026-12-28 — Prevent brittle data and context tests in tests standard
+
+- Added §7 to `engineering-quality`'s `tests-standard.md` covering data sensitivity (small fixed fixtures for logic tests, invariants/properties for growing real datasets, no hardcoded mutable totals/unique-match counts/historical exceptions, no full-text hash snapshots of growing datasets in unit tests) and ambient context sensitivity (system clocks, time zones, local paths, unisolated network, shared mutable state).
+- Updated `closing-review`'s `tests` lens row to point to the new rule without restating it.
+
 ## [3.134.0] — 2026-12-28 — Acceptance testing can no longer be omitted by the agent
 
 - `finalize-review`, with or without `--check`, now refuses under the new rule `finalize.acceptance` when no acceptance test report is committed. Only two things excuse a missing report: a recorded request from you to skip acceptance testing, or a change the checker finds narrow enough to be exempt. Which changes count as narrow is unchanged.
 - The agent used to decide by itself that acceptance testing was unnecessary when every Acceptance line could be settled mechanically. `closing-review`, `build`, `ship`, the station summary, the contract notes and the READMEs no longer allow that.
 - A change in progress without a report is refused the next time it is finalized. Attestations already committed stay valid.
-- On Antigravity CLI, the Loom flow instructions are repeated once after each conversation compaction, on the second model call, because agy records the compaction only after calling the hook for the first. Before, they were given only at the start of a conversation.
+- On Antigravity CLI, the Loom flow instructions are repeated once after each conversation compaction. Before, they were given only at the start of a conversation.
 
 ## [3.133.0] — 2026-12-28 — A test-suite or CI line no longer interrupts an agreed merge
 

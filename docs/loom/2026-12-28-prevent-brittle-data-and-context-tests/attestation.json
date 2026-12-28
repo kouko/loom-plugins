@@ -1,0 +1,99 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-28-prevent-brittle-data-and-context-tests",
+  "content_digest": "6256b214dd8a7165c38d001fcb49439e604fe9f5",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "10742222027e160d23ab84931e58b935d1c172a7",
+        "ran_at": "2026-12-28T04:20:55.699997+00:00",
+        "content_digest": "6256b214dd8a7165c38d001fcb49439e604fe9f5"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "prose-only rule and contract test update; existing prose-pin tests cover all new rules"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "antigravity-reviewer-docs",
+      "vendor": "google",
+      "model": "gemini-2.5-flash",
+      "lens": "docs",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "main",
+      "review_target_sha": "107422220",
+      "dimension_scores": {
+        "omission": "PASS — tests-standard.md §7 covers all data and ambient-context sensitivity rules promised in intent Acceptance 1; lenses.md cites the rule in the tests row (Acceptance 2); test_tests_standard_text.py pins the new sentences and SSOT constraint (Acceptance 3); loom-code metadata is bumped to 3.134.1 (Acceptance 4).",
+        "ambiguity": "PASS — §7 clearly distinguishes small fixed fixtures (§2) from growing real datasets and names concrete ambient-context failure modes.",
+        "inconsistency": "PASS_WITH_NOTES — At HEAD, §7 explicitly aligns with §2 ('the known-good literals in §2') and lenses.md stays a pointer phrase without restating details; polarity against base via `git diff main...HEAD` / `git show main:<path>` was not independently verified because no shell tool is available in this environment.",
+        "incorrect-fact": "PASS — Cross-references (§2 in §7), pinned literals in test_tests_standard_text.py, and version 3.134.1 in plugin.json, .codex-plugin/plugin.json, package.json, and CHANGELOG.md match the read files.",
+        "missing-population": "PASS — No unpopulated measured numbers appear in the reviewed docs.",
+        "deletion-first": "PASS — §7 is directly requested by the confirmed intent with no extra abstractions, new checker rules, or duplicated prose in lenses.md."
+      },
+      "findings": [],
+      "notes": [
+        "Standards consulted independently from active installation: loom-code:engineering-quality (SKILL.md, references/docs-standard.md, references/code-design-standard.md).",
+        "No shell tool was available in this environment, so `git diff main...HEAD` and pytest execution of `loom-code/tests/test_tests_standard_text.py` were not run; changed files were read directly at HEAD.",
+        "All prose pins, cross-references, and version strings across the read files match the intent and plan."
+      ]
+    },
+    {
+      "reviewer": "antigravity-reviewer",
+      "vendor": "google",
+      "model": "gemini",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "main",
+      "review_target_sha": "107422220",
+      "dimension_scores": {
+        "security": "PASS — prose-only rule update, pointer update, contract test update, and release metadata; no security surface introduced in the inspected files.",
+        "architecture": "PASS — SSOT preserved: §7 lives only in tests-standard.md, and lenses.md adds only the pointer phrase.",
+        "correctness": "PASS_WITH_NOTES — inspected tests-standard.md (§7), lenses.md (tests row), test_tests_standard_text.py, plugin.json (3.134.1), and CHANGELOG.md match Acceptance 1–4; could not run git diff main...HEAD or pytest because this reviewer environment has no shell execution tool.",
+        "naming": "PASS — §7 heading and existing constants/test names in test_tests_standard_text.py are clear and consistent with repository style.",
+        "tests": "PASS_WITH_NOTES — test_tests_standard_text.py pins the new §7 sentences whole, verifies SSOT non-duplication across engineering-baseline.md, lenses.md, and adversarial.md, and checks LENS_POINTER; could not execute pytest loom-code/tests/test_tests_standard_text.py loom-code/tests/test_write_plan_station_text.py -q because no shell execution tool is available.",
+        "refactoring": "PASS — extends existing MOVED_RULES, RULE_SENTENCES, and LENS_POINTER without adding unnecessary helpers.",
+        "cross-task-coherence": "PASS — W0-01 and W1-01 align cleanly with the intent and plan; version bump is recorded as 3.134.1 in plugin.json and CHANGELOG.md.",
+        "external-surface-grounding": "PASS — no calls into external APIs, SDKs, MCP tools, or CLI flags added.",
+        "principles-conformance": "PASS — conforms to ratified PRINCIPLES.md; adds no prose-only blocking gate, no user-judgment leak, and no unrequested mechanism.",
+        "architecture-conformance": "N/A — no ARCHITECTURE.md exists in the repository",
+        "deliberate-simplification": "PASS — no deliberate shortcuts introduced.",
+        "deletion-first": "PASS — minimal additions directly tied to Acceptance 1–4; no new abstraction, flag, config, or forwarding helper."
+      },
+      "findings": [],
+      "notes": [
+        "Independently loaded loom-code:engineering-quality (baseline, tests, code-design) and closing-review references/lenses.md before scoring.",
+        "This reviewer environment has no shell execution tool, so pytest (loom-code/tests/test_tests_standard_text.py and loom-code/tests/test_write_plan_station_text.py) and git diff main...HEAD were not independently executed; orchestrator should rely on its recorded test run or dispatch a shell-capable reviewer if independent execution is required."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "99bb40f",
+  "tested_commit": "107422220",
+  "reviewed_commit": "35c7e311be670d05cbf2d37009e243e54bec9020",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
