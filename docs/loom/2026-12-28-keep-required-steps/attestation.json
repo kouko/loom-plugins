@@ -1,0 +1,169 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-28-keep-required-steps",
+  "content_digest": "5b8786e97088561004dd23cd534e9cbd45b6bc5f",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "767274f69178e67f74347a7703958feac0a99647",
+        "ran_at": "2026-12-28T04:15:40.071155+00:00",
+        "content_digest": "5b8786e97088561004dd23cd534e9cbd45b6bc5f"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Trials found only two nits: a skip line with an impossible date or behind an unclosed comment is accepted, and a lost agy marker repeats the text once. Neither earned a kept case."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "claude-code-reviewer",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "926245e054e9e0801c601b0b2fac9724d5e442c3",
+      "review_target_sha": "8d8326e88aca1d46df9beea0ef143f97f7e669f2",
+      "dimension_scores": {
+        "security": "PASS — the agy marker still goes through the existing guarded per-user state path, transcript content is only compared and never executed, and the new refusal reads committed blobs at HEAD",
+        "architecture": "PASS — one predicate in reviewers.py now serves both finalize and land; its function-local import is explained by an existing import cycle",
+        "correctness": "PASS — the refusal runs after the unreadable-delta return and before any program runs, old attestations keep allow_missing_report=True, and each checkpoint injects once",
+        "naming": "PASS",
+        "tests": "PASS — all 11 changed test files ran: 304 passed in loom-code and 56 passed in loom-design and loom-workflow, with no skips; one nit",
+        "refactoring": "PASS — the predicate moved without a second copy, and _step_key removed a duplicated expression",
+        "cross-task-coherence": "PASS — the rule text, station summaries, contract notes, READMEs, refusal recovery and checker agree on the same two exceptions",
+        "external-surface-grounding": "PASS — the agy CHECKPOINT step and hook ordering are cited to agy 1.6.4 in the docstring and to a live log in the acceptance evidence; agy was not run here, as the packet requires",
+        "principles-conformance": "PASS — non-negotiable 2 now names only the user skip and the checker's narrow rule, with the 2026-12-28 amendment recorded; the gate recomputes from committed facts",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — staying silent when the marker cannot be written is explained at the code and covered by a test",
+        "deletion-first": "PASS — no new flag, config or state file; the existing marker is reused and the change stays within the intent's scope"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/command_handlers/finalize.py:345-346",
+          "text": "suggestion (non-blocking): the refusal names only one remedy, running acceptance testing. A user skip that was recorded but malformed (for example written as a list item, which the anchored regex rejects) gets the same message, with no hint that the skip line was not recognised.",
+          "fix": "Append to the message: 'or, if the user asked to skip it, record `skipped-by-instruction: acceptance-test <YYYY-MM-DD>` on its own line under the plan's Risks or the intent's Constraints'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-workflow/tests/goal-create/test_goal_shape.py:225",
+          "text": "nitpick (non-blocking): the unconfirmed-spec paragraph is selected by position with `section.split(\"\\n\\n\")[3]`, so adding or splitting an unrelated paragraph above it breaks the test although the rule is unchanged.",
+          "fix": "Select the paragraph by content, for example the one paragraph containing 'the user has not confirmed', and assert on that."
+        }
+      ],
+      "notes": [
+        "The first combined pytest run failed at collection because its import mode could not resolve test_selection_finalize; rerunning the loom-code files on their own with --import-mode=prepend passed. This came from my invocation, not from the change.",
+        "The manifest sync check and the contract citation check reported no new problem. The complete package suite and agy were not run, as instructed.",
+        "Loom's own hook has not run inside a live agy session through a compaction; the acceptance report discloses this and relies on a replay of logged states."
+      ]
+    },
+    {
+      "reviewer": "agy-gemini-reviewer",
+      "vendor": "gemini",
+      "model": "gemini-4-neon-high",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "926245e054e9e0801c601b0b2fac9724d5e442c3",
+      "review_target_sha": "8d8326e88aca1d46df9beea0ef143f97f7e669f2",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ARCHITECTURE.md exists in the repository",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_engineering_quality_contract.py:214-217",
+          "text": "suggestion (non-blocking): The new prose-pin test checks `finalize.acceptance` with a bare substring assertion rather than an affirmative sentence pin and omits a synthetic negated self-test for its prose pin.",
+          "fix": "Replace the bare substring check with `pins_exact_sentence` or `affirms` on the `finalize.acceptance` bullet in `acceptance.md`, and add a synthetic negated self-test matching the pattern in `test_acceptance_rows_reuse_covering_tests_and_shared_operations`."
+        },
+        {
+          "severity": "nit",
+          "dimension": "naming",
+          "anchor": "loom-code/tests/test_selection_finalize.py:275-278",
+          "text": "nitpick (non-blocking): The test name and docstring still state that report omission is distinct from automatic narrow step skips, although the test now asserts that non-narrow executable changes are refused without a report.",
+          "fix": "Rename the test or update its docstring at line 278 to state that only narrow deltas finalize without an acceptance report or recorded skip."
+        }
+      ],
+      "notes": [
+        "Verified all 11 changed test files directly (304 passed in loom-code, 36 in loom-design, 20 in loom-workflow; 0 skipped) plus caller and adversarial tests `test_land_close_out.py` (21 passed) and `test_adversarial_agy_adapter.py` (24 passed).",
+        "Verified `scripts/sync_codex_manifests.py --all --check` and `loom-code/scripts/check_contract_citations.py` both pass at HEAD."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "agy",
+        "model": "gemini-4-neon-high",
+        "effort": "high",
+        "family": "google",
+        "evidence_level": "accepted-explicit-settings",
+        "observed_model": null,
+        "observed_effort": null,
+        "output_digest": "446aa06038b07b446c4d0b56cf28a7c0913f11cef8060221940c98c769a90312",
+        "reviewer": "agy-gemini-reviewer",
+        "review_target_sha": "8d8326e88aca1d46df9beea0ef143f97f7e669f2"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/scripts/loom_checker/reviewers.py::acceptance_test_skipped",
+      "text": "note (non-blocking): a skip record is matched by shape only, so an impossible date or a line behind an unclosed comment is accepted, and a forged record cannot be told apart.",
+      "fix": "Accepted; if wanted, validate the date and strip unclosed comments."
+    },
+    {
+      "severity": "nit",
+      "anchor": "loom-code/hooks/agy_adapter.py::_due_session_context",
+      "text": "note (non-blocking): the marker lives in the temp directory, so after a cleanup the text repeats once.",
+      "fix": "Accepted; the repeat is harmless."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "6cb4c9ff7b08310887b9def2e1d4d9ce46cdf15c",
+  "tested_commit": "767274f69",
+  "reviewed_commit": "8e0d128a6779e2187fc690870016bf331f5bb707",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
