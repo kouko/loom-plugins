@@ -343,7 +343,10 @@ def _input_problems(
         path = artifact_path(valid.manifest, "acceptance-test-report", change_id, repo)
         yield ("finalize.acceptance",
                f"the acceptance test report is missing: {path.relative_to(repo).as_posix()} is not committed at HEAD; "
-               f"run independent acceptance testing and commit the report")
+               "run independent acceptance testing and commit the report; "
+               "if the user asked to skip it, commit that request as "
+               "`skipped-by-instruction: acceptance-test <YYYY-MM-DD>` on its own line "
+               "under the plan's Risks or the intent's Constraints")
     for problem in _verdict_problems(repo, change_id, review_input, skip, valid, planned):
         yield "finalize.verdicts", problem
     valid.findings = review_input.get("findings", [])

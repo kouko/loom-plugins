@@ -274,7 +274,9 @@ def test_finalize_progress_stream_failure(tmp_path: Path, monkeypatch, failure, 
 def test_mechanical_verification_without_a_report_keeps_evidence_boundaries(
     tmp_path: Path, change_kind: str,
 ) -> None:
-    """Report omission is distinct from the automatically narrow step skips."""
+    """Without a report, a checker-narrow change finalizes and claims no
+    acceptance status, while an executable change is refused. A malformed
+    report is refused in both."""
     with_intent = change_kind != "no-intent"
     executable = change_kind == "executable"
     repo = make_reported_repo(tmp_path) if with_intent else make_narrow_repo(tmp_path)
@@ -365,6 +367,10 @@ def test_only_a_recorded_skip_finalizes_without_a_report(
 
     assert result.returncode == (0 if accepted else 1), result.stderr
     assert ("BLOCK finalize.acceptance: " in result.stderr) is not accepted
+    if not accepted:
+        assert ("if the user asked to skip it, commit that request as "
+                "`skipped-by-instruction: acceptance-test <YYYY-MM-DD>` on its own line "
+                "under the plan's Risks or the intent's Constraints") in result.stderr
 
 
 def make_reported_repo(tmp_path: Path) -> Path:

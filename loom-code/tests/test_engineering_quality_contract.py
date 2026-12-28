@@ -205,7 +205,11 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
 AGENT_OMISSION = re.compile(
     r"acceptance[^.|]{0,90}(?:settled|checked|is) mechanical|lines settled mechanically"
     r"|acceptance test(?:ing| report) (?:as|when) needed|mechanical verification requires no"
-    r"|無法機械判定|機械的に判定|視需要先做 acceptance|必要に応じて acceptance", re.I)
+    r"|無法機械判定|機械的に判定|視需要先做 acceptance|必要に応じて acceptance"
+    # A condition attached to the testing itself, before or after it.
+    r"|\bonly (?:when|if|where|for)\b[^.;|]{0,60}acceptance testing"
+    r"|\b(?:when|if|where)\b[^.;|,]{0,60}, (?:run |dispatch )?(?:independent )?acceptance testing"
+    r"|acceptance testing,? (?:only )?(?:when|if|where)\b", re.I)
 
 
 def test_only_the_user_or_the_checker_exempts_acceptance_testing():
@@ -214,9 +218,19 @@ def test_only_the_user_or_the_checker_exempts_acceptance_testing():
     assert pins_exact_sentence(
         acceptance, "Run acceptance testing on every change, with two exceptions: the user's recorded skip and the "
                     "checker's narrow-change rule.")
-    assert "`finalize.acceptance`" in acceptance
+    assert affirms(acceptance, "It lists", "`finalize.acceptance`: run acceptance testing.")
 
-    assert AGENT_OMISSION.search("Test only when an Acceptance line cannot be settled mechanically.")
+    for omission in (
+        "Test only when an Acceptance line cannot be settled mechanically.",
+        "review and, only when behavior changes, independent acceptance testing;",
+        "When behavior changes, run acceptance testing.",
+        "Run acceptance testing if behavior changes.",
+    ):
+        assert AGENT_OMISSION.search(omission), omission
+    permitted = ("fresh-context review and, unless the user skipped it or the checker exempts the change, "
+                 "independent acceptance testing;")
+    assert permitted in rule_prose(PLUGIN / "skills/closing-review/references/lenses.md")
+    assert not AGENT_OMISSION.search(permitted)
     surfaces = [repo / name for name in ("README.md", "PRINCIPLES.md", "AGENTS.md", "docs/loom/README.md")]
     for plugin in ("loom-code", "loom-design", "loom-workflow"):
         surfaces += (repo / plugin).glob("README*.md")

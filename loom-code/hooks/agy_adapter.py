@@ -184,6 +184,8 @@ def _due_session_context(payload: dict, steps: list[dict]) -> str:
     """The session context when this model call needs it, else "".
 
     It is due on the first turn and once after each conversation compaction.
+    agy 1.6.4 calls this hook before it writes the checkpoint, so the text
+    reaches the second model call after a compaction, not the first.
     agy resets invocationNum to 0 on every user turn, so the first turn is
     invocationNum 0 with at most one prior step. One marker per conversation
     holds the last checkpoint handled, or "injected" before any, so a resumed

@@ -1,0 +1,140 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-28-keep-required-steps",
+  "content_digest": "8c4d3949fef1f8ec4584aa4e41ecb7510cf165e4",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "54fffce3efc0b35543a6a77b5f5e5d0098063c2c",
+        "ran_at": "2026-12-28T04:48:00.682939+00:00",
+        "content_digest": "8c4d3949fef1f8ec4584aa4e41ecb7510cf165e4"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Trials found only two nits: a skip line with an impossible date or behind an unclosed comment is accepted, and a lost agy marker repeats the text once. Neither earned a kept case."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "claude-code-reviewer",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "55cdb4b4b91b5b26ea70190547cd42b2533066aa",
+      "review_target_sha": "a62b5fdab1f23ac11b654fdf753e8ce5f730abf3",
+      "dimension_scores": {
+        "security": "PASS — since Round 1 the checker change is refusal wording only, and agy_adapter.py differs from main only by a docstring addition",
+        "architecture": "PASS — the shared acceptance_test_skipped predicate is still the only one, used by both finalize and land after the merge",
+        "correctness": "PASS — the refusal conditions are unchanged, and the skip format in the new message matches the regex and the two sections the checker reads",
+        "naming": "PASS — the outdated docstring is corrected; keeping the test name that committed records cite is reasonable",
+        "tests": "PASS — the changed test files plus test_agy_adapter.py and test_tests_standard_text.py ran: 168 passed in loom-code and 5 in loom-workflow, no skips",
+        "refactoring": "PASS — no new duplication in the fix delta or the merge",
+        "cross-task-coherence": "PASS — the lenses.md tests row now states the same two exceptions as acceptance.md, and the merged tests-standard section 7 keeps its pointer and pins",
+        "external-surface-grounding": "PASS — the agy hook ordering is cited to agy 1.6.4 in the docstring, changelog and acceptance evidence; agy was not run here, as the packet requires",
+        "principles-conformance": "PASS — the last text that made acceptance testing conditional on behaviour is gone, which agrees with non-negotiable 2 as amended",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — no new shortcut; the accepted marker and skip-record limits are disclosed in the acceptance report",
+        "deletion-first": "PASS — the fixes add no abstraction, flag or config, and the added regex branches cover the leftover sentence that acceptance testing found"
+      },
+      "findings": [],
+      "notes": [
+        "Fixed: my two Round 1 nits (the refusal message now shows the skip-record format; test_goal_shape.py selects its paragraph by content), and the packet's bare-substring check and outdated docstring. Accepted, not fixed: the goal-rule wording limits, the shape-only skip match and the temp-directory marker.",
+        "Against main, loom-workflow changes only in a test file and has no version bump. AGENTS.md words the bump rule for any PR touching a plugin, but nothing shipped changes and commit 01fa41b35 is a precedent, so I raise no finding.",
+        "The committed attestation.json names reviewed_commit 8e0d128a6, which predates the later functional fixes, so finalize-review must regenerate it. The complete package suite was not run, as instructed; the manifest sync and contract citation checks reported no new problem."
+      ]
+    },
+    {
+      "reviewer": "agy-gemini-reviewer",
+      "vendor": "gemini",
+      "model": "gemini-4-neon-high",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "55cdb4b4b91b5b26ea70190547cd42b2533066aa",
+      "review_target_sha": "a62b5fdab1f23ac11b654fdf753e8ce5f730abf3",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ARCHITECTURE.md exists in the repository",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "notes": [
+        "Round 1 findings resolved: fixed the bare substring check in test_engineering_quality_contract.py with affirms(), updated the outdated docstring in test_selection_finalize.py (keeping the cited test name), added the skip-record format hint to the finalize.acceptance refusal and its test, and replaced positional paragraph selection in test_goal_shape.py; the three accepted Round 1 items remain accepted. The Round 2 lenses.md fix removes the last conditional acceptance-testing wording without breaking skill capability boundaries.",
+        "Verified all changed test files across the Round 2 delta and full change (165 passed in test_engineering_quality_contract.py, test_selection_finalize.py, test_write_plan_station_text.py and test_agy_adapter.py; 5 passed in test_goal_shape.py; 139 passed in test_finalize_check_mode.py, test_loom_attestation.py, test_loom_checker_cli.py and test_suite_run_reuse.py; 36 passed in test_capture_intent_contract.py; 15 passed in test_release_metadata.py; 114 passed in test_skill_capability_boundaries.py, test_tests_standard_text.py, test_land_close_out.py and test_adversarial_agy_adapter.py; 0 skipped), plus sync_codex_manifests.py --all --check and check_contract_citations.py.",
+        "The complete package suite and the agy CLI were not run, as required by the review packet; live agy compaction timing remains grounded in the logged replay recorded in acceptance-test-evidence.md."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "agy",
+        "model": "gemini-4-neon-high",
+        "effort": "high",
+        "family": "google",
+        "evidence_level": "accepted-explicit-settings",
+        "observed_model": null,
+        "observed_effort": null,
+        "output_digest": "2ab352f1d924f865b84757312fce83ede208a3da54e65d73489f7f66e6e50a44",
+        "reviewer": "agy-gemini-reviewer",
+        "review_target_sha": "a62b5fdab1f23ac11b654fdf753e8ce5f730abf3"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/scripts/loom_checker/reviewers.py::acceptance_test_skipped",
+      "text": "note (non-blocking): a skip record is matched by shape only, so an impossible date or a line behind an unclosed comment is accepted, and a forged record cannot be told apart.",
+      "fix": "Accepted; if wanted, validate the date and strip unclosed comments."
+    },
+    {
+      "severity": "nit",
+      "anchor": "loom-code/hooks/agy_adapter.py::_due_session_context",
+      "text": "note (non-blocking): the marker lives in the temp directory, so after a cleanup the text repeats once.",
+      "fix": "Accepted; the repeat is harmless."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "6cb4c9ff7b08310887b9def2e1d4d9ce46cdf15c",
+  "tested_commit": "54fffce3e",
+  "reviewed_commit": "a62b5fdab1f23ac11b654fdf753e8ce5f730abf3",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
