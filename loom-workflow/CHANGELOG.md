@@ -4,6 +4,15 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.49.0] — 2026-12-28 — skill-retro sizes sessions for the current Sonnet model
+
+- `skill-retro`: the size limit for one session's analysis input is now 2.5 million characters, down from about 4 million. Long sessions that were sent before may now be excluded, and each exclusion is reported. The old limit assumed 4 characters per token; the current model fits about 2.5, so it could let through input larger than the model's 1M-token window.
+- `skill-retro`: the preview's cost estimate uses the same 2.5 characters per token and the Sonnet 5.6 price of $2 per million input tokens. Before, it used Sonnet 4.6 at $3. Token counts and costs remain approximate.
+- `skill-retro`: its prompts, references and proposal text no longer mention retired skills or internal plans that are not shipped. Old session logs that name retired skills are still recognised.
+- `git-memory`: the incomplete sentence about the optional quality note in the commit instructions is now complete, and the privacy instructions state their rules directly instead of citing files an installed copy does not have. The fail-closed rules are unchanged: a privacy judge that cannot be run, or that returns a malformed verdict, still blocks.
+- `loom-interactive-diagram`: the skill now says which folder `<plugin-root>` means in its commands.
+- `recap-state` and `loom-visualization`: references to unshipped notes, an old script folder and a retired review skill are gone. How they work is unchanged.
+
 ## [5.48.0] — 2026-12-28 — A goal for an active Loom change lists the remaining steps
 
 - `goal-create`: a goal to finish an active Loom change now lists the remaining Loom steps in order, up to the end you already authorised: merged if you agreed to merge, otherwise an open PR waiting for merge. Steps you asked to skip are left out.

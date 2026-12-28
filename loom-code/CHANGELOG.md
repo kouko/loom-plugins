@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.135.0] — 2026-12-28 — The agent asks when a decision is yours, not a fixed number of times
+
+- The session instructions and READMEs no longer say you are asked exactly three times. The three planned decision points are unchanged: confirming the intent, confirming visible behaviour for a product change with a spec, and accepting the result.
+- Outside those points, the agent asks only in three cases: a choice that changes your outcome, visible behaviour or a confirmed requirement is still open, or new facts would replace one already made, even one you confirmed earlier; an action needs authorization you have not given, including to weaken a safeguard; or the current station's procedure says to ask. Before, an agent holding to the count could keep or replace an old decision without asking. It still decides everything else itself and records the reason.
+- The four role files (implementer, reviewer, adversary, acceptance tester) now say where the plugin is installed. Before, a role working in another repository could not find the plugin files its instructions cite. Claude Code fills in the path when it loads the role. Other hosts use the root they are given or the folder above `agents/`; that has not been tested.
+- The reviewer is now told only to read and search, and to change no file by any means. Before, it was told both not to edit and which edit tool to use. The test runs its lenses allow are unchanged.
+- The dead-link check now also reports a missing plugin file that a role cites when the file is not Markdown, such as `contract/manifest.yaml`. Before, it checked only `.md` paths.
+- `build` and `write-plan` now list the same exceptions to parallel dispatch: `build` also keeps mirrored code and docs sequential. Independent tasks still run in parallel by default.
+- The intent guidance in `write-plan` no longer recommends writing the intent by hand next to the rule that you never hand-write it. The agent writes it from your answers.
+- The list of files still allowed to cite this repository's own records is now empty, so any such citation fails the check.
+
 ## [3.134.2] — 2026-12-28 — State when Antigravity CLI receives the flow instructions again
 
 - On Antigravity CLI, the Loom flow instructions repeated after a conversation compaction arrive on the second model call, not the first, because agy records the compaction only after calling the hook for the first. 3.134.0 did not say so; the behaviour is unchanged.
