@@ -165,6 +165,25 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
     assert "read `references/confirmation-ready-template.md`" in _flat(_section(_text(), "## Step 1 — Interview"))
 
 
+SUITE_AND_CI_RULE = (
+    "Acceptance never requires the full test suite or CI to pass: that result "
+    "may not exist yet when acceptance is tested. Remove only that part of a "
+    "line and keep its other outcomes; if the user asked for it, record it in "
+    "Constraints. When the change itself alters test or CI behaviour, that "
+    "behaviour stays in Acceptance."
+)
+
+
+def test_both_drafting_places_keep_suite_and_ci_results_out_of_acceptance() -> None:
+    """The same full rule, exception included, stands where each place defines
+    Acceptance: with loom-design installed, and with loom-code alone."""
+    bullet = _flat(_text()).split("- **Acceptance**", 1)[1].split("- **Constraints**", 1)[0]
+    assert bullet.strip().endswith(f"passes. {SUITE_AND_CI_RULE}")
+    code_only = _flat((WRITE_PLAN.parent / "references/confirm-intent.md").read_text(encoding="utf-8"))
+    assert (f"outcome or scope choices. {SUITE_AND_CI_RULE} "
+            "After drafting, make one author pass") in code_only
+
+
 STEP_1 = "## Step 1 — Interview"
 
 

@@ -140,7 +140,11 @@ settled", the expected files included. Then write
   testing in a clean environment can decide pass or fail; no value claim,
   scenario, test step, UI placement, architecture, or task split. "The code is
   cleaner" fails; "a task can carry a due date, visible where tasks are listed"
-  passes.
+  passes. Acceptance never requires the full test suite or CI to pass: that
+  result may not exist yet when acceptance is tested. Remove only that part of a
+  line and keep its other outcomes; if the user asked for it, record it in
+  Constraints. When the change itself alters test or CI behaviour, that
+  behaviour stays in Acceptance.
 - **Constraints** — already-fixed boundaries; no agent preference or
   speculative guardrail.
 - **Value case** — for a product intent; omit it for an engineering intent with

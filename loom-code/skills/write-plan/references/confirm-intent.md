@@ -61,7 +61,12 @@ scenarios, UI placement, state transitions, test steps, or implementation;
 Constraints are already fixed; product Value case gives beneficiary, urgency,
 and GO/NO-GO, while an engineering intent omits obvious value;
 Out of scope names excluded capability; Open questions contains only unresolved
-outcome or scope choices. After drafting, make one author pass: **Keep,
+outcome or scope choices.
+Acceptance never requires the full test suite or CI to pass: that result may not
+exist yet when acceptance is tested. Remove only that part of a line and keep its
+other outcomes; if the user asked for it, record it in Constraints. When the
+change itself alters test or CI behaviour, that behaviour stays in Acceptance.
+After drafting, make one author pass: **Keep,
 neutralize, defer, reopen, or delete**. Behaviour beyond the
 Proposed outcome's flow defers to spec, method to plan, and unsupported detail
 is deleted. This pass creates no field, ID,
