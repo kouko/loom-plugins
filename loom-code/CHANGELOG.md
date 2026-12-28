@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.134.1] — 2026-12-28 — Prevent brittle data and context tests in tests standard
+
+- Added §7 to `engineering-quality`'s `tests-standard.md` covering data sensitivity (small fixed fixtures for logic tests, invariants/properties for growing real datasets, no hardcoded mutable totals/unique-match counts/historical exceptions, no full-text hash snapshots of growing datasets in unit tests) and ambient context sensitivity (system clocks, time zones, local paths, unisolated network, shared mutable state).
+- Updated `closing-review`'s `tests` lens row to point to the new rule without restating it.
+
 ## [3.134.0] — 2026-12-28 — Acceptance testing can no longer be omitted by the agent
 
 - `finalize-review`, with or without `--check`, now refuses under the new rule `finalize.acceptance` when no acceptance test report is committed. Only two things excuse a missing report: a recorded request from you to skip acceptance testing, or a change the checker finds narrow enough to be exempt. Which changes count as narrow is unchanged.
