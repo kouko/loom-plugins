@@ -1,8 +1,8 @@
 # Keep required steps — acceptance test evidence
 
-Tried on 2026-12-28, in a clean copy of the project at 767274f69.
+Tried on 2026-12-28, in a clean copy of the project at 54fffce3e.
 
-Three fresh-context testers split the lines (1-3, 4, 5-6). The first run was at 317f0a389. Lines 1, 2, 3 and 6 worked there, line 5 was `partly` and line 4 was `not verified`. Line 5's rule was fixed, and the user reconfirmed line 4 with a changed outcome. The sections below hold the later results. The complete package suite passed on 767274f69.
+Three fresh-context testers split the lines (1-3, 4, 5-6). The first run was at 317f0a389. Lines 1, 2, 3 and 6 worked there, line 5 was `partly` and line 4 was `not verified`. Line 5's rule was fixed, and the user reconfirmed line 4 with a changed outcome. Main was then merged in (PR #287 had already carried this change's code there), and line 3 was `partly` at 3fddf022b because one sentence in `lenses.md` still limited acceptance testing for prose to "only when behavior changes". That sentence was fixed in 1a906bd33 and reworded in 54fffce3e, after the suite rejected its link to a sibling file. The sections below hold the later results. The complete package suite passed on 54fffce3e.
 
 Shared by lines 1-3, in a fresh `git clone --no-hardlinks`:
 
@@ -11,12 +11,12 @@ python3 -m pytest -p no:cacheprovider -v -rs \
   loom-code/tests/test_selection_finalize.py::test_mechanical_verification_without_a_report_keeps_evidence_boundaries \
   loom-code/tests/test_selection_finalize.py::test_only_a_recorded_skip_finalizes_without_a_report \
   loom-code/tests/test_engineering_quality_contract.py::test_only_the_user_or_the_checker_exempts_acceptance_testing
-11 passed in 18.46s   (no skips)
+11 passed in 24.51s   (no skips)
 ```
 
 ## 1. 沒有驗收報告、使用者沒有要求跳過，且變更不符合自動省略條件時，loom 拒絕產生審查證明，並說明缺少驗收報告。
-- How I tried it: the shared test run, plus `finalize-review --check` on this change before its report existed.
-- What came back: `[executable]` passed: the real run and `--check` both exit 1 with one BLOCK line naming the missing report, its path and the remedy, before the suite starts and with no attestation written. `[date-form]`, `[other-step]`, `[comment]`, `[fence]` and `[other-section]` passed: a malformed or misplaced skip line does not excuse the report. The live check printed `BLOCK finalize.acceptance: the acceptance test report is missing: ... is not committed at HEAD; run independent acceptance testing and commit the report`, exit 1.
+- How I tried it: the shared test run, plus `finalize-review --check` for a change id with no report or recorded skip.
+- What came back: `[executable]` passed: the real run and `--check` both exit 1 with one BLOCK line naming the missing report, its path and the remedy, before the suite starts and with no attestation written. `[date-form]`, `[other-step]`, `[comment]`, `[fence]` and `[other-section]` passed: a malformed or misplaced skip line does not excuse the report. The live check printed `BLOCK finalize.acceptance: the acceptance test report is missing: ... is not committed at HEAD; run independent acceptance testing and commit the report; if the user asked to skip it, commit that request as ... on its own line under the plan's Risks or the intent's Constraints`, exit 1.
 - Evidence: the named tests above.
 
 ## 2. 使用者要求跳過驗收且已有紀錄，或變更符合自動省略條件時，沒有驗收報告仍可產生審查證明。
@@ -25,8 +25,8 @@ python3 -m pytest -p no:cacheprovider -v -rs \
 - Evidence: the named tests above.
 
 ## 3. loom 的規則和說明文件不再允許 agent 自行判斷是否省略獨立驗收。
-- How I tried it: the wording test; a fresh reading of closing-review, build and ship, the three station summaries, the contract notes, PRINCIPLES item 2 and the READMEs in three languages; then the documented check on three cases (at 317f0a389; the checker is unchanged since).
-- What came back: the wording test passed. `acceptance.md` settles the case directly: "Never omit it on your own judgement, even when tests already cover every Acceptance line." The documented check listed `finalize.acceptance` for this change and for a scratch branch adding a `.py` file, and did not for a scratch branch adding one documentation file. The new goal rule gives the agent no choice to omit acceptance testing.
+- How I tried it: the wording test; a fresh reading of closing-review, build and ship, the three station summaries, the contract notes, PRINCIPLES item 2 and the READMEs in three languages; then the documented check on three cases (at 317f0a389; only the refusal's wording changed since). At 1a906bd33 the tester listed every sentence that mentions acceptance testing in the skills, agents, contract files, hooks, checker text, READMEs and root documents, in three languages, and read them.
+- What came back: the wording test passed. `acceptance.md` settles the case directly: "Never omit it on your own judgement, even when tests already cover every Acceptance line." The documented check listed `finalize.acceptance` for this change and for a scratch branch adding a `.py` file, and did not for a scratch branch adding one documentation file. The `lenses.md` row now reads "unless the user skipped it or the checker exempts the change, independent acceptance testing". No remaining sentence lets an agent or reviewer decide whether testing is needed.
 - Evidence: `loom-code/skills/closing-review/references/acceptance.md`; the named wording test, which matches known phrasings only.
 
 ## 4. 在 agy 上，每次對話壓縮後，最晚在第二次模型呼叫收到流程說明，而且每次壓縮只附上一次；沒有壓縮時不重複附上。
@@ -47,7 +47,7 @@ python3 -m pytest -p no:cacheprovider -v -rs \
 - Limits: loom's own hook has not run inside agy through a compaction; the live log covers one manual compaction on one agy version. One earlier transcript shows the same order for a compaction in the middle of a turn. The `agy plugin install` step was not run.
 
 ## 5. 為進行中的 loom 變更使用 `goal-create` 時，目標列出從目前位置到使用者已同意終點的剩餘步驟；沒有同意合併時，終點是等待合併的 PR。
-- How I tried it: seven fresh agents each drafted one goal at 2ad97d17d from the clone's skill text, without the expected result, and stopped before activation. The `goal-create` folder has the same git tree id at 767274f69.
+- How I tried it: seven fresh agents each drafted one goal at 2ad97d17d from the clone's skill text, without the expected result, and stopped before activation. The `goal-create` folder has the same git tree id at 54fffce3e.
 - What came back:
 
 | Situation | Steps listed | End |
@@ -70,4 +70,5 @@ python3 -m pytest -p no:cacheprovider -v -rs \
 
 ## Constraint: attestations already committed stay valid
 - How I tried it: a read-only script called the checker's `verification_status` for every committed attestation without an acceptance report, once with this change's checker and once with the one at 926245e05.
+- When: at 767274f69; carried over, because only the refusal's wording changed in the checker since.
 - What came back: both gave 64 total, 54 valid and 10 stale, with the same records and reasons; no reason cites a missing report.
