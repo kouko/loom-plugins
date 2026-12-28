@@ -595,6 +595,33 @@ def test_failed_selection_or_execution_never_falls_back(case):
     assert len(calls) <= 2
 
 
+# Hang guard for the fakes below: far above a slow Python start, but below the
+# 60 s after which they exit by themselves.
+HANG_GUARD = 45
+
+
+def start_limit_when_ready(monkeypatch, ready):
+    """Keep a fake CLI's start-up out of the product's time limit.
+
+    The product starts its clock once Popen returns, so Popen here returns only
+    when the fake has written `ready` or has exited.
+    """
+    import time
+    popen = subprocess.Popen
+
+    def popen_when_ready(*args, **kwargs):
+        proc = popen(*args, **kwargs)
+        give_up = time.monotonic() + HANG_GUARD
+        while proc.poll() is None and not (ready.exists() and ready.read_text()):
+            if time.monotonic() > give_up:
+                proc.kill()
+                pytest.fail(f"fake CLI did not start within {HANG_GUARD}s")
+            time.sleep(0.02)
+        return proc
+
+    monkeypatch.setattr(subprocess, "Popen", popen_when_ready)
+
+
 _FAKE_CODEX = """#!{python}
 import json, os, select, sys, time
 open({pidfile!r}, "w").write(str(os.getpid()))
@@ -622,6 +649,7 @@ def _fake_codex(tmp_path, monkeypatch, mode):
     script.write_text(_FAKE_CODEX.format(python=sys.executable, pidfile=str(pidfile), mode=mode))
     script.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bin_dir}:/usr/bin:/bin")
+    start_limit_when_ready(monkeypatch, pidfile)
     return pidfile
 
 
@@ -649,16 +677,10 @@ def test_list_mode_runs_without_a_record(tmp_path, monkeypatch):
 
 def test_codex_discovery_times_out_when_app_server_never_answers(tmp_path, monkeypatch):
     pidfile = _fake_codex(tmp_path, monkeypatch, "hang")
-    # Cold fake-Python startup measured ~2.8s; leave time to reach the hang.
-    monkeypatch.setattr(review, "CODEX_DISCOVERY_TIMEOUT", 6)
+    monkeypatch.setattr(review, "CODEX_DISCOVERY_TIMEOUT", 1)
     result = review.discover("codex", str(tmp_path))
-    assert result["reason"] == "discovery-timeout: 6s"
+    assert result["reason"] == "discovery-timeout: 1s"
     _assert_reaped(pidfile)
-
-
-# Hang guard for the fakes below: far above a slow Python start, but below the
-# 60 s after which they exit by themselves.
-HANG_GUARD = 45
 
 
 _FAKE_CLI = """#!{python}
@@ -672,8 +694,9 @@ if mode == "codex-exit-orphan":
     child = subprocess.Popen(["/bin/sleep", "60"])
     open({pidfile!r}, "w").write(str(child.pid))
     sys.exit(3)
-text = sys.stdin.read()
-if mode == "claude" and "single word ok" in text:
+probed = {pidfile!r} + "-probed"
+if mode == "claude" and not os.path.exists(probed):  # the first run is the probe
+    open(probed, "w").close()
     print(json.dumps({{"result": "ok", "modelUsage": {{"claude-sonnet-4-5": {{}}}}}}))
     sys.exit(0)
 print("gemini-2.5-pro", flush=True)
@@ -712,10 +735,11 @@ def _assert_descendant_gone(pidfile):
 def test_agy_discovery_times_out_when_descendant_holds_stdout(tmp_path, monkeypatch):
     import time
     pidfile = _fake_cli(tmp_path, monkeypatch, "agy", "hang")
-    monkeypatch.setattr(review, "AGY_DISCOVERY_TIMEOUT", 6)
+    start_limit_when_ready(monkeypatch, pidfile)
+    monkeypatch.setattr(review, "AGY_DISCOVERY_TIMEOUT", 1)
     start = time.monotonic()
     result = review.discover("agy", str(tmp_path))
-    assert result["reason"] == "discovery-timeout: 6s"
+    assert result["reason"] == "discovery-timeout: 1s"
     assert time.monotonic() - start < HANG_GUARD
     _assert_descendant_gone(pidfile)
 
@@ -735,11 +759,12 @@ def test_agy_discovery_exit_with_lingering_descendant_is_not_timeout(tmp_path, m
 def test_review_stage_times_out_when_descendant_holds_stdout(tmp_path, monkeypatch):
     import time
     pidfile = _fake_cli(tmp_path, monkeypatch, "claude", "claude")
+    start_limit_when_ready(monkeypatch, pidfile)
     start = time.monotonic()
     result = review.execute("claude", "sonnet", "high", "anthropic", str(tmp_path),
                             "review",
-                            probe_timeout=5, review_timeout=6)
-    assert result["reason"] == "execution-timeout: 6s", result
+                            probe_timeout=2, review_timeout=3)
+    assert result["reason"] == "execution-timeout: 3s", result
     assert time.monotonic() - start < HANG_GUARD
     _assert_descendant_gone(pidfile)
 
@@ -900,6 +925,7 @@ def test_json_result_unchanged_with_progress(tmp_path, monkeypatch, capsys):
 
 def test_discovery_prints_no_progress(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(review, "PROGRESS_INTERVAL", 0.1)
+    monkeypatch.setattr(review, "AGY_DISCOVERY_TIMEOUT", HANG_GUARD)
     _fake_cli(tmp_path, monkeypatch, "agy", "exit-early")
     result = review.discover("agy", str(tmp_path))
     assert result["candidates"] == ["gemini-2.5-pro"], result
