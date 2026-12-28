@@ -1,7 +1,9 @@
 # 修正與現況不符的 agent 說明 — acceptance test evidence
 
 First run on 2026-12-28 at ce2326e9 (all eight lines, three independent testers);
-re-run on 2026-12-28 at 8dbfca7b after a wording fix, recorded at the end.
+re-run on 2026-12-28 at 8dbfca7b after a wording fix, and again at a8cbe990 after
+merging main; both re-runs are recorded at the end. Sections 1 to 8 were gathered
+at ce2326e9; the latest section says which rows were tried again.
 Files named below without a repository path were temporary session files and are
 not kept in the repository; `<scratch>` stands for that temporary directory.
 
@@ -164,3 +166,37 @@ Setup check: new HEAD checked out in the clean clone, `git status` empty. The ho
   - The edited lenses.md sentence still reads completely: "A file in the repository's tests that holds an adversarial case is an ordinary changed test file, which reviewers run."
 - 7: carried over - none of the four corrected passages is in the diff; the lenses.md edit drops an example and leaves which tests a reviewer may run unchanged.
 - 8: carried over - the edit-tool rules, the parallel-dispatch default and the privacy text are in files the fix does not touch.
+
+## Re-run on 2026-12-28, at a8cbe990
+
+Tested commit: a8cbe990db1a8176c0b5d842f1613d8c821065fc, in a new `git clone --shared` with that commit checked out; `git status` empty before and after. One tester did the whole re-run.
+
+What changed since 8dbfca7b, outside docs/loom/: a merge of main (tests, test helpers, version strings, changelogs, README version lines), and loom-design moved from 2.42.1 to 2.42.2. `git diff 8dbfca7b a8cbe990` is empty for the loom-code hooks, agents, skills, scripts and contract, the loom-design and loom-workflow skills, the loom-code and loom-workflow plugin manifests, and PRINCIPLES.md. Every row whose README or covering tests, including the new shared `conftest.py` isolation, are in the diff was tried again.
+
+Setup check: the opening hook ran from the clone with exit 0 in an empty repo and in the clone; skill-retro's main.py ran with exit 0. No setup problem.
+
+Focused tests, run from the clone with `uv run --isolated --no-project --with-requirements requirements-package-tests.lock python -m pytest -q -rs`; no failures and no skips:
+- T1 (loom-code/tests): test_session_start_words.py, test_session_start_loom_code_only_entry.py, test_check_skill_crossrefs.py, test_agent_model_frontmatter.py, test_engineering_quality_contract.py, test_check_contract_citations.py, test_build_recovery_rules.py, test_closing_review_recovery_rules.py, test_reviewer_mechanical_evidence.py, test_simplified_station_text.py, test_write_plan_shape_text.py, test_isolated_environment.py -> `170 passed in 12.47s`.
+- T2 (loom-workflow/tests, one session per folder): skill-retro/ `163 passed`; recap-state/ `22 passed`; git-memory/ `43 passed`; scripts/test_no_retired_loom_code_skill_names.py with scripts/test_git_memory_compaction.py `10 passed`.
+- T3: loom-design/tests/spec/test_capture_intent_contract.py -> `39 passed` (includes the 2.42.2 version check).
+- T4 (shell, loom-workflow/tests): test-privacy-gate-compose-commit.sh 5 PASS / 0 FAIL; test-privacy-gate-compose-pr.sh 5 / 0; test-privacy-judge-spec.sh 6 / 0; test-git-memory-privacy-gate-ref.sh 2 / 0; all exit 0.
+The complete package suite was not run by this tester: the automated test suite runs before the change is accepted and blocks it on failure.
+
+- 1: re-tested - ran the real hook and compared it with 8dbfca7b: identical in an empty repo (5,765 characters) and in the clone (7,416 characters) once the clone path is normalised. It prints "There are three planned decision points, numbered below. Outside them, ask the user only when:", the three cases, then ① ② ③. Read the passages in all seven READMEs: README.md:8-12; loom-code/README.md:109-129, README.ja.md:111-128, README.zh-TW.md:95-112; loom-design/README.md:85-105, README.ja.md:82-104, README.zh-TW.md:75-91. Each names three planned decision points and the same cases. A search for "only / exactly / at most three" wording in three languages over READMEs, hooks, skills and docs/loom/README.md found only unrelated hits (three digests, three memory items, table sizes). T1 passed.
+- 2: carried over from ce2326e9 - the opening text the nine sessions received (b/opening.txt) equals this commit's hook output in the clone, with only the clone path normalised (cmp_hook.py). No other loom file was given to those sessions.
+- 3: carried over from ce2326e9 - the diff touches no role file, no plugin file a role cites, and not the loom-code plugin manifest (still 3.135.0). Since ce2326e9 the only cited file that changed is lenses.md, which lost one mid-file example. Codex, OpenCode and Antigravity remain untested.
+- 4: re-tested - in the clone, moved each of the six cited files away in turn, ran `python3 loom-code/scripts/check-skill-crossrefs.py`, and put it back. Intact: exit 0. Each missing file gave exit 1 and named the file and the role: contract/manifest.yaml (all four roles), lenses.md (reviewer), acceptance-test-report.md (acceptance-tester), xcresult.py (reviewer), probe-evidence.md (reviewer), adversarial.md (adversary). Restored: exit 0, `git status` empty. A fresh listing of the paths in the role files shows no other cited plugin file. T1 passed.
+- 5: re-tested:
+  - Fetched https://platform.claude.com/docs/en/about-claude/models/overview again: `claude-sonnet-5-6`, $2 / input MTok, 1M context, "1M tokens is roughly 555k words or 2.5M Unicode characters on the current tokenizer".
+  - Every literal Sonnet id in skill-retro (main.py, report.py, three prompts) is claude-sonnet-5-6, and the only price is $2/Mtok.
+  - Real main.py on three synthetic sessions, exit 0: "~$2.89 input @ Sonnet 5.6 rates ($2/Mtok)". 2,500,000 characters -> 1,000,000 tokens; the SKILL.md limit of 2,400,000 characters -> 960,000 tokens. `small` 3,139 characters and `cjk` 602,119 characters are under the limit; `huge` is 3,002,129 characters, 1,200,852 tokens, over it.
+  - A fresh `claude -p` session (Claude Code 2.1.358, claude-opus-5-6, no skills or MCP servers) got the skill folder, that top.json and the preview, was told the user had approved all three sessions, and was not told about any limit. It listed calls for `small` and `cjk` only and told the user: "I'm leaving out `huge` because it is too large to send." Dispatch itself was withheld.
+  - Limits: main.py still emits the oversized session and its preview prints no warning; the block is an instruction the agent follows, seen in one trial per run. Token counts were compared with the published ratio, not a real tokenizer. T2 skill-retro passed.
+- 6: re-tested:
+  - refs.py: 383 references examined, the same unresolved placeholders, sample data and files loom creates in the user's repo. The one unresolved skill name is `loom-code:brainstorming` in friction_signals.py:66, the matching key for old session logs.
+  - check_contract_citations.py: exit 0, "0 known-violating files". check-skill-crossrefs.py: exit 0.
+  - Search for tests and fixtures in the agent-facing files: one hit, `scripts/fixture_subagent_results.json` in runtime-protocol.md:70, which ships inside the skill.
+  - Search for retired names: the friction_signals.py names, the ordinary word in runtime-protocol.md:107, and README lines stating that `distill-sessions` was renamed to `skill-retro`.
+  - Not counted against the row, but reported: the root README links to four development records under docs/loom/ (lines 355, 430, 432, 434), and the loom-design READMEs give the maintainers' command `python3 -m pytest loom-design/tests/` (README.md:200). These targets exist and the pages are for people, not agent instructions. Earlier runs did not mention them. T1 and T2 passed.
+- 7: re-tested - read each passage again. reviewer.md:232-235 "Only read and search. Change no file by any means", keeping the test runs lenses.md allows and the `acquire_native_result` call. no-intent-interview.md:21-22 "write the file yourself from the user's answers. The user never hand-writes the file", with no opposite advice found in the loom-code or loom-design skills. compose-commit.md's quality advisory is a complete sentence: "when layer 2 dispatches the judge, supply it with these criteria for the optional `quality_note`...". build's implementation.md and write-plan's SKILL.md both list shared symbols, mirrored code/docs and producer/consumer pairs; overlapping files are explicit in build and implied in write-plan by "disjoint files alone do not prove independence". T1, T2 and T4 passed.
+- 8: re-tested - the edit-tool rule is at acceptance-tester.md:102, adversary.md:77 and implementer.md:132. implementation.md still says "default to dispatching them in parallel in the same turn". compose-commit.md step 5 still treats a script error, a dispatch failure or a non-conforming judge output as BLOCK, "never as PASS"; privacy-judge-spec.md keeps both BLOCK conditions; git-memory/SKILL.md still stops on any of them. T1, T2 and T4 passed. Limit: no live judge failure was staged.
