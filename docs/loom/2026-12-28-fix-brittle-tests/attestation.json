@@ -1,0 +1,105 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-28-fix-brittle-tests",
+  "content_digest": "f0c55b268f07c1e9d3dc1bce7b572e4a0aadd441",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "d33a633a8ecf47cc4e3652b6699438bcf209c7af",
+        "ran_at": "2026-12-28T08:54:09.755636+00:00",
+        "content_digest": "f0c55b268f07c1e9d3dc1bce7b572e4a0aadd441"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_isolated_environment.py",
+      "artifact": "loom-code/tests/test_isolated_environment.py",
+      "result": "pass",
+      "command_digest": "55cce65f00e0886b9cd5b4c1bafdba8c5f1f9f1b3e38bc090dbf836d2a577852"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-tests",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "e95c84d3b0b74801301dff30b78795f5abb771be",
+      "review_target_sha": "3d2c4356ad28f9d7bcfa62845a640d5dd2e0ef9c",
+      "dimension_scores": {
+        "security": "PASS — the new link to the real Python user folder sits in a temporary HOME; nothing in the test writes through it",
+        "architecture": "PASS — one shared module with a single `isolate()` entry, called by each conftest.py that starts a session",
+        "correctness": "PASS — test_isolated_environment.py gives 11 of 11 on the conda Python 3.12 that failed in round 2, and 11 of 11 in the locked uv environment",
+        "naming": "PASS — `caller` and `user_base` say what they hold",
+        "tests": "PASS — with the PYTHONUSERBASE line removed from `isolate()`, 10 of 11 cases fail, so the check still detects the defect it covers; nothing was skipped",
+        "refactoring": "PASS — window_after copies are replaced by one helper, and duplicated composite tests are removed",
+        "cross-task-coherence": "PASS — changed-tests.md matches the delta, including the added section_after.sh and conftest.py entries",
+        "external-surface-grounding": "N/A — the delta adds no call to an API, SDK, MCP tool or sibling contract; it only uses documented git and Python environment settings",
+        "principles-conformance": "PASS — no PRINCIPLES.md clause is violated",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — isolated_environment.py names its ceilings: /etc/gitconfig and tool shims that read their version from HOME",
+        "deletion-first": "PASS — the round 3 fix adds no helper, and each helper in the delta has several users"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-docs",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "e95c84d3b0b74801301dff30b78795f5abb771be",
+      "review_target_sha": "3d2c4356ad28f9d7bcfa62845a640d5dd2e0ef9c",
+      "dimension_scores": {
+        "omission": "PASS — changed-tests.md now names the shared helpers, the new conftest.py files and the isolation test",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — the report and evidence agree on the tested commit d33a633a8 and on which lines were re-tested or carried over; the full-scope numbers for lines 1 to 3 are attributed to e06b5641e",
+        "incorrect-fact": "PASS — the updated claims match the diff: seven shell tests load section_after.sh, six conftest.py files call isolate(), and the diffs cited for carry-over touch only the files described",
+        "missing-population": "PASS — the new counts state their scope, commit and environments",
+        "deletion-first": "PASS — no station text or contract machinery was added; the merged duplicate checks remain disclosed in the acceptance report"
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "796b5b8ab657a865b3f0f64ee11203bb3663db31",
+  "tested_commit": "d33a633a8",
+  "reviewed_commit": "e3f5b84eb74b5e19a9efd39dd1badb94ee1fe1f3",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}

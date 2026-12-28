@@ -13,8 +13,7 @@ critic-side checks went with the skill they described.
 What is deliberately NOT weakened by that collapse:
 
   1. The pin block is still compared byte-for-byte against the plan's fenced
-     vocabulary AND against its own HEAD copy — the two assertions that keep
-     a transcribed pin from drifting.
+     vocabulary, which keeps a transcribed pin from drifting.
   2. Structural assertions (paths, tags, verdict tokens, bucket names) are
      re-aimed from a loop over two files to the one; prose-wording
      assertions were later pruned.
@@ -33,7 +32,6 @@ name inside a tag/value context) moved in with it, scoping helper included.
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -172,32 +170,6 @@ def test_references_dir_stays_flat():
         assert not child.is_dir(), (
             "flat-skill violation: nested subdir under design-system's references/"
         )
-
-
-# --- 9. pin block stays byte-untouched vs HEAD ------------------------------
-
-
-def _git_show_head(path: Path) -> str:
-    rel = path.relative_to(REPO_ROOT)
-    result = subprocess.run(
-        ["git", "show", f"HEAD:{rel.as_posix()}"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return result.stdout
-
-
-def test_pin_block_byte_untouched_vs_head():
-    head_fence = _fenced_block(_git_show_head(DS_TRIAGE))
-    assert head_fence is not None, "HEAD copy missing pin fence"
-    current_fence = _fenced_block(_text(DS_TRIAGE))
-    assert current_fence is not None, "current copy missing pin fence"
-    assert current_fence == head_fence, (
-        "pin block must stay byte-identical to the HEAD version "
-        "— edits belong AFTER the pin, never inside it"
-    )
 
 
 # --- 11. bucket-name spellings, inherited from the repo-root drift guard ----

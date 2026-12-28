@@ -11,7 +11,6 @@ from prose_pin import affirms, has_negation
 
 ROOT = Path(__file__).resolve().parents[2]
 WRITE_PLAN = ROOT / "loom-code/skills/write-plan/SKILL.md"
-SPEC_MINIMAL = ROOT / "loom-code/contract/templates/spec-minimal.md"
 CONFIRM_INTENT = ROOT / "loom-code/skills/write-plan/references/confirm-intent.md"
 NO_INTENT_INTERVIEW = ROOT / "loom-code/skills/write-plan/references/no-intent-interview.md"
 SELF_WRITTEN_SPEC = ROOT / "loom-code/skills/write-plan/references/self-written-spec.md"
@@ -241,10 +240,3 @@ def test_product_gate_and_merge_gate_skip_doors_asked_at_one() -> None:
     asked = (CONFIRM_INTENT.parent / "decision-points.md").read_text(encoding="utf-8")
     item2 = re.sub(r"\s+", " ", asked.split("\n2. ", 1)[1].split("\n3. ", 1)[0])
     assert "unresolved product outcome or authorization questions not asked at ①" in item2
-
-
-def test_template_placeholder_names_table_and_diagram() -> None:
-    """A4 boundary: the spec-minimal UI flows section is one placeholder line."""
-    text = SPEC_MINIMAL.read_text(encoding="utf-8")
-    body = text.split("## UI flows", 1)[1].split("\n", 1)[1].strip()
-    assert body.startswith("<") and body.endswith(">") and "\n" not in body

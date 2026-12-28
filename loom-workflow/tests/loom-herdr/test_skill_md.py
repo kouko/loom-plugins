@@ -20,6 +20,10 @@ def _frontmatter():
     return _text().split("---")[1]
 
 
+def _description_sentences():
+    return re.split(r"[.;]\s", _frontmatter().split("description:", 1)[1].lower())
+
+
 def _body():
     return _text().split("---", 2)[2]
 
@@ -46,12 +50,13 @@ def test_no_herdr_command_outside():
 
 def test_description_requires_herdr_mention():
     assert re.search(r"^name: loom-herdr$", _frontmatter(), re.M)
-    assert re.search(r"(explicitly|only when).*herdr", _frontmatter(), re.I | re.S)
+    assert any("herdr" in s and re.search(r"\b(only|explicitly)\b", s)
+               for s in _description_sentences())
 
 
 def test_no_background_trigger():
-    fm = _frontmatter().lower()
-    assert re.search(r"not .*background.*parallel.*delegat|not .*parallel.*background", fm, re.S)
+    assert any(all(re.search(word, s) for word in (r"\bnot\b", "background", "parallel", "delegat"))
+               for s in _description_sentences())
 
 
 def test_operation_not_permitted_message():

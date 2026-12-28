@@ -4,7 +4,7 @@
 Assertions (a-f) per plan T2 Acceptance.RED:
   a) YAML frontmatter parses cleanly with name=recap-state, version=0.1.0, non-empty description
   b) description contains recap + ≥1 zh-TW trigger + ≥1 ja trigger + ≥1 en trigger
-  c) description disambiguates from built-in /recap via away-summary + in-session markers
+  c) description says in-session and names the built-in /recap (away-summary)
   d) body references references/seven-block-schema.md (relative path)
   e) body token count ≤6500 (chars/4 proxy)
   f) body cites all 5 共通核心原則 by name, as bold labels
@@ -81,13 +81,8 @@ class TestFrontmatterAndRouting:
 
     def test_c_disambiguation_from_builtin(self):
         """(c) description explicitly disambiguates from built-in /recap."""
-        desc = self.description
-        assert "away-summary" in desc, (
-            "description must contain 'away-summary' to distinguish from built-in /recap"
-        )
-        assert "in-session" in desc, (
-            "description must contain 'in-session' to distinguish from built-in /recap"
-        )
+        for word in ("/recap", "in-session", "away-summary"):
+            assert word in self.description, word
 
     def test_d_relative_path_reference(self):
         """(d) body references references/seven-block-schema.md."""
@@ -108,40 +103,6 @@ class TestFrontmatterAndRouting:
         assert not missing, (
             f"SKILL.md body missing 共通核心原則: {missing}"
         )
-
-
-# Single test function for the plan's pytest invocation target
-def test_frontmatter_and_routing():
-    """Composite gate: all six assertions a-f must pass."""
-    fm, body = _parse_skill_md()
-    description = fm.get("description", "") or ""
-
-    # (a)
-    assert fm.get("name") == "recap-state"
-    assert fm.get("version") == "0.1.0"
-    assert description.strip()
-
-    # (b)
-    desc = description
-    assert "recap" in desc.lower()
-    assert any(t in desc for t in ("我們", "剛剛"))
-    assert any(t in desc for t in ("振り", "振り返り"))
-    assert any(t in desc for t in ("where were we", "I'm lost"))
-
-    # (c)
-    assert "away-summary" in desc
-    assert "in-session" in desc
-
-    # (d)
-    assert "references/seven-block-schema.md" in body
-
-    # (e)
-    approx_tokens = len(body) / 4
-    assert approx_tokens <= 6500
-
-    # (f)
-    missing = [p for p in FIVE_PRINCIPLES if f"**{p}**" not in body]
-    assert not missing, f"Missing principles: {missing}"
 
 
 def test_skill_requires_source_for_past_decisions() -> None:

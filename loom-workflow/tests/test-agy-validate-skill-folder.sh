@@ -10,6 +10,8 @@
 
 set -u
 
+source "$(dirname "$0")/isolate_git.sh" || exit 1
+
 PLUGIN_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 ADAPTER="$PLUGIN_DIR/scripts/agy-validate-skill-folder.sh"
 HOOKS_JSON="$PLUGIN_DIR/hooks.json"

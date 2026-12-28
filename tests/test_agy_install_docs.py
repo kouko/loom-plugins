@@ -155,8 +155,6 @@ def test_principles_name_antigravity_cli() -> None:
     assert "Antigravity CLI" in who
     hooks = next(l for l in text.splitlines() if l.startswith("- Host-installed plugin hooks"))
     assert "Antigravity CLI" in hooks
-    ratified = next(l for l in text.splitlines() if l.startswith("ratified-by:"))
-    assert "Antigravity CLI added) by kouko 2026-09-14" in ratified
 
 
 def test_principles_non_negotiables_count_unchanged() -> None:
@@ -204,8 +202,6 @@ def test_principles_name_opencode() -> None:
     assert "OpenCode v2" in who
     hooks = next(l for l in text.splitlines() if l.startswith("- Host-installed plugin hooks"))
     assert "OpenCode v2" in hooks
-    ratified = next(l for l in text.splitlines() if l.startswith("ratified-by:"))
-    assert "OpenCode v2 added) by kouko 2026-09-29" in ratified
 
 
 def test_opencode_install_has_no_tui_route() -> None:

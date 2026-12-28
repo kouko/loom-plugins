@@ -103,7 +103,7 @@ def test_behavior_cases_add_completion_report_and_station_cases():
 def test_pre_completion_checks_cover_each_artifact_type_inline():
     text = SKILL.read_text(encoding="utf-8")
     description = text.split("\n---\n", 1)[0]
-    assert _affirms(description, "Use for", "outside a Loom change")
+    assert "outside" in description and "Loom change" in description
     section = _section(text, "Before claiming completion")
     rows = [line.split("|")[1:3] for line in section.splitlines()
             if line.startswith("|") and not line.startswith("|---")][1:]

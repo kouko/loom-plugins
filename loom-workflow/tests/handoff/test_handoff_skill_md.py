@@ -2,12 +2,8 @@
 
 Assertions (a-h) per plan T2 Acceptance.RED:
   a) YAML frontmatter parses with name=handoff, version=0.2.0, non-empty description
-  b) description contains 'handoff' + multilingual triggers:
-       zh-TW: '收尾' or '明天繼續' or '保存狀態'
-       ja: '今日はここまで' or '引き継ぎ'
-       en: 'wrap up' or 'save state' or 'pick up where we left off'
-  c) description disambiguates from sister recap (cross-session + in-session markers)
-     AND from OpenAI-style agent-handoff (cross-session + not-agent-to-agent / not-delegation)
+  b) description contains 'handoff' + 'wrap up' or 'save state' or 'pick up where we left off'
+  c) description names the in-session sister skill recap-state
   d) body relative-path references 'references/handoff-schema.md'
   e) body token count ≤6500 (chars/4 proxy)
   f) body cites all 5 共通核心原則 by name as bold labels (including technical-precision)
@@ -94,13 +90,10 @@ class TestFrontmatterAndRouting:
         The house standard trimmed the verbose 'cross-session / not-agent-to-agent'
         jargon; disambiguation is now the explicit recap-state redirect.
         """
-        desc = self.description
-        assert "recap-state" in desc, (
+        assert "recap-state" in self.description, (
             "description must redirect in-session re-orientation to recap-state"
         )
-        assert "in-session" in desc, (
-            "description must mention 'in-session' (the recap-state case it redirects)"
-        )
+        assert "in-session" in self.description
 
     def test_d_relative_path_reference(self):
         """(d) body references references/handoff-schema.md."""
@@ -132,41 +125,3 @@ class TestFrontmatterAndRouting:
         assert ".claude/handoffs/" in self.body, (
             "SKILL.md body must contain literal path '.claude/handoffs/' (HARD-GATE)"
         )
-
-
-# Single test function matching the plan's pytest invocation target
-def test_frontmatter_and_routing():
-    """Composite gate: all eight assertions a-h must pass."""
-    fm, body = _parse_skill_md()
-    description = fm.get("description", "") or ""
-
-    # (a)
-    assert fm.get("name") == "handoff", "name must be 'handoff'"
-    assert fm.get("version") == "0.3.0", "version must be '0.3.0'"
-    assert description.strip(), "description must be non-empty"
-
-    # (b) — EN triggers only (house standard removed CJK tails; see test_b_description_triggers)
-    desc = description
-    assert "handoff" in desc.lower()
-    assert any(t in desc for t in ("wrap up", "save state", "pick up where we left off"))
-
-    # (c) — recap-state redirect disambiguation (house standard trimmed the verbose jargon)
-    assert "recap-state" in desc
-    assert "in-session" in desc
-
-    # (d)
-    assert "references/handoff-schema.md" in body
-
-    # (e)
-    approx_tokens = len(body) / 4
-    assert approx_tokens <= 6500, f"body token estimate {approx_tokens:.0f} exceeds 6500"
-
-    # (f)
-    missing = [p for p in FIVE_PRINCIPLES if f"**{p}**" not in body]
-    assert not missing, f"Missing principles: {missing}"
-
-    # (g)
-    _check_routes(body)
-
-    # (h)
-    assert ".claude/handoffs/" in body, "Missing literal path '.claude/handoffs/'"

@@ -12,10 +12,11 @@
 # the durable carrier, and "git log --grep is the supported [durable]
 # path".
 #
-# Assertions scope to measured neighborhoods around each claim's anchor
-# string, per docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md
+# The presence assertion scopes to the section that holds the claim, per
+# docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md
 # — a whole-file substring presence check goes false-green when a generic
-# phrase pre-exists elsewhere in the file.
+# phrase pre-exists elsewhere in the file. Absence assertions read the whole
+# file, so moving a retired phrase to another section cannot hide it.
 #
 # Usage:
 #   bash loom-workflow/tests/test-git-memory-carrier-doctrine.sh
@@ -31,25 +32,15 @@ FAIL_COUNT=0
 pass() { echo "PASS — $1"; PASS_COUNT=$((PASS_COUNT + 1)); }
 fail() { echo "FAIL — $1"; FAIL_COUNT=$((FAIL_COUNT + 1)); }
 
-# Extract N lines starting at the line matching anchor $1 (fixed-string),
-# joined into one space-separated string so a markdown line-wrap can't
-# split a phrase in a way that hides it from a substring check.
-window_after() {
-  local anchor="$1" n="$2" file="$3"
-  local start
-  start="$(grep -Fn "$anchor" "$file" | head -1 | cut -d: -f1)"
-  if [ -z "$start" ]; then
-    echo ""
-    return
-  fi
-  sed -n "${start},$((start + n))p" "$file" | tr '\n' ' '
-}
+source "$(dirname "$0")/section_after.sh" \
+  || { echo "FAIL — cannot load section_after.sh"; exit 1; }
 
 # -------------------------------------------------------------------------
 # Check 1 — pinned carrier-hierarchy sentence present near the top of the
-# file (transcribed VERBATIM per the plan's ## Notes pinned wording).
+# file, before its first "## " section (transcribed VERBATIM per the plan's
+# ## Notes pinned wording).
 
-TOP="$(head -20 "$SKILL_MD" | tr '\n' ' ')"
+TOP="$(sed '/^## /,$d' "$SKILL_MD" | tr '\n' ' ')"
 if echo "$TOP" | grep -qF "the authoritative carrier" \
   && echo "$TOP" | grep -qF "commit-bound capture: best-effort, secondary" \
   && echo "$TOP" | grep -qF "never the retrieval path"; then
@@ -81,31 +72,30 @@ else
 fi
 
 # -------------------------------------------------------------------------
-# Check 4 — squash-caveat / retrieval-table neighborhood no longer frames
+# Check 4 — non-loom-pr.md still has its squash caveat and nowhere frames
 # git log --grep / trailers as the reliable or durable retrieval path
 
-WIN4="$(window_after "Squash-merge caveat" 25 "$NON_LOOM_MD")"
-if [ -z "$WIN4" ]; then
-  fail "anchor 'Squash-merge caveat' not found in non-loom-pr.md"
-elif echo "$WIN4" | grep -qF "Reliable retrieval"; then
-  fail "retrieval-path table still labeled 'Reliable retrieval' (durable framing survives)"
-elif echo "$WIN4" | grep -qF "durable carrier"; then
-  fail "verification paragraph still calls commit-bound capture 'a durable carrier'"
+NON_LOOM_JOINED="$(tr '\n' ' ' < "$NON_LOOM_MD")"
+if [ -z "$(section_after "## Squash-merge caveat" "$NON_LOOM_MD")" ]; then
+  fail "anchor '## Squash-merge caveat' not found in non-loom-pr.md"
+elif echo "$NON_LOOM_JOINED" | grep -qF "Reliable retrieval"; then
+  fail "non-loom-pr.md still labels a path 'Reliable retrieval' (durable framing survives)"
+elif echo "$NON_LOOM_JOINED" | grep -qF "durable carrier"; then
+  fail "non-loom-pr.md still calls commit-bound capture 'a durable carrier'"
 else
-  pass "squash-caveat/verification neighborhood no longer frames grep/trailers as durable"
+  pass "non-loom-pr.md no longer frames grep/trailers as durable"
 fi
 
 # -------------------------------------------------------------------------
-# Check 5 — invocation-policy neighborhood no longer calls the two squash
-# capture locations "durable carriers"
+# Check 5 — SKILL.md still has its last-checkpoint note and nowhere calls the
+# two squash capture locations "durable carriers"
 
-WIN5="$(window_after "last checkpoint before the" 10 "$SKILL_MD")"
-if [ -z "$WIN5" ]; then
+if [ -z "$(section_after "last checkpoint before the" "$SKILL_MD")" ]; then
   fail "anchor 'last checkpoint before the' not found in SKILL.md"
-elif echo "$WIN5" | grep -qF "durable carriers"; then
-  fail "invocation-policy note still calls squash capture locations 'durable carriers'"
+elif tr '\n' ' ' < "$SKILL_MD" | grep -qF "durable carriers"; then
+  fail "SKILL.md still calls squash capture locations 'durable carriers'"
 else
-  pass "invocation-policy neighborhood no longer claims 'durable carriers'"
+  pass "SKILL.md no longer claims 'durable carriers'"
 fi
 
 # -------------------------------------------------------------------------

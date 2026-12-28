@@ -225,12 +225,14 @@ def test_charter_command_renders_complete_rows_on_valid_manifest(tmp_path):
     def mutate(data):
         data["artifacts"]["plan"]["charter"]["answers"] = answers
 
-    result = run_charter(_manifest_with_charter(tmp_path, mutate=mutate))
+    manifest = _manifest_with_charter(tmp_path, mutate=mutate)
+    artifacts = yaml.safe_load(manifest.read_text(encoding="utf-8"))["artifacts"]
+    result = run_charter(manifest)
     assert result.returncode == 0, result.stderr
     assert answers in result.stdout
     rows = [[col.strip() for col in line.strip("|").split("|")]
             for line in result.stdout.splitlines() if line.startswith("|")][2:]
-    assert len(rows) == len(ALL_ROWS)
+    assert len(rows) == len(artifacts)
     assert all(len(row) >= 5 and all(row) for row in rows), rows
 
 

@@ -4,6 +4,10 @@ All notable changes to the file-preview plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.6] — 2026-12-28 — The diff test no longer depends on your git settings
+
+- Repository-only: the test that runs real git now ignores your git settings and `GIT_*` variables. Before, an inherited `GIT_DIR` could send its commits into another of your repositories. The preview itself is unchanged.
+
 ## [0.2.5] — 2026-12-23 — Remove duplicate adversarial tests
 
 - Adversarial tests that duplicated another test were removed. The preview itself is unchanged.

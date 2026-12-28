@@ -48,10 +48,9 @@ def test_skill_retro_contract_targets_recurring_skill_issues():
 
 def test_japanese_furikaeri_routes_by_requested_purpose():
     router = ROUTER.read_text(encoding="utf-8")
-    recap = (SKILLS / "recap-state" / "SKILL.md").read_text(encoding="utf-8")
-    retro = (SKILLS / "project-retro" / "SKILL.md").read_text(encoding="utf-8")
+    recap = (SKILLS / "recap-state" / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+    retro = (SKILLS / "project-retro" / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
     assert "振り返り when asking where the current conversation stands" in router
     assert "振り返り seeking project development improvements" in router
-    assert "in-session recap of current progress" in recap
-    assert "'振り返り'" in recap
-    assert "振り返り seeking improvements" in retro
+    assert "振り返り" in recap
+    assert "振り返り" in retro and "improve" in retro
