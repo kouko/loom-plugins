@@ -59,10 +59,10 @@ flowchart TD
   package suite, which must pass before review; only acceptance testing may
   start while the suite still runs.
   `closing-review` then dispatches the checker-computed number of fresh-context
-  reviewers (two unless the change is narrow and low-risk) and an acceptance
-  tester when an acceptance line cannot be checked mechanically or a request to
-  finish the change through its merge still needs the report. Passing
-  evidence becomes an attestation bound to the reviewed content.
+  reviewers (two unless the change is narrow and low-risk) and an
+  independent acceptance tester, unless you ask to skip it or the checker finds
+  the change narrow enough to be exempt. Passing evidence becomes an attestation
+  bound to the reviewed content.
 - **③ Acceptance** — `ship` pushes the branch, opens the PR and verifies
   checks; you accept the change, through the acceptance test report when one was
   required. Opening the PR never merges it. Asking, in any words, to
@@ -125,7 +125,7 @@ the measured environment. See [native evidence guidance](loom-code/agents/review
 | --- | --- |
 | [`write-plan`](loom-code/skills/write-plan/README.md) | Turn a confirmed intent into a task DAG with tests and risks per task. |
 | [`build`](loom-code/skills/build/README.md) | Implement the plan test-first, one task at a time, ending with the adversary and the package suite. |
-| [`closing-review`](loom-code/skills/closing-review/README.md) | Run the closing review (acceptance testing as needed, then reviewers on Build-checked content) and generate an attestation. |
+| [`closing-review`](loom-code/skills/closing-review/README.md) | Run the closing review (acceptance testing, then reviewers on Build-checked content) and generate an attestation. |
 | [`ship`](loom-code/skills/ship/README.md) | Push the reviewed branch, open or reuse a PR awaiting merge and verify checks (decision point ③). |
 | [`maintain`](loom-code/skills/maintain/README.md) | Attach alerts, CI or regression failures or incidents that arrive without a user's bug-fix request to a matching open intent, or create one, and hand it to write-plan. |
 | [`using-loom-code`](loom-code/skills/using-loom-code/README.md) | Optional router to the right station. |

@@ -24,8 +24,9 @@ Before dispatching the round's reviewers, write the planned review input (§5): 
 reviewer's `reviewer`, `vendor` and `lens` without a verdict, and every
 adversarial command. Then run
 `"<loom-code>/scripts/loom-python" --repair finalize-review <change-id> --check --input <planned-json>`.
-Dispatch nobody until it exits 0: correct the input, or return the change to
-Build when the committed content is at fault. It runs no suite, adversarial
+Dispatch nobody until it exits 0: correct the input, run §3 when it lists
+`finalize.acceptance`, or return the change to Build when the committed content
+is at fault. It runs no suite, adversarial
 program or reviewer, though pytest may list tests, which imports them; it is
 not review evidence.
 

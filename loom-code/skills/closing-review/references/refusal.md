@@ -7,6 +7,8 @@ review round unless its item asks for a review:
 - **Uncommitted files:** the refusal names the folder it checked. If that is not
   this change's worktree, re-run in the right one. If it is, commit the listed
   publication records and re-run; listed functional files go to Build.
+- **The acceptance test report is missing (`finalize.acceptance`):** run §3,
+  commit the report and re-run.
 - **A field lost while copying a verdict:** restore it from that reviewer's
   original output, or `reviewer`, `vendor` and `model` from who actually
   ran that review.

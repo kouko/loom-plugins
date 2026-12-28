@@ -10,7 +10,7 @@ Use this after Build finishes its required checks, or when functional changes ha
 
 ## What you get
 
-Reviewer findings, an independent acceptance test report when needed, and generated `docs/loom/<change-id>/attestation.json` when the retained verification steps pass. The attestation records which content and evidence were reviewed.
+Reviewer findings, an independent acceptance test report unless the change is exempt, and generated `docs/loom/<change-id>/attestation.json` when the retained verification steps pass. The attestation records which content and evidence were reviewed.
 
 ## How to use
 
@@ -24,7 +24,7 @@ Re-run closing review after the functional fixes changed the reviewed content.
 
 ## Boundaries
 
-- Review depth comes from the checker; acceptance testing is required when an acceptance condition cannot be settled mechanically, and when a request to finish the change through its merge still needs its report.
+- Review depth comes from the checker; acceptance testing runs on every change unless you ask to skip it or the checker finds the change narrow enough to be exempt.
 - Functional fixes return to Build. Review proceeds within a bounded episode and stops with a non-convergence report when that limit is reached.
 - Finalization re-executes the adversarial programs, and the package suite when content changed since Build. Agents never hand-edit the attestation.
 - An authorized skip of required verification is disclosed as verification absent; it is not reported as a passing review.

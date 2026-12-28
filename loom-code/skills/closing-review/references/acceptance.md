@@ -1,9 +1,19 @@
 ## 3. Run acceptance testing
 
-Use acceptance testing when an Acceptance line cannot be settled mechanically,
-and in a Ship close-out; otherwise omit the report, even for an
-executable, non-narrow change. The checker cannot judge that omission: the
-station and reviewers must require independent evidence when needed.
+Run acceptance testing on every change, with two exceptions: the user's
+recorded skip and the checker's narrow-change rule. Never omit it on your own
+judgement, even when tests already cover every Acceptance line.
+
+Unless the user's skip is recorded or a report is already committed, ask the
+checker whether the narrow-change rule applies. Put
+`{"verdicts": [], "adversarial": []}` in a JSON file outside the repository, run
+`"<loom-code>/scripts/loom-python" --repair finalize-review <change-id> --check --input <temporary-json>`
+and read only these results:
+
+- It lists `finalize.acceptance`: run acceptance testing.
+- It lists `finalize.delta` or `finalize.digest`, or cannot run, or
+  `finalize-review` is skipped: exemption is unproven, so run it too.
+- It lists none of them: no report is required; go to §4.
 
 On every dispatch, tell the acceptance tester whether `package-tests` or
 `finalize-review` is skipped. Also hand it every finding of severity

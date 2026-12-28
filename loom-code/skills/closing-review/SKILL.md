@@ -22,7 +22,7 @@ trigger below; section numbers in procedures refer to this entry.
 | Procedure | When to read | Instructions |
 |---|---|---|
 | absence-recovery | Whenever a required adversarial program, acceptance report or attestation is missing, including on re-entry | [Procedure](references/absence-recovery.md) |
-| acceptance | Before deciding whether to run acceptance testing, including skips and re-dispatch | [Procedure](references/acceptance.md) |
+| acceptance | Before §3, including skips and re-dispatch | [Procedure](references/acceptance.md) |
 | convergence | Before the first review and before resuming or retrying any round | [Procedure](references/convergence.md) |
 | dispatch | Before computing reviewer count or preparing packets in each round | [Procedure](references/reviewer-dispatch.md) |
 | fixes | Before any fix for review or acceptance findings | [Procedure](references/fixes.md) |
@@ -110,8 +110,8 @@ For missing required items, suspend dispatch and follow absence recovery.
 
 ## 3. Run acceptance testing before reviewers
 
-When acceptance testing is needed, finish it and commit its report before
-dispatching the first reviewers.
+Unless the acceptance procedure exempts the change, finish acceptance testing
+and commit its report before dispatching the first reviewers.
 
 ## 4. Dispatch reviewers within one bounded episode
 

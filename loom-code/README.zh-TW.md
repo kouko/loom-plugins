@@ -68,7 +68,7 @@ flowchart TD
 |---|---|
 | [`write-plan`](skills/write-plan/README.md) | 把確認過的 intent 變成 `docs/loom/<change-id>/plan.md`：分 wave 的任務，各帶檔案、負責的 Acceptance 行、測試案例與風險。沒裝 `loom-design` 時自己跑 ①。 |
 | [`build`](skills/build/README.md) | 每個任務派一個 implementer，以測試先行實作 plan，最後跑 adversary 與完整 package 測試，全數通過才進入審查。 |
-| [`closing-review`](skills/closing-review/README.md) | 跑收尾審查——視需要先做 acceptance testing，再由審查者審查通過 Build 檢查的內容——並產生 `docs/loom/<change-id>/attestation.json`。 |
+| [`closing-review`](skills/closing-review/README.md) | 跑收尾審查——先做 acceptance testing，再由審查者審查通過 Build 檢查的內容——並產生 `docs/loom/<change-id>/attestation.json`。 |
 | [`ship`](skills/ship/README.md) | 驗證 attestation、push、開 PR、確認必要的 checks（決策點 ③）。開 PR 不等於合併；在你接受結果或要求把變更做到合併之後，才透過 land 合併。 |
 | [`maintain`](skills/maintain/README.md) | 重現發生在進行中未合併變更之外的事故，掛到相符的 open intent 或新建一份，再交給 `write-plan`。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 選配的入口路由，替一般 Loom 請求挑站；每個站仍可直接呼叫。 |
@@ -90,8 +90,8 @@ flowchart TD
 
 審查者人數不是 agent 自己選的：`loom_checker.py reviewer-count` 依整條分支的
 差異計算 —— 範圍窄且低風險的變更一位，其他情況或無法判斷時兩位。**closing-review 使用這個已驗證的
-reviewer-count 結果**。只有當某行 Acceptance 無法機械判定，
-或你要求把變更做到合併、但還缺驗收報告時，才會做 acceptance testing。
+reviewer-count 結果**。每個變更都會做 acceptance testing，
+除非你要求跳過，或檢查程式判定變更範圍夠窄而可以免做；agent 不能自行決定省略。
 
 ## 會問你的三個問題
 
