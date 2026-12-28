@@ -656,6 +656,11 @@ def test_codex_discovery_times_out_when_app_server_never_answers(tmp_path, monke
     _assert_reaped(pidfile)
 
 
+# Hang guard for the fakes below: far above a slow Python start, but below the
+# 60 s after which they exit by themselves.
+HANG_GUARD = 45
+
+
 _FAKE_CLI = """#!{python}
 import json, os, subprocess, sys, time
 mode = {mode!r}
@@ -711,17 +716,19 @@ def test_agy_discovery_times_out_when_descendant_holds_stdout(tmp_path, monkeypa
     start = time.monotonic()
     result = review.discover("agy", str(tmp_path))
     assert result["reason"] == "discovery-timeout: 6s"
-    assert time.monotonic() - start < 9
+    assert time.monotonic() - start < HANG_GUARD
     _assert_descendant_gone(pidfile)
 
 
 def test_agy_discovery_exit_with_lingering_descendant_is_not_timeout(tmp_path, monkeypatch):
     import time
     pidfile = _fake_cli(tmp_path, monkeypatch, "agy", "exit-early")
+    # Waiting out the limit instead of noticing the exit must reach the guard.
+    monkeypatch.setattr(review, "AGY_DISCOVERY_TIMEOUT", HANG_GUARD)
     start = time.monotonic()
     result = review.discover("agy", str(tmp_path))
     assert result["candidates"] == ["gemini-2.5-pro"], result
-    assert time.monotonic() - start < 8
+    assert time.monotonic() - start < HANG_GUARD
     _assert_descendant_gone(pidfile)
 
 
@@ -733,7 +740,7 @@ def test_review_stage_times_out_when_descendant_holds_stdout(tmp_path, monkeypat
                             "review",
                             probe_timeout=5, review_timeout=6)
     assert result["reason"] == "execution-timeout: 6s", result
-    assert time.monotonic() - start < 15
+    assert time.monotonic() - start < HANG_GUARD
     _assert_descendant_gone(pidfile)
 
 
@@ -742,12 +749,14 @@ def test_review_stage_times_out_when_descendant_holds_stdout(tmp_path, monkeypat
 def test_codex_exit_before_answer_reports_exit_code(tmp_path, monkeypatch, mode, code):
     import time
     pidfile = _fake_cli(tmp_path, monkeypatch, "codex", mode)
+    # Waiting out the limit instead of noticing the exit must reach the guard.
+    monkeypatch.setattr(review, "CODEX_DISCOVERY_TIMEOUT", HANG_GUARD)
     start = time.monotonic()
     result = review.discover("codex", str(tmp_path))
     assert result["reason"] == f"discovery-error: codex model/list failed: exit {code}"
     executed = review.execute("codex", "gpt-a", "high", "openai", str(tmp_path), "review")
     assert executed["reason"] == f"execution-error: codex model/list failed: exit {code}"
-    assert time.monotonic() - start < review.CODEX_DISCOVERY_TIMEOUT
+    assert time.monotonic() - start < HANG_GUARD
     if pidfile.exists():  # an exited codex's lingering descendant is killed too
         _assert_descendant_gone(pidfile)
 

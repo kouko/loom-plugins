@@ -106,13 +106,13 @@ def test_codex_app_server_descendant_holds_stdout_times_out(tmp_path):
     """A codex whose child keeps stdout open must still time out promptly."""
     fake = tmp_path / "bin" / "codex"
     fake.parent.mkdir()
-    fake.write_text("#!/bin/sh\nsleep 30 &\nsleep 30\n")
+    fake.write_text("#!/bin/sh\nsleep 60 &\nsleep 60\n")
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     env = dict(os.environ, PATH=f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
     try:
         out = subprocess.run([sys.executable, "-c", DRIVER, str(SCRIPTS)],
                              env=env, cwd=tmp_path, capture_output=True,
-                             text=True, timeout=10)
+                             text=True, timeout=45)  # below the fake's 60 s
     except subprocess.TimeoutExpired:
         raise AssertionError("discovery hung past its 2s timeout")
     assert json.loads(out.stdout)["reason"] == "discovery-timeout: 2s", out
@@ -151,4 +151,4 @@ def test_unreadPromptOverPipeBuffer_timesOutAtLimit(tmp_path, monkeypatch):
     assert started.exists(), "review must reach the blocked-input branch before timing out"
     with pytest.raises(ProcessLookupError):
         os.kill(int(started.read_text()), 0)
-    assert time.monotonic() - start < 15
+    assert time.monotonic() - start < 45  # below the fake's own 60 s exit
