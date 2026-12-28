@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — repairs existing tests and their shared setup only; no command, screen or file format changes
 status: confirmed 2026-12-28
-intent_confirmed_sha: 39727cc46e0bfec85417dc8fe83201da06a4d415
+intent_confirmed_sha: 796b5b8ab657a865b3f0f64ee11203bb3663db31
 publication: automatic — authorized 2026-12-28 by kouko
 
 ## Problem
@@ -38,7 +38,7 @@ publication: automatic — authorized 2026-12-28 by kouko
 1. `GIT_DIR` 指向另一個 repo 時執行會建立暫存 repo 的測試，那個 repo 的 commit 和設定都不變。
 2. 使用者啟用了無法使用的 commit 簽章，或設定了會拒絕 commit 的全域 git hook 時，測試結果和沒有這些設定時相同。
 3. 環境中有 `LOOM_CODE_MODE=off` 或 `GIT_CONFIG_GLOBAL` 時，測試結果和沒有這些設定時相同。
-4. 契約檔升版、在總字數上限內改寫一個 skill 的說明、更新紀錄提到審查參考檔的檔名，或在受檢查的文件段落加一行時，沒有測試因此失敗。
+4. 契約檔升版、在總字數上限內改寫一個 skill 的說明、更新紀錄提到審查參考檔的檔名，或在受檢查的文件段落加一行時，沒有測試因此失敗。三種刻意保留的檢查除外：決定 skill 何時啟動的關鍵詞、loom-memory「Record」段落的內容比對，以及文件的字數上限。
 5. 測試不再要求固定的閘門標記總數、審查文件引用次數、範本份數、舊批准日期或 1.5.1 更新紀錄標題。
 6. 等待測試在程式啟動較慢時仍通過，在程式真的停住不結束時仍失敗。
 7. 每個移除或放寬的測試都有紀錄，說明原本防範的錯誤現在由哪個測試檢查，或為什麼不需要檢查。

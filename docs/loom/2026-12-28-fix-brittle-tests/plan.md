@@ -63,8 +63,10 @@ charter: 1.1
 
 ## Questions asked
 ① — what — "這是你要的嗎？" — answer: "對"
+① — what — "這三種要怎麼處理？" (deliberate checks that Acceptance 4 did not exempt) — answer: "三種都保留（建議）"
 
 ## Risks
 1. user-decided — yes covers push, PR and merge without another question; stop when an Acceptance line fails or a user decision appears.
 2. Running pytest from inside a loom-workflow test subfolder skips the parent `conftest.py`; run it from the repository root.
 3. Loosening a test can drop protection; each negative case must be shown failing on a deliberate break before the task is done.
+4. user-decided — Acceptance 4 exempts trigger words, the loom-memory Record digest and document word limits. Evidence for the other lines still applies; line 4 is tested again. Same task and review episode.
