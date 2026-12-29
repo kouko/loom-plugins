@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
+
+- When an Acceptance line covers many items of the same kind and `loom-design` is not installed, the intent `write-plan` asks you to confirm now says what a program checks on every item and how many items are sampled for judgement. Lines about money, deleting or rewriting existing data, or permissions are never sampled.
+- Acceptance testers keep to the agreed sample, and the report says how many items were sampled out of how many. A line that states no sample, including in an intent you confirmed earlier, is still checked in full.
+- An error in a sampled item fails its line. After the fix, everything the line names is tested again. For the sampled part, all items are checked for the same class of error, every sampled item that failed or that the fix changed is judged again, and the same number of items not seen before is sampled, or all that remain if fewer.
+- When a line needs a long or repeated measurement and Build left a complete record that still applies, the tester checks the record and runs the measurement once for each version compared. Before, the rules did not say whether a record could be used, so the whole series could be repeated. If the record is incomplete or out of date, or the new run does not agree with it, the whole measurement is repeated.
+- Implementers save the command, full raw output and measured commit of such a measurement in the change's `evidence/` folder, in a commit of its own after the code it measures.
+- A failed line or an `important` or `fatal` problem found in acceptance testing is fixed and re-tested before any reviewer starts. If something still fails after two fix rounds, or a fix would change what you asked for, the agent stops and tells you. A problem may still be dismissed or left unfixed with the reason in the report; a failed line may not be dismissed.
+- A problem older than the change counts as this change's problem when the change makes it more severe or more frequent, or when it now affects the change's result. Other older problems are still only reported to you.
+- Each Acceptance line now goes to exactly one tester, and lines that need the same operation go to the same one, so it is still done once. Before, one line could be split across testers and its results merged.
+- The rules for the tester and for the agent that arranges testing are rewritten as a few principles and a short flow, with fewer rules to remember. Two details are gone from the report: a line settled by tests no longer adds that the full test suite still runs before the change is accepted, and need not name another line that shares its evidence. The report keeps its sections, columns and verdict words.
+
 ## [3.139.0] — 2026-12-30 — Prioritize complex over mechanical task evidence in dispatch_profile
 
 - Prioritized `complex` over `mechanical` task evidence in `dispatch_profile`.

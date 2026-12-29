@@ -25,7 +25,7 @@ trigger below; section numbers in procedures refer to this entry.
 | acceptance | Before §3, including skips and re-dispatch | [Procedure](references/acceptance.md) |
 | convergence | Before the first review and before resuming or retrying any round | [Procedure](references/convergence.md) |
 | dispatch | Before computing reviewer count or preparing packets in each round | [Procedure](references/reviewer-dispatch.md) |
-| fixes | Before fixing a review or acceptance finding, or leaving an important one unfixed | [Procedure](references/fixes.md) |
+| fixes | Before fixing a reviewer's finding, or leaving any important finding unfixed | [Procedure](references/fixes.md) |
 | finalization | Before preparing the planned or final review input | [Procedure](references/finalization.md) |
 | refusal | When finalization refuses, before retrying or routing a fix | [Procedure](references/refusal.md) |
 
