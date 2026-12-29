@@ -42,4 +42,4 @@ Wave 1 adds the refusal, then the guidance that names it. Wave 2 bumps the relea
 3. W1-02 reorders only `lenses.md` "Severity and verdict" (origin, severity, merge and count, verdict, unchecked claims) and collapses `acceptance.md`'s dismissal branch; every other rule keeps its meaning, compared one by one.
 4. With no acceptance report, `acceptance.md` has older defects told to the user in the conversation.
 5. The checker proves a reason is present in the report, not that it is a good one; the user judges it there.
-6. user-decided — second-vendor selection-confirmed: openai
+6. user-decided — second-vendor selection-confirmed: gemini
