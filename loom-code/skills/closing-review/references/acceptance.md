@@ -62,9 +62,9 @@ If something a fix should settle is left after two fix rounds, or a fix needs a
 changed requirement, stop and tell the user what still fails. These rounds use no
 review round.
 
-A finding is also closed when you dismiss it, or leave it unfixed under the fixes
-procedure, with the reason in the report. A `nit` starts no fix and goes to the
-review record.
+A finding is also closed when you dismiss it because evidence shows it is wrong,
+or leave it unfixed under the fixes procedure, with the reason in the report. A
+`nit` starts no fix and goes to the review record.
 
 ### After review
 

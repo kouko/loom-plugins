@@ -19,8 +19,8 @@ sections are named by heading, and "Intro" is the text before the report block.
 `loom-code/skills/closing-review/references/`; "Closing" is
 `loom-code/skills/closing-review/SKILL.md`.
 
-`wc -w`: Tester 1,315 to 828, Template 1,025 to 843, Acceptance and Fixes
-1,039 to 855, together 3,379 to 2,526, with the added rules included.
+`wc -w`: Tester 1,315 to 839, Template 1,025 to 843, Acceptance and Fixes
+1,039 to 861, together 3,379 to 2,543, with the added rules included.
 
 ## acceptance-tester.md
 
@@ -148,13 +148,13 @@ sections are named by heading, and "Intro" is the text before the report block.
 | A3 | Check every item when no sample is stated, or for money, deleting or rewriting existing data, or permissions, even if one is stated | Tester P2 |
 | A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run of each version | Template table note |
 | A5 | In a split, the reply carries the sample counts | Tester S3 |
-| A6 | After a failed sample is fixed, re-run the program check on every item and check all items for that class of error, then judge the same number of unsampled items, or all that remain; the earlier sample is not judged again | Tester "After a fix", first table row |
-| A7 | A measurement record may settle a row together with one new run for each version the row compares (one if it compares none), under stated conditions; they agree only when each new result is at most 10% below the lowest or above the highest recorded for that version and the new run alone would give the row the same verdict; otherwise measure in full | Tester "Long or repeated measurements" |
+| A6 | After a failed sample is fixed, re-run the program check on every item and check all items for that class of error, then judge every sampled item that failed or that the fix changed, plus the row's stated number of items not sampled before, or all that remain if fewer | Tester "After a fix", first table row |
+| A7 | A measurement record may settle a row together with one new run for each version the row compares (one if it compares none), under stated conditions, including the full raw output of every run the row requires; they agree only when each new result is at most 10% below the lowest or above the highest recorded for that version and the new run alone would give the row the same verdict; otherwise measure in full | Tester "Long or repeated measurements" |
 | A8 | An older problem this change makes worse, more frequent or newly relevant to its result goes in `findings` with its present severity | Tester S4; Template older-problems section |
 | A9 | An implementer who takes such a measurement saves its command, full raw output and measured commit in the change's `evidence/` folder | `loom-code/agents/implementer.md`, Role contract 3 |
 | A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows and the fixed findings, commit the updated report | Acceptance "Fix before review" |
 | A11 | Such a round uses no review round; after two fix rounds, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
-| A12 | A `nit` starts no fix; a finding may be dismissed or left unfixed with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review": a `nit` starts no fix and goes to the review record, and a fix is due for "every failed row" |
+| A12 | A `nit` starts no fix; a finding may be dismissed because evidence shows it is wrong, or left unfixed under the fixes procedure, with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review": a `nit` starts no fix and goes to the review record, and a fix is due for "every failed row" |
 | A13 | A `partly` or `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. "Re-test it if that could settle it" was dropped: no harm without it, the user is told either way |
 | A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
 | A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, in at most two fix rounds after that one; if any remains, stop and tell the user | Fixes, third paragraph |

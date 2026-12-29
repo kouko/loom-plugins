@@ -78,7 +78,7 @@ These decide any case the steps below do not mention.
 
 | Row or finding | What you do |
 |---|---|
-| Row that failed on a sampled item | Re-run its program check on every item, and check all items for that class of error, with a program where one can find it. Then judge the same number of items not sampled before, or all that remain if fewer; do not judge the earlier sample again |
+| Row that failed on a sampled item | Re-run its program check on every item, and check all items for that class of error, with a program where one can find it. Then judge every sampled item that failed or that the fix changed, plus the row's stated number of items not sampled before, or all that remain if fewer |
 | Any other row the fix could affect | Re-test it in full |
 | Fixed finding the station names | Re-test it |
 | Any other row | Mark it `carried over — <one-line reason>`, checked against the fix diff |
@@ -86,8 +86,9 @@ These decide any case the steps below do not mention.
 ### Long or repeated measurements
 
 A record in `docs/loom/<change-id>/evidence/` can replace most of the work if it
-holds the command, the full raw output and the commit measured, and nothing
-changed since that commit could affect the result. Run the measurement once, or
-once for each version the row compares. The record stands if each result is at
-most 10% below the lowest or above the highest recorded for that version and your
-run alone would give the same verdict. Otherwise do the whole measurement.
+holds the command, the full raw output of every run the row requires and the
+commit measured, and nothing changed since that commit could affect the result.
+Run the measurement once, or once for each version the row compares. The record
+stands if each result is at most 10% below the lowest or above the highest
+recorded for that version and your run alone would give the same verdict.
+Otherwise do the whole measurement.
