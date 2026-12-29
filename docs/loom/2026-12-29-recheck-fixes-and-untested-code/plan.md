@@ -8,7 +8,7 @@ charter: 1.1
 - Error: a line with an unrecognised name is skipped silently, so an earlier line, the intent or the default applies; `(draft)` deliberately means not final.
 - Data: `second-vendor-record.md` tells agents to write the provider family, while the pattern accepts only `claude|codex|gemini|none`.
 - Boundary: real comments and fenced blocks must keep hiding text; `test_loom_publish.py` and `test_loom_attestation.py` pin that.
-- Decisions: #250 stopped repeat dispatch to limit kept tests; replaced for fixes only, one attack per round. Its limits on kept cases stay.
+- Decisions: #15 chose no repeat dispatch, to save a run, and named the gap; replaced for fixes only, one attack per round. #250's limits on kept cases stay.
 
 ## Task DAG
 Wave 1 changes the reader, the names, and two independent sets of guidance. Wave 2 bumps the release.
@@ -16,7 +16,7 @@ Wave 1 changes the reader, the names, and two independent sets of guidance. Wave
 **W1-01 Read text after inline comment markers and inline triple backticks**  after: none  acceptance: 4, 5
 - Files: `loom-code/scripts/loom_checker/rule_checks/publish.py`, `loom-code/tests/test_loom_publish.py`, `loom-code/tests/test_loom_attestation.py`
 - Test: A4 positive: `headings-after-inline-marker-read`; negative: `headings-in-comment-or-fence-ignored`. A5 positive: `selection-after-inline-marker-counts`; negative: `commented-selection-ignored`.
-- Risk: agent-decided: two local edits: skip a comment opener inside a same-line code span; no fence when text after the backticks holds a backtick. Multi-line spans stay unhandled. Entry: `_body_sections`. Existing cases preserved.
+- Risk: agent-decided: two local edits: skip a comment opener inside a same-line code span; no fence when text after the backticks holds a backtick. Multi-line spans and HTML blocks stay unhandled. Entry: `_body_sections`. Existing cases preserved.
 
 **W1-02 Accept provider names and refuse unknown ones**  after: W1-01  acceptance: 6
 - Files: `loom-code/scripts/loom_checker/reviewers.py`, `loom-code/scripts/loom_checker/probe_attribution.py`, `loom-code/skills/write-plan/references/second-vendor-record.md`, `loom-code/tests/test_loom_attestation.py`
@@ -57,3 +57,5 @@ Wave 1 changes the reader, the names, and two independent sets of guidance. Wave
 4. Whether a test runs a changed file is judged by reading, not measured, so the list can miss an untested branch inside a tested file.
 5. Open PR #289 also edits `acceptance-tester.md`, `adversary.md` and `recovery.md`; if it lands first, the trunk sync conflicts and Build resolves it.
 6. user-decided — requirement added during Build (「可以一起修嗎」): a heading directly after a comment on the same line does not count. It changes only Acceptance 4 and W1-01; all other landed work and evidence still apply.
+7. agent-decided: a comment opener in backticks inside an HTML block spanning lines reads as code, so text GitHub hides there counts; following HTML blocks lost ordinary text twice.
+8. agent-decided: a fix that changes only tests is not attacked, since the failing test itself is the evidence.
