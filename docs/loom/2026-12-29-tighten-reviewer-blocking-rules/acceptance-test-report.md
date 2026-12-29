@@ -1,6 +1,6 @@
 # 收斂 Reviewer 阻塞判定與提供鎖定測試環境前綴 — 試跑結果
 
-Tried on 2026-12-29, in a clean copy of the project at ce21e91b6. 怎麼試每一條以及實際結果，見 `docs/loom/2026-12-29-tighten-reviewer-blocking-rules/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-29, in a clean copy of the project at 64a13f474. 怎麼試每一條以及實際結果，見 `docs/loom/2026-12-29-tighten-reviewer-blocking-rules/evidence/acceptance-test-evidence.md`。
 
 ## 你要求的項目，一條一條看
 
