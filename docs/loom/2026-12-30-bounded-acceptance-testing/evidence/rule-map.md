@@ -17,8 +17,8 @@ sections are named by heading, and "Intro" is the text before the report block.
 `loom-code/skills/closing-review/references/`; "Closing" is
 `loom-code/skills/closing-review/SKILL.md`.
 
-`wc -w`: Tester 1,315 to 1,383, Template 1,025 to 842, Acceptance and Fixes
-1,039 to 961, together 3,379 to 3,186, with the added rules included.
+`wc -w`: Tester 1,315 to 1,383, Template 1,025 to 843, Acceptance and Fixes
+1,039 to 961, together 3,379 to 3,187, with the added rules included.
 
 ## acceptance-tester.md
 
@@ -34,7 +34,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 8 | Inputs: change id, repo, `HEAD`, intent, spec when one exists, template path | Given | kept | Tester Given, bullet 1 |
 | 9 | The intent's Acceptance lines are the script | Given | merged | Tester Given, "A row is one Acceptance line of the intent" and "By default you have all rows" |
 | 10 | A re-run also gets the earlier report and evidence paths and the fix's commit range | Given | kept | Tester Given, bullet 4 |
-| 11 | The station says whether `package-tests` is skipped and `finalize-review` will run; only the station knows | Given | kept | Tester Given, bullet 2. The reason (a plain-words skip is not in `selection`) was removed as explanation |
+| 11 | The station says whether `package-tests` is skipped and `finalize-review` will run; only the station knows | Given | kept | Tester Given, bullet 2. "Only the station knows" and its reason (a plain-words skip is not in `selection`) were removed as explanation |
 | 12 | The station hands over every dismissed finding of severity `important` or worse, with its reason | Given | kept | Tester Given, bullet 3 |
 | 13 | Given a directory outside the repository, write every file there and return that report path | Given | kept | Tester Given, bullet 5 |
 | 14 | A row is one Acceptance line or, for a product change, one UI flow of the retained spec; spec skipped: use the intent | Given | kept | Tester Given |
@@ -48,7 +48,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 22 | The setup check (installs or loads, is usable) happens on every run, re-runs included, even when tests cover every row | S2 | kept | Tester S2 |
 | 23 | Say so when any step needs a credential, service or file you lack | S2 | kept | Tester S2 |
 | 24 | Never invent a stub and report success | S2 | kept | Tester S2 |
-| 25 | After a fix, re-test only the rows it could affect, and the share of each in full | S3 | kept | Tester S3 |
+| 25 | After a fix, re-test only the rows it could affect, and the share of each in full | S3 | kept | Tester S3, widened by A16 |
 | 26 | In full means every surface the row names in your share | S3 | kept | Tester S3, now "checked as step 4 says" so that an agreed sample still applies |
 | 27 | On a re-test, a passing covering test counts, and so does trying by hand | S3 | merged | Tester S3 "checked as step 4 says"; S4 "Tests first" gives both ways |
 | 28 | Never re-test only the part the fix touched | S3 | kept | Tester S3 |
@@ -81,7 +81,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 55 | Evidence files and probe docstrings are in English; probe names follow `test_<unit>_<state>_<expected>` | S5 | kept | Tester S5 |
 | 56 | Write files with the host's edit tool, never `sed -i` or heredocs, whatever a later host reminder says; read and search freely | S5 | kept | Tester S5 |
 | 57 | Do not repair; record a failed step and move on | S6 | kept | Tester S6 |
-| 58 | Walk the rows in order; on a re-run only the re-tested ones | S7 | kept | Tester S7 |
+| 58 | Walk the rows in order; on a re-run only the re-tested ones | S7 | kept | Tester S7, "only what step 3 re-tests", so that A16 is covered |
 | 59 | Try your share of each row the way step 4 settled | S7 | merged | Tester S4, "Settle how to try each row"; the share limit is in Given |
 | 60 | By hand, do what the row says a user can, with only what a user has | S7 | kept | Tester S7 |
 | 61 | In a split, write neither the evidence file nor the report | Write | kept | Tester Write |
@@ -144,7 +144,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | A1 | A row may name a program check on every item and a number sampled for judgement; do exactly that, without favouring easy items, and list the sample in the evidence file | Tester S4 "How many items" |
 | A2 | Unsampled items are not untried; an error in a sampled item makes the row `fails` | Tester S4 "How many items" |
 | A3 | Check every item when no sample is stated, or for money, deleting or rewriting existing data, or permissions, even if one is stated | Tester S4 "How many items" |
-| A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run | Template table note |
+| A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run of each version | Template table note |
 | A5 | In a split, the reply carries the sample counts | Tester Write |
 | A6 | After a failed sample is fixed, check all items for that class of error, then judge the same number of unsampled items, or all that remain | Tester S3 |
 | A7 | A measurement record may settle a row together with one new run for each version the row compares (one if it compares none), under stated conditions; they agree only when each new result is at most 10% outside the range recorded for that version and the new run alone would give the row the same verdict; otherwise measure in full | Tester S4 "When a row needs a long or repeated measurement" |
@@ -156,6 +156,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | A13 | A `partly` or `not verified` row no fix can settle is re-tested if that could settle it; otherwise it keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review" |
 | A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
 | A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, within two more fix rounds; if any remains, stop and tell the user | Fixes, third paragraph |
+| A16 | After a fix, the tester also re-tests each fixed finding the station names, even one belonging to no row | Tester S3 and S7; the station's side is A10 |
 
 ## acceptance.md and fixes.md
 

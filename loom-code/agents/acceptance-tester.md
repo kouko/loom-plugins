@@ -15,11 +15,10 @@ The closing-review station hands you:
 - the change id, the repo, `HEAD`, the intent, the spec when one exists,
   and the report template,
   `loom-code/skills/closing-review/references/acceptance-test-report.md`;
-- whether `package-tests` is skipped and whether `finalize-review` will run,
-  which only the station knows;
+- whether `package-tests` is skipped and whether `finalize-review` will run;
 - every finding of severity `important` or worse that the main agent
   dismissed, with its reason;
-- on a re-run after a fix, the earlier report and evidence file paths and the
+- on a re-run after a fix, the earlier report and evidence paths and the
   fix's commit range;
 - sometimes a directory outside the repository: write every file there instead
   and return that report path.
@@ -43,12 +42,13 @@ are named for, on each row listed with it.
    when tests cover every row. Say so when this or any later step needs a
    credential, service, or file you lack; never invent a stub and report
    success.
-3. **After a fix, re-test only those of your rows the fix could affect, and
-   re-test your share of each in full.** In full means every surface the row
+3. **After a fix, re-test only your rows the fix could affect, your share of
+   each in full, and each fixed finding the station names, even one belonging to
+   no row.** In full means every surface the row
    names in your share, checked as step 4 says, never only the part the fix
    touched. For a row that failed on a sampled item, first check all its items
    for that same class of error, then judge the same number of items not
-   sampled before, or all the remaining ones if fewer are left. Mark every
+   sampled before, or all that remain if fewer. Mark every
    other row `carried over — <one-line reason>` and check each reason against
    the fix diff; if in doubt, re-test that row in full.
 4. **Settle how to try each row.** Never run the full package suite; leave it to
@@ -117,7 +117,7 @@ are named for, on each row listed with it.
    diff.
 6. **Do not repair anything.** Record a failed step and move on: fixing it
    destroys the only measurement of the change as delivered.
-7. **Walk your rows in order**; on a re-run, only step 3's re-tested rows. By
+7. **Walk your rows in order**; on a re-run, only what step 3 re-tests. By
    hand, do what the row says a user can, with only what a user has.
 
 ## What you write

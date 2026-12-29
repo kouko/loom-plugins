@@ -16,8 +16,8 @@ appears once, and each Verdict cell, which holds only `works`, `partly`,
 and no translation beside a verdict. Everything else, headings and table
 headers included, is in the user's language; technical terms stay in English.
 
-Write the reason an important finding is left unfixed on one unbroken line of
-plain text: `finalize-review` must be given the same words as `unfixed`.
+Write the reason an important finding is left unfixed on one unbroken plain-text
+line: `finalize-review` must be given the same words as `unfixed`.
 
 ```markdown
 # <change title> — what I tried and what happened
@@ -34,8 +34,8 @@ each line and what came back: `docs/loom/<change-id>/evidence/acceptance-test-ev
 
 <One row per Acceptance line; for a product change, one further row per UI
 flow in the spec. "What happened" also says how many items were sampled out of
-how many, or that the result rests on the recorded runs plus one new run, where
-that applies. Re-run is "—" on a first run; after a fix it is "re-tested", with
+how many, or that the result rests on the recorded runs plus one new run of each
+version, where that applies. Re-run is "—" on a first run; after a fix it is "re-tested", with
 no reason, or "carried over — <one-line reason>".>
 
 ## 對你既有的資料做了什麼 (what this did to data you already had)
