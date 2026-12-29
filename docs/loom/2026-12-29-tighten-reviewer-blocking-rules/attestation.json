@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-29-tighten-reviewer-blocking-rules",
-  "content_digest": "db512e333525227d4694cf6f8ee8e988228b9db5",
+  "content_digest": "9f0ce607f3562c6a4cc36090c3f689b01643f4ac",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "ce21e91b6d2743a69771cfe179cca55ba5a9e755",
-        "ran_at": "2026-12-29T03:14:33.295034+00:00",
-        "content_digest": "db512e333525227d4694cf6f8ee8e988228b9db5"
+        "head_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
+        "ran_at": "2026-12-29T03:58:16.839978+00:00",
+        "content_digest": "9f0ce607f3562c6a4cc36090c3f689b01643f4ac"
       }
     },
     {
@@ -28,53 +28,90 @@
       "lens": "code",
       "verdict": "PASS",
       "reviewed_sha": "37cbc7c689636279defe54323abf145d8b0248e7",
-      "review_target_sha": "56324868faacfad59f7de7577d0aba4e1b098944",
+      "review_target_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
       "dimension_scores": {
-        "security": "PASS — no new injection, auth, deserialization, or secret-handling surface introduced",
-        "architecture": "PASS — minimal in-place updates in reviewers.py and the existing closing-review reference docs",
-        "correctness": "PASS — reviewers.py enforces non-nit backing findings for both NEEDS_REVISION dimension scores and overall verdicts while allowing PASS_WITH_NOTES without findings; lenses.md, reviewer.md, and reviewer-dispatch.md match REQ-1..REQ-4 and flow top-to-bottom cleanly",
-        "naming": "PASS — local variable dim_severities and error messages match surrounding conventions in reviewers.py",
-        "tests": "PASS — focused changed-test command passed (195 passed, 3 skipped in 39.62s); test_needs_revision_requires_non_nit_finding covers dim/overall empty/nit rejection, important/fatal acceptance, and PASS_WITH_NOTES without findings",
-        "refactoring": "PASS — reuses dim_severities across both the strictness and non-nit checks without duplicating list comprehension",
-        "cross-task-coherence": "PASS — W0-01 prose changes, W0-02 checker/contract changes, and W1-01 3.136.0 release bump align across all modified manifests, READMEs, CHANGELOG, and pin tests",
-        "external-surface-grounding": "PASS — no new external API, SDK, MCP, or CLI surface introduced",
-        "principles-conformance": "PASS — changes preserve existing defect-prevention guarantees and keep scope minimal per the intent",
+        "security": "PASS — no code changes in delta c81cfd698..f5fcfc919; no new surface introduced",
+        "architecture": "PASS — unchanged from Round 2",
+        "correctness": "PASS — only plan.md, acceptance-test-report.md, and evidence/acceptance-test-evidence.md changed; zero production code or test file changes",
+        "naming": "PASS — unchanged from Round 2",
+        "tests": "PASS — unchanged from Round 1 (195 passed, 3 skipped in 39.62s)",
+        "refactoring": "PASS — unchanged from Round 2",
+        "cross-task-coherence": "PASS — plan.md records second-vendor selection-confirmed: openai and acceptance artifacts are refreshed together",
+        "external-surface-grounding": "PASS — unchanged from Round 2",
+        "principles-conformance": "PASS — unchanged from Round 2",
         "architecture-conformance": "N/A — no ratified ARCHITECTURE.md applies to this change",
-        "deliberate-simplification": "PASS — no unannotated shortcuts introduced",
-        "deletion-first": "PASS — no speculative abstractions, new modules, or unrequested workflow additions"
+        "deliberate-simplification": "PASS — unchanged from Round 2",
+        "deletion-first": "PASS — unchanged from Round 2"
       },
-      "findings": []
+      "findings": [],
+      "notes": [
+        "Confirmed via git diff --stat c81cfd698..f5fcfc919: only acceptance-test-report.md, evidence/acceptance-test-evidence.md, and plan.md changed (9 insertions, 8 deletions).",
+        "Zero production code or test file changes since the previous PASS verdict; no new findings."
+      ]
     },
     {
-      "reviewer": "reviewer-2",
-      "vendor": "google",
-      "model": "gemini-4-neon-medium",
+      "reviewer": "codex-reviewer",
+      "vendor": "openai",
+      "model": "gpt-6.3-astra",
       "lens": "code",
-      "verdict": "PASS",
+      "verdict": "PASS_WITH_NOTES",
       "reviewed_sha": "37cbc7c689636279defe54323abf145d8b0248e7",
-      "review_target_sha": "56324868faacfad59f7de7577d0aba4e1b098944",
+      "review_target_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
       "dimension_scores": {
-        "security": "PASS — pure validation checks on in-memory dicts and prose edits; no new input surface, auth, secret, or encoding risk.",
-        "architecture": "PASS — minimal in-place changes; commit ce21e91b6 preserves capability boundaries by not naming convergence.md inside lenses.md.",
-        "correctness": "PASS — satisfies Acceptance 1–4 (REQ-1..REQ-4); NEEDS_REVISION dimension and overall verdicts require a non-nit backing finding while PASS_WITH_NOTES without findings remains allowed.",
-        "naming": "PASS — dim_severities is clear and local; no existing public names changed.",
-        "tests": "PASS — focused suite (195 passed, 3 skipped) and test_loom_attestation.py (74 passed) both passed; test_needs_revision_requires_non_nit_finding covers all empty/nit/important/fatal/PASS_WITH_NOTES cases.",
-        "refactoring": "PASS — extracts dim_severities in _review_content_failure to avoid duplicating the comprehension.",
-        "cross-task-coherence": "PASS — W0-01, W0-02, and W1-01 align across prose, checker code, tests, and synchronized loom-code 3.136.0 release metadata.",
-        "external-surface-grounding": "N/A — no external API, SDK, MCP tool, or CLI surface calls added or changed.",
-        "principles-conformance": "PASS — adheres to minimal, source-grounded changes with no unrequested scope.",
-        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md exists in this repository.",
-        "deliberate-simplification": "PASS — no shortcuts taken; dispatch_profile.py precedence is explicitly out of scope.",
-        "deletion-first": "PASS — zero new abstractions or workflows; removes two prose contradictions cleanly."
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — Static inspection supports all four requirements. Independent runtime verification was unavailable.",
+        "naming": "PASS",
+        "tests": "PASS_WITH_NOTES — The read-only sandbox prevented uv from creating its cache lock, so the focused pytest command could not execute.",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS — No new external API or executable CLI integration was introduced.",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists at the repository root.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
       },
-      "findings": []
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_verdict_content.py:134-159",
+          "text": "issue (non-blocking): The new parameterized test calls the private _review_content_failure helper directly, contrary to tests-standard §4. Its cases also never distinguish a finding in the scored dimension from one in another dimension, so a regression accepting unrelated backing findings could escape detection.",
+          "fix": "Exercise returned_verdict_failure through the existing verdict fixtures or extend the finalize-review command tests. Include a NEEDS_REVISION omission score backed only by an important ambiguity finding and assert rejection."
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "docs/loom/2026-12-29-tighten-reviewer-blocking-rules/plan.md:15",
+          "text": "nitpick: W0-02 changes function behavior without identifying the module entry in its Files line, as required by tests-standard §4.",
+          "fix": "Mark returned_verdict_failure as the module entry for the changed verdict validation."
+        }
+      ],
+      "notes": [
+        "The existing attestation records intent hash 8fd9e874, while the current confirmed intent independently recomputes to 2bddc854. Regenerate the attestation during finalization before publication.",
+        "The supplied acceptance evidence reports 121 passing tests at 64a13f474. I could not independently reproduce that run or execute the changed test_loom_attestation.py, which the supplied focused command omits.",
+        "The checker preserves the existing severity thresholds and correctly scopes non-nit backing findings to each NEEDS_REVISION dimension. The dispatch extraction boundaries remain intact."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "codex",
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "family": "openai",
+        "evidence_level": "observed-model-and-effort",
+        "observed_model": "gpt-6.3-astra",
+        "observed_effort": "medium",
+        "output_digest": "36a90bc999ff8d8a79249d523ad975acff68a4c454b3b93d716176271ed34e06",
+        "reviewer": "codex-reviewer",
+        "review_target_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3"
+      }
     }
   ],
   "findings": [],
   "selection": null,
-  "intent_confirmed_sha": "8fd9e87438c37751f803c77fa1b5f32ac50f8efe",
-  "tested_commit": "ce21e91b6",
-  "reviewed_commit": "56324868faacfad59f7de7577d0aba4e1b098944",
+  "intent_confirmed_sha": "2bddc854a21b0597817926d2f6dbb69c68703d5b",
+  "tested_commit": "64a13f474",
+  "reviewed_commit": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
   "acceptance_status": [
     {
       "acceptance": 1,
