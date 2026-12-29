@@ -25,7 +25,7 @@ charter: 1.1
 **W0-03 Acceptance problems are fixed and re-tested before review**  after: W0-02  acceptance: 6, 8, 9
 - Files: loom-code/skills/closing-review/references/acceptance.md, loom-code/skills/closing-review/references/fixes.md, docs/loom/2026-12-30-bounded-acceptance-testing/evidence/rule-map.md
 - Test: A6 positive: agent trial; boundary: agent trial. A8 positive: rule-map cross-check; negative: rule-map cross-check. A9 positive: word count; boundary: word count.
-- Risk: Agent-decided: a pre-review fix precedes the review episode, so it uses no review round. Losing a limit while shortening is the danger; every clause gets a rule-map row. Tests in `test_reviewer_mechanical_evidence.py` are preserved.
+- Risk: Agent-decided: `acceptance.md` holds everything up to the first reviewer dispatch, fixes included; `fixes.md` keeps only reviewer findings. A pre-review fix uses no review round. Every clause gets a rule-map row. Tests in `test_reviewer_mechanical_evidence.py` are preserved.
 
 ### Wave 1
 **W1-01 Release loom-code 3.140.0 and loom-design 2.43.0**  after: W0-03  acceptance: 1
@@ -35,7 +35,8 @@ charter: 1.1
 
 ## Simplicity check
 - W0-01 only adds the scope rule instead of also trimming two intake files — taken
-- State fix-before-review once in `fixes.md` with a pointer from `acceptance.md`, and leave `closing-review/SKILL.md` unedited — taken
+- State fix-before-review once and leave `closing-review/SKILL.md` unedited — taken
+- One file for every acceptance rule — declined: each reader would load rules it never uses, and loom-design and loom-code install separately; one home per reader instead
 
 ## Questions asked
 - ① — what — 你要 A、B 還是 C？
@@ -45,4 +46,5 @@ charter: 1.1
 1. user-decided — reorganise every acceptance rule (choice A), not all of loom and not only the three new rules.
 2. user-decided — 「對，做到合併」 covers building, publishing and merging once checks pass; stop if an Acceptance line fails.
 3. agent-decided — no test pins the new sentences. Trials give fresh agents the same cases under the old and new text; prompts and answers go in the evidence folder.
-4. Open PR #289 also edits `acceptance-tester.md` and PR #295 edits Build rules; whichever merges later resolves the conflict.
+4. user-decided — related acceptance rules are brought together in this change (asked for during Build).
+5. Open PR #289 also edits `acceptance-tester.md` and PR #295 edits Build rules; whichever merges later resolves the conflict.
