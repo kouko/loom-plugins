@@ -142,6 +142,8 @@ def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
         "You had no part in making the change.",
         "Never run the full package suite;",
         "**Report, never repair.**",
+        "Reading the code, a skipped test or a test run still to come is not.",
+        "If other testers share the work, write neither file:",
     ):
         assert safeguard in tester, safeguard
     assert affirms(tester, "names", "the exact HEAD you tested")
