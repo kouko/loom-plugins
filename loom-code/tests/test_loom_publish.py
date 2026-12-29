@@ -566,6 +566,7 @@ def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
     "The reader stopped at `` a ` <!-- `` in code.",
     "```<!--``` is inline, not a fence.",
     "- <pre>\n\nPast the list item, `<!--` is code again.",
+    "- Sources:\n  - <https://example.com/spec>\n  - The next item reads `<!--` as code.",
     "`<!--` hides everything up to `-->`",
     "A real fence follows.\n\n```html <!--\nx\n```",
     "<!-- note -->``` after a comment opens no fence",
