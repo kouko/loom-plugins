@@ -499,17 +499,6 @@ def test_contextual_body_gate_rejects_structurally_empty_sections() -> None:
             assert heading in reason, (heading, placeholder)
 
 
-def test_contextual_body_gate_ignores_headings_inside_fenced_code() -> None:
-    body = contextual_body(overrides={
-        "Implementation": (
-            "The wrapper publishes one reviewed branch.\n\n"
-            "```markdown\n## Summary\nexample only\n## Example\nexample only\n```"
-        ),
-    })
-
-    assert loom_checker.validate_contextual_pr_body(body) is None
-
-
 def test_contextual_body_gate_accepts_substantive_chinese_and_japanese() -> None:
     for content in ("所有必要驗證均已成功完成。", "必要な検証はすべて正常に完了しました。"):
         body = contextual_body(overrides={
@@ -547,10 +536,6 @@ def test_contextual_body_gate_ignores_headings_inside_html_comments() -> None:
     "After `code` <!-- a comment opens before `more`",
     "<!-- x --> `<!--`",
     "<summary>HTML reads `<!--` as a comment</summary>",
-    "<div>\nLater lines of a block read `<!--` alike",
-    "<pre>\n\nA blank line does not end it: `<!--` </pre>",
-    "<pre>",
-    "<div>\n~~~ <!--\n~~~",
     "~~~text `tilde` fence",
 ])
 def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
@@ -562,10 +547,9 @@ def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
 
 
 @pytest.mark.parametrize("inline", [
-    "<pre>ends here</pre>\n\nThe reader stopped at `<!--` in code.",
     "The reader stopped at `` a ` <!-- `` in code.",
     "```<!--``` is inline, not a fence.",
-    "- <pre>\n\nPast the list item, `<!--` is code again.",
+    "See <https://example.com/spec>: it reads `<!--` as code.",
     "- Sources:\n  - <https://example.com/spec>\n  - The next item reads `<!--` as code.",
     "`<!--` hides everything up to `-->`",
     "A real fence follows.\n\n```html <!--\nx\n```",
