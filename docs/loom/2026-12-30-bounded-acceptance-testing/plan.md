@@ -33,6 +33,12 @@ charter: 1.1
 - Test: A1 positive: test_current_release_metadata_is_synchronized; boundary: test_all_eligible_codex_manifests_in_sync.
 - Risk: Agent-decided: minor bumps for station guidance. Open PR #295 also needs a version above 3.139.0 and must take the next one. Run `scripts/sync_codex_manifests.py --all`.
 
+### Wave 2
+**W2-01 Rewrite the tester and station rules around their decisions**  after: W1-01  acceptance: 2, 4, 5, 6, 8, 9
+- Files: loom-code/agents/acceptance-tester.md, loom-code/skills/closing-review/references/acceptance.md, loom-code/skills/closing-review/references/acceptance-test-report.md, loom-code/skills/closing-review/references/fixes.md, loom-code/tests/test_engineering_quality_contract.py, loom-code/CHANGELOG.md, docs/loom/2026-12-30-bounded-acceptance-testing/evidence/rule-map.md
+- Test: A2 positive: agent trial; negative: agent trial. A4 positive: agent trial; boundary: agent trial. A5 positive: agent trial; negative: agent trial. A6 positive: agent trial; boundary: agent trial. A8 positive: rule-map; negative: rule-map. A9 positive: word count; boundary: word count.
+- Risk: Agent-decided: rows sharing an operation go to one tester, replacing #280's split of one row across testers. `test_engineering_quality_contract.py` narrows with the removed split rules; safeguard checks stay.
+
 ## Simplicity check
 - W0-01 only adds the scope rule instead of also trimming two intake files — taken
 - State fix-before-review once and leave `closing-review/SKILL.md` unedited — taken
@@ -47,4 +53,5 @@ charter: 1.1
 2. user-decided — 「對，做到合併」 covers building, publishing and merging once checks pass; stop if an Acceptance line fails.
 3. agent-decided — no test pins the new sentences. Trials give fresh agents the same cases under the old and new text; prompts and answers go in the evidence folder.
 4. user-decided — related acceptance rules are brought together in this change (asked for during Build).
-5. Open PR #289 also edits `acceptance-tester.md` and PR #295 edits Build rules; whichever merges later resolves the conflict.
+5. user-decided — rewrite the rules and their logic from the start to simplify them (asked for during Build); no safeguard is loosened.
+6. Open PR #289 also edits `acceptance-tester.md` and PR #295 edits Build rules; whichever merges later resolves the conflict.
