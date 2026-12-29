@@ -1,0 +1,96 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-29-tighten-reviewer-blocking-rules",
+  "content_digest": "db512e333525227d4694cf6f8ee8e988228b9db5",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "ce21e91b6d2743a69771cfe179cca55ba5a9e755",
+        "ran_at": "2026-12-29T03:14:33.295034+00:00",
+        "content_digest": "db512e333525227d4694cf6f8ee8e988228b9db5"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "All probed _review_content_failure edge cases and prose/contract rules behaved as specified; no untested behaviour defect found."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-1",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "37cbc7c689636279defe54323abf145d8b0248e7",
+      "review_target_sha": "56324868faacfad59f7de7577d0aba4e1b098944",
+      "dimension_scores": {
+        "security": "PASS — no new injection, auth, deserialization, or secret-handling surface introduced",
+        "architecture": "PASS — minimal in-place updates in reviewers.py and the existing closing-review reference docs",
+        "correctness": "PASS — reviewers.py enforces non-nit backing findings for both NEEDS_REVISION dimension scores and overall verdicts while allowing PASS_WITH_NOTES without findings; lenses.md, reviewer.md, and reviewer-dispatch.md match REQ-1..REQ-4 and flow top-to-bottom cleanly",
+        "naming": "PASS — local variable dim_severities and error messages match surrounding conventions in reviewers.py",
+        "tests": "PASS — focused changed-test command passed (195 passed, 3 skipped in 39.62s); test_needs_revision_requires_non_nit_finding covers dim/overall empty/nit rejection, important/fatal acceptance, and PASS_WITH_NOTES without findings",
+        "refactoring": "PASS — reuses dim_severities across both the strictness and non-nit checks without duplicating list comprehension",
+        "cross-task-coherence": "PASS — W0-01 prose changes, W0-02 checker/contract changes, and W1-01 3.136.0 release bump align across all modified manifests, READMEs, CHANGELOG, and pin tests",
+        "external-surface-grounding": "PASS — no new external API, SDK, MCP, or CLI surface introduced",
+        "principles-conformance": "PASS — changes preserve existing defect-prevention guarantees and keep scope minimal per the intent",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md applies to this change",
+        "deliberate-simplification": "PASS — no unannotated shortcuts introduced",
+        "deletion-first": "PASS — no speculative abstractions, new modules, or unrequested workflow additions"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-2",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "37cbc7c689636279defe54323abf145d8b0248e7",
+      "review_target_sha": "56324868faacfad59f7de7577d0aba4e1b098944",
+      "dimension_scores": {
+        "security": "PASS — pure validation checks on in-memory dicts and prose edits; no new input surface, auth, secret, or encoding risk.",
+        "architecture": "PASS — minimal in-place changes; commit ce21e91b6 preserves capability boundaries by not naming convergence.md inside lenses.md.",
+        "correctness": "PASS — satisfies Acceptance 1–4 (REQ-1..REQ-4); NEEDS_REVISION dimension and overall verdicts require a non-nit backing finding while PASS_WITH_NOTES without findings remains allowed.",
+        "naming": "PASS — dim_severities is clear and local; no existing public names changed.",
+        "tests": "PASS — focused suite (195 passed, 3 skipped) and test_loom_attestation.py (74 passed) both passed; test_needs_revision_requires_non_nit_finding covers all empty/nit/important/fatal/PASS_WITH_NOTES cases.",
+        "refactoring": "PASS — extracts dim_severities in _review_content_failure to avoid duplicating the comprehension.",
+        "cross-task-coherence": "PASS — W0-01, W0-02, and W1-01 align across prose, checker code, tests, and synchronized loom-code 3.136.0 release metadata.",
+        "external-surface-grounding": "N/A — no external API, SDK, MCP tool, or CLI surface calls added or changed.",
+        "principles-conformance": "PASS — adheres to minimal, source-grounded changes with no unrequested scope.",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md exists in this repository.",
+        "deliberate-simplification": "PASS — no shortcuts taken; dispatch_profile.py precedence is explicitly out of scope.",
+        "deletion-first": "PASS — zero new abstractions or workflows; removes two prose contradictions cleanly."
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "8fd9e87438c37751f803c77fa1b5f32ac50f8efe",
+  "tested_commit": "ce21e91b6",
+  "reviewed_commit": "56324868faacfad59f7de7577d0aba4e1b098944",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
