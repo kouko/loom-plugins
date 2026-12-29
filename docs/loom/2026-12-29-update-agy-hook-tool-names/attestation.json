@@ -1,0 +1,99 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-29-update-agy-hook-tool-names",
+  "content_digest": "3f817ad1925bab3af3aea160126f0b725c5c8eae",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62"
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "All attacked edge cases in loom-workflow/hooks.json, agy-validate-skill-folder.sh, loom-code/hooks.json, and agy_adapter.py passed without defects; no new probe committed."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-1",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "58cb409183562450973206e523d2592b29adea4d",
+      "review_target_sha": "1e5382980b9a7d3668bd6d445fc10092751b98fa",
+      "dimension_scores": {
+        "security": "PASS — subprocess.run uses an argument list without shell=True, JSON parsing fails safe, and agy-validate-skill-folder.sh allows malformed stdin without creating directories.",
+        "architecture": "PASS — agy_adapter.py remains the single translation boundary between agy 1.6.4 protojson and existing loom handlers; publish.py is untouched.",
+        "correctness": "PASS — matchers, Path extraction, read_file + systemMessage injection, Stop guard conditions (NO_TOOL_CALL, continuationActive, fullyIdle, subagent), and strict {decision, reason} / {} protojson output match REQ-1 through REQ-6.",
+        "naming": "PASS — stop_gate follows push_gate and pre_invocation conventions; docstrings and comments match agy 1.6.4 terminology.",
+        "tests": "PASS — independently ran all changed test files: test-agy-validate-skill-folder.sh (17 PASS / 0 FAIL), test-adversarial-agy-skill-folder.sh (8 PASS / 0 FAIL), and pytest across all 7 changed Python test files (236 passed in 18.56s, 0 skipped).",
+        "refactoring": "PASS — surgical diff reusing existing LAUNCHER and _emit() helpers with no unnecessary duplication.",
+        "cross-task-coherence": "PASS — W0-01, W0-02, W1-01, W2-01, and W2-02 align with spec REQs, READMEs, CHANGELOGs, derived manifests, and version pin tests (loom-workflow 5.48.2, loom-code 3.135.0).",
+        "external-surface-grounding": "PASS — agy 1.6.4 tool names, Path argument, systemMessage injectSteps schema, and Stop protojson contract are consistently grounded in intent and spec.",
+        "principles-conformance": "N/A — no falsifiable PRINCIPLES.md clause applies to internal agy hook protocol alignment.",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md in repository.",
+        "deliberate-simplification": "PASS — reusing delivery --hook --host codex inside stop_gate() avoids duplicating host handling in publish.py.",
+        "deletion-first": "PASS — legacy agy 1.2.2 tool names, fallback path keys, and deprecated ephemeralMessage output were removed with no speculative abstractions added."
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-2",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "58cb409183562450973206e523d2592b29adea4d",
+      "review_target_sha": "1e5382980b9a7d3668bd6d445fc10092751b98fa",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS_WITH_NOTES — shell tests (17/17 and 8/8) and 204/236 pytest tests passed; 32 pytest tests invoking loom-python failed in our isolated uv invocation because checker runtime dependencies from requirements-package-tests.lock were not installed",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "N/A — no PRINCIPLES.md supplied in review packet",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md in repository",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "c21014fff56e0e6f163976daa34b34930322aa2e",
+  "tested_commit": "8a95361b1",
+  "reviewed_commit": "1e5382980b9a7d3668bd6d445fc10092751b98fa",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
