@@ -20,6 +20,10 @@ appears once, and each Verdict cell, which holds only `works`, `partly`,
 and no translation beside a verdict. Everything else, headings and table
 headers included, is in the user's language, technical terms aside.
 
+`finalize-review` also looks for the reason an important finding is left
+unfixed. Write that reason as one unbroken passage on a single line, in plain
+text, so the same words can be given to it as `unfixed`.
+
 How each line was tried, the commands, their output and any `file:line`
 go to a second file, `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`,
 shaped as the next section shows. The report carries the verdicts; the
@@ -57,14 +61,25 @@ whether the old form can still be read, and where the backup is.>
 ## I decided for you
 
 <Every fork the agent resolved without asking, and every finding of
-severity important or worse that the main agent dismissed. One bullet each:>
+severity important or worse that was dismissed or left unfixed. One bullet
+each:>
 
 - **<the choice>** — I picked <option> because <reason>. Changing it later
   means <cost>.
 - **<the dismissed finding>** — <who> raised <finding>; dismissed
   because <reason>. If that reason is wrong, this is where it shows.
+- **<the finding left unfixed>** — <who> raised <finding>; not fixed. <reason>
 
 <If there were none: "Nothing — every choice was either yours or forced.">
+
+## Problems that were there before this change
+
+<Every defect found along the way that this change did not cause. One bullet
+each, in plain words: what goes wrong and when.>
+
+- <what goes wrong> — happens when <when>.
+
+<If there were none: "Nothing — no older problem was found.">
 
 ## Steps you told me to skip
 

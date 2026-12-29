@@ -1,8 +1,8 @@
 # Handle a refusal
 
 While the functional content, committed programs included, is unchanged, a
-refusal whose only causes are among these needs no Build round, and no new
-review round unless its item asks for a review:
+refusal whose only causes are among these needs no Build round and no new review
+round, unless its item asks for one:
 
 - **Uncommitted files:** the refusal names the folder it checked. If that is not
   this change's worktree, re-run in the right one. If it is, commit the listed
@@ -18,6 +18,13 @@ review round unless its item asks for a review:
 - **An original output that is itself incomplete, malformed or contradictory:**
   return it to that reviewer, who alone may correct it, under the retry limit
   for a malformed response.
+- **An important finding without a recorded reason, or an `unfixed` value that
+  does not match:** take one of the two ways in the fixes procedure; two or more
+  from one reviewer can only be fixed.
+  To fix it, return it to Build under §4's rules for content fixed after a
+  refusal. To leave it unfixed, make the reason in the committed report and in
+  `unfixed` the same text and re-run; remove an `unfixed` entry whose reviewer
+  has no important finding.
 - **The reviewer confirmation:** it is missing; it is malformed; its reviewer
   gave no verdict this round; its `reviewed_sha` lacks HEAD's functional content;
   or its quote does not match its own run of the probe. In each case, obtain a

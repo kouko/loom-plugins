@@ -38,6 +38,11 @@ The top-level `findings` input carries every unresolved adversarial finding that
 Build's hand-off lists; `finalize-review` records these without judging them, so
 any fatal or important one must already be fixed in Build.
 
+For the final input, first complete the committed report as the end of §3's
+procedure says. For each reviewer whose important finding stays unfixed, add the
+top-level `"unfixed": {"<reviewer>": "<reason>"}`, the reason copied word for
+word from that report.
+
 Copy each returned `probe_confirmations` entry into that probe's `adversarial` item as
 `"confirmation": {"reviewer": "<id>", "reviewed_sha": "<sha>", "quote": "<lines>"}`.
 Preserve its optional `source_to_test` or `native_run` mapping unchanged; obtain it from the
