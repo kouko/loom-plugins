@@ -36,6 +36,7 @@ FINALIZATION = CHECKER.parents[1] / "skills/closing-review/references/finalizati
 
 
 REASON = "Left for later: the guide is a stub until the release."
+HIDDEN = "A reason the user never sees."
 
 
 def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str,
@@ -50,11 +51,13 @@ def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str,
 
 
 def report_reason(repo: Path) -> None:
-    """Commit an acceptance report, tried at HEAD, that carries REASON across two lines."""
+    """Commit an acceptance report, tried at HEAD, that carries REASON across two lines
+    and HIDDEN only inside a comment that never closes."""
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     tried = re.sub(r"at [0-9a-f]{7}\.", f"at {git(repo, 'rev-parse', 'HEAD')[:7]}.",
                    report.read_text(encoding="utf-8"))
-    report.write_text(f"{tried}\n- {REASON.replace(' stub ', ' stub' + chr(10) + '  ')}\n",
+    report.write_text(f"{tried}\n<!-- closed -->\n"
+                      f"- {REASON.replace(' stub ', ' stub' + chr(10) + '  ')}\n<!--\n{HIDDEN}\n",
                       encoding="utf-8")
     commit_all(repo, "report the reason")
 
@@ -154,6 +157,8 @@ def test_verdict_may_be_stricter_than_its_findings_never_milder(
     (["important"], {}, ("reviewer 'ann'", "docs/guide.md:1", "through Build", "`unfixed`")),
     (["important"], {"ann": "Another reason."},
      ("reviewer 'ann'", "docs/guide.md:1", "through Build", "acceptance test report")),
+    (["important"], {"ann": HIDDEN},
+     ("reviewer 'ann'", "docs/guide.md:1", "through Build", "acceptance test report")),
     (["important"], {"ann": " \n"}, ("unfixed", "'ann'", "nonblank")),
     (["important"], {"ann": 1}, ("unfixed", "'ann'", "nonblank")),
     (["important"], [REASON], ("unfixed", "object")),
@@ -162,9 +167,9 @@ def test_verdict_may_be_stricter_than_its_findings_never_milder(
     (["fatal"], {"ann": REASON}, ("not passing: reviewer 'ann'",)),
     (["important", "important"], {"ann": REASON}, ("not passing: reviewer 'ann'",)),
 ], ids=["important-with-reason-in-report-finalizes", "important-without-reason-refused",
-        "reason-absent-from-report-refused", "blank-reason", "non-string-reason", "not-an-object",
-        "unknown-reviewer", "leftover-reason", "fatal-refused-despite-reason",
-        "two-important-refused-despite-reason"])
+        "reason-absent-from-report-refused", "reason-in-comment-refused", "blank-reason",
+        "non-string-reason", "not-an-object", "unknown-reviewer", "leftover-reason",
+        "fatal-refused-despite-reason", "two-important-refused-despite-reason"])
 def test_lone_important_finding_needs_its_reason_in_the_report(
     tmp_path: Path, severities: list[str], unfixed: object, reasons: tuple[str, ...] | None,
 ) -> None:
