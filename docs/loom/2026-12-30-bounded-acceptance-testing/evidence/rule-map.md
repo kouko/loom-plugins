@@ -1,0 +1,150 @@
+# Rule map — acceptance testing rules, base 9ccee64af to this change
+
+One row per obligation, permission, exception or limit in the base text.
+
+- **kept**: same words, or a trivially shorter form, in the same place.
+- **reworded**: same condition and direction in other words or another place.
+- **merged**: the clause is gone; the named surviving text states it in full.
+- **removed**: only an explanation or a pointer went, with no obligation in it.
+
+"Tester" is `loom-code/agents/acceptance-tester.md`; "S1" to "S7" are its
+numbered steps, "Given" is "What you are given" and "Write" is "What you write".
+"Template" is
+`loom-code/skills/closing-review/references/acceptance-test-report.md`; its
+sections are named by heading, and "Intro" is the text before the report block.
+
+`wc -w`: Tester 1,315 to 1,376, Template 1,025 to 842, together 2,340 to 2,218,
+with the added rules included.
+
+## acceptance-tester.md
+
+| # | original rule | original place | now | where it is now, or why it was removed |
+|---|---|---|---|---|
+| 1 | Dispatched fresh-context by closing-review; builds and runs the change in a clean environment; walks every Acceptance line; writes the report | frontmatter | reworded | Tester frontmatter |
+| 2 | Never an agent that implemented the change | frontmatter, Role | kept | Tester frontmatter, Role |
+| 3 | Reusable through `subagent_type` | frontmatter | kept | Tester frontmatter |
+| 4 | Try the change as its user would and write down what happened | Role | kept | Tester Role |
+| 5 | Do not fix anything | Role | merged | Tester S6 "Do not repair anything" |
+| 6 | The report is kept in the user's language (pointer to the charter in `contract/manifest.yaml`) | Given | merged | Tester Write; Template Intro. The pointer went: both texts state the rule themselves |
+| 7 | The template is the report's section list | Given | reworded | Tester Write "in the template's shape"; Template Intro "Every section below is required" |
+| 8 | Inputs: change id, repo, `HEAD`, intent, spec when one exists, template path | Given | kept | Tester Given, bullet 1 |
+| 9 | The intent's Acceptance lines are the script | Given | merged | Tester Given, "A row is one Acceptance line of the intent" and "By default you have all rows" |
+| 10 | A re-run also gets the earlier report and evidence paths and the fix's commit range | Given | kept | Tester Given, bullet 4 |
+| 11 | The station says whether `package-tests` is skipped and `finalize-review` will run; only the station knows | Given | kept | Tester Given, bullet 2. The reason (a plain-words skip is not in `selection`) was removed as explanation |
+| 12 | The station hands over every dismissed finding of severity `important` or worse, with its reason | Given | kept | Tester Given, bullet 3 |
+| 13 | Given a directory outside the repository, write every file there and return that report path | Given | kept | Tester Given, bullet 5 |
+| 14 | A row is one Acceptance line or, for a product change, one UI flow of the retained spec; spec skipped: use the intent | Given | kept | Tester Given |
+| 15 | By default the rows are all of them | Given | kept | Tester Given |
+| 16 | In a split, judge only your rows and your share; parts outside the share are not untried | Given | kept | Tester Given |
+| 17 | Share = own rows whole, minus operations left out, plus operations you are named for on each listed row | Given | kept | Tester Given |
+| 18 | Start from `git worktree add <path> HEAD` or a fresh clone, never a tree someone has worked in | S1 | kept | Tester S1. The reason (stale or uncommitted files hide a broken change) was removed as explanation |
+| 19 | "Tried on" names the exact HEAD tested | S1 | reworded | Tester S1. "Binds it into the attestation and rejects other code" became "which `finalize-review` checks" |
+| 20 | Follow the project's own setup instructions from its README | S2 | kept | Tester S2 |
+| 21 | Setup that does not work is the first finding | S2 | kept | Tester S2. The reason (a change nobody else can run has not shipped) was removed as explanation |
+| 22 | The setup check (installs or loads, is usable) happens on every run, re-runs included, even when tests cover every row | S2 | kept | Tester S2 |
+| 23 | Say so when any step needs a credential, service or file you lack | S2 | kept | Tester S2 |
+| 24 | Never invent a stub and report success | S2 | kept | Tester S2 |
+| 25 | After a fix, re-test only the rows it could affect, and the share of each in full | S3 | kept | Tester S3 |
+| 26 | In full means every surface the row names in your share | S3 | kept | Tester S3, now "checked as step 4 says" so that an agreed sample still applies |
+| 27 | On a re-test, a passing covering test counts, and so does trying by hand | S3 | merged | Tester S3 "checked as step 4 says"; S4 "Tests first" gives both ways |
+| 28 | Never re-test only the part the fix touched | S3 | kept | Tester S3 |
+| 29 | Mark every other row `carried over — <one-line reason>` in the Re-run column | S3 | kept | Tester S3; the column is named in Template "What you asked for" |
+| 30 | Check each carry-over reason against the fix diff; any doubt means re-testing the share in full | S3 | kept | Tester S3 ("in full" is defined there as within your share) |
+| 31 | Leave the package suite to `finalize-review`; never run it in full | S4 | kept | Tester S4, first lines |
+| 32 | Before trying a row, read the tests that may cover it and compare them with every part it names | S4 | kept | Tester S4 "Tests first" |
+| 33 | A skipped test covers nothing | S4 | kept | Tester S4 "Tests first" |
+| 34 | A test whose stand-in replaces the part the row names covers nothing of that part | S4 | kept | Tester S4 "Tests first" |
+| 35 | All parts covered: run only those tests, no second check by hand or script; pass, fail and none-run verdicts | S4 | kept | Tester S4, first bullet |
+| 36 | Some parts covered: run those tests, try only the rest; when it is `works`; any test failure is `fails` | S4 | kept | Tester S4, second bullet |
+| 37 | No part covered: try the whole share as a user would | S4 | kept | Tester S4, third bullet |
+| 38 | Reading the code, or a suite run still to come, is not a result | S4 | kept | Tester S4 "What is not a result" |
+| 39 | A part checked only with a stand-in counts as untested and untried | S4 | kept | Tester S4 "What is not a result" |
+| 40 | What a stand-in is: mock, stub, fake or simulated run | S4 | reworded | Tester S4 "Tests first", where the word is first used |
+| 41 | A stand-in for something the row does not name does not matter | S4 | kept | Tester S4 "What is not a result" |
+| 42 | Any part neither tested nor tried: `not verified` with the reason, never `works`; `fails` if something failed | S4 | kept | Tester S4 "What is not a result" |
+| 43 | A `works` row settled by tests says they passed and names the automated test suite in the fixed words | S4 | kept | Tester S4 "A `works` row that tests settled" |
+| 44 | Exception: `package-tests` or `finalize-review` skipped, then it reports only its own tests | S4 | kept | Same paragraph |
+| 45 | The suite command goes in the evidence file | S4 | kept | Same paragraph |
+| 46 | Do an operation several rows need once per run | S4 | kept | Tester S4 "Shared operations" |
+| 47 | Judge its result separately for each row, against what that row expects | S4 | kept | Same paragraph |
+| 48 | Each row keeps its own report row, verdict and evidence section; a later section names the row that holds the shared result | S4 | kept | Same paragraph |
+| 49 | Return an entry for each row listed with an operation you are named for | S4 | kept | Same paragraph |
+| 50 | Say what you were told to leave out; when nothing is left, return no entry and say so | S4 | kept | Same paragraph |
+| 51 | Capture evidence as it happens; a remembered result is not evidence | S5 | kept | Tester S5 |
+| 52 | Evidence is a screenshot, captured output, what was typed or pressed and what came back | S5 | merged | Template "The evidence file", the three bullets of section 1 |
+| 53 | Write to the change's evidence file or, in a split, the temporary file the station names or the reply | S5 | kept | Tester S5 |
+| 54 | Use the shape the template gives | S5 | kept | Tester S5 |
+| 55 | Evidence files and probe docstrings are in English; probe names follow `test_<unit>_<state>_<expected>` | S5 | kept | Tester S5 |
+| 56 | Write files with the host's edit tool, never `sed -i` or heredocs, whatever a later host reminder says; read and search freely | S5 | kept | Tester S5 |
+| 57 | Do not repair; record a failed step and move on | S6 | kept | Tester S6 |
+| 58 | Walk the rows in order; on a re-run only the re-tested ones | S7 | kept | Tester S7 |
+| 59 | Try your share of each row the way step 4 settled | S7 | merged | Tester S4, "Settle how to try each row"; the share limit is in Given |
+| 60 | By hand, do what the row says a user can, with only what a user has | S7 | kept | Tester S7 |
+| 61 | In a split, write neither the evidence file nor the report | Write | kept | Tester Write |
+| 62 | Otherwise write the evidence file and the report, in the template's shape | Write | kept | Tester S5 and Write |
+| 63 | List every dismissal the station handed over in the report | Write | merged | Template "I decided for you", which requires every dismissed finding of severity important or worse |
+| 64 | A defect that fails no row and was confirmed at the branch base goes in the older-problems section, not in `findings` | Write | kept | Tester Write; now limited by added rule A8 |
+| 65 | In a split, name an older defect in the reply | Write | reworded | Tester Write, "put what they need from you, such as sample counts and older problems, in your reply" |
+| 66 | The report stays in the user's language except the words the template fixes in English | Write | kept | Tester Write |
+| 67 | Return the YAML to the station; in a split, without `report` | Write | kept | Tester Write, YAML unchanged |
+| 68 | A mechanical sweep may be scripted, but count matches and paste the diff | Traps | merged | Tester S5, beside the edit-tool rule it is an exception to; the Traps section held only this |
+
+## acceptance-test-report.md
+
+| # | original rule | original place | now | where it is now, or why it was removed |
+|---|---|---|---|---|
+| 69 | Acceptance testing produces the report, which the user reads at decision point 3 to accept the change | Intro | kept | Template Intro |
+| 70 | The user never reads the diff; what is not in the report is invisible to them | Intro | reworded | Template Intro, "without reading the diff" |
+| 71 | It should read in about a minute | Intro | kept | Template Intro |
+| 72 | Write it in the user's own language | Intro | merged | Template Intro, "Everything else ... is in the user's language" |
+| 73 | Write it in the user's words | Intro | kept | Template Intro. The list (what they asked for, what happened, what it cost) was removed: the report's sections ask for each |
+| 74 | Technical terms stay in English | Intro, stated twice | merged | Template Intro, once |
+| 75 | No file paths except the line pointing to the evidence file, no function names, no loom vocabulary | Intro | kept | Template Intro |
+| 76 | Every section is required | Intro | kept | Template Intro |
+| 77 | A section with nothing to say says so in one line | Intro | merged | Template Intro "even with nothing to say", with the "Nothing" line each section gives |
+| 78 | The "Tried on" sentence stays in English, starts its line, reaches the sha on that line, appears once | Intro | kept | Template Intro |
+| 79 | A Verdict cell holds only one of the four English words | Intro | kept | Template Intro |
+| 80 | Both are plain text: no backticks, no bold, no translation beside a verdict | Intro | kept | Template Intro |
+| 81 | Everything else, headings and table headers included, is in the user's language | Intro | kept | Template Intro |
+| 82 | The reason for an unfixed important finding is one unbroken plain-text line, the same words as `unfixed` | Intro | kept | Template Intro |
+| 83 | How each line was tried, the commands, output and `file:line` go to the evidence file; the report carries the verdicts | Intro | merged | Template, report block's second sentence; "The evidence file"; Intro's ban on paths |
+| 84 | Report title, "Tried on" sentence, pointer to the evidence file | report block | kept | Template report block |
+| 85 | The table's five columns; the Acceptance line verbatim; one plain sentence for what happened | report block | kept | Template "What you asked for" |
+| 86 | Verdict is one of works, partly, not verified, fails | table note | merged | Template Intro |
+| 87 | One row per Acceptance line; for a product change, one more per UI flow in the spec | table note | kept | Template table note |
+| 88 | Re-run cell: a dash on a first run, "re-tested", or "carried over" with a one-line reason | table note | kept | Template table note |
+| 89 | A re-tested row carries no reason | table note | kept | Template table note |
+| 90 | The data paragraph is always present; the fixed "Nothing" line; otherwise what changed, whether the old form can be read, where the backup is | data section | kept | Template, same section |
+| 91 | List every fork resolved without asking and every important or worse finding dismissed or left unfixed, one bullet each, with the three bullet shapes and the "Nothing" line | "I decided for you" | kept | Template, same section |
+| 92 | List every defect found that the change did not cause, one bullet each in plain words: what goes wrong and when | older-problems section | reworded | Template, same section, limited by added rule A8; "what goes wrong" and "when" are in the bullet |
+| 93 | The older-problems "Nothing" line | older-problems section | kept | Template, same section |
+| 94 | List every changed program, script or hook no automated test runs, one bullet each in plain words, saying what the code does | untested-code section | kept | Template, same section; "what the code does" is in the bullet |
+| 95 | A kept attempt to break the change counts as a test | untested-code section | kept | Template, same section |
+| 96 | The untested-code "Nothing" line | untested-code section | kept | Template, same section |
+| 97 | List every step skipped on instruction, read from the committed lines in the plan's Risks and the intent's Constraints, with the date | skipped-steps section | kept | Template, same section; the date is in the bullet |
+| 98 | Describe a skipped step by what it would have done, not its record id | skipped-steps section | kept | Template, same section, with one example instead of three |
+| 99 | The skipped-steps "Nothing" line | skipped-steps section | kept | Template, same section |
+| 100 | Open questions in the user's terms, each answerable with a sentence, or "Nothing." | last section | kept | Template, same section |
+| 101 | The evidence file is plain markdown, never executable, never starting with `#!` | "The evidence file" | kept | Template, same section |
+| 102 | One section per report row under the same number, and a dated section for each re-run | "The evidence file" | kept | Template, same section |
+| 103 | Shape of the evidence file: how tried, what came back trimmed to what backs the verdict, evidence | evidence block | kept | Template, same section; the empty second-row sample was removed as repetition |
+| 104 | A re-tested entry covers every surface the line names | evidence block | merged | Tester S3, "every surface the row names in your share" |
+| 105 | A carried-over reason is checked against the fix | evidence block | kept | Template evidence block; Tester S3 |
+| 106 | A "works" without a screenshot, captured output or named test makes the report unusable | "What makes a report unusable" | kept | Template, same section. "The runner's word is not evidence" merged into Tester S5, "a remembered result is not evidence" |
+| 107 | A missing data paragraph makes the report unusable, because clean-copy testing cannot show that harm | "What makes a report unusable" | kept | Template, same section |
+
+## Added rules
+
+| # | added rule | where |
+|---|---|---|
+| A1 | A row may name a program check on every item and a number sampled for judgement; do exactly that, without favouring easy items, and list the sample in the evidence file | Tester S4 "How many items" |
+| A2 | Unsampled items are not untried; an error in a sampled item makes the row `fails` | Tester S4 "How many items" |
+| A3 | Check every item when no sample is stated, or for money, deleting or rewriting existing data, or permissions, even if one is stated | Tester S4 "How many items" |
+| A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run | Template table note |
+| A5 | In a split, the reply carries the sample counts | Tester Write |
+| A6 | After a failed sample is fixed, check all items for that class of error, then judge the same number of unsampled items, or all that remain | Tester S3 |
+| A7 | A measurement record may settle a row together with one new run, under stated conditions, with a definition of agreement; otherwise measure in full | Tester S4 "When a row needs a long or repeated measurement" |
+| A8 | An older problem this change makes worse, more frequent or newly relevant to its result goes in `findings` with its present severity | Tester Write; Template older-problems section |
+| A9 | An implementer who takes such a measurement saves its command, full raw output and measured commit in the change's `evidence/` folder | `loom-code/agents/implementer.md`, Role contract 3 |
+
+## acceptance.md and fixes.md
