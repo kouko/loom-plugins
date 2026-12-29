@@ -545,6 +545,7 @@ def test_contextual_body_gate_ignores_headings_inside_html_comments() -> None:
     r"An escaped \` leaves <!-- a comment \` open",
     "Unequal `` runs <!-- leave a comment ` open",
     "After `code` <!-- a comment opens",
+    "<summary>HTML reads `<!--` as a comment</summary>",
     "~~~text `tilde` fence",
     "```text",
 ])
@@ -1541,6 +1542,8 @@ def test_no_program_outcome_line_outside_verification_refused() -> None:
         assert publish_rules.validate_disclosed_outcome(nested, [NO_PROGRAM_REASON]), heading
     sub = disclosed_body(["Verification status: valid", "### Sub", NO_PROGRAM_LINE])
     assert publish_rules.validate_disclosed_outcome(sub, [NO_PROGRAM_REASON]) is None
+    after = disclosed_body(["Checks passed.", "<!-- note --># No heading", NO_PROGRAM_LINE])
+    assert publish_rules.validate_disclosed_outcome(after, [NO_PROGRAM_REASON]) is None
     for opening, opens in (("<!-- note -->## Verification", False),
                            ("<!--\n## note -->## Verification", False),
                            ("## Verification<!-- note -->", True)):
