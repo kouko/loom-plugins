@@ -40,4 +40,5 @@ Wave 1 edits the card and the confirmations; Wave 2 publishes their versions.
 1. user-decided — card plus confirmation steps, because trials showed the card alone leaves loom confirmations in text.
 2. A dialog may hide earlier text, so each question states the decision and its effect.
 3. Live trials cover Claude Code only; other hosts keep the text fallback and are not exercised live.
-4. user-decided — accepts that choosing alone may stay at about half in the dialog (Acceptance 1 narrowed); the wider wording reached 10/12 but turned symptom descriptions into invented options 3/3. Same task and review episode: only Acceptance 1 changed, the implementation did not, so earlier evidence for lines 2-6 still applies.
+4. user-decided — choosing alone may stay near half in the dialog; the wider wording reached 10/12 but turned symptom descriptions into invented options 3/3.
+5. Only Acceptance 1 narrowed and the implementation did not change, so evidence for lines 2-6 still applies; same task and review episode.
