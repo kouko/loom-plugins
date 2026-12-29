@@ -334,6 +334,7 @@ def test_changed_intent_is_committed_alone_under_the_confirmed_subject() -> None
     rule = (
         "must commit", "the updated intent on its own", "After the user confirms",
         "only file", "`docs(loom): intent <change-id> confirmed`",
+        "`intent_confirmed_sha` recomputed", "`needs-design:` line verbatim",
     )
     assert affirms(paragraph, *rule), paragraph
     assert not affirms(paragraph.replace("must commit", "must commit never"), *rule)

@@ -39,12 +39,14 @@ def _confirmation_subject(change_id: str) -> str:
     return f"docs(loom): intent {change_id} confirmed"
 
 
-def _record_confirmation(change_id: str) -> str:
+def _reconfirm(change_id: str, relative: str) -> str:
     # Git lists only commits that change the file, so an update already
     # committed under another subject has to be reverted before it is recorded.
     return (
-        "after the user confirms, commit the updated intent alone with the subject "
-        f"`{_confirmation_subject(change_id)}`; if the update is already committed "
+        "re-confirm the intent before closing review: after the user confirms, renew "
+        f"the intent's pin ({recompute_command(relative)}), then commit the updated "
+        f"intent alone with the subject `{_confirmation_subject(change_id)}` and its "
+        "`needs-design:` line in the body; if the update is already committed "
         "under another subject, first commit the previously confirmed text back"
     )
 
@@ -90,7 +92,7 @@ def check_intent_version(
         expected = _content_identity(baseline)
         if pin is None or not sha_agrees(pin.group(1).decode(), expected):
             return [(rule, f"confirmation commit {sha[:7]} has an invalid intent pin; "
-                     f"re-confirm the intent: {_record_confirmation(change_id)}")]
+                     f"{_reconfirm(change_id, relative)}")]
         current_pin = PIN_VALUE.search(raw)
         recorded = attestation.get("intent_confirmed_sha")
         if (not CONFIRMED_STATUS.search(raw) or _content_identity(raw) != expected
@@ -101,9 +103,7 @@ def check_intent_version(
                 rule,
                 f"the intent no longer matches confirmation commit {sha[:7]} "
                 f"(confirmed {expected[:7]}, current {_content_identity(raw)[:7]}); "
-                "every Acceptance line may be affected. "
-                f"{recompute_command(relative)} and re-confirm the intent before closing review: "
-                f"{_record_confirmation(change_id)}",
+                f"every Acceptance line may be affected; {_reconfirm(change_id, relative)}",
             )]
         return []
     if intent_text is None:
@@ -114,7 +114,8 @@ def check_intent_version(
     recorded = attestation.get("intent_confirmed_sha")
     if not isinstance(recorded, str) or not recorded.strip():
         if "intent_confirmed_sha" in attestation and INTENT_CONFIRMED_SHA_LINE.search(raw):
-            return [(rule, "attestation is missing the intent's confirmation pin; re-confirm the intent")]
+            return [(rule, "attestation is missing the intent's confirmation pin; "
+                     f"{_reconfirm(change_id, relative)}")]
         return []
 
     current = _content_identity(raw)
@@ -124,8 +125,6 @@ def check_intent_version(
             "the intent has changed since the attestation pinned its "
             f"confirmation (recorded {recorded.strip().lower()[:7]}, current "
             f"{current[:7]}); every Acceptance line of the intent may be "
-            f"affected. {recompute_command('docs/loom/intent/' + change_id + '.md')} "
-            "and re-confirm the intent before closing review: "
-            f"{_record_confirmation(change_id)}",
+            f"affected; {_reconfirm(change_id, relative)}",
         )]
     return []

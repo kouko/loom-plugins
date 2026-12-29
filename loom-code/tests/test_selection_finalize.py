@@ -522,6 +522,13 @@ def test_unrecorded_reconfirmation_is_refused_before_any_execution(tmp_path: Pat
     # The recovery the message gives for an update that is already committed.
     intent.write_text(original)
     commit_all(repo, "docs: put the confirmed intent back")
+    # The right subject with the old pin is refused, and the message says how to renew it.
+    intent.write_text(original.replace("the guide exists", "the updated guide exists"))
+    commit_all(repo, subject)
+    stale = finalize(repo, supplied, extra=("--check",))
+    assert stale.returncode == 1, stale.stdout
+    for text in ("has an invalid intent pin", "| git hash-object --stdin`", "`needs-design:` line"):
+        assert text in stale.stderr
     intent.write_text(updated)
     commit_all(repo, subject)
     recovered = finalize(repo, supplied, extra=("--check",))
