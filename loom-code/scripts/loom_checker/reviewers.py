@@ -11,7 +11,6 @@ from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
 from loom_checker.helpers import git_text
 from loom_checker.helpers import is_program_path
-from loom_checker.helpers import kickoff_defaults_text
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import tree_programs
 from loom_checker.parsing import parse_document
@@ -30,8 +29,9 @@ _VENDOR_NAMES = {"anthropic": {"anthropic", "claude"},
 _FAMILY_BY_NAME = {"agy": "google"} | {
     name: family for family, names in _VENDOR_NAMES.items() for name in names}
 _KICKOFF_DEFAULTS = "docs/loom/KICKOFF-DEFAULTS.md"
-# For this key only: another key's value may itself contain ` - `.
-_SECOND_VENDOR_REASON = re.compile(r"\s+(?:—|-(?:\s|$)|\(\d{4}-\d{2}-\d{2}\))")
+_SECOND_VENDOR = "- second-vendor:"
+# Where the value ends: at its reason, its date or a trailing `# comment`.
+_SECOND_VENDOR_END = re.compile(r"\s+(?:—|(?:–|--?|#)(?:\s|$)|\(\d{4}-\d{2}-\d{2}\))")
 _DOC_DIMENSIONS = frozenset({
     "omission", "ambiguity", "inconsistency", "incorrect-fact",
     "missing-population", "deletion-first",
@@ -213,12 +213,15 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
 def default_outside_family(defaults: str) -> str | None:
     """The outside family that KICKOFF-DEFAULTS.md text fixes for every
     change; None when `second-vendor` is absent, `suggest` or `ask`. Any other
-    unusable value raises `UsageError` instead of reading no selection."""
-    visible = "\n".join(_body_sections(defaults, strip_comments=True)[1])
-    value = kickoff_defaults_text(visible).get("second-vendor")
-    if value is None:
+    unusable value raises `UsageError` instead of reading no selection.
+
+    The first unindented `second-vendor` bullet is the setting; an indented
+    one is an example or part of another bullet."""
+    visible = _body_sections(defaults, strip_comments=True)[1]
+    setting = next((line for line in visible if line.startswith(_SECOND_VENDOR)), None)
+    if setting is None:
         return None
-    value = _SECOND_VENDOR_REASON.split(value, maxsplit=1)[0]
+    value = _SECOND_VENDOR_END.split(setting.removeprefix(_SECOND_VENDOR), maxsplit=1)[0].strip()
     if value in ("suggest", "ask"):
         return None
     if value == "none":

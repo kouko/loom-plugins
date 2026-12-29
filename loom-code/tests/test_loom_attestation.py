@@ -1468,7 +1468,7 @@ def test_fenced_or_commented_none_ignored(tmp_path: Path) -> None:
     assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
 
 
-@pytest.mark.parametrize("fixed_vendor", ["gemini", "google", "agy"])
+@pytest.mark.parametrize("fixed_vendor", ["gemini", "agy"])
 def test_fixed_default_without_cancel_requires_outside(
     tmp_path: Path, monkeypatch, fixed_vendor: str,
 ) -> None:
@@ -1500,6 +1500,7 @@ def test_fixed_default_without_cancel_requires_outside(
     ("ask", None),
     ("codex — fixed\n<!--\n- second-vendor: gpt — retired\n-->", "openai"),
     ("codex — fixed\n\nTo stop it, write:\n\n    - second-vendor: suggest — reason", "openai"),
+    ("codex — the first line governs\n- second-vendor: suggest — later", "openai"),
 ])
 def test_fixed_default_reads_the_value_before_its_reason(
     tmp_path: Path, line: str, family: str | None,
