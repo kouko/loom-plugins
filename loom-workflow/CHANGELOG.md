@@ -6,8 +6,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [5.49.0] — 2026-12-29 — Questions you can answer by choosing use the question tool
 
-- When the agent asks something you can answer by choosing, asks you to confirm, or closes with an offer, it now uses the host's multiple-choice question tool if there is one. The question itself states what is at stake. Before, it usually asked in plain text and you had to type the answer.
-- Questions that need your own words stay plain text, and hosts without such a tool still ask in text.
+- When the agent asks something you can answer by choosing, asks you to confirm, or closes with an offer, it is now told to use the host's multiple-choice question tool if there is one, and to state in the question itself what is at stake. Before, it usually asked in plain text and you had to type the answer.
+- Questions about what happened, which need your own words, are to be asked in plain text, and hosts without such a tool still ask in text.
 
 ## [5.48.2] — 2026-12-29 — Update agy skill-folder hook to agy 1.6.4 tool and Path names
 
