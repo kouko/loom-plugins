@@ -35,12 +35,28 @@ RETRY = "original output or a real review"
 FINALIZATION = CHECKER.parents[1] / "skills/closing-review/references/finalization.md"
 
 
-def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str) -> subprocess.CompletedProcess:
+REASON = "Left for later: the guide is a stub until the release."
+
+
+def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str,
+        **extra) -> subprocess.CompletedProcess:
+    path = review_input(tmp_path, verdicts, [])
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), **extra}),
+                    encoding="utf-8")
     return subprocess.run(
-        [sys.executable, str(CHECKER), "finalize-review", CHANGE,
-         "--input", str(review_input(tmp_path, verdicts, [])), *flags],
+        [sys.executable, str(CHECKER), "finalize-review", CHANGE, "--input", str(path), *flags],
         capture_output=True, text=True, cwd=str(repo),
     )
+
+
+def report_reason(repo: Path) -> None:
+    """Commit an acceptance report, tried at HEAD, that carries REASON across two lines."""
+    report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
+    tried = re.sub(r"at [0-9a-f]{7}\.", f"at {git(repo, 'rev-parse', 'HEAD')[:7]}.",
+                   report.read_text(encoding="utf-8"))
+    report.write_text(f"{tried}\n- {REASON.replace(' stub ', ' stub' + chr(10) + '  ')}\n",
+                      encoding="utf-8")
+    commit_all(repo, "report the reason")
 
 
 def verdict(repo: Path, name: str = "ann", **fields) -> dict:
@@ -116,19 +132,64 @@ def test_check_refuses_a_lens_closing_review_does_not_have(tmp_path: Path, lens:
     ("PASS_WITH_NOTES", "PASS_WITH_NOTES", [], None),
     ("PASS_WITH_NOTES", "PASS", ["nit"], None),
     ("PASS", "N/A — no guide\nin this repo\n", [], None),
-], ids=["mild-verdict", "mild-score", "blocked", "consistent", "stricter-score", "stricter-verdict",
-        "wrapped-na-reason"])
+], ids=["mild-verdict", "mild-score", "blocked", "one-important-with-reason-passes",
+        "stricter-score", "stricter-verdict", "wrapped-na-reason"])
 def test_verdict_may_be_stricter_than_its_findings_never_milder(
     tmp_path: Path, overall: str, omission: str, severities: list[str], reason: str | None,
 ) -> None:
-    repo = make_narrow_repo(tmp_path)
+    repo = make_reported_repo(tmp_path)
+    report_reason(repo)
     result = run(repo, tmp_path, [verdict(
         repo, verdict=overall, dimension_scores=dict(DOCS_SCORES, omission=omission),
-        findings=[finding(severity) for severity in severities])])
+        findings=[finding(severity) for severity in severities])],
+        unfixed={"ann": REASON} if "important" in severities else {})
     if reason:
         refused(repo, result, "reviewer 'ann'", reason, RETRY)
     else:
         assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("severities, unfixed, reasons", [
+    (["important"], {"ann": REASON.replace(" the ", "\n the  ")}, None),
+    (["important"], {}, ("reviewer 'ann'", "docs/guide.md:1", "through Build", "`unfixed`")),
+    (["important"], {"ann": "Another reason."},
+     ("reviewer 'ann'", "docs/guide.md:1", "through Build", "acceptance test report")),
+    (["important"], {"ann": " \n"}, ("unfixed", "'ann'", "nonblank")),
+    (["important"], {"ann": 1}, ("unfixed", "'ann'", "nonblank")),
+    (["important"], [REASON], ("unfixed", "object")),
+    (["important"], {"ann": REASON, "bob": REASON}, ("unfixed", "'bob'", "no important finding")),
+    (["nit"], {"ann": REASON}, ("unfixed", "'ann'", "no important finding")),
+    (["fatal"], {"ann": REASON}, ("not passing: reviewer 'ann'",)),
+    (["important", "important"], {"ann": REASON}, ("not passing: reviewer 'ann'",)),
+], ids=["important-with-reason-in-report-finalizes", "important-without-reason-refused",
+        "reason-absent-from-report-refused", "blank-reason", "non-string-reason", "not-an-object",
+        "unknown-reviewer", "leftover-reason", "fatal-refused-despite-reason",
+        "two-important-refused-despite-reason"])
+def test_lone_important_finding_needs_its_reason_in_the_report(
+    tmp_path: Path, severities: list[str], unfixed: object, reasons: tuple[str, ...] | None,
+) -> None:
+    repo = make_reported_repo(tmp_path)
+    report_reason(repo)
+    overall = ("PASS_WITH_NOTES" if severities in (["important"], ["nit"]) else "NEEDS_REVISION")
+    result = run(repo, tmp_path, [verdict(
+        repo, verdict=overall, dimension_scores=dict(DOCS_SCORES, omission=overall),
+        findings=[finding(severity) for severity in severities])], unfixed=unfixed)
+    if reasons:
+        refused(repo, result, *reasons)
+    else:
+        assert result.returncode == 0, result.stderr
+        assert "unfixed" not in written(repo)
+
+
+def test_lone_important_finding_without_a_report_is_refused_only_once_returned(
+    tmp_path: Path,
+) -> None:
+    repo = make_narrow_repo(tmp_path)
+    rows = [verdict(repo, verdict="PASS_WITH_NOTES", findings=[finding("important")],
+                    dimension_scores=dict(DOCS_SCORES, omission="PASS_WITH_NOTES"))]
+    assert run(repo, tmp_path, rows, "--check").returncode == 0
+    refused(repo, run(repo, tmp_path, rows, unfixed={"ann": REASON}),
+            "reviewer 'ann'", "docs/guide.md:1", "commit an acceptance test report")
 
 
 @pytest.mark.parametrize("overall, omission, severities, expected", [
@@ -175,12 +236,14 @@ def test_mixed_lenses_and_line_range_anchors(tmp_path: Path, lines: str, accepte
 
 def test_resumed_round_with_only_unresolved_findings_is_accepted(tmp_path: Path) -> None:
     """The fix removed one of two findings; the target is the fixed HEAD."""
-    repo = make_narrow_repo(tmp_path)
+    repo = make_reported_repo(tmp_path)
     (repo / "docs/guide.md").write_text("# guide\n\nThe missing fact.\n", encoding="utf-8")
     commit_all(repo, "fix round")
+    report_reason(repo)
     result = run(repo, tmp_path, [verdict(
         repo, verdict="PASS_WITH_NOTES", findings=[finding("important")],
-        dimension_scores=dict(DOCS_SCORES, omission="PASS_WITH_NOTES — one finding left"))])
+        dimension_scores=dict(DOCS_SCORES, omission="PASS_WITH_NOTES — one finding left"))],
+        unfixed={"ann": REASON})
     assert result.returncode == 0, result.stderr
 
 
