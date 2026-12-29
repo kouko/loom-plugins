@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — 只改每次訊息附上的提示和 loom 確認步驟的文字，不新增介面；選項介面由各工具提供
 status: confirmed 2026-12-29
-intent_confirmed_sha: 084201f83bca407adf21a548094a66ab10ff5a9c
+intent_confirmed_sha: 2d492e9ca6c2cdff839f58ba6ce469a1176b8bfa
 publication: automatic — authorized 2026-12-29 by kouko
 
 ## Problem
@@ -36,7 +36,7 @@ flowchart TD
 | `docs/loom/` 下的本次紀錄 | 需求、計畫、驗收 | 新增 |
 
 ## Acceptance
-1. 在 Claude Code，選擇方案、確認需求、結尾提議這三類問題，使用選項介面的次數高於修改前，而且多數會使用。
+1. 在 Claude Code，選擇方案、確認需求、結尾提議這三類問題，使用選項介面的次數都高於修改前，而且三類合計多數會使用；選擇方案單獨看不保證過半。
 2. 選項介面裡的問題本身就說明要決定什麼和選擇的影響，不看前面的文字也能懂。
 3. 需要使用者自己描述的問題仍用文字問。
 4. 沒有選項工具可用時，agent 仍用文字把問題問完，不會卡住或報錯。

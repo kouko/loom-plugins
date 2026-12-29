@@ -34,8 +34,10 @@ Wave 1 edits the card and the confirmations; Wave 2 publishes their versions.
 ## Questions asked
 ① — what — loom 提問方式的需求，這是你要的嗎？只在 loom-workflow 每次訊息附上的提示加一條規則：能用選的問題用選項介面問，需要你描述的仍用文字。
 ① — what — loom 提問方式的範圍要改成哪一種？多測後發現，只加提示時，loom 的需求確認 6 次都仍用文字；在確認步驟也加一句後，6 次都用選項。
+① — what — 「選方案」目前約一半會用選項介面，沒達到原本要求的「多數」。要接受這個程度，讓這次改動繼續審查並開 PR 嗎？（合併仍會另外問你）
 
 ## Risks
 1. user-decided — card plus confirmation steps, because trials showed the card alone leaves loom confirmations in text.
 2. A dialog may hide earlier text, so each question states the decision and its effect.
 3. Live trials cover Claude Code only; other hosts keep the text fallback and are not exercised live.
+4. user-decided — accepts that choosing alone may stay at about half in the dialog (Acceptance 1 narrowed); the wider wording reached 10/12 but turned symptom descriptions into invented options 3/3. Same task and review episode: only Acceptance 1 changed, the implementation did not, so earlier evidence for lines 2-6 still applies.
