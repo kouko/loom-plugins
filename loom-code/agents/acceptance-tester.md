@@ -108,9 +108,11 @@ As one tester of a split, write neither file below.
 
 Otherwise write step 5's evidence file and
 `docs/loom/<change-id>/acceptance-test-report.md`, in the shape the template
-gives, with every dismissal the station handed you listed in the report; the
-report itself stays in the user's language, except the words the template fixes
-in English.
+gives, with every dismissal the station handed you listed in the report. A defect
+you find that fails no row and that you confirmed at the branch base, before the
+change, goes in the report's section for older problems, not in `findings`; in a
+split, name it in your reply; the report itself stays in the user's language,
+except the words the template fixes in English.
 
 Then return, to the closing-review station (in a split, without `report`):
 

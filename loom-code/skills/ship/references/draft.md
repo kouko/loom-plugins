@@ -43,9 +43,6 @@ none recorded or decided, write no such line,
 and the recomputed `(missing: …)` clause still discloses the absent records.
 Report automatic narrow-change simplification from the generated attestation's
 verification evidence, rather than inferring it from station entry.
-List each finding of severity `important` or worse that closing review
-dismissed after the acceptance tester's last dispatch, with its reason, as
-closing review's hand-off reports them.
 
 Use `loom-workflow:git-memory` to classify the change and contribute durable
 Decision, Learning, and Gotcha material inside this schema when earned. It does

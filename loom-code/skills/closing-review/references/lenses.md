@@ -8,16 +8,22 @@ settles a disagreement, not what to read first.
 
 Under every lens, read the whole artifact, not only the delta — the entire
 file for prose, the changed functions plus their callers for code. The
-delta says where to look hardest; it never bounds reading. On initial
-diff-based reviews, however, only defects introduced, worsened, exposed, or
-relied upon by the delta — or covered by Acceptance — block; check
-`reviewed_sha` before calling a defect pre-existing. The `plan` lens keeps
-its draft-plan ground truth, and fix rounds keep their narrower fix-delta
-scope.
+delta says where to look hardest; it never bounds reading. What counts as a
+finding is narrower: see **Origin** below.
 
 ## Severity and verdict
 
-Severity is decided by consequence, never by where a finding lands or how
+Judge in this order.
+
+**Origin.** On an initial diff-based review, only a defect that the delta
+introduced, worsened, exposed or relied upon, or that Acceptance covers, is a
+finding; check `reviewed_sha` before calling a defect older than the change. An
+older defect stays out of `findings`, the scores and the verdict; list all of
+them in one `notes` bullet starting `Older defects:`, each with its anchor, what
+goes wrong and when. The `plan` lens keeps its draft-plan ground truth, and fix
+rounds keep their narrower fix-delta scope.
+
+**Severity is decided by consequence**, never by where a finding lands or how
 literally wrong the text is:
 
 - **fatal** — ships a defect on a supported path: a wrong result, an
@@ -33,31 +39,41 @@ literally wrong the text is:
   right thing, and nothing mechanical reads it. A sentence can be
   literally incorrect and still a nit, if no reader or machine acts on the
   wrong part of it.
-- Deduplicate within a single reviewer by root cause before counting: merge
-  locations into one finding only when one fix closes every location,
-  retaining the highest applicable severity.
-- Any fatal → `NEEDS_REVISION`. Two or more important → `NEEDS_REVISION`.
-  One important → `PASS_WITH_NOTES`. Only nits, or nothing → `PASS`.
-- **Nits do not trigger another formal review:** record nits in the closing
-  verdict, and Ship may batch safe publication-only wording fixes.
-- A finding with no anchor, or with no concrete fix, is malformed reviewer
-  output — route it to the existing `malformed-response` same-reviewer
-  retry policy (the closing-review convergence procedure, including its outside-reviewer exception
-  and retry limit) rather than flipping the verdict to `NEEDS_REVISION` for
-  Build rework.
+
+A malfunction the reviewer reproduced (ran it and saw the wrong result) is at
+least `important`, which rules out `nit` whatever the reviewer would otherwise
+call it.
+
+**Merge, then count.** Deduplicate within a single reviewer by root cause: merge
+locations into one finding only when one fix closes every location, retaining
+the highest applicable severity.
+
+**Verdict.** Any fatal → `NEEDS_REVISION`. Two or more important →
+`NEEDS_REVISION`. One important → `PASS_WITH_NOTES`. Only nits, or nothing →
+`PASS`. Nits do not trigger another formal review: record nits in the closing
+verdict, and Ship may batch safe publication-only wording fixes.
+
+**Unchecked, not applicable, malformed.**
+
+- A dimension whose pass rests on a claim you could check — by reading a source
+  or by running a changed test file — and did not, scores `PASS_WITH_NOTES`,
+  naming what was not independently checked. Never "could not see it, so it is
+  fine".
 - In every round, reviewers never run the complete package suite or the
   adversarial programs still under `docs/loom/<change-id>/evidence/probes/`:
-  both run mechanically at the end of Build, and
-  `finalize-review` executes them again and records the result. Not having
-  run them is not grounds for `PASS_WITH_NOTES`. A file in the
-  repository's tests (for example `loom-code/tests/`) that holds an adversarial
-  case is an ordinary changed test file, which reviewers run. A dimension whose pass
-  rests on a claim you could check — by reading a source or by running a
-  changed test file — and did not, scores `PASS_WITH_NOTES`, naming what was
-  not independently checked. Never "could not see it, so it is fine".
-- A dimension with nothing to conform to — no `PRINCIPLES.md`, no
-  `DESIGN.md`, no `ARCHITECTURE.md` — scores `N/A` with the reason. `N/A` is not a pass and is
+  both run mechanically at the end of Build, and `finalize-review` executes them
+  again and records the result. Not having run them is not grounds for
+  `PASS_WITH_NOTES`. A file in the repository's tests (for example
+  `loom-code/tests/`) that holds an adversarial case is an ordinary changed test
+  file, which reviewers run.
+- A dimension with nothing to conform to — no `PRINCIPLES.md`, no `DESIGN.md`,
+  no `ARCHITECTURE.md` — scores `N/A` with the reason. `N/A` is not a pass and is
   never given for convenience.
+- A finding with no anchor, or with no concrete fix, is malformed reviewer
+  output — route it to the existing `malformed-response` same-reviewer retry
+  policy (the closing-review convergence procedure, including its outside-reviewer
+  exception and retry limit) rather than flipping the verdict to
+  `NEEDS_REVISION` for Build rework.
 
 ## Engineering standards used in scoring
 

@@ -160,7 +160,7 @@ findings:
     anchor: "<path>:<line>"      # or "<path>:<start>-<end>", or "<path> :: <verbatim quote>" for prose
     text: "<label> (<decoration>): <what is wrong, in one or two sentences>"
     fix: "<the concrete change that would close it>"
-notes: []                        # optional, at most three bullets
+notes: []                        # optional, at most three bullets, older defects in one `Older defects:` bullet
 probe_confirmations:             # optional, only when probe output was handed to you
   - artifact: "<path of the probe program>"
     reviewed_sha: <the commit the probe output ran at, as handed; at branch-end, review_target_sha, never the diff base>
