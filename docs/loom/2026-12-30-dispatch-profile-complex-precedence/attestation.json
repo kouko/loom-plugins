@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-30-dispatch-profile-complex-precedence",
-  "content_digest": "90a1ff2bcdc0502544a81db2f6051e7d7e1b04c9",
+  "content_digest": "f7c1498a42ed2a06e3cd1cca6a6b3e301ebd86b3",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "fece4d171ec79019f2a3830b73f30a29a7b00776",
-        "ran_at": "2026-12-29T18:45:31.936821+00:00",
-        "content_digest": "90a1ff2bcdc0502544a81db2f6051e7d7e1b04c9"
+        "head_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
+        "ran_at": "2026-12-29T18:55:22.178047+00:00",
+        "content_digest": "f7c1498a42ed2a06e3cd1cca6a6b3e301ebd86b3"
       }
     },
     {
@@ -28,61 +28,82 @@
       "lens": "code",
       "verdict": "PASS",
       "reviewed_sha": "48e312560ef9ba219f185b8bf3a71b5a6897d2e2",
-      "review_target_sha": "aa9be9472d432a9bfd61c463dc53961ef3162e01",
+      "review_target_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
       "dimension_scores": {
-        "security": "PASS — no new input parsing, deserialization, or external surfaces; existing InputError validation on unknown keys and non-boolean values remains intact.",
-        "architecture": "PASS — evaluation order change stays inside _classify() with no new abstractions, modules, or boundary shifts.",
-        "correctness": "PASS — _classify() now checks any(COMPLEX_FIELDS) before all(MECHANICAL_FIELDS), returning 'complex' on mixed evidence and preserving 'mechanical', 'ordinary', and InputError paths; focused test suite ran green (320 passed, 3 skipped).",
-        "naming": "PASS — existing names retained; new test test_complex_evidence_overrides_mechanical_across_tiers clearly states its behavior.",
-        "tests": "PASS — new parametrized test exercises the public entry dispatch_profile.resolve() with all 5 single COMPLEX_FIELDS plus 2 multi-field pairs alongside all MECHANICAL_FIELDS across economy/standard/frontier; test_mechanical_route_computes_each_model_tier is preserved; focused tests ran green (320 passed, 3 skipped).",
-        "refactoring": "PASS — surgical 2-line swap in _classify() and matching doc/test/version updates with no duplication or unnecessary refactoring.",
-        "cross-task-coherence": "PASS — W0-01 (resolver, three byte-identical dispatch-profile.md copies, resolver tests) and W1-01 (loom-code 3.139.0 release metadata sync) match the intent and plan.",
+        "security": "PASS — no production code or input-handling changes since prior review; existing InputError validation remains intact.",
+        "architecture": "PASS — no code or boundary changes since prior review.",
+        "correctness": "PASS — delta touches only plan.md, acceptance-test-report.md, evidence/acceptance-test-evidence.md, and attestation.json; _classify() precedence fix and 320 passed / 3 skipped focused test result remain unchanged.",
+        "naming": "PASS — no code or test name changes since prior review.",
+        "tests": "PASS — zero test file changes since prior review; prior focused run (320 passed, 3 skipped) still covers the unchanged implementation and tests.",
+        "refactoring": "PASS — no code changes since prior review.",
+        "cross-task-coherence": "PASS — plan.md now records the user-decided second-vendor selection, consistent with the updated review/evidence artifacts.",
         "external-surface-grounding": "N/A — no external APIs, SDKs, MCP tools, or CLI flags added or modified.",
-        "principles-conformance": "PASS — minimal, safety-first change matching repo conventions and AGENTS.md versioning rules.",
+        "principles-conformance": "PASS — delta stays minimal and conforms to repo conventions and AGENTS.md versioning rules.",
         "architecture-conformance": "N/A — no ratified ARCHITECTURE.md in this repo.",
-        "deliberate-simplification": "PASS — no shortcuts taken; all five COMPLEX_FIELDS are evaluated uniformly as decided.",
+        "deliberate-simplification": "PASS — no shortcuts introduced in the delta.",
         "deletion-first": "PASS — no new abstractions, flags, configs, or forwarding functions added."
       },
       "findings": [],
       "notes": [
-        "Focused test run passed: 320 passed, 3 skipped in 4.27s (test_dispatch_profile_resolver.py, test_dispatch_profile_contract.py, test_dispatch_fallback_inheritance.py, test_write_plan_station_text.py, test_skill_capability_boundaries.py, test_sync_codex_manifests.py).",
-        "Verified release metadata bump to loom-code 3.139.0 across .claude-plugin/plugin.json, CHANGELOG.md, README.md, README.ja.md, README.zh-TW.md, root README.md, and test_write_plan_station_text.py."
+        "Confirmed via git diff --stat aa9be9472..dd3dc0dbb that only acceptance-test-report.md, attestation.json, evidence/acceptance-test-evidence.md, and plan.md changed; zero production code or test file changes since prior PASS."
       ]
     },
     {
-      "reviewer": "reviewer-2",
-      "vendor": "google",
-      "model": "gemini-4-neon-medium",
+      "reviewer": "codex-reviewer",
+      "vendor": "openai",
+      "model": "gpt-6.3-astra",
       "lens": "code",
-      "verdict": "PASS",
+      "verdict": "PASS_WITH_NOTES",
       "reviewed_sha": "48e312560ef9ba219f185b8bf3a71b5a6897d2e2",
-      "review_target_sha": "aa9be9472d432a9bfd61c463dc53961ef3162e01",
+      "review_target_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
       "dimension_scores": {
-        "security": "PASS — no new attack surface, trust boundary, or input parsing changes; InputError validation remains intact before precedence checks.",
-        "architecture": "PASS — evaluation order change is localized to _classify() with no new coupling or abstractions.",
-        "correctness": "PASS — COMPLEX_FIELDS are evaluated before MECHANICAL_FIELDS; mixed-evidence cases route to complex across economy/standard/frontier, while pure mechanical, ordinary, and error paths remain unchanged.",
-        "naming": "PASS — new parametrized test name test_complex_evidence_overrides_mechanical_across_tiers is clear and follows existing resolver test style.",
-        "tests": "PASS — focused suite passed (320 passed, 3 skipped in 4.14s); new test covers all 5 individual complex fields and 2 pairs combined with all 3 mechanical fields across 3 tiers.",
-        "refactoring": "PASS — minimal swap in _classify() and matching prose reorder across the three reference copies; no unnecessary refactoring.",
-        "cross-task-coherence": "PASS — W0-01 code, tests, and three byte-identical dispatch-profile.md copies align with W1-01 3.139.0 release bump and intent Acceptance 1–3.",
-        "external-surface-grounding": "N/A — no external HTTP API, SDK, MCP tool, CLI flag, or sibling team contract calls added.",
-        "principles-conformance": "N/A — no PRINCIPLES.md clause implicated by this precedence fix.",
-        "architecture-conformance": "N/A — no ARCHITECTURE.md in scope for this change.",
-        "deliberate-simplification": "PASS — minimum change required to reverse precedence; no speculative abstractions.",
-        "deletion-first": "PASS — no unrequested behavior, extra files, flags, or wrappers added."
+        "security": "PASS — Input validation still rejects unknown fields and non-boolean values before classification.",
+        "architecture": "PASS — The precedence change remains localized to the existing classifier.",
+        "correctness": "PASS — All 21 mixed-evidence regression cases failed against the base and passed against the target in direct execution.",
+        "naming": "PASS — The new test clearly identifies the precedence rule and tier coverage.",
+        "tests": "PASS_WITH_NOTES — Direct regression checks passed, but the complete six-file locked pytest command could not run in the read-only sandbox. The plan also omits the module entry designation.",
+        "refactoring": "PASS — Reordering the existing conditions introduces no duplication or unnecessary abstraction.",
+        "cross-task-coherence": "PASS — Resolver behavior, all three reference copies, and release metadata agree.",
+        "external-surface-grounding": "N/A — No external API, SDK, MCP tool, CLI flag, or sibling contract call changed.",
+        "principles-conformance": "PASS — The change adds regression coverage without introducing a new mechanism or weakening existing guarantees.",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md exists at the repository root.",
+        "deliberate-simplification": "PASS — No deliberate shortcut or deferred behavior was introduced.",
+        "deletion-first": "PASS — The change adds no unnecessary production abstraction, configuration, or behavior."
       },
-      "findings": [],
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "docs/loom/2026-12-30-dispatch-profile-complex-precedence/plan.md:16",
+          "text": "nitpick: W0-01 changes classification behavior without marking the module entry on its Files line, as required by tests-standard §4. The regression test correctly exercises resolve().",
+          "fix": "Mark dispatch_profile.resolve() as the module entry beside loom-code/scripts/dispatch_profile.py on the W0-01 Files line."
+        }
+      ],
       "notes": [
-        "Verified byte-identity across loom-code/skills/build/references/dispatch-profile.md, loom-code/skills/closing-review/references/dispatch-profile.md, and loom-code/skills/write-plan/references/dispatch-profile.md via cmp.",
-        "Verified prose clarity and list-intro code spans ('complex' then 'Otherwise, ... mechanical') match test_dispatch_profile_contract.py expectations."
-      ]
+        "Independent direct execution produced 21 classification assertion failures on the base and 21 passes on the target, covering five individual complex fields and two pairs across three model tiers.",
+        "Verified byte-identical reference copies and directly executed the contract-list and release-metadata assertions successfully.",
+        "The locked six-file command was blocked by uv temporary-cache creation. The escalation request failed, and standalone pytest could not create its isolated temporary home. Full focused-suite execution remains unverified."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "codex",
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "family": "openai",
+        "evidence_level": "observed-model-and-effort",
+        "observed_model": "gpt-6.3-astra",
+        "observed_effort": "medium",
+        "output_digest": "b65c597466aa9c243b34fd60d2a3c133407ad2a1b7f689e920fb2eeeea1e33c9",
+        "reviewer": "codex-reviewer",
+        "review_target_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939"
+      }
     }
   ],
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "4d7604daaef904fed73abbcd2784bd68d1c01637",
-  "tested_commit": "fece4d171",
-  "reviewed_commit": "aa9be9472d432a9bfd61c463dc53961ef3162e01",
+  "tested_commit": "36dbf9403",
+  "reviewed_commit": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
   "acceptance_status": [
     {
       "acceptance": 1,
