@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.136.0] — 2026-12-29 — Confirmations use the question tool
+
+- `write-plan` and `ship`: confirming the intent or a spec `write-plan` wrote itself, and accepting the result, now use the host's question tool when it is available. The question itself states what is being decided and what yes leads to.
+- When the tool is not available, the message ends with the question as before.
+
 ## [3.135.0] — 2026-12-29 — Align agy hooks to 1.6.4 (read_file, systemMessage, Stop delivery check)
 
 - Aligned Antigravity CLI hooks to agy 1.6.4: updated tool name to `read_file`, switched hook injection to `systemMessage`, and updated the `Stop` delivery check.

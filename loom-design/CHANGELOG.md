@@ -12,6 +12,11 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.43.0] — 2026-12-29 — Confirmations use the question tool
+
+- `capture-intent` and `write-spec`: confirming the intent and the product spec now uses the host's question tool when it is available. The question itself states what is being decided and what yes leads to.
+- When the tool is not available, the message ends with the question as before.
+
 ## [2.42.1] — 2026-12-28 — Tests no longer depend on your environment
 
 - Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings.

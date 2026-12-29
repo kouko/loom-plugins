@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.49.0] — 2026-12-29 — Questions you can answer by choosing use the question tool
+
+- When the agent asks something you can answer by choosing, asks you to confirm, or closes with an offer, it now uses the host's multiple-choice question tool if there is one. The question itself states what is at stake. Before, it usually asked in plain text and you had to type the answer.
+- Questions that need your own words stay plain text, and hosts without such a tool still ask in text.
+
 ## [5.48.2] — 2026-12-29 — Update agy skill-folder hook to agy 1.6.4 tool and Path names
 
 - Updated the Antigravity CLI skill-folder hook to match agy 1.6.4 tool and `Path` names.
