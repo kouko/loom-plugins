@@ -17,10 +17,10 @@ Wave 0 updates the resolver, three byte-identical reference copies, and resolver
 - Test: A1 positive: `mixed-complex-overrides-mechanical`; boundary: `all-tiers-complex-route`. A2 positive: `pure-mechanical-unchanged`; negative: `invalid-evidence-errors`. A3 positive: `three-copies-identical`; boundary: `contract-list-spans-preserved`.
 - Risk: Preserves `test_mechanical_route_computes_each_model_tier` name, byte-identical three copies, and last code-span list parsing (`test_dispatch_profile_contract.py`).
 
-**W1-01 Bump loom-code release metadata to 3.137.0**  after: W0-01  acceptance: 3
+**W1-01 Bump loom-code release metadata to 3.139.0**  after: W0-01  acceptance: 3
 - Files: `loom-code/.claude-plugin/plugin.json`, `loom-code/CHANGELOG.md`, `loom-code/README.md`, `loom-code/README.ja.md`, `loom-code/README.zh-TW.md`, `README.md`, `loom-code/tests/test_write_plan_station_text.py`
 - Test: A3 positive: `release-metadata-synced`; negative: `stale-version-rejected`.
-- Risk: Agent-decided minor bump (`3.136.0` -> `3.137.0`) for dispatch-profile guidance update, synced via `scripts/sync_codex_manifests.py --all`.
+- Risk: Agent-decided minor bump (`3.138.0` -> `3.139.0`) for dispatch-profile guidance update, synced via `scripts/sync_codex_manifests.py --all`.
 
 ## Simplicity check
 - none found
