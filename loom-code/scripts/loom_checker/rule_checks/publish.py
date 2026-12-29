@@ -116,6 +116,8 @@ def _body_sections(
         # covers. A backtick after the opening run makes the line inline code.
         marker = None if in_comment else re.match(
             r"^ {0,3}(`{3,}(?!.*`)|~{3,})(.*)$", line)
+        # Nor does a heading start on such a line, whatever follows the comment.
+        opens_heading = not in_comment and line.startswith("## ")
         if strip_comments and fence is None and marker is None:
             line, in_comment = _visible_part(line, in_comment)
         if marker and fence is None:
@@ -131,7 +133,7 @@ def _body_sections(
             continue
         outside_fences.append(line)
         heading = re.fullmatch(r"## ([^#\n].*)", line)
-        if heading:
+        if heading and opens_heading:
             sections.append((heading.group(1), []))
         elif sections:
             sections[-1][1].append(line)

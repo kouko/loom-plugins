@@ -564,6 +564,7 @@ def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
     "`<!--` hides everything up to `-->`",
     "A real fence follows.\n\n```html <!--\nx\n```",
     "<!-- note -->``` after a comment opens no fence",
+    "<!-- note -->## Scope after a comment is no heading",
 ])
 def test_headings_after_inline_marker_read(inline: str) -> None:
     body = contextual_body(overrides={"Implementation": inline})
@@ -1540,6 +1541,12 @@ def test_no_program_outcome_line_outside_verification_refused() -> None:
         assert publish_rules.validate_disclosed_outcome(nested, [NO_PROGRAM_REASON]), heading
     sub = disclosed_body(["Verification status: valid", "### Sub", NO_PROGRAM_LINE])
     assert publish_rules.validate_disclosed_outcome(sub, [NO_PROGRAM_REASON]) is None
+    for opening, opens in (("<!-- note -->## Verification", False),
+                           ("<!--\n## note -->## Verification", False),
+                           ("## Verification<!-- note -->", True)):
+        commented = disclosed_body([NO_PROGRAM_LINE]).replace("## Verification", opening)
+        refusal = publish_rules.validate_disclosed_outcome(commented, [NO_PROGRAM_REASON])
+        assert (refusal is None) is opens, opening
 
 
 @pytest.mark.parametrize("disclosed", [False, True], ids=["omitted", "present"])

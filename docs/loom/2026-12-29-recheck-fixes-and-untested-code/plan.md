@@ -1,5 +1,5 @@
 # Recheck fixes and name untested code — plan
-intent: 2026-12-29-recheck-fixes-and-untested-code@a45f7d4c0795e2834e9bffbb1feeda6b10899416
+intent: 2026-12-29-recheck-fixes-and-untested-code@37715b19f469fb4efbd57ab01a464cd13cbb90d9
 charter: 1.1
 
 ## Current State Evidence
@@ -48,6 +48,7 @@ Wave 1 changes the reader, the names, and two independent sets of guidance. Wave
 
 ## Questions asked
 ① — what — 這是你要的內容嗎？
+① — what — 如果內容沒問題，回答「對」，我就照原本六項加上這兩個 `nit` 開始，做到合併。只要原本六項的話，請說「不含 nit」。
 
 ## Risks
 1. user-decided — a fix is attacked at most once per fix round, accepting one extra agent run per such round to catch faults a fix introduces.
@@ -55,3 +56,4 @@ Wave 1 changes the reader, the names, and two independent sets of guidance. Wave
 3. user-decided — an unrecognised outside reviewer name is refused instead of read as no selection.
 4. Whether a test runs a changed file is judged by reading, not measured, so the list can miss an untested branch inside a tested file.
 5. Open PR #289 also edits `acceptance-tester.md`, `adversary.md` and `recovery.md`; if it lands first, the trunk sync conflicts and Build resolves it.
+6. user-decided — requirement added during Build (「可以一起修嗎」): a heading directly after a comment on the same line does not count. It changes only Acceptance 4 and W1-01; all other landed work and evidence still apply.

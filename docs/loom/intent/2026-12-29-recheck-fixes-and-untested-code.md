@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — changes internal build and acceptance rules and the checker's text reading; no command, screen or external interface changes
 status: confirmed 2026-12-29
-intent_confirmed_sha: a45f7d4c0795e2834e9bffbb1feeda6b10899416
+intent_confirmed_sha: 37715b19f469fb4efbd57ab01a464cd13cbb90d9
 publication: automatic — authorized 2026-12-29 by kouko
 
 ## Problem
@@ -28,6 +28,7 @@ publication: automatic — authorized 2026-12-29 by kouko
 | 改到的程式沒有任何測試會執行 | 不擋，列在驗收報告；沒有報告時在對話中告訴使用者 |
 | 行內程式碼含註解開頭符號，或一行以三個反引號開頭但不是程式碼區塊 | 照常讀後面的文字 |
 | 真正的註解與程式碼區塊 | 與現行相同，裡面的文字不算 |
+| 註解結束後，同一行直接接標題 | 不算標題，與 Markdown 標準一致 |
 | 外部審查記成公司名稱 | 與記成工具名稱同樣有效 |
 | 外部審查記成認不得的名稱 | 拒絕並說明可用的名稱，不再當成沒選 |
 | 問題被反駁，但 reviewer 仍堅持 | 規則寫明不修的理由怎麼填 |
@@ -51,7 +52,7 @@ publication: automatic — authorized 2026-12-29 by kouko
 1. 規則寫明：修好 `important` 以上的問題後，對抗 agent 對修正處再攻擊一次；同一處寫明不需要再攻擊的情況，以及每個修正回合最多一次。
 2. 驗收規則寫明：只用替代品模擬過的部分不能算 `works`。
 3. 規則寫明：改到的程式沒有任何測試會執行時，必須告訴使用者；報告範本有放它的位置。
-4. PR 說明的行內程式碼含註解開頭符號，或有一行以三個反引號開頭但不是程式碼區塊時，後面的段落仍讀得到；真正的註解與程式碼區塊裡的標題仍不算數。
+4. PR 說明的行內程式碼含註解開頭符號，或有一行以三個反引號開頭但不是程式碼區塊時，後面的段落仍讀得到；真正的註解與程式碼區塊裡的標題仍不算數，註解結束後同一行直接接的標題也不算數。
 5. 計畫裡在這類文字之後選定的外部審查仍然有效。
 6. 外部審查記成 `openai`、`google`、`anthropic` 與記成 `codex`、`gemini`、`claude` 效果相同；記成其他名稱會被拒絕，並列出可用的名稱。
 7. 修正規則寫明：被反駁但 reviewer 仍堅持的問題，不修的理由怎麼填。
