@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 CHECKER = Path(__file__).resolve().parents[1] / "scripts" / "loom_checker.py"
 
 INTENT = """# A change
@@ -327,12 +329,30 @@ def test_removed_second_vendor_none_is_rejected_with_migration(tmp_path: Path) -
     assert "replace it with `second-vendor: suggest`" in result.stderr
 
 
-def test_second_vendor_suggest_is_accepted(tmp_path: Path) -> None:
+@pytest.mark.parametrize("value", ["gpt — fixed", "Codex — fixed", ""])
+def test_unknown_second_vendor_is_rejected_listing_names(tmp_path: Path, value: str) -> None:
+    repo, intent = make_repo(tmp_path)
+    path = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    path.write_text(f"- second-vendor: {value}\n", encoding="utf-8")
+
+    result = run_checker("standing", str(intent), cwd=repo)
+
+    assert result.returncode == 1
+    assert "standing.second-vendor-valid" in blocked_rules(result)
+    for text in ("docs/loom/KICKOFF-DEFAULTS.md", repr(value.partition(" ")[0]), "suggest", "ask",
+                 "agy, anthropic, claude, codex, gemini, google, openai"):
+        assert text in result.stderr
+
+
+@pytest.mark.parametrize("value", [
+    "suggest — visible (2026-09-12)", "ask", "agy — fixed", "codex - fixed",
+])
+def test_known_second_vendor_is_accepted(tmp_path: Path, value: str) -> None:
     repo, intent = make_repo(tmp_path)
     path = repo / "docs/loom/KICKOFF-DEFAULTS.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        "# Kickoff Defaults\n\n- second-vendor: suggest — visible (2026-09-12)\n",
+        f"# Kickoff Defaults\n\n- second-vendor: {value}\n",
         encoding="utf-8",
     )
 
