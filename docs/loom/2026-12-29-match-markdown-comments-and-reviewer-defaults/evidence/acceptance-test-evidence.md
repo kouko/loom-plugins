@@ -111,3 +111,32 @@ Test run shared by lines 4-7: `uv run --isolated --with-requirements requirement
 - What came back: the test passed. `build/references/fix.md:16-18`: "commit, re-run the existing adversarial programs and kept cases until they pass, attack the fix when the next section requires it, then run the complete package suite". `build/references/integration.md:10-13`: "on a repeat after a fix, first re-run the committed adversarial programs and kept cases until they pass, and only then attack"; its step 4 is the package suite, so the later order agrees too.
 - Contradiction check: `recovery.md` sends the adversary while a case still fails, but only to update a case that no longer fits a widened scope, not to attack a fix. No file states the opposite order.
 - Evidence: the named test and the file lines above.
+
+## Re-run on 2026-12-29, at 3f5ce135e
+
+One tester, in a fresh clone checked out at 3f5ce135e3ccaf71e56254ae8424dff796a6aafa; the clone stayed clean. The shipped launcher `loom-code/scripts/loom-python` ran from it without extra setup. The fix range b7012ebee..3f5ce135e changes `loom-code/skills/write-plan/SKILL.md` (Step 2), `loom-code/tests/test_write_plan_second_vendor.py`, and this change's report and evidence. `git diff` over `loom-code/scripts` and the build, ship and closing-review skills is empty. The full package suite was not run.
+
+- 1: carried over — the fix changes no checker code, so comment reading is identical.
+- 2: carried over — the fix changes no checker code; Step 2 does not change what `agy` means, and the reference files that define it are unchanged.
+- 3: re-tested — one scratch git repository per settings value, each with a docs-only change, then `loom-python --repair standing <intent>` (the Step 2 command) and `loom-python --repair reviewer-count <change-id>`.
+  - Refused by both (standing exit 1, count exit 2): `mistral`, `GPT-6`, `Gemini`, `OpenAI (2026-12-29)`, `claude/codex`, `grok`, an empty value, `suggestt`, `ASK`. Message: `BLOCK standing.second-vendor-valid: docs/loom/KICKOFF-DEFAULTS.md sets `second-vendor` to an unknown value 'mistral'. Use suggest, ask, or one of: agy, anthropic, claude, codex, gemini, google, openai.` `none` was also refused by both, with its own message naming `suggest`.
+  - Accepted by both (exit 0), each with ` — reason (date)` and with ` - reason`: `suggest` and `ask` (count 1); `agy`, `anthropic`, `claude`, `codex`, `gemini`, `google`, `openai` (count 2).
+  - Step 2 followed literally (stop, correct the line to a listed value, re-run):
+
+    | Setting | Corrected to | standing before / after |
+    |---|---|---|
+    | `Codex — fixed` | `codex` | 1 / 0 |
+    | `AGY - fixed` | `agy` | 1 / 0 |
+    | `gpt — fixed` | `openai` | 1 / 0 |
+    | empty | `gemini` | 1 / 0 |
+    | `none — solo` | `suggest` | 1 / 0 |
+    | `gpt` line, then a `Claude` line | `openai`, then `claude` | 1 / 1 after the first line, 0 after the second |
+
+    For `gpt` and the empty value Step 2 says to ask the user; the tester chose the answer, so no agent was observed asking. After each correction was committed, `reviewer-count` exited 0. While uncommitted, it refused the unclean tree, as it does for any uncommitted file.
+  - Count after a correction: a committed edit to the settings file is not a low-risk path, so it alone makes the count 2. `none` corrected to `suggest` on the change's branch gave 2, and so did an unrelated note added under an unchanged `suggest`; `suggest` corrected on the main branch first gave 1. The fix did not touch this code.
+  - Test: `test_write_plan_second_vendor.py::test_unusable_default_blocks_planning_until_corrected`, `1 passed`. It guards the text of Step 2.
+  - Trial script: the first version used a change containing code, where every count is 2, and wrongly expected a count from an uncommitted tree. The results above are from the corrected version. Its one remaining mismatch was the `none` to `suggest` count explained above.
+- 4: carried over — `ship/references/result-message.md` and the files that use it are unchanged.
+- 5: carried over — `build/SKILL.md` is unchanged.
+- 6: carried over — the pre-dispatch check and its dispatch instructions are unchanged.
+- 7: carried over — `build/references/fix.md` and `integration.md` are unchanged.
