@@ -21,7 +21,7 @@ PLACES = (
     "loom-code/skills/ship/references/result-message.md",
 )
 PARTS = {
-    "tool": r"\bask for (the yes|acceptance)\b[^.;]* with the host's question tool when it is available",
+    "tool": r"\bsend this message, then ask for (the yes|acceptance)\b[^.;]* with the host's question tool when it is available",
     "fallback": r"\botherwise end the message with that question",
     "stakes": r"\bthe question itself states what is being decided and what yes leads to",
 }
@@ -30,9 +30,9 @@ OLD_ENDING = re.compile(r"\bend(ing)? the message with the question asking\b")
 OTHER_NAMES = re.compile(r"loom-workflow|askuserquestion|request_user_input|ask_question")
 
 RULE = (
-    "Ask for the yes with the host's question tool when it is available; "
-    "otherwise end the message with that question. The question itself states "
-    "what is being decided and what yes leads to."
+    "Send this message, then ask for the yes with the host's question tool when "
+    "it is available; otherwise end the message with that question. The question "
+    "itself states what is being decided and what yes leads to."
 )
 
 
@@ -70,7 +70,7 @@ def test_template_leaves_the_ending_to_step_4():
     ("text", "parts"),
     [
         (RULE, {"tool", "fallback", "stakes"}),
-        (RULE.replace("Ask for", "Do not ask for"), {"stakes"}),
+        (RULE.replace("Send this", "Do not send this"), {"stakes"}),
         (RULE.replace("itself states", "itself never states"), {"tool", "fallback"}),
         ("End the message with the question asking for the yes.", set()),
     ],
