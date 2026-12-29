@@ -80,5 +80,7 @@ parts:
 7. **Before merging.** What to know first: limits, effect on existing data,
    review findings left unfixed, open questions in the report.
 8. **What yes means.** The PR is merged and the branch cleaned up, or the
-   worktree and branch kept when the user asked for that. End the message with the
-   question asking for acceptance.
+   worktree and branch kept when the user asked for that. Send this message,
+   then ask for acceptance with the host's question tool when it is available;
+   otherwise end the message with that question. The question itself states what
+   is being decided and what yes leads to, because a dialog may hide the message.

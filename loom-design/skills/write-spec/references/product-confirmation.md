@@ -99,6 +99,11 @@ For an `Open question:` mark, ask only what the evidence leaves open, in the
 decision point ② message.
 <!-- /gate -->
 
+Send this message, then ask for the yes and any choice with the host's question
+tool when it is available; otherwise end the message with that question. The
+question itself states what is being decided and what yes leads to. Open-ended
+questions stay plain text.
+
 ## Handle the answer
 
 <!-- gate: write-spec.product-visible-behaviour-confirmed-before-review -->

@@ -32,7 +32,10 @@ formal spec review; `intake.spec-ready` blocks a spec with no declaration.
 Running ② on a product spec you wrote: when a flow has parallel cases or
 branches, lead with a table or a text (ASCII) diagram, then the per-case
 sentences; never put Mermaid in this message — a terminal shows it as raw
-code.
+code. Send this message, then ask for the yes with the host's question tool when
+it is available; otherwise end the message with that question. The question
+itself states what is being decided and what yes leads to, because a dialog may
+hide the message.
 
 <!-- gate: write-plan.product-spec-needs-confirmed-behavior -->
 **A product spec needs `confirmed-behavior:` before it becomes a plan.**
