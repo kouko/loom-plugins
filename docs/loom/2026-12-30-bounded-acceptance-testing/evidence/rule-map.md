@@ -19,8 +19,8 @@ sections are named by heading, and "Intro" is the text before the report block.
 `loom-code/skills/closing-review/references/`; "Closing" is
 `loom-code/skills/closing-review/SKILL.md`.
 
-`wc -w`: Tester 1,315 to 793, Template 1,025 to 843, Acceptance and Fixes
-1,039 to 825, together 3,379 to 2,461, with the added rules included.
+`wc -w`: Tester 1,315 to 828, Template 1,025 to 843, Acceptance and Fixes
+1,039 to 855, together 3,379 to 2,526, with the added rules included.
 
 ## acceptance-tester.md
 
@@ -143,21 +143,21 @@ sections are named by heading, and "Intro" is the text before the report block.
 
 | # | added rule | where |
 |---|---|---|
-| A1 | A row may name a program check on every item and a number sampled for judgement; do exactly that, without favouring easy items | Tester P2. Listing the sample in the evidence file was dropped: Template evidence block asks how each row was tried |
+| A1 | A row may name a program check on every item and a number sampled for judgement; do exactly that, without favouring easy items | Tester P2, which also has the sampled items listed in the evidence |
 | A2 | Unsampled items are not untried; an error in a sampled item makes the row `fails` | Tester P2, "judge the stated number"; S2, "even one sampled item" |
 | A3 | Check every item when no sample is stated, or for money, deleting or rewriting existing data, or permissions, even if one is stated | Tester P2 |
 | A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run of each version | Template table note |
 | A5 | In a split, the reply carries the sample counts | Tester S3 |
-| A6 | After a failed sample is fixed, check all items for that class of error, then judge the same number of unsampled items, or all that remain | Tester "After a fix" |
-| A7 | A measurement record may settle a row together with one new run for each version the row compares (one if it compares none), under stated conditions; they agree only when each new result is at most 10% outside the range recorded for that version and the new run alone would give the row the same verdict; otherwise measure in full | Tester "Long or repeated measurements" |
+| A6 | After a failed sample is fixed, re-run the program check on every item and check all items for that class of error, then judge the same number of unsampled items, or all that remain; the earlier sample is not judged again | Tester "After a fix", first table row |
+| A7 | A measurement record may settle a row together with one new run for each version the row compares (one if it compares none), under stated conditions; they agree only when each new result is at most 10% below the lowest or above the highest recorded for that version and the new run alone would give the row the same verdict; otherwise measure in full | Tester "Long or repeated measurements" |
 | A8 | An older problem this change makes worse, more frequent or newly relevant to its result goes in `findings` with its present severity | Tester S4; Template older-problems section |
 | A9 | An implementer who takes such a measurement saves its command, full raw output and measured commit in the change's `evidence/` folder | `loom-code/agents/implementer.md`, Role contract 3 |
 | A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows and the fixed findings, commit the updated report | Acceptance "Fix before review" |
 | A11 | Such a round uses no review round; after two fix rounds, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
-| A12 | A `nit` starts no fix; a finding may be dismissed or left unfixed with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review": only `important` and `fatal` findings count as open, and a fix is due for "every failed row" |
+| A12 | A `nit` starts no fix; a finding may be dismissed or left unfixed with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review": a `nit` starts no fix and goes to the review record, and a fix is due for "every failed row" |
 | A13 | A `partly` or `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. "Re-test it if that could settle it" was dropped: no harm without it, the user is told either way |
 | A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
-| A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, within two more fix rounds; if any remains, stop and tell the user | Fixes, third paragraph |
+| A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, in at most two fix rounds after that one; if any remains, stop and tell the user | Fixes, third paragraph |
 | A16 | After a fix, the tester also re-tests each fixed finding the station names, even one belonging to no row | Tester "After a fix"; Acceptance "Dispatch" now hands those findings over |
 | A17 | Each row belongs to exactly one tester, and rows that need the same operation go to the same one | Acceptance "Dispatch" |
 
@@ -170,7 +170,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 110 | Ask the checker about the narrow-change rule unless the skip is recorded or a report is committed | acceptance, checker paragraph | kept | Acceptance "Decide" |
 | 111 | The input JSON, its place outside the repository, the command, and reading only the listed results | acceptance, checker paragraph | kept | Acceptance "Decide" |
 | 112 | `finalize.acceptance` listed: run testing | acceptance, checker list | kept | Acceptance "Decide" |
-| 113 | `finalize.delta` or `finalize.digest` listed, cannot run, or skipped: run testing | acceptance, checker list | kept | Acceptance "Decide". The reason (exemption is unproven) was removed as explanation |
+| 113 | `finalize.delta` or `finalize.digest` listed, cannot run, or skipped: run testing | acceptance, checker list | kept | Acceptance "Decide", which names `finalize-review` as what cannot run or is skipped. The reason (exemption is unproven) was removed as explanation |
 | 114 | None listed: no report is required, go to §4 | acceptance, checker list | reworded | Acceptance "Decide", "go to §4" |
 | 115 | On every dispatch, tell the tester whether `package-tests` or `finalize-review` is skipped | acceptance, dispatch inputs | removed | No harm without it: see row 11 |
 | 116 | Hand over every dismissed finding of severity `important` or worse | acceptance, dispatch inputs | removed | No harm without it: see row 12 |
@@ -192,7 +192,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 132 | Only one assembler, a fresh-context tester or the orchestrator, writes the two canonical files | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
 | 133 | An assembling orchestrator copies verdicts and evidence verbatim | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
 | 134 | Exception: a row with several entries takes the lowest verdict, in the given order, and keeps all evidence | acceptance, dispatch paragraph | removed | One tester per row makes it unnecessary |
-| 135 | No entry and no word that nothing was left: `not verified`, unless another entry is `fails` | acceptance, dispatch paragraph | reworded | Acceptance "Assemble", "A row nobody returned is `not verified`"; one tester per row makes the rest unnecessary |
+| 135 | No entry and no word that nothing was left: `not verified`, unless another entry is `fails` | acceptance, dispatch paragraph | reworded | Acceptance "Assemble": a row nobody returned goes to a new tester once, and is `not verified` if it still has no result; one tester per row makes the rest unnecessary |
 | 136 | Commit the report and evidence before `finalize-review`, which reads the tested commit from the "Tried on" line | acceptance, commit paragraph | kept | Acceptance "Assemble"; Closing §3 also puts the commit before the first reviewers |
 | 137 | Later valid edits to the report or directly under `evidence/` keep the digest; files in subdirectories change it | acceptance, commit paragraph | removed | No harm without it: `convergence.md` says publication-only edits do not change the digest, and the checker refuses an attestation that no longer matches |
 | 138 | Complete the report once the reviewers have returned | acceptance, completion paragraph | kept | Acceptance "After review" |

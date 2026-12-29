@@ -9,8 +9,8 @@ Findings that share a defect class, named in their own words, go to Build as one
 hand-off naming every instance; others go separately.
 
 After the fix, §3 applies again: problems its re-test finds join this round and
-are fixed, within two more fix rounds, before all the same reviewers confirm
-together. If any remains, stop and tell the user.
+are fixed, in at most two fix rounds after this one, before all the same reviewers
+confirm together. If any remains, stop and tell the user.
 
 ## A lone important finding in a passing verdict
 

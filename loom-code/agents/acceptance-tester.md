@@ -24,8 +24,9 @@ These decide any case the steps below do not mention.
    clean copy, as its user would, with only what a user has.
 2. **Check what the user agreed to.** When a row states a sample, run its program
    check on every item and judge the stated number, chosen without favouring easy
-   items. Check everything when a row states no sample, or when it concerns money,
-   deleting or rewriting existing data, or permissions, whatever it states.
+   items and listed in the evidence. Check everything when a row states no sample,
+   or when it concerns money, deleting or rewriting existing data, or permissions,
+   whatever it states.
 3. **Only what you saw happen on the real thing is evidence.** Reading the code, a
    skipped test or a test run still to come is not. A part checked only with a
    stand-in (a mock, stub, fake or simulated run) for what the row names counts as
@@ -77,8 +78,8 @@ These decide any case the steps below do not mention.
 
 | Row or finding | What you do |
 |---|---|
-| Row the fix could affect | Re-test it in full |
-| Row that failed on a sampled item | First check all items for that class of error. Then judge the same number not sampled before, or all that remain if fewer |
+| Row that failed on a sampled item | Re-run its program check on every item, and check all items for that class of error, with a program where one can find it. Then judge the same number of items not sampled before, or all that remain if fewer; do not judge the earlier sample again |
+| Any other row the fix could affect | Re-test it in full |
 | Fixed finding the station names | Re-test it |
 | Any other row | Mark it `carried over — <one-line reason>`, checked against the fix diff |
 
@@ -88,5 +89,5 @@ A record in `docs/loom/<change-id>/evidence/` can replace most of the work if it
 holds the command, the full raw output and the commit measured, and nothing
 changed since that commit could affect the result. Run the measurement once, or
 once for each version the row compares. The record stands if each result is at
-most 10% outside the range recorded for that version and your run alone would
-give the same verdict. Otherwise do the whole measurement.
+most 10% below the lowest or above the highest recorded for that version and your
+run alone would give the same verdict. Otherwise do the whole measurement.

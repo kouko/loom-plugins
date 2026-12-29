@@ -16,7 +16,7 @@ and read only this from its answer:
 | The checker | What you do |
 |---|---|
 | lists `finalize.acceptance` | Run acceptance testing. |
-| lists `finalize.delta` or `finalize.digest`, cannot run, or is skipped | Run acceptance testing. |
+| lists `finalize.delta` or `finalize.digest`, or its `finalize-review` cannot run or is skipped | Run acceptance testing. |
 | does none of these | Go to §4. |
 
 ### Dispatch
@@ -42,6 +42,7 @@ One writer produces `docs/loom/<change-id>/acceptance-test-report.md` and
 `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`: the only tester or,
 after a split, you or one fresh-context tester. An assembler copies every verdict
 and its evidence verbatim. A row nobody returned is `not verified`.
+Before settling on that, send the row to a new tester once.
 
 When the suite passes, place the files at those paths and commit the report and
 its evidence before `finalize-review`, which reads the tested commit from the
@@ -62,7 +63,8 @@ changed requirement, stop and tell the user what still fails. These rounds use n
 review round.
 
 A finding is also closed when you dismiss it, or leave it unfixed under the fixes
-procedure, with the reason in the report.
+procedure, with the reason in the report. A `nit` starts no fix and goes to the
+review record.
 
 ### After review
 
