@@ -19,7 +19,8 @@ round, unless its item asks for one:
   return it to that reviewer, who alone may correct it, under the retry limit
   for a malformed response.
 - **An important finding without a recorded reason, or an `unfixed` value that
-  does not match:** take one of the two ways in the fixes procedure.
+  does not match:** take one of the two ways in the fixes procedure; two or more
+  from one reviewer can only be fixed.
   To fix it, return it to Build under §4's rules for content fixed after a
   refusal. To leave it unfixed, make the reason in the committed report and in
   `unfixed` the same text and re-run; remove an `unfixed` entry whose reviewer

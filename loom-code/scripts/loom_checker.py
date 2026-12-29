@@ -486,9 +486,10 @@ attributed verdict. Do not manufacture a receipt.
 An important finding in a passing verdict is fixed through Build, or its reason
 for not being fixed is written in the committed acceptance test report and
 repeated in the optional top-level "unfixed": {"<reviewer id>": "<reason>"}.
-The text must match the report apart from line wrapping; HTML comments and
+The text must match the report apart from whitespace; HTML comments and
 fenced code in the report do not count. A reviewer without an important finding must
-not be named there. --check ignores this field.
+not be named there. Two or more from one reviewer, counted across all its rows,
+must be fixed. --check ignores this field.
 
 Use the actual committed probe and supported runner command from Build's
 handoff. Where required, copy the reviewer's probe confirmation as

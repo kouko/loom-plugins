@@ -43,8 +43,7 @@ CJK_REASON = "指南還是草稿，等到發行時再修。"
 def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str,
         **extra) -> subprocess.CompletedProcess:
     path = review_input(tmp_path, verdicts, [])
-    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), **extra}),
-                    encoding="utf-8")
+    path.write_bytes(json.dumps({**json.loads(path.read_bytes()), **extra}).encode())
     return subprocess.run(
         [sys.executable, str(CHECKER), "finalize-review", CHANGE, "--input", str(path), *flags],
         capture_output=True, text=True, cwd=str(repo),
@@ -133,21 +132,18 @@ def test_check_refuses_a_lens_closing_review_does_not_have(tmp_path: Path, lens:
     ("PASS", "PASS_WITH_NOTES", ["important"], "overall verdict"),
     ("PASS_WITH_NOTES", "PASS", ["important"], "dimension score"),
     ("PASS_WITH_NOTES", "NEEDS_REVISION", ["important", "important"], "overall verdict"),
-    ("PASS_WITH_NOTES", "PASS_WITH_NOTES", ["important"], None),
     ("PASS_WITH_NOTES", "PASS_WITH_NOTES", [], None),
     ("PASS_WITH_NOTES", "PASS", ["nit"], None),
     ("PASS", "N/A — no guide\nin this repo\n", [], None),
-], ids=["mild-verdict", "mild-score", "blocked", "one-important-with-reason-passes",
-        "stricter-score", "stricter-verdict", "wrapped-na-reason"])
+], ids=["mild-verdict", "mild-score", "blocked", "stricter-score", "stricter-verdict",
+        "wrapped-na-reason"])
 def test_verdict_may_be_stricter_than_its_findings_never_milder(
     tmp_path: Path, overall: str, omission: str, severities: list[str], reason: str | None,
 ) -> None:
-    repo = make_reported_repo(tmp_path)
-    report_reason(repo)
+    repo = make_narrow_repo(tmp_path)
     result = run(repo, tmp_path, [verdict(
         repo, verdict=overall, dimension_scores=dict(DOCS_SCORES, omission=omission),
-        findings=[finding(severity) for severity in severities])],
-        unfixed={"ann": REASON} if "important" in severities else {})
+        findings=[finding(severity) for severity in severities])])
     if reason:
         refused(repo, result, "reviewer 'ann'", reason, RETRY)
     else:
@@ -193,9 +189,7 @@ def test_lone_important_finding_needs_its_reason_in_the_report(
         assert "unfixed" not in written(repo)
 
 
-def test_lone_important_finding_without_a_report_is_refused_only_once_returned(
-    tmp_path: Path,
-) -> None:
+def test_lone_important_finding_without_a_report_is_refused_once_returned(tmp_path: Path) -> None:
     repo = make_narrow_repo(tmp_path)
     rows = [verdict(repo, verdict="PASS_WITH_NOTES", findings=[finding("important")],
                     dimension_scores=dict(DOCS_SCORES, omission="PASS_WITH_NOTES"))]

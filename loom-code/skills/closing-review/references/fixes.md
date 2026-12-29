@@ -22,4 +22,5 @@ A passing verdict does not settle its important finding. Take one of two ways:
   new round.
 
 When the checker's narrow-change rule left the change without a report, the
-second way first needs §3's acceptance testing to produce one.
+second way first needs §3's acceptance testing to produce one; when the user
+skipped acceptance testing, no report can hold a reason, so fix the finding.

@@ -46,7 +46,7 @@ call it.
 
 **Merge, then count.** Deduplicate within a single reviewer by root cause: merge
 locations into one finding only when one fix closes every location, retaining
-the highest applicable severity.
+the highest applicable severity. Count over every lens that reviewer covers.
 
 **Verdict.** Any fatal → `NEEDS_REVISION`. Two or more important →
 `NEEDS_REVISION`. One important → `PASS_WITH_NOTES`. Only nits, or nothing →

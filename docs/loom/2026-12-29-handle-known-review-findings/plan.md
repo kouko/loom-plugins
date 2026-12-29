@@ -15,7 +15,7 @@ Wave 1 adds the refusal, then the guidance that names it. Wave 2 bumps the relea
 
 **W1-01 Refuse a passing verdict whose important finding has no recorded reason**  after: none  acceptance: 1, 5
 - Files: `loom-code/scripts/loom_checker/command_handlers/finalize.py`, `loom-code/scripts/loom_checker.py`, `loom-code/tests/test_verdict_content.py`, `loom-code/tests/test_loom_attestation.py`
-- Test: A1 positive: `important-with-reason-in-report-finalizes`; negative: `important-without-reason-refused`; boundary: `reason-absent-from-report-refused`. A5 positive: `one-important-with-reason-passes`; negative: `fatal-or-two-important-refused-despite-reason`.
+- Test: A1 positive: `important-with-reason-in-report-finalizes`; negative: `important-without-reason-refused`; boundary: `reason-absent-from-report-refused`. A5 positive: `important-with-reason-in-report-finalizes`; negative: `fatal-or-two-important-refused-despite-reason`.
 - Risk: agent-decided: input map `unfixed` (reviewer to reason); the reason appears verbatim in the committed report; no report means refused. Entry: `finalize-review`. Preserves strictness cases in `test_verdict_content.py`; lone-important cases move to `make_reported_repo`.
 
 **W1-02 Give every finding a destination in the review guidance**  after: W1-01  acceptance: 2, 3, 4

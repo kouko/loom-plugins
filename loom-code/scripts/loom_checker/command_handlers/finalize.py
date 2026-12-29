@@ -466,15 +466,25 @@ def _verdict_problems(
 def _unfixed_problems(
     verdicts: list[dict], unfixed: object, report_text: str | None,
 ) -> Iterator[str]:
-    """Why an important finding in these accepted verdicts is unhandled: the
-    reason for not fixing it must be in the committed acceptance test report,
-    where the user reads it. Line wrapping in the report is ignored, and so is
-    text inside an HTML comment or fenced code."""
+    """Why an important finding in these accepted verdicts is unhandled: a
+    reviewer's only one needs its reason for not being fixed in the committed
+    acceptance test report, where the user reads it; two or more, counted over
+    all the reviewer's rows, must be fixed. Whitespace in the report is ignored
+    (a wrapped Chinese or Japanese line has none), and so is text inside an
+    HTML comment or fenced code."""
+    important: dict[str, list[str]] = {}
+    for verdict in verdicts:
+        for finding in verdict["findings"]:
+            if finding["severity"] == "important":
+                important.setdefault(verdict["reviewer"].strip(), []).append(finding["anchor"])
+    for reviewer, anchors in important.items():
+        if len(anchors) > 1:
+            yield (f"reviewer {reviewer!r} has {len(anchors)} important findings, at "
+                   f"{', '.join(anchors)}; two or more from one reviewer send the change back "
+                   f"whatever `unfixed` says, so fix them through Build")
     if not isinstance(unfixed, dict):
         yield "`unfixed` must be an object mapping a reviewer id to the reason for not fixing"
         return
-    important = {verdict["reviewer"].strip(): finding["anchor"] for verdict in verdicts
-                 for finding in verdict["findings"] if finding["severity"] == "important"}
     for reviewer, reason in unfixed.items():
         if not isinstance(reason, str) or not reason.strip():
             yield f"`unfixed` needs a nonblank reason string for reviewer {reviewer!r}"
@@ -482,10 +492,10 @@ def _unfixed_problems(
             yield (f"`unfixed` names reviewer {reviewer!r}, who has no important finding in "
                    f"this input; remove the leftover reason")
     visible_lines = _body_sections(report_text or "", strip_comments=True)[1]
-    reported = " ".join(" ".join(visible_lines).split())
-    for reviewer, anchor in important.items():
+    reported = "".join("".join(visible_lines).split())
+    for reviewer, [anchor] in important.items():
         reason = unfixed.get(reviewer)
-        if reason is not None and " ".join(reason.split()) in reported:
+        if reason is not None and "".join(reason.split()) in reported:
             continue
         gap = ("no reason in `unfixed`" if reason is None else
                "an `unfixed` reason that the acceptance test report at HEAD does not contain "
