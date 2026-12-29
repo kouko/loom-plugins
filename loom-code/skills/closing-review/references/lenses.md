@@ -42,7 +42,7 @@ literally wrong the text is:
   verdict, and Ship may batch safe publication-only wording fixes.
 - A finding with no anchor, or with no concrete fix, is malformed reviewer
   output — route it to the existing `malformed-response` same-reviewer
-  retry policy (`convergence.md`, including its outside-reviewer exception
+  retry policy (the closing-review convergence procedure, including its outside-reviewer exception
   and retry limit) rather than flipping the verdict to `NEEDS_REVISION` for
   Build rework.
 - In every round, reviewers never run the complete package suite or the
