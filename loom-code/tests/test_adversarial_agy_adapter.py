@@ -140,7 +140,10 @@ def _invocation(conversation: str = "conv-1", initial_steps=1, transcript: Path 
 
 
 def _messages(out: dict) -> list[str]:
-    return [s["ephemeralMessage"] for s in out.get("injectSteps", [])]
+    steps = out.get("injectSteps", [])
+    for s in steps:
+        assert "ephemeralMessage" not in s, s
+    return [s["systemMessage"]["systemMessage"] for s in steps]
 
 
 def test_session_traversal_conversation_id_stays_in_tempdir(tmp_path):
@@ -195,7 +198,7 @@ def test_session_malformed_tool_args_keeps_first_turn_context(tmp_path):
     transcript = _write_jsonl(tmp_path / "t.jsonl", [
         _user(JA_TURN),
         {"source": "MODEL", "type": "PLANNER_RESPONSE",
-         "tool_calls": [{"name": "view_file", "args": [LOOM_SKILL]}]},
+         "tool_calls": [{"name": "read_file", "args": [LOOM_SKILL]}]},
     ])
     out = _run("pre-invocation", _invocation(transcript=transcript), tmp_path)
     assert any("Station order:" in m for m in _messages(out)), out
@@ -224,8 +227,8 @@ def test_anchor_non_plugin_path_with_loom_segment_silent(tmp_path):
     transcript = _write_jsonl(tmp_path / "t.jsonl", [
         _user(JA_TURN),
         {"source": "MODEL", "type": "PLANNER_RESPONSE",
-         "tool_calls": [{"name": "view_file",
-                         "args": {"AbsolutePath": "/Users/u/notes/loom-workflow/SKILL.md"}}]},
+         "tool_calls": [{"name": "read_file",
+                         "args": {"Path": "/Users/u/notes/loom-workflow/SKILL.md"}}]},
     ])
     out = _run("pre-invocation", _anchor_payload(transcript), tmp_path)
     assert out == {}, out
@@ -236,7 +239,7 @@ def test_anchor_garbage_lines_still_anchor(tmp_path):
     transcript = tmp_path / "t.jsonl"
     lines = ["{broken", "42", "[1,2]", "null", json.dumps(_user(JA_TURN), ensure_ascii=False),
              json.dumps({"source": "MODEL", "tool_calls": [
-                 {"name": "view_file", "args": {"AbsolutePath": LOOM_SKILL}}]})]
+                 {"name": "read_file", "args": {"Path": LOOM_SKILL}}]})]
     transcript.write_text("\n".join(lines) + "\n", encoding="utf-8")
     out = _run("pre-invocation", _anchor_payload(transcript), tmp_path)
     assert ANCHOR_TEXT in _messages(out), out
@@ -247,7 +250,7 @@ def test_anchor_nonstring_user_content_anchors_not_crash(tmp_path):
     transcript = _write_jsonl(tmp_path / "t.jsonl", [
         {"source": "USER_EXPLICIT", "type": "USER_INPUT", "content": 12345},
         {"source": "USER_EXPLICIT", "type": "USER_INPUT", "content": {"x": 1}},
-        {"source": "MODEL", "tool_calls": [{"name": "view_file", "args": {"AbsolutePath": LOOM_SKILL}}]},
+        {"source": "MODEL", "tool_calls": [{"name": "read_file", "args": {"Path": LOOM_SKILL}}]},
     ])
     out = _run("pre-invocation", _anchor_payload(transcript), tmp_path)
     assert ANCHOR_TEXT in _messages(out), out
@@ -263,7 +266,7 @@ def test_anchor_huge_transcript_within_hook_timeout(tmp_path):
             fh.write(user + "\n")
             fh.write(model + "\n")
         fh.write(json.dumps({"source": "MODEL", "tool_calls": [
-            {"name": "view_file", "args": {"AbsolutePath": LOOM_SKILL}}]}) + "\n")
+            {"name": "read_file", "args": {"Path": LOOM_SKILL}}]}) + "\n")
     started = time.monotonic()
     out = _run("pre-invocation", _anchor_payload(transcript), tmp_path, timeout=120)
     elapsed = time.monotonic() - started

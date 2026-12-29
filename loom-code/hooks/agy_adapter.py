@@ -250,17 +250,17 @@ def _reads_loom_skill(step: dict) -> bool:
     if not isinstance(calls, list):
         return False
     for call in calls:
-        if not isinstance(call, dict) or call.get("name") != "view_file":
+        if not isinstance(call, dict) or call.get("name") != "read_file":
             continue
         args = call.get("args")
-        path = _arg_value(args.get("AbsolutePath")) if isinstance(args, dict) else None
+        path = _arg_value(args.get("Path")) if isinstance(args, dict) else None
         if isinstance(path, str) and LOOM_SKILL_PATH_RE.search(path.replace("\\", "/")):
             return True
     return False
 
 
 def _language_anchor(payload: dict, steps: list[dict]) -> str:
-    # agy invokes the model again after the view_file result step lands, so look
+    # agy invokes the model again after the read_file result step lands, so look
     # back through the current user turn for the latest loom skill read.
     skill_read = None
     for line_no in range(len(steps) - 1, -1, -1):
@@ -296,7 +296,7 @@ def pre_invocation(payload: dict) -> int:
         anchor = _language_anchor(payload, steps)
     except Exception:  # nor must an anchor problem
         anchor = ""
-    messages = [{"ephemeralMessage": m} for m in (session, anchor) if m]
+    messages = [{"systemMessage": {"systemMessage": m}} for m in (session, anchor) if m]
     return _emit({"injectSteps": messages} if messages else {})
 
 

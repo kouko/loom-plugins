@@ -9,9 +9,9 @@ handlers (the loom checker push rule, ``hooks/session-start``,
 External surfaces grounded (live agy 1.2.2 spikes, recorded in this change's
 plan risk notes): PreToolUse ``toolCall.args.CommandLine`` / ``args.Cwd`` and
 ``{"decision": "allow"|"deny", "reason"}``; PreInvocation ``invocationNum``
-and ``{"injectSteps": [{"ephemeralMessage": ...}]}``; transcript JSONL steps
+and ``{"injectSteps": [{"systemMessage": {"systemMessage": ...}}]}``; transcript JSONL steps
 ``{step_index, source, type, content | tool_calls}`` with user text wrapped in
-``<USER_REQUEST>``; skills are read through ``view_file`` ``AbsolutePath``.
+``<USER_REQUEST>``; skills are read through ``read_file`` ``Path``.
 """
 from __future__ import annotations
 
@@ -257,7 +257,10 @@ def _invocation(num: int, workspace: list[str], transcript: Path | None = None,
 
 
 def _messages(out: dict) -> list[str]:
-    return [step["ephemeralMessage"] for step in out.get("injectSteps", [])]
+    steps = out.get("injectSteps", [])
+    for step in steps:
+        assert "ephemeralMessage" not in step, step
+    return [step["systemMessage"]["systemMessage"] for step in steps]
 
 
 def test_invocation_zero_injects_station_order(tmp_path):
@@ -314,7 +317,7 @@ def _user(text: str) -> dict:
 
 def _view(path: str) -> dict:
     return {"source": "MODEL", "type": "PLANNER_RESPONSE",
-            "tool_calls": [{"name": "view_file", "args": {"AbsolutePath": path}}]}
+            "tool_calls": [{"name": "read_file", "args": {"Path": path}}]}
 
 
 def _transcript(tmp_path: Path, steps: list[dict]) -> Path:
@@ -335,6 +338,19 @@ def test_skill_read_injects_same_fixed_text_in_any_language(tmp_path, turn):
 def test_non_loom_skill_read_silent(tmp_path):
     other = "/Users/u/.gemini/config/plugins/other/skills/x/SKILL.md"
     transcript = _transcript(tmp_path, [_user(JA_TURN), _view(other)])
+    out = _run("pre-invocation", _invocation(1, [str(tmp_path)], transcript), tmp_path)
+    assert out == {}
+
+
+@pytest.mark.parametrize("tool_name, arg_key", [
+    ("view_file", "AbsolutePath"),
+    ("view_file", "Path"),
+    ("read_file", "AbsolutePath"),
+])
+def test_legacy_tool_or_arg_does_not_inject_anchor(tmp_path, tool_name, arg_key):
+    legacy = {"source": "MODEL", "type": "PLANNER_RESPONSE",
+              "tool_calls": [{"name": tool_name, "args": {arg_key: LOOM_SKILL}}]}
+    transcript = _transcript(tmp_path, [_user(JA_TURN), legacy])
     out = _run("pre-invocation", _invocation(1, [str(tmp_path)], transcript), tmp_path)
     assert out == {}
 
@@ -386,7 +402,7 @@ def test_skill_read_in_earlier_user_turn_silent(tmp_path):
 # stores it plain. USER_INPUT content is the same plain string in both.
 QUOTED_VIEW_LINE = (
     '{"step_index":2,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE",'
-    '"tool_calls":[{"name":"view_file","args":{"AbsolutePath":'
+    '"tool_calls":[{"name":"read_file","args":{"Path":'
     '"\\"/Users/u/.gemini/config/plugins/loom-workflow/skills/recap-state/SKILL.md\\"",'
     '"toolAction":"\\"Viewing skill file\\""}}]}'
 )
