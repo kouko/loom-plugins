@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.137.0] — 2026-12-29 — A known review problem can no longer be merged without being fixed or explained
+
+- `finalize-review` refuses a passing verdict that holds an `important` finding unless the finding is fixed, or the reason for not fixing it is written in the committed acceptance test report and repeated in the review input's new optional `unfixed` field. A reason inside an HTML comment or a code block does not count.
+- Reviewers rate a malfunction they reproduced as at least `important`, so it can no longer be passed over as a `nit`.
+- A defect older than the change is not a finding and does not send the change back. The acceptance test report has a new section that tells you about it.
+- All findings of one round are collected and fixed once, without fixing `nit`s in that round, and then all the reviewers confirm at the same time.
+- Important findings that were dismissed late are now listed in the acceptance test report instead of the pull request. Without a report, you are told in the conversation.
+- The "Severity and verdict" section for reviewers now follows the order in which they judge; the other existing rules keep their meaning.
+
 ## [3.136.0] — 2026-12-29 — Clarify reviewer blocking rules, non-nit NEEDS_REVISION check, and locked test prefix
 
 - Clarified reviewer blocking rules, non-nit `NEEDS_REVISION` check, and locked test prefix.
