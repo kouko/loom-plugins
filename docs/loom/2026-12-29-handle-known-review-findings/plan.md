@@ -43,3 +43,4 @@ Wave 1 adds the refusal, then the guidance that names it. Wave 2 bumps the relea
 4. With no acceptance report, `acceptance.md` has older defects told to the user in the conversation.
 5. The checker proves a reason is present in the report, not that it is a good one; the user judges it there.
 6. user-decided — second-vendor selection-confirmed: gemini
+7. user-decided — the checker looks for the reason in the report's raw text; a reason hidden in a comment or code block passes, because judging what the reader sees refused visible reasons.

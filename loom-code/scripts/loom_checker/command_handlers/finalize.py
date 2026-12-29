@@ -50,7 +50,6 @@ from loom_checker.reviewers import outside_composition_problems
 from loom_checker.reviewers import selected_outside_family
 from loom_checker.rule_checks.evidence_coverage import acceptance_coverage
 from loom_checker.rule_checks.commit_identity import report_tested_commit
-from loom_checker.rule_checks.publish import _body_sections
 from dataclasses import dataclass
 from dataclasses import field
 from pathlib import Path
@@ -469,9 +468,9 @@ def _unfixed_problems(
     """Why an important finding in these accepted verdicts is unhandled: a
     reviewer's only one needs its reason for not being fixed in the committed
     acceptance test report, where the user reads it; two or more, counted over
-    all the reviewer's rows, must be fixed. Whitespace in the report is ignored
-    (a wrapped Chinese or Japanese line has none), and so is text inside an
-    HTML comment or fenced code."""
+    all the reviewer's rows, must be fixed. The reason is looked for in the
+    report's raw text, ignoring whitespace (a wrapped Chinese or Japanese line
+    has none); whether the reader sees it is not judged here."""
     important: dict[str, list[str]] = {}
     for verdict in verdicts:
         for finding in verdict["findings"]:
@@ -491,15 +490,13 @@ def _unfixed_problems(
         if reviewer not in important:
             yield (f"`unfixed` names reviewer {reviewer!r}, who has no important finding in "
                    f"this input; remove the leftover reason")
-    visible_lines = _body_sections(report_text or "", strip_comments=True)[1]
-    reported = "".join("".join(visible_lines).split())
+    reported = "".join((report_text or "").split())
     for reviewer, [anchor] in important.items():
         reason = unfixed.get(reviewer)
         if reason is not None and "".join(reason.split()) in reported:
             continue
         gap = ("no reason in `unfixed`" if reason is None else
-               "an `unfixed` reason that the acceptance test report at HEAD does not contain "
-               "outside HTML comments and fenced code")
+               "an `unfixed` reason that the acceptance test report at HEAD does not contain")
         record = ("commit an acceptance test report carrying the reason for not fixing it"
                   if report_text is None else
                   "write the reason for not fixing it in the acceptance test report, commit it")

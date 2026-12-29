@@ -36,7 +36,6 @@ FINALIZATION = CHECKER.parents[1] / "skills/closing-review/references/finalizati
 
 
 REASON = "Left for later: the guide is a stub until the release."
-HIDDEN = "A reason the user never sees."
 CJK_REASON = "指南還是草稿，等到發行時再修。"
 
 
@@ -52,13 +51,13 @@ def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str,
 
 def report_reason(repo: Path) -> None:
     """Commit an acceptance report, tried at HEAD, that carries REASON and CJK_REASON
-    across two lines each and HIDDEN only inside a comment that never closes."""
+    across two lines each, below a comment opener shown as inline code."""
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     tried = re.sub(r"at [0-9a-f]{7}\.", f"at {git(repo, 'rev-parse', 'HEAD')[:7]}.",
                    report.read_text(encoding="utf-8"))
-    report.write_text(f"{tried}\n<!-- closed -->\n"
+    report.write_text(f"{tried}\nA comment starts with `<!--`.\n\n"
                       f"- {REASON.replace(' stub ', ' stub' + chr(10) + '  ')}\n"
-                      f"- {CJK_REASON.replace('等到', '等到' + chr(10) + '  ')}\n<!--\n{HIDDEN}\n",
+                      f"- {CJK_REASON.replace('等到', '等到' + chr(10) + '  ')}\n",
                       encoding="utf-8")
     commit_all(repo, "report the reason")
 
@@ -155,8 +154,6 @@ def test_verdict_may_be_stricter_than_its_findings_never_milder(
     (["important"], {}, ("reviewer 'ann'", "docs/guide.md:1", "through Build", "`unfixed`")),
     (["important"], {"ann": "Another reason."},
      ("reviewer 'ann'", "docs/guide.md:1", "through Build", "acceptance test report")),
-    (["important"], {"ann": HIDDEN},
-     ("reviewer 'ann'", "docs/guide.md:1", "through Build", "acceptance test report")),
     (["important"], {"ann": " \n"}, ("unfixed", "'ann'", "nonblank")),
     (["important"], {"ann": 1}, ("unfixed", "'ann'", "nonblank")),
     (["important"], [REASON], ("unfixed", "object")),
@@ -167,8 +164,8 @@ def test_verdict_may_be_stricter_than_its_findings_never_milder(
     ([["important"], ["important"]], {"ann": REASON}, ("reviewer 'ann'",)),
     (["important"], {"ann": CJK_REASON}, None),
 ], ids=["important-with-reason-in-report-finalizes", "important-without-reason-refused",
-        "reason-absent-from-report-refused", "reason-in-comment-refused", "blank-reason",
-        "non-string-reason", "not-an-object", "unknown-reviewer", "leftover-reason",
+        "reason-absent-from-report-refused", "blank-reason", "non-string-reason",
+        "not-an-object", "unknown-reviewer", "leftover-reason",
         "fatal-refused-despite-reason", "two-important-refused-despite-reason",
         "same-reviewer-two-rows-one-reason-refused", "wrapped-cjk-reason-finalizes"])
 def test_lone_important_finding_needs_its_reason_in_the_report(

@@ -2,7 +2,7 @@
 
 ## [3.137.0] — 2026-12-29 — A known review problem can no longer be merged without being fixed or explained
 
-- `finalize-review` refuses a passing verdict that holds an `important` finding unless the finding is fixed, or the reason for not fixing it is written in the committed acceptance test report and repeated in the review input's new optional `unfixed` field. A reason inside an HTML comment or a code block does not count.
+- `finalize-review` refuses a passing verdict that holds an `important` finding unless the finding is fixed, or the reason for not fixing it is written in the committed acceptance test report and repeated in the review input's new optional `unfixed` field. It looks for the reason in the report's raw text and does not judge whether a reader sees it there.
 - Reviewers rate a malfunction they reproduced as at least `important`, so it can no longer be passed over as a `nit`.
 - A defect older than the change is not a finding and does not send the change back. The acceptance test report has a new section that tells you about it.
 - All findings of one round are collected and fixed once, without fixing `nit`s in that round, and then all the reviewers confirm at the same time.
