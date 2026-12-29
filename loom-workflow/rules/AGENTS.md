@@ -14,6 +14,6 @@ paths, read loom-visualization's `references/plain-language.md` first;
 trivial answers can use this reminder. Preserve necessary context, exact
 payloads, conditions, role distinctions and verification limits. Remove empty
 ceremony and repetition; retain requested recaps and required progress/confirmation.
-Ask choices, confirmations, closing offers through the question tool, stating
-stakes; open questions: prose.
+Yes/no, pick-one questions, closing offers too: call the question tool, stating
+stakes, never prose.
 Explain real choices completely; honor prose-only requests.

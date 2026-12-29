@@ -279,8 +279,8 @@ PLAIN_RULES = {
     "4 tables or diagrams": r"tables or diagrams",
     "plainer explanation reference": r"plainer explanation[^.]*references/plain-language\.md",
     "choosable questions use the tool": (
-        r"\bask choices, confirmations, closing offers through the question tool"
-        r"[^.]*stating stakes[^.]*open questions: prose"),
+        r"\byes/no, pick-one questions, closing offers too: call the question tool, "
+        r"stating stakes, never prose\."),
 }
 
 
@@ -290,8 +290,10 @@ PLAIN_RULES = {
 NEGATION_WORDS = ("not", "never", "no", "none", "without", "unless", "except", "avoid")
 SOFTENERS = ("may", "optional", "optionally", "if you like", "if you want")
 NEGATION = re.compile(r"\b(?:%s)\b|n't" % "|".join(NEGATION_WORDS + SOFTENERS), re.I)
-# Rule 3's ban list is the one negation a rule sentence must keep.
+# The negation words a rule sentence must keep: rule 3's ban list, and the
+# question rule's "Yes/no" type name and "never prose" ban.
 METAPHOR_BAN = 'no metaphors, analogies, "like" or "imagine"'
+KEPT_NEGATIONS = (METAPHOR_BAN, "Yes/no, pick-one questions", "stating stakes, never prose")
 
 
 def rule_polarity_errors(text):
@@ -305,7 +307,10 @@ def rule_polarity_errors(text):
         for s in hits:
             if rule.startswith("3") and METAPHOR_BAN not in s:
                 errors.append(f"{rule}: metaphor ban list missing")
-            if NEGATION.search(s.replace(METAPHOR_BAN, "")):
+            rest = s
+            for kept in KEPT_NEGATIONS:
+                rest = rest.replace(kept, "")
+            if NEGATION.search(rest):
                 errors.append(f"{rule}: negated: {s}")
     return errors
 
@@ -326,8 +331,8 @@ def test_affirmative_card_rule_accepted():
             "means for the user. 2) Use plain words, with the term in brackets. 3) Be literal: "
             'who does what; no metaphors, analogies, "like" or "imagine". 4) Use tables or '
             "diagrams for comparisons. For a plainer explanation, read "
-            "`references/plain-language.md` first. Ask choices, confirmations, closing offers "
-            "through the question tool, stating stakes; open questions: prose.")
+            "`references/plain-language.md` first. Yes/no, pick-one questions, closing "
+            "offers too: call the question tool, stating stakes, never prose.")
     assert rule_polarity_errors(card) == []
 
 
@@ -336,13 +341,13 @@ def test_affirmative_card_rule_accepted():
     ("3) Be literal:", "3) Never literal:"),
     ("4) Use tables or", "4) Avoid tables or"),
     ('; no metaphors, analogies, "like" or "imagine".', "."),
-    ("Ask choices,", "Never ask choices,"),
-    ("Ask choices, confirmations, closing offers through the question tool, "
-     "stating stakes; open questions: prose. ", ""),
-    (", stating stakes;", ";"),
-    ("; open questions: prose.", "."),
+    ("too: call the question tool", "too: never call the question tool"),
+    ("Yes/no, pick-one questions, closing offers too: call the question tool, "
+     "stating stakes, never prose. ", ""),
+    (", stating stakes,", ","),
+    (", never prose.", "."),
 ], ids=["language", "literal", "tables", "metaphor-ban-removed",
-        "ask-flipped", "ask-removed", "ask-stakes-dropped", "ask-prose-dropped"])
+        "ask-flipped", "ask-removed", "ask-stakes-dropped", "ask-never-prose-dropped"])
 def test_negated_card_rule_rejected(old, new):
     """A1 negative negated-card-rule-rejected: a rule flipped to its opposite is caught."""
     text = FULL_CARD.read_text(encoding="utf-8")
