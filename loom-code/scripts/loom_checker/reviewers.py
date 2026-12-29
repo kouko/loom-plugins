@@ -22,9 +22,9 @@ import yaml
 
 
 _LOW_RISK_DOC_EXTENSIONS = frozenset({".md", ".mdx", ".rst", ".txt"})
-_OUTSIDE_FAMILIES = {"claude": "anthropic", "codex": "openai", "gemini": "google"}
 _VENDOR_NAMES = {"anthropic": {"anthropic", "claude"},
                  "openai": {"openai", "codex"}, "google": {"google", "gemini"}}
+_FAMILY_BY_NAME = {name: family for family, names in _VENDOR_NAMES.items() for name in names}
 _DOC_DIMENSIONS = frozenset({
     "omission", "ambiguity", "inconsistency", "incorrect-fact",
     "missing-population", "deletion-first",
@@ -204,7 +204,11 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
 
 
 def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = None) -> str | None:
-    """Read an explicit outside selection from the committed review inputs."""
+    """Read an explicit outside selection from the committed review inputs.
+
+    The last selection line in the owning section governs. When it names an
+    unknown reviewer, raise `UsageError` instead of reading no selection.
+    """
     head = head_sha or git_maybe(repo, "rev-parse", "HEAD")
     if not head:
         return None
@@ -215,23 +219,29 @@ def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = N
                 continue
             matches = [match.group(1) for line in lines if (match := re.fullmatch(
                 r"(?:(?:-|[0-9]+\.)[ \t]+)?user-decided — second-vendor "
-                r"selection-confirmed: (claude|codex|gemini|none)[ \t]*", line,
+                r"selection-confirmed: (\S+)[ \t]*", line,
             ))]
             return matches[-1] if matches else None
         return None
 
-    plan = git_maybe(repo, "show", f"{head}:docs/loom/{change_id}/plan.md") or ""
-    selected = selection_in(plan, "Risks")
-    if selected is None:
-        intent = git_maybe(repo, "show", f"{head}:docs/loom/intent/{change_id}.md") or ""
-        selected = selection_in(intent, "Constraints")
-    if selected is not None:
-        return None if selected == "none" else _OUTSIDE_FAMILIES[selected]
+    for path, section in ((f"docs/loom/{change_id}/plan.md", "Risks"),
+                          (f"docs/loom/intent/{change_id}.md", "Constraints")):
+        selected = selection_in(git_maybe(repo, "show", f"{head}:{path}") or "", section)
+        if selected is None:
+            continue
+        if selected == "none":
+            return None
+        if selected not in _FAMILY_BY_NAME:
+            raise UsageError(
+                f"{path} selects an unknown outside reviewer {selected!r} under {section}. "
+                f"Use one of: {', '.join(sorted(_FAMILY_BY_NAME))}; or none if the user "
+                "cancelled the outside review.")
+        return _FAMILY_BY_NAME[selected]
     defaults = git_maybe(repo, "show", f"{head}:docs/loom/KICKOFF-DEFAULTS.md") or ""
     match = re.search(
-        r"(?m)^- second-vendor:\s*(claude|codex|gemini)(?:\s+—|\s*$)", defaults,
+        rf"(?m)^- second-vendor:\s*({'|'.join(_FAMILY_BY_NAME)})(?:\s+—|\s*$)", defaults,
     )
-    return _OUTSIDE_FAMILIES[match.group(1)] if match else None
+    return _FAMILY_BY_NAME[match.group(1)] if match else None
 
 
 def _from_family(verdicts: list[dict], family: str) -> list[dict]:
