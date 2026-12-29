@@ -81,9 +81,9 @@ are named for, on each row listed with it.
    full raw output and the commit measured. Check that it supports the row and
    that no change between that commit and the tested HEAD could affect the
    result, then run the measurement once yourself in the clean copy. Your run
-   agrees when its result lies between the lowest and highest recorded results
-   or, if outside them, when making every recorded result worse by that gap would
-   not change the row's verdict. Then the record and your run together settle the
+   agrees only when both hold: its result is at most 10% below the lowest or above
+   the highest recorded result, and making every recorded result worse by that gap
+   would not change the row's verdict. Then the record and your run together settle the
    row. If anything is missing, out of date or in doubt, or your run does not
    agree, do the whole measurement again.
 

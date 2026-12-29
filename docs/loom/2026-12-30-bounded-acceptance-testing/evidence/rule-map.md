@@ -13,8 +13,12 @@ numbered steps, "Given" is "What you are given" and "Write" is "What you write".
 `loom-code/skills/closing-review/references/acceptance-test-report.md`; its
 sections are named by heading, and "Intro" is the text before the report block.
 
-`wc -w`: Tester 1,315 to 1,376, Template 1,025 to 842, together 2,340 to 2,218,
-with the added rules included.
+"Acceptance" and "Fixes" are `acceptance.md` and `fixes.md` in
+`loom-code/skills/closing-review/references/`; "Closing" is
+`loom-code/skills/closing-review/SKILL.md`.
+
+`wc -w`: Tester 1,315 to 1,380, Template 1,025 to 842, Acceptance and Fixes
+1,039 to 938, together 3,379 to 3,160, with the added rules included.
 
 ## acceptance-tester.md
 
@@ -143,8 +147,73 @@ with the added rules included.
 | A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run | Template table note |
 | A5 | In a split, the reply carries the sample counts | Tester Write |
 | A6 | After a failed sample is fixed, check all items for that class of error, then judge the same number of unsampled items, or all that remain | Tester S3 |
-| A7 | A measurement record may settle a row together with one new run, under stated conditions, with a definition of agreement; otherwise measure in full | Tester S4 "When a row needs a long or repeated measurement" |
+| A7 | A measurement record may settle a row together with one new run, under stated conditions; the runs agree only when the new result is at most 10% outside the recorded range and a gap that size would not change the verdict; otherwise measure in full | Tester S4 "When a row needs a long or repeated measurement" |
 | A8 | An older problem this change makes worse, more frequent or newly relevant to its result goes in `findings` with its present severity | Tester Write; Template older-problems section |
 | A9 | An implementer who takes such a measurement saves its command, full raw output and measured commit in the change's `evidence/` folder | `loom-code/agents/implementer.md`, Role contract 3 |
+| A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows, commit the updated report | Acceptance "Fix before review" |
+| A11 | Such a round uses no review round; after two, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
+| A12 | A `nit` starts no fix; a finding may be dismissed or left unfixed with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review" |
+| A13 | A `partly` or `not verified` row no fix can settle is re-tested if that could settle it; otherwise it keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review" |
+| A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
+| A15 | Before the reviewers resume after a fix, the same rule applies to what the re-test finds | Fixes, third paragraph |
 
 ## acceptance.md and fixes.md
+
+| # | original rule | original place | now | where it is now, or why it was removed |
+|---|---|---|---|---|
+| 108 | Run acceptance testing on every change, except for the user's recorded skip and the checker's narrow-change rule | acceptance, first paragraph | kept | Acceptance "Decide" |
+| 109 | Never omit it on your own judgement, even when tests already cover every line | acceptance, first paragraph | merged | Acceptance "Decide", "every change, with two exceptions"; Closing §1, "skip a step only when the user tells you to" |
+| 110 | Ask the checker about the narrow-change rule unless the skip is recorded or a report is committed | acceptance, checker paragraph | kept | Acceptance "Decide" |
+| 111 | The input JSON, its place outside the repository, the command, and reading only the listed results | acceptance, checker paragraph | kept | Acceptance "Decide" |
+| 112 | `finalize.acceptance` listed: run testing | acceptance, checker list | kept | Acceptance "Decide" |
+| 113 | `finalize.delta` or `finalize.digest` listed, cannot run, or skipped: run testing | acceptance, checker list | kept | Acceptance "Decide". The reason (exemption is unproven) was removed as explanation |
+| 114 | None listed: no report is required, go to §4 | acceptance, checker list | reworded | Acceptance "Decide", "go to §4" |
+| 115 | On every dispatch, tell the tester whether `package-tests` or `finalize-review` is skipped | acceptance, dispatch inputs | kept | Acceptance "Dispatch", last paragraph |
+| 116 | Hand over every dismissed finding of severity `important` or worse | acceptance, dispatch inputs | kept | Same paragraph, now with the reason, as Tester Given asks |
+| 117 | After a fix, also pass the earlier report and evidence paths and the fix's commit range | acceptance, dispatch inputs | kept | Same paragraph |
+| 118 | The tester's steps 3 and 4 govern what is re-tested and how a row is tried | acceptance, dispatch inputs | removed | A pointer; Tester S3 and S4 state the rules |
+| 119 | Start testing while Build's package suite still runs | acceptance, suite paragraph | kept | Acceptance "Dispatch", first paragraph |
+| 120 | Until the suite ends, write nothing in the worktree, commit nothing, do not move HEAD; testers get a directory outside the repository | acceptance, suite paragraph | kept | Acceptance "Dispatch", first paragraph |
+| 121 | When the suite passes, place the files at the canonical paths and commit them | acceptance, suite paragraph | kept | Acceptance "Assemble", second and third paragraphs |
+| 122 | On any other end, return the change to Build, keep the files, and re-test against them after the fix | acceptance, suite paragraph | reworded | Acceptance "Assemble", second paragraph; the kept files are the earlier report and evidence that "Dispatch" passes on |
+| 123 | Re-test in the same way when a later trunk sync changes the content | acceptance, suite paragraph | kept | Acceptance "Assemble", second paragraph |
+| 124 | Settle the split and the shared operations before any dispatch | acceptance, split paragraph | kept | Acceptance "Dispatch" |
+| 125 | Independent lines: split by default across parallel fresh-context testers in the same turn | acceptance, split paragraph | kept | Acceptance "Dispatch" |
+| 126 | A per-line tester returns its results or writes a separate temporary file, never the two canonical files | acceptance, split paragraph | kept | Acceptance "Dispatch" |
+| 127 | For a shared operation, name one tester, give it every row that needs it, and count it as assigned to each | acceptance, shared-operation paragraph | kept | Acceptance "Dispatch" |
+| 128 | That tester judges its own rows whole and returns an entry for each other row, judged only on what the row expects from the operation | acceptance, shared-operation paragraph | kept | Acceptance "Dispatch" |
+| 129 | Tell the other testers which operation to leave out | acceptance, shared-operation paragraph | kept | Acceptance "Dispatch" |
+| 130 | Dispatch the tester fresh-context, never an agent that touched the change, with the report format | acceptance, dispatch paragraph | kept | Acceptance "Dispatch" |
+| 131 | A tester that is not one of a split writes the report and evidence itself | acceptance, dispatch paragraph | merged | Tester S5 and Write |
+| 132 | Only one assembler, a fresh-context tester or the orchestrator, writes the two canonical files | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
+| 133 | An assembling orchestrator copies verdicts and evidence verbatim | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
+| 134 | Exception: a row with several entries takes the lowest verdict, in the given order, and keeps all evidence | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
+| 135 | No entry and no word that nothing was left: `not verified`, unless another entry is `fails` | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
+| 136 | Commit the report and evidence before `finalize-review`, which reads the tested commit from the "Tried on" line | acceptance, commit paragraph | reworded | Acceptance "Assemble", third paragraph; Closing §3 puts the commit before the first reviewers, which is earlier |
+| 137 | Later valid edits to the report or directly under `evidence/` keep the digest; files in subdirectories change it | acceptance, commit paragraph | kept | Acceptance "Assemble", third paragraph. The example (probe programs) was removed |
+| 138 | Complete the report once the reviewers have returned | acceptance, completion paragraph | kept | Acceptance "After review" |
+| 139 | Do so before the final review input or, with finalization skipped, before Ship | acceptance, completion paragraph | merged | `finalization.md`, "For the final input, first complete the committed report"; Closing "Handoff" for skipped finalization |
+| 140 | Add each dismissed or unfixed finding of severity `important` or worse, with its reason | acceptance, completion paragraph | kept | Acceptance "After review" |
+| 141 | Add each older defect a reviewer, a tester or Build's adversarial step reported in any round | acceptance, completion paragraph | kept | Acceptance "After review" |
+| 142 | Add each changed program, script or hook that no suite test and no kept adversarial case runs | acceptance, completion paragraph | kept | Acceptance "After review" |
+| 143 | Find those files by reading the tests, without a coverage tool, also when `package-tests` is `none` or skipped | acceptance, completion paragraph | reworded | Acceptance "After review", "even when no suite runs" |
+| 144 | Those files do not block the change | acceptance, completion paragraph | kept | Acceptance "After review" |
+| 145 | Commit that edit; it changes no Acceptance verdict | acceptance, completion paragraph | kept | Acceptance "After review" |
+| 146 | With no report, tell the user the same items in the conversation before Ship, in plain words | acceptance, completion paragraph | kept | Acceptance "After review" |
+| 147 | `acceptance-test` skipped: tell the user before Ship every step skipped by instruction, from the committed lines, by what it would have done | acceptance, last paragraph | kept | Acceptance "After review" |
+| 148 | Do not describe a skipped step by its record id | acceptance, last paragraph | merged | Same sentence, "what each ... step would have done, in plain words" |
+| 149 | Fix the findings of one round together, once | fixes, first paragraph | kept | Fixes, first paragraph |
+| 150 | Before any fix, collect every fatal or important finding all the reviewers returned on the content they read | fixes, first paragraph | kept | Fixes, first paragraph |
+| 151 | Collect the acceptance testing's findings and the committed report with them | fixes, first paragraph | reworded | Changed by A10 and A15: Acceptance "Fix before review" collects them before dispatch; after a fix they join the round, Fixes, third paragraph |
+| 152 | A `nit` stays in the review record, outside the fix round | fixes, first paragraph | kept | Fixes, first paragraph; Acceptance "Fix before review" for the tester's |
+| 153 | Findings of one defect class, named from the findings' words, go as one hand-off naming every instance; others separately | fixes, second paragraph | kept | Fixes, second paragraph; Acceptance "Fix before review" links to it |
+| 154 | All hand-offs go in the same fix round, before the reviewers resume | fixes, second paragraph | merged | Fixes, first paragraph, "Fix them together, once"; third paragraph, "Before the reviewers resume" |
+| 155 | All the same reviewers then confirm at the same time | fixes, second paragraph | kept | Fixes, third paragraph |
+| 156 | A passing verdict does not settle its important finding; take one of two ways | fixes, lone-finding section | kept | Fixes, same section |
+| 157 | Default: fix it through Build, within the episode's rounds | fixes, lone-finding section | kept | Fixes, same section |
+| 158 | Or leave it unfixed with the reason in the report, only when the fix costs more than the harm, is outside the confirmed scope, or the finding is rebutted and still held | fixes, lone-finding section | kept | Fixes, same section |
+| 159 | A rebutted finding still held counts as left unfixed; the rebuttal is the reason | fixes, lone-finding section | kept | Fixes, same section |
+| 160 | Give the same text as `unfixed` | fixes, lone-finding section | merged | `finalization.md`, "the reason copied word for word from that report" |
+| 161 | Writing the reason needs no new round | fixes, lone-finding section | merged | `convergence.md`, "publication-only edits do not change it"; `refusal.md`, first paragraph |
+| 162 | No report because of the narrow-change rule: run §3 first to produce one | fixes, last paragraph | kept | Fixes, last paragraph |
+| 163 | Acceptance testing skipped by the user: fix the finding, since no report can hold a reason | fixes, last paragraph | kept | Fixes, last paragraph. The reason was removed as explanation |
