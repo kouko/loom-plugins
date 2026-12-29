@@ -37,6 +37,7 @@ FINALIZATION = CHECKER.parents[1] / "skills/closing-review/references/finalizati
 
 REASON = "Left for later: the guide is a stub until the release."
 HIDDEN = "A reason the user never sees."
+CJK_REASON = "指南還是草稿，等到發行時再修。"
 
 
 def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str,
@@ -51,13 +52,14 @@ def run(repo: Path, tmp_path: Path, verdicts: list, *flags: str,
 
 
 def report_reason(repo: Path) -> None:
-    """Commit an acceptance report, tried at HEAD, that carries REASON across two lines
-    and HIDDEN only inside a comment that never closes."""
+    """Commit an acceptance report, tried at HEAD, that carries REASON and CJK_REASON
+    across two lines each and HIDDEN only inside a comment that never closes."""
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     tried = re.sub(r"at [0-9a-f]{7}\.", f"at {git(repo, 'rev-parse', 'HEAD')[:7]}.",
                    report.read_text(encoding="utf-8"))
     report.write_text(f"{tried}\n<!-- closed -->\n"
-                      f"- {REASON.replace(' stub ', ' stub' + chr(10) + '  ')}\n<!--\n{HIDDEN}\n",
+                      f"- {REASON.replace(' stub ', ' stub' + chr(10) + '  ')}\n"
+                      f"- {CJK_REASON.replace('等到', '等到' + chr(10) + '  ')}\n<!--\n{HIDDEN}\n",
                       encoding="utf-8")
     commit_all(repo, "report the reason")
 
@@ -166,19 +168,24 @@ def test_verdict_may_be_stricter_than_its_findings_never_milder(
     (["nit"], {"ann": REASON}, ("unfixed", "'ann'", "no important finding")),
     (["fatal"], {"ann": REASON}, ("not passing: reviewer 'ann'",)),
     (["important", "important"], {"ann": REASON}, ("not passing: reviewer 'ann'",)),
+    ([["important"], ["important"]], {"ann": REASON}, ("reviewer 'ann'",)),
+    (["important"], {"ann": CJK_REASON}, None),
 ], ids=["important-with-reason-in-report-finalizes", "important-without-reason-refused",
         "reason-absent-from-report-refused", "reason-in-comment-refused", "blank-reason",
         "non-string-reason", "not-an-object", "unknown-reviewer", "leftover-reason",
-        "fatal-refused-despite-reason", "two-important-refused-despite-reason"])
+        "fatal-refused-despite-reason", "two-important-refused-despite-reason",
+        "same-reviewer-two-rows-one-reason-refused", "wrapped-cjk-reason-finalizes"])
 def test_lone_important_finding_needs_its_reason_in_the_report(
-    tmp_path: Path, severities: list[str], unfixed: object, reasons: tuple[str, ...] | None,
+    tmp_path: Path, severities: list, unfixed: object, reasons: tuple[str, ...] | None,
 ) -> None:
     repo = make_reported_repo(tmp_path)
     report_reason(repo)
-    overall = ("PASS_WITH_NOTES" if severities in (["important"], ["nit"]) else "NEEDS_REVISION")
+    rows = severities if isinstance(severities[0], list) else [severities]
+    overall = "PASS_WITH_NOTES" if rows[0] in (["important"], ["nit"]) else "NEEDS_REVISION"
     result = run(repo, tmp_path, [verdict(
         repo, verdict=overall, dimension_scores=dict(DOCS_SCORES, omission=overall),
-        findings=[finding(severity) for severity in severities])], unfixed=unfixed)
+        findings=[finding(severity, f"docs/guide.md:{line}") for severity in row],
+    ) for line, row in enumerate(rows, 1)], unfixed=unfixed)
     if reasons:
         refused(repo, result, *reasons)
     else:
