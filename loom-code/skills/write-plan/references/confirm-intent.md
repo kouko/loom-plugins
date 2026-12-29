@@ -57,7 +57,14 @@ result behaves, every branch with its condition, result and reason (a Mermaid
 `flowchart` for a loop or two or more levels of decision), and the expected
 file list, and the author pass keeps all of these;
 Acceptance holds each observable delivery outcome, not value, complete
-scenarios, UI placement, state transitions, test steps, or implementation;
+scenarios, UI placement, state transitions, test steps, or implementation.
+When one Acceptance line covers many items of the same kind, the line itself
+says what a program checks on every item and, for judgement a program cannot
+make, how many items are sampled. This states the agreed scope, not a test step.
+Choose the number for each change, and show the scope in the confirmation
+message so the user confirms it with the intent. Never sample when the line
+concerns money, deleting or rewriting existing data, or permissions: everything
+is checked. A line that states no sample is checked in full.
 Constraints are already fixed; product Value case gives beneficiary, urgency,
 and GO/NO-GO, while an engineering intent omits obvious value;
 Out of scope names excluded capability; Open questions contains only unresolved
