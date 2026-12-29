@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.135.0] — 2026-12-29 — Align agy hooks to 1.6.4 (read_file, systemMessage, Stop delivery check)
+
+- Aligned Antigravity CLI hooks to agy 1.6.4: updated tool name to `read_file`, switched hook injection to `systemMessage`, and updated the `Stop` delivery check.
+
 ## [3.134.3] — 2026-12-28 — Tests no longer fail because of your environment or ordinary edits
 
 - Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings. Before, an inherited `GIT_DIR` let tests commit into another of your repositories while still passing.
