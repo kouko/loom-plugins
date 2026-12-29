@@ -950,7 +950,7 @@ def test_external_dispatch_gate_integrates_runner_verdict_and_attestation(tmp_pa
     verdicts[1]["dimension_scores"]["omission"] = "NEEDS_REVISION"
     review_input.write_text(json.dumps({"verdicts": verdicts, "findings": [],
                                         "adversarial": []}), encoding="utf-8")
-    assert any("overall verdict" in reason for _, reason in
+    assert any("NEEDS_REVISION dimension score without a non-nit finding" in reason for _, reason in
                finalize._finalize(repo, CHANGE, ["--input", str(review_input)], StringIO()))
     verdicts[1]["dimension_scores"]["omission"] = "PASS"
     for severities in (("fatal",), ("important", "important")):
