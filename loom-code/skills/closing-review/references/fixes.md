@@ -5,7 +5,7 @@ that all the reviewers returned on the content they just read. Fix them
 together, once. A `nit` stays in the review record, outside the fix round.
 [§3](acceptance.md) already settled earlier acceptance problems.
 
-Findings sharing a defect class, named in their own words, go to Build as one
+Findings that share a defect class, named in their own words, go to Build as one
 hand-off naming every instance; others go separately.
 
 Before the reviewers resume, §3 applies again: problems its re-test finds join

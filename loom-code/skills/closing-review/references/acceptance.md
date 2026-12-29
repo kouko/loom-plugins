@@ -58,9 +58,10 @@ When the suite passes, place the files at those paths and commit. On any other
 end, keep them, return the change to Build with any problems testing found, and
 re-test after the fix. Also re-test when a trunk sync changes the content.
 
-Commit both files; `finalize-review` reads the tested commit from the
-`Tried on ... at <sha>` line. Later valid edits to the report or directly under
-`evidence/` keep the functional digest; files in its subdirectories change it.
+Commit the report and its evidence before `finalize-review`, which reads the
+tested commit from the `Tried on ... at <sha>` line. Later valid edits to the
+report or directly under `evidence/` keep the functional digest; files in its
+subdirectories change it.
 
 ### Fix before review
 
