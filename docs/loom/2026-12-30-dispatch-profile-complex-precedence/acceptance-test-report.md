@@ -1,6 +1,6 @@
 # 讓 dispatch_profile 任務分類的 complex 風險優先於 mechanical — 試用結果
 
-Tried on 2026-12-30, in a clean copy of the project at fece4d171. How I tried
+Tried on 2026-12-30, in a clean copy of the project at 36dbf9403. How I tried
 each line and what came back: `docs/loom/2026-12-30-dispatch-profile-complex-precedence/evidence/acceptance-test-evidence.md`.
 
 ## 你要求的項目，逐條確認
