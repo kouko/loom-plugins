@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 
 
 CONTEXTUAL_PR_HEADINGS = (
@@ -57,12 +58,11 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
     `Adversarial outcome: no program — <reason>` under `## Verification`;
     any level-1 or level-2 ATX heading ends that section."""
     visible: set[str] = set()
-    for heading, lines in _body_sections(body, strip_comments=True)[0]:
-        if heading != "Verification":
-            continue
-        for line in lines:
-            if re.match(r"^ {0,3}#{1,2}(?:[ \t]|$)", line):
-                break
+    in_verification = False
+    for line, level in _read_lines(body, strip_comments=True):
+        if level in (1, 2):
+            in_verification = line == "## Verification"
+        elif in_verification:
             visible.add(line.strip())
     for reason in reasons:
         line = f"{NO_PROGRAM_LABEL} {reason}"
@@ -76,29 +76,91 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
 # Read left to right as CommonMark does: an escaped backtick opens nothing,
 # and a code span closes at the next backtick run of the same length. Only a
 # span closed on its own line is recognised; one across lines needs state
-# carried between lines.
-_COMMENT_OR_CODE = re.compile(
-    r"\\[\\`]|(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|`+|(?P<comment><!--)"
+# carried between lines, and so does a tag inside a paragraph.
+_HTML_OR_CODE = re.compile(
+    r"\\[\\`]|(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|`+|(?P<html><[A-Za-z/!?])"
 )
+# A line that may start an HTML block, also inside a list item or a quote.
+# Any tag counts, so an autolink or `<placeholder>` does too. A comment does
+# not: its block ends with it.
+_RAW_TAG = r"(?:pre|script|style|textarea)"
+_HTML_BLOCK = re.compile(
+    r"(?: {0,3}|(?P<nested>(?:[ \t>*+-]|\d+[.)])*))"
+    rf"<(?:(?P<raw>{_RAW_TAG})(?![\w-])|[A-Za-z/?]|!(?!--))",
+    re.IGNORECASE,
+)
+_RAW_TAG_END = re.compile(rf"</{_RAW_TAG}>", re.IGNORECASE)
+_FENCE = re.compile(r" {0,3}(`{3,}(?!.*`)|~{3,})(.*)$")
+_HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]|$)")
 
 
-def _visible_part(line: str, in_comment: bool) -> tuple[str, bool]:
+def _visible_part(line: str, in_comment: bool, in_html: bool) -> tuple[str, bool]:
     """The line with HTML comment text removed, and whether a comment is
-    still open at its end. A comment opener inside inline code is text."""
+    still open at its end. A comment opener inside inline code is text, but
+    from the first HTML on the line onward backticks are not trusted to be
+    code: hiding too much refuses a body, hiding too little accepts one."""
     visible = ""
     while line:
         if in_comment:
             end = line.find("-->")
             if end < 0:
                 return visible, True
-            line, in_comment = line[end + 3:], False
+            line, in_comment, in_html = line[end + 3:], False, True
         else:
-            start = next((token.start() for token in _COMMENT_OR_CODE.finditer(line)
-                          if token["comment"]), -1)
+            html = 0 if in_html else next(
+                (token.start() for token in _HTML_OR_CODE.finditer(line) if token["html"]),
+                len(line))
+            start = line.find("<!--", html)
             if start < 0:
                 return visible + line, False
             visible, line, in_comment = visible + line[:start], line[start + 4:], True
     return visible, in_comment
+
+
+def _read_lines(body: str, strip_comments: bool) -> Iterator[tuple[str, int]]:
+    """Every line outside fenced code with its ATX heading level, 0 for text;
+    with `strip_comments`, HTML comments are removed from the line.
+
+    The one place that decides what a line is, from the line as written and
+    the lines before it. A caller must not decide again from the returned
+    text: a removed comment no longer shows there.
+
+    Known limits: an HTML block opened by `<?`, `<!X` or `<![CDATA[` is
+    followed only to a blank line, and a heading or fence inside an HTML block
+    other than a raw tag still counts as one."""
+    fence = ""
+    in_comment = in_html = in_raw_tag = nested = False
+    for line in body.splitlines():
+        marker = _FENCE.match(line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        level = 0
+        if nested and line[:1].strip(" \t>"):  # the list item or quote ended
+            in_html = in_raw_tag = nested = False
+        hidden = in_comment or in_raw_tag
+        if strip_comments:
+            block = None if in_comment else _HTML_BLOCK.match(line)
+            if block:
+                nested = nested if in_html else block["nested"] is not None
+                in_raw_tag = in_raw_tag or bool(block["raw"])
+            in_html = in_raw_tag or bool(line.strip() and (in_html or block))
+            in_raw_tag = in_raw_tag and not _RAW_TAG_END.search(line)
+        # No fence or heading starts on a line a comment begins or covers, nor
+        # inside a raw tag such as `<pre>`. A comment opener after a fence is
+        # fence text; in an HTML block it may also open a comment that outlasts it.
+        if not hidden:
+            if marker:
+                if in_html:
+                    in_comment = _visible_part(line, False, True)[1]
+                fence = marker[1]
+                continue
+            heading = _HEADING.match(line)
+            level = len(heading[1]) if heading else 0
+        if strip_comments:
+            line, in_comment = _visible_part(line, in_comment, in_html)
+        yield line, level
 
 
 def _body_sections(
@@ -108,32 +170,10 @@ def _body_sections(
     `strip_comments`, HTML comments outside fenced code are removed first."""
     sections: list[tuple[str, list[str]]] = []
     outside_fences: list[str] = []
-    fence: tuple[str, int] | None = None
-    in_comment = False
-    for line in body.splitlines():
-        # A fence is read from the line as written, so a comment opener after
-        # it is fence text, and none starts on a line a comment begins or
-        # covers. A backtick after the opening run makes the line inline code.
-        marker = None if in_comment else re.match(
-            r"^ {0,3}(`{3,}(?!.*`)|~{3,})(.*)$", line)
-        # Nor does a heading start on such a line, whatever follows the comment.
-        opens_heading = not in_comment and line.startswith("## ")
-        if strip_comments and fence is None and marker is None:
-            line, in_comment = _visible_part(line, in_comment)
-        if marker and fence is None:
-            token = marker.group(1)
-            fence = (token[0], len(token))
-            continue
-        if marker and fence is not None:
-            token, suffix = marker.group(1), marker.group(2)
-            if token[0] == fence[0] and len(token) >= fence[1] and not suffix.strip():
-                fence = None
-            continue
-        if fence is not None:
-            continue
+    for line, level in _read_lines(body, strip_comments):
         outside_fences.append(line)
-        heading = re.fullmatch(r"## ([^#\n].*)", line)
-        if heading and opens_heading:
+        heading = re.fullmatch(r"## ([^#\n].*)", line) if level == 2 else None
+        if heading:
             sections.append((heading.group(1), []))
         elif sections:
             sections[-1][1].append(line)

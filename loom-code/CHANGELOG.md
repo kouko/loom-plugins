@@ -7,8 +7,8 @@
 - The acceptance test report has a new section naming changed code that no automated test runs. Without a report, you are told in the conversation. This does not block the change, and it is judged by reading the tests, not measured.
 - When the agent rebuts a review finding but the reviewer still holds it, the rules now say what to do: the finding counts as left unfixed, and the rebuttal is written as the reason in the report and in the review input's `unfixed` field.
 - The contract's list of report contents now includes the sections for older problems and for changed code that no test runs, matching the report template.
-- The checker no longer stops reading a PR body or plan at a `<!--` inside inline code, or at a line that starts with three backticks but is only inline code. Before, a correct PR body could be refused and a chosen outside reviewer ignored without notice. Inline code that spans several lines is still not recognised.
-- A heading directly after a comment on the same line no longer counts as a heading, as in Markdown.
+- The checker no longer stops reading a PR body or plan at a `<!--` inside inline code, or at a line that starts with three backticks but is only inline code. Before, a correct PR body could be refused and a chosen outside reviewer ignored without notice. Inline code that spans several lines is still not recognised. After an HTML tag, a `<placeholder>` or a comment on the same line, and on the later lines of an HTML block, a `<!--` still opens a comment even between backticks.
+- A heading directly after a comment on the same line, or inside a `<pre>`, `<script>`, `<style>` or `<textarea>` block, no longer counts as a heading, as in Markdown.
 - An outside reviewer can be recorded as `openai`, `google` or `anthropic`, with the same effect as `codex`, `gemini` or `claude`. If the selection that applies in the plan or intent is any other single word, the checker refuses it and lists the names you can use; before, it was silently treated as no selection. `none` still cancels the outside review.
 
 ## [3.137.0] — 2026-12-29 — A known review problem can no longer be merged without being fixed or explained

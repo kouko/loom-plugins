@@ -521,17 +521,13 @@ def test_fenced_intent_constraints_do_not_select_outside_reviewer(tmp_path: Path
     assert reviewers.selected_outside_family(repo, CHANGE) is None
 
 
-@pytest.mark.parametrize("inline", [
-    "1. The reader stopped at `<!--` in code.",
-    "```x``` is inline, not a fence.",
-])
-def test_selection_after_inline_marker_counts(tmp_path: Path, inline: str) -> None:
+def test_selection_after_inline_marker_counts(tmp_path: Path) -> None:
     repo = repo_with_content(tmp_path)
     git(repo, "switch", "-q", "-c", "feature")
     plan = repo / f"docs/loom/{CHANGE}/plan.md"
     plan.parent.mkdir(parents=True, exist_ok=True)
     plan.write_text(
-        f"## Risks\n{inline}\n"
+        "## Risks\n1. The reader stopped at `<!--` in code.\n"
         "2. user-decided — second-vendor selection-confirmed: codex\n",
         encoding="utf-8",
     )

@@ -544,13 +544,17 @@ def test_contextual_body_gate_ignores_headings_inside_html_comments() -> None:
 @pytest.mark.parametrize("opening", [
     r"An escaped \` leaves <!-- a comment \` open",
     "Unequal `` runs <!-- leave a comment ` open",
-    "After `code` <!-- a comment opens",
+    "After `code` <!-- a comment opens before `more`",
+    "<!-- x --> `<!--`",
     "<summary>HTML reads `<!--` as a comment</summary>",
+    "<div>\nLater lines of a block read `<!--` alike",
+    "<pre>\n\nA blank line does not end it: `<!--` </pre>",
+    "<pre>",
+    "<div>\n~~~ <!--\n~~~",
     "~~~text `tilde` fence",
-    "```text",
 ])
 def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
-    closing = {"~": "~~~", "`": "```"}.get(opening[0], "-->")
+    closing = "~~~" if opening[0] == "~" else "-->"
     body = contextual_body().replace("## Scope\n", f"{opening}\n## Scope\n").replace(
         "## Decisions\n", f"{closing}\n## Decisions\n")
 
@@ -558,10 +562,10 @@ def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
 
 
 @pytest.mark.parametrize("inline", [
-    "The reader stopped at `<!--` in code.",
+    "<pre>ends here</pre>\n\nThe reader stopped at `<!--` in code.",
     "The reader stopped at `` a ` <!-- `` in code.",
     "```<!--``` is inline, not a fence.",
-    "```x``` is inline, not a fence.",
+    "- <pre>\n\nPast the list item, `<!--` is code again.",
     "`<!--` hides everything up to `-->`",
     "A real fence follows.\n\n```html <!--\nx\n```",
     "<!-- note -->``` after a comment opens no fence",
