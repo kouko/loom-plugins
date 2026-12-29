@@ -40,6 +40,10 @@ and branch base. Preserve unrelated and untracked work. Work only on scoped path
 
 When the user changes requirements during implementation, the main agent must
 obtain renewed intent confirmation before implementing the changed requirements.
+After the user confirms, the main agent must commit the updated intent on its
+own, as the commit's only file, with the subject
+`docs(loom): intent <change-id> confirmed`; the finalizer recognises the
+confirmation by that subject.
 The main agent must record the substantive difference, affected obligations and
 task-continuity rationale in the retained spec, plan and evidence, updating
 affected design and tasks before continuing (or intent Constraints when those

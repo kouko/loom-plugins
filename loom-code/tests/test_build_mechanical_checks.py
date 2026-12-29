@@ -327,6 +327,18 @@ def test_adversary_return_format_names_its_fields() -> None:
     assert re.search(r"^findings: \[\{severity: ", block, re.M), block
 
 
+def test_changed_intent_is_committed_alone_under_the_confirmed_subject() -> None:
+    paragraph = " ".join(
+        BUILD.split("When the user changes requirements during implementation", 1)[1].split("\n\n", 1)[0].split()
+    )
+    rule = (
+        "must commit", "the updated intent on its own", "After the user confirms",
+        "only file", "`docs(loom): intent <change-id> confirmed`",
+    )
+    assert affirms(paragraph, *rule), paragraph
+    assert not affirms(paragraph.replace("must commit", "must commit never"), *rule)
+
+
 # --- An important fix is attacked once per fix round ------------------------
 
 _ATTACK_THE_FIX = {
