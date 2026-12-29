@@ -2,7 +2,7 @@
 originator: kouko
 kind: engineering
 needs-design: no — changes internal build and acceptance rules and the checker's text reading; no command, screen or external interface changes
-status: open
+status: confirmed 2026-12-29
 intent_confirmed_sha: 37715b19f469fb4efbd57ab01a464cd13cbb90d9
 publication: automatic — authorized 2026-12-29 by kouko
 
