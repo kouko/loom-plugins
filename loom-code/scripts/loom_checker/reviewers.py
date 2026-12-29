@@ -29,7 +29,7 @@ _VENDOR_NAMES = {"anthropic": {"anthropic", "claude"},
 _FAMILY_BY_NAME = {"agy": "google"} | {
     name: family for family, names in _VENDOR_NAMES.items() for name in names}
 _KICKOFF_DEFAULTS = "docs/loom/KICKOFF-DEFAULTS.md"
-_SECOND_VENDOR = "- second-vendor:"
+_SECOND_VENDOR = re.compile(r"-[ \t]+second-vendor[ \t]*:")
 # Where the value ends: at its reason, its date or a trailing `# comment`.
 _SECOND_VENDOR_END = re.compile(r"\s+(?:—|(?:–|--?|#)(?:\s|$)|\(\d{4}-\d{2}-\d{2}\))")
 _DOC_DIMENSIONS = frozenset({
@@ -215,24 +215,26 @@ def default_outside_family(defaults: str) -> str | None:
     change; None when `second-vendor` is absent, `suggest` or `ask`. Any other
     unusable value raises `UsageError` instead of reading no selection.
 
-    The first unindented `second-vendor` bullet is the setting; an indented
-    one is an example or part of another bullet."""
-    visible = _body_sections(defaults, strip_comments=True)[1]
-    setting = next((line for line in visible if line.startswith(_SECOND_VENDOR)), None)
-    if setting is None:
-        return None
-    value = _SECOND_VENDOR_END.split(setting.removeprefix(_SECOND_VENDOR), maxsplit=1)[0].strip()
-    if value in ("suggest", "ask"):
-        return None
-    if value == "none":
-        raise UsageError(
-            f"`second-vendor: none` in {_KICKOFF_DEFAULTS} was removed; replace it with "
-            "`second-vendor: suggest` for non-blocking, opt-in behavior.")
-    if value not in _FAMILY_BY_NAME:
-        raise UsageError(
-            f"{_KICKOFF_DEFAULTS} sets `second-vendor` to an unknown value {value!r}. "
-            f"Use suggest, ask, or one of: {', '.join(sorted(_FAMILY_BY_NAME))}.")
-    return _FAMILY_BY_NAME[value]
+    Every unindented `second-vendor` bullet is a setting, and the first that
+    names a reviewer governs; an indented one is an example or part of another
+    bullet."""
+    families = []
+    for line in _body_sections(defaults, strip_comments=True)[1]:
+        setting = _SECOND_VENDOR.match(line)
+        if setting is None:
+            continue
+        value = _SECOND_VENDOR_END.split(line[setting.end():], maxsplit=1)[0].strip()
+        if value == "none":
+            raise UsageError(
+                f"`second-vendor: none` in {_KICKOFF_DEFAULTS} was removed; replace it with "
+                "`second-vendor: suggest` for non-blocking, opt-in behavior.")
+        if value in _FAMILY_BY_NAME:
+            families.append(_FAMILY_BY_NAME[value])
+        elif value not in ("suggest", "ask"):
+            raise UsageError(
+                f"{_KICKOFF_DEFAULTS} sets `second-vendor` to an unknown value {value!r}. "
+                f"Use suggest, ask, or one of: {', '.join(sorted(_FAMILY_BY_NAME))}.")
+    return families[0] if families else None
 
 
 def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = None) -> str | None:
