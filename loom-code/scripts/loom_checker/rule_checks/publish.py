@@ -73,9 +73,18 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
     return None
 
 
+# Read left to right as CommonMark does: an escaped backtick opens nothing,
+# and a code span closes at the next backtick run of the same length. Only a
+# span closed on its own line is recognised; one across lines needs state
+# carried between lines.
+_COMMENT_OR_CODE = re.compile(
+    r"\\[\\`]|(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|`+|(?P<comment><!--)"
+)
+
+
 def _visible_part(line: str, in_comment: bool) -> tuple[str, bool]:
     """The line with HTML comment text removed, and whether a comment is
-    still open at its end."""
+    still open at its end. A comment opener inside inline code is text."""
     visible = ""
     while line:
         if in_comment:
@@ -84,7 +93,8 @@ def _visible_part(line: str, in_comment: bool) -> tuple[str, bool]:
                 return visible, True
             line, in_comment = line[end + 3:], False
         else:
-            start = line.find("<!--")
+            start = next((token.start() for token in _COMMENT_OR_CODE.finditer(line)
+                          if token["comment"]), -1)
             if start < 0:
                 return visible + line, False
             visible, line, in_comment = visible + line[:start], line[start + 4:], True
@@ -101,9 +111,13 @@ def _body_sections(
     fence: tuple[str, int] | None = None
     in_comment = False
     for line in body.splitlines():
-        if strip_comments and fence is None:
+        # A fence is read from the line as written, so a comment opener after
+        # it is fence text, and none starts on a line a comment begins or
+        # covers. A backtick after the opening run makes the line inline code.
+        marker = None if in_comment else re.match(
+            r"^ {0,3}(`{3,}(?!.*`)|~{3,})(.*)$", line)
+        if strip_comments and fence is None and marker is None:
             line, in_comment = _visible_part(line, in_comment)
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
         if marker and fence is None:
             token = marker.group(1)
             fence = (token[0], len(token))
@@ -158,7 +172,7 @@ def _structure_fault(sections: list[tuple[str, list[str]]]) -> str | None:
     if fault:
         return fault
     for heading, lines in sections:
-        visible = re.sub(r"<!--.*?-->", " ", "\n".join(lines), flags=re.DOTALL)
+        visible = "\n".join(lines)
         # A link or image renders its text, never its target.
         link_text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", visible)
         if _empty(heading, visible) or _empty(heading, link_text):
@@ -169,22 +183,26 @@ def _structure_fault(sections: list[tuple[str, list[str]]]) -> str | None:
 def validate_contextual_pr_body(body: str) -> str | None:
     """Recompute the structural PR-body floor; semantic truth stays review-owned.
 
-    The body is judged as written and again as rendered (HTML comments
-    removed, links read as their text); either view's fault refuses, so
-    the rendered view only ever tightens the floor."""
-    sections, outside_fences = _body_sections(body)
-    fault = _structure_fault(sections) or _structure_fault(
-        _body_sections(body, strip_comments=True)[0]
+    Headings are judged as written and again as rendered (HTML comments
+    removed), so a commented heading never helps. Emptiness is judged as
+    rendered, with links read as their text. The chain-of-thought claim is
+    looked for in both views: an opener that never closes renders as text
+    but hides the rest of the rendered view."""
+    written, written_lines = _body_sections(body)
+    rendered, rendered_lines = _body_sections(body, strip_comments=True)
+    fault = _heading_fault([heading for heading, _content in written]) or _structure_fault(
+        rendered
     )
     if fault:
         return fault
-    visible_body = re.sub(
-        r"<!--.*?-->", " ", "\n".join(outside_fences), flags=re.DOTALL
+    closed_comments_removed = re.sub(
+        r"<!--.*?-->", " ", "\n".join(written_lines), flags=re.DOTALL
     )
-    if re.search(
-        r"\b(?:private|hidden)(?:\s+or\s+(?:private|hidden))?\s+chain-of-thought\b",
-        visible_body,
-        flags=re.IGNORECASE,
-    ):
-        return "PR body must not claim to expose private or hidden chain-of-thought"
+    for visible_body in ("\n".join(rendered_lines), closed_comments_removed):
+        if re.search(
+            r"\b(?:private|hidden)(?:\s+or\s+(?:private|hidden))?\s+chain-of-thought\b",
+            visible_body,
+            flags=re.IGNORECASE,
+        ):
+            return "PR body must not claim to expose private or hidden chain-of-thought"
     return None

@@ -447,6 +447,9 @@ def test_contextual_body_gate_rejects_malformed_or_unsafe_schema() -> None:
         ),
         "competing": valid + "\n## Memory\nLegacy.\n",
         "hidden-cot": valid.replace(CONTEXT_CONTENT["Context"], "private chain-of-thought", 1),
+        "cot-between-inline-markers": contextual_body(overrides={
+            "Scope": "Real words `<!--` private chain-of-thought `-->` more words"}),
+        "cot-after-unclosed-opener": valid + "<!-- private chain-of-thought\n",
     }
     for name, body in cases.items():
         assert loom_checker.validate_contextual_pr_body(body) is not None, name
@@ -534,6 +537,38 @@ def test_contextual_body_gate_ignores_headings_inside_html_comments() -> None:
         f"<!-- ## Scope\n{CONTEXT_CONTENT['Scope']} -->",
     )
     assert loom_checker.validate_contextual_pr_body(hidden_scope) == 'heading "Scope" is missing'
+    hidden_claim = contextual_body() + "<!--\nprivate chain-of-thought\n-->\n"
+    assert loom_checker.validate_contextual_pr_body(hidden_claim) is None
+
+
+@pytest.mark.parametrize("opening", [
+    r"An escaped \` leaves <!-- a comment \` open",
+    "Unequal `` runs <!-- leave a comment ` open",
+    "After `code` <!-- a comment opens",
+    "~~~text `tilde` fence",
+    "```text",
+])
+def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
+    closing = {"~": "~~~", "`": "```"}.get(opening[0], "-->")
+    body = contextual_body().replace("## Scope\n", f"{opening}\n## Scope\n").replace(
+        "## Decisions\n", f"{closing}\n## Decisions\n")
+
+    assert loom_checker.validate_contextual_pr_body(body) == 'heading "Scope" is missing'
+
+
+@pytest.mark.parametrize("inline", [
+    "The reader stopped at `<!--` in code.",
+    "The reader stopped at `` a ` <!-- `` in code.",
+    "```<!--``` is inline, not a fence.",
+    "```x``` is inline, not a fence.",
+    "`<!--` hides everything up to `-->`",
+    "A real fence follows.\n\n```html <!--\nx\n```",
+    "<!-- note -->``` after a comment opens no fence",
+])
+def test_headings_after_inline_marker_read(inline: str) -> None:
+    body = contextual_body(overrides={"Implementation": inline})
+
+    assert loom_checker.validate_contextual_pr_body(body) is None
 
 
 def test_contextual_body_gate_comment_inside_fence_hides_nothing() -> None:
