@@ -1501,6 +1501,7 @@ def test_fixed_default_without_cancel_requires_outside(
     ("codex — fixed\n<!--\n- second-vendor: gpt — retired\n-->", "openai"),
     ("codex — fixed\n\nTo stop it, write:\n\n    - second-vendor: suggest — reason", "openai"),
     ("codex — the first line governs\n- second-vendor: suggest — later", "openai"),
+    ("suggest — template default\n- second-vendor: codex — our choice", "openai"),
 ])
 def test_fixed_default_reads_the_value_before_its_reason(
     tmp_path: Path, line: str, family: str | None,
