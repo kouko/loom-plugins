@@ -31,3 +31,4 @@ Wave 0 updates the resolver, three byte-identical reference copies, and resolver
 ## Risks
 1. Applying `complex` precedence to all five fields routes even deterministic `changed_consumed_interface` changes to a higher model tier (trade-off disclosed to user).
 2. All three `dispatch-profile.md` copies must remain byte-identical and preserve the last code span in each list intro for `test_dispatch_profile_contract.py`.
+3. user-decided — second-vendor selection-confirmed: openai
