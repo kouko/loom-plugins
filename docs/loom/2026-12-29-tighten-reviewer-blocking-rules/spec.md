@@ -1,5 +1,5 @@
 # Tighten reviewer blocking rules and supply locked test prefix — spec
-intent: 2026-12-29-tighten-reviewer-blocking-rules@8fd9e87438c37751f803c77fa1b5f32ac50f8efe
+intent: 2026-12-29-tighten-reviewer-blocking-rules@2bddc854a21b0597817926d2f6dbb69c68703d5b
 pre-build-review: not-required — clarifies internal reviewer scoring prose, malformed-response handling, packet test-command prefix, and structural verdict check; no user-facing interface or irreversible data
 
 ## Requirements

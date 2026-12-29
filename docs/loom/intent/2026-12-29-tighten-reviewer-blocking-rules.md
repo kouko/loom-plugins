@@ -3,7 +3,7 @@ originator: kouko
 kind: engineering
 needs-design: no — clarifies internal reviewer scoring rules, malformed-output handling, focused test-command dispatch, and structural verdict validation; no user-facing command, screen, or file format changes
 status: confirmed 2026-12-29
-intent_confirmed_sha: 8fd9e87438c37751f803c77fa1b5f32ac50f8efe
+intent_confirmed_sha: 2bddc854a21b0597817926d2f6dbb69c68703d5b
 publication: automatic — authorized 2026-12-29 by kouko
 
 ## Problem
@@ -19,7 +19,7 @@ publication: automatic — authorized 2026-12-29 by kouko
 ## Proposed outcome
 以最小終態修正上述 4 處規則與 4 行結構驗證，**不放寬** `>= 1 fatal` / `>= 2 important` 門檻、**不改變**既有 `reviewer-count` 政策、**不新增**新流程或例外白名單：
 
-1. **移除 2 處散文矛盾**：將 `lenses.md:32-34` 改為對齊既有 `malformed-response` 單次同 reviewer 重試（含 `convergence.md:38-47` 既有重試上限與外部 reviewer 例外）；刪除 `lenses.md:75` 矛盾的 `", so the round sends it back"`，保留 `"at least \`important\`"`。
+1. **移除 2 處散文矛盾**：將 `lenses.md:32-34` 改為對齊既有 `malformed-response` 單次同 reviewer 重試（含 `convergence.md:38-47` 既有重試上限與外部 reviewer 例外）；刪除 `lenses.md` 架構違規列中矛盾的自動退回子句，保留 `"at least \`important\`"`。
 2. **原地收斂 3 條審查判定**：按後果切分 `fatal` vs `important`（`fatal`＝支援路徑上造成錯誤結果、資安漏洞、資料遺失或跳過／遺失保證；`important`＝未觸發 `fatal` 後果且可復原或會被後續檢查攔下的錯誤動作，保留 checker/CI 依賴事實條款）；同一個修法能關閉的同根因合併為 1 條 finding（各 reviewer 內合併並保留最高嚴重度）；保留讀全檔，但初次 diff 型審查只阻塞本次改動引入、惡化、暴露或依賴（或 Acceptance 涵蓋）的缺陷（呼叫 `reviewed_sha` 查證，保留 `plan` 與 fix round 原範圍規則）。
 3. **補齊 checker 結構擋板**：`reviewers.py` 與 `reviewer.md` 規定 `NEEDS_REVISION` 維度分數在該維度必須至少有 1 條非 `nit`（`important` 或 `fatal`）finding，且總結論為 `NEEDS_REVISION` 時 `findings` 必須至少有 1 條非 `nit` finding（`PASS_WITH_NOTES` 仍可無 finding 用於未獨立驗證的項目）。
 4. **packet 補 1 句鎖定測試前綴**：`reviewer-dispatch.md` 規定當專案宣告鎖定環境測試前綴時，將該前綴附於 packet 專供執行改動測試檔（不傳完整套件指令）；唯讀／受限環境無法執行時依既有規則記 `PASS_WITH_NOTES`（不降級已獨立確立的阻塞問題）。

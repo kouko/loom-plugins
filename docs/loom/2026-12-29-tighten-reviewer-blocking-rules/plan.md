@@ -1,6 +1,6 @@
 # Tighten reviewer blocking rules and supply locked test prefix — plan
-intent: 2026-12-29-tighten-reviewer-blocking-rules@8fd9e87438c37751f803c77fa1b5f32ac50f8efe
-spec: docs/loom/2026-12-29-tighten-reviewer-blocking-rules/spec.md@695a35a
+intent: 2026-12-29-tighten-reviewer-blocking-rules@2bddc854a21b0597817926d2f6dbb69c68703d5b
+spec: docs/loom/2026-12-29-tighten-reviewer-blocking-rules/spec.md@552decd
 charter: 1.1
 
 ## Task DAG
@@ -31,3 +31,4 @@ Wave 0 updates the review policy prose and tests, then updates `reviewers.py` an
 1. user-decided — keep existing `>= 1 fatal` / `>= 2 important` thresholds and `reviewer-count` policy (default 2 with existing exceptions).
 2. user-decided — adopt the reshaped minimal end state (non-`nit` backing findings, initial-diff-only base comparison); defer `dispatch_profile.py` precedence to a separate change.
 3. Existing tests checking prose patterns in `lenses.md`, `reviewer.md`, and `reviewer-dispatch.md` (`test_architecture_doc_consumers.py`, `test_reviewer_mechanical_evidence.py`, `controlled_role_dogfood.py`) must remain green.
+4. user-decided — second-vendor selection-confirmed: openai
