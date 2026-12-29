@@ -10,8 +10,7 @@
 - A failed line or an `important` or `fatal` problem found in acceptance testing is fixed and re-tested before any reviewer starts. If something still fails after two fix rounds, or a fix would change what you asked for, the agent stops and tells you. A problem may still be dismissed or left unfixed with the reason in the report; a failed line may not be dismissed.
 - A problem older than the change counts as this change's problem when the change makes it more severe or more frequent, or when it now affects the change's result. Other older problems are still only reported to you.
 - Each Acceptance line now goes to exactly one tester, and lines that need the same operation go to the same one, so it is still done once. Before, one line could be split across testers and its results merged.
-- The rules for the tester and for the agent that arranges testing are rewritten as a few principles and a short flow, with fewer rules to remember. Two details are gone from the report: a line settled by tests no longer adds that the full test suite still runs before the change is accepted, and need not name another line that shares its evidence. The report keeps its sections and columns.
-- New reports no longer use the verdict `partly`: a line is `works`, `not verified` or `fails`, and a line where anything failed is `fails`. Existing reports that say `partly` are still accepted.
+- The rules for the tester and for the agent that arranges testing are rewritten as a few principles and a short flow, with fewer rules to remember. Two details are gone from the report: a line settled by tests no longer adds that the full test suite still runs before the change is accepted, and need not name another line that shares its evidence. The report keeps its sections, columns and verdict words.
 
 ## [3.139.0] — 2026-12-30 — Prioritize complex over mechanical task evidence in dispatch_profile
 

@@ -25,13 +25,13 @@ sections are named by heading, and "Intro" is the text before the report block.
 
 | File | Base | Now |
 |---|---|---|
-| Tester | 1,315 | 871 |
+| Tester | 1,315 | 873 |
 | Template | 1,025 | 843 |
 | Acceptance | 774 | 657 |
 | Fixes | 265 | 204 |
 | Capture | 2,577 | 2,669 |
 | Confirm | 1,697 | 1,789 |
-| Total | 7,653 | 7,033 |
+| Total | 7,653 | 7,035 |
 
 ## acceptance-tester.md
 
@@ -103,7 +103,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 64 | A defect that fails no row and was confirmed at the branch base goes in the older-problems section, not in `findings` | Write | kept | Tester S4; limited by added rule A8 |
 | 65 | In a split, name an older defect in the reply | Write | kept | Tester S3 |
 | 66 | The report stays in the user's language except the words the template fixes in English | Write | kept | Tester S3 |
-| 67 | Return the YAML to the station; in a split, without `report` | Write | kept | Tester S4; the YAML no longer offers `partly` (row 86) |
+| 67 | Return the YAML to the station; in a split, without `report` | Write | kept | Tester S4, YAML unchanged |
 | 68 | A mechanical sweep may be scripted, but count matches and paste the diff | Traps | removed | No harm without it: on a first run or a re-run the tester writes only its evidence and the report (Tester S3) and repairs nothing (P4), so it has no many-file sweep to make. Row 56 therefore holds without this exception |
 
 ## acceptance-test-report.md
@@ -120,14 +120,14 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 76 | Every section is required | Intro | kept | Template Intro |
 | 77 | A section with nothing to say says so in one line | Intro | merged | Template Intro "even with nothing to say", with the "Nothing" line each section gives |
 | 78 | The "Tried on" sentence stays in English, starts its line, reaches the sha on that line, appears once | Intro | kept | Template Intro |
-| 79 | A Verdict cell holds only one of the four English words | Intro | reworded | Template Intro, with three words (row 86) |
+| 79 | A Verdict cell holds only one of the four English words | Intro | kept | Template Intro |
 | 80 | Both are plain text: no backticks, no bold, no translation beside a verdict | Intro | kept | Template Intro |
 | 81 | Everything else, headings and table headers included, is in the user's language | Intro | kept | Template Intro |
 | 82 | The reason for an unfixed important finding is one unbroken plain-text line, the same words as `unfixed` | Intro | kept | Template Intro |
 | 83 | How each line was tried, the commands, output and `file:line` go to the evidence file; the report carries the verdicts | Intro | merged | Template, report block's second sentence; "The evidence file"; Intro's ban on paths |
 | 84 | Report title, "Tried on" sentence, pointer to the evidence file | report block | kept | Template report block |
 | 85 | The table's five columns; the Acceptance line verbatim; one plain sentence for what happened | report block | kept | Template "What you asked for" |
-| 86 | Verdict is one of works, partly, not verified, fails | table note | reworded | Template Intro, without `partly`: no rule in the base or now says when to use it, and the verdict list in Tester S2 always gives one of the other three. The checker still accepts it in existing reports |
+| 86 | Verdict is one of works, partly, not verified, fails | table note | merged | Template Intro |
 | 87 | One row per Acceptance line; for a product change, one more per UI flow in the spec | table note | kept | Template table note |
 | 88 | Re-run cell: a dash on a first run, "re-tested", or "carried over" with a one-line reason | table note | kept | Template table note |
 | 89 | A re-tested row carries no reason | table note | kept | Template table note |
@@ -166,7 +166,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows and the fixed findings, commit the updated report | Acceptance "Fix before review" |
 | A11 | Such a round uses no review round; after two fix rounds, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
 | A12 | A `nit` starts no fix; a finding may be dismissed because evidence shows it is wrong, or left unfixed under the fixes procedure, with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review": a `nit` starts no fix and goes to the review record, and a fix is due for "every failed row" |
-| A13 | A `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. An earlier draft's clause on re-testing such a row was dropped: no harm without it, the user is told either way |
+| A13 | A `partly` or `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. An earlier draft's clause on re-testing such a row was dropped: no harm without it, the user is told either way |
 | A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
 | A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, in at most two fix rounds after that one; if any remains, stop and tell the user | Fixes, third paragraph |
 | A16 | After a fix, the tester also re-tests each fixed finding the station names, even one belonging to no row | Tester "After a fix"; Acceptance "Dispatch" now hands those findings over |

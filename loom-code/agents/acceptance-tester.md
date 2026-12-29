@@ -67,7 +67,7 @@ These decide any case the steps below do not mention.
 
    ```yaml
    report: docs/loom/<change-id>/acceptance-test-report.md
-   acceptance: [{line: 1, result: works | not verified | fails, evidence: "<what>"}]
+   acceptance: [{line: 1, result: works | partly | not verified | fails, evidence: "<what>"}]
    findings: [{severity: fatal | important | nit, anchor: "<where>", text: "<label> (<decoration>): <what>", fix: "<what would close it>"}]
    ```
 

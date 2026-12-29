@@ -11,7 +11,7 @@ nothing to say.
 Two parts stay in the template's English because `finalize-review` reads
 them: the sentence "Tried on <date>, in a clean copy of the project at
 <short sha>.", which starts its own line, reaches the sha on that line and
-appears once, and each Verdict cell, which holds only `works`,
+appears once, and each Verdict cell, which holds only `works`, `partly`,
 `not verified` or `fails`. Write both as plain text: no backticks or bold,
 and no translation beside a verdict. Everything else, headings and table
 headers included, is in the user's language; technical terms stay in English.
@@ -30,7 +30,7 @@ each line and what came back: `docs/loom/<change-id>/evidence/acceptance-test-ev
 | # | What you asked for | Verdict | What happened | Re-run |
 |---|---|---|---|---|
 | 1 | <the intent's first Acceptance line, verbatim> | works | <one plain sentence> | re-tested |
-| 2 | <the second Acceptance line> | not verified | <one plain sentence> | carried over — <one-line reason> |
+| 2 | <the second Acceptance line> | partly | <one plain sentence> | carried over — <one-line reason> |
 
 <One row per Acceptance line; for a product change, one further row per UI
 flow in the spec. "What happened" also says how many items were sampled out of
