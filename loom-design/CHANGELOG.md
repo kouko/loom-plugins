@@ -12,6 +12,11 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.43.0] — 2026-12-30 — You confirm which items are all checked and how many are sampled
+
+- `capture-intent`: when an Acceptance line covers many items of the same kind, the line now says what a program checks on every item and, for judgement a program cannot make, how many items are sampled. The number is chosen for each change, and the confirmation message shows it, so you agree to it with the intent. Before, nothing said whether sampling was allowed, and testers could check hundreds of items one by one.
+- Lines about money, deleting or rewriting existing data, or permissions are never sampled. A line that states no sample is checked in full.
+
 ## [2.42.1] — 2026-12-28 — Tests no longer depend on your environment
 
 - Repository-only: the plugin's tests now ignore your git settings and `GIT_*` variables, `LOOM_CODE_MODE` and zsh settings.
