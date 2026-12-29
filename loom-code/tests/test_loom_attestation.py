@@ -521,17 +521,18 @@ def test_fenced_intent_constraints_do_not_select_outside_reviewer(tmp_path: Path
     assert reviewers.selected_outside_family(repo, CHANGE) is None
 
 
-def test_selection_after_inline_marker_counts(tmp_path: Path) -> None:
+@pytest.mark.parametrize("marker", ["`<!--` in code", "<!-- in a sentence"])
+def test_selection_after_inline_marker_counts(tmp_path: Path, marker: str) -> None:
     repo = repo_with_content(tmp_path)
     git(repo, "switch", "-q", "-c", "feature")
     plan = repo / f"docs/loom/{CHANGE}/plan.md"
     plan.parent.mkdir(parents=True, exist_ok=True)
     plan.write_text(
-        "## Risks\n1. The reader stopped at `<!--` in code.\n"
+        f"## Risks\n1. The reader stopped at {marker}.\n"
         "2. user-decided — second-vendor selection-confirmed: codex\n",
         encoding="utf-8",
     )
-    commit(repo, "selection after inline code")
+    commit(repo, "selection after inline marker")
     assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
 
 
