@@ -1,0 +1,100 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-dispatch-profile-complex-precedence",
+  "content_digest": "90a1ff2bcdc0502544a81db2f6051e7d7e1b04c9",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "fece4d171ec79019f2a3830b73f30a29a7b00776",
+        "ran_at": "2026-12-29T18:45:31.936821+00:00",
+        "content_digest": "90a1ff2bcdc0502544a81db2f6051e7d7e1b04c9"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "All edge-case probes on _classify(), routing, byte-identity, and contract parsing passed with no defect found."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-1",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "48e312560ef9ba219f185b8bf3a71b5a6897d2e2",
+      "review_target_sha": "aa9be9472d432a9bfd61c463dc53961ef3162e01",
+      "dimension_scores": {
+        "security": "PASS — no new input parsing, deserialization, or external surfaces; existing InputError validation on unknown keys and non-boolean values remains intact.",
+        "architecture": "PASS — evaluation order change stays inside _classify() with no new abstractions, modules, or boundary shifts.",
+        "correctness": "PASS — _classify() now checks any(COMPLEX_FIELDS) before all(MECHANICAL_FIELDS), returning 'complex' on mixed evidence and preserving 'mechanical', 'ordinary', and InputError paths; focused test suite ran green (320 passed, 3 skipped).",
+        "naming": "PASS — existing names retained; new test test_complex_evidence_overrides_mechanical_across_tiers clearly states its behavior.",
+        "tests": "PASS — new parametrized test exercises the public entry dispatch_profile.resolve() with all 5 single COMPLEX_FIELDS plus 2 multi-field pairs alongside all MECHANICAL_FIELDS across economy/standard/frontier; test_mechanical_route_computes_each_model_tier is preserved; focused tests ran green (320 passed, 3 skipped).",
+        "refactoring": "PASS — surgical 2-line swap in _classify() and matching doc/test/version updates with no duplication or unnecessary refactoring.",
+        "cross-task-coherence": "PASS — W0-01 (resolver, three byte-identical dispatch-profile.md copies, resolver tests) and W1-01 (loom-code 3.139.0 release metadata sync) match the intent and plan.",
+        "external-surface-grounding": "N/A — no external APIs, SDKs, MCP tools, or CLI flags added or modified.",
+        "principles-conformance": "PASS — minimal, safety-first change matching repo conventions and AGENTS.md versioning rules.",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md in this repo.",
+        "deliberate-simplification": "PASS — no shortcuts taken; all five COMPLEX_FIELDS are evaluated uniformly as decided.",
+        "deletion-first": "PASS — no new abstractions, flags, configs, or forwarding functions added."
+      },
+      "findings": [],
+      "notes": [
+        "Focused test run passed: 320 passed, 3 skipped in 4.27s (test_dispatch_profile_resolver.py, test_dispatch_profile_contract.py, test_dispatch_fallback_inheritance.py, test_write_plan_station_text.py, test_skill_capability_boundaries.py, test_sync_codex_manifests.py).",
+        "Verified release metadata bump to loom-code 3.139.0 across .claude-plugin/plugin.json, CHANGELOG.md, README.md, README.ja.md, README.zh-TW.md, root README.md, and test_write_plan_station_text.py."
+      ]
+    },
+    {
+      "reviewer": "reviewer-2",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "48e312560ef9ba219f185b8bf3a71b5a6897d2e2",
+      "review_target_sha": "aa9be9472d432a9bfd61c463dc53961ef3162e01",
+      "dimension_scores": {
+        "security": "PASS — no new attack surface, trust boundary, or input parsing changes; InputError validation remains intact before precedence checks.",
+        "architecture": "PASS — evaluation order change is localized to _classify() with no new coupling or abstractions.",
+        "correctness": "PASS — COMPLEX_FIELDS are evaluated before MECHANICAL_FIELDS; mixed-evidence cases route to complex across economy/standard/frontier, while pure mechanical, ordinary, and error paths remain unchanged.",
+        "naming": "PASS — new parametrized test name test_complex_evidence_overrides_mechanical_across_tiers is clear and follows existing resolver test style.",
+        "tests": "PASS — focused suite passed (320 passed, 3 skipped in 4.14s); new test covers all 5 individual complex fields and 2 pairs combined with all 3 mechanical fields across 3 tiers.",
+        "refactoring": "PASS — minimal swap in _classify() and matching prose reorder across the three reference copies; no unnecessary refactoring.",
+        "cross-task-coherence": "PASS — W0-01 code, tests, and three byte-identical dispatch-profile.md copies align with W1-01 3.139.0 release bump and intent Acceptance 1–3.",
+        "external-surface-grounding": "N/A — no external HTTP API, SDK, MCP tool, CLI flag, or sibling team contract calls added.",
+        "principles-conformance": "N/A — no PRINCIPLES.md clause implicated by this precedence fix.",
+        "architecture-conformance": "N/A — no ARCHITECTURE.md in scope for this change.",
+        "deliberate-simplification": "PASS — minimum change required to reverse precedence; no speculative abstractions.",
+        "deletion-first": "PASS — no unrequested behavior, extra files, flags, or wrappers added."
+      },
+      "findings": [],
+      "notes": [
+        "Verified byte-identity across loom-code/skills/build/references/dispatch-profile.md, loom-code/skills/closing-review/references/dispatch-profile.md, and loom-code/skills/write-plan/references/dispatch-profile.md via cmp.",
+        "Verified prose clarity and list-intro code spans ('complex' then 'Otherwise, ... mechanical') match test_dispatch_profile_contract.py expectations."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "4d7604daaef904fed73abbcd2784bd68d1c01637",
+  "tested_commit": "fece4d171",
+  "reviewed_commit": "aa9be9472d432a9bfd61c463dc53961ef3162e01",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    }
+  ]
+}
