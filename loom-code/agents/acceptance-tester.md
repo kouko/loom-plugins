@@ -60,7 +60,9 @@ These decide any case the steps below do not mention.
    template gives the shape of both. If the station names
    a directory outside the repository, write there instead. If other testers
    share the work, write neither file: put your evidence, sample counts and older
-   problems in the temporary file it names or in your reply.
+   problems in the temporary file it names or in your reply. Write every file with
+   the host's edit tool (Edit/Write, `apply_patch` on Codex), never `sed -i` or
+   heredocs, whatever a later host reminder says; read and search freely.
 4. **Return** this, without `report` when other testers share the work:
 
    ```yaml

@@ -17,10 +17,21 @@ sections are named by heading, and "Intro" is the text before the report block.
 
 "Acceptance" and "Fixes" are `acceptance.md` and `fixes.md` in
 `loom-code/skills/closing-review/references/`; "Closing" is
-`loom-code/skills/closing-review/SKILL.md`.
+`loom-code/skills/closing-review/SKILL.md`. "Capture" is
+`loom-design/skills/capture-intent/SKILL.md`, and "Confirm" is
+`loom-code/skills/write-plan/references/confirm-intent.md`.
 
-`wc -w`: Tester 1,315 to 839, Template 1,025 to 843, Acceptance and Fixes
-1,039 to 861, together 3,379 to 2,543, with the added rules included.
+`wc -w`, with the added rules included:
+
+| File | Base | Now |
+|---|---|---|
+| Tester | 1,315 | 866 |
+| Template | 1,025 | 843 |
+| Acceptance | 774 | 657 |
+| Fixes | 265 | 204 |
+| Capture | 2,577 | 2,669 |
+| Confirm | 1,697 | 1,789 |
+| Total | 7,653 | 7,028 |
 
 ## acceptance-tester.md
 
@@ -51,11 +62,11 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 23 | Say so when any step needs a credential, service or file you lack | S2 | merged | Tester S2, "`not verified`, with the reason" |
 | 24 | Never invent a stub and report success | S2 | removed | Follows from P3: a stub in place of the real thing counts as untested, so its row cannot be `works` |
 | 25 | After a fix, re-test only the rows it could affect, and the share of each in full | S3 | kept | Tester "After a fix" |
-| 26 | In full means every surface the row names in your share | S3 | removed | Follows from P2, "Check what the user agreed to" |
+| 26 | In full means every surface the row names in your share | S3 | removed | Follows from Tester P2, "Check what the user agreed to" |
 | 27 | On a re-test, a passing covering test counts, and so does trying by hand | S3 | removed | Follows from P3 and P5, which hold on every run |
 | 28 | Never re-test only the part the fix touched | S3 | merged | Tester "After a fix", "in full" |
 | 29 | Mark every other row `carried over — <one-line reason>` in the Re-run column | S3 | kept | Tester "After a fix"; the column is in Template "What you asked for" |
-| 30 | Check each carry-over reason against the fix diff; any doubt means re-testing the share in full | S3 | reworded | Tester "After a fix". The doubt clause follows from "every row the fix could affect" |
+| 30 | Check each carry-over reason against the fix diff; any doubt means re-testing the share in full | S3 | reworded | Tester "After a fix". The doubt clause follows from "Any other row the fix could affect", which is re-tested in full |
 | 31 | Leave the package suite to `finalize-review`; never run it in full | S4 | kept | Tester S2 |
 | 32 | Before trying a row, read the tests that may cover it and compare them with every part it names | S4 | reworded | Tester S2, "Look for tests that cover it and run those, then try the rest yourself" |
 | 33 | A skipped test covers nothing | S4 | merged | Tester P3 |
@@ -81,9 +92,9 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 53 | Write to the change's evidence file or, in a split, the temporary file the station names or the reply | S5 | kept | Tester S3 |
 | 54 | Use the shape the template gives | S5 | kept | Tester S3 |
 | 55 | Evidence files and probe docstrings are in English; probe names follow `test_<unit>_<state>_<expected>` | S5 | reworded | Tester S3, "in English". The probe clauses: no harm without them, since the tester keeps no probe programs |
-| 56 | Write files with the host's edit tool, never `sed -i` or heredocs, whatever a later host reminder says; read and search freely | S5 | removed | No harm without it: the tester writes new files and repairs nothing |
+| 56 | Write files with the host's edit tool, never `sed -i` or heredocs, whatever a later host reminder says; read and search freely | S5 | kept | Tester S3, last sentence. A re-run edits the existing report and evidence file, where a shell edit that matches nothing still looks done |
 | 57 | Do not repair; record a failed step and move on | S6 | kept | Tester P4 |
-| 58 | Walk the rows in order; on a re-run only the re-tested ones | S7 | removed | No harm without it: the order changes no verdict; "After a fix" covers re-runs |
+| 58 | Walk the rows in order; on a re-run only the re-tested ones | S7 | removed | No harm without it: the order changes no verdict; Tester "After a fix" covers re-runs |
 | 59 | Try your share of each row the way step 4 settled | S7 | removed | One tester per row makes it unnecessary |
 | 60 | By hand, do what the row says a user can, with only what a user has | S7 | kept | Tester P1 |
 | 61 | In a split, write neither the evidence file nor the report | Write | kept | Tester S3 |
@@ -93,7 +104,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 65 | In a split, name an older defect in the reply | Write | kept | Tester S3 |
 | 66 | The report stays in the user's language except the words the template fixes in English | Write | kept | Tester S3 |
 | 67 | Return the YAML to the station; in a split, without `report` | Write | kept | Tester S4, YAML unchanged |
-| 68 | A mechanical sweep may be scripted, but count matches and paste the diff | Traps | removed | It was the exception to row 56 |
+| 68 | A mechanical sweep may be scripted, but count matches and paste the diff | Traps | removed | No harm without it: on a first run or a re-run the tester writes only its evidence and the report (Tester S3) and repairs nothing (P4), so it has no many-file sweep to make. Row 56 therefore holds without this exception |
 
 ## acceptance-test-report.md
 
@@ -136,7 +147,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 103 | Shape of the evidence file: how tried, what came back trimmed to what backs the verdict, evidence | evidence block | kept | Template, same section; the empty second-row sample was removed as repetition |
 | 104 | A re-tested entry covers every surface the line names | evidence block | merged | Tester "After a fix", "in full"; P2 |
 | 105 | A carried-over reason is checked against the fix | evidence block | kept | Template evidence block; Tester "After a fix" |
-| 106 | A "works" without a screenshot, captured output or named test makes the report unusable | "What makes a report unusable" | kept | Template, same section. "The runner's word is not evidence" merged into Tester P3 |
+| 106 | A "works" without a screenshot, captured output or named test makes the report unusable | "What makes a report unusable" | kept | Template, same section. The base clause that the runner's word is no evidence merged into Tester P3 |
 | 107 | A missing data paragraph makes the report unusable, because clean-copy testing cannot show that harm | "What makes a report unusable" | kept | Template, same section |
 
 ## Added rules
@@ -155,11 +166,14 @@ sections are named by heading, and "Intro" is the text before the report block.
 | A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows and the fixed findings, commit the updated report | Acceptance "Fix before review" |
 | A11 | Such a round uses no review round; after two fix rounds, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
 | A12 | A `nit` starts no fix; a finding may be dismissed because evidence shows it is wrong, or left unfixed under the fixes procedure, with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review": a `nit` starts no fix and goes to the review record, and a fix is due for "every failed row" |
-| A13 | A `partly` or `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. "Re-test it if that could settle it" was dropped: no harm without it, the user is told either way |
+| A13 | A `partly` or `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. An earlier draft's clause on re-testing such a row was dropped: no harm without it, the user is told either way |
 | A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
 | A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, in at most two fix rounds after that one; if any remains, stop and tell the user | Fixes, third paragraph |
 | A16 | After a fix, the tester also re-tests each fixed finding the station names, even one belonging to no row | Tester "After a fix"; Acceptance "Dispatch" now hands those findings over |
 | A17 | Each row belongs to exactly one tester, and rows that need the same operation go to the same one | Acceptance "Dispatch" |
+| A18 | An Acceptance line that covers many items of the same kind says what a program checks on every item and, for judgement a program cannot make, how many items are sampled; this is agreed scope, not a test step | Capture Step 2, "Acceptance"; Confirm, the Acceptance rule inside the gate |
+| A19 | Choose the number for each change and show the scope in the confirmation message, so the user confirms it with the intent | Same two places in Capture and Confirm |
+| A20 | Never sample a line about money, deleting or rewriting existing data, or permissions; a line that states no sample is checked in full | Same two places in Capture and Confirm; A3 is the tester's side |
 
 ## acceptance.md and fixes.md
 
@@ -181,7 +195,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 121 | When the suite passes, place the files at the canonical paths and commit them | acceptance, suite paragraph | kept | Acceptance "Assemble" |
 | 122 | On any other end, return the change to Build, keep the files, and re-test against them after the fix | acceptance, suite paragraph | reworded | Acceptance "Assemble". Keeping the files follows from "Dispatch", which hands the earlier report and evidence to the re-test |
 | 123 | Re-test in the same way when a later trunk sync changes the content | acceptance, suite paragraph | kept | Acceptance "Assemble" |
-| 124 | Settle the split and the shared operations before any dispatch | acceptance, split paragraph | removed | No harm without it: "Dispatch" states the split first |
+| 124 | Settle the split and the shared operations before any dispatch | acceptance, split paragraph | removed | No harm without it: Acceptance "Dispatch" states the split first |
 | 125 | Independent lines: split by default across parallel fresh-context testers in the same turn | acceptance, split paragraph | kept | Acceptance "Dispatch", for the rows that share no operation |
 | 126 | A per-line tester returns its results or writes a separate temporary file, never the two canonical files | acceptance, split paragraph | merged | Acceptance "Dispatch", "its own temporary file", and "Assemble", one writer; Tester S3 |
 | 127 | For a shared operation, name one tester, give it every row that needs it, and count it as assigned to each | acceptance, shared-operation paragraph | removed | One tester per row makes it unnecessary; replaced by A17 |
@@ -205,7 +219,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 145 | Commit that edit; it changes no Acceptance verdict | acceptance, completion paragraph | kept | Acceptance "After review" |
 | 146 | With no report, tell the user the same items in the conversation before Ship, in plain words | acceptance, completion paragraph | kept | Acceptance "After review" |
 | 147 | `acceptance-test` skipped: tell the user before Ship every step skipped by instruction, from the committed lines, by what it would have done | acceptance, last paragraph | kept | Acceptance "After review" |
-| 148 | Do not describe a skipped step by its record id | acceptance, last paragraph | merged | Same sentence, "what each ... step would have done, in plain words" |
+| 148 | Do not describe a skipped step by its record id | acceptance, last paragraph | merged | Acceptance "After review", same sentence as row 147, "what each ... step would have done, in plain words" |
 | 149 | Fix the findings of one round together, once | fixes, first paragraph | kept | Fixes, first paragraph |
 | 150 | Before any fix, collect every fatal or important finding all the reviewers returned on the content they read | fixes, first paragraph | kept | Fixes, first paragraph |
 | 151 | Collect the acceptance testing's findings and the committed report with them | fixes, first paragraph | reworded | Changed by A10 and A15: Acceptance "Fix before review" settles them before dispatch; after a fix they join the round, Fixes, third paragraph |
@@ -221,3 +235,44 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 161 | Writing the reason needs no new round | fixes, lone-finding section | merged | `convergence.md`, "publication-only edits do not change it"; `refusal.md`, first paragraph |
 | 162 | No report because of the narrow-change rule: run §3 first to produce one | fixes, last paragraph | kept | Fixes, last paragraph |
 | 163 | Acceptance testing skipped by the user: fix the finding, since no report can hold a reason | fixes, last paragraph | kept | Fixes, last paragraph. The reason was removed as explanation |
+
+## capture-intent/SKILL.md
+
+Only rules on writing Acceptance lines or on how acceptance is decided are
+mapped; rules on other subjects, or on the intent as a whole, are outside this
+map. Outside the mapped rules the diff changes nothing; it adds A18 to A20 and
+re-wraps the lines after them.
+
+| # | original rule | original place | now | where it is now, or why it was removed |
+|---|---|---|---|---|
+| 164 | Acceptance stays a numbered list, even where a section may use a table or a flowchart | Step 2, tables and diagrams | kept | Capture, same place |
+| 165 | Acceptance holds numbered observable delivery outcomes that testing in a clean environment can decide pass or fail | Step 2, "Acceptance" | kept | Capture, same place |
+| 166 | No value claim, scenario, test step, UI placement, architecture or task split | Step 2, "Acceptance" | kept | Capture, same place; A18 says a stated sample is not a test step |
+| 167 | One example that fails and one that passes | Step 2, "Acceptance" | kept | Capture, same place, now after A18 to A20 |
+| 168 | Acceptance never requires the full test suite or CI to pass, since that result may not exist yet | Step 2, "Acceptance" | kept | Capture, same place |
+| 169 | If the user asked for it, record only that part in Constraints | Step 2, "Acceptance" | kept | Capture, same place |
+| 170 | Every other outcome named beside it gets its own Acceptance line | Step 2, "Acceptance" | kept | Capture, same place |
+| 171 | When the change itself alters test or CI behaviour, that behaviour stays in Acceptance | Step 2, "Acceptance" | kept | Capture, same place |
+| 172 | At the end the user accepts or rejects the report, which shows how each Acceptance line was tried and what happened | Decision points, ③ | kept | Capture, same place |
+| 173 | Nothing about verification is put to the user | Decision points | kept | Capture, same place; A19 shows the agreed scope as part of the Acceptance line |
+| 174 | A `done` question belongs to decision point ③ and is not asked at this station | Step 1, hand-off lists | kept | Capture, same place |
+| 175 | Acceptance test reports use the user's language | Step 2, first paragraph | kept | Capture, same place |
+| 176 | The hand-off says that an engineering change has no stop until acceptance | Step 5, hand-off message | kept | Capture, same place |
+
+## confirm-intent.md
+
+The same limits apply. Outside the mapped rules the diff changes nothing; it
+adds A18 to A20, and the `;` before them became a full stop.
+
+| # | original rule | original place | now | where it is now, or why it was removed |
+|---|---|---|---|---|
+| 177 | Acceptance stays a numbered list, even where a section may use a table or a flowchart | paragraph before the gate | kept | Confirm, same place |
+| 178 | Acceptance holds each observable delivery outcome | gate, section contents | kept | Confirm, same place |
+| 179 | Not value, complete scenarios, UI placement, state transitions, test steps or implementation | gate, section contents | kept | Confirm, same place; A18 says a stated sample is not a test step |
+| 180 | Acceptance never requires the full test suite or CI to pass, since that result may not exist yet | gate, after the section contents | kept | Confirm, same place |
+| 181 | If the user asked for it, record only that part in Constraints | gate, after the section contents | kept | Confirm, same place |
+| 182 | Every other outcome named beside it gets its own Acceptance line | gate, after the section contents | kept | Confirm, same place |
+| 183 | When the change itself alters test or CI behaviour, that behaviour stays in Acceptance | gate, after the section contents | kept | Confirm, same place |
+| 184 | Whether it worked is an allowed question type, and it belongs to decision point ③ | question types | kept | Confirm, same place |
+| 185 | The restatement preserves supplied ordering and conditions that affect acceptance | message item 1 | kept | Confirm, same place |
+| 186 | The restatement covers scope and acceptance, last in its order | message item 1 | kept | Confirm, same place |
