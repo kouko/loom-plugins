@@ -19,6 +19,11 @@ For branch-end review, send both `reviewed_sha` (the diff base) and
 `review_target_sha` (the committed HEAD being judged). Finalization requires
 the target to be HEAD or an ancestor of it with the same functional content
 digest, so publication-only commits after the review need no new one.
+When the repository declares a locked test environment prefix (for example,
+`uv run --isolated --with-requirements ...`), include that prefix in each
+reviewer's packet for running changed test files only (never the full suite);
+read-only or sandboxed reviewers unable to execute score `PASS_WITH_NOTES`
+naming the limit without downgrading independently established blockers.
 
 Before dispatching the round's reviewers, write the planned review input (§5): each
 reviewer's `reviewer`, `vendor` and `lens` without a verdict, and every

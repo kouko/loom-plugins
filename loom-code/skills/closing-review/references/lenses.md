@@ -8,30 +8,43 @@ settles a disagreement, not what to read first.
 
 Under every lens, read the whole artifact, not only the delta — the entire
 file for prose, the changed functions plus their callers for code. The
-delta says where to look hardest; it never bounds the review.
+delta says where to look hardest; it never bounds reading. On initial
+diff-based reviews, however, only defects introduced, worsened, exposed, or
+relied upon by the delta — or covered by Acceptance — block; check
+`reviewed_sha` before calling a defect pre-existing. The `plan` lens keeps
+its draft-plan ground truth, and fix rounds keep their narrower fix-delta
+scope.
 
 ## Severity and verdict
 
 Severity is decided by consequence, never by where a finding lands or how
 literally wrong the text is:
 
-- **fatal** — ships a defect: a wrong result, an exploitable hole, a lost
-  guarantee, an instruction that makes an executor do the wrong thing.
-- **important** — a reader following the text would act wrongly, or a
-  fact the checker or CI relies on is wrong (a path, a command, a number a
-  rule reads back).
+- **fatal** — ships a defect on a supported path: a wrong result, an
+  exploitable security hole, data loss, or a skipped or lost guarantee —
+  including an executor instruction whose failure produces one of those
+  consequences.
+- **important** — when no `fatal` consequence occurs, a recoverable wrong
+  action or one caught by a later check (including an executor instruction
+  that causes one), or a fact the checker or CI relies on is wrong (a path,
+  a command, a number a rule reads back).
 - **nit** — everything else: wording, terminology, units, the same fact
   stated two ways, readability — a reader following it still does the
   right thing, and nothing mechanical reads it. A sentence can be
   literally incorrect and still a nit, if no reader or machine acts on the
   wrong part of it.
+- Deduplicate within a single reviewer by root cause before counting: merge
+  locations into one finding only when one fix closes every location,
+  retaining the highest applicable severity.
 - Any fatal → `NEEDS_REVISION`. Two or more important → `NEEDS_REVISION`.
   One important → `PASS_WITH_NOTES`. Only nits, or nothing → `PASS`.
 - **Nits do not trigger another formal review:** record nits in the closing
   verdict, and Ship may batch safe publication-only wording fixes.
-- A finding with no anchor, or with no concrete fix, is opaque and flips
-  the whole verdict to `NEEDS_REVISION` however small it is: "naming is off
-  somewhere" cannot be located or fixed by anyone.
+- A finding with no anchor, or with no concrete fix, is malformed reviewer
+  output — route it to the existing `malformed-response` same-reviewer
+  retry policy (`convergence.md`, including its outside-reviewer exception
+  and retry limit) rather than flipping the verdict to `NEEDS_REVISION` for
+  Build rework.
 - In every round, reviewers never run the complete package suite or the
   adversarial programs still under `docs/loom/<change-id>/evidence/probes/`:
   both run mechanically at the end of Build, and
@@ -72,7 +85,7 @@ scoring. The section numbers below refer to the consulted topic standards.
 | cross-task-coherence | Only a whole-delta reviewer can see this: abstractions that disagree between tasks, logic duplicated because each task saw one slice, a task that quietly did more than its title | — |
 | external-surface-grounding | Every call into a surface the author does not own — HTTP API, SDK package, MCP tool, CLI flag, a sibling team's contract — carries a grounding citation. Missing on the first four is fatal; missing on a sibling contract is important; two tasks calling the same surface with conflicting shapes is important | — |
 | principles-conformance | Does the change violate a falsifiable clause of the repo's `PRINCIPLES.md`? Scored only when that file exists, else `N/A` | the consumer's own `PRINCIPLES.md` |
-| architecture-conformance | Does the diff follow the repo's ratified `ARCHITECTURE.md` rules and decisions — file placement, module boundaries and dependency direction, file size, CI stages? A violation is a finding whose fix is concrete: conform to the rule, or change the rule and its guard together. A violation of a ratified `ARCHITECTURE.md` rule is at least `important`, so the round sends it back to Build. Scored only for ratified rules in a document carrying `ratified-by: <name> <date>`; an absent document or unratified draft is `N/A`, with the draft advisory only | the consumer's own ratified `ARCHITECTURE.md` |
+| architecture-conformance | Does the diff follow the repo's ratified `ARCHITECTURE.md` rules and decisions — file placement, module boundaries and dependency direction, file size, CI stages? A violation is a finding whose fix is concrete: conform to the rule, or change the rule and its guard together. A violation of a ratified `ARCHITECTURE.md` rule is at least `important`. Scored only for ratified rules in a document carrying `ratified-by: <name> <date>`; an absent document or unratified draft is `N/A`, with the draft advisory only | the consumer's own ratified `ARCHITECTURE.md` |
 | deliberate-simplification | A shortcut taken on purpose, judged against the consulted `code-design` standard §7 | — |
 | deletion-first | Every new abstraction, flag, config or extension point, and every new module or function that only forwards, judged against the consulted `code-design` standard §2–3 | — |
 
