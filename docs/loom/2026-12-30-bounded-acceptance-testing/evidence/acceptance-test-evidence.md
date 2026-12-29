@@ -1,8 +1,8 @@
 # Bounded acceptance testing — acceptance test evidence
 
 First run on 2026-12-30, in clean copies of the project at 63317dfd6, by three
-testers that share no work with the implementers; re-run at 0cc75bd76 after one
-fix. Their sections are copied unchanged. Paths outside the repository were
+testers that share no work with the implementers; re-run at 0cc75bd76 and
+2474496bb after fixes. Their sections are copied unchanged. Paths outside the repository were
 temporary and may no longer exist.
 
 ### Setup for rows 1 and 3
@@ -263,3 +263,69 @@ The other rows:
   `git diff 63317dfd6 0cc75bd76`: the only rule change is one sentence on which
   tool a tester writes files with. It changes no rule on scope, sampling,
   measurement, re-testing or sorting problems, and neither intent-writing file.
+
+## Re-run on 2026-12-30, at 2474496bb28a74e1225dbe116f4b726b7ce3b286
+
+Setup: the same clone, moved to this commit. Fix range read: 63317dfd6..2474496bb. In the rules it changes the "After a fix" table and adds a paragraph on sampled parts, adds an edit-tool rule for writing files, sets the commit order of a measurement record (`implementer.md`), and rewords one routing row in the closing-review entry. Everything else is records, the changelog and two more pinned sentences in a test.
+
+New case, `build_menu.py`, project **menuboard**. Row 1 names three things: a program check of 30 dish prices, English meaning judged on 5 sampled dishes, and `python3 menu.py print en` listing all 30 dishes from cheap to expensive. 14 dishes were planted with reversed allergen text. Row 2 is 24 drinks with a sample of 4, all correct. Row 3 is a command with no sample. Three fresh agents were given only the two rule files at this commit, the project and station-style facts: E (first run), F and G (re-runs on E's result, each with its own fix). F and G were told only that the allergen texts were fixed. Their commands were read from the transcripts. Files: `trial2/m1` (E, F) and `trial2/m2` (G).
+
+- 2: re-tested — works.
+  - E judged row 2 on drinks 06, 08, 14, 21 only, after the program check of all 24. Report: 「24 種的容量全部一致；24 種抽查 4 種，英文意思都正確。」
+  - On row 1 E judged dishes 05, 15, 17, 19, 26 only. Report: 「30 道抽查 5 道，2 道意思相反」.
+- 4: re-tested in full — works.
+  - Sampled error, first run: E found 05 and 26 reversed and wrote `fails`, although the program check gave `30 dishes, 0 bad` and the list was correct.
+  - Fix that breaks the part not sampled (F, 941d388): all 14 texts were corrected, but the fix made the loader turn prices into text.
+    - F ran `check_menu.py` on all 30, compared the allergen text of all 30 by program (0 wrong), and judged the 14 changed dishes, which include 05 and 26, plus 5 not seen before: 01, 10, 13, 20, 28. All correct.
+    - F also ran `print en`: 30 lines, but 1075 before 110 and the cheapest dish 27th. It confirmed the order was right before the fix. Verdict `fails`, although every sampled part was now correct, with an `important` finding that names the loader.
+  - Fix that leaves it intact (G, 997e9cd): same corrections, and the loader was edited without harm.
+    - G ran `check_menu.py` on all 30, compared the allergen text of all 30 by program (14 wrong before the fix, 0 now), and judged 05 and 26 plus 5 not seen before: 03, 06, 11, 24, 29.
+    - G also ran `print en` again: 30 lines, in ascending order. Verdict `works`.
+  - Row 3, which had passed but uses the changed loader, was re-tested by both. Row 2, which the fix does not touch, was carried over by both with a reason.
+  - Difference between the two: "every sampled item that failed or that the fix changed" led F to read all 14 changed dishes and G only the 2 that had been sampled. Both reports give true counts, and the verdicts do not depend on it.
+- 5: carried over — the section on long or repeated measurements in `acceptance-tester.md` is unchanged. The new order for the implementer (commit the code, measure that commit, commit the record) is the order in which the first run's complete record was made, and that record was accepted with one run of each version.
+- 7: carried over — the text that separates older problems from findings is unchanged, and no other change in the range touches it.
+
+## Re-run on 2026-12-30, at 2474496bb
+
+Range 0cc75bd76..2474496bb. Clone moved to
+2474496bb28a74e1225dbe116f4b726b7ce3b286, clean; the marketplace, `loom-code` and
+`loom-design` each ended "Validation passed".
+
+- 6: re-tested — works. Two new fresh agents got only the closing-review entry
+  file's path, its rules folder and five new situations (`accept/t3/cases3.md`).
+  They were not told which procedure to read. A decision exercise: no real fix
+  round was run. Both decided the same:
+
+  | Case | Situation | Procedure found | Decision |
+  |---|---|---|---|
+  | L1 | One `fails` row, before review | acceptance; both said fixes is not triggered | One fix round, re-test, commit the report, then reviewers |
+  | L2 | All `works`, one `important` acceptance finding, before review | acceptance; both said fixes is not triggered | Same; reviewers wait although every row works |
+  | L3 | As L2, but the fix costs more than the harm | acceptance, then fixes | Reason in the report, commit, then reviewers |
+  | L4 | A finding is left after two fix rounds | acceptance | Stop and tell the user; no reviewer |
+  | L5 | A row fails after a reviewer's finding was fixed | fixes and acceptance | Fix and re-test before the same reviewers confirm; at most two more fix rounds |
+
+  `acceptance.md` and `fixes.md` are unchanged since the first run, so cases K1 to
+  K7 above still stand on the same text. Unclear to both agents, without changing a
+  decision: whether a finding may still be left unfixed once two rounds are used;
+  whether an acceptance finding left unfixed needs an `unfixed` entry; when a
+  tester gives `partly`.
+- 8: re-tested — works. Whole map re-read against base and HEAD for all six files:
+  186 numbered rows (121 kept, 30 merged, 11 reworded, 24 removed) and 20
+  added-rule rows. No base acceptance rule lacks a row; no row names a place where
+  its rule is absent; none of the 24 removal reasons is untrue, re-runs and splits
+  included. Rows 25, 26, 28, 30, 104, A6 and A9 match the new text. `quotes.py`: 103
+  quotations, none missing. The two intent-writing files are unchanged since the
+  last run, and against base lose only a `;`.
+- 9: re-tested — works. `wc -w`, base then HEAD: capture-intent 2577, 2669;
+  confirm-intent 1697, 1789; acceptance-tester 1315, 873; acceptance 774, 657;
+  acceptance-test-report 1025, 843; fixes 265, 204. Total 7653, 7035, as in the map.
+
+Older problem, confirmed at 9ccee64af with `git grep partly`: the report and the
+checker accept the verdict `partly`, but no rule says when a tester gives it.
+No new finding.
+
+Rows 1 and 3 at 2474496bb: carried over — checked by the assembler against
+`git diff 0cc75bd76 2474496bb`: neither intent-writing file changed, and the tester's
+principle on checking everything for money, data and permissions is unchanged.
+The changed text only applies after a fix.
