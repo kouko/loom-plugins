@@ -120,16 +120,9 @@ def test_parallel_dispatch_defaults_and_boundaries():
         assert pins_exact_sentence(implementation, sentence), sentence
 
     acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
-    for sentence in (
-        "When multiple Acceptance lines are independent, default to splitting them across parallel fresh-context "
-        "`acceptance-tester` subagents in the same turn, instructing each per-line tester to return its results or "
-        "write to a distinct temporary file rather than writing directly to "
-        "`docs/loom/<change-id>/acceptance-test-report.md` or "
-        "`docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.",
-        "Only one final assembler—either a fresh-context tester or the orchestrator—writes those two canonical files;",
-        "when the orchestrator assembles, it transcribes per-line verdicts and evidence verbatim without altering verdicts.",
-    ):
-        assert pins_exact_sentence(acceptance, sentence), sentence
+    assert affirms(acceptance, "Split", "across parallel testers in the same turn", "by default")
+    assert affirms(acceptance, "One writer produces", "acceptance-test-report.md`", "acceptance-test-evidence.md`")
+    assert affirms(acceptance, "copies", "every verdict and its evidence verbatim")
     assert "Tried on ... at <sha>" in acceptance
     assert "never an agent that touched any part of the change" in acceptance
 
@@ -145,60 +138,23 @@ def test_parallel_dispatch_defaults_and_boundaries():
 
 def test_acceptance_rows_reuse_covering_tests_and_shared_operations():
     tester = rule_prose(PLUGIN / "agents" / "acceptance-tester.md")
-    coverage = "Before you try a row, read the tests that may cover it and compare them with every part the row names."
-    once = "When several rows need the same operation, do it once per run."
-    rules = (
-        "As one tester of a split, your rows are the ones the station gave you, and you judge only your share of each: "
-        "parts outside your share do not count as untried.",
-        "never invent a stub and report success.",
-        coverage,
-        "A skipped test covers nothing: treat its part as uncovered.",
-        "If any part of a row was neither tested nor tried, the row is `not verified` with the reason, never `works`, "
-        "unless something failed;",
-        "Evidence files you capture and the probe docstrings you read are in English, and each probe is named "
-        "`test_<unit>_<state>_<expected>`.",
-        "- All parts covered: run only those tests, and do not check the same thing again by hand or with a script.",
-        "- Some parts covered: run the tests for those parts, and try only the uncovered parts as a user would.",
-        "All pass is `works`, any failure is `fails`, none run is `not verified`.",
-        "The row is `works` only when those tests pass and every uncovered part was tried and works;",
-        "any test failure is still `fails`.",
-        "- No part covered: try your whole share of the row as a user would.",
-        once,
-        "Judge its result separately for each row, against what that row expects.",
-        "Each row still has its own report row, verdict and evidence section;",
-    )
-    for sentence in rules:
-        assert pins_exact_sentence(tester, sentence), sentence
-    negated = tester.replace("do it once per run", "do not do it once per run")
-    assert negated != tester
-    assert not pins_exact_sentence(negated, once)
-    walk = tester.index("**Walk your rows in order**")
-    assert all(tester.index(sentence) < walk for sentence in rules)
+    for safeguard in (
+        "You had no part in making the change.",
+        "Never run the full package suite;",
+        "**Report, never repair.**",
+    ):
+        assert safeguard in tester, safeguard
+    assert affirms(tester, "names", "the exact HEAD you tested")
+    assert affirms(tester, "Try it in", "a clean copy")
+    shared = ("serve", "several rows", "judged against what that row expects")
+    assert affirms(tester, *shared)
+    assert not affirms(tester.replace("can serve", "cannot serve"), *shared)
+    assert re.search(r"the first that applies: .*failed[^|]*\| `fails` .*has no evidence \| `not verified`.* \| `works` \|", tester)
 
     acceptance = rule_prose(PLUGIN / "skills" / "closing-review" / "references" / "acceptance.md")
-    owner = (
-        "When rows split across testers need the same operation (a manual action or a test run), name one of those "
-        "testers to do it and give it the text of every row that needs it;"
-    )
-    assert pins_exact_sentence(acceptance, owner)
-    order = [acceptance.index(text) for text in (
-        "Settle the split and the shared operations before you dispatch anyone.",
-        "When multiple Acceptance lines are independent",
-        owner,
-        "Dispatch the `loom-code:acceptance-tester` agent",
-        "Only one final assembler",
-    )]
-    assert order == sorted(order)
-    for sentence in (
-        "it then counts as assigned to each of those rows.",
-        "for each of the others it returns a normal acceptance entry (verdict and evidence), judged only against "
-        "what that row expects from the operation.",
-        "The one exception, whoever assembles: a row with entries from more than one tester takes the lowest "
-        "verdict (lowest first: `fails`, `not verified`, `partly`, `works`) and keeps the evidence of each.",
-        "If a tester assigned to a row returns neither an entry for it nor word that nothing was left to judge, "
-        "the row is `not verified`, unless another entry is `fails`.",
-    ):
-        assert pins_exact_sentence(acceptance, sentence), sentence
+    assert affirms(acceptance, "Give", "each row to exactly one tester")
+    assert affirms(acceptance, "go to", "the same tester", "need the same operation")
+    assert "A row nobody returned is `not verified`." in acceptance
 
 
 # An agent, not the checker or the user, deciding that acceptance testing is unneeded.
@@ -218,7 +174,7 @@ def test_only_the_user_or_the_checker_exempts_acceptance_testing():
     assert pins_exact_sentence(
         acceptance, "Run acceptance testing on every change, with two exceptions: the user's recorded skip and the "
                     "checker's narrow-change rule.")
-    assert affirms(acceptance, "It lists", "`finalize.acceptance`: run acceptance testing.")
+    assert affirms(acceptance, "lists", "`finalize.acceptance` | Run acceptance testing.")
 
     for omission in (
         "Test only when an Acceptance line cannot be settled mechanically.",

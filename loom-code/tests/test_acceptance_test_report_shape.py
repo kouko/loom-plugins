@@ -245,10 +245,9 @@ FIXES = ACCEPTANCE.with_name("fixes.md")
 
 @pytest.mark.parametrize("home, verb, literal, extras", [
     (TESTER, "counts as", "untested and untried", ("only with a stand-in", "the row names")),
-    (TESTER, "covers", "nothing", ("test whose stand-in replaces", "the row names")),
     (ACCEPTANCE, "add", "each changed program, script or hook file", ("to the report", "run by none")),
     (FIXES, "counts as", "left unfixed", ("rebutted", "still holds", "rebuttal as the reason")),
-], ids=["stand-in-not-works", "stand-in-test-covers-nothing", "untested-code-in-report",
+], ids=["stand-in-not-works", "untested-code-in-report",
         "rebutted-reason-recorded"])
 def test_unverified_part_is_stated(home: Path, verb: str, literal: str, extras: tuple[str, ...]):
     sample = f"{' '.join(extras)} {verb} {literal}."

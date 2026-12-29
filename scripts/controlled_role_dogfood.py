@@ -42,7 +42,7 @@ CONTRACTS = {
                  ('skills/write-plan/SKILL.md', '**Simplicity check.** After the draft exists', 'After both checks pass, apply the post-plan instructions'),
                  ('skills/write-plan/SKILL.md', '## Step 6 — Commit and hand off', None)],
     'acceptance': [('skills/closing-review/references/acceptance.md', '## 3. Run acceptance testing', None),
-                   ('agents/acceptance-tester.md', '- sometimes a directory outside the repository', None)],
+                   ('agents/acceptance-tester.md', '## Principles', None)],
 }
 
 
