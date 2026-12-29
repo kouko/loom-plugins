@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.139.0] — 2026-12-30 — Prioritize complex over mechanical task evidence in dispatch_profile
+
+- Prioritized `complex` over `mechanical` task evidence in `dispatch_profile`.
+
 ## [3.138.0] — 2026-12-29 — Fixes are attacked once more, and you are told what was never tested
 
 - After an `important` or `fatal` problem is fixed in code that runs or in rules agents follow, the adversary attacks that fix, once per fix round. Before, only the existing tests ran again, so a fault the fix itself introduced could be missed. A fix that changes only tests, records, version files or general descriptive text is not attacked, and your request to skip adversarial testing also skips this.

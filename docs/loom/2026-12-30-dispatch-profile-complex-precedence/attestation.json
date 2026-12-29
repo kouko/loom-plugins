@@ -1,0 +1,121 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-dispatch-profile-complex-precedence",
+  "content_digest": "f7c1498a42ed2a06e3cd1cca6a6b3e301ebd86b3",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
+        "ran_at": "2026-12-29T18:55:22.178047+00:00",
+        "content_digest": "f7c1498a42ed2a06e3cd1cca6a6b3e301ebd86b3"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "All edge-case probes on _classify(), routing, byte-identity, and contract parsing passed with no defect found."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-1",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "48e312560ef9ba219f185b8bf3a71b5a6897d2e2",
+      "review_target_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
+      "dimension_scores": {
+        "security": "PASS — no production code or input-handling changes since prior review; existing InputError validation remains intact.",
+        "architecture": "PASS — no code or boundary changes since prior review.",
+        "correctness": "PASS — delta touches only plan.md, acceptance-test-report.md, evidence/acceptance-test-evidence.md, and attestation.json; _classify() precedence fix and 320 passed / 3 skipped focused test result remain unchanged.",
+        "naming": "PASS — no code or test name changes since prior review.",
+        "tests": "PASS — zero test file changes since prior review; prior focused run (320 passed, 3 skipped) still covers the unchanged implementation and tests.",
+        "refactoring": "PASS — no code changes since prior review.",
+        "cross-task-coherence": "PASS — plan.md now records the user-decided second-vendor selection, consistent with the updated review/evidence artifacts.",
+        "external-surface-grounding": "N/A — no external APIs, SDKs, MCP tools, or CLI flags added or modified.",
+        "principles-conformance": "PASS — delta stays minimal and conforms to repo conventions and AGENTS.md versioning rules.",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md in this repo.",
+        "deliberate-simplification": "PASS — no shortcuts introduced in the delta.",
+        "deletion-first": "PASS — no new abstractions, flags, configs, or forwarding functions added."
+      },
+      "findings": [],
+      "notes": [
+        "Confirmed via git diff --stat aa9be9472..dd3dc0dbb that only acceptance-test-report.md, attestation.json, evidence/acceptance-test-evidence.md, and plan.md changed; zero production code or test file changes since prior PASS."
+      ]
+    },
+    {
+      "reviewer": "codex-reviewer",
+      "vendor": "openai",
+      "model": "gpt-6.3-astra",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "48e312560ef9ba219f185b8bf3a71b5a6897d2e2",
+      "review_target_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
+      "dimension_scores": {
+        "security": "PASS — Input validation still rejects unknown fields and non-boolean values before classification.",
+        "architecture": "PASS — The precedence change remains localized to the existing classifier.",
+        "correctness": "PASS — All 21 mixed-evidence regression cases failed against the base and passed against the target in direct execution.",
+        "naming": "PASS — The new test clearly identifies the precedence rule and tier coverage.",
+        "tests": "PASS_WITH_NOTES — Direct regression checks passed, but the complete six-file locked pytest command could not run in the read-only sandbox. The plan also omits the module entry designation.",
+        "refactoring": "PASS — Reordering the existing conditions introduces no duplication or unnecessary abstraction.",
+        "cross-task-coherence": "PASS — Resolver behavior, all three reference copies, and release metadata agree.",
+        "external-surface-grounding": "N/A — No external API, SDK, MCP tool, CLI flag, or sibling contract call changed.",
+        "principles-conformance": "PASS — The change adds regression coverage without introducing a new mechanism or weakening existing guarantees.",
+        "architecture-conformance": "N/A — No ARCHITECTURE.md exists at the repository root.",
+        "deliberate-simplification": "PASS — No deliberate shortcut or deferred behavior was introduced.",
+        "deletion-first": "PASS — The change adds no unnecessary production abstraction, configuration, or behavior."
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "docs/loom/2026-12-30-dispatch-profile-complex-precedence/plan.md:16",
+          "text": "nitpick: W0-01 changes classification behavior without marking the module entry on its Files line, as required by tests-standard §4. The regression test correctly exercises resolve().",
+          "fix": "Mark dispatch_profile.resolve() as the module entry beside loom-code/scripts/dispatch_profile.py on the W0-01 Files line."
+        }
+      ],
+      "notes": [
+        "Independent direct execution produced 21 classification assertion failures on the base and 21 passes on the target, covering five individual complex fields and two pairs across three model tiers.",
+        "Verified byte-identical reference copies and directly executed the contract-list and release-metadata assertions successfully.",
+        "The locked six-file command was blocked by uv temporary-cache creation. The escalation request failed, and standalone pytest could not create its isolated temporary home. Full focused-suite execution remains unverified."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "codex",
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "family": "openai",
+        "evidence_level": "observed-model-and-effort",
+        "observed_model": "gpt-6.3-astra",
+        "observed_effort": "medium",
+        "output_digest": "b65c597466aa9c243b34fd60d2a3c133407ad2a1b7f689e920fb2eeeea1e33c9",
+        "reviewer": "codex-reviewer",
+        "review_target_sha": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939"
+      }
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "4d7604daaef904fed73abbcd2784bd68d1c01637",
+  "tested_commit": "36dbf9403",
+  "reviewed_commit": "dd3dc0dbb58877bc1addda362df0ffe53ae2f939",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    }
+  ]
+}
