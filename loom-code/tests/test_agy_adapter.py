@@ -272,7 +272,8 @@ def test_invocation_zero_injects_station_order(tmp_path):
     assert "Station order:" in message
     assert "- second-vendor: ask" in message
     assert "delivery --json" in message
-    assert "OpenCode/Antigravity termination enforcement is unverified" in message
+    assert "OpenCode termination enforcement is unverified" in message
+    assert "Antigravity" not in message
 
 
 def test_first_turn_injects(tmp_path):
@@ -507,3 +508,66 @@ def test_checkpoint_is_silent_when_marker_cannot_be_written(tmp_path):
     assert _compaction_call(tmp_path, steps) == []
     blocker.unlink()
     assert len(_compaction_call(tmp_path, steps)) == 1
+
+
+# --- stop gate --------------------------------------------------------------
+
+def _stop_payload(**overrides) -> dict:
+    payload = {
+        "conversationId": "conv-1",
+        "rootConversationId": "conv-1",
+        "workspacePaths": [],
+        "terminationReason": "NO_TOOL_CALL",
+        "continuationActive": False,
+        "fullyIdle": True,
+    }
+    payload.update(overrides)
+    return payload
+
+
+def _fake_stop_adapter(tmp_path: Path, checker_script: str) -> Path:
+    root = tmp_path / "plugin"
+    (root / "hooks").mkdir(parents=True)
+    (root / "scripts").mkdir(parents=True)
+    shutil.copy2(ADAPTER, root / "hooks" / "agy_adapter.py")
+    launcher = root / "scripts" / "loom-python"
+    launcher.write_text(f"#!/bin/sh\nexec \"{sys.executable}\" -c {json.dumps(checker_script)}\n",
+                        encoding="utf-8")
+    launcher.chmod(0o755)
+    return root / "hooks" / "agy_adapter.py"
+
+
+def test_stop_gate_translates_block_to_continue(tmp_path):
+    adapter = _fake_stop_adapter(
+        tmp_path,
+        'import json; print(json.dumps({"decision": "block", "reason": "finish delivery"}))',
+    )
+    out = _run("stop", _stop_payload(workspacePaths=[str(tmp_path)]), tmp_path, adapter=adapter)
+    assert out == {"decision": "continue", "reason": "finish delivery"}
+
+
+@pytest.mark.parametrize("overrides", [
+    {"continuationActive": True},
+    {"rootConversationId": "root-conv", "conversationId": "child-conv"},
+    {"fullyIdle": False},
+    {"terminationReason": "USER_CANCELED"},
+    {"terminationReason": "ERROR"},
+])
+def test_stop_gate_allows_when_not_eligible(tmp_path, overrides):
+    adapter = _fake_stop_adapter(
+        tmp_path,
+        'import json; print(json.dumps({"decision": "block", "reason": "should not run"}))',
+    )
+    out = _run("stop", _stop_payload(**overrides), tmp_path, adapter=adapter)
+    assert out == {}
+
+
+@pytest.mark.parametrize("checker_script", [
+    'import json; print(json.dumps({"systemMessage": "informational only"}))',
+    'raise SystemExit(1)',
+    'print("")',
+])
+def test_stop_gate_emits_empty_object_on_non_block_or_failure(tmp_path, checker_script):
+    adapter = _fake_stop_adapter(tmp_path, checker_script)
+    out = _run("stop", _stop_payload(workspacePaths=[str(tmp_path)]), tmp_path, adapter=adapter)
+    assert out == {}

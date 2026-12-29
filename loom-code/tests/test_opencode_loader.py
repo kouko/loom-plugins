@@ -180,7 +180,8 @@ def test_packaged_opencode_delivery_executes_without_claiming_stop(tmp_path):
     context = _fire("loom-code", "context", {"sessionID": "root", "system": []}, tmp_path)
     text = "\n".join(part["text"] for part in context["event"]["system"])
     command = re.search(r'`([^`]+ delivery --json)`', text).group(1)
-    assert "OpenCode/Antigravity termination enforcement is unverified" in text
+    assert "OpenCode termination enforcement is unverified" in text
+    assert "Antigravity" not in text
     event = {"tool": "shell", "sessionID": "root", "id": "delivery",
              "input": {"command": command}}
     result = _node("loom-code", json.dumps({"hook": "execute.before", "event": event,
