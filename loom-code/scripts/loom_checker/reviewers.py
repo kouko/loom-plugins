@@ -217,11 +217,13 @@ def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = N
         for heading, lines in _body_sections(record, strip_comments=True)[0]:
             if heading.rstrip(" \t") != section:
                 continue
-            matches = [match.group(1) for line in lines if (match := re.fullmatch(
+            values = [match.group(1).strip() for line in lines if (match := re.fullmatch(
                 r"(?:(?:-|[0-9]+\.)[ \t]+)?user-decided — second-vendor "
-                r"selection-confirmed: (\S+)[ \t]*", line,
+                r"selection-confirmed:(.*)", line,
             ))]
-            return matches[-1] if matches else None
+            # A draft is not a final choice, so an earlier line still governs.
+            final = [value for value in values if not value.endswith("(draft)")]
+            return final[-1] if final else None
         return None
 
     for path, section in ((f"docs/loom/{change_id}/plan.md", "Risks"),

@@ -361,7 +361,7 @@ def test_provider_name_selects_like_its_tool_name(
     (f"docs/loom/{CHANGE}/plan.md", "Risks"),
     (f"docs/loom/intent/{CHANGE}.md", "Constraints"),
 ])
-@pytest.mark.parametrize("name", ["mistral", "<vendor>"])
+@pytest.mark.parametrize("name", ["mistral", "<vendor>", "openai — chosen by user", ""])
 def test_unknown_outside_name_is_refused_listing_names(
     tmp_path: Path, monkeypatch, path: str, section: str, name: str,
 ) -> None:

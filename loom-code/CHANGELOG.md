@@ -10,7 +10,7 @@
 - The checker no longer stops reading a PR body or plan at a `<!--` inside inline code, or at a line that starts with three backticks but is only inline code. Before, a correct PR body could be refused and a chosen outside reviewer ignored without notice. Inline code that spans several lines is still not recognised. After an HTML tag, a `<placeholder>` or a comment on the same line, a `<!--` still opens a comment even between backticks.
 - Known limit: the checker does not follow HTML blocks across lines. On a later line of such a block, a `<!--` between backticks or after a code fence opener is read as code, so text that GitHub hides after it now counts. Before, the checker hid that text.
 - A heading directly after a comment on the same line no longer counts as a heading, as in Markdown.
-- An outside reviewer can be recorded as `openai`, `google` or `anthropic`, with the same effect as `codex`, `gemini` or `claude`. If the selection that applies in the plan or intent is any other single word, the checker refuses it and lists the names you can use; before, it was silently treated as no selection. `none` still cancels the outside review.
+- An outside reviewer can be recorded as `openai`, `google` or `anthropic`, with the same effect as `codex`, `gemini` or `claude`. If the selection that applies in the plan or intent is anything else, including several words or nothing at all, the checker refuses it and lists the names you can use; before, it was silently treated as no selection. `none` still cancels the outside review, and a value ending in `(draft)` is still ignored as not final.
 
 ## [3.137.0] — 2026-12-29 — A known review problem can no longer be merged without being fixed or explained
 
