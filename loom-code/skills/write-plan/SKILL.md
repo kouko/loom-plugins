@@ -72,9 +72,14 @@ Run this on **every** change, before decision point ①. Print its WARN lines
 to the user **verbatim** — do not summarise, add to or act on them.
 `standing.warn` and `standing.silence` are notices; they never block.
 
-One outcome does block, `standing.product-principles-reject`: `kind: product`
-in a repo with no ratified `PRINCIPLES.md`. Then follow
-`references/missing-principles.md`.
+Two outcomes do block, `standing.product-principles-reject` and
+`standing.second-vendor-valid`. The first is `kind: product` in a repo with no
+ratified `PRINCIPLES.md`: follow `references/missing-principles.md`.
+
+On the second, stop and correct the `second-vendor` line in
+`docs/loom/KICKOFF-DEFAULTS.md` to a value the message lists, then re-run until
+this rule passes. `Codex` clearly means `codex`; when the reviewer meant is
+unclear, as with `gpt` or an empty value, ask the user which one.
 
 ### Planning policies
 
