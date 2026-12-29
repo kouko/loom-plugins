@@ -3,13 +3,14 @@
 
 agy runs plugin hooks from ``<plugin-root>/hooks.json`` via ``sh -c`` with
 cwd = the plugin root, camelCase JSON on stdin and one JSON object expected
-on stdout. It has no SessionStart and its PostToolUse cannot inject, so this
-adapter maps agy events onto the handlers Claude Code and Codex already use:
+on stdout. This adapter maps agy events onto the handlers Claude Code and Codex
+already use:
 
     push-gate       PreToolUse(run_command) -> scripts/loom_checker.py push --hook
     pre-invocation  PreInvocation           -> hooks/session-start (first turn, and
                                                once after each compaction)
                                                + language-anchor on a loom SKILL.md read
+    stop            Stop                    -> scripts/loom_checker.py delivery --hook --host codex
 
 Exit status is always 0; decisions travel in the JSON. The checker denies
 direct Git merge, commit, or push on main/master, except the shared hook's
@@ -250,17 +251,17 @@ def _reads_loom_skill(step: dict) -> bool:
     if not isinstance(calls, list):
         return False
     for call in calls:
-        if not isinstance(call, dict) or call.get("name") != "view_file":
+        if not isinstance(call, dict) or call.get("name") != "read_file":
             continue
         args = call.get("args")
-        path = _arg_value(args.get("AbsolutePath")) if isinstance(args, dict) else None
+        path = _arg_value(args.get("Path")) if isinstance(args, dict) else None
         if isinstance(path, str) and LOOM_SKILL_PATH_RE.search(path.replace("\\", "/")):
             return True
     return False
 
 
 def _language_anchor(payload: dict, steps: list[dict]) -> str:
-    # agy invokes the model again after the view_file result step lands, so look
+    # agy invokes the model again after the read_file result step lands, so look
     # back through the current user turn for the latest loom skill read.
     skill_read = None
     for line_no in range(len(steps) - 1, -1, -1):
@@ -296,8 +297,48 @@ def pre_invocation(payload: dict) -> int:
         anchor = _language_anchor(payload, steps)
     except Exception:  # nor must an anchor problem
         anchor = ""
-    messages = [{"ephemeralMessage": m} for m in (session, anchor) if m]
+    messages = [{"systemMessage": {"systemMessage": m}} for m in (session, anchor) if m]
     return _emit({"injectSteps": messages} if messages else {})
+
+
+def stop_gate(payload: dict) -> int:
+    if payload.get("terminationReason") != "NO_TOOL_CALL":
+        return _emit({})
+    if payload.get("continuationActive") is True:
+        return _emit({})
+    if payload.get("fullyIdle") is False:
+        return _emit({})
+    root_id = payload.get("rootConversationId")
+    if isinstance(root_id, str) and root_id and root_id != payload.get("conversationId"):
+        return _emit({})
+    cwd = payload.get("cwd")
+    if not isinstance(cwd, str) or not cwd:
+        workspaces = payload.get("workspacePaths") or []
+        cwd = workspaces[0] if workspaces and isinstance(workspaces[0], str) else os.getcwd()
+    stop_payload = {
+        "hook_event_name": "Stop",
+        "cwd": cwd,
+        "stop_hook_active": False,
+    }
+    try:
+        result = subprocess.run(
+            [str(LAUNCHER), "--ready", "delivery", "--hook", "--host", "codex"],
+            input=json.dumps(stop_payload), capture_output=True, text=True,
+            cwd=str(PLUGIN_ROOT), timeout=22,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return _emit({})
+    if result.returncode != 0 or not result.stdout.strip():
+        return _emit({})
+    try:
+        data = json.loads(result.stdout)
+    except ValueError:
+        return _emit({})
+    if isinstance(data, dict) and data.get("decision") == "block":
+        reason = data.get("reason")
+        if isinstance(reason, str) and reason:
+            return _emit({"decision": "continue", "reason": reason})
+    return _emit({})
 
 
 def main(argv: list[str]) -> int:
@@ -310,6 +351,8 @@ def main(argv: list[str]) -> int:
             return push_gate(payload)
         if mode == "pre-invocation":
             return pre_invocation(payload)
+        if mode == "stop":
+            return stop_gate(payload)
     except Exception as exc:  # never crash the agent loop; an unreadable payload is denied
         if mode == "push-gate":
             return _emit({"decision": "deny", "reason": f"BLOCK agy_adapter: agy adapter error: {exc}"})

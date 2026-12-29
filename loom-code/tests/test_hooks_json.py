@@ -239,11 +239,12 @@ def test_agy_hooks_wire_push_gate_and_pre_invocation(agy_hooks):
         for handler in handlers
     }
     assert {(event, matcher) for event, matcher, _ in wired} == {
-        ("PreToolUse", "run_command"), ("PreInvocation", "")}
+        ("PreToolUse", "run_command"), ("PreInvocation", ""), ("Stop", "")}
     commands = {event: command for event, _, command in wired}
     assert commands["PreToolUse"].startswith("./scripts/loom-python --ready --script ../hooks/agy_adapter.py push-gate")
     assert commands["PreInvocation"].startswith("if python3 -c 'import json,sys; assert sys.version_info >= (3,7)' >/dev/null 2>&1; then exec python3 ./hooks/agy_adapter.py pre-invocation; fi; ")
     assert "./scripts/loom-python --ready --script ../hooks/agy_adapter.py pre-invocation" in commands["PreInvocation"]
+    assert commands["Stop"].startswith("./scripts/loom-python --ready --script ../hooks/agy_adapter.py stop")
 
 
 def test_agy_hooks_carry_no_host_root_variable(agy_hooks):
@@ -497,7 +498,7 @@ def test_stdlib_hooks_keep_context_with_cold_cache(host, event, matcher, tmp_pat
     assert "loom-python: checker runtime is missing or invalid" not in result.stderr
     output = json.loads(result.stdout)
     if host == "antigravity":
-        assert "Station order:" in output["injectSteps"][0]["ephemeralMessage"]
+        assert "Station order:" in output["injectSteps"][0]["systemMessage"]["systemMessage"]
     else:
         assert "in the language and script" in output["hookSpecificOutput"]["additionalContext"]
 
@@ -513,6 +514,6 @@ def test_stdlib_hooks_keep_context_with_cold_cache(host, event, matcher, tmp_pat
     assert ready.returncode == 0, ready.stderr
     ready_output = json.loads(ready.stdout)
     if host == "antigravity":
-        assert "Station order:" in ready_output["injectSteps"][0]["ephemeralMessage"]
+        assert "Station order:" in ready_output["injectSteps"][0]["systemMessage"]["systemMessage"]
     else:
         assert "in the language and script" in ready_output["hookSpecificOutput"]["additionalContext"]

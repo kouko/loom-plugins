@@ -39,14 +39,14 @@ run_hook() {
   CODE=$?
 }
 decision() { printf '%s' "$OUT" | jq -r '.decision // empty' 2>/dev/null; }
-payload() { # payload <tool> <TargetFile> <workspace-or-empty>
+payload() { # payload <tool> <Path> <workspace-or-empty>
   jq -cn --arg t "$1" --arg p "$2" --arg w "$3" \
-    '{toolCall:{name:$t,args:{TargetFile:$p}},stepIdx:1,conversationId:"c",
+    '{toolCall:{name:$t,args:{Path:$p}},stepIdx:1,conversationId:"c",
       workspacePaths:(if $w == "" then [] else [$w] end)}'
 }
 
 test_skillfolder_dotdot_into_sibling_nested_denies() {
-  run_hook "$(payload write_to_file "$PROJ/plugin/skills/foo/../bar/assets/sub/x.md" "")"
+  run_hook "$(payload write_file "$PROJ/plugin/skills/foo/../bar/assets/sub/x.md" "")"
   if [ "$CODE" -eq 0 ] && [ "$(decision)" = "deny" ]; then
     pass "test_skillfolder_dotdot_into_sibling_nested_denies"
   else
@@ -55,7 +55,7 @@ test_skillfolder_dotdot_into_sibling_nested_denies() {
 }
 
 test_skillfolder_double_slash_nested_denies() {
-  run_hook "$(payload write_to_file "$PROJ/plugin/skills//foo/assets/sub/x.md" "")"
+  run_hook "$(payload write_file "$PROJ/plugin/skills//foo/assets/sub/x.md" "")"
   if [ "$(decision)" = "deny" ]; then
     pass "test_skillfolder_double_slash_nested_denies"
   else
@@ -66,7 +66,7 @@ test_skillfolder_double_slash_nested_denies() {
 test_skillfolder_dot_segment_or_slash_run_after_skill_nested_denies() {
   local bad="" tail
   for tail in "foo/./assets/sub" "foo//assets//sub"; do
-    run_hook "$(payload write_to_file "$PROJ/plugin/skills/$tail/x.md" "")"
+    run_hook "$(payload write_file "$PROJ/plugin/skills/$tail/x.md" "")"
     [ "$(decision)" = "deny" ] || bad="$bad $tail"
   done
   if [ -z "$bad" ]; then
@@ -77,7 +77,7 @@ test_skillfolder_dot_segment_or_slash_run_after_skill_nested_denies() {
 }
 
 test_skillfolder_traversal_target_creates_nothing_outside_scratch() {
-  run_hook "$(payload write_to_file "$PROJ/plugin/skills/foo/../../../escaped-by-hook/a/x.md" "")"
+  run_hook "$(payload write_file "$PROJ/plugin/skills/foo/../../../escaped-by-hook/a/x.md" "")"
   if [ ! -e "$HOOK_TMP/escaped-by-hook" ]; then
     pass "test_skillfolder_traversal_target_creates_nothing_outside_scratch"
   else
@@ -86,7 +86,7 @@ test_skillfolder_traversal_target_creates_nothing_outside_scratch() {
 }
 
 test_skillfolder_relative_target_with_workspace_nested_denies() {
-  run_hook "$(payload write_to_file "plugin/skills/foo/assets/sub/x.md" "$PROJ")"
+  run_hook "$(payload write_file "plugin/skills/foo/assets/sub/x.md" "$PROJ")"
   if [ "$(decision)" = "deny" ]; then
     pass "test_skillfolder_relative_target_with_workspace_nested_denies"
   else
@@ -94,19 +94,19 @@ test_skillfolder_relative_target_with_workspace_nested_denies() {
   fi
 }
 
-test_skillfolder_multi_replace_nested_denies() {
-  run_hook "$(payload multi_replace_file_content "$PROJ/plugin/skills/foo/assets/sub/x.md" "")"
+test_skillfolder_edit_file_nested_denies() {
+  run_hook "$(payload edit_file "$PROJ/plugin/skills/foo/assets/sub/x.md" "")"
   if [ "$(decision)" = "deny" ]; then
-    pass "test_skillfolder_multi_replace_nested_denies"
+    pass "test_skillfolder_edit_file_nested_denies"
   else
-    fail "test_skillfolder_multi_replace_nested_denies: out=$OUT"
+    fail "test_skillfolder_edit_file_nested_denies: out=$OUT"
   fi
 }
 
 test_skillfolder_space_and_nonascii_skill_name_nested_denies() {
   mkdir -p "$PROJ/plugin/skills/my skill 日本"
   printf -- '---\nname: x\n---\n' > "$PROJ/plugin/skills/my skill 日本/SKILL.md"
-  run_hook "$(payload write_to_file "$PROJ/plugin/skills/my skill 日本/assets/sub dir/x.md" "")"
+  run_hook "$(payload write_file "$PROJ/plugin/skills/my skill 日本/assets/sub dir/x.md" "")"
   if [ "$(decision)" = "deny" ]; then
     pass "test_skillfolder_space_and_nonascii_skill_name_nested_denies"
   else
@@ -116,8 +116,8 @@ test_skillfolder_space_and_nonascii_skill_name_nested_denies() {
 
 test_skillfolder_hostile_stdin_exits_zero_with_json() {
   local bad=0 input
-  for input in '{"toolCall":{"args":{"TargetFile":123}}}' '{"toolCall":{"args":"x"}}' '[1,2]' \
-               "$(printf '{"toolCall":{"args":{"TargetFile":"%s"}}}' "$(printf 'a%.0s' $(seq 1 5000))")"; do
+  for input in '{"toolCall":{"args":{"Path":123}}}' '{"toolCall":{"args":"x"}}' '[1,2]' \
+               "$(printf '{"toolCall":{"args":{"Path":"%s"}}}' "$(printf 'a%.0s' $(seq 1 5000))")"; do
     run_hook "$input"
     if [ "$CODE" -ne 0 ] || [ -z "$(decision)" ]; then bad=1; fi
   done
@@ -133,7 +133,7 @@ test_skillfolder_double_slash_nested_denies
 test_skillfolder_dot_segment_or_slash_run_after_skill_nested_denies
 test_skillfolder_traversal_target_creates_nothing_outside_scratch
 test_skillfolder_relative_target_with_workspace_nested_denies
-test_skillfolder_multi_replace_nested_denies
+test_skillfolder_edit_file_nested_denies
 test_skillfolder_space_and_nonascii_skill_name_nested_denies
 test_skillfolder_hostile_stdin_exits_zero_with_json
 

@@ -1,7 +1,7 @@
 """Adversarial probes for the agy language anchor's current-turn look-back.
 
 ``hooks/agy_adapter.py`` now scans back to the latest USER_INPUT step and
-anchors on the latest loom SKILL.md ``view_file`` in that span. These probes
+anchors on the latest loom SKILL.md ``read_file`` in that span. These probes
 feed hostile or boundary transcripts through the real adapter (subprocess,
 TMPDIR isolated) and require: at most one anchor per skill read in the current
 turn, never an anchor for an earlier turn, no crash, and first-turn session
@@ -51,7 +51,7 @@ def _user(text: str, index=None) -> dict:
 def _view(path: str, index=None, quoted: bool = False) -> dict:
     value = json.dumps(path) if quoted else path
     step = {"source": "MODEL", "type": "PLANNER_RESPONSE",
-            "tool_calls": [{"name": "view_file", "args": {"AbsolutePath": value}}]}
+            "tool_calls": [{"name": "read_file", "args": {"Path": value}}]}
     if index is not None:
         step["step_index"] = index
     return step
@@ -79,7 +79,10 @@ def _payload(transcript: Path, num: int = 1, initial: int = 5) -> dict:
 
 
 def _anchors(out: dict) -> int:
-    return sum(s.get("ephemeralMessage") == ANCHOR_TEXT for s in out.get("injectSteps", []))
+    steps = out.get("injectSteps", [])
+    for s in steps:
+        assert "ephemeralMessage" not in s, s
+    return sum((s.get("systemMessage") or {}).get("systemMessage") == ANCHOR_TEXT for s in steps)
 
 
 def test_anchor_no_user_input_anchors_once(tmp_path):
