@@ -140,12 +140,18 @@ def _review_content_failure(review: dict) -> str | None:
         token = _score_token(score)
         # N/A judges nothing, so it is as mild as PASS.
         level = 0 if token == "N/A" else _CANONICAL_SCORES.index(token)
-        if level < _strictness_required([finding["severity"] for finding in findings
-                                         if finding["dimension"] == dimension]):
+        dim_severities = [finding["severity"] for finding in findings
+                          if finding["dimension"] == dimension]
+        if level < _strictness_required(dim_severities):
             return "has a dimension score milder than its findings"
+        if level == 2 and not any(s in ("important", "fatal") for s in dim_severities):
+            return "has a NEEDS_REVISION dimension score without a non-nit finding"
         strictest = max(strictest, level)
     if review.get("verdict") not in _CANONICAL_SCORES[strictest:]:
         return "has an overall verdict milder than its scores or findings"
+    if review.get("verdict") == "NEEDS_REVISION" and not any(
+            finding["severity"] in ("important", "fatal") for finding in findings):
+        return "has an overall NEEDS_REVISION verdict without a non-nit finding"
     return None
 
 

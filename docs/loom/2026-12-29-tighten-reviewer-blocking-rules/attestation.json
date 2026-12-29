@@ -1,0 +1,133 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-29-tighten-reviewer-blocking-rules",
+  "content_digest": "9f0ce607f3562c6a4cc36090c3f689b01643f4ac",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
+        "ran_at": "2026-12-29T03:58:16.839978+00:00",
+        "content_digest": "9f0ce607f3562c6a4cc36090c3f689b01643f4ac"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "All probed _review_content_failure edge cases and prose/contract rules behaved as specified; no untested behaviour defect found."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-1",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "37cbc7c689636279defe54323abf145d8b0248e7",
+      "review_target_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
+      "dimension_scores": {
+        "security": "PASS — no code changes in delta c81cfd698..f5fcfc919; no new surface introduced",
+        "architecture": "PASS — unchanged from Round 2",
+        "correctness": "PASS — only plan.md, acceptance-test-report.md, and evidence/acceptance-test-evidence.md changed; zero production code or test file changes",
+        "naming": "PASS — unchanged from Round 2",
+        "tests": "PASS — unchanged from Round 1 (195 passed, 3 skipped in 39.62s)",
+        "refactoring": "PASS — unchanged from Round 2",
+        "cross-task-coherence": "PASS — plan.md records second-vendor selection-confirmed: openai and acceptance artifacts are refreshed together",
+        "external-surface-grounding": "PASS — unchanged from Round 2",
+        "principles-conformance": "PASS — unchanged from Round 2",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md applies to this change",
+        "deliberate-simplification": "PASS — unchanged from Round 2",
+        "deletion-first": "PASS — unchanged from Round 2"
+      },
+      "findings": [],
+      "notes": [
+        "Confirmed via git diff --stat c81cfd698..f5fcfc919: only acceptance-test-report.md, evidence/acceptance-test-evidence.md, and plan.md changed (9 insertions, 8 deletions).",
+        "Zero production code or test file changes since the previous PASS verdict; no new findings."
+      ]
+    },
+    {
+      "reviewer": "codex-reviewer",
+      "vendor": "openai",
+      "model": "gpt-6.3-astra",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "37cbc7c689636279defe54323abf145d8b0248e7",
+      "review_target_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — Static inspection supports all four requirements. Independent runtime verification was unavailable.",
+        "naming": "PASS",
+        "tests": "PASS_WITH_NOTES — The read-only sandbox prevented uv from creating its cache lock, so the focused pytest command could not execute.",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS — No new external API or executable CLI integration was introduced.",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — No ratified ARCHITECTURE.md exists at the repository root.",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_verdict_content.py:134-159",
+          "text": "issue (non-blocking): The new parameterized test calls the private _review_content_failure helper directly, contrary to tests-standard §4. Its cases also never distinguish a finding in the scored dimension from one in another dimension, so a regression accepting unrelated backing findings could escape detection.",
+          "fix": "Exercise returned_verdict_failure through the existing verdict fixtures or extend the finalize-review command tests. Include a NEEDS_REVISION omission score backed only by an important ambiguity finding and assert rejection."
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "docs/loom/2026-12-29-tighten-reviewer-blocking-rules/plan.md:15",
+          "text": "nitpick: W0-02 changes function behavior without identifying the module entry in its Files line, as required by tests-standard §4.",
+          "fix": "Mark returned_verdict_failure as the module entry for the changed verdict validation."
+        }
+      ],
+      "notes": [
+        "The existing attestation records intent hash 8fd9e874, while the current confirmed intent independently recomputes to 2bddc854. Regenerate the attestation during finalization before publication.",
+        "The supplied acceptance evidence reports 121 passing tests at 64a13f474. I could not independently reproduce that run or execute the changed test_loom_attestation.py, which the supplied focused command omits.",
+        "The checker preserves the existing severity thresholds and correctly scopes non-nit backing findings to each NEEDS_REVISION dimension. The dispatch extraction boundaries remain intact."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "codex",
+        "model": "gpt-6.3-astra",
+        "effort": "medium",
+        "family": "openai",
+        "evidence_level": "observed-model-and-effort",
+        "observed_model": "gpt-6.3-astra",
+        "observed_effort": "medium",
+        "output_digest": "36a90bc999ff8d8a79249d523ad975acff68a4c454b3b93d716176271ed34e06",
+        "reviewer": "codex-reviewer",
+        "review_target_sha": "f5fcfc9192c32a0a2715d2abeed20996974793a3"
+      }
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "2bddc854a21b0597817926d2f6dbb69c68703d5b",
+  "tested_commit": "64a13f474",
+  "reviewed_commit": "f5fcfc9192c32a0a2715d2abeed20996974793a3",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}

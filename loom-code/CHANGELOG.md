@@ -1,5 +1,9 @@
 # Changelog
 
+## [3.136.0] — 2026-12-29 — Clarify reviewer blocking rules, non-nit NEEDS_REVISION check, and locked test prefix
+
+- Clarified reviewer blocking rules, non-nit `NEEDS_REVISION` check, and locked test prefix.
+
 ## [3.135.0] — 2026-12-29 — Align agy hooks to 1.6.4 (read_file, systemMessage, Stop delivery check)
 
 - Aligned Antigravity CLI hooks to agy 1.6.4: updated tool name to `read_file`, switched hook injection to `systemMessage`, and updated the `Stop` delivery check.

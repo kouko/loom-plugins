@@ -131,6 +131,33 @@ def test_verdict_may_be_stricter_than_its_findings_never_milder(
         assert result.returncode == 0, result.stderr
 
 
+@pytest.mark.parametrize("overall, omission, severities, expected", [
+    ("NEEDS_REVISION", "NEEDS_REVISION", [], "has a NEEDS_REVISION dimension score without a non-nit finding"),
+    ("NEEDS_REVISION", "NEEDS_REVISION", ["nit"], "has a NEEDS_REVISION dimension score without a non-nit finding"),
+    ("NEEDS_REVISION", "PASS", [], "has an overall NEEDS_REVISION verdict without a non-nit finding"),
+    ("NEEDS_REVISION", "PASS", ["nit"], "has an overall NEEDS_REVISION verdict without a non-nit finding"),
+    ("NEEDS_REVISION", "NEEDS_REVISION", ["important"], None),
+    ("NEEDS_REVISION", "NEEDS_REVISION", ["fatal"], None),
+    ("PASS_WITH_NOTES", "PASS_WITH_NOTES", [], None),
+], ids=["dim-empty", "dim-nit", "overall-empty", "overall-nit", "dim-important", "dim-fatal", "pwn-empty"])
+def test_needs_revision_requires_non_nit_finding(
+    overall: str, omission: str, severities: list[str], expected: str | None,
+) -> None:
+    scripts_dir = str(CHECKER.parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from loom_checker.reviewers import _review_content_failure
+
+    review = {
+        "lens": "docs",
+        "reviewed_sha": "abc1234",
+        "verdict": overall,
+        "dimension_scores": dict(DOCS_SCORES, omission=omission),
+        "findings": [finding(s) for s in severities],
+    }
+    assert _review_content_failure(review) == expected
+
+
 @pytest.mark.parametrize("lines, accepted", [
     ("1-3", True), ("3-3", True), ("3-1", False), ("0-3", False), ("1-", False),
 ])
