@@ -67,7 +67,7 @@ These decide any case the steps below do not mention.
 
    ```yaml
    report: docs/loom/<change-id>/acceptance-test-report.md
-   acceptance: [{line: 1, result: works | partly | not verified | fails, evidence: "<what>"}]
+   acceptance: [{line: 1, result: works | not verified | fails, evidence: "<what>"}]
    findings: [{severity: fatal | important | nit, anchor: "<where>", text: "<label> (<decoration>): <what>", fix: "<what would close it>"}]
    ```
 
@@ -80,10 +80,15 @@ These decide any case the steps below do not mention.
 
 | Row or finding | What you do |
 |---|---|
-| Row that failed on a sampled item | Re-run its program check on every item, and check all items for that class of error, with a program where one can find it. Then judge every sampled item that failed or that the fix changed, plus the row's stated number of items not sampled before, or all that remain if fewer |
-| Any other row the fix could affect | Re-test it in full |
+| Row that failed, or that the fix could affect | Re-test in full everything it names |
 | Fixed finding the station names | Re-test it |
 | Any other row | Mark it `carried over — <one-line reason>`, checked against the fix diff |
+
+For a part checked by sample, "in full" means: run the program check on every
+item; if a sampled item failed, check all items for that class of error, with a
+program where one can find it; then judge every sampled item that failed or that
+the fix changed, plus the row's stated number of items not sampled before, or all
+that remain if fewer.
 
 ### Long or repeated measurements
 

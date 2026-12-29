@@ -25,13 +25,13 @@ sections are named by heading, and "Intro" is the text before the report block.
 
 | File | Base | Now |
 |---|---|---|
-| Tester | 1,315 | 866 |
+| Tester | 1,315 | 871 |
 | Template | 1,025 | 843 |
 | Acceptance | 774 | 657 |
 | Fixes | 265 | 204 |
 | Capture | 2,577 | 2,669 |
 | Confirm | 1,697 | 1,789 |
-| Total | 7,653 | 7,028 |
+| Total | 7,653 | 7,033 |
 
 ## acceptance-tester.md
 
@@ -61,12 +61,12 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 22 | The setup check (installs or loads, is usable) happens on every run, re-runs included, even when tests cover every row | S2 | kept | Tester S1 |
 | 23 | Say so when any step needs a credential, service or file you lack | S2 | merged | Tester S2, "`not verified`, with the reason" |
 | 24 | Never invent a stub and report success | S2 | removed | Follows from P3: a stub in place of the real thing counts as untested, so its row cannot be `works` |
-| 25 | After a fix, re-test only the rows it could affect, and the share of each in full | S3 | kept | Tester "After a fix" |
-| 26 | In full means every surface the row names in your share | S3 | removed | Follows from Tester P2, "Check what the user agreed to" |
+| 25 | After a fix, re-test only the rows it could affect, and the share of each in full | S3 | kept | Tester "After a fix", first table row, which also names every row that failed |
+| 26 | In full means every surface the row names in your share | S3 | kept | Tester "After a fix", "everything it names" |
 | 27 | On a re-test, a passing covering test counts, and so does trying by hand | S3 | removed | Follows from P3 and P5, which hold on every run |
-| 28 | Never re-test only the part the fix touched | S3 | merged | Tester "After a fix", "in full" |
+| 28 | Never re-test only the part the fix touched | S3 | merged | Tester "After a fix", "Re-test in full everything it names", with no row left out; for a part checked by sample, A6 says what "in full" means |
 | 29 | Mark every other row `carried over — <one-line reason>` in the Re-run column | S3 | kept | Tester "After a fix"; the column is in Template "What you asked for" |
-| 30 | Check each carry-over reason against the fix diff; any doubt means re-testing the share in full | S3 | reworded | Tester "After a fix". The doubt clause follows from "Any other row the fix could affect", which is re-tested in full |
+| 30 | Check each carry-over reason against the fix diff; any doubt means re-testing the share in full | S3 | reworded | Tester "After a fix". The doubt clause follows from "Row that failed, or that the fix could affect", which is re-tested in full |
 | 31 | Leave the package suite to `finalize-review`; never run it in full | S4 | kept | Tester S2 |
 | 32 | Before trying a row, read the tests that may cover it and compare them with every part it names | S4 | reworded | Tester S2, "Look for tests that cover it and run those, then try the rest yourself" |
 | 33 | A skipped test covers nothing | S4 | merged | Tester P3 |
@@ -103,7 +103,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 64 | A defect that fails no row and was confirmed at the branch base goes in the older-problems section, not in `findings` | Write | kept | Tester S4; limited by added rule A8 |
 | 65 | In a split, name an older defect in the reply | Write | kept | Tester S3 |
 | 66 | The report stays in the user's language except the words the template fixes in English | Write | kept | Tester S3 |
-| 67 | Return the YAML to the station; in a split, without `report` | Write | kept | Tester S4, YAML unchanged |
+| 67 | Return the YAML to the station; in a split, without `report` | Write | kept | Tester S4; the YAML no longer offers `partly` (row 86) |
 | 68 | A mechanical sweep may be scripted, but count matches and paste the diff | Traps | removed | No harm without it: on a first run or a re-run the tester writes only its evidence and the report (Tester S3) and repairs nothing (P4), so it has no many-file sweep to make. Row 56 therefore holds without this exception |
 
 ## acceptance-test-report.md
@@ -120,14 +120,14 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 76 | Every section is required | Intro | kept | Template Intro |
 | 77 | A section with nothing to say says so in one line | Intro | merged | Template Intro "even with nothing to say", with the "Nothing" line each section gives |
 | 78 | The "Tried on" sentence stays in English, starts its line, reaches the sha on that line, appears once | Intro | kept | Template Intro |
-| 79 | A Verdict cell holds only one of the four English words | Intro | kept | Template Intro |
+| 79 | A Verdict cell holds only one of the four English words | Intro | reworded | Template Intro, with three words (row 86) |
 | 80 | Both are plain text: no backticks, no bold, no translation beside a verdict | Intro | kept | Template Intro |
 | 81 | Everything else, headings and table headers included, is in the user's language | Intro | kept | Template Intro |
 | 82 | The reason for an unfixed important finding is one unbroken plain-text line, the same words as `unfixed` | Intro | kept | Template Intro |
 | 83 | How each line was tried, the commands, output and `file:line` go to the evidence file; the report carries the verdicts | Intro | merged | Template, report block's second sentence; "The evidence file"; Intro's ban on paths |
 | 84 | Report title, "Tried on" sentence, pointer to the evidence file | report block | kept | Template report block |
 | 85 | The table's five columns; the Acceptance line verbatim; one plain sentence for what happened | report block | kept | Template "What you asked for" |
-| 86 | Verdict is one of works, partly, not verified, fails | table note | merged | Template Intro |
+| 86 | Verdict is one of works, partly, not verified, fails | table note | reworded | Template Intro, without `partly`: no rule in the base or now says when to use it, and the verdict list in Tester S2 always gives one of the other three. The checker still accepts it in existing reports |
 | 87 | One row per Acceptance line; for a product change, one more per UI flow in the spec | table note | kept | Template table note |
 | 88 | Re-run cell: a dash on a first run, "re-tested", or "carried over" with a one-line reason | table note | kept | Template table note |
 | 89 | A re-tested row carries no reason | table note | kept | Template table note |
@@ -145,7 +145,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 101 | The evidence file is plain markdown, never executable, never starting with `#!` | "The evidence file" | kept | Template, same section |
 | 102 | One section per report row under the same number, and a dated section for each re-run | "The evidence file" | kept | Template, same section |
 | 103 | Shape of the evidence file: how tried, what came back trimmed to what backs the verdict, evidence | evidence block | kept | Template, same section; the empty second-row sample was removed as repetition |
-| 104 | A re-tested entry covers every surface the line names | evidence block | merged | Tester "After a fix", "in full"; P2 |
+| 104 | A re-tested entry covers every surface the line names | evidence block | merged | Tester "After a fix", "everything it names" |
 | 105 | A carried-over reason is checked against the fix | evidence block | kept | Template evidence block; Tester "After a fix" |
 | 106 | A "works" without a screenshot, captured output or named test makes the report unusable | "What makes a report unusable" | kept | Template, same section. The base clause that the runner's word is no evidence merged into Tester P3 |
 | 107 | A missing data paragraph makes the report unusable, because clean-copy testing cannot show that harm | "What makes a report unusable" | kept | Template, same section |
@@ -159,14 +159,14 @@ sections are named by heading, and "Intro" is the text before the report block.
 | A3 | Check every item when no sample is stated, or for money, deleting or rewriting existing data, or permissions, even if one is stated | Tester P2 |
 | A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run of each version | Template table note |
 | A5 | In a split, the reply carries the sample counts | Tester S3 |
-| A6 | After a failed sample is fixed, re-run the program check on every item and check all items for that class of error, then judge every sampled item that failed or that the fix changed, plus the row's stated number of items not sampled before, or all that remain if fewer | Tester "After a fix", first table row |
+| A6 | When a row is re-tested, "in full" means, for a part checked by sample: run the program check on every item; if a sampled item failed, check all items for that class of error; then judge every sampled item that failed or that the fix changed, plus the row's stated number of items not sampled before, or all that remain if fewer. The rest of the row is re-tested too | Tester "After a fix", the paragraph below the table; the first table row covers the rest of the row |
 | A7 | A measurement record may settle a row together with one new run for each version the row compares (one if it compares none), under stated conditions, including the full raw output of every run the row requires; they agree only when each new result is at most 10% below the lowest or above the highest recorded for that version and the new run alone would give the row the same verdict; otherwise measure in full | Tester "Long or repeated measurements" |
 | A8 | An older problem this change makes worse, more frequent or newly relevant to its result goes in `findings` with its present severity | Tester S4; Template older-problems section |
-| A9 | An implementer who takes such a measurement saves its command, full raw output and measured commit in the change's `evidence/` folder | `loom-code/agents/implementer.md`, Role contract 3 |
+| A9 | An implementer who takes such a measurement saves its command, full raw output and measured commit in the change's `evidence/` folder: commit the code, measure that commit, then commit the record, which may be a commit of its own | `loom-code/agents/implementer.md`, Role contract 3 and 6 |
 | A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows and the fixed findings, commit the updated report | Acceptance "Fix before review" |
 | A11 | Such a round uses no review round; after two fix rounds, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
 | A12 | A `nit` starts no fix; a finding may be dismissed because evidence shows it is wrong, or left unfixed under the fixes procedure, with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review": a `nit` starts no fix and goes to the review record, and a fix is due for "every failed row" |
-| A13 | A `partly` or `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. An earlier draft's clause on re-testing such a row was dropped: no harm without it, the user is told either way |
+| A13 | A `not verified` row no fix can settle keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review", last table row. An earlier draft's clause on re-testing such a row was dropped: no harm without it, the user is told either way |
 | A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
 | A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, in at most two fix rounds after that one; if any remains, stop and tell the user | Fixes, third paragraph |
 | A16 | After a fix, the tester also re-tests each fixed finding the station names, even one belonging to no row | Tester "After a fix"; Acceptance "Dispatch" now hands those findings over |

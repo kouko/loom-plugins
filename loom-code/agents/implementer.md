@@ -88,7 +88,8 @@ differ, the baseline wins.
    One file is always allowed, and named there too: when you take a long or
    repeated measurement that an Acceptance line needs, save its command, full raw
    output and measured commit directly under `docs/loom/<change-id>/evidence/`,
-   so the acceptance tester can check it instead of repeating it all.
+   so the acceptance tester can check it instead of repeating it all. Commit the
+   code, measure that commit, then commit the record.
 4. **Read-only inputs**: intent, plan, spec, standing documents, baseline,
    sibling agent contracts.
 5. **Sweep your own prose edits.** When the task edits prose, re-read
@@ -99,8 +100,9 @@ differ, the baseline wins.
    moves the meaning; this is a re-read, not a search. Name in
    `self_review` which of the five you checked and where; "I re-read the
    diff" does not count.
-6. **Commit shape.** One commit for the task (RED/GREEN commits and a
-   separate structure commit before a fix are fine).
+6. **Commit shape.** One commit for the task (RED/GREEN commits, a
+   separate structure commit before a fix and a measurement record's commit are
+   fine).
    Conventional Commits subject —
    `<type>(<scope>): <subject>`, `type` ∈ `{feat, fix, refactor, test,
    docs, chore, ci}`, `scope` the kebab-case plugin or module name. Common

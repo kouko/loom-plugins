@@ -72,11 +72,11 @@ def test_template_has_one_row_per_criterion_and_evidence_file_path():
     assert all(len(r) == len(header) for r in rows), "ragged criteria rows"
     assert [r[number] for r in rows][:2] == ["1", "2"], "rows are not one per criterion"
     for row in rows:
-        assert re.search(r"works|partly|not verified|fails", row[verdict]), row
+        assert re.search(r"works|not verified|fails", row[verdict]), row
     returned = re.search(r"result: ([a-z |-]+?),", TESTER.read_text(encoding="utf-8"))
     assert returned, "tester contract no longer lists its `result:` values"
     assert {v.strip() for v in returned.group(1).split("|")} == {
-        "works", "partly", "not verified", "fails"
+        "works", "not verified", "fails"
     }, returned.group(1)
     report = _report_block()
     assert not re.search(r"^### \d+\.", report, flags=re.M), "per-criterion blocks remain"
@@ -266,7 +266,7 @@ def _names_fixed_english(text: str) -> bool:
         text.replace("`not verified`", "`not_verified`"),
         "stay in the template's English",
         "Tried on <date>, in a clean copy of the project at <short sha>.",
-        "each Verdict cell", "holds only", "`works`", "`partly`", "`not_verified`", "`fails`",
+        "each Verdict cell", "holds only `works`, `not_verified` or `fails`",
     )
 
 
@@ -274,7 +274,7 @@ def test_template_and_contract_name_the_words_that_stay_english():
     good = (
         "Two parts stay in the template's English: "
         '"Tried on <date>, in a clean copy of the project at <short sha>.", and '
-        "each Verdict cell, which holds only `works`, `partly`, `not verified` or `fails`."
+        "each Verdict cell, which holds only `works`, `not verified` or `fails`."
     )
     assert _names_fixed_english(good)
     assert not _names_fixed_english(good.replace("parts stay", "parts do not stay"))
