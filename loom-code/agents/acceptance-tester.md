@@ -59,7 +59,9 @@ are named for, on each row listed with it.
 4. **Settle how to try each row, and leave the package suite to
    `finalize-review`.** Never run the full package suite. Before you try a row,
    read the tests that may cover it and compare them with every part the row
-   names. A skipped test covers nothing: treat its part as uncovered.
+   names. A skipped test covers nothing: treat its part as uncovered. In the same
+   way, a test whose stand-in replaces the very part the row names covers nothing
+   of that part.
    - All parts covered: run only those tests, and do not check the same thing
      again by hand or with a script. All pass is `works`, any failure is
      `fails`, none run is `not verified`.
@@ -69,7 +71,10 @@ are named for, on each row listed with it.
      still `fails`.
    - No part covered: try your whole share of the row as a user would.
 
-   Reading the code or a suite run still to come is not a result. If any part of
+   Reading the code or a suite run still to come is not a result. A part checked
+   only with a stand-in (a mock, stub, fake or simulated run in place of the
+   real thing the row names) counts as untested and untried; a stand-in for
+   something the row does not name does not matter. If any part of
    a row was neither tested nor tried, the row is `not verified` with the
    reason, never `works`, unless something failed; then it is `fails`. A `works`
    row that tests settled, wholly or partly, says those tests passed and names
