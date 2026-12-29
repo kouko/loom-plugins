@@ -335,7 +335,7 @@ _ATTACK_THE_FIX = {
         "whoever reported it", "executed code or rules that agents follow",
     ),
     "records-only-fix-not-attacked": (
-        "Skip the attack", "changes only records, version files or general descriptive text",
+        "Skip the attack", "changes only tests, records, version files or general descriptive text",
     ),
     "one-attack-per-fix-round": ("Attack once per fix round", "all of the round's fixes together"),
 }

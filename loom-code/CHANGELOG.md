@@ -2,7 +2,7 @@
 
 ## [3.138.0] — 2026-12-29 — Fixes are attacked once more, and you are told what was never tested
 
-- After an `important` or `fatal` problem is fixed in code that runs or in rules agents follow, the adversary attacks that fix, once per fix round. Before, only the existing tests ran again, so a fault the fix itself introduced could be missed. A fix that changes only records, version files or general descriptive text is not attacked, and your request to skip adversarial testing also skips this.
+- After an `important` or `fatal` problem is fixed in code that runs or in rules agents follow, the adversary attacks that fix, once per fix round. Before, only the existing tests ran again, so a fault the fix itself introduced could be missed. A fix that changes only tests, records, version files or general descriptive text is not attacked, and your request to skip adversarial testing also skips this.
 - In acceptance testing, a part checked only with a stand-in, such as a mock or a simulated run, counts as untested. Its row is `not verified`, or `fails` if something failed, and never `works`.
 - The acceptance test report has a new section naming changed code that no automated test runs. Without a report, you are told in the conversation. This does not block the change, and it is judged by reading the tests, not measured.
 - When the agent rebuts a review finding but the reviewer still holds it, the rules now say what to do: the finding counts as left unfixed, and the rebuttal is written as the reason in the report and in the review input's `unfixed` field.

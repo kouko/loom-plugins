@@ -23,8 +23,8 @@ Dispatch the `loom-code:adversary` agent fresh-context again, to attack only tha
 when the fix closes a finding rated `important` or `fatal`, whoever reported it, or
 a failed check that exposed an equally serious product defect, and the fix changes
 executed code or rules that agents follow. Skip the attack when the fix changes only
-records, version files or general descriptive text. The user's `adversarial`
-skip waives it.
+tests, records, version files or general descriptive text. The user's
+`adversarial` skip waives it.
 
 Attack once per fix round, covering all of the round's fixes together. A fix round is
 every fix for the findings returned together, plus any fix for what the attack on
