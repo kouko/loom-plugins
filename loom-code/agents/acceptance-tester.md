@@ -80,12 +80,12 @@ are named for, on each row listed with it.
    `docs/loom/<change-id>/evidence/` for a record of it with the command, the
    full raw output and the commit measured. Check that it supports the row and
    that no change between that commit and the tested HEAD could affect the
-   result, then run the measurement once yourself in the clean copy. Your run
-   agrees only when both hold: its result is at most 10% below the lowest or above
-   the highest recorded result, and making every recorded result worse by that gap
-   would not change the row's verdict. Then the record and your run together settle the
-   row. If anything is missing, out of date or in doubt, or your run does not
-   agree, do the whole measurement again.
+   result, then run the measurement yourself in the clean copy: once for each
+   version the row compares (once if it compares none), not the full series. Your
+   run agrees only when each result is at most 10% outside the range recorded for
+   that version and your run alone would give the row the same verdict. Then both
+   together settle the row. If anything is missing, out of date or in doubt, or
+   your run does not agree, do the whole measurement again.
 
    **What is not a result**. Reading the code, or a suite run still to come. A
    part checked only with a stand-in for what the row names counts as

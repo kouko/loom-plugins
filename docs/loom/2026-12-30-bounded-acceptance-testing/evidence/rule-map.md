@@ -17,8 +17,8 @@ sections are named by heading, and "Intro" is the text before the report block.
 `loom-code/skills/closing-review/references/`; "Closing" is
 `loom-code/skills/closing-review/SKILL.md`.
 
-`wc -w`: Tester 1,315 to 1,380, Template 1,025 to 842, Acceptance and Fixes
-1,039 to 938, together 3,379 to 3,160, with the added rules included.
+`wc -w`: Tester 1,315 to 1,383, Template 1,025 to 842, Acceptance and Fixes
+1,039 to 961, together 3,379 to 3,186, with the added rules included.
 
 ## acceptance-tester.md
 
@@ -147,15 +147,15 @@ sections are named by heading, and "Intro" is the text before the report block.
 | A4 | "What happened" says how many were sampled out of how many, or that the result rests on the recorded runs plus one new run | Template table note |
 | A5 | In a split, the reply carries the sample counts | Tester Write |
 | A6 | After a failed sample is fixed, check all items for that class of error, then judge the same number of unsampled items, or all that remain | Tester S3 |
-| A7 | A measurement record may settle a row together with one new run, under stated conditions; the runs agree only when the new result is at most 10% outside the recorded range and a gap that size would not change the verdict; otherwise measure in full | Tester S4 "When a row needs a long or repeated measurement" |
+| A7 | A measurement record may settle a row together with one new run for each version the row compares (one if it compares none), under stated conditions; they agree only when each new result is at most 10% outside the range recorded for that version and the new run alone would give the row the same verdict; otherwise measure in full | Tester S4 "When a row needs a long or repeated measurement" |
 | A8 | An older problem this change makes worse, more frequent or newly relevant to its result goes in `findings` with its present severity | Tester Write; Template older-problems section |
 | A9 | An implementer who takes such a measurement saves its command, full raw output and measured commit in the change's `evidence/` folder | `loom-code/agents/implementer.md`, Role contract 3 |
-| A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows, commit the updated report | Acceptance "Fix before review" |
-| A11 | Such a round uses no review round; after two, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
+| A10 | While a row is not `works` or an `important` or `fatal` finding is open, dispatch no reviewer: fix all of them in one Build round, re-test the affected rows and the fixed findings, commit the updated report | Acceptance "Fix before review" |
+| A11 | Such a round uses no review round; after two fix rounds, or when a fix needs a changed requirement, stop and tell the user what still fails | Acceptance "Fix before review" |
 | A12 | A `nit` starts no fix; a finding may be dismissed or left unfixed with the reason in the report, but a failed row cannot be dismissed | Acceptance "Fix before review" |
 | A13 | A `partly` or `not verified` row no fix can settle is re-tested if that could settle it; otherwise it keeps its verdict, the user is told what is missing, and review goes on | Acceptance "Fix before review" |
 | A14 | Problems found while the package suite still runs wait for its end and go to Build with its failures | Acceptance "Assemble" |
-| A15 | Before the reviewers resume after a fix, the same rule applies to what the re-test finds | Fixes, third paragraph |
+| A15 | Problems the re-test finds after a reviewer fix join that round and are fixed before the reviewers confirm, within two more fix rounds; if any remains, stop and tell the user | Fixes, third paragraph |
 
 ## acceptance.md and fixes.md
 
@@ -189,7 +189,7 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 133 | An assembling orchestrator copies verdicts and evidence verbatim | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
 | 134 | Exception: a row with several entries takes the lowest verdict, in the given order, and keeps all evidence | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
 | 135 | No entry and no word that nothing was left: `not verified`, unless another entry is `fails` | acceptance, dispatch paragraph | kept | Acceptance "Assemble" |
-| 136 | Commit the report and evidence before `finalize-review`, which reads the tested commit from the "Tried on" line | acceptance, commit paragraph | reworded | Acceptance "Assemble", third paragraph; Closing §3 puts the commit before the first reviewers, which is earlier |
+| 136 | Commit the report and evidence before `finalize-review`, which reads the tested commit from the "Tried on" line | acceptance, commit paragraph | kept | Acceptance "Assemble", third paragraph; Closing §3 also puts the commit before the first reviewers |
 | 137 | Later valid edits to the report or directly under `evidence/` keep the digest; files in subdirectories change it | acceptance, commit paragraph | kept | Acceptance "Assemble", third paragraph. The example (probe programs) was removed |
 | 138 | Complete the report once the reviewers have returned | acceptance, completion paragraph | kept | Acceptance "After review" |
 | 139 | Do so before the final review input or, with finalization skipped, before Ship | acceptance, completion paragraph | merged | `finalization.md`, "For the final input, first complete the committed report"; Closing "Handoff" for skipped finalization |
@@ -206,8 +206,8 @@ sections are named by heading, and "Intro" is the text before the report block.
 | 150 | Before any fix, collect every fatal or important finding all the reviewers returned on the content they read | fixes, first paragraph | kept | Fixes, first paragraph |
 | 151 | Collect the acceptance testing's findings and the committed report with them | fixes, first paragraph | reworded | Changed by A10 and A15: Acceptance "Fix before review" collects them before dispatch; after a fix they join the round, Fixes, third paragraph |
 | 152 | A `nit` stays in the review record, outside the fix round | fixes, first paragraph | kept | Fixes, first paragraph; Acceptance "Fix before review" for the tester's |
-| 153 | Findings of one defect class, named from the findings' words, go as one hand-off naming every instance; others separately | fixes, second paragraph | kept | Fixes, second paragraph; Acceptance "Fix before review" links to it |
-| 154 | All hand-offs go in the same fix round, before the reviewers resume | fixes, second paragraph | merged | Fixes, first paragraph, "Fix them together, once"; third paragraph, "Before the reviewers resume" |
+| 153 | Findings of one defect class, named from the findings' words, go as one hand-off naming every instance; others separately | fixes, second paragraph | kept | Fixes, second paragraph; Acceptance "Fix before review" refers to it as the fixes procedure |
+| 154 | All hand-offs go in the same fix round, before the reviewers resume | fixes, second paragraph | merged | Fixes, first paragraph, "Fix them together, once"; third paragraph, "before all the same reviewers confirm together" |
 | 155 | All the same reviewers then confirm at the same time | fixes, second paragraph | kept | Fixes, third paragraph |
 | 156 | A passing verdict does not settle its important finding; take one of two ways | fixes, lone-finding section | kept | Fixes, same section |
 | 157 | Default: fix it through Build, within the episode's rounds | fixes, lone-finding section | kept | Fixes, same section |

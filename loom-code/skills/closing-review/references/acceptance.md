@@ -67,16 +67,16 @@ subdirectories change it.
 
 If a row is not `works`, or an `important` or `fatal` finding is open, dispatch
 no reviewer. Return them all to Build in one fix round,
-[grouped by class](fixes.md), then have the affected rows re-tested and commit
-the updated report. This uses no review round. If any remains after two such
-rounds, or a fix needs a changed requirement, stop and tell the user what still
-fails.
+grouped per the fixes procedure, then have the affected rows and fixed
+findings re-tested and commit the updated report. This uses no review round. If
+any remains after two fix rounds, or a fix needs a changed requirement, stop and
+tell the user what still fails.
 
 Exceptions:
 
 - A `nit` goes to the review record.
-- A finding you dismiss, or leave unfixed as [fixes](fixes.md) allows: write the
-  reason in the report. A failed row cannot be dismissed.
+- A finding you dismiss, or leave unfixed under the fixes procedure: write
+  the reason in the report. A failed row cannot be dismissed.
 - A `partly` or `not verified` row no fix can settle, such as one needing a
   missing credential: re-test it if that could settle it; otherwise keep the
   verdict, tell the user what is missing and go on. Ship asks about it.

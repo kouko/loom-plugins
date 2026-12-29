@@ -3,13 +3,14 @@
 Before any fix, the main agent collects every fatal or important finding
 that all the reviewers returned on the content they just read. Fix them
 together, once. A `nit` stays in the review record, outside the fix round.
-[§3](acceptance.md) already settled earlier acceptance problems.
+§3 already settled earlier acceptance problems.
 
 Findings that share a defect class, named in their own words, go to Build as one
 hand-off naming every instance; others go separately.
 
-Before the reviewers resume, §3 applies again: problems its re-test finds join
-this round and are settled there. Then all the same reviewers confirm together.
+After the fix, §3 applies again: problems its re-test finds join this round and
+are fixed, within two more fix rounds, before all the same reviewers confirm
+together. If any remains, stop and tell the user.
 
 ## A lone important finding in a passing verdict
 
