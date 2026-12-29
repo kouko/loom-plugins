@@ -216,9 +216,11 @@ def test_no_new_gate_marker():
     ("## Steps you told me to skip", ("skipped-by-instruction:", "not as its record id")),
     ("## Problems that were there before this change",
      ("One bullet each", "plain words", "what goes wrong", "when", '"Nothing')),
+    ("## Changed code that no test runs",
+     ("One bullet each", "plain words", "what the code does", '"Nothing')),
     ("## I decided for you", ("dismissed", "left unfixed", '"Nothing')),
 ], ids=["steps-the-user-skipped", "report-has-older-defects-section",
-        "decisions-include-unfixed-findings"])
+        "report-names-untested-code", "decisions-include-unfixed-findings"])
 def test_template_section_tells_the_user(heading: str, parts: tuple[str, ...]):
     report = _report_block()
     assert heading in report, f"report block has no {heading!r} section"
@@ -236,6 +238,23 @@ def test_section3_tells_user_skipped_steps_when_acceptance_test_skipped():
         r"[^.]*in plain words",
         section,
     ), "§3 has no chat fallback for skipped steps"
+
+
+FIXES = ACCEPTANCE.with_name("fixes.md")
+
+
+@pytest.mark.parametrize("home, verb, literal, extras", [
+    (TESTER, "counts as", "untested and untried", ("only with a stand-in", "the row names")),
+    (TESTER, "covers", "nothing", ("test whose stand-in replaces", "the row names")),
+    (ACCEPTANCE, "add", "each changed program, script or hook file", ("to the report", "run by none")),
+    (FIXES, "counts as", "left unfixed", ("rebutted", "still holds", "rebuttal as the reason")),
+], ids=["stand-in-not-works", "stand-in-test-covers-nothing", "untested-code-in-report",
+        "rebutted-reason-recorded"])
+def test_unverified_part_is_stated(home: Path, verb: str, literal: str, extras: tuple[str, ...]):
+    sample = f"{' '.join(extras)} {verb} {literal}."
+    assert affirms(sample, verb, literal, *extras)
+    assert not affirms(sample.replace(verb, f"never {verb}"), verb, literal, *extras)
+    assert affirms(flat_prose(home), verb, literal, *extras), home.name
 
 
 # --- the parts finalize-review reads stay in English ------------------------

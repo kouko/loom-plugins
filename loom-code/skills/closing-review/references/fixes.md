@@ -17,9 +17,12 @@ A passing verdict does not settle its important finding. Take one of two ways:
 
 - **Fix it** through Build, within the episode's rounds. This is the default.
 - **Leave it unfixed and write the reason** in the acceptance test report. Do
-  this only when the fix would cost more than the harm, or lies outside the
-  confirmed scope. Writing the reason is a publication-only edit, so it needs no
-  new round.
+  this only when the fix would cost more than the harm, lies outside the
+  confirmed scope, or you rebutted the finding and its reviewer still holds it.
+  A finding you rebutted that its reviewer still holds counts as left unfixed:
+  write the rebuttal as the reason in the report and give the same text as
+  `unfixed`. Writing the reason is a publication-only edit, so it needs no new
+  round.
 
 When the checker's narrow-change rule left the change without a report, the
 second way first needs §3's acceptance testing to produce one; when the user

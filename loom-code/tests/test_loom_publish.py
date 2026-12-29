@@ -447,6 +447,9 @@ def test_contextual_body_gate_rejects_malformed_or_unsafe_schema() -> None:
         ),
         "competing": valid + "\n## Memory\nLegacy.\n",
         "hidden-cot": valid.replace(CONTEXT_CONTENT["Context"], "private chain-of-thought", 1),
+        "cot-between-inline-markers": contextual_body(overrides={
+            "Scope": "Real words `<!--` private chain-of-thought `-->` more words"}),
+        "cot-after-unclosed-opener": valid + "<!-- private chain-of-thought\n",
     }
     for name, body in cases.items():
         assert loom_checker.validate_contextual_pr_body(body) is not None, name
@@ -496,17 +499,6 @@ def test_contextual_body_gate_rejects_structurally_empty_sections() -> None:
             assert heading in reason, (heading, placeholder)
 
 
-def test_contextual_body_gate_ignores_headings_inside_fenced_code() -> None:
-    body = contextual_body(overrides={
-        "Implementation": (
-            "The wrapper publishes one reviewed branch.\n\n"
-            "```markdown\n## Summary\nexample only\n## Example\nexample only\n```"
-        ),
-    })
-
-    assert loom_checker.validate_contextual_pr_body(body) is None
-
-
 def test_contextual_body_gate_accepts_substantive_chinese_and_japanese() -> None:
     for content in ("所有必要驗證均已成功完成。", "必要な検証はすべて正常に完了しました。"):
         body = contextual_body(overrides={
@@ -534,6 +526,40 @@ def test_contextual_body_gate_ignores_headings_inside_html_comments() -> None:
         f"<!-- ## Scope\n{CONTEXT_CONTENT['Scope']} -->",
     )
     assert loom_checker.validate_contextual_pr_body(hidden_scope) == 'heading "Scope" is missing'
+    hidden_claim = contextual_body() + "<!--\nprivate chain-of-thought\n-->\n"
+    assert loom_checker.validate_contextual_pr_body(hidden_claim) is None
+
+
+@pytest.mark.parametrize("opening", [
+    r"An escaped \` leaves <!-- a comment \` open",
+    "Unequal `` runs <!-- leave a comment ` open",
+    "After `code` <!-- a comment opens before `more`",
+    "<!-- x --> `<!--`",
+    "<summary>HTML reads `<!--` as a comment</summary>",
+    "~~~text `tilde` fence",
+])
+def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
+    closing = "~~~" if opening[0] == "~" else "-->"
+    body = contextual_body().replace("## Scope\n", f"{opening}\n## Scope\n").replace(
+        "## Decisions\n", f"{closing}\n## Decisions\n")
+
+    assert loom_checker.validate_contextual_pr_body(body) == 'heading "Scope" is missing'
+
+
+@pytest.mark.parametrize("inline", [
+    "The reader stopped at `` a ` <!-- `` in code.",
+    "```<!--``` is inline, not a fence.",
+    "See <https://example.com/spec>: it reads `<!--` as code.",
+    "- Sources:\n  - <https://example.com/spec>\n  - The next item reads `<!--` as code.",
+    "`<!--` hides everything up to `-->`",
+    "A real fence follows.\n\n```html <!--\nx\n```",
+    "<!-- note -->``` after a comment opens no fence",
+    "<!-- note -->## Scope after a comment is no heading",
+])
+def test_headings_after_inline_marker_read(inline: str) -> None:
+    body = contextual_body(overrides={"Implementation": inline})
+
+    assert loom_checker.validate_contextual_pr_body(body) is None
 
 
 def test_contextual_body_gate_comment_inside_fence_hides_nothing() -> None:
@@ -1505,6 +1531,14 @@ def test_no_program_outcome_line_outside_verification_refused() -> None:
         assert publish_rules.validate_disclosed_outcome(nested, [NO_PROGRAM_REASON]), heading
     sub = disclosed_body(["Verification status: valid", "### Sub", NO_PROGRAM_LINE])
     assert publish_rules.validate_disclosed_outcome(sub, [NO_PROGRAM_REASON]) is None
+    after = disclosed_body(["Checks passed.", "<!-- note --># No heading", NO_PROGRAM_LINE])
+    assert publish_rules.validate_disclosed_outcome(after, [NO_PROGRAM_REASON]) is None
+    for opening, opens in (("<!-- note -->## Verification", False),
+                           ("<!--\n## note -->## Verification", False),
+                           ("## Verification<!-- note -->", True)):
+        commented = disclosed_body([NO_PROGRAM_LINE]).replace("## Verification", opening)
+        refusal = publish_rules.validate_disclosed_outcome(commented, [NO_PROGRAM_REASON])
+        assert (refusal is None) is opens, opening
 
 
 @pytest.mark.parametrize("disclosed", [False, True], ids=["omitted", "present"])

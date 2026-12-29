@@ -65,10 +65,14 @@ digest; files in its subdirectories, such as probe programs, change it.
 Once the reviewers have returned, and before the final review input or, with
 finalization skipped, before Ship, the main agent must add to the report whatever
 it still lacks: each finding of severity `important` or worse that was
-dismissed or is left unfixed, with its reason, and each older defect that a
-reviewer, a tester or Build's adversarial step reported in any round. Commit that edit; it
-changes no Acceptance verdict. When no report exists, tell the user those same
-items in the conversation before Ship, in plain words.
+dismissed or is left unfixed, with its reason, each older defect that a
+reviewer, a tester or Build's adversarial step reported in any round, and each
+changed program, script or hook file that is run by none of the package suite's
+tests and none of the kept adversarial cases. Find those files by reading the
+tests, without a coverage tool, also when `package-tests` is `none` or skipped;
+they do not block the change. Commit that edit; it changes no Acceptance
+verdict. When no report exists, tell the user those same items in the
+conversation before Ship, in plain words.
 
 When `acceptance-test` is skipped and so no report exists, tell the user, in the conversation before Ship,
 every step skipped by instruction, read from the committed

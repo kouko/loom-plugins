@@ -81,6 +81,17 @@ each, in plain words: what goes wrong and when.>
 
 <If there were none: "Nothing — no older problem was found.">
 
+## Changed code that no test runs
+
+<Every changed program, script or hook that no automated test runs. A kept
+attempt to break the change counts as a test. One bullet each, in plain words:
+say what the code does.>
+
+- <what the code does> — no automated test runs it.
+
+<If there were none: "Nothing — an automated test runs every program that
+changed.">
+
 ## Steps you told me to skip
 
 <Every step skipped on the user's instruction, read from the committed

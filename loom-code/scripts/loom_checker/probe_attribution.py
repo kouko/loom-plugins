@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from loom_checker.helpers import UsageError
 from loom_checker.helpers import git_maybe
 
 
@@ -59,7 +60,7 @@ def prerequisite_probe_programs(
                     continue
                 if validate_attestation(repo, revision, match[1], record):
                     continue
-            except (ValueError, TypeError, KeyError, AttributeError):
+            except (UsageError, ValueError, TypeError, KeyError, AttributeError):
                 continue
             for artifact in artifacts - proven:
                 old = git_maybe(repo, "ls-tree", revision, "--", artifact)

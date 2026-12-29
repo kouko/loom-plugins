@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.138.0] — 2026-12-29 — Fixes are attacked once more, and you are told what was never tested
+
+- After an `important` or `fatal` problem is fixed in code that runs or in rules agents follow, the adversary attacks that fix, once per fix round. Before, only the existing tests ran again, so a fault the fix itself introduced could be missed. A fix that changes only tests, records, version files or general descriptive text is not attacked, and your request to skip adversarial testing also skips this.
+- In acceptance testing, a part checked only with a stand-in, such as a mock or a simulated run, counts as untested. Its row is `not verified`, or `fails` if something failed, and never `works`.
+- The acceptance test report has a new section naming changed code that no automated test runs. Without a report, you are told in the conversation. This does not block the change, and it is judged by reading the tests, not measured.
+- When the agent rebuts a review finding but the reviewer still holds it, the rules now say what to do: the finding counts as left unfixed, and the rebuttal is written as the reason in the report and in the review input's `unfixed` field.
+- The contract's list of report contents now includes the sections for older problems and for changed code that no test runs, matching the report template.
+- The checker no longer stops reading a PR body or plan at a `<!--` inside inline code, or at a line that starts with three backticks but is only inline code. Before, a correct PR body could be refused and a chosen outside reviewer ignored without notice. Inline code that spans several lines is still not recognised. After an HTML tag, a `<placeholder>` or a comment on the same line, a `<!--` still opens a comment even between backticks.
+- Known limit: the checker does not follow HTML blocks across lines. On a later line of such a block, a `<!--` between backticks or after a code fence opener is read as code, so text that GitHub hides after it now counts. Before, the checker hid that text.
+- A heading directly after a comment on the same line no longer counts as a heading, as in Markdown.
+- An outside reviewer can be recorded as `openai`, `google` or `anthropic`, with the same effect as `codex`, `gemini` or `claude`. If the selection that applies in the plan or intent is anything else, including several words or nothing at all, the checker refuses it and lists the names you can use; before, it was silently treated as no selection. `none` still cancels the outside review, and a value ending in `(draft)` is still ignored as not final.
+
 ## [3.137.0] — 2026-12-29 — A known review problem can no longer be merged without being fixed or explained
 
 - `finalize-review` refuses a passing verdict that holds an `important` finding unless the finding is fixed, or the reason for not fixing it is written in the committed acceptance test report and repeated in the review input's new optional `unfixed` field. It looks for the reason in the report's raw text and does not judge whether a reader sees it there.

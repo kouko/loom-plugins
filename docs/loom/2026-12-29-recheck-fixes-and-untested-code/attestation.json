@@ -1,0 +1,142 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-29-recheck-fixes-and-untested-code",
+  "content_digest": "f744b7934c686ddc7cde8e70aee8ae8f94b438f0",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "827bd68c6050c78b1e49e8569a4b4836602690f3",
+        "ran_at": "2026-12-29T07:21:25.835320+00:00",
+        "content_digest": "f744b7934c686ddc7cde8e70aee8ae8f94b438f0"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_loom_publish.py",
+      "artifact": "loom-code/tests/test_loom_publish.py",
+      "result": "pass",
+      "command_digest": "45fbc63b5f9dafbea7657389a367dc6e005a010db6ea76e82d360d473bd00405"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "claude-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "reviewed_sha": "976b311088240dcb378bc7951944cfb7aa14b84d",
+      "review_target_sha": "87aabd1edcff227f1f4f0e9aa8b72de9150152c0",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "N/A — the assigned files add no call into an API, SDK, CLI or sibling contract the author does not own",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/rule_checks/publish.py:87-106",
+          "text": "issue (non-blocking): Any inline tag, `<placeholder>` or closed comment earlier on a line still makes a backticked `<!--` open a comment, although Markdown reads it as code there, so Acceptance 4 and 5 fail for such lines. I reproduced it: a PR body line `Path docs/<change-id>/plan.md reads `<!--` as code.` is refused with 'heading \"Behaviour change\" is missing', and the same kind of line in plan Risks drops the following `selection-confirmed: codex` line from the parsed section, so the selection is lost with no notice. The base behaves the same and the CHANGELOG discloses it, but the Acceptance lines carry no such exception.",
+          "fix": "In `_visible_part`, distrust backticks for the rest of the line only when its first content (after indentation or a list marker) is a tag or comment, which can start an HTML block. For a tag, placeholder or closed comment later in the line, keep scanning with `_HTML_OR_CODE`, so later code spans stay text and only a `<!--` outside a span opens a comment. Add the `docs/<change-id>/plan.md` line to `test_headings_after_inline_marker_read` and to `test_selection_after_inline_marker_counts`, then narrow the CHANGELOG limit. If the limit is kept instead, record it in the plan's Risks as an exception to Acceptance 4 and 5."
+        },
+        {
+          "severity": "nit",
+          "dimension": "refactoring",
+          "anchor": "loom-code/scripts/loom_checker/probe_attribution.py:8-9",
+          "text": "nitpick (non-blocking): Two consecutive import statements load names from the same `loom_checker.helpers` module.",
+          "fix": "Merge them into `from loom_checker.helpers import UsageError, git_maybe`."
+        }
+      ],
+      "notes": [
+        "Ran the six changed test files one at a time: 19, 32, 12, 91, 94 and 40 tests passed, with none skipped. `sync_codex_manifests.py --all --check` reported no drift, and the 3.138.0 version strings agree across the manifests, READMEs, CHANGELOG and pin test.",
+        "Older defects: loom-code/scripts/loom_checker/rule_checks/publish.py:102 treats a backslash-escaped `\\<!--` and a `<!--` inside a four-space indented code block or a fence opened on a list-item line as a comment opener, so a correct PR body with one of these is refused (all three reproduced)."
+      ]
+    },
+    {
+      "reviewer": "claude-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "reviewed_sha": "976b311088240dcb378bc7951944cfb7aa14b84d",
+      "review_target_sha": "87aabd1edcff227f1f4f0e9aa8b72de9150152c0",
+      "lens": "skill",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — one nit on the order of steps in a rerun",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS — each new rule maps to a confirmed Acceptance line or an observed gap named in the intent"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/build/references/fix.md :: Repeat the end-of-Build checks after every fix, in this order: commit, re-run the",
+          "text": "nitpick (non-blocking): After a fix, this file runs the existing programs and kept cases before the attack. The integration procedure, which build/SKILL.md says to follow in order on reruns too, dispatches the adversary in step 2 and runs the programs in step 3. Either order ends with the fix attacked and every program passing, so no guarantee is lost.",
+          "fix": "In integration.md step 2, add that after a fix the existing programs and kept cases are run until they pass before this dispatch, as the fix procedure says."
+        }
+      ],
+      "notes": [
+        "Ran six changed test files at the target commit (build mechanical checks, acceptance report shape, contract charter, write-plan station text, attestation, publish): 288 passed. The contract citation check reported no new citations.",
+        "Python code and test quality were not scored here; the other reviewer covers them.",
+        "Older defects: loom-code/scripts/loom_checker/reviewers.py :: `- second-vendor:` default pattern in selected_outside_family. An unrecognised fixed reviewer name in docs/loom/KICKOFF-DEFAULTS.md is still read as no selection, with no message. The committed acceptance test report already tells the user."
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "37715b19f469fb4efbd57ab01a464cd13cbb90d9",
+  "tested_commit": "827bd68c6",
+  "reviewed_commit": "7114c39a5752dbf7bd288aa23a0afc83c07a0126",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}
