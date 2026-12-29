@@ -278,6 +278,9 @@ PLAIN_RULES = {
     "3 literal, no metaphors": r"literal[^.]*no metaphors",
     "4 tables or diagrams": r"tables or diagrams",
     "plainer explanation reference": r"plainer explanation[^.]*references/plain-language\.md",
+    "choosable questions use the tool": (
+        r"\bask choices, confirmations, closing offers through the question tool"
+        r"[^.]*stating stakes[^.]*open questions: prose"),
 }
 
 
@@ -323,7 +326,8 @@ def test_affirmative_card_rule_accepted():
             "means for the user. 2) Use plain words, with the term in brackets. 3) Be literal: "
             'who does what; no metaphors, analogies, "like" or "imagine". 4) Use tables or '
             "diagrams for comparisons. For a plainer explanation, read "
-            "`references/plain-language.md` first.")
+            "`references/plain-language.md` first. Ask choices, confirmations, closing offers "
+            "through the question tool, stating stakes; open questions: prose.")
     assert rule_polarity_errors(card) == []
 
 
@@ -332,7 +336,13 @@ def test_affirmative_card_rule_accepted():
     ("3) Be literal:", "3) Never literal:"),
     ("4) Use tables or", "4) Avoid tables or"),
     ('; no metaphors, analogies, "like" or "imagine".', "."),
-], ids=["language", "literal", "tables", "metaphor-ban-removed"])
+    ("Ask choices,", "Never ask choices,"),
+    ("Ask choices, confirmations, closing offers through the question tool, "
+     "stating stakes; open questions: prose. ", ""),
+    (", stating stakes;", ";"),
+    ("; open questions: prose.", "."),
+], ids=["language", "literal", "tables", "metaphor-ban-removed",
+        "ask-flipped", "ask-removed", "ask-stakes-dropped", "ask-prose-dropped"])
 def test_negated_card_rule_rejected(old, new):
     """A1 negative negated-card-rule-rejected: a rule flipped to its opposite is caught."""
     text = FULL_CARD.read_text(encoding="utf-8")
