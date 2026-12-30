@@ -1,38 +1,38 @@
 # 讓完整測試的時間上限可以由專案設定 — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at 4b27450a.
+Tried on 2026-12-30, in a clean copy of the project at afa69301.
 
-The first pass ran at ef27e1d0 and line 6 failed. The branch then moved to 0203bf75 (template copy fixed) and 4b27450a (main merged, which also changed the finalization code). Every line was run again at 4b27450a. The sections below give those final results; the last section records the earlier passes.
+The first pass ran at ef27e1d0 and line 6 failed. The branch then moved to 0203bf75 (template copy fixed), 4b27450a (main merged, which also changed the finalization code) and afa69301 (main merged again, three wording fixes). Every line was run again at 4b27450a and at afa69301. The sections below give those final results; "Earlier passes" records the others.
 
 Setup: a fresh clone; `package-tests` and `finalize-review` run from the clone's own checker in small throwaway Git repositories. Each has a real suite command (`python3 suite.py <seconds>`, which writes a marker file when it starts and then sleeps) and, where named, a real adversarial program that sleeps. "suite_ran" below is that marker. Linux only; macOS was not tried.
 
-Install check: following the README, `claude plugin marketplace add <clone>` and `claude plugin install loom-code@loom` in an empty configuration directory reported loom-code 3.142.0, enabled. The installed copy's `package-tests` stopped a 30-second suite at a 3-second limit (exit 1, 3.3s).
+Install check: following the README, `claude plugin marketplace add <clone>` and `claude plugin install loom-code@loom` in an empty configuration directory reported loom-code 3.143.0, enabled; loom-design 2.43.2 installed the same way. The installed copy's `package-tests` stopped a 30-second suite at a 3-second limit (exit 1, 3.4s).
 
 ## 1. 專案設定寫了 `test-timeout`（1 到 999999 的整數）時，Build 結尾的完整測試、結案時的完整測試和對抗測試程式都以該秒數為上限。
 - How I tried it: `- test-timeout: 3 — short (2026-12-30)` with 30-second programs, then with 1-second programs; `900` with 620-second programs; the bounds `1` and `999999`.
 - What came back:
 
 ```
-limit 3, suite 30s:              package-tests    exit=1 elapsed=3.3s suite_ran=yes
-limit 3, suite 30s:              finalize-review  exit=1 elapsed=5.3s suite_ran=yes  (BLOCK finalize.package-tests, 3 seconds)
-limit 3, adversarial 30s:        finalize-review  exit=1 elapsed=5.1s                (BLOCK finalize.adversarial, 3 seconds)
+limit 3, suite 30s:              package-tests    exit=1 elapsed=3.4s suite_ran=yes
+limit 3, suite 30s:              finalize-review  exit=1 elapsed=8.1s suite_ran=yes  (BLOCK finalize.package-tests, 3 seconds)
+limit 3, adversarial 30s:        finalize-review  exit=1 elapsed=6.6s                (BLOCK finalize.adversarial, 3 seconds)
 limit 3, both 1s:                package-tests exit=0; finalize-review exit=0, attestation written
-limit 900, suite 620s:           package-tests    exit=0 elapsed=620.4s
-limit 900, adversarial 620s:     finalize-review  exit=0 elapsed=622.5s, attestation written
+limit 900, suite 620s:           package-tests    exit=0 elapsed=620.8s
+limit 900, suite 620s:           finalize-review  exit=0 elapsed=627.3s, attestation written
+limit 900, adversarial 620s:     finalize-review  exit=0 elapsed=627.0s, attestation written
 limit 1 and limit 999999, 0s:    package-tests exit=0; finalize-review exit=0
 ```
 
 - Evidence: output above; `loom-code/tests/test_declared_test_timeout.py` passes, including the case where a wrapped suite's child must stop too.
-- Limit: a suite longer than 600 seconds under a raised limit was run through `package-tests`, not through the suite step of `finalize-review`. That step was seen obeying the 3-second limit.
 
 ## 2. 專案沒有寫這個設定時，上限仍是 600 秒。
 - How I tried it: no `test-timeout` line; 660-second programs, run in real time.
 - What came back:
 
 ```
-suite 660s:        package-tests    exit=1 elapsed=600.4s
-suite 660s:        finalize-review  exit=1 elapsed=602.4s  (BLOCK finalize.package-tests)
-adversarial 660s:  finalize-review  exit=1 elapsed=602.2s  (BLOCK finalize.adversarial)
+suite 660s:        package-tests    exit=1 elapsed=600.9s
+suite 660s:        finalize-review  exit=1 elapsed=607.0s  (BLOCK finalize.package-tests)
+adversarial 660s:  finalize-review  exit=1 elapsed=606.5s  (BLOCK finalize.adversarial)
 each: "was stopped at the time limit of 600 seconds"
 ```
 
@@ -44,7 +44,7 @@ each: "was stopped at the time limit of 600 seconds"
 
 ```
 BLOCK package-tests.run: `python3 suite.py 4` was stopped at the time limit of 3 seconds; to raise the limit, set `- test-timeout: <seconds> — <reason> (<date>)` in docs/loom/KICKOFF-DEFAULTS.md
-after the edit: package-tests exit=0 elapsed=4.3s; finalize-review exit=0
+after the edit: package-tests exit=0 elapsed=4.4s; finalize-review exit=0
 ```
 
 - Evidence: output above; `test_suite_over_declared_limit_fails_and_says_how_to_raise_it`. For comparison, base 6a7385d printed only "execution failed: Command '['python3', 'suite.py', '30']' timed out after 3 seconds".
@@ -72,7 +72,7 @@ variable=100, line 3, 30s suite:                   package-tests exit=1 at 3 sec
 variable=garbage, no line:                         package-tests exit=0
 ```
 
-  The search found the name only in this change's intent and plan, the changelog, the roadmap's "Done" table (which says it is removed), and `test_environment_variable_no_longer_sets_the_limit`, which sets it to prove it is ignored. No program or current guidance reads or names it. On base 6a7385d the same variable set to 3 did stop a suite at 3 seconds.
+  The search found the name only in this change's intent, plan and acceptance records, the changelog, the roadmap's "Done" table (which says it is removed), and `test_environment_variable_no_longer_sets_the_limit`, which sets it to prove it is ignored. No program or current guidance reads or names it. On base 6a7385d the same variable set to 3 did stop a suite at 3 seconds.
 - Evidence: output above.
 
 ## 6. 設定的專案範本和說明列出這個設定的寫法、預設值與適用範圍。
@@ -83,10 +83,10 @@ variable=garbage, no line:                         package-tests exit=0
 - test-timeout: 600 — seconds one test command may run: the complete suite and each adversarial program; this is the default, raise it for a slow suite (<date>)
 ```
 
-  The manifest declares `<seconds>`, default `600`, range 1 to 999999, and the scope. Both help texts and the Build guidance give the setting and its default. The template's literal line reads as 600.
-- Evidence: `tests/test_contract_template_copies.py`, `loom-code/tests/test_contract_manifest.py`, `loom-code/tests/test_kickoff_defaults_grammar.py`, `tests/test_sync_codex_manifests.py`, `loom-design/tests/spec/test_capture_intent_contract.py`, `loom-code/tests/test_write_plan_station_text.py`. Together with `loom-code/tests/test_declared_test_timeout.py`, `loom-code/tests/test_abuse_failed_program_swap.py` and `loom-code/tests/test_suite_run_reuse.py`: 192 passed, 3 skipped. The skipped tests are not used as evidence for any line.
+  The manifest declares `<seconds>`, default `600`, range 1 to 999999, and the scope. Both help texts and the Build guidance give the setting, the file to write it in and its default. The template's literal line reads as 600.
+- Evidence: `tests/test_contract_template_copies.py`, `loom-code/tests/test_contract_manifest.py`, `loom-code/tests/test_kickoff_defaults_grammar.py`, `tests/test_sync_codex_manifests.py`, `loom-design/tests/spec/test_capture_intent_contract.py`, `loom-code/tests/test_write_plan_station_text.py`. Together with `loom-code/tests/test_declared_test_timeout.py`, `loom-code/tests/test_abuse_failed_program_swap.py` and `loom-code/tests/test_suite_run_reuse.py`: 192 passed, 3 skipped. The skipped tests need a live external CLI and are not used as evidence for any line.
 
-## Earlier passes on 2026-12-30, before 4b27450a
+## Earlier passes on 2026-12-30, before afa69301
 - At ef27e1d0, lines 1 to 5 worked: the same trials gave the same results, and six related test files passed (174 passed).
 - At ef27e1d0, line 6 failed. loom-design's copy of the project template, the one `capture-intent` copies into a project, had no `test-timeout` line:
 
@@ -97,10 +97,89 @@ FAILED tests/test_contract_template_copies.py::test_copy_matches_original[loom-d
 
 - At 0203bf75, which added that line, the same test passed (110 passed, 3 skipped in the files run).
 
-## Re-run on 2026-12-30, at 4b27450a
+- At 4b27450a, all six lines worked: the same trials, the 600-second runs included, gave the same results (192 passed, 3 skipped in the files run). No suite longer than 600 seconds was run through the suite step of `finalize-review` at that point; afa69301 adds that run.
+
+## Re-run on 2026-12-30, at afa69301
+
+`git diff 4b27450a afa69301` is empty for the checker, the contract folder and capture-intent's templates. The lines were still re-tested in full.
+
 - 1: re-tested — the trials in section 1.
-- 2: re-tested — the 600-second runs in section 2, in real time.
+- 2: re-tested — the 600-second runs in section 2, in real time. The record from 4b27450a held trimmed output, so the whole series was measured again instead of one run; the full raw output is below.
 - 3: re-tested — the messages and the followed hint in section 3.
 - 4: re-tested — all 12 values through all three commands.
 - 5: re-tested — the three variable values and the search.
 - 6: re-tested — both templates, every description and the tests in section 6.
+
+## Full raw output of the 600- and 620-second runs, at afa69301
+
+The six runs ran at the same time. "no line" means no `test-timeout` line; "limit 900" means `- test-timeout: 900 — slow (2026-12-30)`. The suite command is `python3 suite.py <seconds>`. The last line of each block is the trial script's own timing.
+
+no line, suite 660s — `package-tests <change-id>`
+
+```
+package-tests: started
+package-tests: failed
+BLOCK package-tests.run: `python3 suite.py 660` was stopped at the time limit of 600 seconds; to raise the limit, set `- test-timeout: <seconds> — <reason> (<date>)` in docs/loom/KICKOFF-DEFAULTS.md
+Suggested next step: Inspect the reported condition and resolve its prerequisites before deliberately rerunning.
+[def package-tests ] exit=1 elapsed=600.9s suite_ran=yes
+```
+
+no line, suite 660s — `finalize-review <change-id> --input <review.json>`
+
+```
+finalize-review: package-tests started
+finalize-review: package-tests failed
+BLOCK finalize.package-tests: `python3 suite.py 660` was stopped at the time limit of 600 seconds; to raise the limit, set `- test-timeout: <seconds> — <reason> (<date>)` in docs/loom/KICKOFF-DEFAULTS.md
+Help: "<loom-code>/scripts/loom-python" --ready finalize-review --help (replace <loom-code> with the installed loom-code plugin directory).
+Suggested next step: Resolve the reported review or execution evidence through its owning workflow before deliberately rerunning finalization.
+[deffin finalize-review ] exit=1 elapsed=607.0s suite_ran=yes
+```
+
+no line, adversarial program 660s — `finalize-review`
+
+```
+finalize-review: package-tests started
+finalize-review: package-tests passed
+finalize-review: adversarial started
+finalize-review: adversarial failed
+BLOCK finalize.adversarial: `python3 docs/loom/2026-09-14-example/evidence/probes/probe_0.py` was stopped at the time limit of 600 seconds; to raise the limit, set `- test-timeout: <seconds> — <reason> (<date>)` in docs/loom/KICKOFF-DEFAULTS.md
+Help: "<loom-code>/scripts/loom-python" --ready finalize-review --help (replace <loom-code> with the installed loom-code plugin directory).
+Suggested next step: Resolve the reported review or execution evidence through its owning workflow before deliberately rerunning finalization.
+[defadv finalize-review ] exit=1 elapsed=606.5s suite_ran=yes
+```
+
+limit 900, suite 620s — `package-tests`
+
+```
+package-tests: started
+package-tests: passed
+package-tests: passed; recorded <scratch>/t/up/.git/loom/suite-runs/618eea89cc206b7d629f9818d57d65fc8392f046.json
+[up package-tests ] exit=0 elapsed=620.8s suite_ran=yes
+```
+
+limit 900, suite 620s — `finalize-review`
+
+```
+finalize-review: package-tests started
+finalize-review: package-tests passed
+wrote docs/loom/2026-09-14-example/attestation.json for 618eea89cc206b7d629f9818d57d65fc8392f046
+Suggested next step: Commit the generated verification evidence, then follow the authorized PR-opening workflow.
+[upfin finalize-review ] exit=0 elapsed=627.3s suite_ran=yes
+```
+
+limit 900, adversarial program 620s — `finalize-review`
+
+```
+finalize-review: package-tests started
+finalize-review: package-tests passed
+finalize-review: adversarial started
+finalize-review: adversarial passed
+wrote docs/loom/2026-09-14-example/attestation.json for 1911f7b194a2cd35130db6f79e1ed1763f5f45be
+Suggested next step: Commit the generated verification evidence, then follow the authorized PR-opening workflow.
+[upadv finalize-review ] exit=0 elapsed=627.0s suite_ran=yes
+```
+
+## Older problem in the repository's own test runner
+- How I checked it: read `scripts/run_package_tests.py` at afa69301; not reproduced by running it.
+- What I found: each group starts with `start_new_session=True` (line 203), but handlers are set only for SIGINT, SIGTERM and SIGHUP (line 289), so SIGQUIT ends the runner without reaching the groups. `stop()` interrupts the groups, waits only until its direct child processes have ended (line 223) and then sends SIGKILL to the groups (line 225), so a descendant may be killed before it stops the sessions it started.
+- `git diff 6a7385d afa69301 -- scripts/run_package_tests.py` is empty, so this change did not cause it. The checker itself stops the runner with SIGTERM, which the runner handles.
