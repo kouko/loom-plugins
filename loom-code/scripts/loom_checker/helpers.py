@@ -210,7 +210,12 @@ def kickoff_defaults(repo: Path) -> dict[str, str]:
 
 def kickoff_defaults_text(text: str) -> dict[str, str]:
     """`kickoff_defaults` over KICKOFF-DEFAULTS.md content already read."""
-    values: dict[str, str] = {}
+    return dict(kickoff_default_lines(text))
+
+
+def kickoff_default_lines(text: str) -> list[tuple[str, str]]:
+    """Every key and value KICKOFF-DEFAULTS.md content holds, a repeated key included."""
+    lines: list[tuple[str, str]] = []
     for line in text.splitlines():
         stripped = line.strip()
         if not stripped.startswith("- "):
@@ -219,8 +224,8 @@ def kickoff_defaults_text(text: str) -> dict[str, str]:
         if not sep or not re.fullmatch(r"[a-z][a-z0-9-]*", key.strip()):
             continue
         value = re.split(r"\s+(?:—|–|--)\s+", rest.strip(), maxsplit=1)[0]
-        values[key.strip()] = _COMMENT.sub("", value).strip()
-    return values
+        lines.append((key.strip(), _COMMENT.sub("", value).strip()))
+    return lines
 
 
 def interface_surfaces(repo: Path, manifest) -> tuple[list[str], str]:

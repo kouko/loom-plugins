@@ -29,7 +29,7 @@ from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.probes import NO_PACKAGE_TESTS
-from loom_checker.probes import PROBE_RUN_TIMEOUT
+from loom_checker.probes import declared_test_timeout, run_test_command, timed_out_message
 from loom_checker.probes import argv_for
 from loom_checker.probes import declared_test_command
 
@@ -81,13 +81,17 @@ def _run_and_record(repo: Path, change_id: str, out, err) -> list[tuple[str, str
     digest = functional_content_digest(repo, head_sha, change_id, load_manifest())
     if digest is None:
         return [("package-tests.digest", "cannot compute functional content digest")]
+    try:
+        timeout = declared_test_timeout(repo)
+    except ValueError as exc:
+        return [("package-tests.timeout", str(exc))]
     _progress(err, "started")
     try:
-        completed = subprocess.run(
-            argv_for(command), cwd=str(repo), stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, text=True, timeout=PROBE_RUN_TIMEOUT,
-        )
-    except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+        completed = run_test_command(argv_for(command), repo, timeout)
+    except subprocess.TimeoutExpired as exc:
+        _progress(err, "failed")
+        return [("package-tests.run", timed_out_message(command, exc.timeout))]
+    except (ValueError, OSError) as exc:
         _progress(err, "failed")
         return [("package-tests.run", f"execution failed: {exc}")]
     if completed.returncode != 0:

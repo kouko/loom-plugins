@@ -426,7 +426,8 @@ Usage: package-tests <change-id>
 selected repository with a clean tree: commit functional content first.
 The checker itself runs the repository's declared package command (the
 KICKOFF-DEFAULTS.md package-tests line or the build markers), the same way
-finalize-review runs it, with progress on stderr.
+finalize-review runs it, with progress on stderr. The run is stopped after the
+KICKOFF-DEFAULTS.md test-timeout seconds (default 600).
 A pass with HEAD and the working tree unchanged writes one record under the
 Git common directory, loom/suite-runs/<content digest>.json, bound to the
 functional content and the exact command and sealed with a local key
@@ -435,7 +436,7 @@ replaces it. finalize-review may reuse a record only while the content and
 command still match; a self-reported result or an edited record never counts.
 Results: exit 0 means the suite passed and the record path is printed on
 stdout. Exit 1 reports BLOCK with the reason: no executable package command,
-a failing suite (with its output tail) or a HEAD or tree that moved during the
+an invalid test-timeout, a failing suite (with its output tail), a time limit or a HEAD or tree that moved during the
 run; no record is written. Exit 2 means a dirty tree, missing change-id or
 internal failure. Fix the reported cause and rerun; this grants no review,
 PR-opening or merge authority.
@@ -516,6 +517,8 @@ This observed outcome is not a bypass. Follow existing explicit skip
 instructions: when reviewers, adversarial or package-tests were skipped by
 instruction, skip finalization and disclose absent verification. The checker
 still recomputes any automatic narrow-change simplification.
+Each test command is stopped after the KICKOFF-DEFAULTS.md test-timeout seconds
+(default 600); an invalid value blocks before any test starts.
 Complete outside-review receipt and probe rules: <loom-code>/skills/closing-review/SKILL.md.
 
 Results: exit 0 announces the generated attestation; exit 1 reports a BLOCK

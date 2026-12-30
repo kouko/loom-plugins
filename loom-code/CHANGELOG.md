@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.144.0] — 2026-12-30 — Fewer stops after you confirm the requirements
+## [3.145.0] — 2026-12-30 — Fewer stops after you confirm the requirements
 
 - You are no longer asked what to do when adversarial test cases make the total number of test lines grow. Duplicate or dead tests are still removed first; when there are none, the new tests stay, work continues, and the PR says how many lines were added and why.
 - You are no longer asked to allow a sixth adversarial program. The checker always refused more than five, so your yes had no effect. The limit of five is unchanged in this release and will be discussed later; useful cases left out are reported.
@@ -11,6 +11,14 @@
 - A merge you agreed to in advance no longer stops just because the spec has UI flows. It goes ahead when every flow is numbered and recorded as `works`; otherwise `land --close-out` refuses and names the flow that did not pass or was not recorded, or a line that belongs to no numbered flow. In a UI flows section with numbered flows, every line that is not indented must be a list item starting with its own `UI-<n>`, or a `###` heading that names a screen or command and shows no arrow. Indent everything else, such as notes, tables and diagrams, under the flow it belongs to. The section comes last in the spec, because it is read to the end of the file. The other reasons to stop are unchanged, such as an Acceptance line that has not passed or an effect on your existing data.
 - Known limit: a spec whose flows have no `UI-<n>` ids, such as one written before this release, still stops the merge and asks you.
 - Known limit: an older installed `loom-code` does not accept the new `publication` value or an attestation that records UI flows. Update `loom-code` wherever you work on such a change.
+
+## [3.144.0] — 2026-12-30 — A project can set how long its test suite may run
+
+- A project can write `- test-timeout: <seconds> — <reason> (<date>)` in `docs/loom/KICKOFF-DEFAULTS.md` to set how long one test command may run. It applies to the complete suite in `package-tests` and `finalize-review`, and to each adversarial program. Without the line the limit stays 600 seconds.
+- When a test command is stopped at the limit, the message now names the limit and the line to write. Before, it only said the command timed out.
+- A value that is not a whole number from 1 to 999999 stops the run before any test starts, with the correct form in the message. So does more than one `test-timeout` line; the message names the values found.
+- Stopping a test command, at the limit or by interrupting the checker, now also stops the processes that command started. Before, a suite started through `uv run` or a test runner could keep running after the message said it was stopped. A process that moves to its own session, and that the test command does not stop itself, can still keep running.
+- **Removed:** the undocumented environment variable `LOOM_PROBE_RUN_TIMEOUT` no longer has any effect. If you use it to raise the limit, write the line above instead, or the limit goes back to 600 seconds.
 
 ## [3.143.0] — 2026-12-30 — Confirmations use the question tool
 

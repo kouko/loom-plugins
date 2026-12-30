@@ -17,6 +17,7 @@ or explicitly dropped with a reason.
 | Keep the worktree when landing | `land --accepted-by <name> --keep-worktree` merges with the same gates and keeps the worktree and both branches | PR #173, loom-code 3.88.0 |
 | Record kept worktrees | the keep is recorded in git config; `land --sweep` lists kept changes on a `kept` line it never removes; ship asks before cleaning earlier work | PR #177, loom-code 3.89.0 |
 | Acceptance report commit line gets translated | the report template names the two parts that stay in English, the "Tried on" sentence and the verdict words, and the tester contract points to it | change `2026-12-23-acceptance-report-fixed-english`, loom-code 3.122.0 |
+| Suite timeout in finalize-review | `test-timeout: <seconds>` in KICKOFF-DEFAULTS sets the limit (default 600) and the timeout message says so; `LOOM_PROBE_RUN_TIMEOUT` is removed | change `2026-12-30-configurable-suite-time-limit`, loom-code 3.144.0 |
 
 ### Next
 
@@ -36,7 +37,6 @@ or explicitly dropped with a reason.
 
 | Item | Problem | Known workaround |
 |---|---|---|
-| Suite timeout in finalize-review | the complete suite runs under a 600 s default (`PROBE_RUN_TIMEOUT` in `loom-code/scripts/loom_checker/probes.py`); the only override is the undocumented `LOOM_PROBE_RUN_TIMEOUT`, with no KICKOFF-DEFAULTS key and no hint in the timeout error | set `LOOM_PROBE_RUN_TIMEOUT=1500` |
 | Adversary programs that need external infra | `loom-code/agents/adversary.md` offers the no-program record only when every attack held; it says nothing about probes that need a database or network | tell the adversary to record no program with the reason |
 | Flaky timing tests | two 5 s timeout tests in `loom-code/tests/test_external_review.py` failed once inside finalize-review under heavy machine load | re-run finalize-review |
 | Renamed kept branch | after a local `git branch -m`, sweep shows the kept change as "no worktree" and `land --cleanup <old>` removes only the old-name remote; loom cannot fully remove it (nothing is deleted wrongly) | remove the worktree and branch with git |
