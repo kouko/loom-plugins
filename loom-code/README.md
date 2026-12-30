@@ -61,9 +61,11 @@ from this change flow; see their descriptions below.
   (③). Opening the PR never merges it: Ship merges, through the land
   command, only after you accept the result. Asking, in any words, to
   finish the change through its merge counts as that acceptance in advance, with
-  no setup: Ship runs every remaining step, then merges and cleans up. It
-  repairs failed checks itself, and asks first when your meaning is unclear, an
-  Acceptance line has not passed, the spec defines a UI flow, or the report shows
+  no setup. So does answering "yes, and merge once it passes" when you confirm
+  the requirements; the intent records it, so a new conversation does not ask
+  again until you withdraw it or the requirements change. Ship runs every
+  remaining step, then merges and cleans up. It repairs failed checks itself, and asks first when your meaning is unclear, an
+  Acceptance line or a UI flow in the spec has not passed, or the report shows
   an effect on your existing data, something that stopped working, a harm the
   change introduces, or a question about an Acceptance line. It also asks when
   it is unclear whether a question in the report is one of these, and lists the
@@ -80,7 +82,7 @@ from this change flow; see their descriptions below.
 | [`write-plan`](skills/write-plan/README.md) | Turn a confirmed intent into `docs/loom/<change-id>/plan.md`: waved tasks with files, owned Acceptance lines, test cases and risk. Runs ① itself when `loom-design` is absent. |
 | [`build`](skills/build/README.md) | Implement the plan test-first, dispatching one implementer per task, then run the adversary and the complete package suite, which must pass before review. |
 | [`closing-review`](skills/closing-review/README.md) | Run the closing review — acceptance testing, then reviewers on content that passed Build's checks — and generate `docs/loom/<change-id>/attestation.json`. |
-| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance or your request to finish and merge the change. |
+| [`ship`](skills/ship/README.md) | Validate the attestation, push, open the PR and verify required checks (decision point ③). Opening the PR never merges; merges through land after your acceptance, your request to finish and merge the change, or the merge consent recorded when you confirmed the requirements. |
 | [`maintain`](skills/maintain/README.md) | Reproduce an incident outside an active unmerged change, attach it to a matching open intent or create one, and hand it to `write-plan`. |
 | [`using-loom-code`](skills/using-loom-code/README.md) | Optional router that picks the station for a general Loom request; every station stays directly callable. |
 | [`external-review`](skills/external-review/README.md) | Run one review through a chosen outside tool with an explicit model and effort; the calling review skill keeps its criteria and verdict checks. |

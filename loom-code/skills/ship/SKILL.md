@@ -8,8 +8,8 @@ version: 1.1.0
 # Ship
 
 `<loom-code>` is the plugin root, two levels above this SKILL.md.
-Ship validates PR-opening state; it does not repeat functional verification.
-It does not execute package tests or adversarial probes.
+Ship validates PR-opening state; it does not repeat functional verification,
+package tests or adversarial probes.
 Write the PR body and every message to the user, including the decision
 point ③ result and acceptance question, in the user's conversation language
 when the host can establish it from the confirmed intent or active
@@ -31,9 +31,9 @@ row applies, report the missing condition and stop automatic recovery.
 
 ## 1. Confirm PR-opening authorization
 
-When the maintainer's message may ask to finish or merge the change, first judge
-it by the `close-out` row under Ship procedures; a close-out request also decides
-opening the PR.
+When the maintainer's message may ask to finish or merge the change, or the
+intent records `automatic, then merge`, first apply the `close-out` row under
+Ship procedures; a close-out request also decides opening the PR.
 
 When a factual gap could change a PR-opening decision, use
 `loom-code:engineering-research` as needed; it returns evidence or uncertainty and
@@ -42,13 +42,14 @@ success not observed stays unknown.
 
 Read the intent and acceptance test report when one was required. A confirmed intent
 with `publication: automatic — authorized <YYYY-MM-DD> by <name>` carries that
-decision into Ship; do not ask again. Intent prose, status, or contract version
+decision into Ship; do not ask again. `automatic, then merge — authorized …`
+also carries the merge decision. Intent prose, status, or contract version
 never implies authorization. A legacy intent without that machine-readable field
 requires one decision to open the PR before anything leaves the machine.
 The user may still explicitly stop opening the PR before the outward action.
-On withdrawal, remove its `publication:` field immediately and commit that
-withdrawal before another attempt to open the PR; an uncommitted revocation still
-denies authorization. Observation never authorizes opening a PR or merge.
+On withdrawal, immediately remove its `publication:` field, or return it to
+`automatic` when only the merge is withdrawn, and commit that before another
+attempt to open the PR or merge; an uncommitted revocation still denies authorization.
 Small and engineering-only changes retain branch/PR policy regardless of
 workflow simplification. An explicit local-only target permits local delivery
 observation, never a claim that a PR awaits merge.
@@ -68,9 +69,9 @@ Read and follow each applicable procedure in full before its action.
 For publication, complete §1, prepare and validate the text, open or reuse the
 PR once, then observe CI. Stop on blockers and report unresolved state. To
 inspect CI or merge an existing PR, after §1, start at the matching row without redrafting.
-Opening a PR never authorizes merge. Wait for explicit maintainer acceptance
-at decision point ③ before merging, unless a close-out request stands as the
-land procedure defines it. Verify delivery before claiming success.
+Opening a PR never authorizes merge: wait for explicit maintainer acceptance
+(③) or a standing close-out request, as the land procedure defines both.
+Verify delivery before claiming success.
 
 For PR risk disclosure, read the [one-way door criteria](references/one-way-door.md).
 To tell the user or the PR what was delivered, use the
@@ -78,7 +79,7 @@ To tell the user or the PR what was delivered, use the
 
 | Procedure | When to read | Guide |
 |---|---|---|
-| close-out | As soon as the maintainer's message is a close-out request, judged by intent as the land procedure defines, before any other row | [Close out in one request](references/close-out.md) |
+| close-out | As soon as a close-out request stands, in a message or the intent, as the land procedure defines, before any other row | [Close out in one request](references/close-out.md) |
 | draft | Before composing or changing PR text and checking it for publication | [Prepare PR text](references/draft.md) |
 | open | Before opening or reusing the PR, including protection checks | [Open once](references/open.md) |
 | ci | When observing checks or handling failures | [Observe and repair CI](references/ci.md) |

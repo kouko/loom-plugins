@@ -40,7 +40,7 @@ The `<title>` is a Conventional Commits subject whose type equals the current
 branch's `<type>/` prefix, because it becomes the squash-merge commit.
 
 The command checks the body and the change, makes at most one non-forced push,
-only when the remote branch is not already at HEAD, and opens or reuses one PR, which then awaits merge as a separate user decision. An
+only when the remote branch is not already at HEAD, and opens or reuses one PR, which then awaits merge. An
 absent or stale attestation is disclosed, not refused. Do not run a
 separate attestation preflight, construct Git push or PR-create commands, or
 hand a refused PR-opening command to the user to run; where a refusal names a
@@ -51,6 +51,4 @@ The installed plugin's `PreToolUse` hook gives early shell feedback and
 PR-opening reminders; it cannot cover every shell spelling. Native Git
 protection is independent of that reminder and of workflow simplification.
 Preserve work on a feature branch/worktree when blocked; never recommend bypass
-or data discard. Follow a scoped failure's observed reason and safe next action;
-follow the applicable recovery procedure before stopping on connectivity failures;
-if automatic repair is unjustified, report the missing condition and stop.
+or data discard. Follow a scoped failure's observed reason and safe next action.
