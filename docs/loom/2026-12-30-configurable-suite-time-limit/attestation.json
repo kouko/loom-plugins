@@ -1,0 +1,123 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-configurable-suite-time-limit",
+  "content_digest": "b006c31243aa6ba4ae4e3f74b86c097c9f54b017",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "afa693016aaef20da35acd70350e0c438681eb3a",
+        "ran_at": "2026-12-30T07:08:28.430224+00:00",
+        "content_digest": "b006c31243aa6ba4ae4e3f74b86c097c9f54b017"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_declared_test_timeout.py",
+      "artifact": "loom-code/tests/test_declared_test_timeout.py",
+      "result": "pass",
+      "command_digest": "4e0460a2661c06f954fea889c41d4ef6109988a9488cc5286d6e8429d96b13a6"
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_suite_run_reuse.py",
+      "artifact": "loom-code/tests/test_suite_run_reuse.py",
+      "result": "pass",
+      "command_digest": "99f6e300550369065450e2c57ae8d3c025914e7f19795d64581816b9d3ffd2a3"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
+      "review_target_sha": "d761ada15a3304abd20bb6343dc6cf11e3e5249a",
+      "dimension_scores": {
+        "security": "PASS — this change's code lines are identical to the ones judged in round 1; the merge added nothing to them",
+        "architecture": "PASS — the checker and contract part of the change is unchanged against the new base; main's PR #289 touches none of the same script files",
+        "correctness": "PASS — the added and removed lines under loom-code/scripts and loom-code/contract are the same against the old and the new base, so the round 1 direct-run results still apply; the changed test files pass at the new target",
+        "naming": "PASS",
+        "tests": "PASS — all seven changed test files re-run at d761ada1 under the locked prefix: 2, 24, 23, 70, 16, 40 and 39 passed, none skipped. The two round 1 nits remain",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — the merge keeps main's loom-workflow 5.49.0 row and both sides' changelog entries in order; every 3.143.0 and 2.43.2 version string agrees; the manifest sync check passes and the two template copies are byte-identical",
+        "external-surface-grounding": "PASS — only Python standard library and POSIX process calls, exercised on Linux",
+        "principles-conformance": "PASS — the limit is still read from the repository on each run, and the requested setting arrives with regression tests",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — the six-digit bound and the grace period state their reasons; the changelog now also states which processes a stop cannot reach",
+        "deletion-first": "PASS — the delta since round 1 adds no mechanism to this change"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/scripts/loom_checker/probes.py:811",
+          "text": "suggestion (non-blocking): unfixed from round 1. No committed test covers the final SIGKILL for a test command that ignores SIGTERM, so removing this line would not fail any test; my round 1 direct run showed that the code does kill such a command.",
+          "fix": "In test_limit_reached_by_wrapped_suite_stops_its_child, make the generated suite.py ignore SIGTERM (signal.signal(signal.SIGTERM, signal.SIG_IGN)), keeping the existing assertion that its beats stop."
+        },
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_selection_finalize.py:298",
+          "text": "suggestion (non-blocking): unfixed from round 1. This test and test_interrupted_program_is_recorded in test_finalize_program_swap.py replace the internal function run_test_command, so renaming or inlining it would break them without a behaviour change.",
+          "fix": "Produce the failures through the fixture's own commands where possible (a missing executable, a non-zero exit, a sleep over `test-timeout: 1`), and simulate the interrupt at subprocess.Popen.communicate."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-docs",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
+      "review_target_sha": "d761ada15a3304abd20bb6343dc6cf11e3e5249a",
+      "dimension_scores": {
+        "omission": "PASS — both templates, the manifest, both help texts, the Build guidance and docs/loom/README.md now state or name the setting",
+        "ambiguity": "PASS — integration.md now names docs/loom/KICKOFF-DEFAULTS.md instead of 'the same file'",
+        "inconsistency": "PASS — default, range and scope agree across every changed text and the code; the merge keeps main's 3.142.0 and 2.43.1 changelog sections unchanged, in order below the new ones",
+        "incorrect-fact": "PASS — versions, README pins, roadmap row, and the report's older-problem claims about scripts/run_package_tests.py (lines 203, 223, 225, 289; file unchanged since 6a7385d) checked against source",
+        "missing-population": "PASS",
+        "deletion-first": "PASS — no station text added since round 1; the additions remain one sentence, one manifest row and one template line, all required by Acceptance 6"
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "b774dd8e505b7f879c78fc59d3596ecf89cc8777",
+  "tested_commit": "afa69301",
+  "reviewed_commit": "7b7b27a2767fde77129c615c35aa34a1e0cbd088",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
