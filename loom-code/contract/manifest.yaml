@@ -129,6 +129,7 @@ artifacts:           # per-change AND standing artifact charters (§2a); fields 
       - {name: status,       kind: frontmatter, required: false, grammar: "open | confirmed <date> | closed <date> — PR #<N> | withdrawn — <reason>"}
       - {name: intent_confirmed_sha, kind: frontmatter, required: false, grammar: "<intent-blob-sha>", note: "written on new confirmations after all frontmatter; hashes the intent excluding status and pin lines; a pinned canonical confirmation commit anchors the baseline, while confirmations predating pins remain exempt"}
       - {name: publication,  kind: frontmatter, required: false, grammar: "automatic — authorized <YYYY-MM-DD> by <name>", note: "written only from the user's explicit decision; absent means Ship obtains one manual publication decision"}
+      - {name: merge,        kind: frontmatter, required: false, grammar: "automatic — authorized <YYYY-MM-DD> by <name>", note: "written only when the user answers \"yes, and merge once it passes\" at confirmation, removed when the intent is rewritten; absent means the user is asked before the merge"}
       - {name: Problem,           kind: section, required: true}
       - {name: Proposed outcome,  kind: section, required: true}
       - {name: Acceptance,        kind: section, required: true}

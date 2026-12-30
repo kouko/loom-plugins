@@ -186,6 +186,52 @@ def test_both_drafting_places_keep_suite_and_ci_results_out_of_acceptance() -> N
             "After drafting, make one author pass") in code_only
 
 
+ANSWERS = (
+    '"Yes" starts the work and authorizes a later non-forced push and a Ready PR '
+    "awaiting merge after `closing-review` and the PR-opening checks pass; the user "
+    "is asked before the merge.",
+    '"Yes, and merge once it passes" also merges without asking again once review, '
+    "acceptance testing and checks pass, so the user sees the acceptance test report "
+    "after the merge.",
+    "It still stops when an Acceptance condition or flow has not passed, or the "
+    "change affects existing data.",
+    "End the message by asking for one of the two; a host option the user picks "
+    "counts as their answer.",
+)
+MERGE_RECORD = (
+    "Only the second answer also writes `merge: automatic — authorized <date> by "
+    "<name>` beside it; a plain yes, silence or an ambiguous answer never does. "
+    "Never derive either field from anything else."
+)
+MERGE_LAPSES = (
+    "Changes first remove `merge:`, which only a new second answer restores, and "
+    "require reconfirmation with matching pin;"
+)
+
+
+def _confirmation_places() -> tuple[tuple[str, str], ...]:
+    """Each place's (closing message item, On-yes steps): loom-design's, then loom-code's own."""
+    capture = _flat(_text())
+    code_only = _flat((WRITE_PLAN.parent / "references/confirm-intent.md").read_text(encoding="utf-8"))
+    return tuple(
+        tuple(text.split(title, 1)[1].split('**On "yes":**', 1))
+        for text, title in ((capture, "7. **What yes authorises.**"),
+                            (code_only, "6. **What the user is confirming.**"))
+    )
+
+
+def test_both_answers_and_results_are_stated() -> None:
+    for message, _ in _confirmation_places():
+        for sentence in ANSWERS:
+            assert sentence in message, sentence
+
+
+def test_plain_yes_never_writes_merge() -> None:
+    for message, on_yes in _confirmation_places():
+        assert MERGE_RECORD in on_yes and MERGE_LAPSES in on_yes
+        assert (message + on_yes).count("`merge: automatic") == 1
+
+
 STEP_1 = "## Step 1 — Interview"
 
 

@@ -351,6 +351,7 @@ mechanisms:
   - {id: "artifact:intent.status",              class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}
   - {id: "artifact:intent.intent_confirmed_sha", class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}
   - {id: "artifact:intent.publication",         class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_intent_contract_declares_machine_readable_publication_authorization"}
+  - {id: "artifact:intent.merge",               class: contract, eval: "loom-design/tests/spec/test_capture_intent_contract.py::test_plain_yes_never_writes_merge"}
   - {id: "artifact:intent.Problem",             class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}
   - {id: "artifact:intent.Proposed outcome",    class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}
   - {id: "artifact:intent.Acceptance",          class: contract, eval: "loom-code/tests/test_contract_manifest.py::test_markdown_templates_carry_declared_fields"}

@@ -24,8 +24,7 @@ Do not design, plan, or request user quality judgments.
 `kind: product` changes what a user reads, types, or sees happen;
 `kind: engineering` covers internal work, tooling, tests, and docs.
 `<change-id>` is `<start-date YYYY-MM-DD>-<title-in-kebab-case>`.
-`loom-code`'s stations consume the intent and check its format, so preserve
-its shape.
+`loom-code`'s stations consume and check the intent, so preserve its shape.
 
 ## Station summary
 
@@ -33,7 +32,7 @@ Read `references/station-summary.md` for the station summary.
 
 ## Decision points
 
-If the user asks what is coming, name these in plain words:
+If asked what is coming, name these in plain words:
 
 - **① Here** — one message confirms the intent and the message's other items.
 - **② Where the product spec is written** — visible behaviour ("you type ___
@@ -41,7 +40,7 @@ If the user asks what is coming, name these in plain words:
   `loom-code:write-plan` when `needs-design: no` and carried details force a
   spec. Engineering changes skip it.
 - **③ At the end** — accept or reject the report showing how each Acceptance
-  line was tried and what happened.
+  line was tried and what happened (after the merge, if agreed at ①).
 
 A legacy intent at ship, changed requirements, or Codex authorising a newly
 installed or updated plugin can add a stop. Nothing about task splitting,
@@ -57,10 +56,9 @@ Read `references/motive.md` and complete its check, then read
 `references/confirmation-ready-template.md`, both before asking or drafting.
 
 **Every question you ask must be of type `what`** — what do you want, what
-happens today, what would you be able to do. If the user would have to read
-code to answer, it is not a question for them: decide it yourself later from
-repo evidence and write down why. Asking it is a `user-judgment-leak` review
-failure.
+happens today, what would you be able to do. If answering needs reading code,
+decide it yourself later from repo evidence and write down why; asking it is a
+`user-judgment-leak` review failure.
 
 As you ask, keep two hand-off lists, never in the intent:
 
@@ -73,7 +71,7 @@ As you ask, keep two hand-off lists, never in the intent:
   yes: drop unanswered or deferred ("later") proposals and answers about something
   else. Never carry unagreed agent proposals, inferred details, or background and
   usage context such as when or where the user runs it. Quote the user's words, or
-  the proposal the user accepted; add no explanation, implication, or inference.
+  the proposal the user accepted, with nothing added.
 
 Then ask only for missing required fields and the one question the motive check
 may require, otherwise draft; problems or outcomes may
@@ -83,36 +81,36 @@ For consequential evidence gaps, use `loom-design:design-research`, then resume.
 
 ## Step 2 — Write the intent
 
-Write the intent and decision-point dialogue in the user's language; plans,
-specs, reviews, evidence, tests, and commits are English; acceptance test reports
-and PR bodies use the user's language.
+Write the intent, decision-point dialogue, acceptance test reports and PR bodies
+in the user's language; plans, specs, reviews, evidence, tests, and commits in
+English.
 
 Use only user-supplied product claims, or inferences labelled as such for the
 user to confirm: add no product nouns, interfaces, states,
 scope dimensions, or guarantees.
 
-Any section may use a Markdown table or a Mermaid `flowchart` when it reads more
-easily. Acceptance stays a numbered list, a diagram in any section shows no UI
+Any section may use a Markdown table or a Mermaid `flowchart` when clearer.
+Acceptance stays a numbered list, diagrams show no UI
 reactions or state transitions beyond the Proposed outcome's flow, and a product
 Problem's Mermaid node ids hold no identifiers either. In chat, show text tables or text diagrams, not Mermaid.
 
 <!-- gate: capture-intent.product-problem-plain-words -->
 **A product Problem section is written in plain words only.** No file
-paths, no function or class identifiers, no script filenames: the user reads
-it to recognise their own problem, and the checker rule
+paths, function or class identifiers, or script filenames, so the user recognises
+their own problem; the checker rule
 `intent.product-no-identifiers` rejects the file otherwise.
 Engineering intents may name paths freely.
 <!-- /gate -->
 
 <!-- gate: capture-intent.no-confirmed-without-restatement -->
-Publication and second-reviewer authorisation never enter the intent's sections.
+Publication, merge and second-reviewer authorisation never enter the intent's sections.
 The sole exception, in Constraints when plan is skipped, records the family
 selected for code review or an explicit per-change cancellation of a fixed
 reviewer as `- user-decided — second-vendor selection-confirmed: <vendor|none>`.
 <!-- /gate -->
 
 Gather what `references/confirmation-ready-template.md` lists under "Direction
-settled", the expected files included. Then write
+settled", then write
 `docs/loom/intent/<change-id>.md` from `templates/intent.md`:
 
 - `originator: <the user's name>`, `kind:`, and
@@ -128,8 +126,7 @@ settled", the expected files included. Then write
 
   Otherwise `no — <reason>`. The checker recomputes `no`
   (`intent.needs-design-recompute`) against the repo's interface-surface globs
-  and blocks a mismatch. Example:
-  `needs-design: yes — CLI surface changes, no ui-flows cover due dates`.
+  and blocks a mismatch.
 - **Problem** — present pain, affected people, and consequence; no diagnosis,
   file list, or fix.
 - **Proposed outcome** — a connected description of the purpose and of how the
@@ -142,8 +139,8 @@ settled", the expected files included. Then write
   When one Acceptance line covers many items of the same kind, the line itself
   says what a program checks on every item and, for judgement a program cannot
   make, how many items are sampled. This states the agreed scope, not a test step.
-  Choose the number for each change, and show the scope in the confirmation
-  message so the user confirms it with the intent. Never sample when the line
+  Choose the number per change and show the scope in the confirmation message.
+  Never sample when the line
   concerns money, deleting or rewriting existing data, or permissions: everything
   is checked. A line that states no sample is checked in full.
   "The code is cleaner" fails; "a task can carry a due date, visible where tasks
@@ -167,7 +164,7 @@ settled", the expected files included. Then write
 ## Step 3 — Standing documents
 
 For `kind: product` only, follow "Product principles" in
-`references/product.md` now, in this same conversation.
+`references/product.md` now, in this conversation.
 
 ## Step 4 — Decision point ①: restate and confirm
 
@@ -213,8 +210,7 @@ For `kind: product` only, follow "Product principles" in
 4. **Only for `second-vendor: ask`**, read `references/second-vendor.md`.
 
 Compose **one message**. Everything below goes into it; you do not stop
-twice, and this is the only stop this station makes. Send the items in this
-order.
+twice, and this is the only stop this station makes. Send the items in order.
 
 1. **The restatement.** Once required facts are settled, follow
    `references/confirmation-ready-template.md`, Purpose to Done when.
@@ -235,8 +231,8 @@ order.
    Disclose the user-relevant consequence of a major choice and the reason
    for an agent-decided option. When a user outcome is unresolved, state the
    options as consequences and recommend one with a reason. With no fork, state
-   the irreversible consequence and safeguard (for example, what is rewritten, what stops reading
-   it, and where the backup is kept).
+   the irreversible consequence and safeguard (what is rewritten, what stops reading
+   it, where the backup is kept).
 
 3. **The cross-model review question, only for `second-vendor: ask`.** Ask as
    `references/second-vendor.md` says unless a direct user request already covers
@@ -253,12 +249,16 @@ order.
 6. **The product principles**, when Step 3 ran their interview.
 
 7. **What yes authorises.** This closes the restatement. Opening the PR
-   automatically is the default. Say explicitly, in plain words, that answering
-   yes starts the work and authorizes a later non-forced push and a Ready PR
-   awaiting merge after `closing-review` and the PR-opening checks pass, that
-   merge remains a separate decision, and that the user may opt out before the PR
-   is opened. Never add that consequence after the user has answered. End the
-   message with the question asking for the yes.
+   automatically is the default. Offer two answers in plain words, each with its
+   result. "Yes" starts the work and authorizes a later non-forced push and a
+   Ready PR awaiting merge after `closing-review` and the PR-opening checks pass;
+   the user is asked before the merge. "Yes, and merge once it passes" also
+   merges without asking again once review, acceptance testing and checks pass,
+   so the user sees the acceptance test report after the merge. It still stops
+   when an Acceptance condition or flow has not passed, or the change affects
+   existing data. Say the user may opt out before the PR is opened. Never add
+   these after the answer. End the message by asking for one of the two; a host
+   option the user picks counts as their answer.
 
 <!-- gate: capture-intent.no-confirmed-without-restatement -->
 A fork with materially different outcomes for the user or scope needs an
@@ -269,23 +269,23 @@ explicit answer makes it `user-decided`. Implementation-only choices defer as
 
 **No intent becomes `confirmed` without the restatement being answered.**
 
-You do not write `status: confirmed` because the request seemed clear, and
-you never confirm on the user's behalf. On "no" or a correction, rewrite
-the intent and restate again; there is no limit on rounds here.
+Never write `status: confirmed` because the request seemed clear, or confirm on
+the user's behalf. On "no" or a correction, rewrite the intent and restate
+again, with no limit on rounds.
 
 ## Step 5 — Save and hand off
 
 **On "yes":**
 
-1. Write `status: confirmed <date>` into the intent. When the confirmed
-   restatement explicitly authorizes automatic publication, also write
-   `publication: automatic — authorized <date> by <name>`; never derive it
-   from status or prose, and leave the field absent after an opt-out.
-   After all confirmed intent frontmatter, including `publication:`, is written,
-   replace the template's `intent_confirmed_sha: <sha7>` with `intent_confirmed_sha: <computed-sha>`,
-   using the output of
+1. Write `status: confirmed <date>` into the intent. Either answer to that
+   message also writes `publication: automatic — authorized <date> by <name>`,
+   absent after an opt-out. Only the second answer also writes
+   `merge: automatic — authorized <date> by <name>` beside it; a plain yes,
+   silence or an ambiguous answer never does. Never derive either field from
+   anything else. Set `intent_confirmed_sha:` last, to the output of
    `grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`.
-   Changes require reconfirmation with matching pin; byte-based
+   Changes first remove `merge:`, which only a new second answer restores, and
+   require reconfirmation with matching pin; byte-based
    confirmation does not establish a substantive requirements change;
    `loom-code:closing-review`'s `review.bounded-episode` owns episode/task continuity.
 2. **Branch before the first commit.** Before the confirmation commit, make HEAD
@@ -308,8 +308,8 @@ the intent and restate again; there is no limit on rounds here.
 
 Everything after the intent lives on that branch; small and engineering-only
 changes retain branch/PR policy. Observation never authorizes publication or
-merge. Withdrawal: remove the intent's `publication:` field immediately; commit
-before retrying. Explicit local-only: `--goal local`. Observe
+merge. Withdrawal: remove the withdrawn `publication:` or `merge:` field
+immediately; commit before retrying. Explicit local-only: `--goal local`. Observe
 `delivery --goal published --intent <absolute-intent-path> --json`
 via `loom-code:ship` before completion.
 
@@ -322,8 +322,8 @@ hand-off message holds:
   receiving station must write into the plan's `## Questions asked` section;
 - the carried details verbatim, one per line, each of which the next station must
   record in the spec. With `needs-design: no`, a non-empty list still makes
-  `loom-code:write-plan` write a spec (`spec-minimal`); an empty list forces no
-  spec and adds nothing here;
+  `loom-code:write-plan` write a spec (`spec-minimal`); an empty list adds
+  nothing;
 - any downstream spec or engineering questions;
 - where decision point ② happens, or that an engineering change has no stop
   until acceptance.
