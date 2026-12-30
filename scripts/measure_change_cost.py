@@ -6,7 +6,8 @@
         --split-version 3.140.0 --split-time 2026-12-29T21:02:37Z
 
 It opens the logs for reading only, uses no network, and prints Markdown holding
-change ids of this repository, skill and agent names, model ids and numbers.
+change ids of this repository, loom station names, loom and built-in agent
+types, model ids and numbers.
 Conversation text, paths and other projects' names are never printed. The log
 format is undocumented; it was read from Claude Code 2.1.358, and a line that
 does not fit, or a log that cannot be opened, is skipped and counted.
@@ -30,6 +31,8 @@ How a number is made:
   earlier one, agents whose role settles nothing (such as general-purpose) and
   the main agent stay under the later station.
 - Role: the agent type in the subagent's meta file, not the name it was given.
+  Only agents of loom plugins and Claude Code's built-in ones are printed; every
+  other name could be private, so they share one row per stage, "其他 agent".
 - Main-agent time: gaps between consecutive records, except a gap that ends with
   a user message, an answer to a question, or injected text after a finished
   turn. Waiting for a subagent is included, so main-agent time and subagent time
@@ -47,7 +50,9 @@ How a number is made:
   several lines. Steps are ranked by fresh tokens (input + cache write + output);
   cache reads are listed beside them.
 - Before or after: the version in the folder of the last loom-code skill the
-  session loaded, else the start time; with neither, the run is on no side.
+  session loaded, else the start time; with neither, the run is on no side. An
+  install under plugins/synced/ has no version in its folder, so a run that shows
+  no other version is placed by start time.
 """
 from __future__ import annotations
 
@@ -67,12 +72,15 @@ from pathlib import Path
 STATIONS = {"capture-intent", "write-spec", "write-plan", "build", "closing-review", "ship", "maintain"}
 NO_STAGE = "（站點之外）"
 MAIN_ROLE = "主 agent"
+OTHER_ROLE = "其他 agent"
+PRINTED_ROLE = re.compile(r"loom-[a-z]+:[a-z-]+|general-purpose|Explore|Plan|claude|claude-code-guide|statusline-setup"
+                          r"|web-fetch|fork")
 CHANGE_ID = r"\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*"
 BRANCH_CHANGE = re.compile(rf"(?:^|/)({CHANGE_ID})$")
 PROMPT_CHANGE = re.compile(rf"(?<!\d){CHANGE_ID}")
 LOADED_VERSION = re.compile(r"Base directory for this skill:[^\n]*/plugins/cache/[^/\n]+/loom-code/(\d+)\.(\d+)\.(\d+)/")
 STATION_FILE = re.compile(rf"(.*?)skills/({'|'.join(sorted(STATIONS))})/SKILL\.md")
-INSTALLED_PLUGIN = re.compile(r"/plugins/(?:[^/]+/)*loom-[a-z]+/(?:[^/]+/)?$")
+INSTALLED_PLUGIN = re.compile(r"/plugins/(?:[^/]+/)*loom-[^/]+/(?:[^/]+/)?$")
 BETWEEN_PATHS = re.compile(r"[\s\"';|&,=(){}<>]+")
 OPENING_TOOLS = {"Read": "file_path", "Bash": "command"}
 QUESTION_TOOLS = {"AskUserQuestion", "ExitPlanMode"}
@@ -387,7 +395,7 @@ def _add_run(log, records, replies, result, own, known, timeline, versions,
     _, parent_change, stage = timeline[index] if index >= 0 else (0, None, NO_STAGE)
     branch = next((record.branch_change for record in records if record.branch_change), None)
     change = branch or parent_change or log.prompt_change
-    role = _own_type(log.path) or log.own_type or "（類型不明）"
+    role = _own_type(log.path) or log.own_type or ""
     usage, models = Usage(), set()
     for _, model, part in replies.values():
         usage.add(part)
@@ -451,7 +459,8 @@ def _steps(changes: Iterable[Change]) -> list[tuple[tuple[str, str], int, float,
             add((stage, MAIN_ROLE), 1, change.stage_seconds.get(stage, 0.0),
                 change.stage_usage.get(stage, Usage()), change.main_models.get(stage, set()))
         for run in change.runs:
-            add((run.stage, run.role), 1, run.seconds, run.usage, run.models)
+            role = run.role if PRINTED_ROLE.fullmatch(run.role) else OTHER_ROLE
+            add((run.stage, role), 1, run.seconds, run.usage, run.models)
     return sorted(((key, *entry) for key, entry in totals.items()), key=lambda step: (-step[3].fresh, step[0]))
 
 

@@ -306,6 +306,7 @@ IN_REPO = "/h/loom-plugins/loom-code/skills/ship/SKILL.md"
 @pytest.mark.parametrize(("tool", "tool_input", "stage"), [
     ("Read", {"file_path": INSTALLED.format("ship")}, "ship"),
     ("Bash", {"command": f"cat '{INSTALLED.format('ship')}' | head -50"}, "ship"),
+    ("Read", {"file_path": "/h/.claude/plugins/synced/0a1b/loom-code~g2/skills/ship/SKILL.md"}, "ship"),
     ("Read", {"file_path": IN_REPO}, "build"),
     ("Bash", {"command": f"cat {INSTALLED.format('ship')} {INSTALLED.format('maintain')}"}, "build"),
     ("Bash", {"command": f"cat {INSTALLED.format('maintain')} loom-code/skills/ship/SKILL.md {IN_REPO}"}, "maintain"),
@@ -342,6 +343,17 @@ def test_the_report_shows_what_it_leaves_out(tmp_path: Path) -> None:
     assert f"| {CHANGE} | 未歸屬 |" in text
     left_out = [line.split(" | ")[1:] for line in text[text.index("## 沒有算進"):].splitlines() if line.startswith("| ")]
     assert left_out[2:5] == [["1", "501 |"], ["1", "801 |"], ["1", "— |"]]
+
+
+def test_unrecognised_agent_names_share_one_label(tmp_path: Path) -> None:
+    main_log(tmp_path).user(0, "go").tool(1, "m1", "Skill", {"skill": "loom-code:build"}).reply(9, "m2").save()
+    for name in ("zebraproject-invoice-check", "zebra-plugin:helper", "general-purpose", "loom-code:implementer"):
+        agent_log(tmp_path, name.replace(":", "-"), name).user(2, "do it").reply(3, name).save()
+    text = mcc.render(measure(tmp_path))
+    ranking = text[text.index("## 步驟用量排名"):text.index("## 沒有算進")]
+    assert "zebra" not in text
+    assert ranking.count("| build | 其他 agent | 2 |") == ranking.count("其他 agent") == 1
+    assert "| build | general-purpose | 1 |" in ranking and "| build | loom-code:implementer | 1 |" in ranking
 
 
 def test_a_log_that_cannot_be_opened_is_counted_and_the_rest_is_measured(tmp_path: Path) -> None:

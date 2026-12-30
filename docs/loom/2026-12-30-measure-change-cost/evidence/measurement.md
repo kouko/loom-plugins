@@ -9,7 +9,9 @@ Command (`--logs` once per Claude Code projects folder):
       --split-version 3.140.0 --split-time 2026-12-29T21:02:37Z
 
 Version 3.140.0 carries #297. The split time is its merge time, used only when a session shows no version.
-Script revision: 8aa1147. Computer A is the main development machine, computer B a second one. Their logs were read separately, so shares and medians are not combined.
+Script revision: 8aa1147.
+Later revisions group unrecognised agent names under one label, which changes none of the figures below.
+Computer A is the main development machine, computer B a second one. Their logs were read separately, so shares and medians are not combined.
 
 ## Acceptance runs
 
@@ -48,7 +50,7 @@ A is close in share but has 23 more runs. The cause is unknown; a different wind
 | 4 | closing-review | implementer | 26 | 479.8 | 10,184,351 | 6.5% |
 | 5 | build | adversary | 50 | 330.0 | 8,862,488 | 5.7% |
 
-By stage: closing-review 50.0%, build 34.6%, write-plan 10.5%, all others 4.9%.
+By stage: closing-review 50.0%, build 34.6%, write-plan 10.5%, all others 5.0%.
 Per run, the acceptance-tester is the most expensive of the five, at about 437,000 fresh tokens.
 One change, 2026-12-21-close-out-branch-in-one-request, holds 15.3% of the total.
 
