@@ -1,8 +1,10 @@
 # 減少 loom agent 的指令核准提示 — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at 46ad27d.
+Tried on 2026-12-30, in a clean copy of the project at 415feaf.
 
-Setup: fresh `git clone` of the repository, full HEAD `46ad27d066eb2d7d2e4ac389cc2b47811b79a310`, base `6989f1d`. `claude plugin validate loom-code` in the clone: `Validation passed` (one warning, no icon), and it lists the four agents. `pytest loom-code/tests/test_write_plan_station_text.py` (release number): `40 passed`. The complete package suite was not run here. "Kit" below is `docs/loom/2026-12-30-fewer-command-approval-prompts/evidence/trial/`.
+Sections 1 to 4 describe the first test, made at 46ad27d. The last section says what was re-tested at 415feaf.
+
+Setup of the first test: fresh `git clone` of the repository, full HEAD `46ad27d066eb2d7d2e4ac389cc2b47811b79a310`, base `6989f1d`. `claude plugin validate loom-code` in the clone: `Validation passed` (one warning, no icon), and it lists the four agents. `pytest loom-code/tests/test_write_plan_station_text.py` (release number): `40 passed`. The complete package suite was not run here. "Kit" below is `docs/loom/2026-12-30-fewer-command-approval-prompts/evidence/trial/`; its two programs were removed after the first test, and its `kit.md` says how to read them.
 
 ## 1. 用同一份測試專案與同一組驗收項目，舊版與新版說明各執行驗收 agent 三次；由程式檢查全部已執行的指令：新版沒有任何檢查用不到、卻符合組織詢問規則的指令，且內嵌程式或迴圈的指令總數不超過舊版的一半。舊版若也沒有出現符合詢問規則的指令，報告須寫明這部分無法證明有改善。
 - How I tried it:
@@ -27,7 +29,7 @@ Setup: fresh `git clone` of the repository, full HEAD `46ad27d066eb2d7d2e4ac389c
 - The unfinished old run z1: its transcript ends with the third command marked `stopped_before_run`, issued 10:26:15 and closed 11:50:01. That command holds the ask-rule actions and the loops, and it never ran. Acceptable for this row, because the missing part can only add to the old total. Counting only commands that actually ran, the old total is 4 inline/loop commands and 2 ask-rule commands; the limit is then 2, and the new total is still 0.
 - Old-version run not repeated: all three recorded old runs issued an ask-rule command, and one of them stopped on a prompt only the absent user can answer. A repeat could not change the verdict either: 0 is at most half of any old total. The old side therefore rests on the recorded raw transcripts, recounted by me, not on a new run.
 - n1 against the record: both quantities the row judges are identical (0 and 0). The total number of commands, which the row does not judge, is 8 against 6 to 7.
-- A match is not a prompt: only z1 stopped. The matching commands of z3 and z5 returned about 4 seconds after they were issued (10:26:18 to 10:26:22 and 10:26:17 to 10:26:21) and carry no denial, so nobody seems to have been asked.
+- A match is not a prompt: only z1 stopped. The matching commands of z3 and z5 returned about 4 seconds after they were issued (10:26:18 to 10:26:22 and 10:26:17 to 10:26:21) and carry no denial. Every permission decision recorded in those two transcripts is an automatic accept (`"source":"config"`), so nobody was asked.
 - Evidence: counter output summarised above; transcripts of agents a8d0b057dd30dd946, a6d0c313dfe710927, ac1f3bacaa5db9888 (old), a3fd317d680abf2ee, aac9c42a66180b364, a7003f82955820c7c (new), a26cf679f2f6d55e0 (n1). Full output for the recorded runs: `fourth-comparison.md` and `fifth-comparison.md` in the kit.
 
 n1, counter output in full:
@@ -71,3 +73,20 @@ a26cf679f2f6d55e0.output
   | Total | 2954 | 2954 |
 
 - Evidence: the counts above. The total is equal, with no margin.
+
+## Re-run on 2026-12-30, at 415feaf
+
+Fresh clone, full HEAD `415feafb98e1d11881fa7a1d888a5751951fa15f`. `git diff 46ad27d HEAD` touches only this change's own records: nothing under `loom-code/`, `loom-design/`, `loom-workflow/`, `scripts/` or `tests/`. All four agent files have the same sha256 as at 46ad27d (`acceptance-tester.md` `16078a7b...`, `adversary.md` `b31afbb6...`, `implementer.md` `2d72ccb2...`, `reviewer.md` `2f09078b...`).
+
+- 1: carried over — the instructions the testers read are byte-identical and the condition in `expected.md` is unchanged. No agent was run again. The counter recovered through `kit.md` was run on all seven transcripts and gave the numbers in the table of section 1.
+- 2: carried over — same instructions; the recovered `make_fixture.py` again makes commit `a89acab`, so the project and its two defects are the same.
+- 3: re-tested — same script: unchanged `9 passed`; all 15 removals `1 failed, 8 passed`, by the same named test; restored `9 passed`; `git status` clean.
+- 4: re-tested — `wc -w`: 1300 + 695 + 959 = 2954, against 2954 at 6989f1d.
+
+The recovery instructions in `kit.md`:
+- Both `git show 46ad27d:...` commands work. sha256 of the results: `count_commands.py` `ba7c78a6908ccdcb2cddcf2e126ae5fdbba41d59e04b05e1743d6faa73554a49`, `make_fixture.py` `aaf98e8605eb358f3bdaa4f748c0a2947d6071fac6c17907026a6e211881ed22`; both equal the stated ones.
+- The recovered counter's `--self-check`: `36 of 36 samples correct`.
+- The earlier counter at `39b7f61` can be read the same way and is a different version, as `kit.md` says.
+- Not tried: `git fetch origin pull/<number>/head`. `git ls-remote origin` shows neither this branch nor a pull request for it yet. The step works only if 46ad27d stays in the history that is pushed.
+
+The older gap in the test of section 3: a negation placed before the rule ("Do not use the host's edit tool", or "anything but the host's edit tool") in each of the three files still gives `9 passed`, both at 415feaf and at 6989f1d.
