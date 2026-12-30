@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 
 
 CONTEXTUAL_PR_HEADINGS = (
@@ -57,12 +58,11 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
     `Adversarial outcome: no program — <reason>` under `## Verification`;
     any level-1 or level-2 ATX heading ends that section."""
     visible: set[str] = set()
-    for heading, lines in _body_sections(body, strip_comments=True)[0]:
-        if heading != "Verification":
-            continue
-        for line in lines:
-            if re.match(r"^ {0,3}#{1,2}(?:[ \t]|$)", line):
-                break
+    in_verification = False
+    for line, level in _read_lines(body, strip_comments=True):
+        if level in (1, 2):
+            in_verification = line == "## Verification"
+        elif in_verification:
             visible.add(line.strip())
     for reason in reasons:
         line = f"{NO_PROGRAM_LABEL} {reason}"
@@ -73,10 +73,25 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
     return None
 
 
+# Read left to right as CommonMark does: an escaped backtick opens nothing,
+# and a code span closes at the next backtick run of the same length. Only a
+# span closed on its own line is recognised. An autolink is not HTML.
+_HTML_OR_CODE = re.compile(
+    r"\\[\\`]|(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|`+"
+    r"|<[A-Za-z][\w.+-]*:[^\s<>]*>|(?P<html><[A-Za-z/!?])"
+)
+_FENCE = re.compile(r" {0,3}(`{3,}(?!.*`)|~{3,})(.*)$")
+_HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]|$)")
+
+
 def _visible_part(line: str, in_comment: bool) -> tuple[str, bool]:
     """The line with HTML comment text removed, and whether a comment is
-    still open at its end."""
-    visible = ""
+    still open at its end. A comment opener inside inline code is text, but
+    from the first tag or comment on the line onward backticks are not
+    trusted to be code."""
+    html = 0 if in_comment else next(
+        (token.start() for token in _HTML_OR_CODE.finditer(line) if token["html"]), len(line))
+    visible, line = line[:html], line[html:]
     while line:
         if in_comment:
             end = line.find("-->")
@@ -91,6 +106,36 @@ def _visible_part(line: str, in_comment: bool) -> tuple[str, bool]:
     return visible, in_comment
 
 
+def _read_lines(body: str, strip_comments: bool) -> Iterator[tuple[str, int]]:
+    """Every line outside fenced code with its ATX heading level, 0 for text;
+    with `strip_comments`, HTML comments are removed from the line.
+
+    The one place that decides what a line is, from the line as written and
+    whether a fence or comment is open. A caller must not decide again from
+    the returned text: a removed comment no longer shows there.
+
+    Known limit: HTML blocks are not followed across lines, which needs a
+    Markdown parser. On a later line of such a block, a comment opener in
+    backticks is read as code and a fence as a fence, so text GitHub hides
+    after them counts; a heading there counts too."""
+    fence, in_comment = "", False
+    for line in body.splitlines():
+        marker = _FENCE.match(line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        # No fence or heading starts on a line a comment begins or covers. A
+        # comment opener after a fence is fence text.
+        if marker and not in_comment:
+            fence = marker[1]
+            continue
+        heading = None if in_comment else _HEADING.match(line)
+        if strip_comments:
+            line, in_comment = _visible_part(line, in_comment)
+        yield line, len(heading[1]) if heading else 0
+
+
 def _body_sections(
     body: str, strip_comments: bool = False
 ) -> tuple[list[tuple[str, list[str]]], list[str]]:
@@ -98,25 +143,9 @@ def _body_sections(
     `strip_comments`, HTML comments outside fenced code are removed first."""
     sections: list[tuple[str, list[str]]] = []
     outside_fences: list[str] = []
-    fence: tuple[str, int] | None = None
-    in_comment = False
-    for line in body.splitlines():
-        if strip_comments and fence is None:
-            line, in_comment = _visible_part(line, in_comment)
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
-        if marker and fence is None:
-            token = marker.group(1)
-            fence = (token[0], len(token))
-            continue
-        if marker and fence is not None:
-            token, suffix = marker.group(1), marker.group(2)
-            if token[0] == fence[0] and len(token) >= fence[1] and not suffix.strip():
-                fence = None
-            continue
-        if fence is not None:
-            continue
+    for line, level in _read_lines(body, strip_comments):
         outside_fences.append(line)
-        heading = re.fullmatch(r"## ([^#\n].*)", line)
+        heading = re.fullmatch(r"## ([^#\n].*)", line) if level == 2 else None
         if heading:
             sections.append((heading.group(1), []))
         elif sections:
@@ -158,7 +187,7 @@ def _structure_fault(sections: list[tuple[str, list[str]]]) -> str | None:
     if fault:
         return fault
     for heading, lines in sections:
-        visible = re.sub(r"<!--.*?-->", " ", "\n".join(lines), flags=re.DOTALL)
+        visible = "\n".join(lines)
         # A link or image renders its text, never its target.
         link_text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", visible)
         if _empty(heading, visible) or _empty(heading, link_text):
@@ -169,22 +198,26 @@ def _structure_fault(sections: list[tuple[str, list[str]]]) -> str | None:
 def validate_contextual_pr_body(body: str) -> str | None:
     """Recompute the structural PR-body floor; semantic truth stays review-owned.
 
-    The body is judged as written and again as rendered (HTML comments
-    removed, links read as their text); either view's fault refuses, so
-    the rendered view only ever tightens the floor."""
-    sections, outside_fences = _body_sections(body)
-    fault = _structure_fault(sections) or _structure_fault(
-        _body_sections(body, strip_comments=True)[0]
+    Headings are judged as written and again as rendered (HTML comments
+    removed), so a commented heading never helps. Emptiness is judged as
+    rendered, with links read as their text. The chain-of-thought claim is
+    looked for in both views: an opener that never closes renders as text
+    but hides the rest of the rendered view."""
+    written, written_lines = _body_sections(body)
+    rendered, rendered_lines = _body_sections(body, strip_comments=True)
+    fault = _heading_fault([heading for heading, _content in written]) or _structure_fault(
+        rendered
     )
     if fault:
         return fault
-    visible_body = re.sub(
-        r"<!--.*?-->", " ", "\n".join(outside_fences), flags=re.DOTALL
+    closed_comments_removed = re.sub(
+        r"<!--.*?-->", " ", "\n".join(written_lines), flags=re.DOTALL
     )
-    if re.search(
-        r"\b(?:private|hidden)(?:\s+or\s+(?:private|hidden))?\s+chain-of-thought\b",
-        visible_body,
-        flags=re.IGNORECASE,
-    ):
-        return "PR body must not claim to expose private or hidden chain-of-thought"
+    for visible_body in ("\n".join(rendered_lines), closed_comments_removed):
+        if re.search(
+            r"\b(?:private|hidden)(?:\s+or\s+(?:private|hidden))?\s+chain-of-thought\b",
+            visible_body,
+            flags=re.IGNORECASE,
+        ):
+            return "PR body must not claim to expose private or hidden chain-of-thought"
     return None

@@ -1,9 +1,50 @@
 # Changelog
 
-## [3.136.0] — 2026-12-29 — Confirmations use the question tool
+## [3.141.0] — 2026-12-30 — Confirmations use the question tool
 
 - `write-plan` and `ship`: confirming the intent or a spec `write-plan` wrote itself, and accepting the result, now use the host's question tool when it is available. The question itself states what is being decided and what yes leads to.
 - When the tool is not available, the message ends with the question as before.
+
+## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
+
+- When an Acceptance line covers many items of the same kind and `loom-design` is not installed, the intent `write-plan` asks you to confirm now says what a program checks on every item and how many items are sampled for judgement. Lines about money, deleting or rewriting existing data, or permissions are never sampled.
+- Acceptance testers keep to the agreed sample, and the report says how many items were sampled out of how many. A line that states no sample, including in an intent you confirmed earlier, is still checked in full.
+- An error in a sampled item fails its line. After the fix, everything the line names is tested again. For the sampled part, all items are checked for the same class of error, every sampled item that failed or that the fix changed is judged again, and the same number of items not seen before is sampled, or all that remain if fewer.
+- When a line needs a long or repeated measurement and Build left a complete record that still applies, the tester checks the record and runs the measurement once for each version compared. Before, the rules did not say whether a record could be used, so the whole series could be repeated. If the record is incomplete or out of date, or the new run does not agree with it, the whole measurement is repeated.
+- Implementers save the command, full raw output and measured commit of such a measurement in the change's `evidence/` folder, in a commit of its own after the code it measures.
+- A failed line or an `important` or `fatal` problem found in acceptance testing is fixed and re-tested before any reviewer starts. If something still fails after two fix rounds, or a fix would change what you asked for, the agent stops and tells you. A problem may still be dismissed or left unfixed with the reason in the report; a failed line may not be dismissed.
+- A problem older than the change counts as this change's problem when the change makes it more severe or more frequent, or when it now affects the change's result. Other older problems are still only reported to you.
+- Each Acceptance line now goes to exactly one tester, and lines that need the same operation go to the same one, so it is still done once. Before, one line could be split across testers and its results merged.
+- The rules for the tester and for the agent that arranges testing are rewritten as a few principles and a short flow, with fewer rules to remember. Two details are gone from the report: a line settled by tests no longer adds that the full test suite still runs before the change is accepted, and need not name another line that shares its evidence. The report keeps its sections, columns and verdict words.
+
+## [3.139.0] — 2026-12-30 — Prioritize complex over mechanical task evidence in dispatch_profile
+
+- Prioritized `complex` over `mechanical` task evidence in `dispatch_profile`.
+
+## [3.138.0] — 2026-12-29 — Fixes are attacked once more, and you are told what was never tested
+
+- After an `important` or `fatal` problem is fixed in code that runs or in rules agents follow, the adversary attacks that fix, once per fix round. Before, only the existing tests ran again, so a fault the fix itself introduced could be missed. A fix that changes only tests, records, version files or general descriptive text is not attacked, and your request to skip adversarial testing also skips this.
+- In acceptance testing, a part checked only with a stand-in, such as a mock or a simulated run, counts as untested. Its row is `not verified`, or `fails` if something failed, and never `works`.
+- The acceptance test report has a new section naming changed code that no automated test runs. Without a report, you are told in the conversation. This does not block the change, and it is judged by reading the tests, not measured.
+- When the agent rebuts a review finding but the reviewer still holds it, the rules now say what to do: the finding counts as left unfixed, and the rebuttal is written as the reason in the report and in the review input's `unfixed` field.
+- The contract's list of report contents now includes the sections for older problems and for changed code that no test runs, matching the report template.
+- The checker no longer stops reading a PR body or plan at a `<!--` inside inline code, or at a line that starts with three backticks but is only inline code. Before, a correct PR body could be refused and a chosen outside reviewer ignored without notice. Inline code that spans several lines is still not recognised. After an HTML tag, a `<placeholder>` or a comment on the same line, a `<!--` still opens a comment even between backticks.
+- Known limit: the checker does not follow HTML blocks across lines. On a later line of such a block, a `<!--` between backticks or after a code fence opener is read as code, so text that GitHub hides after it now counts. Before, the checker hid that text.
+- A heading directly after a comment on the same line no longer counts as a heading, as in Markdown.
+- An outside reviewer can be recorded as `openai`, `google` or `anthropic`, with the same effect as `codex`, `gemini` or `claude`. If the selection that applies in the plan or intent is anything else, including several words or nothing at all, the checker refuses it and lists the names you can use; before, it was silently treated as no selection. `none` still cancels the outside review, and a value ending in `(draft)` is still ignored as not final.
+
+## [3.137.0] — 2026-12-29 — A known review problem can no longer be merged without being fixed or explained
+
+- `finalize-review` refuses a passing verdict that holds an `important` finding unless the finding is fixed, or the reason for not fixing it is written in the committed acceptance test report and repeated in the review input's new optional `unfixed` field. It looks for the reason in the report's raw text and does not judge whether a reader sees it there.
+- Reviewers rate a malfunction they reproduced as at least `important`, so it can no longer be passed over as a `nit`.
+- A defect older than the change is not a finding and does not send the change back. The acceptance test report has a new section that tells you about it.
+- All findings of one round are collected and fixed once, without fixing `nit`s in that round, and then all the reviewers confirm at the same time.
+- Important findings that were dismissed late are now listed in the acceptance test report instead of the pull request. Without a report, you are told in the conversation.
+- The "Severity and verdict" section for reviewers now follows the order in which they judge; the other existing rules keep their meaning.
+
+## [3.136.0] — 2026-12-29 — Clarify reviewer blocking rules, non-nit NEEDS_REVISION check, and locked test prefix
+
+- Clarified reviewer blocking rules, non-nit `NEEDS_REVISION` check, and locked test prefix.
 
 ## [3.135.0] — 2026-12-29 — Align agy hooks to 1.6.4 (read_file, systemMessage, Stop delivery check)
 

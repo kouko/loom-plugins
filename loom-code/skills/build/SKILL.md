@@ -95,8 +95,8 @@ dispatch is unavailable, stop and report the blocker. Run focused tests after ea
 
 After all tasks land, run the relevant integration checks once to expose
 cross-task defects. Follow the integration procedure in order; the adversary
-uses the recipes in [`adversarial.md`](references/adversarial.md). On reruns, apply the
-dispatch limits for the triggering condition in the table above.
+uses the recipes in [`adversarial.md`](references/adversarial.md). On reruns, the
+fix and recovery procedures decide whether to dispatch the adversary again.
 
 When a check fails, the fix is made inside Build as §2 assigns implementation
 work; the adversary never fixes what it breaks. Every fatal or important

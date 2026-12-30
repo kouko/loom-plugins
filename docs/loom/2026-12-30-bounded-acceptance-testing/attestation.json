@@ -1,0 +1,136 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-bounded-acceptance-testing",
+  "content_digest": "ed2d7c1f1c0b5986e3d953ece857dc9dec1117b6",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "2474496bb28a74e1225dbe116f4b726b7ce3b286",
+        "ran_at": "2026-12-29T20:51:49.688641+00:00",
+        "content_digest": "ed2d7c1f1c0b5986e3d953ece857dc9dec1117b6"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Three attack rounds: the first found one important defect in agent rule text (a repaired sampled item was never judged again), fixed in 63317dfd6; the attacks on that fix and on the review fix 290efcd28..2474496bb found only wording nits. Nothing executes that text, so a kept case could only pin wording; it was tried with fresh agents instead."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "rules-reviewer",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "9ccee64af4f2a0a736dd9c9282ca7b73cd7a871b",
+      "review_target_sha": "8cbb867ae4172b44763c7f7baae7caad8d88e541",
+      "dimension_scores": {
+        "omission": "PASS — a row that failed, or that the fix could affect, is now re-tested in full on everything it names",
+        "ambiguity": "PASS — one nit",
+        "inconsistency": "PASS — the procedure trigger and the measurement commit order now agree with the files they refer to; the base rule against re-testing only the part a fix touched is carried again",
+        "incorrect-fact": "PASS — I recomputed the total of 7,035 words, and it matches the rule map and the report",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS — the general re-test row replaces two special-case rows, and the added sentences close named findings"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/agents/acceptance-tester.md:89-91",
+          "text": "nitpick (non-blocking): 'every sampled item that failed or that the fix changed' has two readings. In the recorded re-run, one tester judged all 14 changed dishes and the other only the 2 that had been sampled. The sentence also does not say to look again at errors found outside the sample. Neither point changed a verdict in the trial.",
+          "fix": "Write: 'then judge every item found wrong, every previously sampled item that the fix changed, and the row's stated number of items not sampled before, or all that remain if fewer'."
+        }
+      ],
+      "notes": [
+        "Round 1 findings: all three are fixed. (1) Re-testing after a failed sample: acceptance-tester.md:83 and 87-91, with rule-map rows 25, 26, 28, 30, 104 and A6 updated. (2) Fixes trigger: closing-review/SKILL.md:28. (3) Measurement commit order: implementer.md role contracts 3 and 6. None were dismissed.",
+        "Checked: I read the whole fix delta and ran the same four test files, which passed (108 tests). The re-run evidence includes a fix that broke the unsampled part of a row, and the tester correctly returned `fails`. I read that evidence but did not repeat the trials.",
+        "Older defects: (1) loom-code/agents/acceptance-tester.md:70 and acceptance-test-report.md:14 allow the verdict `partly`, but no rule says when to use it, so testers may judge a partly met line differently. (2) loom-code/skills/closing-review/references/acceptance.md:39-51 does not say what to do when evidence shows that a tester's `fails` verdict is itself wrong. The base had both gaps."
+      ]
+    },
+    {
+      "reviewer": "consistency-reviewer",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "9ccee64af4f2a0a736dd9c9282ca7b73cd7a871b",
+      "review_target_sha": "8cbb867ae4172b44763c7f7baae7caad8d88e541",
+      "dimension_scores": {
+        "security": "PASS — the fix delta changes rules, records and one test tuple; no executable path",
+        "architecture": "PASS — the general re-test rule and the sampled-part definition stay in the tester's file; the commit order stays in the implementer's",
+        "correctness": "PASS — a failed or affected row is now re-tested over everything it names, which closes the gap for its unsampled parts. The four changed test files plus tests/test_controlled_role_dogfood.py pass (129 passed, none skipped)",
+        "naming": "PASS",
+        "tests": "PASS — both lost safeguards are pinned again in the existing tuple, with no new test function",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — implementer rules 3 and 6 agree that the measurement record gets its own commit after the measured code, which matches the tester's check of the measured commit",
+        "external-surface-grounding": "N/A — the delta adds or changes no call into a surface the author does not own",
+        "principles-conformance": "PASS — acceptance testing stays independent, its exemptions are unchanged, and no gate or checker mechanism is added",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS — one general re-test row replaces two special cases; the six files total 7,035 words against 7,653 at base"
+      },
+      "findings": [],
+      "notes": [
+        "Round 1 findings: (1) lost test pins — fixed. (2) `partly` missing from the verdict table — dismissed: the confirmed intent keeps the verdict words, no reader is led to a wrong verdict, and the report tells the user the word is undefined. (3) fixes.md trigger in closing-review/SKILL.md — fixed; it still covers leaving an acceptance finding unfixed, which acceptance.md sends there.",
+        "Docs lens on the fix delta: PASS on all six dimensions. The two changed CHANGELOG lines match the tester and implementer text, and rule-map rows 25, 26, 28, 30, 104, A6 and A9 and its word counts match the files. I relied on the acceptance evidence for the re-count of all 186 rows. The report's Tried-on commit 2474496bb precedes only report and evidence edits.",
+        "Older defects: loom-code/agents/acceptance-tester.md, the `result:` line — no rule ever said when `partly` applies, so testers may differ when a line only partly holds; the report already lists this."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/agents/acceptance-tester.md:87-91",
+      "text": "issue (non-blocking): the definition of \"in full\" for a sampled part does not literally cover an item that failed without being sampled. Both trial agents judged such items anyway and reached the right outcome.",
+      "fix": "Replace \"judge every sampled item that failed or that the fix changed\" with \"judge every item found wrong and every sampled item that the fix changed\"."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "af53c570f9fdccfd10a0adae9f2152b8359c7054",
+  "tested_commit": "2474496bb",
+  "reviewed_commit": "8cbb867ae4172b44763c7f7baae7caad8d88e541",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    }
+  ]
+}

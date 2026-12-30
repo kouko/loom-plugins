@@ -36,7 +36,7 @@ acceptance test report or the attestation. Absence
 dispatches the adversary only when the change has no adversarial program, no
 reused test and no recorded no-program outcome. A test that received a case is a
 reused test even if its `concern:` line is older than the change. Programs and
-tests that exist are re-run, never re-dispatched, exactly as after a fix.
+tests that exist are re-run, never re-dispatched.
 
 ## Failure after a scope change or trunk sync
 

@@ -238,6 +238,8 @@ artifacts:           # per-change AND standing artifact charters (§2a); fields 
         - "one line per Acceptance"
         - "What this did to existing data"
         - "I decided for you"
+        - "Problems that were there before this change"
+        - "Changed code that no test runs"
         - "Steps you told me to skip"
         - "open questions"
       must_not:

@@ -94,8 +94,11 @@ Severity levels, how they map to a verdict, and the rules for unrun
 checks, `N/A` and opaque findings live in the "Severity and verdict"
 section of `loom-code/skills/closing-review/references/lenses.md`. That mapping
 is a minimum: a dimension score may be stricter than its findings, and the
-overall verdict stricter than its scores and findings, never milder. Two caps
-apply on top of them.
+overall verdict stricter than its scores and findings, never milder. However,
+`NEEDS_REVISION` (whether on a dimension score or as the overall verdict)
+requires at least one backing non-`nit` finding (`important` or `fatal`) in
+that dimension or in `findings`, respectively; `PASS_WITH_NOTES` may be used
+without findings for unverified claims. Two caps apply on top of them.
 
 **Style, when the repo declares `docs-lint`.** Read
 `docs/loom/KICKOFF-DEFAULTS.md`. When it carries a `docs-lint: <command>`
@@ -157,7 +160,7 @@ findings:
     anchor: "<path>:<line>"      # or "<path>:<start>-<end>", or "<path> :: <verbatim quote>" for prose
     text: "<label> (<decoration>): <what is wrong, in one or two sentences>"
     fix: "<the concrete change that would close it>"
-notes: []                        # optional, at most three bullets
+notes: []                        # optional, at most three bullets, older defects in one `Older defects:` bullet
 probe_confirmations:             # optional, only when probe output was handed to you
   - artifact: "<path of the probe program>"
     reviewed_sha: <the commit the probe output ran at, as handed; at branch-end, review_target_sha, never the diff base>

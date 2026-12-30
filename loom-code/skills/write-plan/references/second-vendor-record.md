@@ -30,10 +30,12 @@ confirmed intent's `## Constraints` instead; if a plan is created later, copy
 the unbulleted line into its Risks before review. The checker reads plan Risks
 first and intent Constraints when plan is absent or has no selection.
 
-`<vendor>` is the selected model's provider family, not the executable. Closing
-Review consumes the line as the selected reviewer; it is a result record, not
-a fabricated entry in `## Questions asked`. Keep the user's verbatim request
-outside this line.
+`<vendor>` is the selected model's provider family, not the executable. Write
+`openai` or `codex`, `google` or `gemini`, `anthropic` or `claude`; the two
+names in each pair mean the same. The checker refuses any other name except
+`none`, which the next section covers. Closing Review consumes the line as the
+selected reviewer; it is a result record, not a fabricated entry in
+`## Questions asked`. Keep the user's verbatim request outside this line.
 
 ## Per-change cancellation
 

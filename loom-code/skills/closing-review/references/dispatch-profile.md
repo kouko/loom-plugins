@@ -13,19 +13,19 @@ Set a `task_evidence` field to true only when checkable evidence supports it.
 Repair missing evidence before execution when you can; leave out only the
 fields still unsupported. Role names and round labels are not routing evidence.
 
-All three fields together make a task `mechanical`:
-
-- `exact_transformation` — the change is an exact transformation.
-- `bounded_targets` — the places to change are a known, closed set.
-- `mechanical_oracle` — a mechanical check decides correctness.
-
-Otherwise, any one of these makes it `complex`:
+Any one of these fields makes a task `complex`:
 
 - `changed_consumed_interface` — an interface another module consumes changes.
 - `multiple_plausible_causes` — two or more remain after initial diagnosis.
 - `trust_boundary` — a security or privacy trust boundary is involved.
 - `irreversible_decision` — an architecture or data decision is irreversible.
 - `inconsistent_evidence` — pieces of evidence contradict each other.
+
+Otherwise, all three fields together make it `mechanical`:
+
+- `exact_transformation` — the change is an exact transformation.
+- `bounded_targets` — the places to change are a known, closed set.
+- `mechanical_oracle` — a mechanical check decides correctness.
 
 ## Fill in the event
 

@@ -456,6 +456,53 @@ def _verdict_problems(
         failure = returned_verdict_failure(verdict, valid.head_sha, **target)
         if failure:
             yield f"{reviewer_label(verdict, position)} {failure}; {retry}"
+    yield from _unfixed_problems(
+        verdicts, review_input.get("unfixed", {}),
+        artifact_text(valid.manifest, "acceptance-test-report", change_id, repo,
+                      commit=valid.head_sha))
+
+
+def _unfixed_problems(
+    verdicts: list[dict], unfixed: object, report_text: str | None,
+) -> Iterator[str]:
+    """Why an important finding in these accepted verdicts is unhandled: a
+    reviewer's only one needs its reason for not being fixed in the committed
+    acceptance test report, where the user reads it; two or more, counted over
+    all the reviewer's rows, must be fixed. The reason is looked for in the
+    report's raw text, ignoring whitespace (a wrapped Chinese or Japanese line
+    has none); whether the reader sees it is not judged here."""
+    important: dict[str, list[str]] = {}
+    for verdict in verdicts:
+        for finding in verdict["findings"]:
+            if finding["severity"] == "important":
+                important.setdefault(verdict["reviewer"].strip(), []).append(finding["anchor"])
+    for reviewer, anchors in important.items():
+        if len(anchors) > 1:
+            yield (f"reviewer {reviewer!r} has {len(anchors)} important findings, at "
+                   f"{', '.join(anchors)}; two or more from one reviewer send the change back "
+                   f"whatever `unfixed` says, so fix them through Build")
+    if not isinstance(unfixed, dict):
+        yield "`unfixed` must be an object mapping a reviewer id to the reason for not fixing"
+        return
+    for reviewer, reason in unfixed.items():
+        if not isinstance(reason, str) or not reason.strip():
+            yield f"`unfixed` needs a nonblank reason string for reviewer {reviewer!r}"
+        if reviewer not in important:
+            yield (f"`unfixed` names reviewer {reviewer!r}, who has no important finding in "
+                   f"this input; remove the leftover reason")
+    reported = "".join((report_text or "").split())
+    for reviewer, [anchor] in important.items():
+        reason = unfixed.get(reviewer)
+        if reason is not None and "".join(reason.split()) in reported:
+            continue
+        gap = ("no reason in `unfixed`" if reason is None else
+               "an `unfixed` reason that the acceptance test report at HEAD does not contain")
+        record = ("commit an acceptance test report carrying the reason for not fixing it"
+                  if report_text is None else
+                  "write the reason for not fixing it in the acceptance test report, commit it")
+        yield (f"reviewer {reviewer!r} has an important finding at {anchor} with {gap}; "
+               f"fix the finding through Build, or {record} and give the same text in "
+               f"`unfixed` under this reviewer")
 
 
 def _adversarial_item_problems(

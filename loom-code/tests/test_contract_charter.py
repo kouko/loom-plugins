@@ -165,9 +165,15 @@ def test_manifest_every_must_not_goes_to_names_another_real_artifact() -> None:
 
 
 
-def test_acceptance_report_charter_requires_skipped_steps_section() -> None:
+def test_acceptance_report_charter_requires_the_sections_the_user_needs() -> None:
     rows = {row[0]: row for row in _data_rows(run_charter().stdout)}
-    assert "Steps you told me to skip" in rows["acceptance-test-report"][3]
+    required = rows["acceptance-test-report"][3].split("; ")
+    for section in (
+        "Problems that were there before this change",
+        "Changed code that no test runs",
+        "Steps you told me to skip",
+    ):
+        assert section in required, section
 
 if __name__ == "__main__":
     import pytest

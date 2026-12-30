@@ -193,6 +193,41 @@ def test_mechanical_route_computes_each_model_tier(model: str, expected: str) ->
     assert result["outcome"] == "dispatch"
 
 
+@pytest.mark.parametrize(
+    "complex_fields",
+    [
+        *[(field,) for field in dispatch_profile.COMPLEX_FIELDS],
+        ("trust_boundary", "irreversible_decision"),
+        ("changed_consumed_interface", "inconsistent_evidence"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("model", "effort", "expected_model", "expected_effort"),
+    [
+        ("economy", "low", "standard", "low"),
+        ("standard", "medium", "frontier", "medium"),
+        ("frontier", "low", "frontier", "medium"),
+    ],
+)
+def test_complex_evidence_overrides_mechanical_across_tiers(
+    complex_fields: tuple[str, ...],
+    model: str,
+    effort: str,
+    expected_model: str,
+    expected_effort: str,
+) -> None:
+    evidence = {field: True for field in dispatch_profile.MECHANICAL_FIELDS}
+    for field in complex_fields:
+        evidence[field] = True
+
+    result = dispatch_profile.resolve(initial(model, effort, **evidence))
+
+    assert result["task_class"] == "complex"
+    assert result["requested_profile"] == {"model": expected_model, "effort": expected_effort}
+    assert result["outcome"] == "dispatch"
+    assert result["reason"] == "initial-complex"
+
+
 def test_irreparable_insufficient_evidence_routes_ordinary() -> None:
     payload = initial("standard", "medium")
     payload["task_evidence"] = None

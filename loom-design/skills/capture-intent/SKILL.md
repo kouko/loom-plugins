@@ -138,9 +138,16 @@ settled", the expected files included. Then write
   the flow and the list; no other implementation design.
 - **Acceptance** — numbered observable delivery outcomes that acceptance
   testing in a clean environment can decide pass or fail; no value claim,
-  scenario, test step, UI placement, architecture, or task split. "The code is
-  cleaner" fails; "a task can carry a due date, visible where tasks are listed"
-  passes. Acceptance never requires the full test suite or CI to pass: that
+  scenario, test step, UI placement, architecture, or task split.
+  When one Acceptance line covers many items of the same kind, the line itself
+  says what a program checks on every item and, for judgement a program cannot
+  make, how many items are sampled. This states the agreed scope, not a test step.
+  Choose the number for each change, and show the scope in the confirmation
+  message so the user confirms it with the intent. Never sample when the line
+  concerns money, deleting or rewriting existing data, or permissions: everything
+  is checked. A line that states no sample is checked in full.
+  "The code is cleaner" fails; "a task can carry a due date, visible where tasks
+  are listed" passes. Acceptance never requires the full test suite or CI to pass: that
   result may not exist yet when acceptance is tested. If the user asked for
   it, record only that part in Constraints; every other outcome named beside it,
   such as "no existing test is lost", gets its own Acceptance line. When the

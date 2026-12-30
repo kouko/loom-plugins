@@ -21,6 +21,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from prose_pin import affirms, flat_prose, split_sentences  # noqa: E402
@@ -207,19 +209,25 @@ def test_no_new_gate_marker():
     assert EVIDENCE_PATH in flat, f"{EVIDENCE_PATH!r} sits inside a gate block"
 
 
-# --- plan W2-03: steps the user skipped ------------------------------------
-
-SKIPPED_HEADING = "## Steps you told me to skip"
+# --- what the user must learn besides the verdicts ---------------------------
 
 
-def test_template_lists_steps_the_user_skipped():
-    """A6 positive: the report has a section fed from the skip lines."""
+@pytest.mark.parametrize("heading, parts", [
+    ("## Steps you told me to skip", ("skipped-by-instruction:", "not as its record id")),
+    ("## Problems that were there before this change",
+     ("One bullet each", "plain words", "what goes wrong", "when", '"Nothing')),
+    ("## Changed code that no test runs",
+     ("One bullet each", "plain words", "what the code does", '"Nothing')),
+    ("## I decided for you", ("dismissed", "left unfixed", '"Nothing')),
+], ids=["steps-the-user-skipped", "report-has-older-defects-section",
+        "report-names-untested-code", "decisions-include-unfixed-findings"])
+def test_template_section_tells_the_user(heading: str, parts: tuple[str, ...]):
     report = _report_block()
-    assert SKIPPED_HEADING in report, "report block has no skipped-steps section"
-    section = report.split(SKIPPED_HEADING, 1)[1].split("\n## ", 1)[0]
-    assert "skipped-by-instruction:" in section
+    assert heading in report, f"report block has no {heading!r} section"
+    section = " ".join(report.split(heading, 1)[1].split("\n## ", 1)[0].split())
+    for part in parts:
+        assert part in section, part
     assert "acceptance-test (independent acceptance testing)" not in section
-    assert "not as its record id" in section
 
 
 def test_section3_tells_user_skipped_steps_when_acceptance_test_skipped():
@@ -230,6 +238,22 @@ def test_section3_tells_user_skipped_steps_when_acceptance_test_skipped():
         r"[^.]*in plain words",
         section,
     ), "§3 has no chat fallback for skipped steps"
+
+
+FIXES = ACCEPTANCE.with_name("fixes.md")
+
+
+@pytest.mark.parametrize("home, verb, literal, extras", [
+    (TESTER, "counts as", "untested and untried", ("only with a stand-in", "the row names")),
+    (ACCEPTANCE, "add", "each changed program, script or hook file", ("to the report", "run by none")),
+    (FIXES, "counts as", "left unfixed", ("rebutted", "still holds", "rebuttal as the reason")),
+], ids=["stand-in-not-works", "untested-code-in-report",
+        "rebutted-reason-recorded"])
+def test_unverified_part_is_stated(home: Path, verb: str, literal: str, extras: tuple[str, ...]):
+    sample = f"{' '.join(extras)} {verb} {literal}."
+    assert affirms(sample, verb, literal, *extras)
+    assert not affirms(sample.replace(verb, f"never {verb}"), verb, literal, *extras)
+    assert affirms(flat_prose(home), verb, literal, *extras), home.name
 
 
 # --- the parts finalize-review reads stay in English ------------------------
