@@ -1036,7 +1036,8 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
         return ("the spec defines a UI flow or its UI flows section is more than one `N/A` "
                 "line; without a `UI-<n>` id no recorded status covers it")
     if unnumbered:
-        return f"the spec defines a UI flow with no `UI-<n>` id of its own: {unnumbered[:80]!r}"
+        return (f"the spec defines a UI flow with no `UI-<n>` id of its own: {unnumbered[:80]!r}; "
+                "number it, or indent it under the numbered flow it belongs to")
     untested = [flow for flow in numbered if flow not in recorded]
     if untested:
         return f"the spec defines a UI flow with no recorded status: {', '.join(untested)}"
@@ -1165,9 +1166,9 @@ def _merge_preconditions(
     if close_out:
         intent = artifact_path(load_manifest(), "intent", change_id, repo)
         front, _ = parse_document(git_text(repo, "show", f"{head}:{intent.relative_to(repo)}"))
-        revoked = publication_revoked(intent, front.get("publication"))
-        if revoked:
-            return _block(f"close-out refused: {revoked}", err, CLOSE_OUT_ASK_NEXT)
+        if publication_revoked(intent, front.get("publication")):
+            return _block("close-out refused: the working intent's `publication:` line differs "
+                          "from HEAD's and must be committed first", err, CLOSE_OUT_ASK_NEXT)
 
     return LandTarget(repo, head, branch, base, identity, number, trusted_git, trusted_gh, env,
                       change_id, status, body)

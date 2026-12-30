@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections import Counter
 from loom_checker.helpers import artifact_path, artifact_text
-from loom_checker.rule_checks.publish import _read_lines
 from pathlib import Path
 import re
 
@@ -13,18 +12,18 @@ ACCEPTANCE_ITEM = re.compile(r"^\s*(\d+)[.)]\s+\S")
 # A UI flow id. ASCII boundaries, because CJK text may touch the id.
 FLOW_ID = re.compile(r"(?<![A-Za-z0-9_-])UI-([1-9][0-9]*)(?![A-Za-z0-9_])")
 
-# A flow's own id comes first; an id later in the line refers to another flow.
+# A `## UI flows` heading, matched on the raw line wherever it stands.
+FLOWS_HEADING = re.compile(r" {0,3}##[ \t].*UI\W+flow", re.IGNORECASE)
+
+NO_FLOW = re.compile(r"(?:[-*+]\s+)?N/A\b")
+
+FLOW_ITEM = re.compile(r"[-*+][ \t]+\**" + FLOW_ID.pattern)
+
+# The id a line starts with, behind any markup; an id later in it is a mention.
 LEADING_FLOW_ID = re.compile(r"[\W_]*" + FLOW_ID.pattern)
 
-FLOW_LIST_ITEM = re.compile(r"^(\s*(?:[-*+]|\d+[.)])\s+)(.*)$")
-
-FLOW_TABLE_SEPARATOR = re.compile(r"^(?=.*\|)(?=.*-)[\s|:-]+$")
-
+# How a flow is written, so a heading that shows one is not a surface's name.
 FLOW_ARROW = re.compile(r"[→⇒▶►▼↓]|[-=─]>")
-
-# A layout drawing: a corner first, then box characters at both ends of each line.
-LAYOUT = re.compile(
-    r"\s*[+┌╔╭](?:.*[+|\u2500-\u257f])?(?:\s*\n\s*[+|\u2500-\u257f](?:.*[+|\u2500-\u257f])?)*\s*")
 
 # A report table data row, matched by its FIRST cell only. The header row and
 # the `|---|` separator do not start with `| <digits> |` or `| UI-<n> |`, and
@@ -56,62 +55,38 @@ def _get_intent_acceptance_numbers(intent_sections: dict[str, str]) -> set[int]:
 
 
 def spec_flows(spec_text: str) -> tuple[list[str], str]:
-    """The `UI-<n>` ids the spec's UI flows section carries, in number order,
-    and the first block without an id of its own ("" when each has one). An
-    empty section or one `N/A` line defines no flow; anything else is a flow."""
-    lines, inside = [], False
-    for line, level in _read_lines(spec_text, strip_comments=True, keep_code=True):
-        if level == 2:
-            inside = "ui flow" in line.casefold()
-        elif inside:
-            lines.append((line, level))
-    body = "\n".join(line for line, _level in lines).strip()
-    if not body or re.fullmatch(r"(?:[-*+]\s+)?N/A\b.*", body):
+    """The `UI-<n>` ids the spec's UI flows section names, in number order, and
+    the line that stops a merge because no id of its own covers it, or "".
+
+    The section runs from its first heading to the end of the file, and no
+    Markdown is interpreted, so nothing can hide a later line. An unindented
+    line is a list item starting with its own unused id or a `###` heading that
+    names a surface; an indented line belongs to the numbered item above it.
+    An empty section or one `N/A` line defines no flow."""
+    lines = spec_text.splitlines()
+    starts = [index for index, line in enumerate(lines) if FLOWS_HEADING.match(line)]
+    if not starts:
         return [], ""
-    numbers = sorted({int(number) for number in FLOW_ID.findall(body)})
-    unnumbered = _unnumbered_block(lines) if numbers else body.splitlines()[0]
-    return [f"UI-{number}" for number in numbers], unnumbered
-
-
-def _unnumbered_block(lines: list[tuple[str, int]]) -> str:
-    """The first line or fenced block that lacks an id no earlier one has.
-
-    Closed on purpose: only what is listed here is not a flow, so an
-    unforeseen shape stops the merge instead of passing. Not a flow: a line
-    indented under a numbered item, an arrowless heading, lead-in line or
-    table header, a table separator, and an arrowless layout drawing."""
-    item_indent, caption, previous, seen = 0, "", "", set()
-    for (line, level), (following, _) in zip(lines, [*lines[1:], ("", 0)]):
-        row_before, previous = "|" in previous, line
-        line = line.expandtabs(4)
-        if not line.strip(" |:-") or (
-                item_indent and len(line) - len(line.lstrip()) >= item_indent):
-            continue
-        item = FLOW_LIST_ITEM.match(line)
-        item_indent = len(item[1]) if item else 0
-        if level < 0:
-            content = [text for text in line.splitlines()[1:] if text.strip()]
-            arrows = [text for text in content if FLOW_ARROW.search(text)]
-            if not arrows and LAYOUT.fullmatch("\n".join(content)):
-                continue
-            ids = set(FLOW_ID.findall(line))
-            if not caption and ids <= seen:
-                return (arrows or content or [line])[0].strip()
-            seen |= {*ids, caption}
-            caption = ""
-            continue
-        own_id = LEADING_FLOW_ID.match(item[2] if item else line)
-        introduces = level or (
-            not row_before and FLOW_TABLE_SEPARATOR.match(following) if "|" in line
-            else not item and line.rstrip(" *_").endswith((":", "：")))
-        if introduces and not FLOW_ARROW.search(line):
-            caption = own_id[1] if own_id else ""
-            continue
-        caption = ""
-        if not own_id or own_id[1] in seen:
-            return line.strip()
-        seen.add(own_id[1])
-    return ""
+    lines = [line for line in lines[starts[0] + 1:] if line.strip()]
+    after = lines[1:] if lines and NO_FLOW.match(lines[0]) else lines
+    if len(starts) == 1 and (not after or after[0].startswith("## ")):
+        return [], ""
+    numbers = sorted({int(number) for number in FLOW_ID.findall("\n".join(lines))})
+    refused, seen, numbered = [], set(), False
+    for line in lines:
+        if line[0] not in " \t":
+            numbered = bool(FLOW_ITEM.match(line))
+        surface = line.startswith("### ") and not FLOW_ARROW.search(line)
+        own_id = LEADING_FLOW_ID.match(line)
+        if not (numbered or surface) or (own_id and own_id[1] in seen):
+            refused.append(line.strip())
+        if own_id:
+            seen.add(own_id[1])
+    if not numbers:
+        refused = refused or lines
+    # The line that shows an arrow says most about what is untested.
+    shown = next(filter(FLOW_ARROW.search, refused), refused[0] if refused else "")
+    return [f"UI-{number}" for number in numbers], shown
 
 
 def _report_rows(report_text: str) -> list[tuple[int | str, str]]:

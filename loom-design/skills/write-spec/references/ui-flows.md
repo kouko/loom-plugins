@@ -12,11 +12,10 @@ For a short flow, one line per operation:
 - UI-1 — <what the user does> → <what they see or what changes>
 ```
 
-Acceptance testing reports on each `UI-<n>`. Start every unindented line, path
-lines and table rows included, with its own unused id, except arrowless
-headings, table headers and lead-ins ending in a colon. A diagram or wireframe
-holds its id, or follows a heading or lead-in starting with it. Indent whatever
-belongs to a numbered item under it.
+Acceptance testing reports on each `UI-<n>`. Every unindented line is a list
+item starting with its own unused id, or a `###` heading that names a surface
+without an arrow. Indent everything else (tables, diagrams, wireframes,
+notes) under the numbered item it belongs to. Put this section last.
 
 - **GUI** — `UI-1 — taps Add on the list screen → the create sheet opens,
   title focused`.
@@ -37,15 +36,15 @@ sections below still hold inside either. Rules: `spec-forms.md`.
 ## What every surface owes
 
 Group the lines under one `###` heading per surface, with all four variants
-that apply:
+that apply. Specs fail on missing variants, not the happy path:
 
 - **Empty** — nothing to show yet. `todo list` with no todos → what does
   it print, and does it say how to add one?
 - **In progress** — anything the user waits for. Spinner, progress line,
   or a statement that it is instant.
 - **Error** — one line per way it can fail, each with the exact message
-  and, for a command, the exit code. Every error line says how
-  to recover.
+  and, for a command, the exit code. Every error line names the way out:
+  what the user does next to recover.
 - **Success** — the populated, ordinary case.
 
 ## Paths, not just screens
@@ -56,7 +55,7 @@ error, retry in place — say where the user lands, what is preserved, and
 what is revalidated. Leave out edge pairs.
 
 A surface no line arrives at is orphaned, and a state no line leaves is a
-dead end. Fix both before closing-review.
+dead end. Fix both before the closing-review station raises them.
 
 ## Irreversible steps get a sentence of their own
 
@@ -69,7 +68,7 @@ even without alternatives. Consent given at ① is not requested again.
 ## When there is no interface
 
 Write exactly `N/A — <one-line reason>`. An internal refactor with no
-surface the user reads or types into has none; invent none.
+surface the user reads or types into has no UI flows; do not invent any.
 
 ## Layout, when the shape matters
 

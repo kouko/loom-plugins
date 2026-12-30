@@ -101,13 +101,9 @@ def _visible_part(line: str, in_comment: bool) -> tuple[str, bool]:
     return _CODE_OR_COMMENT.sub(r"\1", line), False
 
 
-def _read_lines(
-    body: str, strip_comments: bool, keep_code: bool = False,
-) -> Iterator[tuple[str, int]]:
+def _read_lines(body: str, strip_comments: bool) -> Iterator[tuple[str, int]]:
     """Every line outside fenced code with its ATX heading level, 0 for text;
-    with `strip_comments`, HTML comments are removed from the line. With
-    `keep_code`, each fenced block too, as one text without its closing fence
-    and with level -1.
+    with `strip_comments`, HTML comments are removed from the line.
 
     The one place that decides what a line is, from the line as written and
     whether a fence or comment is open. A caller must not decide again from
@@ -117,28 +113,22 @@ def _read_lines(
     Markdown parser. On a later line of such a block that does not itself
     start with a tag, a comment opener hides nothing after it and a fence is
     read as a fence; a heading there counts too, though GitHub hides it."""
-    fence, in_comment, block = "", False, []
+    fence, in_comment = "", False
     for line in body.splitlines():
         marker = _FENCE.match(line)
         if fence:
             if marker and marker[1].startswith(fence) and not marker[2].strip():
                 fence = ""
-                if keep_code:
-                    yield "\n".join(block), -1
-            else:
-                block.append(line)
             continue
         # No fence or heading starts on a line a comment begins or covers. A
         # comment opener after a fence is fence text.
         if marker and not in_comment:
-            fence, block = marker[1], [line]
+            fence = marker[1]
             continue
         heading = None if in_comment else _HEADING.match(line)
         if strip_comments:
             line, in_comment = _visible_part(line, in_comment)
         yield line, len(heading[1]) if heading else 0
-    if fence and keep_code:
-        yield "\n".join(block), -1
 
 
 def _body_sections(

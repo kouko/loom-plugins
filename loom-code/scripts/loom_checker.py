@@ -232,12 +232,15 @@ refuse the merge. Absent/stale local verification is disclosed after merge,
 not a gate that prevents it; no registered checks is not proof of testing.
 --close-out, for a close-out request, also refuses before the PR lookup unless
 verification is valid, the spec's UI flows section is empty, one `N/A` line or
-blocks that each carry a `UI-<n>` id with a recorded status,
+numbered flows that each have a recorded status,
 and the attestation records at least one Acceptance status, all works, or, with no
 report, the acceptance test was skipped by a recorded instruction or the
 narrow-change rule. It reads facts committed at HEAD, never the report's Markdown.
+In a numbered section, which runs to the end of the spec, every unindented line
+is a list item starting with its own `UI-<n>` or a `###` heading without an arrow.
+Everything else is indented under the numbered flow it belongs to.
 Just before the merge it also refuses when the working intent's `publication:`
-line differs from HEAD's, as after a withdrawal not yet committed.
+line differs from HEAD's; commit the change to it first.
 See open-pr --help for the body heading order and content requirements.
 The accepted form may squash merge remotely, verify, sync trunk, then delete
 the change worktree and local/remote branch. With --keep-worktree the accepted

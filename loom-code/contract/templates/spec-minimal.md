@@ -25,4 +25,4 @@ REQ-1 — <name>
 - Boundary: <…>
 
 ## UI flows                                        [user-readable; shown for product]
-<every unindented line starts with its own `UI-<n>`, except arrowless headings and lead-ins ending in a colon; short flow: one `- UI-1 — <action> → <reaction>` line per operation; parallel cases: a table `case | what the user does | what they see`, `UI-2` opening a row; branches: a Mermaid stateDiagram-v2 or flowchart, its id inside or opening the lead-in; write N/A — <reason> if there is no interface>
+<keep this section last; every unindented line is one operation, `- UI-1 — <action> → <reaction>` with its own id, or a `###` heading naming a surface; indent all else under its item: parallel cases as a table `case | what the user does | what they see`, branches as a Mermaid stateDiagram-v2 or flowchart; write N/A — <reason> if there is no interface>

@@ -94,7 +94,8 @@ def close_out(tmp_path: Path, monkeypatch, prepare):
 # A6 positive: land_close_out_merges_when_recorded_statuses_all_work
 @pytest.mark.parametrize("prepare", [
     pytest.param(change(verdicts=("works", "works")), id="all-work"),
-    pytest.param(change(verdicts=("works",), spec="N/A — no interface"), id="no-ui-flow"),
+    pytest.param(change(verdicts=("works",), spec="N/A — no interface\n\n## Notes\n- q → quits"),
+                 id="no-ui-flow"),
     pytest.param(change(risks=SKIP), id="skip-in-plan"),
     pytest.param(change(constraints=SKIP), id="skip-in-intent"),
     pytest.param(change(code=False), id="narrow-change"),
@@ -102,12 +103,9 @@ def close_out(tmp_path: Path, monkeypatch, prepare):
     *[pytest.param(change(verdicts=("works",), spec=spec, flows=("works", "works")),
                    id=f"flows-{name}")
       for name, spec in (
-          ("list", f"### Surface: a terminal\n<!--\n- one note\n-->\n{LISTED}\n  - q again → no effect"),
-          ("table", "| id | case | what they see |\n|---|---|---|\n"
-                    "| UI-1 | run | a greeting |\n| UI-2 | quit | the shell |"),
-          ("diagram", "```mermaid\nflowchart TD\n  A[UI-1 開啟] --> B[UI-2離開]\n```"),
-          ("captioned-diagram", f"{LISTED}\n\nUI-2 in detail:\n\n```\nlist --> shell\n```\n\n"
-                               "```\n+--------+\n| layout |\n+--------+\n```"))],
+          ("list", f"### Surface: a terminal\n{LISTED}\n  - q again → no effect"),
+          ("table-and-diagram", f"{LISTED}\n\n  | case | sees |\n  |---|---|\n  | back | UI-1 |\n\n"
+                                "\t```mermaid\n\tflowchart TD\n\t  list --> shell\n\t```"))],
 ])
 def test_land_close_out_merges_when_recorded_facts_pass(
     tmp_path: Path, monkeypatch, prepare
@@ -144,9 +142,8 @@ def test_land_close_out_merges_when_recorded_facts_pass(
                    ASK_NEXT, id=f"flow-unnumbered-{name}")
       for name, rest, named in (
           ("item", "- press b → back to UI-1", "- press b → back to UI-1"),
-          ("prose", "\nPress b → goes back", "Press b → goes back"),
-          ("row", "\n| case | sees |\n|-|-|\n| back | UI-1 |", "| back | UI-1 |"),
-          ("diagram", "\nDeleting:\n```mermaid\nflowchart TD\n  list --> trash\n```", "list --> trash"),
+          ("row", "\n| case | sees |\n|-|-|\n| back | UI-1 |", "| case | sees |"),
+          ("heading", "\n### Press b → goes back", "### Press b → goes back"),
           ("repeated-id", "- UI-1 — press b → goes back", "- UI-1 — press b → goes back"),
           ("prose-returning", "\nPress d → deletes, back to UI-1", "Press d → deletes, back to UI-1"),
           ("prose-double-arrow", "\nPress d ⇒ deletes", "Press d ⇒ deletes"),
@@ -226,6 +223,21 @@ def test_close_out_uncommitted_withdrawal_refuses(tmp_path: Path, monkeypatch) -
     rc, out, err, calls = close_out(tmp_path, monkeypatch, consent)
     assert rc == 1, out
     assert "close-out refused: " in err and calls.merge_calls() == [], err
+
+
+def test_close_out_says_uncommitted_consent_must_be_committed(tmp_path: Path, monkeypatch) -> None:
+    real = land.verification_status
+
+    def add_consent(repo: Path, *args, **kwargs):
+        intent = repo / "docs/loom/intent/change.md"
+        intent.write_text(intent.read_text(encoding="utf-8").replace(
+            "originator:", "publication: automatic, then merge — authorized 2026-12-30 by "
+            "maintainer\noriginator:", 1), encoding="utf-8")
+        return real(repo, *args, **kwargs)
+    monkeypatch.setattr(land, "verification_status", add_consent)
+    rc, _out, err, calls = close_out(tmp_path, monkeypatch, change(verdicts=("works",)))
+    assert rc == 1 and calls.merge_calls() == []
+    assert "differs from HEAD's and must be committed first" in err and "revoked" not in err, err
 
 
 # A5 positive: ordinary_land_ignores_unpassed_verification
