@@ -224,6 +224,71 @@ def test_since_and_until_bound_what_is_measured(tmp_path: Path) -> None:
     assert mcc.render(measure(tmp_path, **window)) == before
 
 
+REVIEW = {"skill": "loom-code:closing-review"}
+OTHER = "2026-12-29-other-change"
+
+
+def handed_back_then_resumed(root: Path) -> None:
+    main_log(root).user(0, "go").tool(1, "m1", "Skill", REVIEW).reply(300, "m2").save()
+    (agent_log(root, "r", "loom-code:reviewer").user(2, "review")
+     .tool(10, "a1", "SubagentHandback", {}, tid="h").result(10, "h", toolEndsTurn=True)
+     .user(200, "confirm", isMeta=True, origin={"kind": "coordinator"}).reply(205, "a2").save())
+
+
+def forked_with_copied_history(root: Path) -> None:
+    source = main_log(root).user(0, "go").tool(1, "m1", "Skill", REVIEW).result(2)
+    for minute, session in ((30, "a2"), (60, "s2")):  # one fork is read before its source, one after
+        fork = main_log(root, session)
+        fork.lines = [json.dumps({**json.loads(line), "sessionId": session}) for line in source.lines]
+        fork.user(minute, "go on").reply(minute + 20, f"{session}-m").save()
+        agent_log(root, session, "loom-code:reviewer", session).user(minute + 5, "review").reply(minute + 9, f"{session}-r").save()
+    source.reply(20, "m2").save()
+    agent_log(root, "r", "loom-code:reviewer").user(5, "review").reply(9, "r1").save()
+
+
+def message_quoting_another_version(root: Path) -> None:
+    (main_log(root).user(0, "go").user(0, "Base directory for this skill: " + PLUGIN.format("3.140.0"), isMeta=True)
+     .user(1, "upgraded from " + PLUGIN.format("3.136.0"), isMeta=True, origin={"kind": "coordinator"}).reply(9, "m").save())
+    agent_log(root, "t", "loom-code:acceptance-tester").user(2, "try").reply(3, "t1").save()
+
+
+def local_command_after_a_long_idle(root: Path) -> None:
+    (main_log(root).user(0, "go").reply(1, "m1").user(601, "<local-command-caveat>", isMeta=True)
+     .user(601, "<command-name>/model</command-name>").user(602, "next").reply(603, "m2").save())
+
+
+def compacted_while_working(root: Path) -> None:
+    (main_log(root).user(0, "go").tool(1, "m1", "Bash", {}).result(2)
+     .user(5, "This session is being continued", isCompactSummary=True).reply(6, "m2").save())
+
+
+def prompt_with_a_bare_id_and_another_path(root: Path) -> None:
+    main_log(root, branch="main").user(0, "go").reply(9, "m1").save()
+    (agent_log(root, "a", "x", branch="main")
+     .user(1, f"Change id: {CHANGE}. Follow the pattern in docs/loom/{OTHER}/plan.md").reply(2, "a1").save())
+
+
+def acceptance_without_a_version(root: Path) -> None:
+    main_log(root).user(0, "go").reply(9, "m1").save()
+    agent_log(root, "t", "loom-code:acceptance-tester").user(1, "try").reply(2, "t1").save()
+
+
+@pytest.mark.parametrize(("write", "read", "expected"), [
+    (handed_back_then_resumed, lambda r: (r.changes[CHANGE].runs[0].seconds, r.changes[CHANGE].review_rounds), (13 * 60, 2)),
+    (forked_with_copied_history, lambda r: r.changes[CHANGE].review_rounds, 3),
+    (message_quoting_another_version, lambda r: (len(r.before), len(r.after)), (0, 1)),
+    (local_command_after_a_long_idle, lambda r: r.changes[CHANGE].main_seconds, 2 * 60),
+    (compacted_while_working, lambda r: r.changes[CHANGE].main_seconds, 6 * 60),
+    (prompt_with_a_bare_id_and_another_path, lambda r: OTHER in r.changes, False),
+    # With no split time the run is on neither side, so the report must not say that time placed it.
+    (acceptance_without_a_version,lambda r: "1 次看不出版本，依開始時間分邊" in mcc.render(r), False),
+])
+def test_measure_reallogshape_givestruenumbers(tmp_path: Path, write, read, expected: object) -> None:
+    """A log shape Claude Code can write must not silently produce a wrong number or claim."""
+    write(tmp_path)
+    assert read(mcc.measure([tmp_path], {CHANGE, OTHER}, split_version=(3, 140, 0))) == expected
+
+
 def test_command_is_read_only_repeatable_and_prints_nothing_private(tmp_path: Path) -> None:
     logs = tmp_path / "logs"
     main_log(logs).user(0, "private words").reply(1, "m1").save()
