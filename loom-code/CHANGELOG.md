@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.141.0] — 2026-12-30 — Comments are read as Markdown shows them, and a mistyped outside reviewer is refused
+
+- A `<!--` in the middle of a sentence, in a list item or in a table no longer hides the headings below it from the checker, with or without backticks. Before, a correct PR body could be refused and an outside reviewer chosen in the plan ignored without notice. Only a line that starts with `<!--` or another HTML tag can leave a comment open, and headings inside that comment still do not count. The limit noted in 3.138.0, about a tag, a placeholder or a comment earlier on the same line, now applies only when the line starts with one.
+- Known limit: the checker still does not follow HTML blocks across lines. On a later line of such a block that does not itself start with a tag, a `<!--` hides nothing after it, so text that GitHub hides there counts.
+- `agy` now selects an outside reviewer from Google, the same as `google` or `gemini`, both in the project default and in the record for one change. If the review then comes from a model that is not Google's, the change cannot be closed.
+- A `second-vendor` project default in `docs/loom/KICKOFF-DEFAULTS.md` that the checker does not know is refused at planning and again when reviewers are counted, with the values you can use. This applies even when the change makes its own selection. Before, it was silently treated as no selection. `suggest`, `ask` and the known names, all in lower case, still work, and the reason after the value may follow a dash or a hyphen. When the file has several `second-vendor` lines that are not indented, each is checked and the first that names a reviewer is used.
+- The message that asks you to accept the merge lists changed code that no test runs, and up to three of the most important problems that were there before the change, with a count of the rest. If you accepted the merge in advance, the final report after the merge lists them instead. Nothing is written when there are none, and no new question is added.
+- When you add a requirement during Build and confirm it, the rules now require the updated intent to be committed on its own with the subject `docs(loom): intent <change-id> confirmed`. `finalize-review --check` refuses when that confirmation is missing, before reviewers are dispatched, and says how to record it. Before, it was refused only after the whole review had run.
+- After a fix, both Build rules now give the same order: re-run the existing adversarial cases first, then attack the fix.
+
 ## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
 
 - When an Acceptance line covers many items of the same kind and `loom-design` is not installed, the intent `write-plan` asks you to confirm now says what a program checks on every item and how many items are sampled for judgement. Lines about money, deleting or rewriting existing data, or permissions are never sampled.

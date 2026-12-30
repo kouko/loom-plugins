@@ -223,6 +223,26 @@ def test_result_message_gathers_from_git_then_writes_the_parts_in_order() -> Non
     assert "there was no independent acceptance test" in conditions
 
 
+# A4 of 2026-12-29: untested changed code and older defects reach the user's message
+def test_before_merging_lists_untested_code_and_older_problems() -> None:
+    part = " ".join(_result_message().split()).split("**Before merging.**", 1)[1].split("**What yes means.**", 1)[0]
+    # A section title is a name, so its "no" is not a negation of the rule.
+    part = part.replace('"Changed code that no test runs"', "<untested>")
+    rules = (
+        (("also list", "every item under <untested>", "the reason the report gives"),
+         "also list", "do not list"),
+        (("at most the three most important", '"Problems that were there before this change"',
+          "how many more the report lists"), "at most the three most important", "the"),
+        (("Omit", "either list when its section reports nothing"), "Omit either", "Never omit either"),
+        (("accepted the merge in advance", "the final report after the merge carries both"),
+         "carries both", "does not carry both"),
+    )
+    for rule, stated, hostile in rules:
+        assert affirms(part, *rule), rule
+        assert not affirms(part.replace(stated, hostile), *rule), hostile
+    assert "The lists add no stop and no question." in part
+
+
 # A7, A8: three users of that format, each stating its rules before the step that needs them
 def test_ship_procedures_use_the_result_format_in_working_order() -> None:
     order = {
