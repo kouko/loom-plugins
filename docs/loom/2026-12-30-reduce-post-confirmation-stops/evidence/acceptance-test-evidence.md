@@ -1,16 +1,17 @@
 # Reduce stops after confirmation — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at a2c8d64204bbb3448bc30b8a52e43667bde7e3cb.
+Tried on 2026-12-30, in a clean copy of the project at 77ff7f9586eab74a3f505b1ba6e14dcc4dd4a5d6.
 
 A first run by two testers was at 23e44f1d and a second run at 3b340cef, after the
-fix round. This file gives the state after a wording trim (d15c4f4a) and a merge of
-the trunk. Base for every comparison: origin/main at 6d46fa99.
+fix round, and a third at a2c8d642, after a wording trim and a merge of the trunk.
+This file gives the state after the withdrawal fix (b98d9396) and a small follow-up
+(77ff7f95). Base for every comparison: origin/main at 6d46fa99.
 
 ## Shared setup
 - Fresh clone outside the repository, detached at the commit above; `git status` stayed clean.
 - Loads: `loom-python --ready --help` from the clone lists every command; the
   session-start hook run from the clone prints valid output.
-- Focused tests: test_github_rules, test_land_close_out, test_land_merge,
+- Focused tests at a2c8d642 (the re-run section below gives those of this commit): test_github_rules, test_land_close_out, test_land_merge,
   test_loom_publish, test_ship_close_out, test_evidence_drift_guards,
   test_acceptance_test_report_shape, test_write_plan_station_text,
   test_contract_manifest (loom-code/tests) and
@@ -35,7 +36,7 @@ the trunk. Base for every comparison: origin/main at 6d46fa99.
 ## 2. 說明寫明攻擊測試最多五支，沒有「使用者可以放行更多」的說法；超過五支時檢查程式仍會擋下。
 - How I tried it: throwaway repo; `finalize-review <change-id> --check` with 5, then 6 committed programs, the plan also recording a user permission for a sixth.
 - What came back: 5 programs: no count refusal. 6 programs: "BLOCK adversarial.proportionate: 6 probe programs for this change ...; at most 5 are allowed", exit 1.
-- The CLI trial above ran at 23e44f1d. At this commit the full finalize-review was tried again through the named tests: 5 accepted, 6 refused.
+- The CLI trial above ran at 23e44f1d. At a2c8d642 the full finalize-review was tried again through the named tests; its code is unchanged since: 5 accepted, 6 refused.
 - Evidence: adversarial.md "at most five programs; the checker currently refuses more"; tests test_cap_probe_programs_pass_and_one_more_is_refused and test_a_shell_probe_program_counts_against_the_cap.
 
 ## 3. GitHub 缺少保護規則或範本時，流程不詢問使用者、繼續開 PR，並在結果中寫明缺少什麼；只有使用者主動要求時才設定。
@@ -63,6 +64,12 @@ the trunk. Base for every comparison: origin/main at 6d46fa99.
 - Guidance, positive: land.md "A committed intent, unchanged since its confirmation, makes one in any conversation, by its `publication: automatic, then merge ...` line"; close-out.md "Run these steps in order without asking another question, unless a stop above or in step 5 applies". The session-start text now names the recorded answer too.
 - Guidance, negative: land.md "Plain `automatic`, a missing line and any other text leave the acceptance question to ask" and "without a close-out request, always ask for acceptance (decision point ③) before running land".
 - Program: with plain `automatic`, land with and without `--close-out` merges (rc=0); with no line, land without `--close-out` merges (rc=0). Asking first is enforced by guidance only.
+- Withdrawing only the merge, by ship/SKILL.md §1 (field back to `automatic`, pin recomputed with the command in build/SKILL.md, intent committed alone under the canonical subject):
+  - Edited, not committed: land `--close-out` rc=1 "the working intent differs from HEAD's".
+  - Committed (two lines changed): `intent` check rc=0; land `--close-out` rc=1 "verification stale".
+  - finalize-review with the old acceptance report: BLOCK intake.commit-identity, so acceptance testing runs again.
+  - With a new acceptance report: finalize-review rc=0, no request to reconfirm. The line reads plain `automatic`, for which land.md always asks before the merge.
+  - Control, committed without renewing the pin: BLOCK intake.intent-version "re-confirm the intent", the problem the reviewer reported.
 - Limit: no separate agent was started for the new conversation.
 
 ## 6. 選了「通過就合併」後需求又被修改、但沒有重新確認時，不會依先前的同意自動合併。
@@ -80,8 +87,10 @@ the trunk. Base for every comparison: origin/main at 6d46fa99.
 | Consent withdrawn, or edit plus withdrawal, not committed | same refusal |
 | Plain `automatic` with an uncommitted requirement edit, `--close-out` | same refusal |
 | Working copy differs only in CRLF line endings | rc=0, merged (no false stop) |
+| Merge withdrawn together with a requirement edit, committed without the user's confirmation | finalize-review BLOCK intake.intent-version; land rc=1 stale |
 | Reconfirmed with the second answer, re-tested | rc=0, merged |
 
+- ship/SKILL.md §1 limits the withdrawal commit: "change nothing else, because requirement edits still need the user's confirmation".
 - Guidance only: a re-pin under the canonical confirmation subject cannot be told from a real reconfirmation.
 
 ## 7. 規格有操作流程，而且每個流程都有通過的驗收結果時，依事先同意合併不會再停；任何一個流程沒試過、只通過一部分或失敗時，合併指令會擋下並指出是哪一個。
@@ -112,17 +121,18 @@ Every refusal left origin/main at the base commit.
 
 | Count | Before (6d46fa99) | After | Difference |
 |---|---|---|---|
-| Without READMEs, 135 files, `LC_ALL=C` | 79371 | 79359 | -12 |
-| Without READMEs, UTF-8 (this machine's default) | 80403 | 80393 | -10 |
-| Without READMEs, only tokens holding a letter or digit | 75724 | 75702 | -22 |
-| With skill READMEs, 153 files, `LC_ALL=C` | 83363 | 83355 | -8 |
-| With skill READMEs, UTF-8 | 84395 | 84389 | -6 |
+| Without READMEs, 135 files, `LC_ALL=C` | 79371 | 79362 | -9 |
+| Without READMEs, UTF-8 (this machine's default) | 80403 | 80396 | -7 |
+| Without READMEs, only tokens holding a letter or digit | 75724 | 75705 | -19 |
+| With skill READMEs, 153 files, `LC_ALL=C` | 83363 | 83358 | -5 |
+| With skill READMEs, UTF-8 | 84395 | 84392 | -3 |
 | Rules | 31 | 31 | 0, same ids |
 
 - Every way of counting is lower than before, with and without the skill READMEs, so the result does not depend on the choice. At 3b340cef three of them were higher; the wording trim closed that.
 
 ## Older problems, tried on the base and here
 - An intent whose Acceptance section holds a fenced block quoting a `## ` line: the parsed section ends there and drops the later Acceptance lines. Same on both versions.
+- Removing the whole `publication:` field and committing, as the guidance says at the base and here: finalize-review then blocks with intake.intent-version and asks to reconfirm unchanged requirements. Same with the base checker and this one.
 - The confirmation pin of the same intent with LF and with CRLF line endings differs. Same on both versions. An actual checkout with converted endings was not tried.
 
 ## Re-run on 2026-12-30, at 3b340cef
@@ -145,4 +155,26 @@ trunk merge, which changes how finalize-review and package-tests run test comman
 - 3: re-tested — four simulated answers and two opened PRs, same results as before.
 - 4: carried over — both confirmation procedures and the intent templates are unchanged since 3b340cef.
 - 5, 6, 7, 8: re-tested — the same 33 scenarios, 0 mismatches.
+- 9: re-tested — recounted against 6d46fa99.
+
+## Re-run on 2026-12-30, at b98d939646688412706084132d6ad5203dc7d2fb
+Changed since a2c8d642: ship/SKILL.md (withdrawal steps, §1 condensed), one sentence
+in capture-intent/SKILL.md Step 5, one text test, and this report. No program changed.
+- Focused tests: test_ship_close_out, test_land_close_out, test_land_merge, test_loom_publish, test_evidence_drift_guards, test_write_plan_station_text, test_contract_manifest and test_capture_intent_contract: `345 passed in 73.60s`.
+- Condensed §1, compared sentence by sentence: no rule was lost. "Opening a PR never authorizes merge" left SKILL.md and stays in land.md and the ship README. The steps it points to exist: the pin command in build/SKILL.md §1, and review rounds kept in closing-review/references/convergence.md.
+- 1, 2, 3: carried over — the fix touches none of their guidance, and no program.
+- 4: carried over — the two answers, their recording rule and the templates are unchanged; only the withdrawal sentence changed.
+- 5: re-tested — consent cases again, plus the withdrawal walked step by step.
+- 6: re-tested — all cases again, plus a withdrawal mixed with a requirement edit.
+- 7, 8: re-tested — with 5 and 6, the same 33 scenarios, 0 mismatches.
+- 9: re-tested — recounted against 6d46fa99.
+
+## Re-run on 2026-12-30, at 77ff7f9586eab74a3f505b1ba6e14dcc4dd4a5d6
+Changed since b98d9396: two citations of another skill's section number removed (ship
+and capture-intent), and the land.merge text in `--list-rules`. No behaviour changed.
+- Focused tests, test_skill_capability_boundaries (the citation rule) included: `301 passed in 56.91s`.
+- Without the section numbers: build/SKILL.md holds the pin command in one place only, and ship/SKILL.md has one withdrawal paragraph, so both references still lead to one text. The withdrawal was walked again with the same results.
+- `--list-rules`: 31 rules, same ids as the base. land.merge now says the UI flows section must be "empty, one `N/A` line or `UI-<n>` numbered flows that are each recorded as works". The scenarios agree: all flows works or `N/A` merge; failed, partly, not verified, unrecorded or unnumbered flows are refused.
+- 1, 2, 3, 4: carried over — the commit touches none of their guidance, and no program behaviour.
+- 5, 6, 7, 8: re-tested — the same 33 scenarios, 0 mismatches, plus the withdrawal walk.
 - 9: re-tested — recounted against 6d46fa99.
