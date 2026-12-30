@@ -32,9 +32,9 @@ Wave 1
 - Risk: agent-decided — every change with flows, not only product, since 24 of 34 such specs were engineering. Template copies stay byte-identical.
 
 **W1-02 Offer and record "yes, and merge once it passes"**  after: W0-01  acceptance: 4, 6
-- Files: loom-design/skills/capture-intent/SKILL.md, loom-design/skills/capture-intent/templates/intent.md, loom-code/contract/templates/intent.md, loom-code/skills/write-plan/references/intent.md, loom-code/skills/write-plan/references/confirm-intent.md, loom-code/contract/manifest.yaml, loom-design/tests/spec/test_capture_intent_contract.py
+- Files: loom-design/skills/capture-intent/SKILL.md, loom-design/skills/capture-intent/templates/intent.md, loom-code/contract/templates/intent.md, loom-code/skills/write-plan/references/intent.md, loom-code/skills/write-plan/references/confirm-intent.md, loom-code/contract/manifest.yaml, loom-code/scripts/loom_checker/command_handlers/{publish.py and land.py}, loom-design/tests/spec/test_capture_intent_contract.py
 - Test: A4 positive: both_answers_and_results_are_stated; negative: plain_yes_never_writes_merge. A6 positive: test_intent_version_recovers_by_re_pinning; negative: test_intent_version_fails_after_a_post_confirmation_edit.
-- Risk: agent-decided — a `merge: automatic — authorized <date> by <name>` line mirrors `publication:`; the existing confirmation pin covers it, so no new check. Rewriting the intent removes it; only a new choice restores it.
+- Risk: agent-decided — `publication:` gets a second value, `automatic, then merge`, instead of a new field, so the mechanism count stays 172. The existing confirmation pin covers it; rewriting the intent returns it to `automatic`.
 
 Wave 2
 
