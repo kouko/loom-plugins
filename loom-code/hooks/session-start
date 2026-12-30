@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SessionStart hook for loom-code (concept-model §4, §7a; plan W0-05 / REQ-8).
+# SessionStart hook for loom-code.
 #
 # What it injects, and nothing else:
 #   1. one line naming the station order,
