@@ -4,6 +4,11 @@ All notable changes to the dev-workflow plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [5.50.0] — 2026-12-30 — Questions you can answer by choosing use the question tool
+
+- When the agent asks something you can answer by choosing, asks you to confirm, or closes with an offer, it is now told to use the host's multiple-choice question tool if there is one, and to state in the question itself what is at stake. Before, it usually asked in plain text and you had to type the answer.
+- Questions about what happened, which need your own words, are to be asked in plain text, and hosts without such a tool still ask in text.
+
 ## [5.49.0] — 2026-12-30 — skill-retro sizes sessions for the current Sonnet model
 
 - `skill-retro`: the size limit for one session's analysis input is now 2.4 million characters, down from about 4 million, which leaves room for the prompt and output. Long sessions that were sent before may now be excluded, and each exclusion is reported. The old limit assumed 4 characters per token; the current model fits about 2.5, so it could let through input larger than the model's 1M-token window.
