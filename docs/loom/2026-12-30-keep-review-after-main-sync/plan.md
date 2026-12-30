@@ -48,5 +48,5 @@ Wave 0 is the comparison, usable alone. Wave 1 records and validates a reuse and
 
 ## Risks
 1. user-decided — check only the combined effect after a trunk update, because the change's own content was already reviewed; the chance to catch an older defect on a second full review is given up.
-2. agent-decided — adversarial programs outside the package suite are not re-run after a sync; the confirmed checks name the complete suite and one independent agent.
+2. agent-decided — after a sync, adversarial programs outside the package suite are re-run by the independent agent, not by the checker; the confirmed checks name the complete suite and that agent.
 3. agent-decided — a version-only overlap without an inserted changelog section refuses, so projects without a changelog fall back to the full review when both sides bump.

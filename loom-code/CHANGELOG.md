@@ -6,6 +6,7 @@
 - Two checks of the combined content replace it. The complete package suite runs, and one independent agent that took no part in the change looks for contradictions between the two sides and re-tests the Acceptance lines the update could affect. The original review stays valid only when both pass.
 - Everything else still gets the complete review: a change of its own content, including an edit slipped into the merge, another file edited on both sides, a failed suite, or an `important` or `fatal` problem or a failed Acceptance line reported by the agent. The checker recomputes whether the content is unchanged each time it reads the record.
 - Keeping a review this way uses no review round and asks you nothing. If the trunk moves again, the same checks start over.
+- A pull request whose merge undoes what the trunk brought in no longer passes as reviewed, and your yes to the merge still holds when the review is kept.
 - `sync-trunk` now merges the trunk instead of rebasing once the branch's own commits contain a review record, so the reviewed commit stays in the branch's history.
 - Known limit: the independent agent can miss a contradiction between the two sides that the tests do not catch either.
 - Known limit: an older `loom-code` reads a review kept this way as stale. If your CI runs an older checker on the branch, update it there, or run the complete review.

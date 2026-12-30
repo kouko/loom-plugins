@@ -29,6 +29,14 @@ The two sides of case c also name different readers for the report; all three
 trials reported that as a second finding. It is a real difference in the case,
 not a false alarm.
 
+After these trials the section gained one sentence: the agent also runs the
+recorded adversarial programs that the package suite does not run. One new run of
+each contradiction case on the final text found the contradiction too; these
+three are not among the nine.
+
+One case b trial first opened another trial's identical copy of the repository.
+It then repeated its run in its own copy.
+
 ## Limits
 
 - The projects hold about 20 files. A real trunk update can be much larger, so

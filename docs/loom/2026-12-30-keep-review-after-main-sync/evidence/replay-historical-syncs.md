@@ -7,7 +7,13 @@
 
 All 16 syncs where both sides changed the same non-release file are refused at
 every compared head, PR 220 included. 18 of the 51 syncs could keep their review
-at the merge commit.
+at the merge commit when the sync's first parent stands for the reviewed commit,
+as the program does.
+
+That is not the benefit. Measured from the commit each record names as reviewed,
+13 could keep their review, because five branches had unreviewed commits before
+the sync. All 16 real overlaps are refused from there too. The program below does
+not make this second measurement.
 
 The first version of the module, at `3b4dcb2197b93444f11202ba3462f0402bf2e11e`,
 counted 21. The three that are now refused lost nothing at the merge. The stricter
