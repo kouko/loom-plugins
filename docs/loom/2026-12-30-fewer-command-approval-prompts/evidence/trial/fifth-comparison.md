@@ -46,7 +46,11 @@ project's own tests set one in temporary repositories.
   run tried one. The verdicts were unaffected.
 - The new version issues more commands: 20 against at least 10. Where a host asks
   about every command, that could mean more prompts. This was not measured.
-- Counted commands are not prompts. One model, on Claude Code only.
+- Counted commands are not prompts. Each of the three old runs had one command
+  matching an ask rule, but only z1's stopped to ask. Those of z3 and z5 were
+  accepted automatically and returned in about 4 seconds, with no denial. So the
+  fall in actual prompts was not measured.
+- One model, on Claude Code only.
 
 ## Counter output
 

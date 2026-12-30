@@ -3,6 +3,9 @@
 Written and committed before the runs it judges. A later change to this file, to
 `make_fixture.py` or to `count_commands.py` voids the runs made before it.
 
+*Added after all runs, changing no condition:* both programs were then removed from
+this folder; `kit.md` says why and how to read them.
+
 **Changed after the first comparison.** Condition 1 of Acceptance 1 now also
 covers ask-rule actions inside programs the tester writes. In the first
 comparison the new version passed the old condition, yet two of its three runs
