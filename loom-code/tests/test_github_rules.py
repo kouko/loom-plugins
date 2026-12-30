@@ -208,7 +208,7 @@ def test_missing_rules_listed_with_command(tmp_path):
     assert f'loom: main does not require the check "{CONTEXT}"' in result.stdout
     assert "gh api -X POST repos/o/r/rulesets --input -" in result.stdout
     assert "Suggested next step:" in result.stdout
-    assert "authorization" in result.stdout
+    assert "optional: only when the user asks for it" in result.stdout
     assert_read_only(calls)
 
 

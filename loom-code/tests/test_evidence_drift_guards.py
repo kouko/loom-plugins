@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+import test_selection_finalize as finalizing
 from loom_checker.helpers import load_manifest
 from loom_checker.rule_checks.commit_identity import check_commit_identity
 from loom_checker.rule_checks.evidence_coverage import (
@@ -193,6 +194,42 @@ def test_coverage_requires_a_report(tmp_path: Path) -> None:
         load_manifest(), repo, CHANGE, INTENT_SECTIONS, {}
     )
     assert failures and "acceptance test report missing" in failures[0][1]
+
+
+# A8 negative: finalize_refuses_a_missing_flow_row
+@pytest.mark.parametrize(("spec", "rows", "refusal"), [
+    ("- UI-1 run → greets\n- UI-2 quit → leaves", {"UI-1": "works", "UI-2": "not verified"}, None),
+    ("N/A", {"UI-1": "works", "UI-2": "not verified"}, None),
+    ("- UI-1 run → greets\n- UI-2 quit → leaves", {"UI-1": "works"}, "no row for UI flows: UI-2"),
+    ("- UI-1 run → greets", {"UI-1": "maybe"}, "fails) for UI flows: UI-1"),
+    ("- UI-1 run → greets", {"UI-1": "works", "UI-1 ": "works"}, "duplicate rows for UI flows: UI-1"),
+], ids=["recorded", "unnumbered-spec", "missing", "unreadable", "duplicate"])
+def test_finalize_records_one_row_for_each_numbered_flow(
+    tmp_path: Path, spec: str, rows: dict[str, str], refusal: str | None,
+) -> None:
+    repo = finalizing.make_reported_repo(tmp_path)
+    store = repo / "docs/loom" / finalizing.CHANGE
+    (store / "spec.md").write_text(f"# Spec\n\n## UI flows\n{spec}\n", encoding="utf-8")
+    tested = finalizing.commit_all(repo, "spec")
+    report = store / "acceptance-test-report.md"
+    text = re.sub(r"(project at )[0-9a-f]+", rf"\g<1>{tested}", report.read_text(encoding="utf-8"))
+    report.write_text(text + "".join(
+        f"| {flow} | a | {verdict} | ok | — |\n" for flow, verdict in rows.items()), encoding="utf-8")
+    finalizing.commit_all(repo, "number the flows")
+
+    result = finalizing.finalize(
+        repo, finalizing.review_input(tmp_path, finalizing.PASSING[:1], []))
+
+    if refusal:
+        assert result.returncode == 1 and refusal in result.stderr, result.stderr
+        return
+    assert result.returncode == 0, result.stderr
+    recorded = finalizing.written(repo)
+    flows = [] if spec == "N/A" else [
+        {"acceptance": "UI-1", "status": "works"},
+        {"acceptance": "UI-2", "status": "not_verified"}]
+    assert recorded["acceptance_status"] == [{"acceptance": 1, "status": "works"}, *flows]
+    assert finalizing.validate(repo, recorded) == []
 
 
 # --- acceptance_status bookkeeping -------------------------------------------

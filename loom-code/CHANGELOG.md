@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.145.0] — 2026-12-30 — Fewer stops after you confirm the requirements
+
+- You are no longer asked what to do when adversarial test cases make the total number of test lines grow. Duplicate or dead tests are still removed first; when there are none, the new tests stay, work continues, and the PR says how many lines were added and why.
+- You are no longer asked to allow a sixth adversarial program. The checker always refused more than five, so your yes had no effect. The limit of five is unchanged in this release and will be discussed later; useful cases left out are reported.
+- You are no longer asked about missing GitHub protection rules or a missing PR template each time a PR is opened. The result names what is missing, and either is set up only when you ask for it and explicitly agree. The `github-rules` report now gives the agent the same advice.
+- When you confirm the requirements, you can answer "yes", or "yes, and merge once it passes". With `loom-design` not installed, `write-plan` offers the same two answers. A plain yes still means you are asked before the merge.
+- The second answer is recorded in the intent as `publication: automatic, then merge — authorized <date> by <name>`, so a new conversation can finish and merge the change without asking again. An answer that adds another condition, such as a colleague's look first, is recorded as a plain yes. The consent ends when you withdraw it, reject the result, or the requirements change. `land --close-out` also refuses when anything in the intent was changed but not yet committed, even while it waits for checks, and tells you to commit it first. You then see the acceptance test report after the merge.
+- Every UI flow in a spec now has its own `UI-<n>` id. Acceptance testing tries each one and the attestation records its result, for every kind of change and not only product changes.
+- A merge you agreed to in advance no longer stops just because the spec has UI flows. It goes ahead when every flow is numbered and recorded as `works`; otherwise `land --close-out` refuses and names the flow that did not pass or was not recorded, or a line that belongs to no numbered flow. In a UI flows section with numbered flows, every line that is not indented must be a list item starting with its own `UI-<n>`, or a `###` heading that names a screen or command and shows no arrow. Indent everything else, such as notes, tables and diagrams, under the flow it belongs to. The section comes last in the spec, because it is read to the end of the file. The other reasons to stop are unchanged, such as an Acceptance line that has not passed or an effect on your existing data.
+- Known limit: a spec whose flows have no `UI-<n>` ids, such as one written before this release, still stops the merge and asks you.
+- Known limit: an older installed `loom-code` does not accept the new `publication` value or an attestation that records UI flows. Update `loom-code` wherever you work on such a change.
+
 ## [3.144.0] — 2026-12-30 — A project can set how long its test suite may run
 
 - A project can write `- test-timeout: <seconds> — <reason> (<date>)` in `docs/loom/KICKOFF-DEFAULTS.md` to set how long one test command may run. It applies to the complete suite in `package-tests` and `finalize-review`, and to each adversarial program. Without the line the limit stays 600 seconds.

@@ -11,6 +11,7 @@ from loom_checker.command_handlers.publish import PUBLISH_REDIRECT_ENV
 from loom_checker.command_handlers.publish import _publish_env
 from loom_checker.command_handlers.publish import _publish_origin_state
 from loom_checker.command_handlers.publish import classify_checks
+from loom_checker.command_handlers.publish import publication_authorizer
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
@@ -24,7 +25,7 @@ from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
 from loom_checker.reviewers import acceptance_test_skipped
-from loom_checker.rule_checks.intake import HTML_COMMENT
+from loom_checker.rule_checks.evidence_coverage import spec_flows
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
 from loom_checker.rule_checks.push import github_repo_from_origin
 from loom_checker.verification import identify_change
@@ -971,12 +972,9 @@ def _accepted_names(repo: Path, change_id: str) -> tuple[set[str], str | None]:
     names = set()
     if front.get("originator", "").strip():
         names.add(front["originator"].strip())
-    match = re.fullmatch(
-        r"automatic — authorized \d{4}-\d{2}-\d{2} by (\S(?:.*\S)?)",
-        front.get("publication", ""),
-    )
-    if match:
-        names.add(match.group(1))
+    authorizer = publication_authorizer(front.get("publication", ""))
+    if authorizer:
+        names.add(authorizer)
     return names, None
 
 
@@ -1017,6 +1015,7 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
     """Why verified content may not merge unseen, from facts committed at
     `head`; the report's Markdown is never read here."""
     manifest = load_manifest()
+    recorded: set[int | str] = set()
     if artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head) is None:
         if not acceptance_test_skipped(repo, change_id, head):
             return CLOSE_OUT_NO_REPORT
@@ -1029,12 +1028,18 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
         for row in statuses:
             if row["status"] != "works":
                 return f"Acceptance {row['acceptance']} is recorded {row['status']}, not works"
+        recorded = {row["acceptance"] for row in statuses}
     spec = artifact_text(manifest, "spec", change_id, repo, commit=head) or ""
-    flows = HTML_COMMENT.sub(" ", parse_document(spec)[1].get("UI flows", "")).strip()
-    # Anything beyond one `N/A` line may describe a flow, so the maintainer decides.
-    if flows and not re.fullmatch(r"(?:[-*+]\s+)?N/A\b.*", flows):
+    numbered, unnumbered = spec_flows(spec)
+    if unnumbered and not numbered:
         return ("the spec defines a UI flow or its UI flows section is more than one `N/A` "
-                "line; no recorded status covers it")
+                "line; without a `UI-<n>` id no recorded status covers it")
+    if unnumbered:
+        return (f"the spec defines a UI flow with no `UI-<n>` id of its own: {unnumbered[:80]!r}; "
+                "number it, or indent it under the numbered flow it belongs to")
+    untested = [flow for flow in numbered if flow not in recorded]
+    if untested:
+        return f"the spec defines a UI flow with no recorded status: {', '.join(untested)}"
     return None
 
 
@@ -1155,6 +1160,16 @@ def _merge_preconditions(
     # (5) GitHub's merge state
     if _await_mergeable(number, trusted_gh=trusted_gh, repo=repo, env=env, err=err) != 0:
         return 1
+
+    # Last, because the intent may be edited while the checks run. The text must
+    # be unchanged, whatever its line endings; a missing file reads as empty.
+    if close_out:
+        working, committed = (
+            (artifact_text(load_manifest(), "intent", change_id, repo, commit=commit) or "")
+            .replace("\r\n", "\n") for commit in (None, head))
+        if working != committed:
+            return _block("close-out refused: the working intent differs from HEAD's and must be "
+                          "committed first", err, CLOSE_OUT_ASK_NEXT)
 
     return LandTarget(repo, head, branch, base, identity, number, trusted_git, trusted_gh, env,
                       change_id, status, body)

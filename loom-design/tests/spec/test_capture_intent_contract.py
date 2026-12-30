@@ -186,6 +186,42 @@ def test_both_drafting_places_keep_suite_and_ci_results_out_of_acceptance() -> N
             "After drafting, make one author pass") in code_only
 
 
+def _confirmation_places() -> tuple[tuple[str, str], ...]:
+    """Each place's (closing message item, On-yes steps): loom-design's, then loom-code's own."""
+    capture = _flat(_text())
+    code_only = _flat((WRITE_PLAN.parent / "references/confirm-intent.md").read_text(encoding="utf-8"))
+    return tuple(
+        tuple(text.split(title, 1)[1].split('**On "yes":**', 1))
+        for text, title in ((capture, "7. **What yes authorises.**"),
+                            (code_only, "6. **What the user is confirming.**"))
+    )
+
+
+def test_both_answers_and_results_are_stated() -> None:
+    plain_yes = ('"Yes" starts', "Ready PR awaiting merge", "authorizes")
+    for message, _ in _confirmation_places():
+        assert affirms(message, *plain_yes)
+        assert not affirms(message.replace('"Yes" starts', '"Yes" starts no work and never'), *plain_yes)
+        assert affirms(message, "is asked", "before the merge")
+        assert re.search(r'"Yes, and merge once it passes" also merges\b[^.]*\breview\b[^.]*'
+                         r"\bacceptance testing\b[^.]*\bchecks pass\b[^.]*\breport after the merge", message)
+        assert re.search(r"\bstill stops when\b[^.]*\bAcceptance\b[^.]*\bflow has not passed\b[^.]*"
+                         r"\bexisting data\b", message)
+        assert affirms(message, "question itself states", "both answers", "what yes leads to")
+
+
+def test_plain_yes_never_writes_merge() -> None:
+    record = ("Only the second answer writes", "`automatic, then merge`")
+    lapse = ("Changes return", "`automatic, then merge` to `automatic`", "new second answer", "reconfirmation")
+    for message, on_yes in _confirmation_places():
+        assert affirms(on_yes, *record) and affirms(on_yes, *lapse)
+        assert not affirms(on_yes.replace("Changes return", "Changes never return"), *lapse)
+        assert re.search(r"\ba plain yes\b[^.;]*\bunanswered dialog\b[^.;]*\bambiguous\b[^.;]*"
+                         r"\banother condition\b[^.;]*\bnever does\b", on_yes)
+        assert re.search(r"\bNever derive the field\b", on_yes)
+        assert "then merge" not in message and "`merge:" not in on_yes
+
+
 STEP_1 = "## Step 1 — Interview"
 
 
@@ -416,24 +452,24 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.44.1"
-    assert codex_manifest["version"] == "2.44.1"
-    assert agy_manifest["version"] == "2.44.1"
-    assert package_manifest["version"] == "2.44.1"
-    assert "## [2.44.1]" in changelog
+    assert claude_manifest["version"] == "2.45.0"
+    assert codex_manifest["version"] == "2.45.0"
+    assert agy_manifest["version"] == "2.45.0"
+    assert package_manifest["version"] == "2.45.0"
+    assert "## [2.45.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.44.1 |",
-        "loom-design/README.md": "**Version**: 2.44.1",
-        "loom-design/README.ja.md": "**Version**: 2.44.1",
-        "loom-design/README.zh-TW.md": "**Version**: 2.44.1",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.45.0 |",
+        "loom-design/README.md": "**Version**: 2.45.0",
+        "loom-design/README.ja.md": "**Version**: 2.45.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.45.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
     root = (REPO / "README.md").read_text(encoding="utf-8")
     section = root.split("\n## loom-design\n", 1)[1].split("\n## ", 1)[0]
     line = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
-    assert line and line.group(1) == "2.44.1"
+    assert line and line.group(1) == "2.45.0"
 
 
 def test_capture_intent_bare_branch_absent() -> None:

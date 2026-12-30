@@ -82,8 +82,8 @@ What to keep:
   removes the case.
 - A documentation or test-wording problem is fixed without a new test: report
   it and commit no case.
-- Total test lines do not grow. The report names duplicate or dead tests; Build
-  removes them first, or asks the user.
+- When total test lines grow, the report names duplicate or dead tests for Build
+  to remove first; if none, the new tests stay.
 
 Committing a case:
 
@@ -93,8 +93,10 @@ Committing a case:
   missing comment.
 - It uses the repository's test helpers, and its command runs in a clean tree.
 - A new test file, in the suite or store, is a program. A change has **at
-  most five** programs; only the user can allow more. The ceiling counts distinct
-  program paths, including every existing test supplied to `finalize-review`.
+  most five** programs; the checker currently refuses more. At the limit, keep
+  those guarding the most serious defects; report useful cases left out. The
+  ceiling counts distinct program paths, including every existing test supplied
+  to `finalize-review`.
 
 Where a case goes: commit it in the first of 1 and 2 that fits, then run
 `"<loom-code>/scripts/loom-python" --repair finalize-review <change-id> --check --input <temporary-json>`

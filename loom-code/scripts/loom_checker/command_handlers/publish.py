@@ -161,6 +161,15 @@ def _publish_args(args: list[str]) -> tuple[str, Path, Path | None, bool] | str:
     return title, body_file, intent_file, authorized
 
 
+def publication_authorizer(value: str) -> str | None:
+    """The name in a valid `publication:` value, with or without merge consent."""
+    match = re.fullmatch(
+        r"automatic(?:, then merge)? — authorized (\d{4}-\d{2}-\d{2}) by (\S(?:.*\S)?)",
+        value,
+    )
+    return match.group(2) if match and is_real_date(match.group(1)) else None
+
+
 def _intent_authorizes_publication(
     repo: Path, intent_file: Path, change_id: str
 ) -> tuple[bool, str | None]:
@@ -178,11 +187,7 @@ def _intent_authorizes_publication(
     if not re.fullmatch(r"confirmed \d{4}-\d{2}-\d{2}", front.get("status", "")):
         return False, "committed intent is not confirmed"
     publication = front.get("publication", "")
-    match = re.fullmatch(
-        r"automatic — authorized (\d{4}-\d{2}-\d{2}) by (\S(?:.*\S)?)",
-        publication,
-    )
-    if match is None or not is_real_date(match.group(1)):
+    if publication_authorizer(publication) is None:
         return False, "committed intent has no valid automatic PR-opening authorization"
     try:
         working_front, _ = parse_document(canonical.read_text(encoding="utf-8"))

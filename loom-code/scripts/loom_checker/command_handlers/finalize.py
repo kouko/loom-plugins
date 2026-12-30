@@ -804,7 +804,9 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         attestation["tested_commit"] = report_tested_commit(report_text)
         if attestation["tested_commit"] is None:
             return [("intake.commit-identity", "acceptance report needs one canonical Tried-on commit line")]
-        attestation["acceptance_status"] = acceptance_coverage(intent_sections, report_text)
+        spec_text = artifact_text(manifest, "spec", change_id, repo, commit=head_sha) or ""
+        attestation["acceptance_status"] = acceptance_coverage(
+            intent_sections, report_text, spec_text)
     else:
         attestation["tested_commit"] = head_sha
 

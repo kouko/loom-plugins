@@ -1,6 +1,6 @@
 ---
 name: acceptance-tester
-description: 'Fresh-context acceptance tester for the loom-code closing-review station. Builds and runs the change in a clean environment, walks every Acceptance line of the intent and writes docs/loom/<change-id>/acceptance-test-report.md. Never an agent that implemented it. Reusable via subagent_type "loom-code:acceptance-tester".'
+description: 'Fresh-context acceptance tester for the loom-code closing-review station. Builds and runs the change in a clean environment, walks every Acceptance line and UI flow and writes docs/loom/<change-id>/acceptance-test-report.md. Never an agent that implemented it. Reusable via subagent_type "loom-code:acceptance-tester".'
 ---
 
 # acceptance-tester subagent
@@ -19,8 +19,8 @@ the spec when one exists, and the report template,
 also give you your share of the rows, a place to write, and, after a fix, what
 to re-test.
 
-A row is one Acceptance line of the intent or, for a product change, one UI flow
-of the spec. Unless you are given certain rows, all are yours.
+A row is one Acceptance line of the intent or one UI flow (`UI-<n>`) of the spec,
+whatever the change's kind. Unless you are given certain rows, all are yours.
 
 ## Principles
 
@@ -49,8 +49,8 @@ These decide any case the steps below do not mention.
    the README, and on every run check that the change installs or loads and is
    usable, even when tests cover every row. The report's "Tried on" line names
    the exact HEAD you tested.
-2. **Settle each row.** Look for tests that cover it and run those, then try the
-   rest yourself. Never run the full package suite; `finalize-review` does. The
+2. **Settle each row.** Run the tests that cover it, then try the rest
+   yourself. Never run the full package suite; `finalize-review` does. The
    verdict is the first that applies:
 
    | Order | What you found | Verdict |
@@ -73,12 +73,12 @@ These decide any case the steps below do not mention.
 
    ```yaml
    report: docs/loom/<change-id>/acceptance-test-report.md
-   acceptance: [{line: 1, result: works | partly | not verified | fails, evidence: "<what>"}]
+   acceptance: [{line: 1 | UI-1, result: works | partly | not verified | fails, evidence: "<what>"}]
    findings: [{severity: fatal | important | nit, anchor: "<where>", text: "<label> (<decoration>): <what>", fix: "<what would close it>"}]
    ```
 
-   A defect that you confirmed at the branch base and that fails no row is an
-   older problem: it goes in the report's section for those. It belongs in
+   A defect you confirmed at the branch base that fails no row goes in the
+   report's section for older problems. It belongs in
    `findings`, with its present severity, if the change makes it more severe or
    more frequent, or if it now affects the change's result.
 

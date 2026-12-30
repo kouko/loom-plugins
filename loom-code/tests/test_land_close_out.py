@@ -25,10 +25,12 @@ REPORT_NEXT = "; next: Run loom-code:closing-review with acceptance testing for 
 ASK_NEXT = "; next: Stop before the merge and ask the maintainer the acceptance question"
 
 
-def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", spec=""):
+def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", spec="",
+           flows=()):
     """Prepare a change with a real, valid attestation of its content.
 
     `verdicts` gives one Acceptance line and report row each, None no report;
+    `flows` gives the verdicts of UI-1, UI-2 and so on;
     `code` adds a production file, so the delta is not narrow."""
     def prepare(repo: Path) -> None:
         verified.write(repo, "docs/loom/KICKOFF-DEFAULTS.md",
@@ -47,9 +49,11 @@ def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", s
         if code:
             verified.write(repo, "tool.py", "print('tool')\n")
         head = verified.commit(repo, "reviewed work")
+        results = [*enumerate(verdicts or (), start=1),
+                   *((f"UI-{n}", v) for n, v in enumerate(flows, start=1))]
         if verdicts is not None:
             rows = "".join(f"| {n} | Line {n} | {v} | Seen. | — |\n"
-                           for n, v in enumerate(verdicts, start=1))
+                           for n, v in results)
             verified.write(repo, f"{STORE}/acceptance-test-report.md",
                            "# Change — what I tried and what happened\n\n"
                            f"Tried on 2026-12-21, in a clean copy of the project at {head}.\n\n"
@@ -68,15 +72,25 @@ def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", s
             change_id="change", selection=None, tested_commit=head,
             executions=[package, adversarial] if code else [package],
             acceptance_status=[{"acceptance": n, "status": v.replace(" ", "_")}
-                               for n, v in enumerate(verdicts or (), start=1)],
+                               for n, v in results],
             content_digest=digest.functional_content_digest(repo, head, "change", load_manifest()))
         verified.write(repo, f"{STORE}/attestation.json", json.dumps(payload))
     return prepare
 
 
+LISTED = "- UI-1 — run `tool` → prints a greeting\n- **UI-2** press q → leaves"
+
+
 def stale(repo: Path) -> None:
     change(verdicts=("works",))(repo)
     verified.write(repo, "tool.py", "print('changed after review')\n")
+
+
+def crlf_blob(repo: Path) -> None:
+    """The committed intent holds CRLF; with autocrlf, git still calls the checkout clean."""
+    change(verdicts=("works",), constraints="Keep it.\r")(repo)
+    git(repo, "config", "core.autocrlf", "true")
+    assert git(repo, "status", "--porcelain", "docs/loom/intent/change.md") == ""
 
 
 def close_out(tmp_path: Path, monkeypatch, prepare):
@@ -87,10 +101,19 @@ def close_out(tmp_path: Path, monkeypatch, prepare):
 # A6 positive: land_close_out_merges_when_recorded_statuses_all_work
 @pytest.mark.parametrize("prepare", [
     pytest.param(change(verdicts=("works", "works")), id="all-work"),
-    pytest.param(change(verdicts=("works",), spec="N/A — no interface"), id="no-ui-flow"),
+    pytest.param(change(verdicts=("works",), spec="N/A — no interface\n\n## Notes\n- q → quits"),
+                 id="no-ui-flow"),
     pytest.param(change(risks=SKIP), id="skip-in-plan"),
     pytest.param(change(constraints=SKIP), id="skip-in-intent"),
     pytest.param(change(code=False), id="narrow-change"),
+    pytest.param(crlf_blob, id="crlf-intent-with-autocrlf"),
+    # A7 positive: close_out_merges_when_every_flow_works
+    *[pytest.param(change(verdicts=("works",), spec=spec, flows=("works", "works")),
+                   id=f"flows-{name}")
+      for name, spec in (
+          ("list", f"### Surface: a terminal\n{LISTED}\n  - q again → no effect"),
+          ("table-and-diagram", f"{LISTED}\n\n  | case | sees |\n  |---|---|\n  | back | UI-1 |\n\n"
+                                "\t```mermaid\n\tflowchart TD\n\t  list --> shell\n\t```"))],
 ])
 def test_land_close_out_merges_when_recorded_facts_pass(
     tmp_path: Path, monkeypatch, prepare
@@ -116,12 +139,39 @@ def test_land_close_out_merges_when_recorded_facts_pass(
     *[pytest.param(change(verdicts=("works",), spec=f"N/A\n{flow}"),
                    "the spec defines a UI flow", ASK_NEXT, id=f"ui-flow-under-na-{name}")
       for name, flow in (("arrow", "- run `tool` in a terminal → prints a greeting"),
-                         ("prose", "The user runs `tool` and sees a greeting."),
-                         ("short-arrow", "- 輸入 q → 離開"))],
-    *[pytest.param(change(verdicts=("works",), spec=flow),
-                   "the spec defines a UI flow", ASK_NEXT, id=f"ui-flow-{name}")
-      for name, flow in (("prose", "The user runs `tool` and sees a greeting."),
-                         ("short-arrow", "- 輸入 q → 離開"))],
+                         ("prose", "The user runs `tool` and sees a greeting."))],
+    pytest.param(change(verdicts=("works",), spec="The user runs `tool` and sees a greeting."),
+                 "the spec defines a UI flow", ASK_NEXT, id="ui-flow-prose"),
+    # A7 negative: close_out_names_the_failed_or_unnumbered_flow
+    pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works", "fails")),
+                 "Acceptance UI-2 is recorded fails, not works", ASK_NEXT, id="flow-failed"),
+    *[pytest.param(change(verdicts=("works",), spec=f"{LISTED}\n{rest}", flows=("works", "works")),
+                   f"the spec defines a UI flow with no `UI-<n>` id of its own: {named!r}",
+                   ASK_NEXT, id=f"flow-unnumbered-{name}")
+      for name, rest, named in (
+          ("item", "- press b → back to UI-1", "- press b → back to UI-1"),
+          ("row", "\n| case | sees |\n|-|-|\n| back | UI-1 |", "| case | sees |"),
+          ("heading", "\n### Press b → goes back", "### Press b → goes back"),
+          ("repeated-id", "- UI-1 — press b → goes back", "- UI-1 — press b → goes back"),
+          ("prose-returning", "\nPress d → deletes, back to UI-1", "Press d → deletes, back to UI-1"),
+          ("prose-double-arrow", "\nPress d ⇒ deletes", "Press d ⇒ deletes"),
+          ("indented-block", "\nDeleting:\n\n    press d → deletes", "press d → deletes"),
+          ("other-id-caption", "\nUnlike UI-1, deleting:\n```\nlist --> trash\n```", "list --> trash"),
+          ("indented-after-rule", "\n---\n\n    press d → deletes", "press d → deletes"))],
+    # A fence opened on a list item's own line closes there and hides no later section.
+    pytest.param(change(verdicts=("works",), spec="\n## Current state\n- ```sh\n  tool\n  ```\n\n"
+                                                  "## UI flows\n- press d → deletes"),
+                 "the spec defines a UI flow", ASK_NEXT, id="ui-flow-after-item-fence"),
+    # A quoted `## ` line inside a fence does not end the section, so UI-3 owes a row.
+    pytest.param(change(verdicts=("works",), flows=("works", "works"),
+                        spec=f"{LISTED}\n\n```markdown\n## Notes\n```\n\n- UI-3 — press d → deletes"),
+                 "verification stale (", REVIEW_NEXT, id="flow-after-quoted-heading"),
+    # A8 positive: close_out_still_refuses_each_recorded_blocker
+    pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works",)),
+                 "verification stale (", REVIEW_NEXT, id="flow-unrecorded"),
+    pytest.param(change(risks=SKIP, spec=LISTED),
+                 "the spec defines a UI flow with no recorded status: UI-1, UI-2", ASK_NEXT,
+                 id="flow-skipped-report"),
     pytest.param(change(risks=f"```\n{SKIP}\n```"), "no acceptance test report and no recorded skip",
                  REPORT_NEXT, id="quoted-skip"),
     pytest.param(change(), "no acceptance test report and no recorded skip", REPORT_NEXT,
@@ -158,6 +208,56 @@ def test_land_close_out_reads_the_committed_skip_only(tmp_path: Path, monkeypatc
     rc, _out, err, calls = close_out(tmp_path, monkeypatch, change())
     assert rc == 1 and "no recorded skip" in err, err
     assert calls.calls == []
+
+
+def test_close_out_uncommitted_withdrawal_refuses(tmp_path: Path, monkeypatch) -> None:
+    """Merge consent withdrawn in the worktree but not yet committed stops the merge."""
+    def consent(repo: Path) -> None:
+        intent = repo / "docs/loom/intent/change.md"
+        text = intent.read_text(encoding="utf-8")
+        intent.write_text(text.replace(
+            "originator:", "publication: automatic, then merge — authorized 2026-12-30 by "
+            "maintainer\noriginator:", 1), encoding="utf-8")
+        change(verdicts=("works",))(repo)
+    real = land.verification_status
+
+    def withdraw(repo: Path, *args, **kwargs):
+        intent = repo / "docs/loom/intent/change.md"
+        text = intent.read_text(encoding="utf-8")
+        assert text.count("automatic, then merge") == 1
+        intent.write_text(text.replace("automatic, then merge", "automatic"), encoding="utf-8")
+        return real(repo, *args, **kwargs)
+    monkeypatch.setattr(land, "verification_status", withdraw)
+    rc, out, err, calls = close_out(tmp_path, monkeypatch, consent)
+    assert rc == 1, out
+    assert "close-out refused: " in err and calls.merge_calls() == [], err
+
+
+@pytest.mark.parametrize("old, new", [
+    pytest.param("originator:", "publication: automatic, then merge — authorized 2026-12-30 by "
+                 "maintainer\noriginator:", id="consent"),
+    pytest.param("1. Line 1 works.", "1. Line 1 works offline too.", id="requirement"),
+    pytest.param(None, None, id="missing-file"),
+])
+def test_close_out_says_uncommitted_consent_must_be_committed(
+    tmp_path: Path, monkeypatch, old, new
+) -> None:
+    """Any uncommitted intent edit stops the merge, not only its `publication:` line."""
+    real = land.verification_status
+
+    def edit_intent(repo: Path, *args, **kwargs):
+        intent = repo / "docs/loom/intent/change.md"
+        text = intent.read_text(encoding="utf-8")
+        if old is None:
+            intent.unlink()
+        else:
+            assert text.count(old) == 1
+            intent.write_text(text.replace(old, new), encoding="utf-8")
+        return real(repo, *args, **kwargs)
+    monkeypatch.setattr(land, "verification_status", edit_intent)
+    rc, _out, err, calls = close_out(tmp_path, monkeypatch, change(verdicts=("works",)))
+    assert rc == 1 and calls.merge_calls() == []
+    assert "differs from HEAD's and must be committed first" in err and "revoked" not in err, err
 
 
 # A5 positive: ordinary_land_ignores_unpassed_verification

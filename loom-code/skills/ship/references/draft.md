@@ -41,6 +41,8 @@ the line
 lines plus any skip decided at Ship (entry §1), not from conversation recall; with
 none recorded or decided, write no such line,
 and the recomputed `(missing: …)` clause still discloses the absent records.
+When test lines grew, state under Verification how many, by
+`git diff --numstat` against the merge base, and why.
 Report automatic narrow-change simplification from the generated attestation's
 verification evidence, rather than inferring it from station entry.
 

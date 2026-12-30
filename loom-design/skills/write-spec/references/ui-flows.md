@@ -1,38 +1,42 @@
 # UI flows — the grammar of the `## UI flows` section
 
-This section is one of the two the user reads back at decision point ②,
-so it is written in their words: what they do, and what they then see.
-Mechanism names, module names and file paths do not appear here.
+The user reads this section back at decision point ②, so write it in their
+words: what they do, and what they then see. No mechanism names, module
+names or file paths.
 
 ## The line
 
-One line per operation is the default, for a short flow:
+For a short flow, one line per operation:
 
 ```
-<what the user does> → <what they see or what changes>
+- UI-1 — <what the user does> → <what they see or what changes>
 ```
 
-- **GUI** — `taps Add on the list screen → the create sheet opens, title
-  focused`.
-- **TUI** — `presses Tab in the tree pane → focus moves to the content
-  pane, the status bar names the new binding`.
-- **CLI** — `todo add "pay rent" --due 2026-09-10 → prints "added #4, due
-  Sep 10" and exit 0`.
+Acceptance testing reports on each `UI-<n>`. Every unindented line is a list
+item starting with its own unused id, or a `###` heading that names a surface
+without an arrow. Indent everything else (tables, diagrams, wireframes,
+notes) under the numbered item it belongs to. Put this section last.
 
-For a command, the reaction is its output text and its exit code; for a
+- **GUI** — `UI-1 — taps Add on the list screen → the create sheet opens,
+  title focused`.
+- **TUI** — `UI-2 — presses Tab in the tree pane → focus moves to the
+  content pane, the status bar names the new binding`.
+- **CLI** — `UI-3 — todo add "pay rent" --due 2026-09-10 → prints "added
+  #4, due Sep 10" and exit 0`.
+
+For a command, the reaction is its output text and exit code; for a
 screen, the region that changed. "It works" and "the item is saved" are
-not reactions — the user cannot check either one by looking.
+not reactions: the user cannot check them by looking.
 
 Several parallel cases on one surface: a table, `case | what the user does |
 what they see`. States or paths that branch or go back and forth: a Mermaid
-`stateDiagram-v2` or `flowchart`; ASCII still for layout. Every variant,
-error line naming the way out, irreversible-step sentence and paths walk
-still hold inside either. Rules: `spec-forms.md`.
+`stateDiagram-v2` or `flowchart`; ASCII still for layout. The
+sections below still hold inside either. Rules: `spec-forms.md`.
 
 ## What every surface owes
 
-Group the lines by surface, and give each surface all four variants that
-apply. Missing variants are where specs fail, not the happy path:
+Group the lines under one `###` heading per surface, with all four variants
+that apply. Specs fail on missing variants, not the happy path:
 
 - **Empty** — nothing to show yet. `todo list` with no todos → what does
   it print, and does it say how to add one?
@@ -48,11 +52,10 @@ apply. Missing variants are where specs fail, not the happy path:
 After the per-surface lines, walk the graph once: for every legal move
 between surfaces — forward, back, skip, abandon, resume, escape from an
 error, retry in place — say where the user lands, what is preserved, and
-what is revalidated. One pass over each edge is enough; edge pairs are
-not this section's job.
+what is revalidated. Leave out edge pairs.
 
 A surface no line arrives at is orphaned, and a state no line leaves is a
-dead end. Both are findings before the closing-review station raises them.
+dead end. Fix both before the closing-review station raises them.
 
 ## Irreversible steps get a sentence of their own
 
@@ -65,23 +68,20 @@ even without alternatives. Consent given at ① is not requested again.
 ## When there is no interface
 
 Write exactly `N/A — <one-line reason>`. An internal refactor with no
-surface the user reads or types into has no UI flows, and inventing some
-to fill the section makes the spec longer and less true.
+surface the user reads or types into has no UI flows; do not invent any.
 
 ## Layout, when the shape matters
 
-A wireframe is worth its lines when position carries meaning — which
-region is where, what the columns of a listing are, how a pane splits.
-Draw it in ASCII: mermaid has no native wireframe form (mermaid issue
-#1184). Keep it narrow, and keep it to the surfaces this change touches.
+A wireframe is worth its lines when position carries meaning: regions, listing
+columns, pane splits. Draw it in ASCII: Mermaid has no wireframe form. Keep it
+narrow and to the surfaces this change touches.
 
 ## Reading it back
 
 At decision point ② these lines become one plain sentence per operation:
 「你下 ___ 會看到 ___；___ 的情況會 ___。對嗎？」 — "you type ___ and you
-see ___; when ___ happens it will ___. Is that right?" If a line cannot
-be said that way without naming a mechanism, the line is written from the
-inside out and needs rewriting before it is shown.
+see ___; when ___ happens it will ___. Is that right?" Before showing it,
+rewrite any line that cannot be said that way without naming a mechanism.
 
 With parallel cases or branches, lead with a table or a text (ASCII)
 diagram, then the per-case sentences. Never put Mermaid in the message: a

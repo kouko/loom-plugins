@@ -8,7 +8,7 @@ Send only the choice: no acceptance list, no publication text. In order:
 the question in one plain sentence; two or three sentences with what the user
 said, what was found and where, and what you infer (labelled); a table with one
 row per choice giving its result and cost; your recommendation and the condition
-it rests on. The full confirmation follows after the user chooses.
+it rests on. The full confirmation follows the user's choice.
 
 ## Direction settled
 
@@ -53,6 +53,6 @@ The message, in this order:
    A later difference in files needs no new confirmation unless the outcome for
    the user changes.
 5. **Done when.** A short numbered list derived from the above.
-6. **The other items of Step 4's message**, in its order: one-way doors, policy
-   question, carried details, complexity result, product principles.
+6. **The other items of Step 4's message**, in its order: one-way doors
+   to product principles.
 7. **What yes authorises.** State it and ask for the yes as Step 4 says.

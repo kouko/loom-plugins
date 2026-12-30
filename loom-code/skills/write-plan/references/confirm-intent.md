@@ -1,7 +1,7 @@
 # Decision point ①: restate and confirm
 
 Loaded by step 3 of `../SKILL.md` when the intent's `status:` is not already
-`confirmed`. Relative paths here are relative to this file's directory; step
+`confirmed`. Relative paths use this file's directory; step
 numbers are that SKILL.md's. `${CLAUDE_PLUGIN_ROOT}` is substituted by Claude
 Code; on any other host substitute `<loom-code>`, the directory three levels
 above this file.
@@ -9,8 +9,7 @@ above this file.
 `kind: product` changes what a user reads, types, or sees happen;
 `kind: engineering` covers internal work, tooling, tests, and docs.
 
-**Write down every question you asked.** Keep a running list from this
-point (every question put to the user at ①, and at ② if you run it here)
+**Write down every question you asked**, and only those, at ① and at ② if you run it here,
 as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
 `done` / `consequence`, for the plan's `## Questions asked` section.
 
@@ -39,16 +38,15 @@ Any intent section may use a Markdown table or a Mermaid `flowchart`;
 Acceptance stays a numbered list, diagrams stay at intent altitude (no UI
 reactions or state transitions beyond the Proposed outcome's flow), a product
 Problem holds no identifiers (Mermaid node ids included), and chat shows text
-tables or text diagrams, not Mermaid.
+tables or diagrams, not Mermaid.
 
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 When this station performs code-only intake, use the same capture boundary:
 ask only for missing required-field content, never a fixed intake question
 quota; existing decision points remain unchanged.
-Keep publication authorisation out of intent sections and in the intent's
-`publication:` frontmatter line. Follow Planning policies for authorization
-records. Preserve only actual questions for this plan's `## Questions asked`
-section.
+Keep publication and merge authorisation out of intent sections and in the intent's
+`publication:` frontmatter line. Follow Planning policies for
+authorization records.
 Visible effects with an unknown surface and no spec require
 `needs-design: yes` with a surface-neutral reason; internal files alone do not.
 Problem holds present pain, who it affects, and the consequence, with no
@@ -61,8 +59,8 @@ scenarios, UI placement, state transitions, test steps, or implementation.
 When one Acceptance line covers many items of the same kind, the line itself
 says what a program checks on every item and, for judgement a program cannot
 make, how many items are sampled. This states the agreed scope, not a test step.
-Choose the number for each change, and show the scope in the confirmation
-message so the user confirms it with the intent. Never sample when the line
+Choose the number per change and show the scope in the confirmation message.
+Never sample when the line
 concerns money, deleting or rewriting existing data, or permissions: everything
 is checked. A line that states no sample is checked in full.
 Constraints are already fixed; product Value case gives beneficiary, urgency,
@@ -79,7 +77,7 @@ neutralize, defer, reopen, or delete**. Behaviour beyond the
 Proposed outcome's flow defers to spec, method to plan, and unsupported detail
 is deleted. This pass creates no field, ID,
 requirement, scenario, product behaviour, or review loop.
-Complete the code-only altitude pass before confirmation. A material outcome
+Complete it before confirmation. A material outcome
 or scope fork needs an explicit answer; accepting the restatement is
 insufficient; reopen means move it to Open questions, stop confirmation, and
 the intent must remain `open`.
@@ -94,22 +92,19 @@ the intent must remain `open`.
   present an inference as the user's words.
 - Follow the existing visualization skill when available.
 
-**Every question in the message must be one of three types, or the
-consequence form for an unresolved user outcome or authorization**, and you check the list before
-sending:
+**Check before sending that every question in the message is one of these:**
 
 - what do you want (the restatement),
 - what will you see (visible behaviour — product only, and it belongs to
   decision point ②),
 - did it work (acceptance — decision point ③),
-- or the consequence form for an unresolved user outcome or authorization.
+- the consequence form for an unresolved user outcome or authorization.
 
 A question that fits none is not the user's decision. If answering requires
 reading code, follow repository precedent, decide it yourself, and record the
 reason as `agent-decided`.
 
-The closing-review station has a dimension for exactly this, `user-judgment-leak`,
-and it returns NEEDS_REVISION when it finds one. Ask nothing about spec
+Closing-review returns NEEDS_REVISION on such a `user-judgment-leak`. Ask nothing about spec
 quality, task splitting, or review verdicts.
 
 Compose **one message**. Everything below goes in it, in this order; you do
@@ -118,8 +113,8 @@ not stop twice.
 1. **The restatement.** Only when required facts are settled; if any are
    missing, continue the existing interview without asking for confirmation.
    Use only supplied or evidenced facts, requirements, boundaries and
-   guarantees; do not infer unspecified restrictions from goals or examples. For
-   example, "results may differ" does not mean "the method cannot change"; do
+   guarantees; do not infer unspecified restrictions from goals or examples:
+   "results may differ" does not mean "the method cannot change"; do
    not copy example facts. Preserve supplied ordering and conditions that affect
    acceptance. Keep sections proportionate and avoid repetition. Outside the
    expected files, avoid paths, identifiers, and mechanism names unless needed to
@@ -138,7 +133,7 @@ not stop twice.
      Two or more levels of decision, or a loop: a text flowchart, split into
      named charts when too long to read, every branch kept; one level: a compact
      table; no branch: skip this part.
-   - **Expected files.** The expected file list above, as a table.
+   - **Expected files.** The list above, as a table.
    - **Scope and acceptance.**
 
 2. **The engineering one-way doors found so far**, in consequence form, per
@@ -148,11 +143,11 @@ not stop twice.
    the user receives, or for missing authorization. A class (e) action
    on the user's existing data needs explicit consent even when there is no
    fork; when the user already authorized it, do **not** ask again, but restate
-   the handling in consequence form in this same message ("this will rewrite
+   the handling as a consequence here ("this will rewrite
    your ___, I am doing it the way you said: ___"). A product change's
    unresolved outcome or authorization questions are asked at decision point ② of
    the station writing its spec (`write-spec`, or this station, step 4). They are
-   asked in this message instead when no spec will be written; a spec written
+   asked here instead when no spec will be written; a spec written
    later does not ask them again at ②.
 
 3. **Applicable policy questions** from Planning policies. Include only required
@@ -162,43 +157,45 @@ not stop twice.
 
 5. **The carried details, `kind: engineering` only.** Show them as a table,
    one row per detail in the user's language, confirmed by the same yes; no
-   extra stop. With an empty list, no table appears. A product change shows
-   them at decision point ② of the station writing its spec — `write-spec`,
-   or this station (step 4). A product change's carried details never appear
-   in this message.
+   extra stop. An empty list shows no table. A product change's carried details
+   never appear in this message but at decision point ② of the station writing its
+   spec — `write-spec`, or this station (step 4).
 
 6. **What the user is confirming.** This closes the restatement. For the current
-   contract, opening the PR automatically is the default. Say explicitly that
-   answering yes authorizes a later non-forced push and a Ready PR awaiting merge
-   after `closing-review` and the PR-opening checks pass, while merge remains a
-   separate decision, and that the user may explicitly opt out before the PR is
-   opened. Send this message, then ask for the yes and any choice with the host's
-   question tool when it is available; otherwise end the message with that
-   question. The question itself states what is being decided and what yes leads
-   to, any sampled scope included, because a dialog may hide the message. Write
-   `publication: automatic — authorized <date> by <name>` only after that
-   informed yes; an opt-out leaves the field absent.
+   contract, opening the PR automatically is the default. Offer two answers in
+   plain words, each with its result. "Yes" starts the work and authorizes a
+   later non-forced push and a Ready PR awaiting merge after `closing-review` and
+   the PR-opening checks pass; the user is asked before the merge. "Yes, and
+   merge once it passes" also merges without asking again once review, acceptance
+   testing and checks pass, so the user sees the acceptance test report after the
+   merge. It still stops when an Acceptance condition or flow has not passed, or
+   the change affects existing data. Say the user may opt out before
+   the PR is opened. Send this message, then ask for the yes and any choice with
+   the host's question tool when it is available; otherwise end the message with
+   that question. The question itself states what is being decided and what yes
+   leads to, both answers and any sampled scope included, because a dialog may
+   hide the message.
 
 **On "yes":**
 
 1. Write `status: confirmed <date>` into the intent. When the confirmed
    restatement explicitly authorizes automatic publication, also write
-   `publication: automatic — authorized <date> by <name>`; never derive it
-   from status or prose.
-   After all confirmed intent frontmatter, including `publication:`, is written,
-   replace the template's `intent_confirmed_sha: <sha7>` with
-   `intent_confirmed_sha: <computed-sha>`, using the output of
+   `publication: automatic — authorized <date> by <name>`, absent after an
+   opt-out. Only the second answer writes `automatic, then merge` in place of
+   `automatic`; a plain yes, silence, an unanswered dialog, an ambiguous
+   answer or one adding another condition, such as a colleague's look, never does. Never
+   derive the field from anything else. Set `intent_confirmed_sha:` last, to the output of
    `grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`.
-   This hashes the confirmed intent excluding its status and pin lines.
-   Changes require reconfirmation with matching pin; byte-based
+   Changes return `automatic, then merge` to `automatic` until a new second
+   answer, and require reconfirmation with matching pin; byte-based
    confirmation does not establish a substantive requirements change;
    closing-review's `review.bounded-episode` owns episode/task continuity.
 2. Commit it on the change branch, branching first per SKILL.md's
    **Branch before the first commit** rule. The message is `docs(loom): intent <change-id> confirmed`,
-   and its body **must contain the `needs-design:` line verbatim** — the
-   checker compares the two strings character for character.
+   and its body **must contain the `needs-design:` line verbatim**, which
+   the checker compares.
 3. Verify: `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intent docs/loom/intent/<change-id>.md`
    Fix what it names and re-run until it exits 0.
 
-**On "no" or a correction:** rewrite the intent, restate again. There is no
-limit on rounds here; there is on guessing.
+**On "no" or a correction:** rewrite the intent, restate again. Rounds are
+unlimited; guessing is not.

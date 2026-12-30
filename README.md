@@ -17,8 +17,8 @@ Claude Code-only mod, `file-preview`:
 
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
-| [`loom-design`](loom-design/README.md) | 2.44.1 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.144.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-design`](loom-design/README.md) | 2.45.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
+| [`loom-code`](loom-code/README.md) | 3.145.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.50.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`second-opinion`](loom-workflow/skills/second-opinion/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](claude-only/file-preview/README.md) | 0.2.6 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
@@ -69,8 +69,9 @@ flowchart TD
 - **③ Acceptance** — `ship` pushes the branch, opens the PR and verifies
   checks; you accept the change, through the acceptance test report when one was
   required. Opening the PR never merges it. Asking, in any words, to
-  finish the change through its merge counts as that acceptance in advance:
-  `ship` then runs the remaining steps, merges and cleans up in one request.
+  finish the change through its merge counts as that acceptance in advance,
+  and so does answering "yes, and merge once it passes" at ①: `ship` then runs
+  the remaining steps, merges and cleans up.
 - **Maintain** — `maintain` attaches an incident to a matching open intent, or
   creates one, and hands it to `write-plan`.
 
@@ -95,7 +96,7 @@ acceptance. Existing maps remain readable history without migration or rewriting
 
 ## loom-design
 
-Version 2.44.1. Turns a rough idea into a confirmed intent and a risk-declared
+Version 2.45.0. Turns a rough idea into a confirmed intent and a risk-declared
 spec, and provides product-definition tools and optional design research and prototyping. Requires `loom-code` for
 planning onward; intent and spec work alone.
 
@@ -112,7 +113,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.144.0. Five stations carry one change from plan to PR with
+Version 3.145.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All CLI commands define optional advisory next steps; five have direct
 JSON modes and one has a checked station consumer. Advice changes neither

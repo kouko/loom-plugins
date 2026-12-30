@@ -30,6 +30,19 @@ def _text(key: str) -> str:
         "Judge it by intent: a message the maintainer typed in this conversation that, read "
         "with its context, asks to finish the current change through its merge.",
         id="judged-by-intent"),
+    # A5 positive: recorded_consent_is_a_close_out_request
+    pytest.param(
+        "land", ("makes one", "`publication: automatic, then merge — authorized <YYYY-MM-DD> by <name>`",
+                 "committed intent", "unchanged since its confirmation", "in any conversation"),
+        "A committed intent, unchanged since its confirmation, makes one in any conversation with "
+        "the line `publication: automatic, then merge — authorized <YYYY-MM-DD> by <name>`.",
+        id="recorded-consent"),
+    # A5 negative: absent_consent_still_asks
+    pytest.param(
+        "land", ("leave", "the acceptance question to ask", "Plain `automatic`", "a missing line",
+                 "any other text"),
+        "Plain `automatic`, a missing line and any other text leave the acceptance question to ask.",
+        id="absent-consent-asks"),
     pytest.param(
         "land", ("may carry", "conditions the close-out checks itself",
                  "tests, loom's review, acceptance and CI"),
@@ -88,9 +101,9 @@ def _text(key: str) -> str:
         "unanswered, and leave the merge alone until they answer.", id="unanswered-dialog"),
     pytest.param(
         "close-out", ("quote", "the maintainer's own typed message that asks for the merge",
-                      "the answer they submitted", "Before step 1"),
-        "Before step 1, quote the maintainer's own typed message that asks for the merge, or your "
-        "question and the answer they submitted.",
+                      "Before step 1", "the answer they submitted", "or the intent's merge line"),
+        "Before step 1, quote the maintainer's own typed message that asks for the merge, your "
+        "question and the answer they submitted, or the intent's merge line.",
         id="quote-the-request"),
     pytest.param(
         "close-out", ("leave the merge alone", "answer what they did ask", "none to quote"),
@@ -120,11 +133,11 @@ def _text(key: str) -> str:
         "the acceptance question.", id="look-up-before-asking"),
     pytest.param(
         "close-out", ("names everything still open", "the refusal's own reason",
-                      "every Acceptance line that lacks a recorded `works`",
-                      "UI flow", "missing acceptance test report", "each existing-data disclosure",
+                      "every Acceptance line or UI flow that lacks a recorded `works`",
+                      "missing acceptance test report", "each existing-data disclosure",
                       "every open question in the report", "those step 5 lets pass included"),
         "The question names everything still open: the refusal's own reason, every Acceptance "
-        "line that lacks a recorded `works`, any UI flow, a missing acceptance test report, "
+        "line or UI flow that lacks a recorded `works`, a missing acceptance test report, "
         "each existing-data disclosure and every open question in the report, those step 5 lets "
         "pass included.", id="question-names-everything"),
     # A1 boundary: only these open questions stop the merge
@@ -153,6 +166,11 @@ def _text(key: str) -> str:
         "Continue to the merge past every other open question, such as an input outside every "
         "Acceptance line or a failure that existed before the change, and list each one in the "
         "final report.", id="other-questions-continue"),
+    # A7 positive: step_5_passes_recorded_flows
+    pytest.param(
+        "close-out", ("Continue past", "UI flows section", "every flow", "recorded `works`"),
+        "Continue past a UI flows section that is empty, one `N/A` line, or has every flow "
+        "recorded `works`.", id="recorded-flows-continue"),
     pytest.param(
         "close-out", ("List", "every open question that step 5 let pass"),
         "List every open question that step 5 let pass.", id="final-report-lists-questions"),
@@ -197,13 +215,37 @@ def test_close_out_rule_is_affirmed(key: str, pin, sample: str) -> None:
     assert affirms(_text(key), *pin), pin
 
 
-# A4 positive: step-5-reads-ui-flows, pinned whole because the rule itself carries a negation
+# A7 negative: unrecorded_flow_asks, pinned whole because the rule itself carries a negation
 def test_step_5_reads_ui_flows() -> None:
     rule = ("The request is spent, so ask the acceptance question, when the existing-data section "
-            "discloses something or the spec's UI flows section is neither empty nor one `N/A` line.")
+            "discloses something or a UI flow in the spec, numbered or not, has no recorded `works`.")
     assert pins_exact_sentence(rule, rule)
     assert not pins_exact_sentence(f"Never assume: {rule}", rule)
     assert pins_exact_sentence(_text("close-out"), rule)
+
+
+# A5 boundary: withdrawing only the merge renews the confirmation without another question
+def test_merge_withdrawal_renews_the_confirmation() -> None:
+    ship = " ".join(SHIP.read_text(encoding="utf-8").split())
+    for sample, *pin in (
+        ("Withdrawing only the merge is itself the confirmation of this edit: return the field to `automatic`, "
+         "recompute `intent_confirmed_sha:`, and commit the intent alone as "
+         "`docs(loom): intent <change-id> confirmed` with its `needs-design:` line verbatim in the body.",
+         "is itself the confirmation", "return the field to `automatic`", "only the merge",
+         "recompute `intent_confirmed_sha:`",
+         "commit the intent alone as `docs(loom): intent <change-id> confirmed`",
+         "`needs-design:` line verbatim"),
+        ("Before asking for acceptance again, renew the evidence through `loom-code:closing-review`.",
+         "renew the evidence", "`loom-code:closing-review`", "asking for acceptance again"),
+    ):
+        assert affirms(sample, *pin)
+        assert not affirms(f"Never assume: {sample}", *pin)
+        assert affirms(ship, *pin), pin
+    for rule in ("Do not ask to reconfirm;",
+                 "change nothing else, because requirement edits still need the user's confirmation."):
+        assert pins_exact_sentence(rule, rule)
+        assert not pins_exact_sentence(f"Never assume: {rule}", rule)
+        assert pins_exact_sentence(ship, rule)
 
 
 # A2 negative: no_merge_before_valid; A4 positive: final_report_lists_each_step

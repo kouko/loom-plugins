@@ -226,11 +226,12 @@ def invoke(tmp_path: Path, monkeypatch, calls: ExternalCalls, *extra: str, err_s
     return repo, rc, out.getvalue(), err.getvalue()
 
 
-def publication_intent(repo: Path, *, automatic: bool, change_id: str = "change") -> Path:
+def publication_intent(repo: Path, *, automatic: bool, change_id: str = "change",
+                       consent: str = "automatic") -> Path:
     intent = repo / "docs" / "loom" / "intent" / f"{change_id}.md"
     intent.parent.mkdir(parents=True, exist_ok=True)
     publication = (
-        "publication: automatic — authorized 2026-09-09 by Test\n"
+        f"publication: {consent} — authorized 2026-09-09 by Test\n"
         if automatic else ""
     )
     intent.write_text(
@@ -248,13 +249,14 @@ def attestation(repo: Path, change_id: str = "change") -> Path:
     return target
 
 
+@pytest.mark.parametrize("consent", ["automatic", "automatic, then merge"])
 def test_confirmed_current_intent_publishes_without_ship_reask(
-    tmp_path: Path, monkeypatch
+    tmp_path: Path, monkeypatch, consent: str
 ) -> None:
     calls = ExternalCalls("")
     repo = repository(tmp_path)
     git(repo, "branch", "main")
-    intent = publication_intent(repo, automatic=True)
+    intent = publication_intent(repo, automatic=True, consent=consent)
     attestation(repo)
     git(repo, "add", ".")
     git(repo, "commit", "-q", "-m", "authorize publication")
@@ -340,7 +342,7 @@ def test_unrelated_intent_cannot_authorize_attested_change(
 def test_untracked_or_mutated_intent_cannot_authorize(
     tmp_path: Path, monkeypatch
 ) -> None:
-    for state in ("untracked", "mutated", "revoked"):
+    for state in ("untracked", "mutated", "malformed", "revoked"):
         case = tmp_path / state
         case.mkdir()
         calls = ExternalCalls("")
@@ -350,10 +352,13 @@ def test_untracked_or_mutated_intent_cannot_authorize(
             publication_intent(repo, automatic=False)
         if state == "revoked":
             publication_intent(repo, automatic=True)
+        consent = "automatic, and merge" if state == "malformed" else "automatic"
+        if state == "malformed":
+            publication_intent(repo, automatic=True, consent=consent)
         attestation(repo)
         git(repo, "add", ".")
         git(repo, "commit", "-q", "-m", "attest change")
-        intent = publication_intent(repo, automatic=True)
+        intent = publication_intent(repo, automatic=True, consent=consent)
         if state == "revoked":
             intent.write_text(intent.read_text().replace(
                 "publication: automatic — authorized 2026-09-09 by Test\n", ""))
@@ -373,6 +378,7 @@ def test_untracked_or_mutated_intent_cannot_authorize(
         # the change but its committed text grants no authorization.
         expected = {"untracked": (1, "cannot identify the change"),
                     "mutated": (2, "committed intent"),
+                    "malformed": (2, "no valid automatic PR-opening authorization"),
                     "revoked": (2, "revoked")}[state]
         assert rc == expected[0], state
         assert expected[1] in err.getvalue(), state

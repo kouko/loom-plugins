@@ -10,7 +10,7 @@
 > 另有少數[需要問你的情況](#什麼時候會問你)，其餘代你決定並記下理由。
 > 品質的來源是機器檢查機器 —— 寫的 agent 永遠不會是審的 agent。
 
-**版本**：3.144.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
+**版本**：3.145.0 · **Skills**：5 個站 + 1 個入口路由 + 1 個外部審查 skill + 1 個研究 skill + 1 個工程品質 skill + 1 個編碼風格 skill · [CHANGELOG.md](CHANGELOG.md)
 **語言**：[English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **儲存庫**：[kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -53,9 +53,11 @@ flowchart TD
   綁定受審功能內容的 attestation。
 - **Ship** —— push 分支、開 PR、確認必要的 checks（③）。開 PR 本身不會合併：
   Ship 只在你接受結果之後，才透過 land 指令合併。你要求把這次變更
-  做到合併，不論怎麼說、也不用任何設定，都等於預先接受：流程會走完剩下的每個
+  做到合併，不論怎麼說、也不用任何設定，都等於預先接受。確認需求時回答
+  「對，通過就合併」也一樣；這個同意會記在 intent 裡，換到新對話也不會再問，直到你撤回
+  或需求改變為止。流程會走完剩下的每個
   步驟，再合併並清理。檢查沒通過時流程會自行修復；意思不清楚、有 Acceptance
-  沒通過、規格定義了介面流程，或報告指出既有資料受影響、原本能用的功能壞了、變更帶來
+  或規格中的介面流程沒通過，或報告指出既有資料受影響、原本能用的功能壞了、變更帶來
   危害，或有關於 Acceptance 的疑問時，會先問你；
   無法判斷報告中的疑問是否屬於這些情況時，也會先問。報告中的其他疑問會在合併後列出。
 - **Maintain** —— 在進行中未合併變更之外發生、且不是使用者要求修 bug 的告警、
@@ -69,7 +71,7 @@ flowchart TD
 | [`write-plan`](skills/write-plan/README.md) | 把確認過的 intent 變成 `docs/loom/<change-id>/plan.md`：分 wave 的任務，各帶檔案、負責的 Acceptance 行、測試案例與風險。沒裝 `loom-design` 時自己跑 ①。 |
 | [`build`](skills/build/README.md) | 每個任務派一個 implementer，以測試先行實作 plan，最後跑 adversary 與完整 package 測試，全數通過才進入審查。 |
 | [`closing-review`](skills/closing-review/README.md) | 跑收尾審查——先做 acceptance testing，再由審查者審查通過 Build 檢查的內容——並產生 `docs/loom/<change-id>/attestation.json`。 |
-| [`ship`](skills/ship/README.md) | 驗證 attestation、push、開 PR、確認必要的 checks（決策點 ③）。開 PR 不等於合併；在你接受結果或要求把變更做到合併之後，才透過 land 合併。 |
+| [`ship`](skills/ship/README.md) | 驗證 attestation、push、開 PR、確認必要的 checks（決策點 ③）。開 PR 不等於合併；在你接受結果、要求把變更做到合併，或確認需求時已記錄同意合併之後，才透過 land 合併。 |
 | [`maintain`](skills/maintain/README.md) | 重現發生在進行中未合併變更之外的事故，掛到相符的 open intent 或新建一份，再交給 `write-plan`。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 選配的入口路由，替一般 Loom 請求挑站；每個站仍可直接呼叫。 |
 | [`external-review`](skills/external-review/README.md) | 用選定的外部工具，以明確的模型與 effort 執行一次審查；呼叫它的審查 skill 保留自己的標準與 verdict 檢查。 |

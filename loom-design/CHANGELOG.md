@@ -12,6 +12,13 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.45.0] — 2026-12-30 — You can agree to the merge when you confirm the requirements
+
+- `capture-intent`: the confirmation message now offers two answers and says what each one does. "Yes" starts the work and opens a PR when it is ready, and you are asked before the merge. "Yes, and merge once it passes" also merges without asking again once review, acceptance testing and checks pass, so you see the acceptance test report after the merge. It still stops when an Acceptance line or a UI flow has not passed, or the change affects your existing data.
+- Only the second answer is recorded as consent to merge, as `publication: automatic, then merge` in the intent. A plain yes, silence, an unclear answer or one that adds another condition, such as a colleague's look first, never is. When the requirements change, the consent ends until you give it again.
+- `write-spec`: every UI flow in a spec now has its own `UI-<n>` id, so acceptance testing can report on each one. Every line that is not indented is a list item starting with its own id, or a `###` heading that names a screen or command. Tables, diagrams and notes are indented under the flow they belong to, and the section comes last in the spec. Specs written another way stay readable, but a merge you agreed to in advance still stops and asks.
+- Merging on the second answer and testing each flow need `loom-code` 3.145.0 or later. An older `loom-code` does not accept the new `publication` value.
+
 ## [2.44.1] — 2026-12-30 — A new project's defaults file shows how to set the test time limit
 
 - The `KICKOFF-DEFAULTS.md` template that `capture-intent` copies when a project has no defaults file yet now includes the `test-timeout` line. It shows how to set how many seconds one test command may run, and that the default is 600. `loom-code` 3.144.0 and later reads this line.

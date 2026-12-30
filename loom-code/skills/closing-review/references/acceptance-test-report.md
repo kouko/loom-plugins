@@ -31,11 +31,12 @@ each line and what came back: `docs/loom/<change-id>/evidence/acceptance-test-ev
 |---|---|---|---|---|
 | 1 | <the intent's first Acceptance line, verbatim> | works | <one plain sentence> | re-tested |
 | 2 | <the second Acceptance line> | partly | <one plain sentence> | carried over — <one-line reason> |
+| UI-1 | <the spec's flow UI-1> | works | <one plain sentence> | re-tested |
 
-<One row per Acceptance line; for a product change, one further row per UI
-flow in the spec. "What happened" also says how many items were sampled out of
+<One row per Acceptance line, then one per UI flow in the spec under its
+`UI-<n>`, whatever the change's kind. "What happened" also says how many items were sampled out of
 how many, or that the result rests on the recorded runs plus one new run of each
-version, where that applies. Re-run is "—" on a first run; after a fix it is "re-tested", with
+version, where that applies. Re-run is "—" on a first run; after a fix, "re-tested" with
 no reason, or "carried over — <one-line reason>".>
 
 ## 對你既有的資料做了什麼 (what this did to data you already had)
