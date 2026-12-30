@@ -90,6 +90,8 @@ def test_history_copied_into_another_log_is_not_counted_again(tmp_path: Path) ->
     assert change.usage.output == 10
     assert change.main_seconds == 60
     assert change.runs == []
+    forked_with_copied_history(tmp_path / "forks")  # 7 distinct replies of 10 output tokens; m1 is in 3 logs
+    assert measure(tmp_path / "forks").changes[CHANGE].usage.output == 70
 
 
 def test_stage_time_skips_waiting_for_the_user(tmp_path: Path) -> None:
@@ -127,6 +129,17 @@ def test_a_subagent_belongs_to_the_change_that_dispatched_it(tmp_path: Path) -> 
     assert [(run.role, run.stage, run.seconds) for run in change.runs] == [("loom-code:implementer", "build", 240)]
     assert change.usage.output == 27
     assert change.models == {"model-a", "model-b"}
+
+
+def test_a_subagent_takes_the_station_at_its_start_and_its_own_branch_first(tmp_path: Path) -> None:
+    (main_log(tmp_path).user(0, "go").tool(1, "m1", "Skill", {"skill": "loom-code:build"}).result(2)
+     .tool(10, "m2", "Skill", {"skill": "loom-code:ship"}).reply(30, "m3").save())
+    agent_log(tmp_path, "a", "general-purpose").user(5, "do it").reply(6, "a1").save()
+    agent_log(tmp_path, "b", "general-purpose").user(15, "do it").reply(16, "b1").save()
+    agent_log(tmp_path, "c", "general-purpose", branch=f"feat/{OTHER}").user(15, "do it").reply(16, "c1").save()
+    changes = mcc.measure([tmp_path], {CHANGE, OTHER}).changes
+    assert {name: [run.stage for run in change.runs] for name, change in changes.items()} == {
+        CHANGE: ["build", "ship"], OTHER: ["ship"]}
 
 
 def test_a_subagent_prompt_names_the_change_only_when_no_branch_does(tmp_path: Path) -> None:
@@ -191,6 +204,17 @@ def test_installed_version_decides_the_side_and_time_only_fills_the_gap(tmp_path
     assert (len(result.before), len(result.after), result.version_unknown) == (6, 8, 9)
 
 
+def test_a_run_takes_the_version_loaded_last_before_it_started(tmp_path: Path) -> None:
+    head = "Base directory for this skill: " + PLUGIN
+    (main_log(tmp_path).user(0, head.format("3.139.0"), isMeta=True)
+     .user(10, head.format("3.140.0"), isMeta=True).reply(30, "m1").save())
+    for minute in (5, 15):
+        agent_log(tmp_path, f"t{minute}", "loom-code:acceptance-tester").user(minute, "try").reply(minute + 1, f"t{minute}").save()
+    result = measure(tmp_path, **SPLIT)
+    assert [[run.start for run in side] for side in (result.before, result.after)] == [
+        [mcc.parse_time(at(5))], [mcc.parse_time(at(15))]]
+
+
 @pytest.mark.parametrize(("after", "insufficient"), [(9, True), (10, False)])
 def test_small_samples_never_get_a_conclusion(tmp_path: Path, after: int, insufficient: bool) -> None:
     run_testers(tmp_path, 10, 0, "3.139.0", "b", minutes=4)
@@ -198,6 +222,12 @@ def test_small_samples_never_get_a_conclusion(tmp_path: Path, after: int, insuff
     text = mcc.render(measure(tmp_path, **SPLIT))
     assert ("資料不足" in text) is insufficient
     assert ("中位數變化" in text) is not insufficient
+
+
+def test_the_comparison_row_holds_count_total_median_and_share(tmp_path: Path) -> None:
+    for minutes in (1, 2, 6):
+        run_testers(tmp_path, 1, 0, "3.139.0", f"m{minutes}", minutes=minutes)
+    assert "| 前 | 3 | 9.0 | 2.0 | 100% |" in mcc.render(measure(tmp_path, **SPLIT))
 
 
 def test_slowest_twelve_share() -> None:
@@ -219,7 +249,8 @@ def test_since_and_until_bound_what_is_measured(tmp_path: Path) -> None:
     log.save()
     window = {"since": mcc.parse_time(at(1.5)), "until": mcc.parse_time(at(2.5))}
     before = mcc.render(measure(tmp_path, **window))
-    assert measure(tmp_path, **window).changes[CHANGE].usage.output == 10
+    change = measure(tmp_path, **window).changes[CHANGE]
+    assert (change.usage.output, change.main_seconds) == (10, 30)  # minute 1.5 to 2, not 1 to 2
     log.reply(4, "m4").save()
     assert mcc.render(measure(tmp_path, **window)) == before
 
@@ -347,12 +378,12 @@ def test_the_report_shows_what_it_leaves_out(tmp_path: Path) -> None:
 
 def test_unrecognised_agent_names_share_one_label(tmp_path: Path) -> None:
     main_log(tmp_path).user(0, "go").tool(1, "m1", "Skill", {"skill": "loom-code:build"}).reply(9, "m2").save()
-    for name in ("zebraproject-invoice-check", "zebra-plugin:helper", "general-purpose", "loom-code:implementer"):
+    for name in ("zebraproject-invoice-check", "zebra-plugin:helper", "loom-zebra:helper", "general-purpose", "loom-code:implementer"):
         agent_log(tmp_path, name.replace(":", "-"), name).user(2, "do it").reply(3, name).save()
     text = mcc.render(measure(tmp_path))
     ranking = text[text.index("## 步驟用量排名"):text.index("## 沒有算進")]
     assert "zebra" not in text
-    assert ranking.count("| build | 其他 agent | 2 |") == ranking.count("其他 agent") == 1
+    assert ranking.count("| build | 其他 agent | 3 |") == ranking.count("其他 agent") == 1
     assert "| build | general-purpose | 1 |" in ranking and "| build | loom-code:implementer | 1 |" in ranking
 
 
@@ -362,9 +393,19 @@ def test_a_log_that_cannot_be_opened_is_counted_and_the_rest_is_measured(tmp_pat
     good.with_name("loop.jsonl").symlink_to(good.with_name("loop.jsonl"))
     good.with_name("folder.jsonl").mkdir()
     good.with_name("again.jsonl").symlink_to(good)
-    result = measure(tmp_path)
-    assert (result.unreadable_files, result.changes[CHANGE].usage.output) == (3, 10)
-    assert "| 打不開而略過的紀錄檔 | 3 | — |" in mcc.render(result)
+    result = mcc.measure([tmp_path, tmp_path / "unlistable"], {CHANGE})
+    assert (result.unreadable_files, result.changes[CHANGE].usage.output) == (4, 10)
+    assert "| 打不開而略過的紀錄檔或資料夾 | 4 | — |" in mcc.render(result)
+
+
+def test_a_linked_project_folder_is_read_once_and_a_link_loop_ends(tmp_path: Path) -> None:
+    logs = tmp_path / "logs"
+    main_log(logs).user(0, "go").reply(1, "m1").save()
+    linked = main_log(tmp_path / "elsewhere", "s2").user(0, "go").reply(1, "n1").save().parent
+    for name, target in (("linked", linked), ("linked-again", linked), ("loop", logs), ("loop-again", logs)):
+        (logs / name).symlink_to(target)
+    result = measure(logs)
+    assert (result.changes[CHANGE].usage.output, result.unreadable_files) == (20, 0)
 
 
 def test_command_is_read_only_repeatable_and_prints_nothing_private(tmp_path: Path) -> None:

@@ -10,7 +10,7 @@ Command (`--logs` once per Claude Code projects folder):
 
 Version 3.140.0 carries #297. The split time is its merge time, used only when a session shows no version.
 Script revision: 8aa1147.
-Later revisions group unrecognised agent names under one label, which changes none of the figures below.
+Later revisions group unrecognised agent names under one label, which leaves A's top five rows and total unchanged; they also recognise installs in folders such as loom-code~g2 and follow linked log folders. A was not measured again with them.
 Computer A is the main development machine, computer B a second one. Their logs were read separately, so shares and medians are not combined.
 
 ## Acceptance runs
@@ -56,7 +56,7 @@ One change, 2026-12-21-close-out-branch-in-one-request, holds 15.3% of the total
 
 ## Limits
 
-- On A, 16,098 replies or subagents (481,952,746 fresh tokens) name no single change, mostly because sessions run on the main branch or handle several changes. That is about three times the attributed total, so the ranking describes attributed work only. Another 4,850 (346,251,551 fresh tokens) carry an id with no intent file here.
+- On A, 16,098 replies or subagents (481,952,746 fresh tokens) name no single change, for example because the session ran on the main branch, on a branch without a dated id, or handled several changes; the program does not break this down. That is about three times the attributed total, so the ranking describes attributed work only. Another 4,850 (346,251,551 fresh tokens) carry an id with no intent file here.
 - 22 of 54 changes on A have no main-agent record and show no main-agent time, so the main agent's share is too low.
 - Work redone after a later station was loaded stays under that station for agents whose role does not settle the stage. On B this put 18 general-purpose runs under ship that look like build.
 - Idle time over 60 seconds between a subagent finishing and being called again is left out of its minutes. On B, counting it would raise the acceptance total from 201.9 to 1210.2 minutes.

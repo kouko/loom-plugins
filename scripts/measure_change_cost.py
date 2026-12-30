@@ -8,9 +8,10 @@
 It opens the logs for reading only, uses no network, and prints Markdown holding
 change ids of this repository, loom station names, loom and built-in agent
 types, model ids and numbers.
-Conversation text, paths and other projects' names are never printed. The log
-format is undocumented; it was read from Claude Code 2.1.358, and a line that
-does not fit, or a log that cannot be opened, is skipped and counted.
+The report never holds conversation text, paths or other projects' names; the
+error for a missing log folder names that folder. The log format is undocumented;
+it was read from Claude Code 2.1.358, and a line that does not fit, or a log or
+folder that cannot be opened, is skipped and counted.
 
 How a number is made:
 
@@ -31,19 +32,23 @@ How a number is made:
   earlier one, agents whose role settles nothing (such as general-purpose) and
   the main agent stay under the later station.
 - Role: the agent type in the subagent's meta file, not the name it was given.
-  Only agents of loom plugins and Claude Code's built-in ones are printed; every
+  Only agents of the three loom plugins and Claude Code's built-in ones are printed; every
   other name could be private, so they share one row per stage, "其他 agent".
 - Main-agent time: gaps between consecutive records, except a gap that ends with
   a user message, an answer to a question, or injected text after a finished
-  turn. Waiting for a subagent is included, so main-agent time and subagent time
-  overlap and are not added together. A permission prompt leaves no mark, so
-  waiting on one is counted as work. A change without any main-agent record
-  shows no time instead of zero.
+  turn, unless that text is a background-task notification. So waiting for a
+  subagent is included, except when other injected text ends the wait, and
+  main-agent time and subagent time overlap and are not added together. A
+  permission prompt leaves no mark, so waiting on one is counted as work. A
+  change without any main-agent record shows no time instead of zero.
 - Subagent time: first to last record, less the idle time before it was resumed.
+  Text arriving more than 60 seconds after a finished turn is a resume; after a
+  shorter pause, or with a background-task notification, the run just goes on.
   A subagent that started before --since is left out whole; one still active
   after it is counted as left out.
 - Review round: reviewers of closing-review whose work overlaps in time, so a
-  resumed confirmation is a new round.
+  confirmation resumed after more than those 60 seconds is a new round, unless
+  another reviewer was working then.
 - Copied history: a log repeating another's records adds no time or tokens for
   them, but they still tell which station and change the log was in.
 - Tokens: one count per reply id, at its largest value, because one reply spans
@@ -73,8 +78,8 @@ STATIONS = {"capture-intent", "write-spec", "write-plan", "build", "closing-revi
 NO_STAGE = "（站點之外）"
 MAIN_ROLE = "主 agent"
 OTHER_ROLE = "其他 agent"
-PRINTED_ROLE = re.compile(r"loom-[a-z]+:[a-z-]+|general-purpose|Explore|Plan|claude|claude-code-guide|statusline-setup"
-                          r"|web-fetch|fork")
+PRINTED_ROLE = re.compile(r"loom-(?:code|design|workflow):[a-z-]+|general-purpose|Explore|Plan|claude|claude-code-guide"
+                          r"|statusline-setup|web-fetch|fork")
 CHANGE_ID = r"\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*"
 BRANCH_CHANGE = re.compile(rf"(?:^|/)({CHANGE_ID})$")
 PROMPT_CHANGE = re.compile(rf"(?<!\d){CHANGE_ID}")
@@ -313,11 +318,31 @@ def _legs(records: list[Record]) -> list[tuple[float, float]]:
     return [(start, end) for start, end in legs]
 
 
+def _find_logs(roots: Iterable[Path]) -> tuple[set[Path], int]:
+    """Every log's real path, and how many folders could not be listed.
+
+    Config and project folders can link to one another, so a real folder is entered once.
+    """
+    paths: set[Path] = set()
+    entered: set[str] = set()
+    unlisted: set[str] = set()
+    for root in roots:
+        for folder, subfolders, files in os.walk(root, followlinks=True,
+                                                 onerror=lambda error: unlisted.add(str(error.filename))):
+            real = os.path.realpath(folder)
+            if real in entered:
+                subfolders.clear()
+                continue
+            entered.add(real)
+            paths.update(Path(os.path.realpath(os.path.join(folder, name)))
+                         for name in [*subfolders, *files] if name.endswith(".jsonl"))
+    return paths, len(unlisted)
+
+
 def measure(roots: Iterable[Path], known: set[str], *, since: float = float("-inf"), until: float = float("inf"),
             split_version: Version | None = None, split_time: float | None = None) -> Result:
-    # Config folders can link to one another; a real path is read once.
-    paths = {Path(os.path.realpath(path)) for root in roots for path in root.rglob("*.jsonl")}
-    result = Result(split=split_version is not None or split_time is not None)
+    paths, unlisted = _find_logs(roots)
+    result = Result(split=split_version is not None or split_time is not None, unreadable_files=unlisted)
     logs = []
     for path in sorted(paths, key=lambda path: (_is_agent(path), str(path))):
         try:
@@ -513,7 +538,7 @@ def render(result: Result) -> str:
                   ["代號不在本 repo（回覆或 subagent）", result.elsewhere, f"{result.elsewhere_usage.fresh:,}"],
                   ["在 --since 之前開始、之後仍有紀錄的 subagent", result.started_early, "—"],
                   ["讀不懂而略過的行", result.unreadable, "—"],
-                  ["打不開而略過的紀錄檔", result.unreadable_files, "—"]])]
+                  ["打不開而略過的紀錄檔或資料夾", result.unreadable_files, "—"]])]
     return "\n".join(lines)
 
 
