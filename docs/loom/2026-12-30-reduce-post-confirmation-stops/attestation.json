@@ -1,0 +1,144 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-reduce-post-confirmation-stops",
+  "content_digest": "eba442fa35faa7720297c3e50c602561d70b7f81",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "77ff7f9586eab74a3f505b1ba6e14dcc4dd4a5d6",
+        "ran_at": "2026-12-30T09:10:35.091940+00:00",
+        "content_digest": "eba442fa35faa7720297c3e50c602561d70b7f81"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_land_close_out.py",
+      "artifact": "loom-code/tests/test_land_close_out.py",
+      "result": "pass",
+      "command_digest": "e8b0e76fb12987745f8f66189344650dca3f85cbf78ca23f784a7cd0bba657b7"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "6d46fa99b23d71cc484fb15b19999a87b908191c",
+      "review_target_sha": "fbd9a026fbc17983f5bb9ce90f5f44646747d85f",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS — the documented withdrawal steps, run in a scratch repository, end with valid verification; the only open item is the refusal-wording nit",
+        "naming": "PASS",
+        "tests": "PASS — test_ship_close_out.py and test_capture_intent_contract.py ran at the target: 80 passed, none skipped. The other changed test files are unchanged since Round 1, when all 10 passed; I did not re-run those",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS — the changed Python adds no new external call",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/command_handlers/land.py:1037-1039",
+          "text": "nitpick (non-blocking): Unfixed, left alone on purpose. For a later section such as `## Out of scope`, or for `1. UI-1 — a → b`, the refusal says the line has no `UI-<n>` id and to number or indent it. The real fix is to move the section above UI flows or start the line with `- UI-<n>`. The refusal itself is safe.",
+          "fix": "Reword it to: 'the UI flows section has a line outside the numbered-flow shape: <line>; start it with `- UI-<n>`, indent it under its flow, or move a later section above UI flows'. Update the matching literal in test_land_close_out.py."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "6d46fa99b23d71cc484fb15b19999a87b908191c",
+      "review_target_sha": "fbd9a026fbc17983f5bb9ce90f5f44646747d85f",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS — one nit",
+        "inconsistency": "PASS — two nits; the condensed polarity sentences in ship/SKILL.md keep their direction or are carried by another procedure",
+        "incorrect-fact": "PASS — loom-code:build holds the pin command that Ship cites, and only once; the land.merge text in --list-rules now matches land.py; recounted guidance words are 79362 (no READMEs, LC_ALL=C), matching the evidence and below the evidence's base count of 79371",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS — merge-only withdrawal explicitly asks for no reconfirmation, while requirement edits still need the user's",
+        "deletion-first": "PASS — the new paragraph answers the failure reproduced in Round 1, and capture-intent now points to Ship instead of keeping a second copy"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/write-plan/references/station-summary.md:10",
+          "text": "nitpick (non-blocking): The ship row still says `merge is separate` with no exception for the recorded `automatic, then merge` answer; the same row stands in the capture-intent and write-spec copies of station-summary.md, and the ③ line in AGENTS.md names only a request to merge.",
+          "fix": "Change the cell in all three copies to `merge is separate unless the intent records automatic, then merge`, and add the ① answer to the ③ clause in AGENTS.md."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "docs/loom/2026-12-30-reduce-post-confirmation-stops/plan.md:54",
+          "text": "nitpick (non-blocking): The plan records `leave hooks/session-start unchanged` as taken, but the change edits that file, correctly, to name the second answer.",
+          "fix": "Replace the line with a note that session-start now names the recorded answer, only if another functional fix round happens."
+        },
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-design/skills/write-spec/references/ui-flows.md:27-32",
+          "text": "nitpick (non-blocking): The GUI, TUI and CLI examples show `UI-1 — …` without the leading `- ` that the grammar and the checker require, so a literal copy is refused as an unnumbered flow at `land --close-out`.",
+          "fix": "Start each quoted example with `- UI-<n> —`."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "04cdd054683dba03cba45d4f5cd6417a404b5142",
+  "tested_commit": "77ff7f9586eab74a3f505b1ba6e14dcc4dd4a5d6",
+  "reviewed_commit": "fbd9a026fbc17983f5bb9ce90f5f44646747d85f",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    }
+  ]
+}
