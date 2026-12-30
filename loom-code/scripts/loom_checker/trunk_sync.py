@@ -4,9 +4,9 @@ Compares four whole trees path by path: the fork point, the reviewed commit,
 the trunk commit and the synced head. Comparing trees, not patches, also shows
 an edit made inside the merge commit. For every path the change touched it
 computes the one text the head must hold. Release versions, read from
-changelog sections, are the only thing the sync may renumber, and only where
-both the change and the trunk moved them. Whatever cannot be decided is a reason
-to refuse.
+changelog sections, are the only thing the sync may renumber: only when the
+trunk has since released the change's number or a higher one, and only where both
+sides moved the version. Whatever cannot be decided is a reason to refuse.
 """
 from __future__ import annotations
 
@@ -180,26 +180,29 @@ def _synced_section(base: str, reviewed: str, trunk: str, head: str) -> tuple[st
     """What became of the section the change added to a changelog.
 
     None when the head is not the trunk's text plus that whole section, or when
-    the trunk has a release of that number or a higher one. The three versions of its
-    release (last one before it, as reviewed, as synced) when it is one
-    release, which may be renumbered and dated anew. Otherwise (), and the
-    section is unchanged.
+    its number does not fit: it must stay as reviewed, unless the trunk has since
+    released that number or a higher one; then it must be above every trunk
+    release. The three versions of its release (last one before it, as reviewed,
+    as synced) when it is one release, which may be dated anew. Otherwise (), and
+    the section is unchanged.
     """
-    earlier = _release_versions(base)
-    newest = max(map(_order, _release_versions(trunk)), default=[])
+    earlier, existing = _release_versions(base), _release_versions(trunk)
+    newest = max(map(_order, existing), default=[])
+    newest_added = max(map(_order, set(existing).difference(earlier)), default=[])
     for new, rest in _insertions(trunk, head):
         if not _RELEASE_HEADING.match(new.lstrip("\r\n")):
             continue
         if rest and not _RELEASE_HEADING.match(rest):
             continue
         after = _release_versions(new)
-        if min(map(_order, after)) <= newest:
-            return None
         for old, _ in _insertions(base, reviewed):
             before = _release_versions(old)
+            taken = any(_order(version) <= newest_added for version in before)
             if not earlier or len(before) != 1 or len(after) != 1:
-                if old == new:
+                if old == new and not taken:
                     return ()
+                continue
+            if _order(after[0]) <= newest if taken else after != before:
                 continue
             old_text, new_text = _without_release_dates(old), _without_release_dates(new)
             if _VERSIONS.split(old_text) == _VERSIONS.split(new_text) and all(

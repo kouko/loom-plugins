@@ -6,9 +6,9 @@ procedure.
 1. Run `"<loom-code>/scripts/loom-python" --repair sync-trunk`. When only release
    version numbers or the changelog conflict, merge the trunk yourself, taking its
    text there, and put this change's changelog section back on top. When the
-   trunk's newest release is lower than this change's, restore this change's
-   release version wherever the change set it; when it is the same or higher, move
-   the release to the next free number above it in those places. Regenerate
+   trunk has since released this change's number or a higher one, move the release
+   to the next free number above every trunk release wherever the change set it;
+   otherwise restore this change's release version in those places. Regenerate
    derived files and change nothing else, the plan and acceptance test report
    included. Any other conflict goes to `loom-code:build`, then the complete
    closing review (§1–5).

@@ -20,6 +20,7 @@ OVERLAP = "the change and the trunk both changed "
 OLD = "# Changelog\n\n## [1.0.0] — 2026-01-01 — First\n\n- Start.\n"
 THEIRS = "## [1.1.0] — 2026-01-02 — Theirs\n\n- Trunk entry.\n\n"
 OURS = "## [1.1.0] — 2026-01-02 — Ours\n\n- Since 1.1.0 the app greets.\n\n"
+LOWER = THEIRS.replace("1.1.0", "1.0.5")
 OURS_SYNCED = "## [1.2.0] — 2026-01-03 — Ours\n\n- Since 1.2.0 the app greets.\n\n"
 
 BASE = {
@@ -125,6 +126,13 @@ RECORD = f"docs/loom/{CHANGE_ID}/attestation.json"
         id="pin-that-moved-like-the-release-kept",
     ),
     pytest.param(
+        REVIEWED,
+        {**BASE, "CHANGELOG.md": OLD.replace("## [1.0.0]", LOWER + "## [1.0.0]"),
+         "plugin.json": '{"version": "1.0.5"}\n'},
+        {**REVIEWED, "CHANGELOG.md": OLD.replace("## [1.0.0]", OURS + LOWER + "## [1.0.0]")},
+        id="release-above-the-trunk-release-kept",
+    ),
+    pytest.param(
         {**BASE, "app.py": "print('new')\n"},
         {**BASE, "other.py": "a = 2\n"},
         {**BASE, "app.py": "print('new')\n", "other.py": "a = 2\n", RECORD: "{}\n"},
@@ -202,6 +210,8 @@ def test_unchanged_change_is_reusable(repo, reviewed, trunk, synced) -> None:
     pytest.param({}, {"plugin.json": '{"version-file": "V"}\n{"name": "other"}\n{"version": "1.0.0"}\n'},
                  {"plugin.json": '{"version-file": "V"}\n{"name": "other"}\n{"version": "1.2.0"}\n'},
                  [OVERLAP + "plugin.json"], id="release-put-on-another-package"),
+    pytest.param({}, {}, {"plugin.json": REVIEWED["plugin.json"]},
+                 [OVERLAP + "plugin.json"], id="version-file-left-behind-its-changelog"),
     pytest.param({"pin.txt": "dep==1.1.0\nname = old\n"}, {}, {"pin.txt": "dep==1.2.0\nname = old\n"},
                  [CONTENT + "pin.txt"], id="pin-that-moved-like-the-release-renumbered"),
     pytest.param({}, {name: BASE[name] for name in ("CHANGELOG.md", "plugin.json", "README.md", "table.md")},
