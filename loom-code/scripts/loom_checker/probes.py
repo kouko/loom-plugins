@@ -724,7 +724,28 @@ def pytest_positionals(args: list[str]) -> list[str] | None:
     return positionals
 
 
-PROBE_RUN_TIMEOUT = int(os.environ.get("LOOM_PROBE_RUN_TIMEOUT", "600"))
+DEFAULT_TEST_TIMEOUT = 600
+TEST_TIMEOUT_LINE = "- test-timeout: <seconds> — <reason> (<date>)"
+
+
+def declared_test_timeout(repo: Path) -> int:
+    """Seconds one test command may run: the repo's `test-timeout` line, or
+    the default without one. ValueError when the line is not a usable number."""
+    declared = kickoff_defaults(repo).get("test-timeout")
+    if declared is None:
+        return DEFAULT_TEST_TIMEOUT
+    # Six digits: subprocess raises OverflowError on a far larger timeout.
+    if not re.fullmatch(r"[1-9][0-9]{0,5}", declared):
+        raise ValueError(
+            f"test-timeout in docs/loom/KICKOFF-DEFAULTS.md is `{declared}`; it must be a "
+            f"whole number of seconds from 1 to 999999, written as `{TEST_TIMEOUT_LINE}`"
+        )
+    return int(declared)
+
+
+def timed_out_message(command: str, seconds: float) -> str:
+    return (f"`{command}` was stopped at the time limit of {seconds} seconds; to raise the "
+            f"limit, set `{TEST_TIMEOUT_LINE}` in docs/loom/KICKOFF-DEFAULTS.md")
 
 
 def argv_for(command: str) -> list[str]:

@@ -23,7 +23,7 @@ from loom_checker.helpers import read_text
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.probes import NO_PACKAGE_TESTS
-from loom_checker.probes import PROBE_RUN_TIMEOUT
+from loom_checker.probes import declared_test_timeout, timed_out_message
 from loom_checker.probes import argv_for
 from loom_checker.probes import check_adversarial_proportionate
 from loom_checker.probes import collected_nothing
@@ -371,6 +371,10 @@ def _input_problems(
         if (valid.package_command is None
                 or valid.package_command.strip().lower() == NO_PACKAGE_TESTS):
             yield "finalize.package-tests", f"no executable package command ({source})"
+    try:
+        declared_test_timeout(repo)
+    except ValueError as exc:
+        yield "finalize.test-timeout", str(exc)
     for item in adversarial:
         for problem in _adversarial_item_problems(repo, change_id, item, valid, planned):
             yield "finalize.adversarial", problem
@@ -656,11 +660,13 @@ def _run_command(
             completed = subprocess.run(
                 argv, cwd=str(repo), stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT, text=True, errors="replace",
-                timeout=PROBE_RUN_TIMEOUT,
+                timeout=declared_test_timeout(repo),
                 env=_pytest_probe_env(scratch) if pytest_probe else None,
             )
         except (ValueError, OSError) as exc:
             raise _NeverStarted(str(exc)) from exc
+        except subprocess.TimeoutExpired as exc:
+            return {}, timed_out_message(command, exc.timeout)
         output = completed.stdout or ""
         evidence: dict = {}
         failure = None

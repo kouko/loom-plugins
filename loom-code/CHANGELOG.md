@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.141.0] — 2026-12-30 — A project can set how long its test suite may run
+
+- A project can write `- test-timeout: <seconds> — <reason> (<date>)` in `docs/loom/KICKOFF-DEFAULTS.md` to set how long one test command may run. It applies to the complete suite in `package-tests` and `finalize-review`, and to each adversarial program. Without the line the limit stays 600 seconds.
+- When a test command is stopped at the limit, the message now names the limit and the line to write. Before, it only said the command timed out.
+- A value that is not a whole number from 1 to 999999 stops the run before any test starts, with the correct form in the message.
+- **Removed:** the undocumented environment variable `LOOM_PROBE_RUN_TIMEOUT` no longer has any effect. If you use it to raise the limit, write the line above instead, or the limit goes back to 600 seconds.
+
 ## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
 
 - When an Acceptance line covers many items of the same kind and `loom-design` is not installed, the intent `write-plan` asks you to confirm now says what a program checks on every item and how many items are sampled for judgement. Lines about money, deleting or rewriting existing data, or permissions are never sampled.
