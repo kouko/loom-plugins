@@ -5,7 +5,8 @@ the trunk commit and the synced head. Comparing trees, not patches, also shows
 an edit made inside the merge commit. For every path the change touched it
 computes the one text the head must hold. Release versions, read from
 changelog sections, are the only thing the sync may renumber, and only where
-the change itself moved them. Whatever cannot be decided is a reason to refuse.
+both the change and the trunk moved them. Whatever cannot be decided is a reason
+to refuse.
 """
 from __future__ import annotations
 
@@ -266,8 +267,7 @@ def _synced_text(
     side's text, with the versions of both sides on the lines it shares with
     the base; its other lines stay as that side wrote them.
     """
-    moved = {own for (_, own), synced in releases.items() if synced != own}
-    if trunk == base and moved.isdisjoint(_VERSIONS.findall(reviewed)):
+    if trunk == base:
         return reviewed
     old, ours, theirs = (text.splitlines(keepends=True) for text in (base, reviewed, trunk))
     old_masks, our_masks, their_masks = (
@@ -290,7 +290,7 @@ def _synced_text(
         if {our_line, their_line} != {line} and not _in_place(number, synced_lines):
             return None
         versions = [
-            _synced_version(*sides, releases, trunk_releases, trunk != base)
+            _synced_version(*sides, releases, trunk_releases)
             for sides in zip(*map(_VERSIONS.findall, (line, our_line, their_line)))
         ]
         if None in versions:
@@ -336,14 +336,17 @@ def _in_place(number: int, lines: dict[int, int]) -> bool:
 
 
 def _synced_version(
-    old: str, ours: str, theirs: str, releases: _Releases, trunk_releases: set[str], shared: bool
+    old: str, ours: str, theirs: str, releases: _Releases, trunk_releases: set[str]
 ) -> str | None:
-    """The version one place must hold, or None when both sides really changed the file.
+    """The version one place must hold in a file the trunk changed too.
 
-    `shared` tells that the trunk changed the file too; then only releases may differ.
+    None when either side moved it to anything but a release. A place the trunk
+    left alone keeps the change's version: another package may have moved by the
+    same step as the release.
     """
     if theirs != old and theirs not in trunk_releases:
         return None
     if ours == old:
         return theirs
-    return releases.get((old, ours), None if shared else ours)
+    synced = releases.get((old, ours))
+    return ours if synced and theirs == old else synced

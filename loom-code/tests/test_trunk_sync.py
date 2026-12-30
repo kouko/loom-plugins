@@ -34,6 +34,7 @@ BASE = {
     "setup.cfg": "yaml==1.1.0\nname = old\n",
     "changelog.py": "a = 1\nb = 2\n",
     "lint/CHANGELOG.md": "## [5.0.0] — 2026-01-01 — Lint\n",
+    "pin.txt": "dep==1.0.0\nname = old\n",
 }
 REVIEWED = {
     **BASE,
@@ -66,6 +67,7 @@ SYNCED = {
     "setup.cfg": REVIEWED["setup.cfg"],
     "changelog.py": BASE["changelog.py"],
     "lint/CHANGELOG.md": TRUNK["lint/CHANGELOG.md"],
+    "pin.txt": BASE["pin.txt"],
 }
 
 
@@ -116,6 +118,12 @@ RECORD = f"docs/loom/{CHANGE_ID}/attestation.json"
 
 @pytest.mark.parametrize("reviewed, trunk, synced", [
     pytest.param(REVIEWED, TRUNK, SYNCED, id="renumbered-release-kept"),
+    pytest.param(
+        {**REVIEWED, "pin.txt": "dep==1.1.0\nname = old\n"},
+        {**TRUNK, "pin.txt": "dep==1.0.0\nname = new\n"},
+        {**SYNCED, "pin.txt": "dep==1.1.0\nname = new\n"},
+        id="pin-that-moved-like-the-release-kept",
+    ),
     pytest.param(
         {**BASE, "app.py": "print('new')\n"},
         {**BASE, "other.py": "a = 2\n"},
@@ -194,6 +202,8 @@ def test_unchanged_change_is_reusable(repo, reviewed, trunk, synced) -> None:
     pytest.param({}, {"plugin.json": '{"version-file": "V"}\n{"name": "other"}\n{"version": "1.0.0"}\n'},
                  {"plugin.json": '{"version-file": "V"}\n{"name": "other"}\n{"version": "1.2.0"}\n'},
                  [OVERLAP + "plugin.json"], id="release-put-on-another-package"),
+    pytest.param({"pin.txt": "dep==1.1.0\nname = old\n"}, {}, {"pin.txt": "dep==1.2.0\nname = old\n"},
+                 [CONTENT + "pin.txt"], id="pin-that-moved-like-the-release-renumbered"),
 ])
 def test_other_difference_is_refused(repo, reviewed, trunk, synced, expected) -> None:
     result = problems(
