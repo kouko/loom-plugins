@@ -124,3 +124,50 @@ the version limit in the program's description.
 
 The eight Acceptance lines were compared by script with the intent and are
 verbatim in the report and in this file.
+
+## Re-run on 2026-12-30, at d55fa25
+
+A new clean clone. The fix follows linked log folders, counts folders that cannot
+be listed, prints only the three loom plugins' and built-in agent types, and
+rewords the program's description and `measurement.md`. The change's own test
+file gave `46 passed`.
+
+- 1: re-tested — set H gave the same output as the one checked by hand, except for the renamed label `打不開而略過的紀錄檔或資料夾`.
+- 2: carried over — the fix does not touch reading replies, adding up tokens or choosing the change; the unchanged set H output covers both parts again.
+- 3: re-tested — set H was read directly; through two links to the same folder plus a link back to the parent; through a linked root; through all three roots at once; as a real folder with a link beside it; and with only the subagent folder linked. Every output was byte-identical to the direct one, and a repeat run too. The previous revision found no change at all in the folder that holds only links.
+- 4: re-tested — all before/after cases gave output identical to 7dafa15. The new wording of `measurement.md` was read against the raw output: the tables are unchanged; "leaves A's top five rows and total unchanged" holds, with 26 names grouped as before; "A was not measured again with them" matches the raw output, which carries the older label; the unattributed records are now described by examples and the text says the program does not break them down, which is true. It does not say whether B was measured again (finding 3 below). Computer B remains unchecked.
+- 5: re-tested — part of the same cases, identical to 7dafa15.
+- 6: re-tested — eleven unrecognised agents merged into one row of 11 runs, 11.0 min and 10,522 tokens, equal to the hand-worked sum, ranked above 1,202, 1,102 and 6.
+- 7: re-tested — with file permissions enforced, set H plus two folders that cannot be listed and one log that cannot be opened: unattributed 2, foreign id 1 (the other one is in the log that cannot be opened), unreadable lines 4. The last count was 5, where 4 is right, because one of the locked folders also had a link to it. In isolation: a locked folder counts 1, the same folder given twice as a root counts 1, with a link beside it 2, and a link to a missing folder 0. The version counts are as before. The three kinds of record that the row names were all counted correctly.
+- 8: re-tested — the eight types of the previous re-run plus `loom-zebraproject:check`, `loom-codex:zebra` and `loom-code-zebra:implementer`, all on a known change: all printed as `其他 agent`. A search of the outputs for every marker word and path found nothing. The digests of the logs and of the linked folder were unchanged, and the audit hook recorded no write, network or process event. The lines added to the repository hold no private text.
+
+The limit about `loom-<name>` types noted at 7dafa15 no longer exists.
+
+Findings at d55fa25, all nits:
+
+1. A folder that cannot be listed is counted once more for each link that leads to it.
+2. A link to a missing folder is skipped without being counted.
+3. `measurement.md` says that A was not measured again with the later revisions, but not whether B was.
+
+## Re-run on 2026-12-30, at 0f82ae2
+
+A new clean clone. The fix leaves out main-agent gaps that end with injected text
+unless a tool call or an unfinished result comes right before, counts a folder
+that cannot be listed once, and rewords two places. The merge of the main branch
+changed none of this change's files. The change's own test file gave `46 passed`.
+
+- 1: re-tested — set H gave the same bytes as at d55fa25. A new hand-written session with waits after a compaction summary, after an interruption and after a finished turn (60 minutes each), and with work during a running tool, a compaction in mid-turn and a background-task notification, gave 58.0 main-agent minutes, the hand-worked total; d55fa25 gave 178.0. Injected text during a running tool: 24.0 minutes, as expected. A second injected text during the same tool: 19.0 where 24 is right (finding 1 below).
+- 2: carried over — the fix does not touch reading token counts or choosing the change; the unchanged set H output covers both parts again.
+- 3: re-tested — four of the linked-folder layouts of the previous re-run again gave output byte-identical to the direct one.
+- 4: re-tested — all before/after cases gave output identical to d55fa25. The tables in `measurement.md` are unchanged. Its new sentences were read: that A's main-agent minutes may be too high agrees with the change in the rule; that B was measured again at d55fa25 with the same figures cannot be checked by the tester.
+- 5: re-tested — part of the same cases, identical to d55fa25.
+- 6: re-tested — the ranking of the row 8 set is identical to d55fa25.
+- 7: re-tested — with file permissions enforced, a locked folder counts 1 alone, 1 with a link beside it and 1 when given twice as a root. The mixed set now gives 4, the right number, with unattributed 2, foreign id 1 and unreadable lines 4 as before.
+- 8: re-tested — the eleven types that must not appear are again all grouped, with output identical to d55fa25. No marker word or path was found, the logs' digest was unchanged, and the audit hook recorded no write, network or process event. The lines added to the repository hold no private text.
+
+The three findings at d55fa25 are closed: 1 and 3 by the fix, 2 by stating it in
+the program's description.
+
+Finding at 0f82ae2, a nit:
+
+1. When two injected texts arrive in a row while a tool is running, the time between them is left out of the main-agent time, because only the record right before is looked at. The program's description states that rule. In the container sample this happened 3 times, 18.7 seconds in all.
