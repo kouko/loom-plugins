@@ -1,6 +1,6 @@
 """facets.py — ~/.claude/usage-data/facets/*.json adapter → joined Event[].
 
-External surface (memory project_external_surface_grounding_discipline.md):
+External surface:
 Claude Code's `/insights` slash command (released Feb 2026 by Anthropic's
 Thariq Shihipar) emits per-session pre-classified data to
 `~/.claude/usage-data/facets/<session_id>.json`. This is an
@@ -26,12 +26,8 @@ fixtures on 2026-05-22 (~1.0 MB total) — all 49 files share the same
       "brief_summary": str
     }
 
-Deviation status (T3 ingest of 5 real fixtures 2026-05-22): **none observed**.
-All 11 keys present and shape matches the research-memo spec verbatim. The
-parser still tolerates missing keys (older `/insights` versions or future
+The parser still tolerates missing keys (older `/insights` versions or future
 schema additions) via FacetRecord field defaults — see _from_dict.
-
-Per Plan Part 1 §Task 3.
 """
 
 from __future__ import annotations

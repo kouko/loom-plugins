@@ -1,0 +1,129 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-29-match-markdown-comments-and-reviewer-defaults",
+  "content_digest": "c7e2ca58b51ca5e9153e92811ddc50487e1afa79",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "84548e1c42484cf5441ce404a0b7aad314fa9866",
+        "ran_at": "2026-12-30T05:58:22.526889+00:00",
+        "content_digest": "c7e2ca58b51ca5e9153e92811ddc50487e1afa79"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_loom_attestation.py",
+      "artifact": "loom-code/tests/test_loom_attestation.py",
+      "result": "pass",
+      "command_digest": "d5d6c9bd87b33657a7dbf8779040248a2036a0c5d1b1944834872259e7b2019b"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "merge-reviewer-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "6a7385ddd3a7c14a0e602d094736f4d94e81aa8d",
+      "review_target_sha": "84548e1c42484cf5441ce404a0b7aad314fa9866",
+      "dimension_scores": {
+        "security": "PASS — no new command, network or deserialization surface; the repository setting is matched against fixed names and echoed through repr. A 5,000-opener line plus a 3,000-run backtick line parsed in 0.35 s.",
+        "architecture": "PASS — one reader of the project default (default_outside_family) serves both the planning check and the reviewer count; comment handling stays in the single line reader.",
+        "correctness": "PASS — direct calls to the comment and default readers gave the intent's results for mid-sentence, list, table, line-start, HTML-tag and autolink openers, and for agy, dash and hyphen reasons, dates, wrong case and unknown names. The early confirmation check calls the same function as the final one.",
+        "naming": "PASS",
+        "tests": "PASS — all changed test files run at the target: 424 passed, no skips reported. New prose pins use affirmative checks with negated self-tests; behaviour tests go through reviewer-count, standing, finalize-review and the body validator.",
+        "refactoring": "PASS — the confirmation subject and the pin reader each have one definition; the comment tokenizer is smaller than before.",
+        "cross-task-coherence": "PASS — the text #297 rewrote in acceptance, fixes and the report template keeps both section titles that result-message.md cites, and states no order that contradicts fix.md or integration.md. acceptance.md's Decide table ignores the new intake.intent-version block, but reviewer-dispatch.md still refuses dispatch until --check exits 0. One nit below.",
+        "external-surface-grounding": "PASS — no new external API, SDK or CLI flag; the git log formats keep their existing citations.",
+        "principles-conformance": "PASS — the checks recompute from committed content and ship with regression tests. Asking which reviewer was meant when the setting is unclear is a settled user decision of 2026-12-30.",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — the limit on following HTML blocks across lines is stated in the code and the changelog, with its upgrade path (a Markdown parser) in the code.",
+        "deletion-first": "PASS — the added helpers have two or more callers or carry real parsing; no new flag, setting or rule id."
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-code/skills/ship/references/result-message.md:83-84",
+          "text": "nitpick (non-blocking): the rule lists each untested item 'with the reason the report gives', but the report template's bullet is '<what the code does> — no automated test runs it.' and has no field for a reason. The item is still listed correctly.",
+          "fix": "Drop ', each with the reason the report gives' (and that phrase in test_ship_station_text.py), or write ', with its reason when the report gives one'."
+        }
+      ]
+    },
+    {
+      "reviewer": "merge-reviewer-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "6a7385ddd3a7c14a0e602d094736f4d94e81aa8d",
+      "review_target_sha": "84548e1c42484cf5441ce404a0b7aad314fa9866",
+      "dimension_scores": {
+        "omission": "PASS — each new instruction gives its trigger, action and recovery; one nit on the CHANGELOG",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — the edited rules agree with the acceptance.md, fixes.md, acceptance-test-report.md, acceptance-tester.md and confirm-intent.md that #297 rewrote: both section titles match word for word, the confirmation subject and pin command are identical, and no rule states the reverse rerun/attack order; one nit",
+        "incorrect-fact": "PASS — ran default_outside_family on 14 values and the results match the CHANGELOG and second-vendor-record.md; all READMEs read 3.141.0; the changed test files passed (424 passed)",
+        "missing-population": "PASS — the changed rules and CHANGELOG entry state no measured number without its scope",
+        "user-judgment-leak": "PASS — the only new question asks which outside vendor the user meant, which is a preference and an authorization; the user settled this exception on 2026-12-30",
+        "deletion-first": "PASS — each added paragraph closes a failure named in the intent, and no smaller shape does the same job"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/ship/references/result-message.md :: every item under \"Changed code that no test runs\", each with the reason the",
+          "text": "nitpick (non-blocking): the message must give each untested item with \"the reason the report gives\", but the report template only asks for \"<what the code does> — no automated test runs it.\", so there is normally no reason to copy. The item is still listed correctly.",
+          "fix": "Replace \"each with the reason the report gives\" with \"each with what the code does, as the report says\", and update the matching phrase in test_before_merging_lists_untested_code_and_older_problems."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/CHANGELOG.md :: is refused at planning and again when reviewers are counted, with the values you can use.",
+          "text": "suggestion (non-blocking): the 3.141.0 entry does not say that the agent stops and asks which reviewer was meant when the setting is unclear, although this is a visible new stop the user accepted on 2026-12-30.",
+          "fix": "Add after that sentence: \"If the reviewer you meant is unclear, as with `gpt` or an empty value, the agent asks you which one.\""
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "cc7b3aec7cdb912a1b4e2477becc403f9ea993ed",
+  "tested_commit": "792211584",
+  "reviewed_commit": "84548e1c42484cf5441ce404a0b7aad314fa9866",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-28-align-agent-instructions",
+  "content_digest": "a0e1f071aa6ac573accb99b6416f3d1ce1f5ab17",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "878cafc15f1ab58473a63ebf0817d526cb66d903",
+        "ran_at": "2026-12-30T06:16:52.378086+00:00",
+        "content_digest": "a0e1f071aa6ac573accb99b6416f3d1ce1f5ab17"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Attacks on the asking rule, role paths, dead-link check and skill-retro sizing found only two nits: a citation form no role uses today and a narrow margin in an approximate prose limit; neither is a behaviour defect that earns a case. Both were fixed afterwards."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "merge-reviewer-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "73dcfbfc94463db62dcbf2ebb8a350629cf156ce",
+      "review_target_sha": "7b0a0da5f51036f0f60b3d11df7aee94738d1442",
+      "dimension_scores": {
+        "security": "PASS — both fail-closed privacy conditions still map to BLOCK; privacy-scan.py changes comments only; the reviewer's no-write rule is tightened and no secret or new input path is added",
+        "architecture": "PASS — the plugin root is defined in each role file, and the role-path check is one internal function behind the existing find_broken_crossrefs entry",
+        "correctness": "PASS — all changed test files pass (306 passed, none skipped); both live checkers and the manifest sync check exit 0; the remerge diff shows neither side lost a rule in acceptance-tester.md or lenses.md",
+        "naming": "PASS — estimate_tokens, CHARS_PER_TOKEN and _missing_role_plugin_files say what they are",
+        "tests": "PASS — in a throwaway copy, reversing 'never' in the acceptance-tester edit rule and removing its root mapping each failed exactly the test that names that behaviour, so the relaxed regex still detects both",
+        "refactoring": "PASS — no duplication that meets the extraction threshold",
+        "cross-task-coherence": "PASS — hook, READMEs and changelogs state the same three ask cases; build and write-plan list the same parallel exceptions; versions 3.142.0, 2.43.1 and 5.49.0 agree and main's changelog entries are all retained",
+        "external-surface-grounding": "PASS — the official models page gives claude-sonnet-5-6, $2 / input MTok and 2.5M characters per 1M tokens; the official plugins reference says ${CLAUDE_PLUGIN_ROOT} is substituted anywhere in an agent's Markdown body",
+        "principles-conformance": "PASS — the added ask cases concern outcomes, visible behaviour and authorization, are put as consequences, and never require reading code",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — the LOOM-SIMPLIFY note in privacy-scan.py keeps its ceiling and upgrade path; the token ratio is labelled approximate",
+        "deletion-first": "PASS — the new text answers failures the intent records, no unrequested behaviour was found, and obsolete history, citations and the last debt-list entry are removed"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "merge-reviewer-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "73dcfbfc94463db62dcbf2ebb8a350629cf156ce",
+      "review_target_sha": "7b0a0da5f51036f0f60b3d11df7aee94738d1442",
+      "dimension_scores": {
+        "omission": "PASS — each role defines every plugin prefix it cites; `<loom-code>` in both recovery references is defined by the SKILL.md that routes to them",
+        "ambiguity": "PASS — one nit; the asking rule has one live reading",
+        "inconsistency": "PASS — #295's instruction to ask when the second-vendor setting is unclear (write-plan SKILL.md:79-82) falls under 'the station you are in tells you to ask'; second-vendor-fixed.md's 'adds no question' covers only a recognised CLI. The reviewer read-only rule, the edit-tool rule in the other three roles (including main's rewritten acceptance-tester) and both parallel-dispatch lists agree. Both fail-closed privacy conditions keep their direction",
+        "incorrect-fact": "PASS — the official models page confirms claude-sonnet-5-6, $2/MTok input, a 1M window and 1M tokens as roughly 2.5M Unicode characters; the release versions and changelog claims match the tree",
+        "missing-population": "PASS — the 960K-token and 2.4M-character limits name their unit, ratio and window; no new unscoped measurement",
+        "user-judgment-leak": "PASS — questions are limited to outcome, authorization or station-required cases, phrased as consequences; a premise change is the only added reason to reopen a confirmed choice",
+        "deletion-first": "PASS — the added role paragraphs answer the observed 2026-12-28 role-load failure; the other text edits mostly replace or remove prose, and DEBT_LIST is now empty"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/agents/reviewer.md:16-19",
+          "text": "nitpick (non-blocking): On Claude Code, an agent told to read this role file by path sees the literal `${CLAUDE_PLUGIN_ROOT}`, because substitution happens only when the host loads the role. The fallback is worded for 'any other host', so this case is not named, though the reader can still infer the root from the file's location. The other three role files share the wording.",
+          "fix": "In all four role files, change 'on any other host it is' to 'on any other host, or when the variable appears unsubstituted, it is'."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "48d90f75a3fe2485eff87b0e589b4a032ee869aa",
+  "tested_commit": "878cafc1",
+  "reviewed_commit": "02463a538744287bf921a790da34a38af8a4c7de",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}

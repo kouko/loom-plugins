@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.141.0] — 2026-12-30 — Fewer stops after you confirm the requirements
+## [3.143.0] — 2026-12-30 — Fewer stops after you confirm the requirements
 
 - You are no longer asked what to do when adversarial test cases make the total number of test lines grow. Duplicate or dead tests are still removed first; when there are none, the new tests stay, work continues, and the PR says how many lines were added and why.
 - You are no longer asked to allow a sixth adversarial program. The checker always refused more than five, so your yes had no effect. The limit of five is unchanged in this release and will be discussed later; useful cases left out are reported.
@@ -11,6 +11,27 @@
 - A merge you agreed to in advance no longer stops just because the spec has UI flows. It goes ahead when every flow is numbered and recorded as `works`; otherwise `land --close-out` refuses and names the flow that did not pass or was not recorded, or says that a flow has no id. The other reasons to stop are unchanged, such as an Acceptance line that has not passed or an effect on your existing data.
 - Known limit: a spec whose flows have no `UI-<n>` ids, such as one written before this release, still stops the merge and asks you.
 - Known limit: an older installed `loom-code` does not accept the new `publication` value or an attestation that records UI flows. Update `loom-code` wherever you work on such a change.
+
+## [3.142.0] — 2026-12-30 — The agent asks when a decision is yours, not a fixed number of times
+
+- The session instructions and READMEs no longer say you are asked exactly three times. The three planned decision points are unchanged: confirming the intent, confirming visible behaviour for a product change with a spec, and accepting the result.
+- Outside those points, the agent asks only in three cases: a choice that changes your outcome, visible behaviour or a confirmed requirement is still open, or new facts would replace one already made, even one you confirmed earlier; an action needs authorization you have not given, including to weaken a safeguard; or the current station's procedure says to ask. Before, an agent holding to the count could keep or replace an old decision without asking. It still decides everything else itself and records the reason.
+- The four role files (implementer, reviewer, adversary, acceptance tester) now say where the plugin is installed. Before, a role working in another repository could not find the plugin files its instructions cite. Claude Code fills in the path when it loads the role. Other hosts use the root they are given or the folder above `agents/`; that has not been tested.
+- The reviewer is now told only to read and search, and to change no file by any means. Before, it was told both not to edit and which edit tool to use. The test runs its lenses allow are unchanged.
+- The dead-link check now also reports a missing plugin file that a role cites when the file is not Markdown, such as `contract/manifest.yaml`. Before, it checked only `.md` paths.
+- `build` and `write-plan` now list the same exceptions to parallel dispatch: `build` also keeps mirrored code and docs sequential. Independent tasks still run in parallel by default.
+- The intent guidance in `write-plan` no longer recommends writing the intent by hand next to the rule that you never hand-write it. The agent writes it from your answers.
+- The list of files still allowed to cite this repository's own records is now empty, so any such citation fails the check.
+
+## [3.141.0] — 2026-12-30 — Comments are read as Markdown shows them, and a mistyped outside reviewer is refused
+
+- A `<!--` in the middle of a sentence, in a list item or in a table no longer hides the headings below it from the checker, with or without backticks. Before, a correct PR body could be refused and an outside reviewer chosen in the plan ignored without notice. Only a line that starts with `<!--` or another HTML tag can leave a comment open, and headings inside that comment still do not count. The limit noted in 3.138.0, about a tag, a placeholder or a comment earlier on the same line, now applies only when the line starts with one.
+- Known limit: the checker still does not follow HTML blocks across lines. On a later line of such a block that does not itself start with a tag, a `<!--` hides nothing after it, so text that GitHub hides there counts.
+- `agy` now selects an outside reviewer from Google, the same as `google` or `gemini`, both in the project default and in the record for one change. If the review then comes from a model that is not Google's, the change cannot be closed.
+- A `second-vendor` project default in `docs/loom/KICKOFF-DEFAULTS.md` that the checker does not know is refused at planning and again when reviewers are counted, with the values you can use. This applies even when the change makes its own selection. Before, it was silently treated as no selection. `suggest`, `ask` and the known names, all in lower case, still work, and the reason after the value may follow a dash or a hyphen. When the file has several `second-vendor` lines that are not indented, each is checked and the first that names a reviewer is used.
+- The message that asks you to accept the merge lists changed code that no test runs, and up to three of the most important problems that were there before the change, with a count of the rest. If you accepted the merge in advance, the final report after the merge lists them instead. Nothing is written when there are none, and no new question is added.
+- When you add a requirement during Build and confirm it, the rules now require the updated intent to be committed on its own with the subject `docs(loom): intent <change-id> confirmed`. `finalize-review --check` refuses when that confirmation is missing, before reviewers are dispatched, and says how to record it. Before, it was refused only after the whole review had run.
+- After a fix, both Build rules now give the same order: re-run the existing adversarial cases first, then attack the fix.
 
 ## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
 

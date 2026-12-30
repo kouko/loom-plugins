@@ -3,9 +3,7 @@ the protocol-versus-record exemption rule this checker enforces.
 
 The three pass/fail cases below are built entirely on fixtures under
 `tmp_path`, never against the live tree — asserting against the live tree
-would measure the repo's current state instead of the checker's logic
-(plan `docs/loom/plans/2026-08-22-contracts-cite-only-what-ships.md` Task 1
-Acceptance).
+would measure the repo's current state instead of the checker's logic.
 """
 from __future__ import annotations
 

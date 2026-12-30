@@ -42,8 +42,7 @@ page gave the answer away.
 ### What gates
 
 Not every finding blocks. The split follows what the reader would *do*
-with the belief, and it is the same shape as `docs-review`'s
-instruction/evidence classes:
+with the belief:
 
 | Finding | Gates? |
 |---|---|
@@ -99,11 +98,7 @@ says it did not, which is the same class of lie in the other direction.
 
 ### The fix cycle, and where it stops
 
-Adapted from `loom-code:requesting-docs-review`, which faced the same
-problem: prose has no test to terminate on.
-
-(Note 2026-11-21: `loom-code:requesting-docs-review` is now the docs
-lens of `loom-code:closing-review`.)
+Prose has no test to terminate on, so the fix cycle is bounded instead:
 
 - **Rounds 1–3 are the only full check.** No round cap, no re-sampling.
   Nothing gating → done.
@@ -125,7 +120,7 @@ lens of `loom-code:closing-review`.)
   measured rounds never reached zero findings; a round that raises
   nothing is evidence about that sampling, not about the page.
 
-Fixing is allowed here, unlike in docs-review, because the page is
+Fixing is allowed here, unlike in a docs review, because the page is
 generated rather than authored. The obligation that survives is
 disclosure: **report what the check found even when you fixed it.**
 

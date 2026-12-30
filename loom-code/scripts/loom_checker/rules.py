@@ -149,7 +149,8 @@ RULES: list[tuple[str, str]] = [
     ),
     (
         "standing.second-vendor-valid",
-        "KICKOFF-DEFAULTS rejects the removed `second-vendor: none` value with explicit "
+        "A KICKOFF-DEFAULTS `second-vendor` value is `suggest`, `ask` or a known reviewer name; "
+        "any other is rejected with the usable values, and the removed `none` with explicit "
         "migration guidance to use the non-blocking `suggest` mode.",
     ),
     (

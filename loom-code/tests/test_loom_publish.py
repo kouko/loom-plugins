@@ -537,9 +537,8 @@ def test_contextual_body_gate_ignores_headings_inside_html_comments() -> None:
 
 
 @pytest.mark.parametrize("opening", [
-    r"An escaped \` leaves <!-- a comment \` open",
-    "Unequal `` runs <!-- leave a comment ` open",
-    "After `code` <!-- a comment opens before `more`",
+    "<!-- a comment opens at the line start",
+    "   <!-- a comment opens after three spaces",
     "<!-- x --> `<!--`",
     "<summary>HTML reads `<!--` as a comment</summary>",
     "~~~text `tilde` fence",
@@ -561,6 +560,14 @@ def test_headings_in_comment_or_fence_ignored(opening: str) -> None:
     "A real fence follows.\n\n```html <!--\nx\n```",
     "<!-- note -->``` after a comment opens no fence",
     "<!-- note -->## Scope after a comment is no heading",
+    r"An escaped \` leaves <!-- an opener \` as text",
+    "Unequal `` runs <!-- leave an opener ` as text",
+    "After `code` <!-- an opener before `more` is text",
+    "A plain sentence keeps <!-- an opener as text",
+    "- A list item keeps <!-- an opener as text",
+    "| Marker | Use |\n| --- | --- |\n| <!-- | opens a comment |",
+    "Indented code follows.\n\n    <!-- four spaces",
+    "<!-- note\nends --> before <!-- an opener on its last line",
 ])
 def test_headings_after_inline_marker_read(inline: str) -> None:
     body = contextual_body(overrides={"Implementation": inline})

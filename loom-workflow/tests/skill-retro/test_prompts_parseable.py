@@ -3,8 +3,8 @@
 Per loom-workflow/skills/skill-retro Plan Part 2 §Task 6.
 
 The two prompt files at agents/prompt-{failure,success}-analysis.md are
-bundled subagent prompts the v0.1 Stage 3 orchestrator dispatches via
-``loom-code:dispatching-parallel-agents``. The files are markdown with
+bundled subagent prompts the Stage 3 orchestrator dispatches in parallel,
+one subagent per trajectory. The files are markdown with
 YAML frontmatter (``role / model / input_contract / output_contract /
 hard_constraints``) plus a 4-step body that mirrors Trace2Skill's
 ``analysis/error_analysis_system_llm.txt`` and
@@ -20,7 +20,7 @@ This test is a STRUCTURAL guard, not a content review. It asserts:
 - Success-side carries the Lean Solution Path section and a dead-end
   stripping marker.
 - Both carry the no-memory-citation rule in frontmatter hard_constraints.
-- Both reference Sonnet 4.6 as the dispatch model (v0.4 swap from prior Haiku-locked model; see v0.4 brief Q-v0.4-1).
+- Both reference Sonnet 5.6 as the dispatch model.
 
 Why intent-grounded (Rule 9): if the Trace2Skill constraints stop being
 encoded in our prompts, the v0.1 Stage 3 subagents lose their
@@ -48,8 +48,8 @@ FAILURE_PATH = AGENTS_DIR / "prompt-failure-analysis.md"
 SUCCESS_PATH = AGENTS_DIR / "prompt-success-analysis.md"
 ADVISORY_PATH = AGENTS_DIR / "prompt-advisory-analyst.md"
 
-# Canonical subagent model ID expected in frontmatter (v0.4: Sonnet 4.6 1M-context).
-EXPECTED_MODEL = "claude-sonnet-4-6"
+# Canonical subagent model ID expected in frontmatter (Sonnet 5.6, 1M context).
+EXPECTED_MODEL = "claude-sonnet-5-6"
 
 # Required frontmatter keys per Plan T6 §Implementation notes.
 REQUIRED_FRONTMATTER_KEYS = {

@@ -45,8 +45,7 @@ Two assertion classes back the snapshot:
 1. **Structural** — top_skills carries ``loom-code:brainstorming``
    with all 3 sessions present and at least one high-friction session;
    subagent_payload references real ``agents/prompt-{failure,success}-
-   analysis.md`` paths and the locked SUBAGENT_MODEL_ID literal
-   (v0.4 swap from prior Haiku-locked model; see v0.4 brief Q-v0.4-1).
+   analysis.md`` paths and the locked SUBAGENT_MODEL_ID literal.
 2. **Snapshot hash** — sha256 over the stable subset (sorted (skill,
    friction_level) tuples + sorted prompt_paths + models). Run-id and
    timestamp are excluded so the test stays deterministic.
@@ -344,7 +343,7 @@ def _session1_facet_json() -> str:
 # update: run the test, copy the ``actual`` value from the failure
 # message into here.
 EXPECTED_SNAPSHOT_HASH = (
-    "bcde6a2e45d0e866f2670f95cdc1a6f7b2bcab9f7b88c299c4f9309fd6fe6395"
+    "96a8c54e9ad64ca2ebe73f28d60a3d3f3979937707f489bcec2102f154f1675a"
 )
 
 
@@ -553,9 +552,9 @@ def test_e2e_pipeline_produces_correct_payload(tmp_path: Path) -> None:
     # subagent_payload — locked model literal + real prompt paths.
     assert payload["subagent_payload"], "subagent_payload must be non-empty"
     for entry in payload["subagent_payload"]:
-        assert entry["model"] == "claude-sonnet-4-6", (
+        assert entry["model"] == "claude-sonnet-5-6", (
             f"unexpected model literal {entry['model']!r}; "
-            "expected claude-sonnet-4-6"
+            "expected claude-sonnet-5-6"
         )
         assert entry["prompt_path"] in (
             "agents/prompt-failure-analysis.md",
