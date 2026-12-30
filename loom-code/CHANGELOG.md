@@ -4,7 +4,7 @@
 
 - `write-plan` and `ship`: confirming the intent or a spec `write-plan` wrote itself, and accepting the result, now use the host's question tool when it is available. The question itself states what is being decided and what yes leads to.
 - A product spec `write-plan` wrote itself is confirmed as in `write-spec`: the message is sent first, and the question names each operation with what you will see, its error cases included.
-- `ship`: when the agent asks through the question tool whether to merge, your answer counts as your own message. Before, the rules could treat it as tool output and ask again.
+- `ship`: when the agent asks through the question tool whether to merge, your answer counts as your own message; a question you skipped or that timed out is not an answer. Before, the rules could treat it as tool output and ask again.
 - When the tool is not available, the message ends with the question as before.
 
 ## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
