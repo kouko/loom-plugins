@@ -86,6 +86,13 @@ def stale(repo: Path) -> None:
     verified.write(repo, "tool.py", "print('changed after review')\n")
 
 
+def crlf_blob(repo: Path) -> None:
+    """The committed intent holds CRLF; with autocrlf, git still calls the checkout clean."""
+    change(verdicts=("works",), constraints="Keep it.\r")(repo)
+    git(repo, "config", "core.autocrlf", "true")
+    assert git(repo, "status", "--porcelain", "docs/loom/intent/change.md") == ""
+
+
 def close_out(tmp_path: Path, monkeypatch, prepare):
     return invoke(tmp_path, monkeypatch, "--accepted-by", "kouko", "--close-out",
                   prepare=prepare)[:4]
@@ -99,6 +106,7 @@ def close_out(tmp_path: Path, monkeypatch, prepare):
     pytest.param(change(risks=SKIP), id="skip-in-plan"),
     pytest.param(change(constraints=SKIP), id="skip-in-intent"),
     pytest.param(change(code=False), id="narrow-change"),
+    pytest.param(crlf_blob, id="crlf-intent-with-autocrlf"),
     # A7 positive: close_out_merges_when_every_flow_works
     *[pytest.param(change(verdicts=("works",), spec=spec, flows=("works", "works")),
                    id=f"flows-{name}")
