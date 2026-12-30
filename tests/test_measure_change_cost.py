@@ -308,7 +308,7 @@ IN_REPO = "/h/loom-plugins/loom-code/skills/ship/SKILL.md"
     ("Bash", {"command": f"cat '{INSTALLED.format('ship')}' | head -50"}, "ship"),
     ("Read", {"file_path": IN_REPO}, "build"),
     ("Bash", {"command": f"cat {INSTALLED.format('ship')} {INSTALLED.format('maintain')}"}, "build"),
-    ("Bash", {"command": f"diff {IN_REPO} {INSTALLED.format('ship')}"}, "build"),
+    ("Bash", {"command": f"cat {INSTALLED.format('maintain')} loom-code/skills/ship/SKILL.md {IN_REPO}"}, "maintain"),
 ])
 def test_opening_one_installed_skill_file_enters_its_station(tmp_path: Path, tool, tool_input, stage: str) -> None:
     building = {"attributionSkill": "loom-code:build"}  # stays on later replies, because no skill was invoked

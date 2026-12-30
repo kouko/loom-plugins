@@ -20,11 +20,15 @@ How a number is made:
   with no id are counted as unattributed.
 - Stage: the last loom station the session entered, through the Skill tool, a
   change of the skill Claude Code attributes replies to, or a Read or Bash call
-  naming one installed station file and no other. Utility skills do not end it.
+  naming the installed skill file of exactly one station. Utility skills do not
+  end it.
 - Subagent stage: the session's, unless the role settles it, because work redone
   after a later station was loaded would land there. An implementer or adversary
   is build, except in closing-review, where it is a fix round. An acceptance
-  tester is closing-review, and so is a reviewer started in build or ship.
+  tester is closing-review, and so is a reviewer started in build or ship. When
+  a session redoes work after loading a later station without reopening an
+  earlier one, agents whose role settles nothing (such as general-purpose) and
+  the main agent stay under the later station.
 - Role: the agent type in the subagent's meta file, not the name it was given.
 - Main-agent time: gaps between consecutive records, except a gap that ends with
   a user message, an answer to a question, or injected text after a finished
@@ -198,13 +202,12 @@ def _station(name: object) -> str | None:
 
 
 def _opened_station(call: dict) -> str | None:
-    """The station whose installed skill file is the only one this call names."""
+    """The only station whose installed skill file this call names; other copies are just being read."""
     if call["name"] not in OPENING_TOOLS:
         return None
     words = BETWEEN_PATHS.split(str(call["input"].get(OPENING_TOOLS[call["name"]])))
-    named = {(bool(INSTALLED_PLUGIN.search(found[1])), found[2]) for found in map(STATION_FILE.match, words) if found}
-    installed, station = named.pop() if len(named) == 1 else (False, None)
-    return station if installed else None
+    installed = {found[2] for found in map(STATION_FILE.match, words) if found and INSTALLED_PLUGIN.search(found[1])}
+    return installed.pop() if len(installed) == 1 else None
 
 
 def _stage_of(role: str, session_stage: str) -> str:
