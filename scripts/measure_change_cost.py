@@ -215,7 +215,7 @@ def _read_record(log: Log, data: dict, line: str, tools: dict[str, dict], until:
     record = Record(
         time=time, uuid=data["uuid"], branch_change=branch.group(1) if branch else None, is_reply=is_reply,
         station=station, has_text=not is_reply and not results, is_meta=bool(data.get("isMeta")),
-        is_notification=text.lstrip().startswith("<task-notification"), ends_turn=is_reply and not calls,
+        is_notification=(data.get("origin") or {}).get("kind") == "task-notification", ends_turn=is_reply and not calls,
         answers_question=any(call.get("name") in QUESTION_TOOLS for call in asked))
     usage = message.get("usage")
     if is_reply and usage and message["model"] != "<synthetic>":

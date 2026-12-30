@@ -102,6 +102,16 @@ def test_stage_time_skips_waiting_for_the_user(tmp_path: Path) -> None:
     assert change.stage_seconds == {"build": 8 * 60}
 
 
+def test_a_background_agent_finishing_is_not_a_user_wait_and_not_a_resume(tmp_path: Path) -> None:
+    done = {"origin": {"kind": "task-notification"}}
+    main_log(tmp_path).user(0, "go").reply(1, "m1").user(11, "agent finished", **done).reply(12, "m2").save()
+    (agent_log(tmp_path, "a", "x").user(1, "do it").reply(2, "a1")
+     .user(9, "command finished", isMeta=True, **done).reply(10, "a2").save())
+    change = measure(tmp_path).changes[CHANGE]
+    assert change.main_seconds == 12 * 60
+    assert [run.seconds for run in change.runs] == [9 * 60]
+
+
 def test_a_utility_skill_does_not_end_the_station_and_attribution_names_it(tmp_path: Path) -> None:
     (main_log(tmp_path).user(0, "go")
      .reply(1, "m1", attributionSkill="loom-code:closing-review")
@@ -123,7 +133,7 @@ def test_review_rounds_group_overlapping_reviewers_and_count_a_resume(tmp_path: 
     (main_log(tmp_path).user(0, "go")
      .tool(1, "m1", "Skill", {"skill": "loom-code:closing-review"}).reply(90, "m2").save())
     (agent_log(tmp_path, "r1", "loom-code:reviewer").user(2, "review").reply(10, "a1")
-     .user(40, "confirm the fix").reply(45, "a2").save())
+     .user(40, "confirm the fix", isMeta=True, origin={"kind": "coordinator"}).reply(45, "a2").save())
     agent_log(tmp_path, "r2", "loom-code:reviewer").user(3, "review").reply(12, "b1").save()
     change = measure(tmp_path).changes[CHANGE]
     assert change.review_rounds == 2
