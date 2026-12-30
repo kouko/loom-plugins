@@ -17,7 +17,7 @@ or explicitly dropped with a reason.
 | Keep the worktree when landing | `land --accepted-by <name> --keep-worktree` merges with the same gates and keeps the worktree and both branches | PR #173, loom-code 3.88.0 |
 | Record kept worktrees | the keep is recorded in git config; `land --sweep` lists kept changes on a `kept` line it never removes; ship asks before cleaning earlier work | PR #177, loom-code 3.89.0 |
 | Acceptance report commit line gets translated | the report template names the two parts that stay in English, the "Tried on" sentence and the verdict words, and the tester contract points to it | change `2026-12-23-acceptance-report-fixed-english`, loom-code 3.122.0 |
-| Suite timeout in finalize-review | `test-timeout: <seconds>` in KICKOFF-DEFAULTS sets the limit (default 600) and the timeout message says so; `LOOM_PROBE_RUN_TIMEOUT` is removed | change `2026-12-30-configurable-suite-time-limit`, loom-code 3.143.0 |
+| Suite timeout in finalize-review | `test-timeout: <seconds>` in KICKOFF-DEFAULTS sets the limit (default 600) and the timeout message says so; `LOOM_PROBE_RUN_TIMEOUT` is removed | change `2026-12-30-configurable-suite-time-limit`, loom-code 3.144.0 |
 
 ### Next
 
@@ -41,6 +41,7 @@ or explicitly dropped with a reason.
 | Flaky timing tests | two 5 s timeout tests in `loom-code/tests/test_external_review.py` failed once inside finalize-review under heavy machine load | re-run finalize-review |
 | Renamed kept branch | after a local `git branch -m`, sweep shows the kept change as "no worktree" and `land --cleanup <old>` removes only the old-name remote; loom cannot fully remove it (nothing is deleted wrongly) | remove the worktree and branch with git |
 | Root-only PRs can never merge | main's branch protection requires the `pytest + knowledge-drift + codex-manifest-drift` check, but `.github/workflows/loom-code-ci.yml` only runs on listed paths (`loom-code/**`, `docs/loom/**`, `scripts/**`, plugin manifests, …), so a PR touching only root files never reports that check and stays BLOCKED (found on PR #179) | place the file under a triggering path (this roadmap moved to `docs/loom/` for that reason), or merge with admin rights |
+| Explain the problem before asking for a decision | when loom asks the user to confirm a product spec it often opens the question dialog without the full message first, so the user decides from a short summary that can leave out an error case (2 of 2 neutral trials, change `2026-12-29-ask-choices-with-question-tool`). The user wants every decision preceded by a plain, preferably visual, explanation. The rule already says to send the message first, so repeating it is unlikely to help | read the UI flows table in the change's `spec.md` before answering |
 
 ### Open questions
 

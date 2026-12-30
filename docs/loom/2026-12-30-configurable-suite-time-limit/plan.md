@@ -17,7 +17,7 @@ Wave 0 adds the setting and its messages with tests and guidance; Wave 1 bumps r
 - Test: A1 positive: `declared-limit-stops`; boundary: `adversarial-timeout`. A2 positive: `default-600`; boundary: `no-line`. A3 positive: `hint-shown`; negative: `invalid-hint`. A4 positive: `1500-accepted`; negative: `invalid-blocks`. A5 positive: `variable-ignored`; negative: `no-reference`. A6 positive: `key-declared`; boundary: `template-default`.
 - Risk: agent-decided: invalid values block, never fall back; range 1 to 999999. `test_abuse_failed_program_swap.py` keeps its cases, now set through the project line. No earlier decision about the variable was found.
 
-**W1-01 Bump loom-code to 3.143.0 and loom-design to 2.43.2**  after: W0-01  acceptance: 6
+**W1-01 Bump loom-code to 3.144.0 and loom-design to 2.44.1**  after: W0-01  acceptance: 6
 - Files: `loom-code/.claude-plugin/plugin.json`, `loom-code/CHANGELOG.md`, `loom-code/README.md`, `loom-code/README.ja.md`, `loom-code/README.zh-TW.md`, `README.md`, `loom-code/tests/test_write_plan_station_text.py`, `loom-design/`
 - Test: A6 positive: `release-metadata-synced`; negative: `stale-version-rejected`.
 - Risk: agent-decided minor bump because a contract key is added, and loom-design patch bump because its required template copy changes; derived manifests come from `scripts/sync_codex_manifests.py --all`.

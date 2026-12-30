@@ -1,0 +1,171 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-29-ask-choices-with-question-tool",
+  "content_digest": "7e1355ea37df7d7e93d3a645d8f311754dfd2130",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "e11d05e324c169480cbee1926916ae4712d75768",
+        "ran_at": "2026-12-30T06:40:51.542072+00:00",
+        "content_digest": "7e1355ea37df7d7e93d3a645d8f311754dfd2130"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Round 1: five wording gaps by reading (two on whose merge answer counts and hidden spec behaviour, fixed); round 2 on the fix: unanswered dialogs, fixed with rows in the existing close-out table. No failing behaviour was reproduced by the adversary, so no case was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
+      "review_target_sha": "e11d05e324c169480cbee1926916ae4712d75768",
+      "dimension_scores": {
+        "omission": "PASS_WITH_NOTES — the spec confirmation can still reach the user without its message, and the question rule does not name one-way doors as something the dialog must carry",
+        "ambiguity": "PASS_WITH_NOTES — the card's tool rule has no availability condition; the no-tool runs handled it, but no host other than Claude Code was tried",
+        "inconsistency": "PASS_WITH_NOTES — one changelog states as fact what the agent is only told to do, and another gives the card a condition it does not carry; no polarity clause was reversed or lost against the base",
+        "incorrect-fact": "PASS_WITH_NOTES — one evidence sentence about the plan is stale at HEAD; the live-session counts rest on the testers' records and were not independently reproduced",
+        "missing-population": "PASS_WITH_NOTES — the ROADMAP's 2 of 2 leaves out an earlier neutral trial that did send the message",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "omission",
+          "anchor": "loom-design/skills/write-spec/references/product-confirmation.md:100-108",
+          "text": "issue (non-blocking): Moving decision point 2 into a dialog lets the agent skip the full behaviour message. Both neutral re-tests (cases C and D) sent 0 characters first and left error cases out of the dialog, yet a yes there writes confirmed-behavior for the whole spec text. The question rule also omits one-way doors, so a skipped message can hide those too. The same rule is in loom-code/skills/write-plan/references/self-written-spec.md:35-43. Important, not fatal: both dialogs named the main behaviour, the main errors and the irreversible loss, the result message at decision point 3 shows the delivered behaviour again before merge, and the shortfall is disclosed.",
+          "fix": "In both files, either end this one confirmation in text again (write the message and end it with the question, no dialog) until the ROADMAP item is done, or extend the question rule to 'naming each operation with what the user will see, every error case and every one-way door included' and re-run cases C and D. If shipped as is, get the user's explicit answer to the report's open question about it before merge."
+        },
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-workflow/skills/loom-visualization/assets/trigger-card.md:16-17",
+          "text": "suggestion (non-blocking): 'call the question tool ... never prose' has no availability condition, while the station text says 'when it is available; otherwise end the message with that question'. A host without the tool gets an instruction it cannot follow. It is a nit because 3 of 3 sessions with the card and no tool asked in text and finished normally; Codex was not tried. The same line is in trigger-card-coexist.md:17-18 and the generated rules/AGENTS.md:17-18.",
+          "fix": "Change 'call the question tool' to 'call any available question tool' in both cards, dropping one word elsewhere in the coexist card because it is at its 181-word cap. Regenerate rules/AGENTS.md, update the pinned regex and re-run a small set of card trials. This can go with the ROADMAP follow-up."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-design/CHANGELOG.md:18",
+          "text": "nitpick (non-blocking): 'so the question itself names each operation with what you will see, its error cases included' is stated as fact, but cases C and D left error cases out. The loom-code entry correctly says the agent is told to.",
+          "fix": "Write 'so the agent is also told to name each operation with what you will see, its error cases included, in the question; it may still leave one out'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-workflow/CHANGELOG.md:9",
+          "text": "nitpick (non-blocking): 'it is now told to use the host's multiple-choice question tool if there is one' describes a condition the shipped card does not contain.",
+          "fix": "Drop 'if there is one' from this sentence, since the next bullet already says hosts without the tool still ask in text; or add the condition to the card as in the finding above."
+        },
+        {
+          "severity": "nit",
+          "dimension": "missing-population",
+          "anchor": "docs/loom/ROADMAP.md:44",
+          "text": "nitpick (non-blocking): 'often ... (2 of 2 neutral trials)' leaves out that these are one run each of two cases on 2026-12-30, and that the earlier neutral trial specNE sent a 2209-character message first.",
+          "fix": "Write '(2 of 2 neutral trials on 2026-12-30, one per case; an earlier neutral trial on 2026-12-29 did send the message)' and replace 'often' with 'can'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/2026-12-29-ask-choices-with-question-tool/evidence/acceptance-test-evidence.md :: The plan still says that close-out rules stay unchanged and does not list these two files.",
+          "text": "nitpick (non-blocking): This is stale at HEAD. Commit df163607 added land.md and close-out.md to the plan's W1-02 Files and rewrote its Risk line.",
+          "fix": "Write 'At 2fe32ad5d the plan said close-out rules stay unchanged and did not list these two files; df163607 corrected it.'"
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
+      "review_target_sha": "e11d05e324c169480cbee1926916ae4712d75768",
+      "dimension_scores": {
+        "security": "PASS — No executable production path, secret or parser changes. land.md limits a picked option to what the question and option stated, treats skipped, dismissed, timed-out or hook-filled dialogs as unanswered, and still classes other relayed merge text as data.",
+        "architecture": "PASS — The rule sits in each station that ends a confirmation message. loom-code and loom-design do not read each other's files, and neither names loom-workflow. The rules file is generated from the full card.",
+        "correctness": "PASS_WITH_NOTES — All six changed test files pass (16, 35, 40, 39, 15 and 65 tests). Acceptance 2 is only partly met on the product-spec confirmation, per the committed live evidence. I did not rerun any live session.",
+        "naming": "PASS",
+        "tests": "PASS — I ran every changed test file; none was skipped. In a disposable export I mutated five pinned sentences, each edit matching exactly once, and the matching tests failed. The prose pins are affirmative, reject negation and carry synthetic self-tests.",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — The card, the station text and the merge-answer rule agree. Versions, changelogs, READMEs and manifests are synchronized. Two wording nits below.",
+        "external-surface-grounding": "PASS — The new text says 'the host's question tool' and assumes no vendor schema. The existing vendor tool names keep their citations in the second-vendor references.",
+        "principles-conformance": "PASS — The questions stay within the three permitted kinds, no gate is added, and the Acceptance 2 shortfall is disclosed to the user in the acceptance test report.",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — The unfixed shortfall is recorded in plan Risk 6, both changelogs, the acceptance test report and ROADMAP.md, with a workaround.",
+        "deletion-first": "PASS — No new abstraction, flag or script. The land.md and close-out.md edits go beyond the intent's file list, but a dialog answer to ship's own question would otherwise count as tool output. They are in the plan and disclosed, so I do not count them as excess."
+      },
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "correctness",
+          "anchor": "loom-design/skills/write-spec/references/product-confirmation.md:100-108",
+          "text": "issue (non-blocking): Acceptance 2 is not fully met for product-spec confirmations. In both neutral 2026-12-30 live sessions (C and D) the agent opened the dialog with no message first, and the dialog omitted error cases such as `delete` with no number, so the user can say yes without seeing behaviour they are approving. The same instruction is in self-written-spec.md. This change introduced the path, because the earlier text question could not be separated from its message.",
+          "fix": "In both product-confirmation.md and self-written-spec.md, end the full product-spec message with the question in plain text until the ROADMAP improvement lands, and adjust SPEC_PARTS to match. Otherwise keep the text as is and get the user's explicit acceptance of this `partly` result at decision point 3, which the report already asks for, before merging."
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-workflow/skills/loom-visualization/assets/trigger-card.md:16",
+          "text": "suggestion (non-blocking): the card says 'call the question tool ... never prose' with no availability condition, though it is also injected on hosts and modes without that tool. The loom-workflow changelog says the agent is told to use the tool 'if there is one', which the card does not say. The tool-less sessions with this card (3 of 3) still asked in text, so no wrong action was observed.",
+          "fix": "At the next card revision, write 'call the question tool if available' in both cards within the 181-word cap, regenerate rules/AGENTS.md, update the pinned regex and repeat the live trials. Until then, drop 'if there is one' from the changelog's description of what the agent is told."
+        },
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-design/skills/capture-intent/SKILL.md:260-264",
+          "text": "suggestion (non-blocking): commit e7098273 states that a skipped, timed-out or host-filled dialog is unanswered, but only for merging. The intent and spec confirmations now use the same dialog, and a yes to the intent authorizes a push and a PR. The existing 'On yes' and 'never confirm on the user's behalf' rules already lead to the right action, so this is a clarity gap.",
+          "fix": "Add one sentence, 'A dialog that was skipped, dismissed, timed out or filled in by a hook or the host is not a yes', to capture-intent SKILL.md step 4, confirm-intent.md item 6, product-confirmation.md and self-written-spec.md."
+        },
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "docs/loom/ROADMAP.md:44",
+          "text": "nitpick (non-blocking): '2 of 2 neutral trials' leaves out the earlier neutral session `specNE`, which did send a 2209-character message before the dialog according to the same change's evidence. The count holds only for the 2026-12-30 re-test.",
+          "fix": "Write '2 of 2 neutral re-tests on 2026-12-30; one earlier neutral trial did send the message', as plan Risk 6 already scopes it."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "2d492e9ca6c2cdff839f58ba6ce469a1176b8bfa",
+  "tested_commit": "fb2f337ca",
+  "reviewed_commit": "d50742fe17d7b296fd9151278b17e10c57fff884",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "partly"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
