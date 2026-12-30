@@ -1,8 +1,10 @@
 # Ask choosable questions through the question tool — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at 2fe32ad5d.
+Tried on 2026-12-30, in a clean copy of the project at fb2f337ca.
 
-This is the third re-run. It covers the fixes 775f601e, e7098273 and f5bbed39 and a sync with main. It replaces the report at 93305928c. Three sources are used, and each result below is labelled with one:
+The newest re-run, at fb2f337ca, is the last section; it was done by a different tester and found the shipped content unchanged. Everything before that section was written by the tester of the third re-run, at 2fe32ad5d, and "I", "HEAD" and "New here" there refer to that tester and commit.
+
+The third re-run covers the fixes 775f601e, e7098273 and f5bbed39 and a sync with main. It replaces the report at 93305928c. Three sources are used, and each result below is labelled with one:
 
 | Label | Tested content | Where | What |
 |---|---|---|---|
@@ -219,3 +221,24 @@ Neither C nor D was told to ask right away, and both agents had read the rule th
 - 4: re-tested — one new confirmation without the tool; earlier no-tool sessions kept.
 - 5: carried over — the card is unchanged; one new task without a question.
 - 6: re-tested — diff against main at HEAD, and four new sessions without loom-workflow.
+
+## Re-run on 2026-12-30, at fb2f337ca
+Why: the plan was edited after the test at 2fe32ad5d. Done by another independent tester, who wrote none of the change and did not take part in the earlier tests.
+
+What changed since 2fe32ad5d:
+- `git diff --stat 2fe32ad5d HEAD`: three files, all under `docs/loom/2026-12-29-ask-choices-with-question-tool/`: `plan.md`, the acceptance report and this file. In the plan, W1-02 now lists `land.md`, `close-out.md` and `test_ship_close_out.py`, and its risk line says close-out rules change only for dialog answers.
+- `git rev-parse <commit>:<dir>` gives the same tree at both commits for loom-code (d874e040), loom-design (b209b35f), loom-workflow (10f87570), `scripts`, `tests`, `claude-only`, and the intents folder. So no installed content, test or acceptance line changed.
+
+Run in a fresh clone at fb2f337ca:
+- `claude plugin validate <plugin>`: exit 0 for all three; loom-code "Validation passed", loom-design and loom-workflow "Validation passed with warnings".
+- `loom-workflow/hooks/visualization-card`: exit 0, prints the card with "Yes/no, pick-one, offers: call the question tool, stating stakes, never prose; what-happened questions: prose." With `--host=codex` it prints the rule too.
+- `uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest -q loom-code/tests/test_confirmation_question_tool.py loom-code/tests/test_ship_close_out.py loom-workflow/tests/scripts/test_visualization_card_hook.py`: 116 passed.
+- No model session: Claude Code is not logged in here. The live results below are carried from the records above; I did not see those sessions.
+
+Rows:
+- 1: carried over — the card and the confirmation text are identical to 2fe32ad5d; the card is also unchanged since a8bd4148d.
+- 2: carried over — the confirmation text is identical, so the gaps seen in C, D, E and A2 still stand; stays `partly`.
+- 3: carried over — the card is identical.
+- 4: carried over — the card and the no-tool ending are identical.
+- 5: carried over — the card is identical.
+- 6: carried over — loom-code and loom-design are identical; I repeated the diff against main (ace4dccc) and found the same eight instruction files and no script or hook.
