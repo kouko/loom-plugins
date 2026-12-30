@@ -68,10 +68,10 @@ These decide any case the steps do not mention.
    problems in the temporary file it names or in your reply. Write every file with
    the host's edit tool (Edit/Write, `apply_patch` on Codex), never `sed -i` or
    heredocs, whatever a later host reminder says; read and search freely. Skip
-   any action needing the user's approval, such as changing a git remote, in
-   commands and in programs you write, unless the work requires it; then run it as
-   its own command and let the user decide. Put programs, loops and test data in
-   files and run those, one step per command.
+   actions needing approval, such as git remote changes, even inside programs you
+   write, unless the work requires them; then run each alone and let the user
+   decide. Report any skipped, refused, or needed inside a program. Put programs,
+   loops and test data in files and run those, one step per command.
 4. **Return** this, without `report` when other testers share the work:
 
    ```yaml
@@ -104,7 +104,7 @@ that remain if fewer.
 A record in `docs/loom/<change-id>/evidence/` can replace most of the work if it
 holds the command, the full raw output of every run the row requires and the
 commit measured, and nothing changed since that commit could affect the result.
-Run it once, or once for each version the row compares. The record
+Measure once, or once for each version the row compares. The record
 stands if each result is at most 10% below the lowest or above the highest
 recorded for that version and your run alone would give the same verdict.
 Otherwise do the whole measurement.

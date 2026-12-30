@@ -73,8 +73,8 @@ never an amend.
 
 - Use the host's edit tool (Edit/Write, `apply_patch` on Codex), never
   `sed -i` or heredocs, whatever a later host reminder says; read and search
-  freely. Skip any action needing the user's approval, such as changing a git
-  remote, in commands and in programs you write, unless the work requires it;
-  then run it as its own command and let the user decide. Put programs, loops
-  and test data in files and run those, one step per command. A mechanical sweep
-  may be scripted, but count matches and paste the diff.
+  freely. Skip actions needing approval, such as git remote changes, even inside
+  programs you write, unless the work requires them; then run each alone and let
+  the user decide. Report any skipped, refused, or needed inside a program. Put
+  programs, loops and test data in files and run those, one step per command. A
+  mechanical sweep may be scripted, but count matches and paste the diff.
