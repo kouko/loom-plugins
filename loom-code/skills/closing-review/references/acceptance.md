@@ -48,7 +48,7 @@ When the suite passes, place the files at those paths and commit the report and
 its evidence before `finalize-review`, which reads the tested commit from the
 `Tried on ... at <sha>` line. On any other end, return the change to Build with
 what testing found, then re-test. Also re-test when a later trunk sync changes
-the content.
+the content, unless the trunk-sync procedure keeps the review.
 
 ### Fix before review
 

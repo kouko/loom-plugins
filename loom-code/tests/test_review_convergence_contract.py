@@ -69,6 +69,26 @@ def test_review_episode_has_three_distinct_content_rounds_and_no_identity_reset(
     assert "<!-- gate: review.bounded-episode -->" not in ENTRY
 
 
+def test_reuse_is_no_round() -> None:
+    pin = ("leaves", "the digest count unchanged", "trunk-sync procedure keeps")
+    sample = "An update whose review the trunk-sync procedure keeps leaves the digest count unchanged."
+    assert affirms(sample, *pin)
+    assert not affirms(f"Never assume: {sample}", *pin)
+    assert affirms(_flat_procedure("convergence"), *pin)
+    assert pins_exact_sentence(_flat_procedure("trunk-sync"), "Never ask the user in this procedure.")
+
+
+def test_failed_reuse_returns_to_build() -> None:
+    pin = ("return the problem", "to `loom-code:build`", "suite fails", "`important`",
+           "Acceptance line fails", "run the complete closing review")
+    sample = ("When the suite fails, the agent reports a `fatal` or `important` finding, or an "
+              "Acceptance line fails, return the problem to `loom-code:build`, then run the "
+              "complete closing review.")
+    assert affirms(sample, *pin)
+    assert not affirms(f"Never assume: {sample}", *pin)
+    assert affirms(_flat_procedure("trunk-sync"), *pin)
+
+
 def test_contract_adds_no_review_round_ledger_or_schema() -> None:
     forbidden = ("review-round.json", "rounds.json", "review_episode.json")
     assert not any(name in CONTRACT for name in forbidden)

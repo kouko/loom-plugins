@@ -42,11 +42,11 @@ On ordinary acceptance, run land without `--close-out`.
 ### Obstacles
 
 Repair and retry until the merge completes: a failed check through the `ci`
-procedure, a branch merely behind the trunk through
-`"<loom-code>/scripts/loom-python" --repair sync-trunk`, a conflict with the
-trunk through `loom-code:build`, because `sync-trunk` refuses conflicts, and a
-release version already taken by moving to the next free one. A repair that
-commits a file returns to step 2.
+procedure, a conflict with the trunk through `loom-code:build`, because
+`sync-trunk` refuses conflicts, except one only in version numbers or the
+changelog; that one, a branch merely behind the trunk and a release version
+already taken go through the trunk-sync procedure of `loom-code:closing-review`.
+A repair that commits a file returns to step 2.
 
 Stop only for a blocker you cannot repair or a decision that belongs to the
 maintainer; an open question that step 5 lets pass is neither. Name the step you

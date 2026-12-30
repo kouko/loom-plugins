@@ -28,6 +28,7 @@ trigger below; section numbers in procedures refer to this entry.
 | fixes | Before fixing a reviewer's finding, or leaving any important finding unfixed | [Procedure](references/fixes.md) |
 | finalization | Before preparing the planned or final review input | [Procedure](references/finalization.md) |
 | refusal | When finalization refuses, before retrying or routing a fix | [Procedure](references/refusal.md) |
+| trunk-sync | When the trunk was updated after an attestation was committed, before anything else in this station | [Procedure](references/trunk-sync.md) |
 
 ## 1. Establish the content
 
