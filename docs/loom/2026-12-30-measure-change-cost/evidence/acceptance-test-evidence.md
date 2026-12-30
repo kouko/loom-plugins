@@ -171,3 +171,20 @@ the program's description.
 Finding at 0f82ae2, a nit:
 
 1. When two injected texts arrive in a row while a tool is running, the time between them is left out of the main-agent time, because only the record right before is looked at. The program's description states that rule. In the container sample this happened 3 times, 18.7 seconds in all.
+
+## Re-run on 2026-12-30, at a562259
+
+A new clean clone. The fix keeps work open across injected text until the turn
+finishes or a user message, an interruption or a compaction summary arrives, and
+rewords `measurement.md`. The change's own test file gave `46 passed`.
+
+- 1: re-tested — set H gave the same bytes as before. The session with waits after a compaction summary, an interruption and a finished turn gave 58.0 minutes again. One and two injected texts during a running tool both gave 24.0, the right value. A new session gave 78.0, the hand-worked total: it adds three injected texts and a background-task notification during one tool, two more after its result, and two injected texts after an interruption, which stay left out. Not tried: waiting on a permission prompt. The program's description says that the logs do not mark it and that it counts as work.
+- 2: carried over — the fix does not touch reading token counts or choosing the change; the unchanged set H output covers both parts again.
+- 3: re-tested — all five folder layouts, direct and linked, gave byte-identical output, and so did a repeat run of the new session.
+- 4: re-tested — all before/after cases gave output identical to 0f82ae2. The tables in `measurement.md` are unchanged. Its new sentence says that the known changes are the intent files in the checkout. Confirmed on set H: with only one of its two intent files present, the second change left the tables and the unknown-id line went from 2 (777 tokens) to 3 (888).
+- 5: re-tested — part of the same cases, identical to 0f82ae2.
+- 6: re-tested — the ranking of the row 8 set is identical to 0f82ae2.
+- 7: re-tested — with file permissions enforced: unattributed 2, foreign id 1, unreadable lines 4, unopenable logs or folders 4, all correct.
+- 8: re-tested — the eleven types that must not appear are all grouped. No marker word or path was found, the logs' digest was unchanged, and the audit hook recorded no write, network or process event. The lines added to the repository hold no private text.
+
+The finding at 0f82ae2 is closed. No new finding.
