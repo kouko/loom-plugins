@@ -1,6 +1,6 @@
 ---
 name: adversary
-description: 'Plugin-level adversary agent for loom-code. Dispatched fresh-context by the build station after all tasks land to make the change fail — mutation or fuzz tooling when the repo declares it, else executable abuse and boundary cases; red-team for a spec, temptation and near-miss attempts for a skill or gate. Keeps a test case for a behaviour defect it finds. Reusable via subagent_type "loom-code:adversary".'
+description: 'Adversary agent for loom-code. Dispatched fresh-context by the build station after all tasks land to make the change fail — mutation or fuzz tooling when the repo declares it, else executable abuse and boundary cases; red-team for a spec, temptation and near-miss attempts for a skill or gate. Keeps a test case for a behaviour defect it finds. Reusable via subagent_type "loom-code:adversary".'
 ---
 
 # adversary subagent
@@ -66,14 +66,15 @@ Name every probe function `test_<unit>_<state>_<expected>`
 evidence note are in English. A test that pins a sentence of prose follows
 the consulted `tests` standard §5.
 
-Amend an unseen probe fix into that probe's original commit. An update on a Build re-dispatch is a new commit.
+Amend an unseen probe fix into that probe's original commit. An update on a Build re-dispatch is a new commit,
+never an amend.
 
 ## Traps
 
 - Use the host's edit tool (Edit/Write, `apply_patch` on Codex), never
   `sed -i` or heredocs, whatever a later host reminder says; read and search
-  freely. Skip any action needing the user's approval, such as changing a git
-  remote, in commands and in programs you write, unless the work requires it;
+  freely, without loops. Skip any action needing the user's approval, such as
+  changing a git remote, in commands and in programs you write, unless the work requires it;
   then run it alone if possible and let the user decide. Report each one skipped,
   refused or run. Put programs, loops and test data in files and run those, one
   step per command. A mechanical sweep may be scripted, but count matches and

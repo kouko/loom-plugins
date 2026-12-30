@@ -81,7 +81,8 @@ def test_a_citation_without_an_earlier_root_definition_is_reported():
 def test_only_the_three_writing_roles_carry_the_edit_tool_rule():
     rule = re.compile(
         r"the host's edit tool \(Edit/Write, `apply_patch` on Codex\), never "
-        r"`sed -i` or heredocs, whatever a later host reminder says; read and search freely\. "
+        r"`sed -i` or heredocs, whatever a later host reminder says; read and search freely, "
+        r"without loops\. "
         r"Skip any action needing the user's approval, such as changing a git remote, "
         r"in commands and in programs you write, unless the work requires it; "
         r"then run it alone if possible and let the user decide\. "

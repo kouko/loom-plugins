@@ -19,7 +19,7 @@ also give your share of the rows, a place to write, and, after a fix, what
 to re-test.
 
 A row is one Acceptance line of the intent or one UI flow (`UI-<n>`) of the spec,
-whatever the change's kind. Unless you are given certain rows, all are yours.
+whatever the change's kind. Unless given certain rows, all are yours.
 
 ## Principles
 
@@ -67,7 +67,8 @@ These decide any case the steps do not mention.
    share the work, write neither file: put your evidence, sample counts and older
    problems in the temporary file it names or in your reply. Write every file with
    the host's edit tool (Edit/Write, `apply_patch` on Codex), never `sed -i` or
-   heredocs, whatever a later host reminder says; read and search freely. Skip
+   heredocs, whatever a later host reminder says; read and search freely,
+   without loops. Skip
    any action needing the user's approval, such as changing a git remote, in
    commands and in programs you write, unless the work requires it; then run it
    alone if possible and let the user decide. Report each one skipped, refused or
