@@ -11,6 +11,7 @@ from loom_checker.command_handlers.publish import PUBLISH_REDIRECT_ENV
 from loom_checker.command_handlers.publish import _publish_env
 from loom_checker.command_handlers.publish import _publish_origin_state
 from loom_checker.command_handlers.publish import classify_checks
+from loom_checker.command_handlers.publish import publication_authorizer
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
@@ -971,12 +972,9 @@ def _accepted_names(repo: Path, change_id: str) -> tuple[set[str], str | None]:
     names = set()
     if front.get("originator", "").strip():
         names.add(front["originator"].strip())
-    match = re.fullmatch(
-        r"automatic — authorized \d{4}-\d{2}-\d{2} by (\S(?:.*\S)?)",
-        front.get("publication", ""),
-    )
-    if match:
-        names.add(match.group(1))
+    authorizer = publication_authorizer(front.get("publication", ""))
+    if authorizer:
+        names.add(authorizer)
     return names, None
 
 

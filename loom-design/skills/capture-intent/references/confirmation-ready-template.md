@@ -8,7 +8,7 @@ Send only the choice: no acceptance list, no publication text. In order:
 the question in one plain sentence; two or three sentences with what the user
 said, what was found and where, and what you infer (labelled); a table with one
 row per choice giving its result and cost; your recommendation and the condition
-it rests on. The full confirmation follows after the user chooses.
+it rests on. The full confirmation follows the user's choice.
 
 ## Direction settled
 

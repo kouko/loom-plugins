@@ -92,7 +92,7 @@ scope dimensions, or guarantees.
 Any section may use a Markdown table or a Mermaid `flowchart` when clearer.
 Acceptance stays a numbered list, diagrams show no UI
 reactions or state transitions beyond the Proposed outcome's flow, and a product
-Problem's Mermaid node ids hold no identifiers either. In chat, show text tables or text diagrams, not Mermaid.
+Problem's Mermaid node ids hold no identifiers either. In chat, show text tables or diagrams, not Mermaid.
 
 <!-- gate: capture-intent.product-problem-plain-words -->
 **A product Problem section is written in plain words only.** No file
@@ -126,7 +126,8 @@ settled", then write
 
   Otherwise `no — <reason>`. The checker recomputes `no`
   (`intent.needs-design-recompute`) against the repo's interface-surface globs
-  and blocks a mismatch.
+  and blocks a mismatch. Example:
+  `needs-design: yes — CLI surface changes, no ui-flows cover due dates`.
 - **Problem** — present pain, affected people, and consequence; no diagnosis,
   file list, or fix.
 - **Proposed outcome** — a connected description of the purpose and of how the
@@ -271,21 +272,21 @@ explicit answer makes it `user-decided`. Implementation-only choices defer as
 
 Never write `status: confirmed` because the request seemed clear, or confirm on
 the user's behalf. On "no" or a correction, rewrite the intent and restate
-again, with no limit on rounds.
+again, without a round limit.
 
 ## Step 5 — Save and hand off
 
 **On "yes":**
 
-1. Write `status: confirmed <date>` into the intent. Either answer to that
-   message also writes `publication: automatic — authorized <date> by <name>`,
-   absent after an opt-out. Only the second answer also writes
-   `merge: automatic — authorized <date> by <name>` beside it; a plain yes,
-   silence or an ambiguous answer never does. Never derive either field from
-   anything else. Set `intent_confirmed_sha:` last, to the output of
+1. Write `status: confirmed <date>` into the intent. When the confirmed
+   restatement explicitly authorizes automatic publication, also write
+   `publication: automatic — authorized <date> by <name>`, absent after an
+   opt-out. Only the second answer writes `automatic, then merge` in place of
+   `automatic`; a plain yes, silence or an ambiguous answer never does. Never
+   derive the field from anything else. Set `intent_confirmed_sha:` last, to the output of
    `grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`.
-   Changes first remove `merge:`, which only a new second answer restores, and
-   require reconfirmation with matching pin; byte-based
+   Changes return `automatic, then merge` to `automatic` until a new second
+   answer, and require reconfirmation with matching pin; byte-based
    confirmation does not establish a substantive requirements change;
    `loom-code:closing-review`'s `review.bounded-episode` owns episode/task continuity.
 2. **Branch before the first commit.** Before the confirmation commit, make HEAD
@@ -308,8 +309,8 @@ again, with no limit on rounds.
 
 Everything after the intent lives on that branch; small and engineering-only
 changes retain branch/PR policy. Observation never authorizes publication or
-merge. Withdrawal: remove the withdrawn `publication:` or `merge:` field
-immediately; commit before retrying. Explicit local-only: `--goal local`. Observe
+merge. Withdrawal: immediately remove the intent's `publication:` field, or
+return it to `automatic` when only the merge is withdrawn; commit before retrying. Explicit local-only: `--goal local`. Observe
 `delivery --goal published --intent <absolute-intent-path> --json`
 via `loom-code:ship` before completion.
 

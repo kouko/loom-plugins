@@ -17,6 +17,8 @@ import subprocess
 from io import StringIO
 from pathlib import Path
 
+import pytest
+
 from loom_checker.command_handlers import land
 from loom_checker.rule_checks.publish import CONTEXTUAL_PR_HEADINGS
 
@@ -179,10 +181,11 @@ def test_originator_name_passes(tmp_path: Path, monkeypatch) -> None:
     assert calls.timeouts[merge_index] == 300
 
 
-def test_publication_authorizer_name_passes(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize("consent", ["automatic", "automatic, then merge"])
+def test_publication_authorizer_name_passes(tmp_path: Path, monkeypatch, consent: str) -> None:
     rc, out, err, calls, _ = invoke(
         tmp_path, monkeypatch, "--accepted-by", "Maintainer Name",
-        publication="publication: automatic — authorized 2026-09-14 by Maintainer Name\n",
+        publication=f"publication: {consent} — authorized 2026-09-14 by Maintainer Name\n",
     )
 
     assert rc == 0, err

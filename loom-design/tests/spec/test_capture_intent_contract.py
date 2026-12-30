@@ -199,13 +199,13 @@ ANSWERS = (
     "counts as their answer.",
 )
 MERGE_RECORD = (
-    "Only the second answer also writes `merge: automatic — authorized <date> by "
-    "<name>` beside it; a plain yes, silence or an ambiguous answer never does. "
-    "Never derive either field from anything else."
+    "Only the second answer writes `automatic, then merge` in place of `automatic`; "
+    "a plain yes, silence or an ambiguous answer never does. Never derive the field "
+    "from anything else."
 )
 MERGE_LAPSES = (
-    "Changes first remove `merge:`, which only a new second answer restores, and "
-    "require reconfirmation with matching pin;"
+    "Changes return `automatic, then merge` to `automatic` until a new second "
+    "answer, and require reconfirmation with matching pin;"
 )
 
 
@@ -229,7 +229,7 @@ def test_both_answers_and_results_are_stated() -> None:
 def test_plain_yes_never_writes_merge() -> None:
     for message, on_yes in _confirmation_places():
         assert MERGE_RECORD in on_yes and MERGE_LAPSES in on_yes
-        assert (message + on_yes).count("`merge: automatic") == 1
+        assert "then merge" not in message and "`merge:" not in on_yes
 
 
 STEP_1 = "## Step 1 — Interview"

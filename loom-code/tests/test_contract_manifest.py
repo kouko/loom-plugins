@@ -260,7 +260,7 @@ def test_intent_contract_declares_machine_readable_publication_authorization(man
     publication = fields["publication"]
     assert publication["required"] is False
     assert publication["grammar"] == (
-        "automatic — authorized <YYYY-MM-DD> by <name>"
+        "automatic[, then merge] — authorized <YYYY-MM-DD> by <name>"
     )
 
 

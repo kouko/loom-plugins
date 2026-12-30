@@ -38,14 +38,14 @@ Any intent section may use a Markdown table or a Mermaid `flowchart`;
 Acceptance stays a numbered list, diagrams stay at intent altitude (no UI
 reactions or state transitions beyond the Proposed outcome's flow), a product
 Problem holds no identifiers (Mermaid node ids included), and chat shows text
-tables or text diagrams, not Mermaid.
+tables or diagrams, not Mermaid.
 
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 When this station performs code-only intake, use the same capture boundary:
 ask only for missing required-field content, never a fixed intake question
 quota; existing decision points remain unchanged.
-Keep publication and merge authorisation out of intent sections and in the
-`publication:` and `merge:` frontmatter lines. Follow Planning policies for
+Keep publication and merge authorisation out of intent sections and in the intent's
+`publication:` frontmatter line. Follow Planning policies for
 authorization records.
 Visible effects with an unknown surface and no spec require
 `needs-design: yes` with a surface-neutral reason; internal files alone do not.
@@ -175,15 +175,15 @@ not stop twice.
 
 **On "yes":**
 
-1. Write `status: confirmed <date>` into the intent. Either answer to that
-   message also writes `publication: automatic — authorized <date> by <name>`,
-   absent after an opt-out. Only the second answer also writes
-   `merge: automatic — authorized <date> by <name>` beside it; a plain yes,
-   silence or an ambiguous answer never does. Never derive either field from
-   anything else. Set `intent_confirmed_sha:` last, to the output of
+1. Write `status: confirmed <date>` into the intent. When the confirmed
+   restatement explicitly authorizes automatic publication, also write
+   `publication: automatic — authorized <date> by <name>`, absent after an
+   opt-out. Only the second answer writes `automatic, then merge` in place of
+   `automatic`; a plain yes, silence or an ambiguous answer never does. Never
+   derive the field from anything else. Set `intent_confirmed_sha:` last, to the output of
    `grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`.
-   Changes first remove `merge:`, which only a new second answer restores, and
-   require reconfirmation with matching pin; byte-based
+   Changes return `automatic, then merge` to `automatic` until a new second
+   answer, and require reconfirmation with matching pin; byte-based
    confirmation does not establish a substantive requirements change;
    closing-review's `review.bounded-episode` owns episode/task continuity.
 2. Commit it on the change branch, branching first per SKILL.md's
