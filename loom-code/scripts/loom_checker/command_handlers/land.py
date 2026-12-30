@@ -12,6 +12,7 @@ from loom_checker.command_handlers.publish import _publish_env
 from loom_checker.command_handlers.publish import _publish_origin_state
 from loom_checker.command_handlers.publish import classify_checks
 from loom_checker.command_handlers.publish import publication_authorizer
+from loom_checker.command_handlers.publish import publication_revoked
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
@@ -1159,6 +1160,14 @@ def _merge_preconditions(
     # (5) GitHub's merge state
     if _await_mergeable(number, trusted_gh=trusted_gh, repo=repo, env=env, err=err) != 0:
         return 1
+
+    # Last, because consent may be withdrawn while the checks run.
+    if close_out:
+        intent = artifact_path(load_manifest(), "intent", change_id, repo)
+        front, _ = parse_document(git_text(repo, "show", f"{head}:{intent.relative_to(repo)}"))
+        revoked = publication_revoked(intent, front.get("publication"))
+        if revoked:
+            return _block(f"close-out refused: {revoked}", err, CLOSE_OUT_ASK_NEXT)
 
     return LandTarget(repo, head, branch, base, identity, number, trusted_git, trusted_gh, env,
                       change_id, status, body)
