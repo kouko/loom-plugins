@@ -81,7 +81,7 @@ actions:             # executable steps inside a station; not skills (§3)
     summary: "fresh-context reviewers apply the artifact lens; reviewer-count mechanically computes a floor of one only for a narrow low-risk whole delta and two for every other or undecidable delta."
   - name: acceptance-test
     owner: closing-review
-    summary: "an agent that never touched the change builds/runs it in a clean environment and writes the acceptance test report against every Acceptance line (plus UI flows for product)."
+    summary: "an agent that never touched the change builds/runs it in a clean environment and writes the acceptance test report against every Acceptance line and numbered UI flow."
   - name: adversarial
     owner: build
     summary: "mutation / fuzz / abuse cases for code, red-team for spec, and gate attacks for skills; execution results land in the generated attestation."

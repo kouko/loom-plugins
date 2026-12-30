@@ -209,6 +209,29 @@ def test_no_new_gate_marker():
     assert EVIDENCE_PATH in flat, f"{EVIDENCE_PATH!r} sits inside a gate block"
 
 
+def _owes_flow_rows(text: str) -> bool:
+    return affirms(text, "one", "Acceptance line", "UI flow", "`UI-<n>`", "whatever the change's kind")
+
+
+def test_tester_owes_a_row_per_numbered_flow():
+    header, rows = _criterion_table()
+    assert "UI-1" in [row[_column(header, "#")] for row in rows], "no row shows a UI flow"
+    assert re.search(r"line: 1 \| UI-1,", TESTER.read_text(encoding="utf-8"))
+    for path in (TESTER, TEMPLATE):
+        assert _owes_flow_rows(flat_prose(path)), path.name
+
+
+def test_engineering_change_flows_are_not_exempt():
+    good = "A row is one Acceptance line or one UI flow (`UI-<n>`), whatever the change's kind."
+    assert _owes_flow_rows(good)
+    assert not _owes_flow_rows(good.replace("is one", "is not one"))
+    manifest = (REPO_ROOT / "loom-code/contract/manifest.yaml").read_text(encoding="utf-8")
+    for text in (flat_prose(TESTER), flat_prose(TEMPLATE), manifest):
+        limited = [s for s in split_sentences(text) if re.search(
+            r"for a product change, one|UI flows for product", s)]
+        assert limited == []
+
+
 # --- what the user must learn besides the verdicts ---------------------------
 
 
