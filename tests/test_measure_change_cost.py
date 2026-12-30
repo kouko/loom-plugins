@@ -99,9 +99,12 @@ def test_stage_time_skips_waiting_for_the_user(tmp_path: Path) -> None:
      .tool(1, "m1", "Skill", {"skill": "loom-code:build"}).result(2)
      .reply(5, "m2")
      .user(65, "typed an hour later").reply(66, "m3")
-     .tool(67, "m4", "AskUserQuestion", {}, tid="q").result(97, "q").reply(98, "m5").save())
+     .tool(67, "m4", "AskUserQuestion", {}, tid="q").result(97, "q").reply(98, "m5")
+     # Injected text an hour after a summary, after other injected text and after an interruption.
+     .user(99, "summary", isCompactSummary=True).user(159, "injected", isMeta=True).user(219, "injected", isMeta=True)
+     .user(220, "[Request interrupted by user]").user(280, "injected", isMeta=True).reply(281, "m6").save())
     change = measure(tmp_path).changes[CHANGE]
-    assert change.stage_seconds == {"build": 8 * 60}
+    assert change.stage_seconds == {"build": 9 * 60}
 
 
 def test_a_background_agent_finishing_is_not_a_user_wait_and_not_a_resume(tmp_path: Path) -> None:
@@ -393,7 +396,8 @@ def test_a_log_that_cannot_be_opened_is_counted_and_the_rest_is_measured(tmp_pat
     good.with_name("loop.jsonl").symlink_to(good.with_name("loop.jsonl"))
     good.with_name("folder.jsonl").mkdir()
     good.with_name("again.jsonl").symlink_to(good)
-    result = mcc.measure([tmp_path, tmp_path / "unlistable"], {CHANGE})
+    (tmp_path / "alias").symlink_to(tmp_path / "unlistable")
+    result = mcc.measure([tmp_path, tmp_path / "unlistable", tmp_path / "alias"], {CHANGE})
     assert (result.unreadable_files, result.changes[CHANGE].usage.output) == (4, 10)
     assert "| 打不開而略過的紀錄檔或資料夾 | 4 | — |" in mcc.render(result)
 

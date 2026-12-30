@@ -11,7 +11,8 @@ types, model ids and numbers.
 The report never holds conversation text, paths or other projects' names; the
 error for a missing log folder names that folder. The log format is undocumented;
 it was read from Claude Code 2.1.358, and a line that does not fit, or a log or
-folder that cannot be opened, is skipped and counted.
+folder that cannot be opened, is skipped and counted. A link to a missing folder
+is not counted.
 
 How a number is made:
 
@@ -35,8 +36,9 @@ How a number is made:
   Only agents of the three loom plugins and Claude Code's built-in ones are printed; every
   other name could be private, so they share one row per stage, "其他 agent".
 - Main-agent time: gaps between consecutive records, except a gap that ends with
-  a user message, an answer to a question, or injected text after a finished
-  turn, unless that text is a background-task notification. So waiting for a
+  a user message, an answer to a question, or injected text. Injected text does
+  not end a wait when it is a background-task notification, or when the record
+  before it is a tool call or a result the turn goes on from. So waiting for a
   subagent is included, except when other injected text ends the wait, and
   main-agent time and subagent time overlap and are not added together. A
   permission prompt leaves no mark, so waiting on one is counted as work. A
@@ -118,6 +120,7 @@ class Record:
     is_injected: bool  # written by Claude Code or another agent, not typed
     is_notification: bool
     ends_turn: bool  # a reply that calls no tool, or a result that hands the turn back
+    in_progress: bool  # a tool call, or a result the turn goes on from
     answers_question: bool
 
 
@@ -290,6 +293,7 @@ def _read_record(log: Log, data: dict, tools: dict[str, dict], until: float) -> 
         is_injected=bool(data.get("isMeta") or data.get("isCompactSummary")),
         is_notification=(data.get("origin") or {}).get("kind") == "task-notification",
         ends_turn=(is_reply and not calls) or data.get("toolEndsTurn") is True,
+        in_progress=bool(calls or results) and data.get("toolEndsTurn") is not True,
         answers_question=any(call.get("name") in QUESTION_TOOLS for call in asked))
     usage = message.get("usage")
     if is_reply and usage and message["model"] != "<synthetic>":
@@ -328,7 +332,7 @@ def _find_logs(roots: Iterable[Path]) -> tuple[set[Path], int]:
     unlisted: set[str] = set()
     for root in roots:
         for folder, subfolders, files in os.walk(root, followlinks=True,
-                                                 onerror=lambda error: unlisted.add(str(error.filename))):
+                                                 onerror=lambda error: unlisted.add(os.path.realpath(str(error.filename)))):
             real = os.path.realpath(folder)
             if real in entered:
                 subfolders.clear()
@@ -391,7 +395,7 @@ def measure(roots: Iterable[Path], known: set[str], *, since: float = float("-in
             timelines[log.session].append((record.time, record.branch_change, stage))
             user_wait = record.answers_question or (
                 record.has_text and not record.is_notification
-                and (not record.is_injected or (previous is not None and previous.ends_turn)))
+                and not (record.is_injected and previous and previous.in_progress))
             if record.uuid in fresh_ids and record.time >= since and record.branch_change in known:
                 change = changes[record.branch_change]
                 change.has_main = True
