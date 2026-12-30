@@ -170,18 +170,6 @@ def publication_authorizer(value: str) -> str | None:
     return match.group(2) if match and is_real_date(match.group(1)) else None
 
 
-def publication_revoked(canonical: Path, committed: str | None) -> str | None:
-    """Why the working intent no longer states the committed `publication:`
-    value, or None when both agree, a missing line on both sides included."""
-    try:
-        working, _ = parse_document(canonical.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError):
-        return "authorization revoked: working intent is unavailable"
-    if working.get("publication") != committed:
-        return "authorization revoked in the working intent"
-    return None
-
-
 def _intent_authorizes_publication(
     repo: Path, intent_file: Path, change_id: str
 ) -> tuple[bool, str | None]:
@@ -201,8 +189,13 @@ def _intent_authorizes_publication(
     publication = front.get("publication", "")
     if publication_authorizer(publication) is None:
         return False, "committed intent has no valid automatic PR-opening authorization"
-    revoked = publication_revoked(canonical, publication)
-    return (False, f"automatic PR-opening {revoked}") if revoked else (True, None)
+    try:
+        working_front, _ = parse_document(canonical.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError):
+        return False, "automatic PR-opening authorization revoked: working intent is unavailable"
+    if working_front.get("publication") != publication:
+        return False, "automatic PR-opening authorization revoked in the working intent"
+    return True, None
 
 
 @dataclass(frozen=True)

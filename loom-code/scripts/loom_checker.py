@@ -239,8 +239,8 @@ narrow-change rule. It reads facts committed at HEAD, never the report's Markdow
 In a numbered section, which runs to the end of the spec, every unindented line
 is a list item starting with its own `UI-<n>` or a `###` heading without an arrow.
 Everything else is indented under the numbered flow it belongs to.
-Just before the merge it also refuses when the working intent's `publication:`
-line differs from HEAD's; commit the change to it first.
+Just before the merge it also refuses when the working intent differs from
+HEAD's in any way or cannot be read; commit the change to it first.
 See open-pr --help for the body heading order and content requirements.
 The accepted form may squash merge remotely, verify, sync trunk, then delete
 the change worktree and local/remote branch. With --keep-worktree the accepted

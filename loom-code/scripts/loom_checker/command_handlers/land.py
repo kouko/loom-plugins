@@ -12,7 +12,6 @@ from loom_checker.command_handlers.publish import _publish_env
 from loom_checker.command_handlers.publish import _publish_origin_state
 from loom_checker.command_handlers.publish import classify_checks
 from loom_checker.command_handlers.publish import publication_authorizer
-from loom_checker.command_handlers.publish import publication_revoked
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
@@ -1162,13 +1161,15 @@ def _merge_preconditions(
     if _await_mergeable(number, trusted_gh=trusted_gh, repo=repo, env=env, err=err) != 0:
         return 1
 
-    # Last, because consent may be withdrawn while the checks run.
+    # Last, because the intent may be edited while the checks run. Hashed as git
+    # would store it; an unreadable file gives None and also differs.
     if close_out:
         intent = artifact_path(load_manifest(), "intent", change_id, repo)
-        front, _ = parse_document(git_text(repo, "show", f"{head}:{intent.relative_to(repo)}"))
-        if publication_revoked(intent, front.get("publication")):
-            return _block("close-out refused: the working intent's `publication:` line differs "
-                          "from HEAD's and must be committed first", err, CLOSE_OUT_ASK_NEXT)
+        rel = intent.relative_to(repo)
+        if (git_maybe(repo, "hash-object", f"--path={rel}", str(intent))
+                != git_text(repo, "rev-parse", f"{head}:{rel}")):
+            return _block("close-out refused: the working intent differs from HEAD's and must be "
+                          "committed first", err, CLOSE_OUT_ASK_NEXT)
 
     return LandTarget(repo, head, branch, base, identity, number, trusted_git, trusted_gh, env,
                       change_id, status, body)

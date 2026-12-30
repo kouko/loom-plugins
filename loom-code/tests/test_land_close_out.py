@@ -225,16 +225,28 @@ def test_close_out_uncommitted_withdrawal_refuses(tmp_path: Path, monkeypatch) -
     assert "close-out refused: " in err and calls.merge_calls() == [], err
 
 
-def test_close_out_says_uncommitted_consent_must_be_committed(tmp_path: Path, monkeypatch) -> None:
+@pytest.mark.parametrize("old, new", [
+    pytest.param("originator:", "publication: automatic, then merge — authorized 2026-12-30 by "
+                 "maintainer\noriginator:", id="consent"),
+    pytest.param("1. Line 1 works.", "1. Line 1 works offline too.", id="requirement"),
+    pytest.param(None, None, id="missing-file"),
+])
+def test_close_out_says_uncommitted_consent_must_be_committed(
+    tmp_path: Path, monkeypatch, old, new
+) -> None:
+    """Any uncommitted intent edit stops the merge, not only its `publication:` line."""
     real = land.verification_status
 
-    def add_consent(repo: Path, *args, **kwargs):
+    def edit_intent(repo: Path, *args, **kwargs):
         intent = repo / "docs/loom/intent/change.md"
-        intent.write_text(intent.read_text(encoding="utf-8").replace(
-            "originator:", "publication: automatic, then merge — authorized 2026-12-30 by "
-            "maintainer\noriginator:", 1), encoding="utf-8")
+        text = intent.read_text(encoding="utf-8")
+        if old is None:
+            intent.unlink()
+        else:
+            assert text.count(old) == 1
+            intent.write_text(text.replace(old, new), encoding="utf-8")
         return real(repo, *args, **kwargs)
-    monkeypatch.setattr(land, "verification_status", add_consent)
+    monkeypatch.setattr(land, "verification_status", edit_intent)
     rc, _out, err, calls = close_out(tmp_path, monkeypatch, change(verdicts=("works",)))
     assert rc == 1 and calls.merge_calls() == []
     assert "differs from HEAD's and must be committed first" in err and "revoked" not in err, err
