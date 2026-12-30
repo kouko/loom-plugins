@@ -2,7 +2,9 @@
 originator: kouko
 kind: engineering
 needs-design: no — internal maintenance script and its tests under the root scripts folder; no plugin command, screen or declared interface surface changes
-status: open
+status: confirmed 2026-12-30
+intent_confirmed_sha: 3150f6cdc8c7c2f7a0444d9f8d5e56baf593097d
+publication: automatic — authorized 2026-12-30 by kouko
 
 ## Problem
 每次調整 loom 的流程，都無法確認它有沒有變快或變省。`docs/loom/<change-id>/attestation.json` 只留最後的審查結果，沒有時間、審查輪數、subagent 數或 token。#297 以「172 次驗收中最慢的 12 次占 32% 時間」為理由修改驗收規則，但變更紀錄裡找不到算出這些數字的程式或原始資料，合併後也就無法用同一種算法比較。
