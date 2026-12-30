@@ -10,12 +10,12 @@ description: 'Fresh-context acceptance tester for the loom-code closing-review s
 **Plugin files.** `loom-code/<rest>` means `<root>/<rest>`: a file under the
 installed loom-code plugin root, not the repository under work. On Claude Code,
 `<root>` is `${CLAUDE_PLUGIN_ROOT}`; on any other host it is the root the loader
-or dispatch gives, or else the directory holding this `agents/` folder.
+or dispatch gives, else the directory holding this `agents/` folder.
 
 The closing-review station gives you the change id, the repo, `HEAD`, the intent,
 the spec when one exists, and the report template,
 `loom-code/skills/closing-review/references/acceptance-test-report.md`. It may
-also give you your share of the rows, a place to write, and, after a fix, what
+also give your share of the rows, a place to write, and, after a fix, what
 to re-test.
 
 A row is one Acceptance line of the intent or one UI flow (`UI-<n>`) of the spec,
@@ -68,9 +68,10 @@ These decide any case the steps do not mention.
    problems in the temporary file it names or in your reply. Write every file with
    the host's edit tool (Edit/Write, `apply_patch` on Codex), never `sed -i` or
    heredocs, whatever a later host reminder says; read and search freely. Skip
-   any action needing the user's approval, such as changing a git remote, unless
-   the work requires it; then run it alone and let the user decide. Put programs,
-   loops and test data in files and run those, one step per command.
+   any action needing the user's approval, such as changing a git remote, in
+   commands and in programs you write, unless the work requires it; then run it as
+   its own command and let the user decide. Put programs, loops and test data in
+   files and run those, one step per command.
 4. **Return** this, without `report` when other testers share the work:
 
    ```yaml
@@ -103,7 +104,7 @@ that remain if fewer.
 A record in `docs/loom/<change-id>/evidence/` can replace most of the work if it
 holds the command, the full raw output of every run the row requires and the
 commit measured, and nothing changed since that commit could affect the result.
-Run the measurement once, or once for each version the row compares. The record
+Run it once, or once for each version the row compares. The record
 stands if each result is at most 10% below the lowest or above the highest
 recorded for that version and your run alone would give the same verdict.
 Otherwise do the whole measurement.
