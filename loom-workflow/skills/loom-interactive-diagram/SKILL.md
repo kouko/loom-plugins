@@ -11,6 +11,10 @@ Use this tool when a diagram should be editable by the user during a
 discussion, with or without an active Loom change. The conversation carries
 the file path and a text projection; the user opens the file in an editor.
 
+`<plugin-root>` (the installed `loom-workflow` directory) is
+`${CLAUDE_PLUGIN_ROOT}` on Claude Code; on any other host it is the directory
+two levels above this SKILL.md.
+
 Outside Loom, ask where to save a new diagram and use an explicit directory:
 `new example --output-dir <project-dir>`. This creates `example.drawio` and
 `example.projection.md` there. Do not infer a destination from the current

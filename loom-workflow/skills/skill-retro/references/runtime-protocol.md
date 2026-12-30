@@ -2,7 +2,7 @@
 
 Read this reference only when dispatching trajectory or advisory subagents,
 converting their outputs, changing threshold configuration, or diagnosing
-runtime/folder failures. The entrypoint remains the authority for approval,
+runtime failures. The entrypoint remains the authority for approval,
 privacy, required artifacts, stop conditions, and final verification.
 
 ## Step 2 dispatch
@@ -43,11 +43,10 @@ Follow [source inspection](source-inspection.md) before diagnosis. Scripts do
 not crawl target sources. Empty legacy values mean unavailable. Capture bounds
 exclude later appended events. Sibling dispatches analyze separate snapshots.
 
-Claude Code uses the dispatch alias `model: "sonnet"`; its tool rejects the
-literal `claude-sonnet-4-6`. Codex has no equivalent per-call Claude alias, so
-use the model option supported by the Codex agent tool. The literal stored in
-`scripts/main.py` documents the intended model generation; host call syntax is
-not portable.
+Claude Code uses the dispatch alias `model: "sonnet"`; its tool rejects a
+literal model id, including the one in the dispatch payload. Codex has no
+equivalent per-call Claude alias, so use the model option supported by the
+Codex agent tool.
 
 Each analysis prompt defines strict markdown:
 
@@ -97,9 +96,7 @@ permitted target reads and per-session version evidence. Paste-ready edits requi
 exact target wording and source-language evidence from collected records or
 permitted reads; otherwise mark a `--lang` proposal for implementer adaptation.
 Source snippets already present in the input stay verbatim. The analyst performs semantic clustering;
-there is no heuristic fallback. Historical token-based clustering incorrectly
-merged unrelated items through generic shared tokens, which is why LLM
-judgment is retained here.
+there is no heuristic fallback.
 
 ## Configuration meanings
 
@@ -114,40 +111,14 @@ The partial JSON config overrides these defaults:
 | `min_session_count` | 3 | Qualifying sessions needed before a skill ranks. |
 | `cross_project_count` | 2 | Distinct projects needed for the confidence bump. |
 
-Override only the keys needed. These defaults were derived from the original
-v0.1 mining demo; changing them changes signal sensitivity, not privacy or
-approval policy.
+Override only the keys needed. Changing these defaults changes signal
+sensitivity, not privacy or approval policy.
 
-## History relevant to operations
+## Operating limits
 
-- Minimal Stage 4 clustering shipped after single-session suggestions proved
-  too weak for automatic promotion. Full SDD consolidation remains deferred.
-- The per-trajectory model moved from Haiku to Sonnet for analysis quality.
-  The observed maximum trajectory was 559K tokens (56% of the 1M window);
-  this is evidence, not permission to omit the runtime estimate.
+- Observed trajectories overflowed a 200K window, so the 1M window is needed.
+  That is not permission to omit the size check in SKILL.md.
 - Claude facet availability depends on local retention and interactive
   `/insights`; Codex events normally have no matching facet.
-- Future engines and instruction-file write-back are outside the current
+- Other engines and instruction-file write-back are outside the current
   implementation. Do not simulate those paths.
-
-## Runtime cleanup
-
-Always disable bytecode for tests:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python -m pytest \
-  loom-workflow/tests/skill-retro/ -v
-```
-
-If bytecode directories already exist, remove files first and then empty
-directories:
-
-```bash
-find loom-workflow/skills/skill-retro -type d -name __pycache__ \
-  -print | xargs -I {} find {} -type f -delete
-find loom-workflow/skills/skill-retro -type d -name __pycache__ \
-  -empty -delete
-```
-
-Avoid recursive deletion and inline `shutil.rmtree` shortcuts; repository
-safety hooks intentionally block destructive command patterns.

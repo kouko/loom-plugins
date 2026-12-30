@@ -1,6 +1,6 @@
 ---
 role: trace2skill-failure-analyst
-model: claude-sonnet-4-6
+model: claude-sonnet-5-6
 input_contract:
   session_events: list[Event]
   session_snapshot: dict  # Optional captured bounds; legacy missing means unknown
@@ -22,8 +22,7 @@ hard_constraints:
 
 # Failure-analysis subagent prompt (Trace2Skill-derived)
 
-This is a bundled prompt the v0.1 Stage 3 orchestrator dispatches in
-parallel as subagents. It is a direct
+This bundled prompt is dispatched in parallel as subagents. It is a direct
 translation of Trace2Skill's `analysis/error_analysis_system_llm.txt`
 (arxiv 2603.25158, github.com/Qwen-Applications/Trace2Skill, Apache 2.0)
 adapted from spreadsheet-task failure analysis to Claude Code skill
@@ -136,7 +135,7 @@ Field rules:
 
 A candidate may concern instructions or a directly related plugin integration surface. For an instruction item, cite an observed event and a real SKILL.md heading. For an integration item, cite an observed skill behavior and an inspected registration, loading, hook, bundled-script, or dependent-connector source pointer. Do not invent a SKILL.md anchor for integration or infer a source path from transcript alone. If source is unavailable, report a bounded investigation candidate outside the strict Memory Items. These are hypotheses for independent implementation, not edits. A single trajectory cannot establish recurrence.
 
-## Hard constraints (MANDATORY — restated for emphasis)
+## Hard constraints
 
 - **NEVER mention ground truth, gold examples, or expected answers.**
   The agent had no oracle during the session; your analysis must
@@ -162,15 +161,13 @@ A candidate may concern instructions or a directly related plugin integration su
 
 ## How the orchestrator dispatches this prompt
 
-This prompt is dispatched as a subagent call from the v0.1 Stage 3
-orchestrator (concrete per-host call shape:
-`../references/claude-code-tools.md` / `../references/codex-tools.md`).
-Per the architecture decision in
-the original Trace2Skill adaptation notes
-§"Subagent vs headless claude -p":
+This prompt is dispatched as a subagent call (concrete per-host call
+shape: `../references/claude-code-tools.md` /
+`../references/codex-tools.md`):
 
-- **Model**: `claude-sonnet-4-6` (Sonnet 4.6 1M-context — covers all observed
-  trajectory sizes; v0.4 model lock per skill-retro v0.4 brief).
+- **Model**: the current Sonnet on Claude Code. Observed trajectories
+  overflowed a 200K window, so its 1M window is needed; the size check in
+  SKILL.md still applies.
 - **Parallel dispatch**: orchestrator fans out N parallel subagent
   dispatches in one round — one per (target skill, high-friction session)
   pair — using the per-host call shape linked above.
@@ -178,9 +175,8 @@ the original Trace2Skill adaptation notes
   target_skill / target_skill_path / target_skill_md_content` are serialized into the dispatched subagent's
   prompt as JSON. The subagent parses it and runs the workflow above.
 - **Output collection**: orchestrator collects the strict markdown
-  Memory Items from each parallel subagent, feeds them into Stage 4
-  hierarchical consolidation (spec-reviewer + code-quality-reviewer
-  triad).
+  Memory Items from each parallel subagent and converts them to JSON for
+  `scripts/propose.py`.
 
 The subagent does NOT dispatch further subagents, does NOT edit
 reviewed files. It reads sources only under

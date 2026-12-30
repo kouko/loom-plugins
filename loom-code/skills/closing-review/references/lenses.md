@@ -63,9 +63,8 @@ verdict, and Ship may batch safe publication-only wording fixes.
   adversarial programs still under `docs/loom/<change-id>/evidence/probes/`:
   both run mechanically at the end of Build, and `finalize-review` executes them
   again and records the result. Not having run them is not grounds for
-  `PASS_WITH_NOTES`. A file in the repository's tests (for example
-  `loom-code/tests/`) that holds an adversarial case is an ordinary changed test
-  file, which reviewers run.
+  `PASS_WITH_NOTES`. A file in the repository's tests that holds an adversarial
+  case is an ordinary changed test file, which reviewers run.
 - A dimension with nothing to conform to — no `PRINCIPLES.md`, no `DESIGN.md`,
   no `ARCHITECTURE.md` — scores `N/A` with the reason. `N/A` is not a pass and is
   never given for convenience.

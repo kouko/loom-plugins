@@ -15,7 +15,7 @@ Review selected past or current Claude Code or Codex sessions for recurring beha
 
 Local ingestion reads supported Claude Code and Codex session logs and available Claude `/insights` facets. Retain observable user and assistant text, tool calls, and tool outputs. Exclude hidden or encrypted reasoning. A policy stop needs both an observable stop or ask and its reason. Do not write to session records.
 
-`main.py`, `propose.py`, and `report.py` run locally. Before dispatching session-derived text to analysis agents or an optional advisory agent, show the local preview and obtain explicit scope approval. An explicitly named target skips only the target-selection pause; it does not waive approval for outbound analysis. Never send a trajectory above the 1M-token estimate (`len(json.dumps(payload.input)) // 4 > 1_000_000`); report the exclusion.
+`main.py`, `propose.py`, and `report.py` run locally. Before dispatching session-derived text to analysis agents or an optional advisory agent, show the local preview and obtain explicit scope approval. An explicitly named target skips only the target-selection pause; it does not waive approval for outbound analysis. Never send a trajectory above an estimated 960K tokens (`len(json.dumps(payload.input)) > 2_400_000` characters); the rest of the 1M window is left for the prompt and output. Report the exclusion.
 
 ## Workflow
 
@@ -33,8 +33,4 @@ Run `report.py --input merged.json --lang zh-TW|en|ja`, then dispatch `dispatch_
 
 Keep `top.json`, `merged.json`, and each per-target proposal for audit. Report target, analyzed trajectories, facet availability, overflow or validation exclusions, and artifact paths. An empty valid result means no qualifying evidence; malformed or missing artifacts are failures. Preserve pending, anchor-mismatch, and deferred-reference buckets even when no item promotes. Signals rank review order, not proof of a defect. A session contributing both success and failure observations still counts as one distinct session for a given cluster.
 
-Stop on missing target, denied analysis consent, hidden reasoning, overlong payload, missing prompt or artifact, unclassified or unsupported item, or a failed relevant test. State what remains unresolved. Run tests with bytecode disabled:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python -m pytest loom-workflow/tests/skill-retro/ -q
-```
+Stop on missing target, denied analysis consent, hidden reasoning, overlong payload, missing prompt or artifact, or an unclassified or unsupported item. State what remains unresolved.
