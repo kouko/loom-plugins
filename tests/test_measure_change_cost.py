@@ -129,6 +129,18 @@ def test_a_subagent_belongs_to_the_change_that_dispatched_it(tmp_path: Path) -> 
     assert change.models == {"model-a", "model-b"}
 
 
+def test_a_subagent_prompt_names_the_change_only_when_no_branch_does(tmp_path: Path) -> None:
+    other = "2026-12-29-other-change"
+    prompt = f"read docs/loom/{CHANGE}/plan.md and docs/loom/intent/{CHANGE}.md"
+    main_log(tmp_path, branch="main").user(0, "go").reply(9, "m1").save()
+    agent_log(tmp_path, "a", "x", branch="main").user(1, prompt).reply(2, "a1").save()
+    agent_log(tmp_path, "b", "x", branch="main").user(1, f"{prompt}, docs/loom/{other}/plan.md").reply(2, "b1").save()
+    main_log(tmp_path, "s2", f"feat/{other}").user(0, "go").reply(9, "n1").save()
+    agent_log(tmp_path, "c", "x", "s2", "main").user(1, prompt).reply(2, "c1").save()
+    result = mcc.measure([tmp_path], {CHANGE, other})
+    assert {name: len(change.runs) for name, change in result.changes.items()} == {CHANGE: 1, other: 1}
+
+
 def test_review_rounds_group_overlapping_reviewers_and_count_a_resume(tmp_path: Path) -> None:
     (main_log(tmp_path).user(0, "go")
      .tool(1, "m1", "Skill", {"skill": "loom-code:closing-review"}).reply(90, "m2").save())

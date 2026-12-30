@@ -14,7 +14,8 @@ does not fit is skipped and counted.
 How a number is made:
 
 - Change: the dated id in the record's Git branch. A subagent whose branch names
-  none takes the change its session was on when it started. Ids without an intent file in this repository are counted,
+  none takes the change its session was on when it started, else the only change
+  its prompt names, because sessions often dispatch from the main branch. Ids without an intent file in this repository are counted,
   never named; records with no id are counted as unattributed.
 - Stage: the last loom station the session entered. Utility skills do not end it.
 - Main-agent time: gaps between consecutive records, except a gap that ends with
@@ -49,6 +50,7 @@ NO_STAGE = "（站點之外）"
 MAIN_ROLE = "主 agent"
 CHANGE_ID = r"\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*"
 BRANCH_CHANGE = re.compile(rf"(?:^|/)({CHANGE_ID})$")
+PROMPT_CHANGE = re.compile(rf"docs/loom/(?:intent/)?({CHANGE_ID})")
 PLUGIN_VERSION = re.compile(r"plugins/cache/[^/\"\\]+/loom-code/(\d+)\.(\d+)\.(\d+)/")
 QUESTION_TOOLS = {"AskUserQuestion", "ExitPlanMode"}
 RESUME_SECONDS = 60
@@ -91,6 +93,7 @@ class Log:
     replies: dict[str, tuple[Record, str, Usage]] = field(default_factory=dict)
     versions: list[tuple[float, Version]] = field(default_factory=list)
     own_type: str | None = None
+    prompt_change: str | None = None
     unreadable: int = 0
 
 
@@ -211,6 +214,10 @@ def _read_record(log: Log, data: dict, line: str, tools: dict[str, dict], until:
         major, minor, patch = (int(part) for part in found.groups())
         log.versions.append((time, (major, minor, patch)))
 
+    if not log.records:
+        named = set(PROMPT_CHANGE.findall(text))
+        log.prompt_change = named.pop() if len(named) == 1 else None
+
     branch = BRANCH_CHANGE.search(data.get("gitBranch") or "")
     record = Record(
         time=time, uuid=data["uuid"], branch_change=branch.group(1) if branch else None, is_reply=is_reply,
@@ -312,7 +319,7 @@ def _add_run(log, records, replies, result, own, known, timeline, versions,
     index = bisect_right(timeline, start, key=lambda entry: entry[0]) - 1
     _, parent_change, stage = timeline[index] if index >= 0 else (0, None, NO_STAGE)
     branch = next((record.branch_change for record in records if record.branch_change), None)
-    change = branch or parent_change
+    change = branch or parent_change or log.prompt_change
     role = _own_type(log.path) or log.own_type or "（類型不明）"
     usage, models = Usage(), set()
     for _, model, part in replies.values():
@@ -420,7 +427,7 @@ def render(result: Result) -> str:
     if result.split:
         lines += _comparison(result)
     lines += ["## 沒有算進上面的紀錄", "",
-              *_table(["情況", "數量"], [["未歸屬：分支沒有變更代號（回覆或 subagent）", result.unattributed],
+              *_table(["情況", "數量"], [["未歸屬：分支與 subagent 提示都沒有變更代號（回覆或 subagent）", result.unattributed],
                                      ["代號不在本 repo（回覆或 subagent）", result.elsewhere],
                                      ["讀不懂而略過的行", result.unreadable]])]
     return "\n".join(lines)

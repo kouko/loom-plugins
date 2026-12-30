@@ -24,7 +24,7 @@ charter: 1.1
 - Risk: Agent-decided: only totals, agent names and this repository's change ids are committed. The program runs on the user's computer; logs never leave it.
 
 ## Simplicity check
-- Match a subagent by branch or its dispatching session only, not by its prompt text — taken
+- Match a subagent by branch or its dispatching session only, not by its prompt text — declined: real logs lost all 11 subagents of one change dispatched from main; the prompt now counts last
 - Read the agent type from its own log and meta file only, without joining the dispatching call — taken
 
 ## Questions asked
