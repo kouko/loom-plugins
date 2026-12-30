@@ -1,9 +1,9 @@
 # Replay of the 51 surveyed trunk syncs
 
-- Measured commit: `dd95ff80e8c9faabe58dee5c67cd430aacac8850`
+- Measured commit: `5ab155a02f0646ef1394aa66ec7d6cbebf37f0c4`
 - To run it: save the text under Program outside the repository as `replay-historical-syncs.py`, then run `python3 <saved-path>/replay-historical-syncs.py <clone>` from the repository root.
 - `<clone>`: a clone with every pull request head at `refs/pr/<number>`; the script's opening gives the fetch command.
-- Exit code 0, 81 seconds on 4 cores.
+- Exit code 0, 85 seconds on 4 cores.
 
 All 16 syncs where both sides changed the same non-release file are refused at
 every compared head, PR 220 included. 18 of the 51 syncs could keep their review
