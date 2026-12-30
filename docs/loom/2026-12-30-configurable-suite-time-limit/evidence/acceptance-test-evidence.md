@@ -1,25 +1,25 @@
 # 讓完整測試的時間上限可以由專案設定 — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at afa69301.
+Tried on 2026-12-30, in a clean copy of the project at 393522b8.
 
-The first pass ran at ef27e1d0 and line 6 failed. The branch then moved to 0203bf75 (template copy fixed), 4b27450a (main merged, which also changed the finalization code) and afa69301 (main merged again, three wording fixes). Every line was run again at 4b27450a and at afa69301. The sections below give those final results; "Earlier passes" records the others.
+The first pass ran at ef27e1d0 and line 6 failed. The branch then moved to 0203bf75 (template copy fixed), 4b27450a (main merged, which also changed the finalization code), afa69301 (main merged again, three wording fixes) and 393522b8 (main merged a third time). Every line was run again at each of the last three. The sections below give those final results; "Earlier passes" records the others.
 
 Setup: a fresh clone; `package-tests` and `finalize-review` run from the clone's own checker in small throwaway Git repositories. Each has a real suite command (`python3 suite.py <seconds>`, which writes a marker file when it starts and then sleeps) and, where named, a real adversarial program that sleeps. "suite_ran" below is that marker. Linux only; macOS was not tried.
 
-Install check: following the README, `claude plugin marketplace add <clone>` and `claude plugin install loom-code@loom` in an empty configuration directory reported loom-code 3.143.0, enabled; loom-design 2.43.2 installed the same way. The installed copy's `package-tests` stopped a 30-second suite at a 3-second limit (exit 1, 3.4s).
+Install check: following the README, `claude plugin marketplace add <clone>` and `claude plugin install loom-code@loom` in an empty configuration directory reported loom-code 3.144.0, enabled; loom-design 2.44.1 installed the same way. The installed copy's `package-tests` stopped a 30-second suite at a 3-second limit (exit 1, 3.4s).
 
 ## 1. 專案設定寫了 `test-timeout`（1 到 999999 的整數）時，Build 結尾的完整測試、結案時的完整測試和對抗測試程式都以該秒數為上限。
 - How I tried it: `- test-timeout: 3 — short (2026-12-30)` with 30-second programs, then with 1-second programs; `900` with 620-second programs; the bounds `1` and `999999`.
 - What came back:
 
 ```
-limit 3, suite 30s:              package-tests    exit=1 elapsed=3.4s suite_ran=yes
-limit 3, suite 30s:              finalize-review  exit=1 elapsed=8.1s suite_ran=yes  (BLOCK finalize.package-tests, 3 seconds)
-limit 3, adversarial 30s:        finalize-review  exit=1 elapsed=6.6s                (BLOCK finalize.adversarial, 3 seconds)
+limit 3, suite 30s:              package-tests    exit=1 elapsed=4.1s suite_ran=yes
+limit 3, suite 30s:              finalize-review  exit=1 elapsed=9.6s suite_ran=yes  (BLOCK finalize.package-tests, 3 seconds)
+limit 3, adversarial 30s:        finalize-review  exit=1 elapsed=7.9s                (BLOCK finalize.adversarial, 3 seconds)
 limit 3, both 1s:                package-tests exit=0; finalize-review exit=0, attestation written
-limit 900, suite 620s:           package-tests    exit=0 elapsed=620.8s
-limit 900, suite 620s:           finalize-review  exit=0 elapsed=627.3s, attestation written
-limit 900, adversarial 620s:     finalize-review  exit=0 elapsed=627.0s, attestation written
+limit 900, suite 620s:           package-tests    exit=0 elapsed=621.3s
+limit 900, suite 620s:           finalize-review  exit=0 elapsed=629.9s, attestation written
+limit 900, adversarial 620s:     finalize-review  exit=0 elapsed=628.9s, attestation written
 limit 1 and limit 999999, 0s:    package-tests exit=0; finalize-review exit=0
 ```
 
@@ -30,9 +30,9 @@ limit 1 and limit 999999, 0s:    package-tests exit=0; finalize-review exit=0
 - What came back:
 
 ```
-suite 660s:        package-tests    exit=1 elapsed=600.9s
-suite 660s:        finalize-review  exit=1 elapsed=607.0s  (BLOCK finalize.package-tests)
-adversarial 660s:  finalize-review  exit=1 elapsed=606.5s  (BLOCK finalize.adversarial)
+suite 660s:        package-tests    exit=1 elapsed=601.4s
+suite 660s:        finalize-review  exit=1 elapsed=609.8s  (BLOCK finalize.package-tests)
+adversarial 660s:  finalize-review  exit=1 elapsed=608.8s  (BLOCK finalize.adversarial)
 each: "was stopped at the time limit of 600 seconds"
 ```
 
@@ -44,7 +44,7 @@ each: "was stopped at the time limit of 600 seconds"
 
 ```
 BLOCK package-tests.run: `python3 suite.py 4` was stopped at the time limit of 3 seconds; to raise the limit, set `- test-timeout: <seconds> — <reason> (<date>)` in docs/loom/KICKOFF-DEFAULTS.md
-after the edit: package-tests exit=0 elapsed=4.4s; finalize-review exit=0
+after the edit: package-tests exit=0 elapsed=4.5s; finalize-review exit=0
 ```
 
 - Evidence: output above; `test_suite_over_declared_limit_fails_and_says_how_to_raise_it`. For comparison, base 6a7385d printed only "execution failed: Command '['python3', 'suite.py', '30']' timed out after 3 seconds".
@@ -109,6 +109,30 @@ FAILED tests/test_contract_template_copies.py::test_copy_matches_original[loom-d
 - 4: re-tested — all 12 values through all three commands.
 - 5: re-tested — the three variable values and the search.
 - 6: re-tested — both templates, every description and the tests in section 6.
+
+## Re-run on 2026-12-30, at 393522b8
+
+`git diff --stat afa69301 393522b8 -- loom-code/scripts loom-code/contract loom-design/skills/capture-intent/templates` is empty. The merge changed skill wording, its tests and version numbers.
+
+- 1: re-tested — the short trials in section 1, and the 620-second runs as described below.
+- 2: re-tested — the 660-second runs as described below.
+- 3: re-tested — the messages and the followed hint in section 3.
+- 4: re-tested — all 12 values through all three commands, 36 of 36 blocked.
+- 5: re-tested — the three variable values and the search.
+- 6: re-tested — both templates, every description and the tests in section 6.
+
+Long runs: the full raw record from afa69301, below, still applies, because it holds the commands, the raw output of every required run and the commit, and nothing that could affect the result changed since. Each case was therefore run once more, in real time, against that record:
+
+| Case | Record at afa69301 | New run at 393522b8 |
+|---|---|---|
+| no line, suite 660s, `package-tests` | exit 1, 600.9s | exit 1, 601.4s |
+| no line, suite 660s, `finalize-review` | exit 1, 607.0s | exit 1, 609.8s |
+| no line, adversarial 660s, `finalize-review` | exit 1, 606.5s | exit 1, 608.8s |
+| limit 900, suite 620s, `package-tests` | exit 0, 620.8s | exit 0, 621.3s |
+| limit 900, suite 620s, `finalize-review` | exit 0, 627.3s | exit 0, 629.9s |
+| limit 900, adversarial 620s, `finalize-review` | exit 0, 627.0s | exit 0, 628.9s |
+
+Every new result is within 10% of the record and gives the same verdict. All three stopped runs again named "the time limit of 600 seconds", the line and the file.
 
 ## Full raw output of the 600- and 620-second runs, at afa69301
 
@@ -180,6 +204,10 @@ Suggested next step: Commit the generated verification evidence, then follow the
 ```
 
 ## Older problem in the repository's own test runner
-- How I checked it: read `scripts/run_package_tests.py` at afa69301; not reproduced by running it.
+- How I checked it: read `scripts/run_package_tests.py` at afa69301 (unchanged at 393522b8); not reproduced by running it.
 - What I found: each group starts with `start_new_session=True` (line 203), but handlers are set only for SIGINT, SIGTERM and SIGHUP (line 289), so SIGQUIT ends the runner without reaching the groups. `stop()` interrupts the groups, waits only until its direct child processes have ended (line 223) and then sends SIGKILL to the groups (line 225), so a descendant may be killed before it stops the sessions it started.
-- `git diff 6a7385d afa69301 -- scripts/run_package_tests.py` is empty, so this change did not cause it. The checker itself stops the runner with SIGTERM, which the runner handles.
+- `git diff 6a7385d 393522b8 -- scripts/run_package_tests.py` is empty, so this change did not cause it. The checker itself stops the runner with SIGTERM, which the runner handles.
+
+## Older gap in the settings list
+- How I checked it: searched `docs/loom/README.md` and `loom-code/contract/manifest.yaml` for `docs-lint` at base 6a7385d, and `docs/loom/README.md` at 393522b8.
+- What I found: the manifest already declared the key at the base, and the README's list of settings names it at neither commit. This change did not cause the gap.
