@@ -198,6 +198,20 @@ def test_finalize_undone_trunk_stays_stale(reviewed: Path, copy, tmp_path: Path)
     assert verification_status(repo, CHANGE).startswith("stale (the trunk changed")
 
 
+def test_finalize_refuses_acceptance_from_before_an_undone_trunk(
+    reviewed: Path, copy, tmp_path: Path,
+) -> None:
+    """New verdicts do not help while the acceptance test is of the earlier commit."""
+    repo = copy(reviewed)
+    sync(repo, TRUNK, "-s", "ours")
+
+    result = finalize(repo, review_input(tmp_path, PASSING, [{"no_program": "guide only"}]))
+
+    assert result.returncode == 1
+    assert f"BLOCK push.attestation: the trunk changed {KICKOFF}" in result.stderr
+    assert git(repo, "status", "--porcelain") == ""
+
+
 # A2 negative: suite-failure-no-record
 def test_failing_suite_leaves_the_record_alone(reviewed: Path, copy) -> None:
     repo = copy(reviewed)

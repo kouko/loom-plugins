@@ -389,28 +389,36 @@ def _trunk_sync_failure(
 
 
 def _missing_trunk_path(
-    repo: Path, head_sha: str, change_id: str, reviewed: object, manifest: dict | None,
+    repo: Path, head_sha: str, change_id: str, attestation: dict, manifest: dict | None,
 ) -> str | None:
     """A path the trunk changed after the review that `head_sha` does not hold as the trunk does.
 
-    `head_sha` must have the reviewed content. None as well when the trunk or
-    the reviewed commit cannot be resolved, or HEAD is the trunk itself.
+    `head_sha` must have the reviewed content. Every commit the evidence was
+    produced at counts, because finalize-review names its own HEAD as reviewed
+    whatever the verdicts read. A commit that cannot be resolved is left out;
+    None as well when no trunk resolves or HEAD is the trunk itself.
     """
-    reviewed_sha = _named_commit(repo, reviewed)
+    verdicts = attestation.get("verdicts")
+    named = [attestation.get("reviewed_commit"), attestation.get("tested_commit")] + [
+        verdict.get("review_target_sha")
+        for verdict in (verdicts if isinstance(verdicts, list) else []) if isinstance(verdict, dict)]
     try:
         fork = git_text(repo, "merge-base", branch_base(repo), head_sha)
     except UsageError:
         return None
-    before = reviewed_sha and git_maybe(repo, "merge-base", reviewed_sha, fork)
-    if not before or before == fork:
+    seen = {_named_commit(repo, value) for value in named} - {None}
+    starts = {git_maybe(repo, "merge-base", sha, fork) for sha in seen} - {None, fork}
+    if not starts:
         return None
-    # git diff-tree -r -z --name-only: https://git-scm.com/docs/git-diff-tree
-    brought, differing = (
-        set(git_text(repo, "diff-tree", "-r", "-z", "--name-only", *pair).split("\0")) - {""}
-        for pair in ((before, fork), (fork, head_sha))
-    )
+
+    def changed(old: str, new: str) -> set[str]:
+        # git diff-tree -r -z --name-only: https://git-scm.com/docs/git-diff-tree
+        listing = git_text(repo, "diff-tree", "-r", "-z", "--name-only", old, new)
+        return set(listing.split("\0")) - {""}
+
+    brought = set().union(*(changed(start, fork) for start in starts))
     ignored = publication_only_matchers(change_id, manifest)
-    return min((path for path in brought & differing
+    return min((path for path in brought & changed(fork, head_sha)
                 if not any(matcher.fullmatch(path) for matcher in ignored)), default=None)
 
 
@@ -457,8 +465,7 @@ def validate_attestation(
     expected = functional_content_digest(repo, head_sha, change_id, manifest)
     if expected is None or attestation.get("content_digest") != expected:
         return [(rule, "attestation functional content digest does not match the selected tree")]
-    missing_path = _missing_trunk_path(
-        repo, head_sha, change_id, attestation.get("reviewed_commit"), manifest)
+    missing_path = _missing_trunk_path(repo, head_sha, change_id, attestation, manifest)
     if missing_path is not None:
         return [(rule, f"the trunk changed {show_text(missing_path)} after the review, but this "
                        "commit does not hold the trunk's version")]

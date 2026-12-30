@@ -4,8 +4,8 @@ from loom_checker.attestation import ATTESTATION_SCHEMA
 from loom_checker.attestation import _command_digest
 from loom_checker.attestation import adversarial_route
 from loom_checker.attestation import artifact_path_form_failure
-from loom_checker.attestation import check_attestation_evidence
 from loom_checker.attestation import reused_swift_confirmation_failure
+from loom_checker.attestation import validate_attestation
 from loom_checker.xcresult import acquire_native_result, native_result_failure
 from loom_checker.command_handlers.package_tests import _common_dir
 from loom_checker.command_handlers.package_tests import matching_suite_run
@@ -846,7 +846,8 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
     else:
         attestation["tested_commit"] = head_sha
 
-    failures = check_attestation_evidence(repo, head_sha, change_id, attestation, manifest)
+    # The whole validation: never write a record that would read stale at once.
+    failures = validate_attestation(repo, head_sha, change_id, attestation, manifest)
     if failures:
         return failures
     # ===== END EVIDENCE DRIFT GUARD CHECKS =====
