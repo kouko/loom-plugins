@@ -9,5 +9,19 @@
   "intent_confirmed_sha": "<intent-confirmed-sha>",
   "tested_commit": "<tested-commit>",
   "reviewed_commit": "<reviewed-commit>",
-  "acceptance_status": []
+  "acceptance_status": [],
+  "trunk_sync": {
+    "content_digest": "<synced-functional-content-digest>",
+    "execution": {},
+    "check": {
+      "agent": "<agent-id>",
+      "vendor": "<vendor>",
+      "model": "<model>",
+      "checked_commit": "<checked-commit>",
+      "verdict": "PASS",
+      "summary": "<what-was-compared>",
+      "findings": [],
+      "acceptance": []
+    }
+  }
 }

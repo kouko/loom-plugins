@@ -1,0 +1,320 @@
+"""Keeping a review record across a trunk sync, from the CLI to its validation.
+
+Each repository is real: a finalized change, a trunk that moves on, a merge,
+and `finalize-review --after-sync` over the result.
+"""
+# concern: A record that only claims to fit the synced content must never read as valid.
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from loom_checker.intent_state import intent_delivery_state
+from loom_checker.verification import verification_status
+from test_selection_finalize import (
+    CHANGE, CHECKER, PASSING, commit_all, finalize, git, make_reported_repo, review_input, written,
+)
+
+RECORD = f"docs/loom/{CHANGE}/attestation.json"
+REPORT = f"docs/loom/{CHANGE}/acceptance-test-report.md"
+KICKOFF = "docs/loom/KICKOFF-DEFAULTS.md"
+OLD_COMMAND = "python3 -c pass"
+# The trunk also changes the package command, so the suite of the combined
+# content is the one the synced commit declares.
+TRUNK = {
+    KICKOFF: "- package-tests: python3 suite.py — moved (2026-12-30)\n",
+    "suite.py": "",
+    "other.py": "OTHER = 1\n",
+}
+CLASHING = {**TRUNK, "suite.py": "from pathlib import Path\nassert not Path('docs/guide.md').exists()\n"}
+
+
+def write(repo: Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text, encoding="utf-8")
+
+
+def reviewed_repo(tmp_path: Path, wide: bool) -> Path:
+    """A finalized change: one guide reviewed once, or code and a UI flow reviewed twice."""
+    repo = make_reported_repo(tmp_path)
+    adversarial = []
+    if wide:
+        write(repo, {"feature.py": "ENABLED = True\n",
+                     f"docs/loom/{CHANGE}/spec.md": "# Spec\n\n## UI flows\n- UI-1 run → greets\n"})
+        tested = commit_all(repo, "code")
+        report = (repo / REPORT).read_text(encoding="utf-8") + "| UI-1 | a | works | ok | — |\n"
+        write(repo, {REPORT: re.sub(r"(project at )[0-9a-f]+", rf"\g<1>{tested}", report)})
+        commit_all(repo, "report the code")
+        adversarial = [{"no_program": "every attack failed"}]
+    result = finalize(repo, review_input(tmp_path, PASSING[:2 if wide else 1], adversarial))
+    assert result.returncode == 0, result.stderr
+    commit_all(repo, "record")
+    return repo
+
+
+def sync(repo: Path, files: dict[str, str]) -> str:
+    """Land `files` on the trunk, merge it into the change, whose side wins a
+    conflict, and return its commit."""
+    git(repo, "switch", "-q", "main")
+    write(repo, files)
+    trunk = commit_all(repo, "trunk moves on")
+    git(repo, "switch", "-q", "feature")
+    git(repo, "merge", "-q", "--no-edit", "-X", "ours", "main")
+    return trunk
+
+
+def checker(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(CHECKER), *args], capture_output=True, text=True, cwd=repo)
+
+
+def after_sync(repo: Path, **edits) -> subprocess.CompletedProcess:
+    """Record the combined check at HEAD, with `edits` over its passing answer."""
+    source = repo.parent / "check.json"
+    source.write_text(json.dumps({
+        "agent": "tester", "vendor": "anthropic", "model": "m",
+        "checked_commit": git(repo, "rev-parse", "HEAD"), "verdict": "PASS",
+        "summary": "compared the guide with the new trunk rule",
+        "findings": [{"severity": "nit", "anchor": "other.py:1", "text": "short", "fix": "rename"}],
+        "acceptance": [{"acceptance": row["acceptance"], "status": "unaffected"}
+                       for row in written(repo)["acceptance_status"]],
+        **edits,
+    }), encoding="utf-8")
+    return checker(repo, "finalize-review", CHANGE, "--after-sync", "--input", str(source))
+
+
+@pytest.fixture(scope="module")
+def reviewed(tmp_path_factory) -> Path:
+    return reviewed_repo(tmp_path_factory.mktemp("reviewed"), wide=True)
+
+
+@pytest.fixture(scope="module")
+def recorded(reviewed: Path, tmp_path_factory) -> Path:
+    """The change after one sync, with its reuse recorded and committed."""
+    repo = tmp_path_factory.mktemp("recorded") / "repo"
+    shutil.copytree(reviewed, repo)
+    sync(repo, TRUNK)
+    result = after_sync(repo)
+    assert result.returncode == 0, result.stderr
+    commit_all(repo, "keep the review")
+    assert verification_status(repo, CHANGE) == "valid"
+    return repo
+
+
+@pytest.fixture
+def copy(tmp_path: Path):
+    return lambda source: Path(shutil.copytree(source, tmp_path / "repo"))
+
+
+# A1 positive: synced-record-valid; A2 positive: suite-pass-recorded;
+# A3 positive: original-record-intact
+@pytest.mark.parametrize("wide", [True, False], ids=["wide", "narrow-floor-kept"])
+def test_synced_record_is_valid(tmp_path: Path, wide: bool) -> None:
+    repo = reviewed_repo(tmp_path, wide)
+    original, reviewed_at = written(repo), git(repo, "rev-parse", "HEAD~1")
+    trunk = sync(repo, TRUNK)
+    head = git(repo, "rev-parse", "HEAD")
+    assert verification_status(repo, CHANGE).startswith("stale (")
+
+    asked = checker(repo, "finalize-review", CHANGE, "--after-sync", "--check")
+    assert asked.returncode == 0, asked.stderr
+    assert all(line in asked.stdout.splitlines() for line in (
+        f"reviewed commit: {reviewed_at}", f"trunk commit: {trunk}", f"head commit: {head}",
+        f"  {KICKOFF}", "  other.py", "  suite.py"))
+    assert "feature.py" not in asked.stdout and git(repo, "status", "--porcelain") == ""
+
+    result = after_sync(repo)
+    assert result.returncode == 0, result.stderr
+    record = written(repo)
+    kept = record.pop("trunk_sync")
+    assert record == original
+    assert kept["execution"]["command"] == "python3 suite.py"
+    commit_all(repo, "keep the review")
+    assert verification_status(repo, CHANGE) == "valid"
+    assert verification_status(repo, CHANGE, base=trunk, head="HEAD") == "valid"
+
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+    assert intent_delivery_state(repo, CHANGE)[0] == "delivered"
+
+
+# A1 boundary: second-trunk-update
+def test_second_trunk_update_is_stale_until_redone(recorded: Path, copy) -> None:
+    repo = copy(recorded)
+    first = written(repo)["trunk_sync"]
+    sync(repo, {"other.py": "OTHER = 2\n"})
+    assert verification_status(repo, CHANGE).startswith("stale (")
+    assert checker(repo, "package-tests", CHANGE).returncode == 0
+
+    result = after_sync(repo)
+
+    assert result.returncode == 0, result.stderr
+    commit_all(repo, "keep the review again")
+    assert verification_status(repo, CHANGE) == "valid"
+    second = written(repo)["trunk_sync"]
+    assert second["execution"]["reused_run"]["content_digest"] == second["content_digest"]
+    assert second["content_digest"] != first["content_digest"]
+
+
+# A2 negative: suite-failure-no-record
+@pytest.mark.parametrize("trunk, spoil, edits, reason", [
+    pytest.param(CLASHING, {}, {}, "complete closing review", id="suite-failure-no-record"),
+    pytest.param(TRUNK, {}, {"verdict": "FAIL"}, "verdict", id="failed-check"),
+    pytest.param(TRUNK, {}, {"checked_commit": "HEAD~1"}, "checked_commit", id="unresolved-commit"),
+    pytest.param(TRUNK, {"feature.py": "ENABLED = False\n"}, {}, "feature.py", id="edited-change"),
+    pytest.param({**TRUNK, "docs/guide.md": "# other\n"}, {}, {}, "docs/guide.md", id="overlap"),
+])
+def test_refused_reuse_leaves_the_record_alone(
+    reviewed: Path, copy, trunk: dict, spoil: dict, edits: dict, reason: str,
+) -> None:
+    repo = copy(reviewed)
+    sync(repo, trunk)
+    if spoil:
+        write(repo, spoil)
+        commit_all(repo, "edit after the review")
+    before = (repo / RECORD).read_bytes()
+
+    result = after_sync(repo, **edits)
+
+    assert result.returncode == 1 and reason in result.stderr, result.stderr
+    assert (repo / RECORD).read_bytes() == before and git(repo, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("spoil, reason", [
+    pytest.param({"scratch.txt": "x\n"}, "uncommitted", id="dirty-tree"),
+    pytest.param({RECORD: None}, "no committed", id="no-record"),
+])
+def test_check_names_what_is_missing(recorded: Path, copy, spoil: dict, reason: str) -> None:
+    repo = copy(recorded)
+    for name, text in spoil.items():
+        if text is None:
+            (repo / name).unlink()
+            commit_all(repo, "drop the record")
+        else:
+            write(repo, {name: text})
+
+    result = checker(repo, "finalize-review", CHANGE, "--after-sync", "--check")
+
+    assert result.returncode == 1, result.stderr
+    assert result.stderr.startswith("BLOCK finalize.trunk-sync: ") and reason in result.stderr
+
+
+def put(*path, value):
+    """An edit that sets one value inside the record's `trunk_sync`."""
+    def edit(repo: Path, record: dict) -> None:
+        target = record["trunk_sync"]
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value(repo) if callable(value) else value
+    return edit
+
+
+def original(**values):
+    """An edit of the reviewed record itself."""
+    return lambda repo, record: record.update(
+        {key: value(repo) if callable(value) else value for key, value in values.items()})
+
+
+def file(name: str, old: str, new: str):
+    """An edit of a committed file, made under the untouched record."""
+    def edit(repo: Path, _record: dict) -> None:
+        text = (repo / name).read_text(encoding="utf-8")
+        assert old in text
+        write(repo, {name: text.replace(old, new)})
+    return edit
+
+
+def commit_named(name: str):
+    return lambda repo: git(repo, "rev-parse", name)
+
+
+def old_command(_repo: Path, record: dict) -> None:
+    record["trunk_sync"]["execution"] = record["executions"][0]
+
+
+WORKS = [{"acceptance": 1, "status": "works"}, {"acceptance": "UI-1", "status": "works"}]
+IMPORTANT = {"severity": "important", "anchor": "a:1", "text": "t", "fix": "f"}
+
+
+# A3 negative: forged-reuse-claims
+@pytest.mark.parametrize("edit, reason", [
+    pytest.param(put("content_digest", value="0" * 40), "trunk_sync content digest", id="digest"),
+    pytest.param(put("execution", "result", value="fail"),
+                 "non-passing execution", id="failed-suite"),
+    pytest.param(put("execution", "command_digest", value="0" * 64),
+                 "command digest", id="command-digest"),
+    pytest.param(put("execution", "kind", value="adversarial"),
+                 "no package-tests execution", id="execution-kind"),
+    pytest.param(old_command, "declared package command", id="undeclared-command"),
+    pytest.param(put("execution", value=[]), "no package-tests execution", id="execution-type"),
+    pytest.param(put("check", "verdict", value="PASS_WITH_NOTES"),
+                 "verdict is not PASS", id="verdict"),
+    pytest.param(put("check", "verdict", value=["PASS"]), "verdict is not PASS", id="verdict-type"),
+    pytest.param(put("check", "agent", value=" "), "nonblank agent", id="blank-agent"),
+    pytest.param(put("check", "findings", value=[IMPORTANT]), "not a nit", id="important-finding"),
+    pytest.param(put("check", "findings", value=[{**IMPORTANT, "severity": []}]),
+                 "findings must be a list", id="severity-type"),
+    pytest.param(put("check", "findings", value=[None]),
+                 "findings must be a list", id="finding-type"),
+    pytest.param(put("check", "acceptance", value=WORKS[:1]),
+                 "cover exactly", id="missing-acceptance"),
+    pytest.param(put("check", "acceptance", value=[*WORKS, {"acceptance": 2, "status": "works"}]),
+                 "cover exactly", id="invented-acceptance"),
+    pytest.param(put("check", "acceptance", value=[*WORKS, WORKS[0]]),
+                 "cover exactly", id="repeated-acceptance"),
+    pytest.param(put("check", "acceptance", 0, "status", value="partly"),
+                 "works or unaffected", id="partly"),
+    pytest.param(put("check", "acceptance", 0, "status", value={}),
+                 "works or unaffected", id="status-type"),
+    pytest.param(put("check", "acceptance", 0, "acceptance", value=True),
+                 "works or unaffected", id="boolean-acceptance"),
+    pytest.param(put("check", "acceptance", 0, "acceptance", value=10 ** 4000),
+                 "cover exactly", id="long-number"),
+    pytest.param(put("check", "checked_commit", value=commit_named("main")),
+                 "checked_commit", id="commit-elsewhere"),
+    pytest.param(put("check", "checked_commit", value=["a"]), "checked_commit", id="commit-type"),
+    pytest.param(put("check", "note", value="x"), "exactly the keys", id="extra-check-key"),
+    pytest.param(put("extra", value=None), "malformed", id="extra-key"),
+    pytest.param(original(trunk_sync=None), "malformed", id="null-claim"),
+    pytest.param(original(verdicts=[dict(PASSING[0], verdict="NEEDS_REVISION"), PASSING[1]]),
+                 "non-passing reviewer verdict", id="original-verdict"),
+    pytest.param(original(verdicts=[dict(PASSING[0], verdict=[]), PASSING[1]]),
+                 "cannot be checked", id="original-verdict-type"),
+    pytest.param(original(verdicts=PASSING[:1]), "two distinct reviewers", id="dropped-reviewer"),
+    pytest.param(original(reviewed_commit=commit_named("HEAD")),
+                 "content digest", id="reviewed-commit-synced"),
+    pytest.param(original(reviewed_commit="feature"),
+                 "no reviewed commit", id="reviewed-commit-name"),
+    pytest.param(original(tested_commit=commit_named("HEAD")),
+                 "functional content differs", id="tested-commit"),
+    pytest.param(file("feature.py", "True", "False"),
+                 "differs from what was reviewed: feature.py", id="functional-edit"),
+    pytest.param(file(REPORT, "| works | it is", "| partly | it is"),
+                 "does not match the current report", id="report-verdict"),
+    pytest.param(file(REPORT, "project at ", "project at 0"), "Tried-on", id="report-provenance"),
+])
+def test_forged_reuse_claim_is_stale(recorded: Path, copy, edit, reason: str) -> None:
+    repo = copy(recorded)
+    record = written(repo)
+    edit(repo, record)
+    write(repo, {RECORD: json.dumps(record)})
+    commit_all(repo, "forge")
+
+    status = verification_status(repo, CHANGE)
+
+    assert status.startswith("stale (") and reason in status, status
+
+
+def test_unreadable_number_is_stale(recorded: Path, copy) -> None:
+    repo = copy(recorded)
+    write(repo, {RECORD: json.dumps(written(repo)).replace(": 1,", f": {'9' * 5000},")})
+    commit_all(repo, "forge")
+
+    assert verification_status(repo, CHANGE) == "stale (attestation is not readable JSON)"
