@@ -12,7 +12,7 @@ skill の詳細は、同じ言語の翻訳がある場合はその版、それ�
 > 検査することです — 書く agent がレビューする agent になることは決して
 > ありません。
 
-**バージョン**: 3.140.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
+**バージョン**: 3.141.0 · **Skills**: 5 ステーション + 1 ルーター + 1 外部レビュー用 skill + 1 研究用 skill + 1 工学品質用 skill + 1 コーディングスタイル用 skill · [CHANGELOG.md](CHANGELOG.md)
 **言語**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **リポジトリ**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -62,9 +62,11 @@ flowchart TD
   PR を開いただけではマージされません。Ship は、あなたが結果を受理した
   後にだけ land コマンドでマージします。変更をマージまで仕上げてほしいと
   頼めば、言い回しを問わず、設定なしで、その受理を前もって伝えたものとして
-  扱われ、残りのステップをすべて済ませてからマージと後片付けまで進みます。
-  チェックの失敗は Ship が修復します。意図がはっきりしないとき、合格していない
-  Acceptance 行があるとき、仕様に UI フローがあるとき、またはレポートが既存データへの
+  扱われます。要件の確認時に「はい、合格したらマージまで」と答えた場合も同じです。
+  この同意は intent に記録されるので、あなたが取り消すか要件が変わるまで、新しい会話でも
+  改めて確認しません。Ship は残りのステップをすべて済ませてからマージと後片付けまで進みます。
+  チェックの失敗は Ship が修復します。意図がはっきりしないとき、
+  Acceptance 行または仕様の UI フローに合格していないものがあるとき、またはレポートが既存データへの
   影響、動かなくなった機能、変更がもたらす害、Acceptance 行に関する疑問を示すときは、
   先に確認します。レポートの疑問がこれらに当たるかどうか判断できないときも確認します。
   レポートのその他の疑問は、マージ後に一覧で伝えます。
@@ -80,7 +82,7 @@ flowchart TD
 | [`write-plan`](skills/write-plan/README.md) | 確認済みの intent を `docs/loom/<change-id>/plan.md` に変える：ファイル、担当する Acceptance 行、テストケース、リスクを持つ wave 分けされたタスク。`loom-design` がなければ ① を自分で行う。 |
 | [`build`](skills/build/README.md) | タスクごとに implementer を 1 つ割り当て、テストファーストで plan を実装し、最後に adversary と package テスト一式を走らせる。これらが通るまでレビューは始めない。 |
 | [`closing-review`](skills/closing-review/README.md) | クロージングレビュー（acceptance testing、続いて Build の確認を通った内容に対するレビュアーの審査）を行い、`docs/loom/<change-id>/attestation.json` を生成する。 |
-| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理、またはマージまで仕上げる依頼の後に land でマージする。 |
+| [`ship`](skills/ship/README.md) | attestation を検証し、push し、PR を開き、必須チェックを確認する（決定点 ③）。PR を開くだけではマージせず、受理、マージまで仕上げる依頼、または要件の確認時に記録されたマージへの同意があれば land でマージする。 |
 | [`maintain`](skills/maintain/README.md) | 進行中の未マージ変更の外で起きた障害を再現し、一致する open な intent に結び付けるか新しく作り、`write-plan` に渡す。 |
 | [`using-loom-code`](skills/using-loom-code/README.md) | 一般的な Loom の依頼に合うステーションを選ぶ任意のルーター。各ステーションは引き続き直接呼び出せる。 |
 | [`external-review`](skills/external-review/README.md) | 選ばれた外部ツールによるレビューを明示的なモデルと effort で実行する。呼び出し元の review skill が基準と verdict の検証を保つ。 |

@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.141.0] — 2026-12-30 — Fewer stops after you confirm the requirements
+
+- You are no longer asked what to do when adversarial test cases make the total number of test lines grow. Duplicate or dead tests are still removed first; when there are none, the new tests stay, work continues, and the PR says how many lines were added and why.
+- You are no longer asked to allow a sixth adversarial program. The checker always refused more than five, so your yes had no effect. The limit of five is unchanged in this release and will be discussed later; useful cases left out are reported.
+- You are no longer asked about missing GitHub protection rules or a missing PR template each time a PR is opened. The result names what is missing, and either is set up only when you ask for it and explicitly agree.
+- When you confirm the requirements, you can answer "yes", or "yes, and merge once it passes". With `loom-design` not installed, `write-plan` offers the same two answers. A plain yes still means you are asked before the merge.
+- The second answer is recorded in the intent as `publication: automatic, then merge — authorized <date> by <name>`, so a new conversation can finish and merge the change without asking again. The consent ends when you withdraw it or the requirements change. You then see the acceptance test report after the merge.
+- Every UI flow in a spec now has its own `UI-<n>` id. Acceptance testing tries each one and the attestation records its result, for every kind of change and not only product changes.
+- A merge you agreed to in advance no longer stops just because the spec has UI flows. It goes ahead when every flow is numbered and recorded as `works`; otherwise `land --close-out` refuses and names the flow that did not pass or was not recorded, or says that a flow has no id. The other reasons to stop are unchanged, such as an Acceptance line that has not passed or an effect on your existing data.
+- Known limit: a spec whose flows have no `UI-<n>` ids, such as one written before this release, still stops the merge and asks you.
+- Known limit: an older installed `loom-code` does not accept the new `publication` value or an attestation that records UI flows. Update `loom-code` wherever you work on such a change.
+
 ## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
 
 - When an Acceptance line covers many items of the same kind and `loom-design` is not installed, the intent `write-plan` asks you to confirm now says what a program checks on every item and how many items are sampled for judgement. Lines about money, deleting or rewriting existing data, or permissions are never sampled.
