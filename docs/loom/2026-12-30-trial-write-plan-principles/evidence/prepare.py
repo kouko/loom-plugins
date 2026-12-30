@@ -50,12 +50,14 @@ def prepare(out, case, version, repeat):
         raise SystemExit(f"{root} exists; a run folder is never reused")
     root.mkdir(parents=True)
     repo = root / "repo"
-    git(out, "clone", "-q", "--shared", "--no-checkout", str(REPO), str(repo))
-    git(repo, "checkout", "-q", "-B", "main", merged + "^")
-    git(repo, "remote", "remove", "origin")
-    for ref in git(repo, "for-each-ref", "--format=%(refname)").split():
-        if ref != "refs/heads/main":
-            git(repo, "update-ref", "-d", ref)
+    # A local origin whose only branch is the parent commit: the checker needs a default
+    # branch, and no later history may be reachable by name.
+    origin = root / "origin.git"
+    git(out, "init", "-q", "--bare", "-b", "main", str(origin))
+    (origin / "objects/info/alternates").write_text(
+        git(REPO, "rev-parse", "--path-format=absolute", "--git-path", "objects"))
+    git(origin, "update-ref", "refs/heads/main", git(REPO, "rev-parse", merged + "^").strip())
+    git(out, "clone", "-q", "--shared", str(origin), str(repo))
     git(repo, "config", "user.name", "trial")
     git(repo, "config", "user.email", "trial@example.invalid")
     git(repo, "switch", "-q", "-c", f"feat/{change}")
