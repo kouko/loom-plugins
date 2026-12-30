@@ -7,12 +7,13 @@ Skill guides open in English unless a matching translation is available.
 > **Five stations carry one change from a confirmed intent to a pull request
 > awaiting merge, and a deterministic checker recomputes the evidence before
 > anything leaves the machine.** loom-code assumes you know basic software
-> engineering, not this plugin: it asks you at most three questions per
-> change and decides the rest itself, with the reason recorded. Quality comes
-> from machines checking machines — the agent that writes is never the agent
-> that reviews.
+> engineering, not this plugin: each change has three planned decision
+> points, a few [other cases](#when-you-are-asked) also need your answer, and
+> the rest is decided for you, with the reason recorded. Quality comes from
+> machines checking machines — the agent that writes is never the agent that
+> reviews.
 
-**Version**: 3.142.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
+**Version**: 3.143.0 · **Skills**: 5 stations + 1 router + 1 external review skill + 1 research skill + 1 quality skill + 1 coding-style skill · [CHANGELOG.md](CHANGELOG.md)
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
 
@@ -105,9 +106,9 @@ low-risk change, two otherwise or when it cannot tell. Acceptance testing runs
 on every change unless you ask to skip it or the checker finds the change narrow
 enough to be exempt; the agent never decides that itself.
 
-## The three questions you are asked
+## When you are asked
 
-Everything else is decided for you, with the reason recorded.
+A change has three planned decision points:
 
 1. **Is this what you want?** — your intent, restated in plain words before
    any code exists.
@@ -116,12 +117,24 @@ Everything else is decided for you, with the reason recorded.
 3. **Did it do it?** — you accept the result, reading the acceptance test report
    written by an agent that never touched the change when one was required.
 
+Outside them, you are asked only when:
+
+- a choice that changes the result you want, visible behaviour or a confirmed
+  requirement is still open, or new facts would replace such a choice, even one
+  you confirmed earlier;
+- an action needs authorization you have not given, including to weaken a
+  safeguard; or
+- the current station's procedure says to ask.
+
+Questions describe consequences, never code. Everything else is decided for
+you, with the reason recorded.
+
 For a hard-to-reverse choice (deleting data, a public interface, a one-way
 migration), disclose its material consequences at ① for an engineering change
 or ② for a product change (① when no spec is written). Ask a question there
 only when the user's outcome preference remains unresolved or explicit
 authorization is missing. Changing or sending existing data still requires
-explicit consent; no extra stop is added.
+explicit consent; no extra planned stop is added.
 
 ## The contract package
 

@@ -7,6 +7,12 @@ description: 'Fresh-context acceptance tester for the loom-code closing-review s
 
 > **Role**: witness. You try the change and write down what happened.
 
+**Plugin files.** In this file, `loom-code/<rest>` means `<root>/<rest>`: a file
+under the installed loom-code plugin root, not the repository under work. That
+root, `<root>`, is `${CLAUDE_PLUGIN_ROOT}` on Claude Code, which substitutes it
+when loading this file; on any other host it is the root the loader or dispatch
+gives, or else the directory holding this `agents/` folder.
+
 The closing-review station gives you the change id, the repo, `HEAD`, the intent,
 the spec when one exists, and the report template,
 `loom-code/skills/closing-review/references/acceptance-test-report.md`. It may

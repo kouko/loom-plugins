@@ -8,7 +8,8 @@ anchor-only `#...` links, and absolute paths are skipped. A trailing
 `#anchor` on an otherwise-relative link is stripped before the check.
 Skill subfolder files (`references/*.md`, ...) are scanned too, and
 backtick `.md` paths are checked unless they are placeholders or `docs/`
-protocol paths.
+protocol paths. In plugin-level agent files, plugin paths with any other
+suffix are checked too.
 
 These tests drive `find_broken_crossrefs(skills_dir) -> list[str]`
 directly against HERMETIC temp fixtures (no dependency on the real
@@ -173,6 +174,46 @@ def test_the_plugin_level_agents_directory_is_scanned(tmp_path):
     broken = checker.find_broken_crossrefs(skills)
     assert any("engineering-baseline.md" in entry for entry in broken), \
         f"the plugin-level agents/ tree must be scanned, got: {broken!r}"
+
+
+def test_missing_plugin_file_cited_by_a_role_is_reported(tmp_path):
+    """A role's `loom-code/`, `contract/` and `scripts/` paths are plugin
+    files whatever their suffix. A same-named file at the repository root is
+    not the plugin's, so it does not hide a missing one."""
+    plugin = tmp_path / "loom-code"
+    _write(tmp_path / "scripts" / "gone.py", "")
+    _write(
+        plugin / "agents" / "reviewer.md",
+        "Per `contract/gone.yaml`, call `scripts/gone.py`, then open "
+        "`loom-code/templates/gone.json` and `loom-code/skills/gone.md`.\n",
+    )
+
+    broken = _load_checker().find_broken_crossrefs(plugin / "skills")
+
+    assert sorted(entry.split(": ")[1] for entry in broken) == [
+        "`contract/gone.yaml`", "`loom-code/skills/gone.md`",
+        "`loom-code/templates/gone.json`", "`scripts/gone.py`",
+    ]
+
+
+def test_only_plugin_paths_in_role_files_are_checked_beyond_md(tmp_path):
+    plugin = tmp_path / "loom-code"
+    _write(plugin / "contract" / "manifest.yaml", "")
+    _write(plugin / "scripts" / "tool.py", "")
+    _make_skill(plugin / "skills", "phi", "Run `scripts/user_repo.py`.\n")
+    _write(
+        plugin / "agents" / "reviewer.md",
+        "Per `contract/manifest.yaml` and `loom-code/scripts/tool.py`, write "
+        "`docs/loom/evidence/run.json`, test `src/app.py`, answer `N/A`, "
+        "and map `scripts/<rest>`.\n",
+    )
+
+    assert _load_checker().find_broken_crossrefs(plugin / "skills") == []
+
+
+def test_the_real_tree_has_no_broken_crossrefs():
+    skills = _MODULE_PATH.parents[1] / "skills"
+    assert _load_checker().find_broken_crossrefs(skills) == []
 
 
 # --- References files and backtick paths ------------------------------------

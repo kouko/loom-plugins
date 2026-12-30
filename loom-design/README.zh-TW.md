@@ -9,7 +9,7 @@
 > 草稿，不打分數。這裡產出的東西一律由 `loom-code:closing-review` 下 verdict，而且
 > 下判斷的 agent 不是寫草稿的那一個。
 
-**Version**: 2.43.1 — 7 個 skill + 1 個可選入口路由。版本資訊見
+**Version**: 2.43.2 — 7 個 skill + 1 個可選入口路由。版本資訊見
 [CHANGELOG.md](CHANGELOG.md)。
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
@@ -74,7 +74,7 @@ flowchart TD
 
 ## 會問使用者什麼
 
-一次變更總共問使用者三件事，前兩件歸 loom-design：
+一次變更有三個預定決策點，前兩個歸 loom-design：
 
 1. **① 這是你要的嗎？** — 在 `capture-intent`：覆述後的 intent，任何難以
    反悔的選擇都用「之後就會怎樣」的後果形式併進來 —— engineering 變更在這裡，
@@ -84,6 +84,11 @@ flowchart TD
    該 product 難以反悔的選擇也在這裡一起問；答案記成 `confirmed-behavior:`。
 3. **③ 做到了嗎？** — 在流程最後的 `loom-code`，透過一份說明每條
    Acceptance 怎麼試過的報告。
+
+在它們之外，只有這些情況才會問使用者：會改變使用者要的結果、可見行為或已確認需求的
+選擇還沒決定，或新的事實會讓這類已做的選擇被更換，即使以前確認過；某個動作需要
+使用者尚未給予的授權，包括削弱防護；或目前這一站的程序要求詢問。提問一律說明後果，
+不談程式碼。
 
 任務怎麼切、review 怎麼跑、怎麼驗證，都不會拿去問使用者。
 

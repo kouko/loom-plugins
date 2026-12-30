@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -160,10 +161,10 @@ def test_main_emits_payload_json_to_stdout(tmp_path: Path) -> None:
         assert sess["friction_level"] in ("low", "mid", "high")
 
     # subagent_payload entries reference the agents/ prompt paths and the
-    # locked subagent model ID (Sonnet 4.6 1M-context per v0.4 brief Q-v0.4-1).
+    # locked subagent model ID (Sonnet 5.6, 1M context).
     assert payload["subagent_payload"], "subagent_payload must be non-empty"
     for entry in payload["subagent_payload"]:
-        assert entry["model"] == "claude-sonnet-4-6"
+        assert entry["model"] == "claude-sonnet-5-6"
         assert entry["prompt_path"] in (
             "agents/prompt-failure-analysis.md",
             "agents/prompt-success-analysis.md",
@@ -956,7 +957,7 @@ def test_cross_skill_routing_tie_breaks_alphabetically() -> None:
 # ---------------------------------------------------------------------------
 # Test — _render_summary_markdown cost-estimate preview line.
 #
-# T5: the summary block must include a human-readable cost estimate so
+# The summary block must include a human-readable cost estimate so
 # the user can make an informed decision at the preview pause before
 # dispatching Sonnet subagents.
 # ---------------------------------------------------------------------------
@@ -977,25 +978,18 @@ def test_render_summary_markdown_includes_cost_estimate() -> None:
         "top_n": 3,
         "max_trajectories_per_skill": 5,
     }
-    # A minimal subagent_payload — one entry with enough JSON bytes to produce
-    # a non-zero cost estimate.
-    subagent_payload = [
-        {
-            "trajectory_id": "aaaa-bbbb",
-            "skill": "loom-code:brainstorming",
-            "kind": "failure",
-            "context": {"session_id": "sess-1", "target_skill_path": "/some/path"},
-        }
-    ]
+    # `{"pad":""}` is 10 characters, so the entry serializes to 2,500,000:
+    # 1M tokens at the published ratio, $2.00 at the published rate.
+    subagent_payload = [{"pad": "a" * 2_499_990}]
 
     result = main._render_summary_markdown(top_skills, config, subagent_payload)
 
-    assert "estimated cost" in result, (
-        "_render_summary_markdown must include an 'estimated cost' line"
-    )
-    assert "Sonnet 4.6" in result, (
-        "cost line must document model name so the rate is unambiguous"
-    )
-    assert "$3/Mtok" in result, (
-        "cost line must document the per-token rate"
-    )
+    assert main.estimate_tokens(2_500_000) == 1_000_000
+    assert "- estimated cost: ~$2.00 input @ Sonnet 5.6 rates ($2/Mtok)" in result
+
+
+def test_skill_md_payload_limit_leaves_room_in_the_1m_window() -> None:
+    """The prompt and output share the 1M window, so the input may not fill it."""
+    text = (HERE.parent / "SKILL.md").read_text(encoding="utf-8")
+    limits = re.findall(r"len\(json\.dumps\(payload\.input\)\) > ([\d_]+)", text)
+    assert [main.estimate_tokens(int(limit)) for limit in limits] == [960_000]

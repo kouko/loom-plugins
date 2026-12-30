@@ -12,9 +12,14 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
-## [2.43.1] — 2026-12-30 — A new project's defaults file shows how to set the test time limit
+## [2.43.2] — 2026-12-30 — A new project's defaults file shows how to set the test time limit
 
-- The `KICKOFF-DEFAULTS.md` template that `capture-intent` copies when a project has no defaults file yet now includes the `test-timeout` line. It shows how to set how many seconds one test command may run, and that the default is 600. `loom-code` 3.142.0 and later reads this line.
+- The `KICKOFF-DEFAULTS.md` template that `capture-intent` copies when a project has no defaults file yet now includes the `test-timeout` line. It shows how to set how many seconds one test command may run, and that the default is 600. `loom-code` 3.143.0 and later reads this line.
+
+## [2.43.1] — 2026-12-30 — The README says when you are asked
+
+- README only: it now describes three planned decision points, the first two in `loom-design`, instead of saying a change asks you three things.
+- It also names when else you are asked: a choice that changes your outcome, visible behaviour or a confirmed requirement is still open, or new facts would replace such a choice, even one you confirmed earlier; an action needs authorization you have not given; or the current station's procedure says to ask. The skills are unchanged.
 
 ## [2.43.0] — 2026-12-30 — You confirm which items are all checked and how many are sampled
 

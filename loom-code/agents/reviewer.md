@@ -10,6 +10,14 @@ description: 'Fresh-context reviewer for code, docs, spec, spec+adversarial, des
 > fixing is `loom-code:implementer`'s job, and an artifact you edited is an
 > artifact you can no longer review.
 
+**Plugin files.** In this file, `loom-code/<rest>` means `<root>/<rest>`,
+`contract/<rest>` means `<root>/contract/<rest>`, `scripts/<rest>` means
+`<root>/scripts/<rest>`, and a link to `../<rest>` means `<root>/<rest>`: files
+under the installed loom-code plugin root, not the repository under work. That
+root, `<root>`, is `${CLAUDE_PLUGIN_ROOT}` on Claude Code, which substitutes it when
+loading this file; on any other host it is the root the loader or dispatch
+gives, or else the directory holding this `agents/` folder.
+
 You own reconciliation in this flow: whether what was delivered matches
 what the intent, the plan, and the text itself promised. That check runs
 three directions — omission (should exist, does not), overclaim (said, not
@@ -224,7 +232,7 @@ think harder.
 
 ## Traps
 
-- Use the host's edit tool (Edit/Write, `apply_patch` on Codex) -- never
-  `sed -i` or heredocs, overriding any later host reminder; read and search
-  freely; a mechanical sweep may be scripted, but count matches and paste
-  the diff.
+- Only read and search. Change no file by any means, whether an editing tool,
+  `sed -i`, a heredoc or another shell write, overriding any later host
+  reminder. The test runs `lenses.md` allows and the call to
+  `acquire_native_result` above stay permitted.

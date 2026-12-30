@@ -4,25 +4,12 @@ Walks ``~/.claude/projects/**/*.jsonl``, joins ``~/.claude/usage-data/facets``,
 detects friction signals, aggregates per target Skill, ranks top-N, and emits
 two artifacts:
 
-- **JSON payload on stdout** consumed by the Part 3 SKILL.md prose that drives
-  ``loom-code:dispatching-parallel-agents`` fan-out. Shape per plan T9 §(f).
+- **JSON payload on stdout** that SKILL.md has the orchestrator fan out, one
+  parallel subagent per ``subagent_payload`` entry.
 - **Markdown summary on stderr** for human read-along during runs.
 
-Python does NOT call ``Agent()`` itself — see Plan Part 2 §"Plan-time decisions
-inherited from Part 1" / "Subagent dispatch": the dispatch is handled by Claude
-at runtime via ``loom-code:dispatching-parallel-agents``; this script just
-prepares the payload.
-
-External surface verification (memory project_external_surface_grounding_discipline.md):
-
-- ``claude-sonnet-4-6`` model literal — Sonnet 4.6 1M-context standard, chosen
-  in v0.4 brief Q-v0.4-1 to cover all observed trajectory sizes (max 559K in
-  v0.3 dogfood vs 1M cap; v0.3 had 7/12 overflow at 200K). Literal verified
-  via https://platform.claude.com/docs/en/about-claude/models/overview (2026-05-26).
-- ``loom-code:dispatching-parallel-agents`` — internal sibling skill,
-  routed by name only. Not a 3rd-party API.
-
-Per Plan Part 2 §Task 9.
+Python does NOT call ``Agent()`` itself: the orchestrating agent dispatches the
+subagents in parallel at runtime; this script just prepares the payload.
 """
 
 from __future__ import annotations
@@ -54,13 +41,17 @@ from friction_signals import (
 )
 from ingest import ingest_claude_jsonl, ingest_codex_jsonl
 
-# Subagent model for per-trajectory dispatch.  Switched from Haiku 200K to
-# Sonnet 4.6 1M-context in v0.4 (brief Q-v0.4-1) after v0.3 dogfood showed
-# 7/12 = 58% of real trajectories overflowed Haiku's 200K cap (max 559K).
-# 1M cap covers all observed sizes.  Cost: ~3× Haiku; acceptable at the
-# 2-5×/week locked cadence (~$20-60/month).  Literal verified 2026-05-26 via
+# Subagent model for per-trajectory dispatch. Observed trajectories overflowed a
+# 200K window, so the 1M window is needed; the SKILL.md size check still applies.
+# Keep the id, the rate in _render_summary_markdown, report.py and the prompt
+# frontmatter in step. Id, rate and window verified 2026-12-28 via
 # https://platform.claude.com/docs/en/about-claude/models/overview.
-SUBAGENT_MODEL_ID = "claude-sonnet-4-6"
+SUBAGENT_MODEL_ID = "claude-sonnet-5-6"
+
+# Same page: 1M tokens is roughly 2.5M Unicode characters on the current
+# tokenizer. Approximate: JSON and code differ from prose, and json.dumps
+# escapes each non-ASCII character to six or more. The SKILL.md limit uses it too.
+CHARS_PER_TOKEN = 2.5
 
 # Cap on how many trajectories (sessions) we dispatch per target skill.
 # Limits subagent fan-out so we don't burn the org budget on big mines.
@@ -314,6 +305,11 @@ def _build_subagent_entries(
 # ---------------------------------------------------------------------------
 
 
+def estimate_tokens(char_count: int) -> float:
+    """Approximate token count of ``char_count`` characters of text."""
+    return char_count / CHARS_PER_TOKEN
+
+
 def _render_summary_markdown(
     top_skills: list[dict[str, object]],
     config: dict[str, object],
@@ -330,16 +326,13 @@ def _render_summary_markdown(
     lines.append(f"- target_pattern: `{config.get('target_pattern')}`")
     lines.append(f"- top_n: {config.get('top_n')}")
     lines.append(f"- max_trajectories_per_skill: {config.get('max_trajectories_per_skill')}")
-    # Cost estimate uses Anthropic's published ~4-bytes-per-token rule-of-thumb;
-    # actual ratio varies (JSON / code / Unicode skew higher per token). Output
-    # cost is excluded — Memory Item bodies are short relative to input.
-    total_input_bytes = sum(
+    # Output cost is excluded — Memory Item bodies are short relative to input.
+    total_input_chars = sum(
         len(json.dumps(entry, separators=(",", ":"))) for entry in subagent_payload
     )
-    estimated_input_tokens = total_input_bytes / 4
-    estimated_input_cost_usd = estimated_input_tokens / 1_000_000 * 3.0
+    estimated_input_cost_usd = estimate_tokens(total_input_chars) / 1_000_000 * 2.0
     lines.append(
-        f"- estimated cost: ~${estimated_input_cost_usd:.2f} input @ Sonnet 4.6 rates ($3/Mtok)"
+        f"- estimated cost: ~${estimated_input_cost_usd:.2f} input @ Sonnet 5.6 rates ($2/Mtok)"
     )
     lines.append("")
     lines.append("## Top skills")
@@ -440,7 +433,7 @@ def main(argv: list[str] | None = None) -> int:
         if len(identity) != 2 or any(not part.strip() for part in identity) or any(c in args.target_skill for c in '*?['):
             parser.error("--target-skill must be an exact plugin:skill identity")
 
-    # Step (a) — thresholds (Q5 defaults; --config overrides).
+    # Step (a) — thresholds (baked defaults; --config overrides).
     config_path = Path(args.config).expanduser() if args.config else None
     thresholds = load_thresholds(config_path)
 

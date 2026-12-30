@@ -14,10 +14,10 @@ directory; step numbers are that SKILL.md's.
    to do when it is done.
 3. **Follow the writing rules.** Apply the intent-writing rules in
    `confirm-intent.md`. Keep the prose short — an engineering intent normally
-   needs a few lines, plus the flow and the expected file list, and writing it
-   by hand beats interviewing. `## Open questions` must be non-empty — the
-   checker requires the section to have content, so with nothing open write
-   exactly `- none` under the heading rather than leaving it blank.
+   needs a few lines, plus the flow and the expected file list.
+   `## Open questions` must be non-empty — the checker requires the section to
+   have content, so with nothing open write exactly `- none` under the heading
+   rather than leaving it blank.
 4. **Write the file.** Using those rules, write the file yourself from the
    user's answers. The user never hand-writes the file. `<change-id>` is
    `<start-date YYYY-MM-DD>-<title-in-kebab-case>`.
