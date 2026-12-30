@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from loom_checker.digest import functional_content_digest
+from loom_checker.digest import publication_only_matchers
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import branch_base
 from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
 from loom_checker.helpers import git_text
 from loom_checker.helpers import load_manifest
+from loom_checker.helpers import show_text
 from loom_checker.helpers import artifact_text
 from loom_checker.probe_results import Row
 from loom_checker.probe_results import claiming_row
@@ -386,6 +388,32 @@ def _trunk_sync_failure(
     return problems[0] if problems else None
 
 
+def _missing_trunk_path(
+    repo: Path, head_sha: str, change_id: str, reviewed: object, manifest: dict | None,
+) -> str | None:
+    """A path the trunk changed after the review that `head_sha` does not hold as the trunk does.
+
+    `head_sha` must have the reviewed content. None as well when the trunk or
+    the reviewed commit cannot be resolved, or HEAD is the trunk itself.
+    """
+    reviewed_sha = _named_commit(repo, reviewed)
+    try:
+        fork = git_text(repo, "merge-base", branch_base(repo), head_sha)
+    except UsageError:
+        return None
+    before = reviewed_sha and git_maybe(repo, "merge-base", reviewed_sha, fork)
+    if not before or before == fork:
+        return None
+    # git diff-tree -r -z --name-only: https://git-scm.com/docs/git-diff-tree
+    brought, differing = (
+        set(git_text(repo, "diff-tree", "-r", "-z", "--name-only", *pair).split("\0")) - {""}
+        for pair in ((before, fork), (fork, head_sha))
+    )
+    ignored = publication_only_matchers(change_id, manifest)
+    return min((path for path in brought & differing
+                if not any(matcher.fullmatch(path) for matcher in ignored)), default=None)
+
+
 def validate_attestation(
     repo: Path, head_sha: str, change_id: str, attestation: object,
     manifest: dict | None = None,
@@ -429,6 +457,11 @@ def validate_attestation(
     expected = functional_content_digest(repo, head_sha, change_id, manifest)
     if expected is None or attestation.get("content_digest") != expected:
         return [(rule, "attestation functional content digest does not match the selected tree")]
+    missing_path = _missing_trunk_path(
+        repo, head_sha, change_id, attestation.get("reviewed_commit"), manifest)
+    if missing_path is not None:
+        return [(rule, f"the trunk changed {show_text(missing_path)} after the review, but this "
+                       "commit does not hold the trunk's version")]
 
     if schema == ATTESTATION_SCHEMA and attestation.get("selection") is not None:
         return [(rule, "attestation records a step selection, which nothing can bind")]

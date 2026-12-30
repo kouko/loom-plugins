@@ -61,13 +61,13 @@ def reviewed_repo(tmp_path: Path) -> Path:
     return repo
 
 
-def sync(repo: Path, files: dict[str, str]) -> None:
-    """Land `files` on the trunk and merge it into the change."""
+def sync(repo: Path, files: dict[str, str], *merge: str) -> None:
+    """Land `files` on the trunk and merge it into the change with the options `merge`."""
     git(repo, "switch", "-q", "main")
     write(repo, files)
     commit_all(repo, "trunk moves on")
     git(repo, "switch", "-q", "feature")
-    git(repo, "merge", "-q", "--no-edit", "main")
+    git(repo, "merge", "-q", "--no-edit", *merge, "main")
 
 
 def checker(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -164,6 +164,23 @@ def test_second_trunk_update_is_stale_until_redone(recorded: Path, copy, monkeyp
     git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
     git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
     assert intent_delivery_state(repo, CHANGE)[0] == "delivered"
+
+
+# A record without `trunk_sync` fits any head whose content is the reviewed one,
+# so what became of the trunk's own work decides.
+@pytest.mark.parametrize("files, merge, status", [
+    pytest.param(TRUNK, ["-s", "ours"],
+                 f"stale (the trunk changed {KICKOFF} after the review, but this commit does not "
+                 "hold the trunk's version)", id="trunk-work-undone"),
+    pytest.param({"docs/guide.md": None}, [], "valid", id="trunk-landed-part-of-the-change"),
+    pytest.param({REPORT: "early\n"}, ["-X", "ours"], "valid", id="trunk-changed-only-the-report"),
+])
+def test_unchanged_content_after_a_trunk_update(reviewed: Path, copy, files, merge, status) -> None:
+    repo = copy(reviewed)
+    sync(repo, {name: (reviewed / name).read_text(encoding="utf-8") if text is None else text
+                for name, text in files.items()}, *merge)
+
+    assert verification_status(repo, CHANGE) == status
 
 
 # A2 negative: suite-failure-no-record

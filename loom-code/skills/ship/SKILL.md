@@ -28,6 +28,7 @@ automatic recovery.
 |---|---|---|
 | connectivity | A connection failure in a Ship operation or CI observation | [Procedure](references/connectivity-recovery.md) |
 | cleanup | A post-merge BLOCK, an unsynced trunk, or cleanup of previously merged changes | [Procedure](references/cleanup-recovery.md) |
+| trunk-update | A branch behind the trunk, a trunk conflict only in release version numbers or the changelog, or a release version already taken | Trunk-sync procedure of `loom-code:closing-review` |
 
 ## 1. Confirm PR-opening authorization
 
