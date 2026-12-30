@@ -1,18 +1,27 @@
 # Replay of the 51 surveyed trunk syncs
 
-- Measured commit: `3b4dcb2197b93444f11202ba3462f0402bf2e11e`
+- Measured commit: `ef364c090cb2515961250391c5faa63dd6e981d7`
 - To run it: save the text under Program outside the repository as `replay-historical-syncs.py`, then run `python3 <saved-path>/replay-historical-syncs.py <clone>` from the repository root.
 - `<clone>`: a clone with every pull request head at `refs/pr/<number>`; the script's opening gives the fetch command.
-- Exit code 0, 44 seconds on 4 cores.
+- Exit code 0, 95 seconds on 4 cores.
 
 All 16 syncs where both sides changed the same non-release file are refused at
-every compared head, PR 220 included. 21 of the 51 syncs could keep their review
+every compared head, PR 220 included. 18 of the 51 syncs could keep their review
 at the merge commit.
 
-An earlier prototype counted 22. The difference is PR 140: its merge commit left
-one README mention of loom-code at 3.64.0 although the trunk had moved it to
-3.65.0. The prototype accepted that; the module refuses it, and accepts the next
-head, where the version was restored.
+The first version of the module, at `3b4dcb2197b93444f11202ba3462f0402bf2e11e`,
+counted 21. The three that are now refused lost nothing at the merge. The stricter
+rule does not recognise them, so they cost a complete review:
+
+- PR 124, both syncs: the change's changelog section holds two releases, 3.54.0
+  and 3.55.0. Only a section with one release says which version moved, so the
+  README's move to 3.55.0 is not recognised as a release.
+- PR 209, `ed6be28f`: the change and the trunk made the same version edits in the
+  README, but the change did not add those releases to a changelog.
+
+PR 140 stays refused at the merge: that commit left one README mention of
+loom-code at 3.64.0 although the trunk had moved it to 3.65.0. The next head,
+where the version was restored, is accepted.
 
 ## Output
 
@@ -23,20 +32,20 @@ PR 295 79221158 release
   merge: reusable
   next: reusable
 PR 289 a8cbe990 real
-  merge: refused (1): the change and the trunk both changed loom-workflow/tests/skill-retro/test_prompts_parseable.py
-  next: refused (1): the change and the trunk both changed loom-workflow/tests/skill-retro/test_prompts_parseable.py
+  merge: refused (2): the change and the trunk both changed loom-design/tests/spec/test_capture_intent_contract.py
+  next: refused (2): the change and the trunk both changed loom-design/tests/spec/test_capture_intent_contract.py
 PR 289 5118861f real
   merge: refused (9): the change and the trunk both changed loom-code/agents/acceptance-tester.md
   next: refused (9): the change and the trunk both changed loom-code/agents/acceptance-tester.md
 PR 288 3fddf022 real
-  merge: refused (42): the change and the trunk both changed PRINCIPLES.md
-  next: refused (43): the change and the trunk both changed PRINCIPLES.md
+  merge: refused (58): the change and the trunk both changed PRINCIPLES.md
+  next: refused (59): the change and the trunk both changed PRINCIPLES.md
 PR 275 4d8e8b8d real
   merge: refused (1): the change and the trunk both changed loom-code/skills/build/references/implementation.md
   next: refused (1): the change and the trunk both changed loom-code/skills/build/references/implementation.md
 PR 269 9e015f38 real
-  merge: refused (2): the change and the trunk both changed loom-design/CHANGELOG.md
-  next: refused (2): the change and the trunk both changed loom-design/CHANGELOG.md
+  merge: refused (11): the change and the trunk both changed README.md
+  next: refused (11): the change and the trunk both changed README.md
 PR 254 12423508 release
   merge: refused (10): the change and the trunk both changed README.md
   next: refused (11): the change and the trunk both changed README.md
@@ -53,30 +62,30 @@ PR 236 8a39d882 real
   merge: refused (2): the change and the trunk both changed .github/workflows/loom-workflow-ci.yml
   next: refused (2): the change and the trunk both changed .github/workflows/loom-workflow-ci.yml
 PR 232 454a56df release
-  merge: refused (1): the change and the trunk both changed README.md
+  merge: refused (9): the change and the trunk both changed README.md
   next: refused (11): the change and the trunk both changed README.md
 PR 223 2832109f release
-  merge: refused (2): the change and the trunk both changed README.md
+  merge: refused (10): the change and the trunk both changed README.md
   next: refused (10): the change and the trunk both changed README.md
 PR 222 57dad0f2 real
-  merge: refused (12): the change and the trunk both changed README.md
+  merge: refused (20): the change and the trunk both changed README.md
 PR 222 e92fe930 release
   merge: reusable
 PR 220 6bff840e real
-  merge: refused (10): the change and the trunk both changed README.md
+  merge: refused (14): the change and the trunk both changed README.md
   next: refused (15): the change and the trunk both changed README.md
 PR 218 46e3b671 release
-  merge: refused (2): the change and the trunk both changed loom-code/CHANGELOG.md
+  merge: refused (10): the change and the trunk both changed README.md
   next: refused (10): the change and the trunk both changed README.md
 PR 209 ed6be28f release
-  merge: reusable
-  next: reusable
+  merge: refused (1): the change and the trunk both changed README.md
+  next: refused (1): the change and the trunk both changed README.md
 PR 209 547b3110 release
   merge: reusable
   next: reusable
 PR 207 0959dbe0 release
   merge: reusable
-  next: refused (2): the change's own content differs from what was reviewed: loom-workflow/CHANGELOG.md
+  next: refused (3): the change and the trunk both changed README.md
 PR 205 3346ee59 release
   merge: refused (1): the change's own content differs from what was reviewed: docs/loom/2026-12-05-shell-probe-suite-paths/plan.md
   next: refused (1): the change's own content differs from what was reviewed: docs/loom/2026-12-05-shell-probe-suite-paths/plan.md
@@ -95,7 +104,7 @@ PR 173 cf7051a7 release
   merge: refused (1): the change and the trunk both changed docs/loom/memory/index.md
   next: refused (1): the change and the trunk both changed docs/loom/memory/index.md
 PR 172 42704e22 release
-  merge: refused (10): the change and the trunk both changed README.md
+  merge: refused (19): the change and the trunk both changed README.md
 PR 172 0efa093d none
   merge: reusable
 PR 161 36622c80 release
@@ -132,20 +141,20 @@ PR 132 64cb8751 real
   merge: refused (2): the change and the trunk both changed loom-code/skills/write-plan/references/confirm-intent.md
   next: refused (92): the change and the trunk both changed README.md
 PR 132 880a0f10 real
-  merge: refused (4): the change's own content differs from what was reviewed: docs/loom/2026-11-02-context-preserving-explanations/plan.md
-  next: refused (26): the change and the trunk both changed README.md
+  merge: refused (5): the change and the trunk both changed README.md
+  next: refused (34): the change and the trunk both changed README.md
 PR 131 08c92ede real
   merge: refused (1): the change and the trunk both changed loom-design/skills/capture-intent/SKILL.md
   next: refused (1): the change and the trunk both changed loom-design/skills/capture-intent/SKILL.md
 PR 124 246e1f1a release
-  merge: reusable
-  next: refused (3): the change's own content differs from what was reviewed: docs/loom/2026-10-31-prevent-unnecessary-loom-stops/plan.md
+  merge: refused (1): the change and the trunk both changed README.md
+  next: refused (4): the change and the trunk both changed README.md
 PR 124 361571ef release
-  merge: reusable
-  next: reusable
+  merge: refused (1): the change and the trunk both changed README.md
+  next: refused (1): the change and the trunk both changed README.md
 PR 114 168fc3ba release
   merge: reusable
-  next: refused (8): the change's own content differs from what was reviewed: docs/loom/2026-10-24-claude-independent-review-reliability/plan.md
+  next: refused (17): the change and the trunk both changed README.md
 PR 114 ae9ab136 release
   merge: reusable
   next: reusable
@@ -153,22 +162,22 @@ PR 113 432c71b0 release
   merge: reusable
   next: reusable
 PR 109 6bc2c230 release
-  merge: refused (1): the change and the trunk both changed loom-code/CHANGELOG.md
+  merge: refused (10): the change and the trunk both changed README.md
   next: refused (10): the change and the trunk both changed README.md
 PR 108 13bd8e52 real
-  merge: refused (85): the change and the trunk both changed README.md
+  merge: refused (92): the change and the trunk both changed README.md
   next: refused (87): the change and the trunk both changed README.md
 PR 108 85ba8fb2 real
   merge: refused (24): the change and the trunk both changed README.md
   next: refused (52): the change and the trunk both changed README.md
 PR 102 23654d5f release
-  merge: refused (1): the change and the trunk both changed loom-code/CHANGELOG.md
+  merge: refused (10): the change and the trunk both changed README.md
   next: refused (10): the change and the trunk both changed README.md
 
 syncs replayed: 51
 real overlaps refused at every compared head: 16 of 16
 PR 220 refused: yes
-reusable at the merge: 21 {'none': 2, 'release': 19}
+reusable at the merge: 18 {'none': 2, 'release': 16}
 result: as expected
 ```
 
