@@ -25,10 +25,12 @@ REPORT_NEXT = "; next: Run loom-code:closing-review with acceptance testing for 
 ASK_NEXT = "; next: Stop before the merge and ask the maintainer the acceptance question"
 
 
-def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", spec=""):
+def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", spec="",
+           flows=()):
     """Prepare a change with a real, valid attestation of its content.
 
     `verdicts` gives one Acceptance line and report row each, None no report;
+    `flows` gives the verdicts of UI-1, UI-2 and so on;
     `code` adds a production file, so the delta is not narrow."""
     def prepare(repo: Path) -> None:
         verified.write(repo, "docs/loom/KICKOFF-DEFAULTS.md",
@@ -47,9 +49,11 @@ def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", s
         if code:
             verified.write(repo, "tool.py", "print('tool')\n")
         head = verified.commit(repo, "reviewed work")
+        results = [*enumerate(verdicts or (), start=1),
+                   *((f"UI-{n}", v) for n, v in enumerate(flows, start=1))]
         if verdicts is not None:
             rows = "".join(f"| {n} | Line {n} | {v} | Seen. | — |\n"
-                           for n, v in enumerate(verdicts, start=1))
+                           for n, v in results)
             verified.write(repo, f"{STORE}/acceptance-test-report.md",
                            "# Change — what I tried and what happened\n\n"
                            f"Tried on 2026-12-21, in a clean copy of the project at {head}.\n\n"
@@ -68,10 +72,13 @@ def change(*, verdicts=None, code=True, attest=True, risks="", constraints="", s
             change_id="change", selection=None, tested_commit=head,
             executions=[package, adversarial] if code else [package],
             acceptance_status=[{"acceptance": n, "status": v.replace(" ", "_")}
-                               for n, v in enumerate(verdicts or (), start=1)],
+                               for n, v in results],
             content_digest=digest.functional_content_digest(repo, head, "change", load_manifest()))
         verified.write(repo, f"{STORE}/attestation.json", json.dumps(payload))
     return prepare
+
+
+LISTED = "- UI-1 — run `tool` → prints a greeting\n- **UI-2** press q → leaves"
 
 
 def stale(repo: Path) -> None:
@@ -91,6 +98,14 @@ def close_out(tmp_path: Path, monkeypatch, prepare):
     pytest.param(change(risks=SKIP), id="skip-in-plan"),
     pytest.param(change(constraints=SKIP), id="skip-in-intent"),
     pytest.param(change(code=False), id="narrow-change"),
+    # A7 positive: close_out_merges_when_every_flow_works
+    *[pytest.param(change(verdicts=("works",), spec=spec, flows=("works", "works")),
+                   id=f"flows-{name}")
+      for name, spec in (
+          ("list", f"Surface: a terminal.\n<!--\n- one note\n-->\n{LISTED}\n  - q again → no effect"),
+          ("table", "| id | case | what they see |\n|---|---|---|\n"
+                    "| UI-1 | run | a greeting |\n| UI-2 | quit | the shell |"),
+          ("diagram", "```mermaid\nflowchart TD\n  A[UI-1 開啟] --> B[UI-2離開]\n```"))],
 ])
 def test_land_close_out_merges_when_recorded_facts_pass(
     tmp_path: Path, monkeypatch, prepare
@@ -122,6 +137,22 @@ def test_land_close_out_merges_when_recorded_facts_pass(
                    "the spec defines a UI flow", ASK_NEXT, id=f"ui-flow-{name}")
       for name, flow in (("prose", "The user runs `tool` and sees a greeting."),
                          ("short-arrow", "- 輸入 q → 離開"))],
+    # A7 negative: close_out_names_the_failed_or_unnumbered_flow
+    pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works", "fails")),
+                 "Acceptance UI-2 is recorded fails, not works", ASK_NEXT, id="flow-failed"),
+    *[pytest.param(change(verdicts=("works",), spec=f"{LISTED}\n{rest}", flows=("works", "works")),
+                   f"the spec defines a UI flow with no leading `UI-<n>` id: {named!r}",
+                   ASK_NEXT, id=f"flow-unnumbered-{name}")
+      for name, rest, named in (
+          ("item", "- press b → back to UI-1", "- press b → back to UI-1"),
+          ("prose", "\nPress b → goes back", "Press b → goes back"),
+          ("row", "\n| case | sees |\n|-|-|\n| back | UI-1 |", "| back | UI-1 |"))],
+    # A8 positive: close_out_still_refuses_each_recorded_blocker
+    pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works",)),
+                 "verification stale (", REVIEW_NEXT, id="flow-unrecorded"),
+    pytest.param(change(risks=SKIP, spec=LISTED),
+                 "the spec defines a UI flow with no recorded status: UI-1, UI-2", ASK_NEXT,
+                 id="flow-skipped-report"),
     pytest.param(change(risks=f"```\n{SKIP}\n```"), "no acceptance test report and no recorded skip",
                  REPORT_NEXT, id="quoted-skip"),
     pytest.param(change(), "no acceptance test report and no recorded skip", REPORT_NEXT,

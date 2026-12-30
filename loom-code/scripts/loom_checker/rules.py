@@ -79,7 +79,7 @@ RULES: list[tuple[str, str]] = [
     ),
     (
         "intake.attestation-coverage",
-        "Acceptance test report must have a row for each intent Acceptance line with valid Verdict status (works/partly/not_verified/fails)."
+        "Acceptance test report must have a row for each intent Acceptance line and each UI flow the spec numbers with valid Verdict status (works/partly/not_verified/fails)."
     ),
     (
         "intake.commit-identity",
