@@ -5,13 +5,13 @@ and relay in the result what it reports. Give a missing rule or a
 `template not on <trunk>` line one line, without asking. When the rules
 could not be confirmed, tell the user. Neither delays the PR.
 
-Set up either only when the user asks. First state the consequence — from
-then on <trunk> accepts changes only through a PR whose body check passes, for
-them too — show the setup command that `github-rules --print-setup` prints, and
+Set up either only when the user asks. First state the consequence — then
+<trunk> accepts changes only through a PR whose body check passes, for them
+too — show the command `github-rules --print-setup` prints, and
 get their explicit agreement. A missing template lands first, as its own change,
 never inside the current change's PR; then run `github-rules` again.
 
-Repository protection is opt-in and affects ordinary human Git operations too.
+Repository protection also affects ordinary human Git operations.
 Only after explicit consent, run
 `"<loom-code>/scripts/loom-python" --repair push --install-git-hooks` in that
 repository; explicit removal uses `push --remove-git-hooks` through the same

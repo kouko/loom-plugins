@@ -94,7 +94,7 @@ Committing a case:
 - It uses the repository's test helpers, and its command runs in a clean tree.
 - A new test file, in the suite or store, is a program. A change has **at
   most five** programs; the checker currently refuses more. At the limit, keep
-  those guarding the most serious defects and report useful cases left out. The
+  those guarding the most serious defects; report useful cases left out. The
   ceiling counts distinct program paths, including every existing test supplied
   to `finalize-review`.
 
