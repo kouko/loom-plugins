@@ -150,7 +150,15 @@ def test_land_close_out_merges_when_recorded_facts_pass(
           ("prose", "\nPress b → goes back", "Press b → goes back"),
           ("row", "\n| case | sees |\n|-|-|\n| back | UI-1 |", "| back | UI-1 |"),
           ("diagram", "\nDeleting:\n```mermaid\nflowchart TD\n  list --> trash\n```", "list --> trash"),
-          ("repeated-id", "- UI-1 — press b → goes back", "- UI-1 — press b → goes back"))],
+          ("repeated-id", "- UI-1 — press b → goes back", "- UI-1 — press b → goes back"),
+          ("prose-returning", "\nPress d → deletes, back to UI-1", "Press d → deletes, back to UI-1"),
+          ("prose-double-arrow", "\nPress d ⇒ deletes", "Press d ⇒ deletes"),
+          ("indented-block", "\nDeleting:\n\n    press d → deletes", "press d → deletes"),
+          ("other-id-caption", "\nUnlike UI-1, deleting:\n```\nlist --> trash\n```", "list --> trash"))],
+    # A quoted `## ` line inside a fence does not end the section, so UI-3 owes a row.
+    pytest.param(change(verdicts=("works",), flows=("works", "works"),
+                        spec=f"{LISTED}\n\n```markdown\n## Notes\n```\n\n- UI-3 — press d → deletes"),
+                 "verification stale (", REVIEW_NEXT, id="flow-after-quoted-heading"),
     # A8 positive: close_out_still_refuses_each_recorded_blocker
     pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works",)),
                  "verification stale (", REVIEW_NEXT, id="flow-unrecorded"),
@@ -193,6 +201,29 @@ def test_land_close_out_reads_the_committed_skip_only(tmp_path: Path, monkeypatc
     rc, _out, err, calls = close_out(tmp_path, monkeypatch, change())
     assert rc == 1 and "no recorded skip" in err, err
     assert calls.calls == []
+
+
+def test_close_out_uncommitted_withdrawal_refuses(tmp_path: Path, monkeypatch) -> None:
+    """Merge consent withdrawn in the worktree but not yet committed stops the merge."""
+    def consent(repo: Path) -> None:
+        intent = repo / "docs/loom/intent/change.md"
+        text = intent.read_text(encoding="utf-8")
+        intent.write_text(text.replace(
+            "originator:", "publication: automatic, then merge — authorized 2026-12-30 by "
+            "maintainer\noriginator:", 1), encoding="utf-8")
+        change(verdicts=("works",))(repo)
+    real = land.verification_status
+
+    def withdraw(repo: Path, *args, **kwargs):
+        intent = repo / "docs/loom/intent/change.md"
+        text = intent.read_text(encoding="utf-8")
+        assert text.count("automatic, then merge") == 1
+        intent.write_text(text.replace("automatic, then merge", "automatic"), encoding="utf-8")
+        return real(repo, *args, **kwargs)
+    monkeypatch.setattr(land, "verification_status", withdraw)
+    rc, out, err, calls = close_out(tmp_path, monkeypatch, consent)
+    assert rc == 1, out
+    assert "close-out refused: " in err and calls.merge_calls() == [], err
 
 
 # A5 positive: ordinary_land_ignores_unpassed_verification
