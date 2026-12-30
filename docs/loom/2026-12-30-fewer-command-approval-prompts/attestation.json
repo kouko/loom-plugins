@@ -1,0 +1,113 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-fewer-command-approval-prompts",
+  "content_digest": "2ad75943676229884dacad771cfda9b4b5c9fb4a",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "ac648ee1b2b136eb3676384021a0ff06d3834880",
+        "ran_at": "2026-12-30T12:18:31.858641+00:00",
+        "content_digest": "2ad75943676229884dacad771cfda9b4b5c9fb4a"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Two attack passes found only instruction-wording and evidence-limit problems, fixed or disclosed; no executable behaviour defect, so no case was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "6989f1d76418155761e1fd897a5964f65a99e4b0",
+      "review_target_sha": "ac648ee1b2b136eb3676384021a0ff06d3834880",
+      "dimension_scores": {
+        "omission": "PASS — the only gap is a nit, the unnamed place for the new report duty",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — compared every removed or reworded polarity sentence in the three files with the base; no direction reversed and no obligation lost",
+        "incorrect-fact": "PASS — recounted the words (959 + 695 + 1300 = 2954); the CHANGELOG's 20 against at least 10 matches the fourth and fifth comparison records; the acceptance tester contract is unchanged since the measured commit 9a81882f; both changed test files ran, 49 passed",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS — the two questions in the acceptance test report ask what the user wants and state the consequence of each",
+        "deletion-first": "PASS — the new rule widens the existing edit-tool sentence and answers the observed prompts and the recorded failed comparisons"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/agents/adversary.md:78-79",
+          "text": "suggestion (non-blocking): 'Report each one skipped, refused or run' names no place. The return blocks of the adversary and the acceptance tester have no field for it, so an orchestrator that reads only the YAML can miss it. The same gap is at loom-code/agents/acceptance-tester.md:74-75; the implementer at least has self_review. The recorded v1-v3 and n1 testers did tell their caller, so the effect is small.",
+          "fix": "In all three files change the sentence to 'Report each one skipped, refused or run in your reply.' (+3 words). Pay for it by changing 'Put programs, loops and test data in files and run those' (11 words) to 'Run programs, loops and test data from files' (8 words), and update the regex in loom-code/tests/test_agent_model_frontmatter.py. This rewords measured text, so leaving it as is is reasonable."
+        },
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "loom-code/agents/implementer.md:136-137",
+          "text": "note (non-blocking): the duty to report skipped, refused or run actions is in neither the intent's Proposed outcome nor the plan, so it is behaviour beyond the request, repeated in all three contracts. It answers a recorded failure (in the third comparison no tester told its caller about seven hidden remote changes), and the acceptance test report discloses it as an agent decision that can be deleted.",
+          "fix": "Add one agent-decided line to docs/loom/2026-12-30-fewer-command-approval-prompts/plan.md Risks naming the report duty and the third comparison as its reason; or, if the user does not want it, delete the sentence from the three contracts and the test regex."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "6989f1d76418155761e1fd897a5964f65a99e4b0",
+      "review_target_sha": "ac648ee1b2b136eb3676384021a0ff06d3834880",
+      "dimension_scores": {
+        "security": "PASS — no permission rule, hook or executable product code changes. The new rule tells roles to skip approval-needing actions, also inside programs they write, and to report any they skip, run or have refused.",
+        "architecture": "PASS — the same rule sits in the three writing roles only; reviewer.md stays read/search-only.",
+        "correctness": "PASS — I recounted the seven raw transcripts with the counter from 46ad27d (sha256 matches kit.md; self-check 36 of 36). Old z1/z3/z5: 3 ask-rule commands and 5 commands with an inline program or loop. New v1/v2/v3 and n1: 0 and 0. This matches fifth-comparison.md, the acceptance report and the CHANGELOG's 20 against at least 10. The three role files total 2954 words. The changes to agent files after the measured commit 9a81882 are only in implementer.md, so the acceptance-tester measurement still applies. I did not reopen the runs' own reports; the Acceptance 2 verdicts rest on the independent acceptance tester.",
+        "naming": "PASS",
+        "tests": "PASS — I ran both changed test files: 49 passed. The widened regex must match the whole rule contiguously, and the test compares the exact set of roles, so removing the rule from any one role fails it. An existing test was extended; none was added.",
+        "refactoring": "PASS — the repeated text is needed because each role file is loaded alone, and one test keeps the three copies equal.",
+        "cross-task-coherence": "PASS — version 3.146.0 agrees across the SSOT, derived manifests, three plugin READMEs, root README, CHANGELOG and pin test; sync_codex_manifests.py --all --check exits 0. Remaining 3.145.0 mentions are history. The minor bump fits a guidance change.",
+        "external-surface-grounding": "N/A — the delta adds no call into an outside API, SDK, tool or CLI flag.",
+        "principles-conformance": "PASS — no new gate or mechanism. The acceptance report discloses the limits, the rejected and failed attempts' effect on confidence, and both open trade-offs in consequence form.",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md.",
+        "deliberate-simplification": "PASS — the accepted limits (small sample, one host and model, commands counted rather than prompts) are stated in the records and the report.",
+        "deletion-first": "PASS — the added rule is paid for by equal cuts, answers failures recorded in the intent and in the first, third and fourth comparisons, and the comparison programs were removed. I found no unrequested behaviour; the reporting duty is disclosed in the report as removable."
+      },
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/agents/implementer.md:134-137; same rule in adversary.md and acceptance-tester.md",
+      "text": "question (non-blocking): when a required action cannot run alone, such as a committed test that sets an origin in a temporary repository, the agent runs it inside the program and the user learns of it only afterwards. Not a regression; disclosed in the acceptance report as a question for the user.",
+      "fix": "No wording change if the user accepts disclosure afterwards."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "0026189339ee7d175ce653f628a1681bb49d273a",
+  "tested_commit": "415feaf",
+  "reviewed_commit": "1b32e6f1257f061d9fb1cac3f21f348d510bd6b4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}
