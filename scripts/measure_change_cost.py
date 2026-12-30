@@ -36,9 +36,11 @@ How a number is made:
   Only agents of the three loom plugins and Claude Code's built-in ones are printed; every
   other name could be private, so they share one row per stage, "其他 agent".
 - Main-agent time: gaps between consecutive records, except a gap that ends with
-  a user message, an answer to a question, or injected text. Injected text does
-  not end a wait when it is a background-task notification, or when the record
-  before it is a tool call or a result the turn goes on from. So waiting for a
+  a user message, an answer to a question, or injected text while no work is
+  open. A tool call opens work, and so does its result unless that ends the turn;
+  a finished turn, a user message, an interruption or a compaction summary closes
+  it; other injected text changes nothing. A gap that ends with a background-task
+  notification always counts, and it changes nothing either. So waiting for a
   subagent is included, except when other injected text ends the wait, and
   main-agent time and subagent time overlap and are not added together. A
   permission prompt leaves no mark, so waiting on one is counted as work. A
@@ -91,6 +93,7 @@ INSTALLED_PLUGIN = re.compile(r"/plugins/(?:[^/]+/)*loom-[^/]+/(?:[^/]+/)?$")
 BETWEEN_PATHS = re.compile(r"[\s\"';|&,=(){}<>]+")
 OPENING_TOOLS = {"Read": "file_path", "Bash": "command"}
 QUESTION_TOOLS = {"AskUserQuestion", "ExitPlanMode"}
+INTERRUPTION = "[Request interrupted"
 RESUME_SECONDS = 60
 MIN_SAMPLE = 10
 SLOWEST = 12
@@ -120,7 +123,7 @@ class Record:
     is_injected: bool  # written by Claude Code or another agent, not typed
     is_notification: bool
     ends_turn: bool  # a reply that calls no tool, or a result that hands the turn back
-    in_progress: bool  # a tool call, or a result the turn goes on from
+    leaves_work_open: bool | None  # None: whatever was open before it stays so
     answers_question: bool
 
 
@@ -286,14 +289,23 @@ def _read_record(log: Log, data: dict, tools: dict[str, dict], until: float) -> 
         named = set(PROMPT_CHANGE.findall(text))
         log.prompt_change = named.pop() if len(named) == 1 else None
 
+    interrupted = text.startswith(INTERRUPTION)
+    is_notification = (data.get("origin") or {}).get("kind") == "task-notification"
+    if interrupted or data.get("isCompactSummary"):
+        leaves_work_open = False
+    elif calls or results:
+        leaves_work_open = data.get("toolEndsTurn") is not True
+    else:
+        leaves_work_open = None if is_notification or data.get("isMeta") else False
+
     branch = BRANCH_CHANGE.search(data.get("gitBranch") or "")
     record = Record(
         time=time, uuid=data["uuid"], branch_change=branch.group(1) if branch else None, is_reply=is_reply,
         station=station, has_text=not is_reply and not results,
-        is_injected=bool(data.get("isMeta") or data.get("isCompactSummary")),
-        is_notification=(data.get("origin") or {}).get("kind") == "task-notification",
+        is_injected=bool(data.get("isMeta") or data.get("isCompactSummary")) and not interrupted,
+        is_notification=is_notification,
         ends_turn=(is_reply and not calls) or data.get("toolEndsTurn") is True,
-        in_progress=bool(calls or results) and data.get("toolEndsTurn") is not True,
+        leaves_work_open=leaves_work_open,
         answers_question=any(call.get("name") in QUESTION_TOOLS for call in asked))
     usage = message.get("usage")
     if is_reply and usage and message["model"] != "<synthetic>":
@@ -388,20 +400,22 @@ def measure(roots: Iterable[Path], known: set[str], *, since: float = float("-in
                          versions[log.session], since, split_version, split_time)
             continue
 
-        stage, previous, stage_at = NO_STAGE, None, {}
+        stage, previous, work_open, stage_at = NO_STAGE, None, False, {}
         for record in log.records:
             stage = record.station or stage
             stage_at[record.uuid] = stage
             timelines[log.session].append((record.time, record.branch_change, stage))
             user_wait = record.answers_question or (
                 record.has_text and not record.is_notification
-                and not (record.is_injected and previous and previous.in_progress))
+                and not (record.is_injected and work_open))
             if record.uuid in fresh_ids and record.time >= since and record.branch_change in known:
                 change = changes[record.branch_change]
                 change.has_main = True
                 if previous and not user_wait:
                     change.stage_seconds[stage] += record.time - max(previous.time, since)
             previous = record
+            if record.leaves_work_open is not None:
+                work_open = record.leaves_work_open
         timelines[log.session].sort(key=lambda entry: entry[0])
         for record, model, usage in replies.values():
             if record.time < since:

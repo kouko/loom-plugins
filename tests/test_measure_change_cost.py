@@ -106,6 +106,31 @@ def test_stage_time_skips_waiting_for_the_user(tmp_path: Path) -> None:
     change = measure(tmp_path).changes[CHANGE]
     assert change.stage_seconds == {"build": 9 * 60}
 
+    injected, done = {"isMeta": True}, {"isMeta": True, "origin": {"kind": "task-notification"}}
+    stopped = "[Request interrupted by user for tool use]"
+    minutes = []
+    for number, events in enumerate([  # each follows a tool call at minute 1; no text means a tool result
+        [(6, "x", injected), (16, "x", injected), (20, None, {})],
+        [(6, "x", done), (16, "x", injected), (20, None, {})],
+        [(31, "x", injected)],
+        [(2, None, {"toolEndsTurn": True}), (62, "x", injected)],
+        [(31, stopped, {}), (91, "x", injected)],
+        [(31, stopped, injected), (91, "x", injected)],
+        [(5, "summary", {"isCompactSummary": True, **injected}), (65, "x", injected)],
+    ]):
+        root = tmp_path / f"case{number}"
+        log = main_log(root).user(0, "go").tool(1, "m1", "Bash", {})
+        for minute, text, extra in events:
+            log.user(minute, text, **extra) if text else log.result(minute, **extra)
+        log.reply(events[-1][0] + 1, "m2").save()
+        minutes.append(measure(root).changes[CHANGE].main_seconds / 60)
+    assert minutes == [21, 21, 32, 3, 2, 2, 6]
+
+    # A log that stops inside a tool call leaves no open work to the next log.
+    main_log(tmp_path / "two").user(0, "go").tool(1, "m1", "Bash", {}).save()
+    main_log(tmp_path / "two", "s2").user(10, "x", **injected).user(70, "x", **injected).reply(71, "n1").save()
+    assert measure(tmp_path / "two").changes[CHANGE].main_seconds == 2 * 60
+
 
 def test_a_background_agent_finishing_is_not_a_user_wait_and_not_a_resume(tmp_path: Path) -> None:
     done = {"origin": {"kind": "task-notification"}}

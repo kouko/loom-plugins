@@ -22,7 +22,7 @@ Computer A is the main development machine, computer B a second one. Their logs 
 | B | before | 24 | 201.9 | 4.3 | 84% |
 | B | after | 0 | 0.0 | — | — |
 
-The program prints 資料不足 because the after side has fewer than 10 runs. These counts cover every repository in the logs: 131 of 206 runs on A and 18 of 24 on B belong to no known change of this repository. Every run showed its version.
+The program prints 資料不足 because the after side has fewer than 10 runs. These counts cover every repository in the logs: 131 of 206 runs on A and 18 of 24 on B belong to no known change of this repository. Known changes are the intent files present at the script revision above; a later checkout has more, so these counts, the number of changes and the unknown-id total can shift. Every run showed its version.
 
 On B, the count, total, median and share were recomputed by separate code that does not import the script, and agreed. A was not recomputed that way.
 
@@ -58,7 +58,7 @@ One change, 2026-12-21-close-out-branch-in-one-request, holds 15.3% of the total
 
 - On A, 16,098 replies or subagents (481,952,746 fresh tokens) name no single change, for example because the session ran on the main branch, on a branch without a dated id, or handled several changes; the program does not break this down. That is about three times the attributed total, so the ranking describes attributed work only. Another 4,850 (346,251,551 fresh tokens) carry an id with no intent file here.
 - 22 of 54 changes on A have no main-agent record and show no main-agent time, so the main agent's share is too low.
-- A later revision also leaves out main-agent gaps that follow a compaction summary or an interruption; A's main-agent minutes were measured before that and may be too high.
+- A later revision also leaves out main-agent gaps that end with injected text after a compaction summary or an interruption; A's main-agent minutes were measured before that and may be too high.
 - Work redone after a later station was loaded stays under that station for agents whose role does not settle the stage. On B this put 18 general-purpose runs under ship that look like build.
 - Idle time over 60 seconds between a subagent finishing and being called again is left out of its minutes. On B, counting it would raise the acceptance total from 201.9 to 1210.2 minutes.
 - Merged work after 3.140.0 is needed for the after side: run the same command later with a later `--until`.
