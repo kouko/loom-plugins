@@ -1,16 +1,15 @@
 ## 3. Open the PR once
 
 Before opening the PR, run `"<loom-code>/scripts/loom-python" --repair github-rules`
-and relay its lines to the user. When it reports a missing rule, ask the user
-in consequence form — from then on <trunk> accepts changes only through a PR
-whose body check passes, for you too — then show the user the setup command
-that `"<loom-code>/scripts/loom-python" --repair github-rules --print-setup` prints, and run that setup
-command only after the user explicitly agrees in conversation. Never run the
-setup command unasked. When it reports `template not on <trunk>`, relay the
-printed step to the user; add the template only after the user explicitly
-agrees, as its own change and never inside the current change's PR, then run
-`github-rules` again for the rules. When it reports that the rules could not be
-confirmed, tell the user and continue opening the PR.
+and relay in the result what it reports. Give a missing rule or a
+`template not on <trunk>` line one line, without asking. When the rules
+could not be confirmed, tell the user. Neither delays the PR.
+
+Set up either only when the user asks. First state the consequence — from
+then on <trunk> accepts changes only through a PR whose body check passes, for
+them too — show the setup command that `github-rules --print-setup` prints, and
+get their explicit agreement. A missing template lands first, as its own change,
+never inside the current change's PR; then run `github-rules` again.
 
 Repository protection is opt-in and affects ordinary human Git operations too.
 Only after explicit consent, run
@@ -22,8 +21,7 @@ hooks protect the observed default branch plus main/master and remote trunk
 destinations, across shell spellings and linked worktrees. They use local default
 metadata offline; refresh that metadata when the server default changes.
 History operations and fast-forward local merges may not invoke these hooks;
-server PR/check restrictions remain authoritative. Missing or unconfirmed server
-rules must be disclosed; inspection never authorizes setup.
+server PR/check restrictions remain authoritative.
 
 For an intent carrying automatic authorization (its `publication:` line), pass its absolute
 path to the installed plugin's one PR-opening command:

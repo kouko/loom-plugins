@@ -15,8 +15,8 @@
    adversarial programs and reused tests, or records a no-program outcome and
    its reason.
 3. Fix its findings as §3 requires. When its cases make total test lines grow,
-   remove the duplicate or dead tests it names; if it names none, ask the user.
-   Commit, then run each committed
+   remove the duplicate or dead tests it names; if it names none, keep the new
+   tests and continue. Commit, then run each committed
    adversarial program and reused test until every one passes.
 4. On the clean tree, run the repository's complete package suite
    with `"<loom-code>/scripts/loom-python" --repair package-tests <change-id>`,
