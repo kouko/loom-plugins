@@ -232,6 +232,20 @@ def test_trunk_named_otherwise_is_the_remote_default(reviewed: Path, copy, merge
     assert result.returncode == kept, result.stderr
 
 
+def test_release_merge_undone_stays_stale(reviewed: Path, copy) -> None:
+    """The branch tracks the release branch it was cut from, not the remote's default branch."""
+    repo = copy(reviewed)
+    git(repo, "remote", "add", "origin", str(repo))
+    git(repo, "update-ref", "refs/remotes/origin/develop", "main")
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/develop")
+    sync(repo, TRUNK, "-s", "ours")
+    git(repo, "update-ref", "refs/remotes/origin/release", "main")
+    git(repo, "branch", "-q", "-D", "main")
+    git(repo, "branch", "-q", "--set-upstream-to=origin/release")
+
+    assert verification_status(repo, CHANGE).startswith("stale (the trunk changed")
+
+
 # A2 negative: suite-failure-no-record
 def test_failing_suite_leaves_the_record_alone(reviewed: Path, copy) -> None:
     repo = copy(reviewed)
