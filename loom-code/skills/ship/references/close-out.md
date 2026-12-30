@@ -1,9 +1,10 @@
 ## Close out in one request
 
 Before step 1, quote the maintainer's own typed message that asks for the merge,
-their picked host option, or the intent's merge line, and confirm that it stands
-as a close-out request under the land procedure. With none to quote, leave the merge
-alone and answer what they did ask.
+your question and the answer they submitted through the host's question tool, or
+the intent's merge line, and confirm that it stands as a close-out request under
+the land procedure. With none to quote, leave the merge alone and answer what
+they did ask.
 
 When the maintainer asked to keep the worktree, step 6 adds `--keep-worktree`;
 instead of step 7's return, stay there and confirm that the local trunk

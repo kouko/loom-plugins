@@ -195,12 +195,12 @@ ANSWERS = (
     "after the merge.",
     "It still stops when an Acceptance condition or flow has not passed, or the "
     "change affects existing data.",
-    "End the message by asking for one of the two; a host option the user picks "
-    "counts as their answer.",
+    "The question itself states what is being decided and what yes leads to, both answers "
+    "and any sampled scope included, because a dialog may hide the message.",
 )
 MERGE_RECORD = (
     "Only the second answer writes `automatic, then merge` in place of `automatic`; "
-    "a plain yes, silence, an ambiguous answer or one adding another condition, such as a "
+    "a plain yes, silence, an unanswered dialog, an ambiguous answer or one adding another condition, such as a "
     "colleague's look, never does. Never derive the field from anything else."
 )
 MERGE_LAPSES = (
@@ -462,24 +462,24 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.44.0"
-    assert codex_manifest["version"] == "2.44.0"
-    assert agy_manifest["version"] == "2.44.0"
-    assert package_manifest["version"] == "2.44.0"
-    assert "## [2.44.0]" in changelog
+    assert claude_manifest["version"] == "2.45.0"
+    assert codex_manifest["version"] == "2.45.0"
+    assert agy_manifest["version"] == "2.45.0"
+    assert package_manifest["version"] == "2.45.0"
+    assert "## [2.45.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.44.0 |",
-        "loom-design/README.md": "**Version**: 2.44.0",
-        "loom-design/README.ja.md": "**Version**: 2.44.0",
-        "loom-design/README.zh-TW.md": "**Version**: 2.44.0",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.45.0 |",
+        "loom-design/README.md": "**Version**: 2.45.0",
+        "loom-design/README.ja.md": "**Version**: 2.45.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.45.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
     root = (REPO / "README.md").read_text(encoding="utf-8")
     section = root.split("\n## loom-design\n", 1)[1].split("\n## ", 1)[0]
     line = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
-    assert line and line.group(1) == "2.44.0"
+    assert line and line.group(1) == "2.45.0"
 
 
 def test_capture_intent_bare_branch_absent() -> None:

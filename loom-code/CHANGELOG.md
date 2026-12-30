@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.143.0] — 2026-12-30 — Fewer stops after you confirm the requirements
+## [3.144.0] — 2026-12-30 — Fewer stops after you confirm the requirements
 
 - You are no longer asked what to do when adversarial test cases make the total number of test lines grow. Duplicate or dead tests are still removed first; when there are none, the new tests stay, work continues, and the PR says how many lines were added and why.
 - You are no longer asked to allow a sixth adversarial program. The checker always refused more than five, so your yes had no effect. The limit of five is unchanged in this release and will be discussed later; useful cases left out are reported.
@@ -11,6 +11,13 @@
 - A merge you agreed to in advance no longer stops just because the spec has UI flows. It goes ahead when every flow is numbered and recorded as `works`; otherwise `land --close-out` refuses and names the flow that did not pass or was not recorded, or a line that belongs to no numbered flow. In a UI flows section with numbered flows, every line that is not indented must be a list item starting with its own `UI-<n>`, or a `###` heading that names a screen or command and shows no arrow. Indent everything else, such as notes, tables and diagrams, under the flow it belongs to. The section comes last in the spec, because it is read to the end of the file. The other reasons to stop are unchanged, such as an Acceptance line that has not passed or an effect on your existing data.
 - Known limit: a spec whose flows have no `UI-<n>` ids, such as one written before this release, still stops the merge and asks you.
 - Known limit: an older installed `loom-code` does not accept the new `publication` value or an attestation that records UI flows. Update `loom-code` wherever you work on such a change.
+
+## [3.143.0] — 2026-12-30 — Confirmations use the question tool
+
+- `write-plan` and `ship`: confirming the intent or a spec `write-plan` wrote itself, and accepting the result, now use the host's question tool when it is available. The question itself states what is being decided and what yes leads to.
+- A product spec `write-plan` wrote itself is confirmed as in `write-spec`: the agent is told to send the whole message first, and to name each operation with what you will see, its error cases included, in the question. The agent may still ask without that message first.
+- `ship`: when the agent asks through the question tool whether to merge, your answer counts as your own message; a question you skipped or that timed out is not an answer. Before, the rules could treat it as tool output and ask again.
+- When the tool is not available, the message ends with the question as before.
 
 ## [3.142.0] — 2026-12-30 — The agent asks when a decision is yours, not a fixed number of times
 

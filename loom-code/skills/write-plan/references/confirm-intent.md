@@ -170,8 +170,11 @@ not stop twice.
    testing and checks pass, so the user sees the acceptance test report after the
    merge. It still stops when an Acceptance condition or flow has not passed, or
    the change affects existing data. Say the user may opt out before
-   the PR is opened. End the message by asking for one of the two; a host option
-   the user picks counts as their answer.
+   the PR is opened. Send this message, then ask for the yes and any choice with
+   the host's question tool when it is available; otherwise end the message with
+   that question. The question itself states what is being decided and what yes
+   leads to, both answers and any sampled scope included, because a dialog may
+   hide the message.
 
 **On "yes":**
 
@@ -179,8 +182,8 @@ not stop twice.
    restatement explicitly authorizes automatic publication, also write
    `publication: automatic — authorized <date> by <name>`, absent after an
    opt-out. Only the second answer writes `automatic, then merge` in place of
-   `automatic`; a plain yes, silence, an ambiguous answer or one adding
-   another condition, such as a colleague's look, never does. Never
+   `automatic`; a plain yes, silence, an unanswered dialog, an ambiguous
+   answer or one adding another condition, such as a colleague's look, never does. Never
    derive the field from anything else. Set `intent_confirmed_sha:` last, to the output of
    `grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`.
    Changes return `automatic, then merge` to `automatic` until a new second

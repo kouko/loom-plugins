@@ -48,7 +48,7 @@ Wave 3
 **W3-01 Release and word budget**  after: W2-01  acceptance: 9
 - Files: loom-*/.claude-plugin/plugin.json, derived manifests from scripts/sync_codex_manifests.py, loom-*/CHANGELOG.md, README.md, loom-*/README*.md, loom-code/tests/test_write_plan_station_text.py, loom-design/tests/spec/test_capture_intent_contract.py
 - Test: A9 positive: guidance_words_at_or_below_78516; boundary: list_rules_count_stays_31.
-- Risk: agent-decided — minor bumps 3.143.0 and 2.44.0. Baseline is `wc -w` over skills and agents Markdown without READMEs; measured once, not pinned, because later changes move it.
+- Risk: agent-decided — minor bumps 3.144.0 and 2.45.0. Baseline is `wc -w` over skills and agents Markdown without READMEs; measured once, not pinned, because later changes move it.
 
 ## Simplicity check
 - leave `hooks/session-start` unchanged, because its text already counts a request to finish through the merge — taken

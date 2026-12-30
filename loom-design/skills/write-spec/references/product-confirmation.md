@@ -21,10 +21,9 @@ turns a behaviour confirmation into a quality review the user cannot do.
    > (You type ___ and you see ___; when ___ happens it will ___. Is that
    > right?)
 
-   When a flow has parallel cases or branches, lead with a table or a text
-   (ASCII) diagram of it, then the per-case sentences. Never put Mermaid in
-   this message: a terminal shows it as raw code. A short flow gets the
-   sentences only.
+   The table or text (ASCII) diagram comes first, then the per-case sentences.
+   Never put Mermaid in this message: a terminal shows it as raw code. A short
+   flow gets the sentences only.
 
    Then the Requirements in the same plain register — what they will be
    able to do, not what the code will contain.
@@ -56,8 +55,8 @@ turns a behaviour confirmation into a quality review the user cannot do.
    `PRINCIPLES.md` already pin how that existing data is handled and authorize
    the action, do **not**
    ask — restate the handling in consequence form inside this same message
-   ("this will rewrite your ___, I am doing it the way you said: ___"), so
-   the user sees it without being stopped for it. A one-way door, class (e)
+   ("this will rewrite your ___, I am doing it the way you said: ___").
+   A one-way door, class (e)
    included, already answered at decision point ①, because no spec was going to
    be written then, is not asked again at ②.
 
@@ -90,14 +89,23 @@ consequence form for an unresolved user outcome or authorization**: what do
 you want, what will you see (this station's own type), did it work. A
 question fitting none of them is a question the user cannot answer —
 "should the state live in the store or the component?" is not a behaviour
-question however it is phrased. The closing-review station has a dimension
-for exactly this, `user-judgment-leak`, and returns NEEDS_REVISION when it
-finds one.
+question however it is phrased. Closing-review returns NEEDS_REVISION
+for one, as `user-judgment-leak`.
 
 <!-- gate: write-spec.product-visible-behaviour-confirmed-before-review -->
 For an `Open question:` mark, ask only what the evidence leaves open, in the
 decision point ② message.
 <!-- /gate -->
+
+Ask in this order, in one turn:
+
+1. Write this whole message as reply text: the question tool shows only its
+   question.
+2. Ask for the yes and any choice with the host's question tool when it is
+   available; otherwise end the message with that question. The question itself
+   states what is being decided, naming each operation with what the user will
+   see, its error cases included, and what yes leads to. Open-ended questions
+   stay plain text.
 
 ## Handle the answer
 
