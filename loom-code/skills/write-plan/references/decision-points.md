@@ -9,4 +9,5 @@ check) permits execution; it is not a work decision.
 2. At ②, only for a product spec you write: confirm visible behaviour,
    carried details, unresolved product outcome or authorization questions not asked at ①. Ask nothing
    about plan structure; record agent decisions with reasons.
-3. At ③, the user accepts or rejects the report per Acceptance line.
+3. At ③, the user accepts or rejects the report per Acceptance line, unless they
+   answered "yes, and merge once it passes" at ①.

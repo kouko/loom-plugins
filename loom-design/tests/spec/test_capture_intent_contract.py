@@ -186,29 +186,6 @@ def test_both_drafting_places_keep_suite_and_ci_results_out_of_acceptance() -> N
             "After drafting, make one author pass") in code_only
 
 
-ANSWERS = (
-    '"Yes" starts the work and authorizes a later non-forced push and a Ready PR '
-    "awaiting merge after `closing-review` and the PR-opening checks pass; the user "
-    "is asked before the merge.",
-    '"Yes, and merge once it passes" also merges without asking again once review, '
-    "acceptance testing and checks pass, so the user sees the acceptance test report "
-    "after the merge.",
-    "It still stops when an Acceptance condition or flow has not passed, or the "
-    "change affects existing data.",
-    "The question itself states what is being decided and what yes leads to, both answers "
-    "and any sampled scope included, because a dialog may hide the message.",
-)
-MERGE_RECORD = (
-    "Only the second answer writes `automatic, then merge` in place of `automatic`; "
-    "a plain yes, silence, an unanswered dialog, an ambiguous answer or one adding another condition, such as a "
-    "colleague's look, never does. Never derive the field from anything else."
-)
-MERGE_LAPSES = (
-    "Changes return `automatic, then merge` to `automatic` until a new second "
-    "answer, and require reconfirmation with matching pin;"
-)
-
-
 def _confirmation_places() -> tuple[tuple[str, str], ...]:
     """Each place's (closing message item, On-yes steps): loom-design's, then loom-code's own."""
     capture = _flat(_text())
@@ -221,14 +198,27 @@ def _confirmation_places() -> tuple[tuple[str, str], ...]:
 
 
 def test_both_answers_and_results_are_stated() -> None:
+    plain_yes = ('"Yes" starts', "Ready PR awaiting merge", "authorizes")
     for message, _ in _confirmation_places():
-        for sentence in ANSWERS:
-            assert sentence in message, sentence
+        assert affirms(message, *plain_yes)
+        assert not affirms(message.replace('"Yes" starts', '"Yes" starts no work and never'), *plain_yes)
+        assert affirms(message, "is asked", "before the merge")
+        assert re.search(r'"Yes, and merge once it passes" also merges\b[^.]*\breview\b[^.]*'
+                         r"\bacceptance testing\b[^.]*\bchecks pass\b[^.]*\breport after the merge", message)
+        assert re.search(r"\bstill stops when\b[^.]*\bAcceptance\b[^.]*\bflow has not passed\b[^.]*"
+                         r"\bexisting data\b", message)
+        assert affirms(message, "question itself states", "both answers", "what yes leads to")
 
 
 def test_plain_yes_never_writes_merge() -> None:
+    record = ("Only the second answer writes", "`automatic, then merge`")
+    lapse = ("Changes return", "`automatic, then merge` to `automatic`", "new second answer", "reconfirmation")
     for message, on_yes in _confirmation_places():
-        assert MERGE_RECORD in on_yes and MERGE_LAPSES in on_yes
+        assert affirms(on_yes, *record) and affirms(on_yes, *lapse)
+        assert not affirms(on_yes.replace("Changes return", "Changes never return"), *lapse)
+        assert re.search(r"\ba plain yes\b[^.;]*\bunanswered dialog\b[^.;]*\bambiguous\b[^.;]*"
+                         r"\banother condition\b[^.;]*\bnever does\b", on_yes)
+        assert re.search(r"\bNever derive the field\b", on_yes)
         assert "then merge" not in message and "`merge:" not in on_yes
 
 

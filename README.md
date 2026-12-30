@@ -69,8 +69,9 @@ flowchart TD
 - **③ Acceptance** — `ship` pushes the branch, opens the PR and verifies
   checks; you accept the change, through the acceptance test report when one was
   required. Opening the PR never merges it. Asking, in any words, to
-  finish the change through its merge counts as that acceptance in advance:
-  `ship` then runs the remaining steps, merges and cleans up in one request.
+  finish the change through its merge counts as that acceptance in advance,
+  and so does answering "yes, and merge once it passes" at ①: `ship` then runs
+  the remaining steps, merges and cleans up.
 - **Maintain** — `maintain` attaches an incident to a matching open intent, or
   creates one, and hands it to `write-plan`.
 

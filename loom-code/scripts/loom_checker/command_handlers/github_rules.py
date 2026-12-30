@@ -240,7 +240,7 @@ def _probe(print_setup: bool, out) -> None:
         if not _template_on_trunk(gh, host, slug, trunk):
             out.write(template_step(trunk))
             if not print_setup:
-                write_suggestion("Land the reported workflow template first; obtain administrator authorization before adding rules. Protection has not been confirmed.", out)
+                write_suggestion("Report the missing template and continue; setup is optional, only when the user asks for it. Protection has not been confirmed.", out)
             return
         if print_setup:
             out.write(setup_command(host, slug, trunk))
@@ -294,8 +294,9 @@ def _report(host: str, slug: str, trunk: str, pr_state: str, check: bool | None,
         )
     out.write("".join(lines))
     if missing:
-        write_suggestion("obtain repository administrator authorization before applying "
-                         "the setup below; inspect existing bypass actors and rerun github-rules.", out)
+        write_suggestion("report what is missing and continue. The setup below is optional: only "
+                         "when the user asks for it and an administrator agrees, inspect existing "
+                         "bypass actors, apply it and rerun github-rules.", out)
         out.write(setup_command(host, slug, trunk))
     if unconfirmed:
         write_suggestion("obtain read access to classic protection and ruleset bypass actors, "
