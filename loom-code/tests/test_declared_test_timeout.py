@@ -2,6 +2,9 @@
 in `package-tests` and `finalize-review` alike."""
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -9,10 +12,6 @@ import pytest
 from test_selection_finalize import (
     CHANGE, CHECKER, PASSING, commit_all, finalize, make_repo, review_input,
 )
-
-import os
-import subprocess
-import sys
 
 SLEEPS = "python3 sleeps.py"
 KICKOFF = "docs/loom/KICKOFF-DEFAULTS.md"
@@ -69,6 +68,14 @@ def test_invalid_limit_stops_before_the_suite_starts(
     assert not (tmp_path / "ran").exists()
     output = result.stdout + result.stderr
     assert f"`{declared}`" in output and HINT in output
+
+
+def test_early_input_check_reports_an_invalid_limit(tmp_path: Path) -> None:
+    """`--check` runs no command, so only its own validation can report this."""
+    repo = timed_repo(tmp_path, "ten", 0)
+    supplied = review_input(tmp_path, PASSING, [{"no_program": "every attack held"}])
+    result = finalize(repo, supplied, extra=("--check",))
+    assert result.returncode == 1 and "finalize.test-timeout" in result.stderr, result.stderr
 
 
 @BOTH
