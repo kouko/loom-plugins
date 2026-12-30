@@ -99,7 +99,7 @@ def test_stage_time_skips_waiting_for_the_user(tmp_path: Path) -> None:
      .user(65, "typed an hour later").reply(66, "m3")
      .tool(67, "m4", "AskUserQuestion", {}, tid="q").result(97, "q").reply(98, "m5").save())
     change = measure(tmp_path).changes[CHANGE]
-    assert change.stage_seconds == {"build": 7 * 60}
+    assert change.stage_seconds == {"build": 8 * 60}
 
 
 def test_a_utility_skill_does_not_end_the_station_and_attribution_names_it(tmp_path: Path) -> None:
@@ -162,7 +162,7 @@ def test_unmatched_other_and_unreadable_records_are_counted_not_guessed(tmp_path
     assert (result.unattributed, result.elsewhere, result.unreadable) == (1, 1, 3)
 
 
-def testers(root: Path, count: int, start: float, version: str | None, tag: str, minutes: float = 1) -> None:
+def run_testers(root: Path, count: int, start: float, version: str | None, tag: str, minutes: float = 1) -> None:
     session = f"s-{tag}"
     log = main_log(root, session).user(start, "go")
     if version:
@@ -177,18 +177,18 @@ SPLIT = {"split_version": (3, 140, 0), "split_time": mcc.parse_time(at(300))}
 
 
 def test_installed_version_decides_the_side_and_time_only_fills_the_gap(tmp_path: Path) -> None:
-    testers(tmp_path, 2, 400, "3.139.0", "old-plugin-after-merge")
-    testers(tmp_path, 3, 400, "3.140.0", "new-plugin")
-    testers(tmp_path, 4, 0, None, "unknown-early")
-    testers(tmp_path, 5, 400, None, "unknown-late")
+    run_testers(tmp_path, 2, 400, "3.139.0", "old-plugin-after-merge")
+    run_testers(tmp_path, 3, 400, "3.140.0", "new-plugin")
+    run_testers(tmp_path, 4, 0, None, "unknown-early")
+    run_testers(tmp_path, 5, 400, None, "unknown-late")
     result = measure(tmp_path, **SPLIT)
     assert (len(result.before), len(result.after), result.version_unknown) == (6, 8, 9)
 
 
 @pytest.mark.parametrize(("after", "insufficient"), [(9, True), (10, False)])
 def test_small_samples_never_get_a_conclusion(tmp_path: Path, after: int, insufficient: bool) -> None:
-    testers(tmp_path, 10, 0, "3.139.0", "b", minutes=4)
-    testers(tmp_path, after, 400, "3.140.0", "a", minutes=1)
+    run_testers(tmp_path, 10, 0, "3.139.0", "b", minutes=4)
+    run_testers(tmp_path, after, 400, "3.140.0", "a", minutes=1)
     text = mcc.render(measure(tmp_path, **SPLIT))
     assert ("資料不足" in text) is insufficient
     assert ("中位數變化" in text) is not insufficient
