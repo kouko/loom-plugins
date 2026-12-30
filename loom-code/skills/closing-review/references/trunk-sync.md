@@ -5,12 +5,13 @@ procedure.
 
 1. Run `"<loom-code>/scripts/loom-python" --repair sync-trunk`. When only release
    version numbers or the changelog conflict, merge the trunk yourself, taking its
-   text there. When the trunk has released this change's release version or a
-   higher one, move the release to the next free one above the trunk's, only in
-   the places where this change set its own release version, keep this change's
-   changelog section on top, and regenerate derived files. Change nothing else,
-   the plan and acceptance test report included. Any other conflict goes to
-   `loom-code:build`, then the complete closing review (§1–5).
+   text there, and put this change's changelog section back on top. When the
+   trunk's newest release is lower than this change's, restore this change's
+   release version wherever the change set it; when it is the same or higher, move
+   the release to the next free number above it in those places. Regenerate
+   derived files and change nothing else, the plan and acceptance test report
+   included. Any other conflict goes to `loom-code:build`, then the complete
+   closing review (§1–5).
 2. Commit, then run `finalize-review <change-id> --after-sync --check` through
    the same launcher. If it refuses for anything but uncommitted files, run the
    complete closing review.
@@ -25,7 +26,8 @@ procedure.
    the attestation and call `loom-code:ship` in the same turn.
 5. When the suite fails, the agent reports a `fatal` or `important` finding, or an
    Acceptance line fails, return the problem to `loom-code:build`, then run the
-   complete closing review.
+   complete closing review. When the only problem is a `not_verified` line, run
+   that review directly.
 
 ## What the agent does
 
@@ -43,20 +45,23 @@ this; look for what they cannot see.
   depends on it or still uses its old form. Documents, skills, prompts and
   configuration count the same as code.
 - In a clean copy, re-test on the real thing every Acceptance line the incoming
-  content could affect. Mark the rest `unaffected`. Also run there each
-  adversarial program the attestation records that the package suite does not
-  already run; a failing one is `important`.
+  content could affect; one you cannot re-test is `not_verified`. Mark the rest
+  `unaffected`, whatever their recorded status, and also a re-tested line that is
+  still the recorded `partly`. Also run there each adversarial program the
+  attestation records that the package suite does not already run; a failing one
+  is `important`.
 - A contradiction between the two sides is at least `important`, whichever side
   is right. A problem already in one side alone is a `nit`.
 
 Write nothing in the repository. Return only this object. `acceptance` lists
 exactly the lines in the attestation's `acceptance_status`. The verdict is
-`NEEDS_REVISION` when a finding is above `nit` or a line `fails`.
+`NEEDS_REVISION` when a finding is above `nit` or a line is `fails` or
+`not_verified`.
 
 ```json
 {"agent": "<id>", "vendor": "<vendor>", "model": "<model>",
  "checked_commit": "<head commit>", "verdict": "PASS",
  "summary": "<what you compared>",
  "findings": [{"severity": "fatal|important|nit", "anchor": "<where>", "text": "<what>", "fix": "<how>"}],
- "acceptance": [{"acceptance": 1, "status": "works|unaffected|fails"}]}
+ "acceptance": [{"acceptance": 1, "status": "works|unaffected|fails|not_verified"}]}
 ```
