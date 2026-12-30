@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-28-align-agent-instructions",
-  "content_digest": "76b27b5dc0f78fa4c5246465df0fe3fd6a205ace",
+  "content_digest": "a0e1f071aa6ac573accb99b6416f3d1ce1f5ab17",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "a8cbe990db1a8176c0b5d842f1613d8c821065fc",
-        "ran_at": "2026-12-28T09:41:59.988563+00:00",
-        "content_digest": "76b27b5dc0f78fa4c5246465df0fe3fd6a205ace"
+        "head_sha": "878cafc15f1ab58473a63ebf0817d526cb66d903",
+        "ran_at": "2026-12-30T06:16:52.378086+00:00",
+        "content_digest": "a0e1f071aa6ac573accb99b6416f3d1ce1f5ab17"
       }
     },
     {
@@ -22,69 +22,62 @@
   ],
   "verdicts": [
     {
-      "reviewer": "reviewer-code-3",
+      "reviewer": "merge-reviewer-code",
       "vendor": "anthropic",
       "model": "claude-opus-5-6",
       "lens": "code",
       "verdict": "PASS",
-      "reviewed_sha": "58cb409183562450973206e523d2592b29adea4d",
-      "review_target_sha": "e30de5fef3fe338f6f30f52e9e58f2af1567dc3a",
+      "reviewed_sha": "73dcfbfc94463db62dcbf2ebb8a350629cf156ce",
+      "review_target_sha": "7b0a0da5f51036f0f60b3d11df7aee94738d1442",
       "dimension_scores": {
-        "security": "PASS — privacy-scan.py changes only comments. privacy-judge-spec.md keeps both fail-closed BLOCK conditions (dispatch failure, malformed verdict), and compose-commit.md still treats either as BLOCK. No new input, auth or secret handling.",
-        "architecture": "PASS — the plugin root is defined once in each role file, which also covers dispatches that skip the shared profile. The wider dead-link check is one small non-exported helper resolved against the plugin root only.",
-        "correctness": "PASS — both checkers exit 0 on the tree and the manifest sync check returns 0. Main's edits and the branch's edits both survive merge a8cbe990; the differences are version lines, the 2.42.2 renumbering and its pins, and both changelog entries remain in all three plugins.",
-        "naming": "PASS",
-        "tests": "PASS — I ran every changed test file: 128 passed (loom-code), 39 (loom-design), 66 (root), 7 and 19 (loom-workflow), 163 (skill-retro folder), with no skips reported in the summaries I read. One redundant assertion is recorded as a nit.",
-        "refactoring": "PASS",
-        "cross-task-coherence": "PASS — the hook, all seven READMEs and the changelogs give the same asking cases. Build and write-plan name the same parallel exceptions. The skill-retro model id, price and ratio agree across scripts, prompts and SKILL.md.",
-        "external-surface-grounding": "PASS — main.py cites the models overview page. I fetched it: claude-sonnet-5-6, $2 per input MTok, 1M context, and 1M tokens is roughly 2.5M Unicode characters.",
-        "principles-conformance": "PASS — the asking cases fit non-negotiables 1 and 5: outcome questions, consent, and consequences rather than code. The fail-closed gate text is not weakened.",
+        "security": "PASS — both fail-closed privacy conditions still map to BLOCK; privacy-scan.py changes comments only; the reviewer's no-write rule is tightened and no secret or new input path is added",
+        "architecture": "PASS — the plugin root is defined in each role file, and the role-path check is one internal function behind the existing find_broken_crossrefs entry",
+        "correctness": "PASS — all changed test files pass (306 passed, none skipped); both live checkers and the manifest sync check exit 0; the remerge diff shows neither side lost a rule in acceptance-tester.md or lenses.md",
+        "naming": "PASS — estimate_tokens, CHARS_PER_TOKEN and _missing_role_plugin_files say what they are",
+        "tests": "PASS — in a throwaway copy, reversing 'never' in the acceptance-tester edit rule and removing its root mapping each failed exactly the test that names that behaviour, so the relaxed regex still detects both",
+        "refactoring": "PASS — no duplication that meets the extraction threshold",
+        "cross-task-coherence": "PASS — hook, READMEs and changelogs state the same three ask cases; build and write-plan list the same parallel exceptions; versions 3.142.0, 2.43.1 and 5.49.0 agree and main's changelog entries are all retained",
+        "external-surface-grounding": "PASS — the official models page gives claude-sonnet-5-6, $2 / input MTok and 2.5M characters per 1M tokens; the official plugins reference says ${CLAUDE_PLUGIN_ROOT} is substituted anywhere in an agent's Markdown body",
+        "principles-conformance": "PASS — the added ask cases concern outcomes, visible behaviour and authorization, are put as consequences, and never require reading code",
         "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
-        "deliberate-simplification": "PASS — the LOOM-SIMPLIFY note in privacy-scan.py still names its ceiling and upgrade path after the citation was removed.",
-        "deletion-first": "PASS — the change mostly removes text, and the debt list is now empty. One small unrequested edit is recorded as a nit."
+        "deliberate-simplification": "PASS — the LOOM-SIMPLIFY note in privacy-scan.py keeps its ceiling and upgrade path; the token ratio is labelled approximate",
+        "deletion-first": "PASS — the new text answers failures the intent records, no unrequested behaviour was found, and obsolete history, citations and the last debt-list entry are removed"
       },
-      "findings": [
-        {
-          "severity": "nit",
-          "dimension": "tests",
-          "anchor": "loom-workflow/tests/skill-retro/test_main.py:987",
-          "text": "nitpick (non-blocking): This line calls the internal helper estimate_tokens directly, but the next assertion already proves the same ratio through the rendered $2.00 cost line for a 2,500,000-character payload.",
-          "fix": "Delete line 987 and keep the rendered cost-line assertion on line 988."
-        },
-        {
-          "severity": "nit",
-          "dimension": "deletion-first",
-          "anchor": "loom-workflow/skills/skill-retro/agents/prompt-advisory-analyst.md:229",
-          "text": "nitpick (non-blocking): The (MANDATORY) markers were removed from four prompt headings (here, line 249, and the Hard constraints headings of the failure and success prompts). The intent does not ask for this and the changelog does not mention it. The MUST and NEVER rules under the headings remain, so behaviour is not lost.",
-          "fix": "Restore the (MANDATORY) suffix on the four headings, or add one clause about it to the loom-workflow 5.49.0 changelog entry."
-        }
-      ]
+      "findings": []
     },
     {
-      "reviewer": "reviewer-skill-4",
+      "reviewer": "merge-reviewer-skill",
       "vendor": "anthropic",
       "model": "claude-opus-5-6",
       "lens": "skill",
       "verdict": "PASS",
-      "reviewed_sha": "58cb409183562450973206e523d2592b29adea4d",
-      "review_target_sha": "e30de5fef3fe338f6f30f52e9e58f2af1567dc3a",
+      "reviewed_sha": "73dcfbfc94463db62dcbf2ebb8a350629cf156ce",
+      "review_target_sha": "7b0a0da5f51036f0f60b3d11df7aee94738d1442",
       "dimension_scores": {
-        "omission": "PASS — each of the four role files defines the plugin root before its first plugin citation. `<loom-code>` in the two recovery references is defined by the owning station, and `<plugin-root>` is now defined in loom-interactive-diagram. No new unregistered gate was found.",
-        "ambiguity": "PASS — the asking rule lists three closed cases plus a default to decide and record. The skill-retro size limit is one executable comparison, and its remaining window reserve is explained.",
-        "inconsistency": "PASS — the rendered session-start text, the root, loom-code and loom-design READMEs, and the changelogs agree on three planned decision points and the outside cases. Both parallel-dispatch rules list the same exceptions. The reviewer edit-tool contradiction is gone, and the other three roles keep their edit rule. Both privacy fail-closed conditions still map to BLOCK.",
-        "incorrect-fact": "PASS — Anthropic's models overview confirms claude-sonnet-5-6, $2 per million input tokens, a 1M-token window and roughly 2.5M Unicode characters per 1M tokens. 2,400,000 / 2.5 = 960K matches SKILL.md. The cross-reference and contract-citation checkers both exit clean, and the plugin versions shown in the diff agree after the merge.",
-        "missing-population": "PASS — the changed numbers state their unit and scope: characters of the serialized trajectory input, estimated tokens, and input price per million tokens.",
-        "user-judgment-leak": "PASS — the new asking cases cover outcome preference, changed premises, missing authorization and existing station procedures, all in consequence form. Technical choices stay agent-decided, and the ban on asking about spec, plan or verdict quality is kept.",
-        "deletion-first": "PASS — the added role-root paragraphs answer the failed plugin-file lookup recorded in the intent. The asking list replaces the exact-count sentence. Most other skill edits remove history, dead citations and repository-only test commands."
+        "omission": "PASS — each role defines every plugin prefix it cites; `<loom-code>` in both recovery references is defined by the SKILL.md that routes to them",
+        "ambiguity": "PASS — one nit; the asking rule has one live reading",
+        "inconsistency": "PASS — #295's instruction to ask when the second-vendor setting is unclear (write-plan SKILL.md:79-82) falls under 'the station you are in tells you to ask'; second-vendor-fixed.md's 'adds no question' covers only a recognised CLI. The reviewer read-only rule, the edit-tool rule in the other three roles (including main's rewritten acceptance-tester) and both parallel-dispatch lists agree. Both fail-closed privacy conditions keep their direction",
+        "incorrect-fact": "PASS — the official models page confirms claude-sonnet-5-6, $2/MTok input, a 1M window and 1M tokens as roughly 2.5M Unicode characters; the release versions and changelog claims match the tree",
+        "missing-population": "PASS — the 960K-token and 2.4M-character limits name their unit, ratio and window; no new unscoped measurement",
+        "user-judgment-leak": "PASS — questions are limited to outcome, authorization or station-required cases, phrased as consequences; a premise change is the only added reason to reopen a confirmed choice",
+        "deletion-first": "PASS — the added role paragraphs answer the observed 2026-12-28 role-load failure; the other text edits mostly replace or remove prose, and DEBT_LIST is now empty"
       },
-      "findings": []
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/agents/reviewer.md:16-19",
+          "text": "nitpick (non-blocking): On Claude Code, an agent told to read this role file by path sees the literal `${CLAUDE_PLUGIN_ROOT}`, because substitution happens only when the host loads the role. The fallback is worded for 'any other host', so this case is not named, though the reader can still infer the root from the file's location. The other three role files share the wording.",
+          "fix": "In all four role files, change 'on any other host it is' to 'on any other host, or when the variable appears unsubstituted, it is'."
+        }
+      ]
     }
   ],
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "48d90f75a3fe2485eff87b0e589b4a032ee869aa",
-  "tested_commit": "a8cbe990",
-  "reviewed_commit": "e30de5fef3fe338f6f30f52e9e58f2af1567dc3a",
+  "tested_commit": "878cafc1",
+  "reviewed_commit": "7b0a0da5f51036f0f60b3d11df7aee94738d1442",
   "acceptance_status": [
     {
       "acceptance": 1,
@@ -96,7 +89,7 @@
     },
     {
       "acceptance": 3,
-      "status": "works"
+      "status": "not_verified"
     },
     {
       "acceptance": 4,
