@@ -7,7 +7,9 @@ from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
 from loom_checker.helpers import is_program_path
 from loom_checker.helpers import kickoff_defaults
+from loom_checker.helpers import kickoff_default_lines
 from loom_checker.helpers import kickoff_defaults_text
+from loom_checker.helpers import read_text
 from loom_checker.helpers import tree_programs
 from loom_checker.reviewers import committed_branch_delta
 from pathlib import Path
@@ -19,6 +21,7 @@ import json
 import os
 import re
 import shlex
+import signal
 import subprocess
 import tempfile
 import tomllib
@@ -730,10 +733,20 @@ TEST_TIMEOUT_LINE = "- test-timeout: <seconds> — <reason> (<date>)"
 
 def declared_test_timeout(repo: Path) -> int:
     """Seconds one test command may run: the repo's `test-timeout` line, or
-    the default without one. ValueError when the line is not a usable number."""
-    declared = kickoff_defaults(repo).get("test-timeout")
-    if declared is None:
+    the default without one. ValueError when the line is not a usable number
+    or there is more than one."""
+    path = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    lines = kickoff_default_lines(read_text(path)) if path.is_file() else []
+    values = [value for key, value in lines if key == "test-timeout"]
+    if not values:
         return DEFAULT_TEST_TIMEOUT
+    if len(values) > 1:
+        found = ", ".join(f"`{value}`" for value in values)
+        raise ValueError(
+            f"docs/loom/KICKOFF-DEFAULTS.md holds {len(values)} test-timeout lines ({found}); "
+            f"keep only one, written as `{TEST_TIMEOUT_LINE}`"
+        )
+    [declared] = values
     # Six digits: subprocess raises OverflowError on a far larger timeout.
     if not re.fullmatch(r"[1-9][0-9]{0,5}", declared):
         raise ValueError(
@@ -741,6 +754,61 @@ def declared_test_timeout(repo: Path) -> int:
             f"whole number of seconds from 1 to 999999, written as `{TEST_TIMEOUT_LINE}`"
         )
     return int(declared)
+
+
+# Longer than the 5 seconds SUITE_RUNNER gives the sessions it started itself,
+# which a signal to this command's group does not reach.
+STOP_GRACE_SECONDS = 10
+
+
+def run_test_command(
+    argv: list[str], repo: Path, timeout: float, **options,
+) -> subprocess.CompletedProcess:
+    """Run argv with stderr in stdout. Whatever cuts it short, `timeout` or a
+    signal to this process, stops its whole process group and is re-raised."""
+    def interrupted(number: int, _frame) -> None:
+        raise SystemExit(128 + number)
+
+    # In a session of its own, the command no longer gets the signals sent to
+    # this process's group. One the caller ignores (nohup) stays ignored.
+    caught = [number for number in (signal.SIGTERM, signal.SIGHUP)
+              if signal.getsignal(number) == signal.SIG_DFL]
+    try:
+        for number in caught:
+            signal.signal(number, interrupted)
+        with subprocess.Popen(
+            argv, cwd=str(repo), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            text=True, start_new_session=True, **options,
+        ) as process:
+            try:
+                output, _ = process.communicate(timeout=timeout)
+            except BaseException:
+                _stop_group(process)
+                raise
+        return subprocess.CompletedProcess(argv, process.returncode, output)
+    finally:
+        for number in caught:
+            signal.signal(number, signal.SIG_DFL)
+
+
+def _stop_group(process: subprocess.Popen) -> None:
+    """SIGTERM to the process group, then SIGKILL once its output has ended or
+    the grace is over. Nothing is read after that: a process outside the group
+    may hold the pipe open."""
+    _signal_group(process, signal.SIGTERM)
+    try:
+        process.communicate(timeout=STOP_GRACE_SECONDS)
+    except (subprocess.TimeoutExpired, ValueError):
+        pass  # ValueError: the output is not valid text.
+    finally:
+        _signal_group(process, signal.SIGKILL)
+
+
+def _signal_group(process: subprocess.Popen, number: int) -> None:
+    try:
+        os.killpg(process.pid, number)
+    except (ProcessLookupError, PermissionError):
+        pass  # Nothing is left; macOS reports a group of zombies as EPERM.
 
 
 def timed_out_message(command: str, seconds: float) -> str:

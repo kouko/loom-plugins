@@ -29,7 +29,7 @@ from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.probes import NO_PACKAGE_TESTS
-from loom_checker.probes import declared_test_timeout, timed_out_message
+from loom_checker.probes import declared_test_timeout, run_test_command, timed_out_message
 from loom_checker.probes import argv_for
 from loom_checker.probes import declared_test_command
 
@@ -87,10 +87,7 @@ def _run_and_record(repo: Path, change_id: str, out, err) -> list[tuple[str, str
         return [("package-tests.timeout", str(exc))]
     _progress(err, "started")
     try:
-        completed = subprocess.run(
-            argv_for(command), cwd=str(repo), stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, text=True, timeout=timeout,
-        )
+        completed = run_test_command(argv_for(command), repo, timeout)
     except subprocess.TimeoutExpired as exc:
         _progress(err, "failed")
         return [("package-tests.run", timed_out_message(command, exc.timeout))]

@@ -243,20 +243,19 @@ def test_finalize_progress_stream_failure(tmp_path: Path, monkeypatch, failure, 
             if broken == "flush":
                 raise OSError("progress unavailable")
 
-    run = subprocess.run
+    run = finalize_handler.run_test_command
 
     def child(*args, **kwargs):
-        if "timeout" in kwargs and kwargs.get("stderr") == subprocess.STDOUT:
-            attempts.append(args[0])
-            if failure == "timeout":
-                raise subprocess.TimeoutExpired(args[0], 1)
-            if failure == "execution":
-                raise OSError("child unavailable")
-            if failure == "exit":
-                return subprocess.CompletedProcess(args[0], 7, "failed child log")
+        attempts.append(args[0])
+        if failure == "timeout":
+            raise subprocess.TimeoutExpired(args[0], 1)
+        if failure == "execution":
+            raise OSError("child unavailable")
+        if failure == "exit":
+            return subprocess.CompletedProcess(args[0], 7, "failed child log")
         return run(*args, **kwargs)
 
-    monkeypatch.setattr(subprocess, "run", child)
+    monkeypatch.setattr(finalize_handler, "run_test_command", child)
     out, err = io.StringIO(), BrokenProgress()
     result = finalize_handler.cmd_finalize_review([CHANGE, "--input", str(input_path)], out, err)
     assert result == (1 if failure else 0)

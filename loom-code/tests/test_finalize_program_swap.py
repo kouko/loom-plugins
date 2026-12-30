@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import io
 import json
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -175,14 +174,14 @@ def test_interrupted_program_is_recorded(tmp_path: Path, monkeypatch) -> None:
     repo = suite_repo(tmp_path)
     supplied = reviewed_input(repo, review_input(tmp_path, PASSING, [item(FAILING)]))
     monkeypatch.chdir(repo)
-    run = subprocess.run
+    run = finalize_handler.run_test_command
 
     def interrupted(argv, *args, **kwargs):
-        if FAILING in argv and "timeout" in kwargs and kwargs.get("stderr") == subprocess.STDOUT:
+        if FAILING in argv:
             raise KeyboardInterrupt
         return run(argv, *args, **kwargs)
 
-    monkeypatch.setattr(subprocess, "run", interrupted)
+    monkeypatch.setattr(finalize_handler, "run_test_command", interrupted)
     with pytest.raises(KeyboardInterrupt):
         finalize_handler.cmd_finalize_review(
             [CHANGE, "--input", str(supplied)], io.StringIO(), io.StringIO())
