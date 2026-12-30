@@ -200,8 +200,8 @@ ANSWERS = (
 )
 MERGE_RECORD = (
     "Only the second answer writes `automatic, then merge` in place of `automatic`; "
-    "a plain yes, silence or an ambiguous answer never does. Never derive the field "
-    "from anything else."
+    "a plain yes, silence, an ambiguous answer or one adding another condition, such as a "
+    "colleague's look, never does. Never derive the field from anything else."
 )
 MERGE_LAPSES = (
     "Changes return `automatic, then merge` to `automatic` until a new second "

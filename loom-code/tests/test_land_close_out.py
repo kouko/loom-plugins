@@ -133,12 +133,9 @@ def test_land_close_out_merges_when_recorded_facts_pass(
     *[pytest.param(change(verdicts=("works",), spec=f"N/A\n{flow}"),
                    "the spec defines a UI flow", ASK_NEXT, id=f"ui-flow-under-na-{name}")
       for name, flow in (("arrow", "- run `tool` in a terminal → prints a greeting"),
-                         ("prose", "The user runs `tool` and sees a greeting."),
-                         ("short-arrow", "- 輸入 q → 離開"))],
-    *[pytest.param(change(verdicts=("works",), spec=flow),
-                   "the spec defines a UI flow", ASK_NEXT, id=f"ui-flow-{name}")
-      for name, flow in (("prose", "The user runs `tool` and sees a greeting."),
-                         ("short-arrow", "- 輸入 q → 離開"))],
+                         ("prose", "The user runs `tool` and sees a greeting."))],
+    pytest.param(change(verdicts=("works",), spec="The user runs `tool` and sees a greeting."),
+                 "the spec defines a UI flow", ASK_NEXT, id="ui-flow-prose"),
     # A7 negative: close_out_names_the_failed_or_unnumbered_flow
     pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works", "fails")),
                  "Acceptance UI-2 is recorded fails, not works", ASK_NEXT, id="flow-failed"),

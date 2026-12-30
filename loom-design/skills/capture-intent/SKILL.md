@@ -282,7 +282,8 @@ again, without a round limit.
    restatement explicitly authorizes automatic publication, also write
    `publication: automatic — authorized <date> by <name>`, absent after an
    opt-out. Only the second answer writes `automatic, then merge` in place of
-   `automatic`; a plain yes, silence or an ambiguous answer never does. Never
+   `automatic`; a plain yes, silence, an ambiguous answer or one adding
+   another condition, such as a colleague's look, never does. Never
    derive the field from anything else. Set `intent_confirmed_sha:` last, to the output of
    `grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`.
    Changes return `automatic, then merge` to `automatic` until a new second

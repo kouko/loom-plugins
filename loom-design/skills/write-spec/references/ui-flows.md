@@ -37,7 +37,7 @@ sections below still hold inside either. Rules: `spec-forms.md`.
 ## What every surface owes
 
 Group the lines under one `###` heading per surface, with all four variants
-that apply. Specs fail on missing variants, not the happy path:
+that apply:
 
 - **Empty** — nothing to show yet. `todo list` with no todos → what does
   it print, and does it say how to add one?
