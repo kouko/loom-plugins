@@ -1,12 +1,22 @@
 # Changelog
 
-## [3.141.0] — 2026-12-30 — A project can set how long its test suite may run
+## [3.142.0] — 2026-12-30 — A project can set how long its test suite may run
 
 - A project can write `- test-timeout: <seconds> — <reason> (<date>)` in `docs/loom/KICKOFF-DEFAULTS.md` to set how long one test command may run. It applies to the complete suite in `package-tests` and `finalize-review`, and to each adversarial program. Without the line the limit stays 600 seconds.
 - When a test command is stopped at the limit, the message now names the limit and the line to write. Before, it only said the command timed out.
 - A value that is not a whole number from 1 to 999999 stops the run before any test starts, with the correct form in the message. So does more than one `test-timeout` line; the message names the values found.
 - Stopping a test command, at the limit or by interrupting the checker, now also stops the processes that command started. Before, a suite started through `uv run` or a test runner could keep running after the message said it was stopped.
 - **Removed:** the undocumented environment variable `LOOM_PROBE_RUN_TIMEOUT` no longer has any effect. If you use it to raise the limit, write the line above instead, or the limit goes back to 600 seconds.
+
+## [3.141.0] — 2026-12-30 — Comments are read as Markdown shows them, and a mistyped outside reviewer is refused
+
+- A `<!--` in the middle of a sentence, in a list item or in a table no longer hides the headings below it from the checker, with or without backticks. Before, a correct PR body could be refused and an outside reviewer chosen in the plan ignored without notice. Only a line that starts with `<!--` or another HTML tag can leave a comment open, and headings inside that comment still do not count. The limit noted in 3.138.0, about a tag, a placeholder or a comment earlier on the same line, now applies only when the line starts with one.
+- Known limit: the checker still does not follow HTML blocks across lines. On a later line of such a block that does not itself start with a tag, a `<!--` hides nothing after it, so text that GitHub hides there counts.
+- `agy` now selects an outside reviewer from Google, the same as `google` or `gemini`, both in the project default and in the record for one change. If the review then comes from a model that is not Google's, the change cannot be closed.
+- A `second-vendor` project default in `docs/loom/KICKOFF-DEFAULTS.md` that the checker does not know is refused at planning and again when reviewers are counted, with the values you can use. This applies even when the change makes its own selection. Before, it was silently treated as no selection. `suggest`, `ask` and the known names, all in lower case, still work, and the reason after the value may follow a dash or a hyphen. When the file has several `second-vendor` lines that are not indented, each is checked and the first that names a reviewer is used.
+- The message that asks you to accept the merge lists changed code that no test runs, and up to three of the most important problems that were there before the change, with a count of the rest. If you accepted the merge in advance, the final report after the merge lists them instead. Nothing is written when there are none, and no new question is added.
+- When you add a requirement during Build and confirm it, the rules now require the updated intent to be committed on its own with the subject `docs(loom): intent <change-id> confirmed`. `finalize-review --check` refuses when that confirmation is missing, before reviewers are dispatched, and says how to record it. Before, it was refused only after the whole review had run.
+- After a fix, both Build rules now give the same order: re-run the existing adversarial cases first, then attack the fix.
 
 ## [3.140.0] — 2026-12-30 — You agree how much acceptance testing checks, and problems are fixed before review
 

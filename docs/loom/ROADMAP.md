@@ -17,7 +17,7 @@ or explicitly dropped with a reason.
 | Keep the worktree when landing | `land --accepted-by <name> --keep-worktree` merges with the same gates and keeps the worktree and both branches | PR #173, loom-code 3.88.0 |
 | Record kept worktrees | the keep is recorded in git config; `land --sweep` lists kept changes on a `kept` line it never removes; ship asks before cleaning earlier work | PR #177, loom-code 3.89.0 |
 | Acceptance report commit line gets translated | the report template names the two parts that stay in English, the "Tried on" sentence and the verdict words, and the tester contract points to it | change `2026-12-23-acceptance-report-fixed-english`, loom-code 3.122.0 |
-| Suite timeout in finalize-review | `test-timeout: <seconds>` in KICKOFF-DEFAULTS sets the limit (default 600) and the timeout message says so; `LOOM_PROBE_RUN_TIMEOUT` is removed | change `2026-12-30-configurable-suite-time-limit`, loom-code 3.141.0 |
+| Suite timeout in finalize-review | `test-timeout: <seconds>` in KICKOFF-DEFAULTS sets the limit (default 600) and the timeout message says so; `LOOM_PROBE_RUN_TIMEOUT` is removed | change `2026-12-30-configurable-suite-time-limit`, loom-code 3.142.0 |
 
 ### Next
 

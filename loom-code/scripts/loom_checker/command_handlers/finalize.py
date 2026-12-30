@@ -50,6 +50,7 @@ from loom_checker.reviewers import outside_composition_problems
 from loom_checker.reviewers import selected_outside_family
 from loom_checker.rule_checks.evidence_coverage import acceptance_coverage
 from loom_checker.rule_checks.commit_identity import report_tested_commit
+from loom_checker.rule_checks.intent_version import check_intent_version
 from dataclasses import dataclass
 from dataclasses import field
 from pathlib import Path
@@ -309,6 +310,15 @@ def _check_input(repo: Path, change_id: str, rest: list[str], out) -> list[tuple
     return problems
 
 
+def _recorded_intent_pin(intent_text: str | None) -> str | None:
+    """The confirmation pin an attestation records from the intent."""
+    pin = re.search(
+        r"^intent_confirmed_sha:\s*([0-9a-f]{7,64})\s*$",
+        intent_text or "", re.IGNORECASE | re.MULTILINE,
+    )
+    return pin.group(1).lower() if pin else None
+
+
 def _input_problems(
     repo: Path, change_id: str, review_input: dict, valid: _ValidatedInput, planned: bool,
 ) -> Iterator[tuple[str, str]]:
@@ -336,6 +346,12 @@ def _input_problems(
         yield "finalize.digest", "cannot compute functional content digest"
         return
     valid.digest = digest
+    # Also checked with the finished attestation; asked here so that a missing
+    # confirmation costs neither a review nor a program run.
+    intent_text = artifact_text(valid.manifest, "intent", change_id, repo, commit=head_sha)
+    yield from check_intent_version(
+        valid.manifest, repo, change_id, {},
+        {"intent_confirmed_sha": _recorded_intent_pin(intent_text)}, commit=head_sha)
     skip = auto_skipped_steps(repo, change_id, head_sha)
     if (artifact_text(valid.manifest, "acceptance-test-report", change_id, repo,
                       commit=head_sha) is None
@@ -780,15 +796,9 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
     # without an independent report uses the functional executions just
     # completed at HEAD, without claiming independent acceptance testing.
     from loom_checker.parsing import parse_document
-    import re as _re
     intent_text = artifact_text(manifest, "intent", change_id, repo, commit=head_sha)
     _intent_front, intent_sections = parse_document(intent_text or "")
-    _sha = _re.search(
-        r"^intent_confirmed_sha:\s*([0-9a-f]{7,64})\s*$",
-        intent_text or "", _re.IGNORECASE | _re.MULTILINE,
-    )
-    if _sha:
-        attestation["intent_confirmed_sha"] = _sha.group(1).lower()
+    attestation["intent_confirmed_sha"] = _recorded_intent_pin(intent_text)
     report_text = artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=head_sha)
     if report_text is not None:
         attestation["tested_commit"] = report_tested_commit(report_text)
