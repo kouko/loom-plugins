@@ -1,0 +1,109 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-measure-change-cost",
+  "content_digest": "50235213c1f0db83476f51662e6bc64085066391",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "a5622599500179fd1a2ec2da62a48daaea966150",
+        "ran_at": "2026-12-30T07:05:52.979590+00:00",
+        "content_digest": "50235213c1f0db83476f51662e6bc64085066391"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest tests/test_measure_change_cost.py",
+      "artifact": "tests/test_measure_change_cost.py",
+      "result": "pass",
+      "command_digest": "f55ae1f83511c1555d2ed8905d19e57458deb9e8a288f2e42c3b7f6a18b6a5f7"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "code-reviewer",
+      "vendor": "claude",
+      "model": "inherited from host session",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
+      "review_target_sha": "fd3a15c1f11459db05066719cba62ef2a157f4d9",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "docs-reviewer",
+      "vendor": "claude",
+      "model": "inherited from host session",
+      "lens": "docs",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
+      "review_target_sha": "fd3a15c1f11459db05066719cba62ef2a157f4d9",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — computer B's figures, the script revision used on each computer and the #297 confirmation time could not be checked from the files and history available here",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "3150f6cdc8c7c2f7a0444d9f8d5e56baf593097d",
+  "tested_commit": "a562259",
+  "reviewed_commit": "fd3a15c1f11459db05066719cba62ef2a157f4d9",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    }
+  ]
+}
