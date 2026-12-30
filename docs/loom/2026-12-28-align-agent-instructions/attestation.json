@@ -77,7 +77,7 @@
   "selection": null,
   "intent_confirmed_sha": "48d90f75a3fe2485eff87b0e589b4a032ee869aa",
   "tested_commit": "878cafc1",
-  "reviewed_commit": "7b0a0da5f51036f0f60b3d11df7aee94738d1442",
+  "reviewed_commit": "02463a538744287bf921a790da34a38af8a4c7de",
   "acceptance_status": [
     {
       "acceptance": 1,
@@ -89,7 +89,7 @@
     },
     {
       "acceptance": 3,
-      "status": "not_verified"
+      "status": "works"
     },
     {
       "acceptance": 4,
