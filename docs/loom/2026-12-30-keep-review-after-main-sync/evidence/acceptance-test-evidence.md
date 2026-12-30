@@ -1,10 +1,10 @@
 # main 更新後沿用審查結果，只查合併後的影響 — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at 23ef6e27.
+Tried on 2026-12-30, in a clean copy of the project at 8730b273.
 
 Four runs, all on 2026-12-30: the first at 508c3d63 (sections 1 to 7) and re-runs
-after fixes at 28808eb0, eb05c9a7 and f545aeef. At 23ef6e27 nothing was run again; the
-last section says why the results carry over. Line 2 failed in the first run. Raw outputs are the tester's temporary output and are not kept here;
+after fixes at 28808eb0, eb05c9a7 and f545aeef. At 23ef6e27 and 8730b273 nothing was run
+again; the last two sections say why the results carry over. Line 2 failed in the first run. Raw outputs are the tester's temporary output and are not kept here;
 what backs each verdict is quoted.
 
 Setup for lines 1 to 3: a new sample shop project with its own bare repository,
@@ -404,3 +404,15 @@ or stale and the undone one read `valid`.
 
 - 1 to 7: carried over — no program, test, skill or agent file changed since f545aeef, so
   nothing was run again.
+
+## Re-run on 2026-12-30, at 8730b273
+
+Apart from this report and its evidence file, `git diff 23ef6e27 8730b273` adds one line, in
+`docs/loom/KICKOFF-DEFAULTS.md`: `test-timeout: 1200`. It raises the time limit of each test
+command that the checker runs in this repository from the default 600 seconds. The reason
+recorded there, that the old limit stopped 3 of 5 complete runs with no failing test, comes
+from those runs and was not repeated by the tester.
+
+- 1 to 7: carried over — no program, test, skill or agent file changed since f545aeef. The
+  samples of lines 1 to 3 and 7 are projects of their own and do not read this setting. No
+  complete suite was run for this report.
