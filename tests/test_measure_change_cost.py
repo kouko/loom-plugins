@@ -119,22 +119,6 @@ def test_a_subagent_belongs_to_the_change_that_dispatched_it(tmp_path: Path) -> 
     assert change.models == {"model-a", "model-b"}
 
 
-def test_a_subagent_prompt_naming_one_change_wins_over_the_dispatching_branch(tmp_path: Path) -> None:
-    main_log(tmp_path, branch="main").user(0, "go").reply(9, "m1").save()
-    agent_log(tmp_path, "a", "x", branch="main").user(1, f"read docs/loom/{CHANGE}/plan.md").reply(2, "a1").save()
-    assert len(measure(tmp_path).changes[CHANGE].runs) == 1
-
-
-def test_agent_type_falls_back_to_the_dispatching_call(tmp_path: Path) -> None:
-    (main_log(tmp_path).user(0, "go")
-     .tool(1, "m1", "Agent", {"subagent_type": "loom-code:reviewer"}, tid="d")
-     .result(2, "d", toolUseResult={"agentId": "z"}).save())
-    log = agent_log(tmp_path, "z", "unused").user(1, "review").reply(2, "a1")
-    log.save()
-    log.path.with_suffix(".meta.json").unlink()
-    assert measure(tmp_path).changes[CHANGE].runs[0].role == "loom-code:reviewer"
-
-
 def test_review_rounds_group_overlapping_reviewers_and_count_a_resume(tmp_path: Path) -> None:
     (main_log(tmp_path).user(0, "go")
      .tool(1, "m1", "Skill", {"skill": "loom-code:closing-review"}).reply(90, "m2").save())
