@@ -37,6 +37,8 @@ _VERSIONS = re.compile(_VERSION)
 _RELEASE_HEADING = re.compile(rf"#+[ \t]+\[?v?({_VERSION})")
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
+_CONTEXT_LINES = 3  # what `git diff` shows around a change by default
+
 _CONTENT = "the change's own content differs from what was reviewed: "
 _OVERLAP = "the change and the trunk both changed "
 
@@ -177,20 +179,23 @@ def _synced_section(base: str, reviewed: str, trunk: str, head: str) -> tuple[st
     """What became of the section the change added to a changelog.
 
     None when the head is not the trunk's text plus that whole section, or when
-    the trunk already has a release of that number. The three versions of its
+    the trunk has a release of that number or a higher one. The three versions of its
     release (last one before it, as reviewed, as synced) when it is one
     release, which may be renumbered and dated anew. Otherwise (), and the
     section is unchanged.
     """
-    for old, _ in _insertions(base, reviewed):
-        for new, rest in _insertions(trunk, head):
-            if not _RELEASE_HEADING.match(new.lstrip("\r\n")):
-                continue
-            if rest and not _RELEASE_HEADING.match(rest):
-                continue
-            earlier, before, after = map(_release_versions, (base, old, new))
-            if not set(after).isdisjoint(_release_versions(trunk)):
-                return None
+    earlier = _release_versions(base)
+    newest = max(map(_order, _release_versions(trunk)), default=[])
+    for new, rest in _insertions(trunk, head):
+        if not _RELEASE_HEADING.match(new.lstrip("\r\n")):
+            continue
+        if rest and not _RELEASE_HEADING.match(rest):
+            continue
+        after = _release_versions(new)
+        if min(map(_order, after)) <= newest:
+            return None
+        for old, _ in _insertions(base, reviewed):
+            before = _release_versions(old)
             if not earlier or len(before) != 1 or len(after) != 1:
                 if old == new:
                     return ()
@@ -200,12 +205,12 @@ def _synced_section(base: str, reviewed: str, trunk: str, head: str) -> tuple[st
                 was == now or [was, now] == before + after
                 for was, now in zip(_VERSIONS.findall(old_text), _VERSIONS.findall(new_text))
             ):
-                return _newest(earlier), *before, *after
+                return max(earlier, key=_order), *before, *after
     return None
 
 
 def _insertions(old: str, new: str) -> list[tuple[str, str]]:
-    """Every contiguous block whose insertion turns `old` into `new`, and the text after it.
+    """Every contiguous block whose insertion turns `old` into `new`, and the line after it.
 
     There is more than one when the block repeats a line next to it: the same
     edit can then be read as an insertion a line earlier or later.
@@ -217,7 +222,7 @@ def _insertions(old: str, new: str) -> list[tuple[str, str]]:
     prefix = _common_length(before, after)
     suffix = _common_length(before[::-1], after[::-1])
     return [
-        ("".join(after[start:start + size]), "".join(after[start + size:]))
+        ("".join(after[start:start + size]), "".join(after[start + size:start + size + 1]))
         for start in range(len(before) - suffix, prefix + 1)
     ]
 
@@ -246,12 +251,10 @@ def _without_release_dates(section: str) -> str:
     )
 
 
-def _newest(versions: list[str]) -> str:
-    """The highest version, compared as numbers of any length."""
-    def order(version: str) -> list[tuple[int, str]]:
-        numbers = [part.lstrip("0") for part in version.split(".")]
-        return [(len(number), number) for number in numbers]
-    return max(versions, key=order)
+def _order(version: str) -> list[tuple[int, str]]:
+    """Sort key that compares versions as numbers of any length."""
+    numbers = [part.lstrip("0") for part in version.split(".")]
+    return [(len(number), number) for number in numbers]
 
 
 def _synced_text(
@@ -263,6 +266,9 @@ def _synced_text(
     side's text, with the versions of both sides on the lines it shares with
     the base; its other lines stay as that side wrote them.
     """
+    moved = {own for (_, own), synced in releases.items() if synced != own}
+    if trunk == base and moved.isdisjoint(_VERSIONS.findall(reviewed)):
+        return reviewed
     old, ours, theirs = (text.splitlines(keepends=True) for text in (base, reviewed, trunk))
     old_masks, our_masks, their_masks = (
         [tuple(_VERSIONS.split(line)) for line in lines] for lines in (old, ours, theirs)
@@ -281,6 +287,8 @@ def _synced_text(
             if {our_line, their_line} - {None, line}:
                 return None  # a version moved on a line the other side rewrote
             continue
+        if {our_line, their_line} != {line} and not _in_place(number, synced_lines):
+            return None
         versions = [
             _synced_version(*sides, releases, trunk_releases, trunk != base)
             for sides in zip(*map(_VERSIONS.findall, (line, our_line, their_line)))
@@ -296,15 +304,35 @@ def _aligned(old: list[_Mask], new: list[_Mask]) -> dict[int, int]:
     """Old line number to new line number, for lines equal apart from versions.
 
     A line that occurs more or less often in the new text is left out: which
-    of its copies is the old one would be a guess.
+    of its copies is the old one would be a guess. The start and the end of the
+    file are added as the lines before the first and after the last one.
     """
+    start = _common_length(old, new)
+    end = _common_length(old[start:][::-1], new[start:][::-1])
+    middle = SequenceMatcher(
+        None, old[start:len(old) - end], new[start:len(new) - end], autojunk=False
+    )
+    blocks = [
+        (0, 0, start),
+        *((start + a, start + b, size) for a, b, size in middle.get_matching_blocks()),
+        (len(old) - end, len(new) - end, end),
+    ]
     before, after = Counter(old), Counter(new)
-    return {
-        block.a + step: block.b + step
-        for block in SequenceMatcher(None, old, new, autojunk=False).get_matching_blocks()
-        for step in range(block.size)
-        if before[old[block.a + step]] == after[old[block.a + step]]
+    return {-1: -1, len(old): len(new)} | {
+        a + step: b + step
+        for a, b, size in blocks for step in range(size)
+        if before[old[a + step]] == after[old[a + step]]
     }
+
+
+def _in_place(number: int, lines: dict[int, int]) -> bool:
+    """Whether the lines around an old line moved with it, so it is the same place.
+
+    Equal text alone is not enough: the line may now belong to something else.
+    """
+    around = range(number - _CONTEXT_LINES, number + _CONTEXT_LINES + 1)
+    shifts = {lines[near] - near for near in around if near != number and near in lines}
+    return shifts == {lines[number] - number}
 
 
 def _synced_version(

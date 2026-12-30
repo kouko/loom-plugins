@@ -5,12 +5,12 @@ procedure.
 
 1. Run `"<loom-code>/scripts/loom-python" --repair sync-trunk`. When only release
    version numbers or the changelog conflict, merge the trunk yourself, taking its
-   text there. When the trunk took this change's release version, move the release
-   to the next free one, only in the places where this change set its own release
-   version, keep this change's changelog section on top, and regenerate derived
-   files. Change nothing else, the plan and acceptance test report included. Any
-   other conflict goes to `loom-code:build`, then the complete closing review
-   (§1–5).
+   text there. When the trunk has released this change's release version or a
+   higher one, move the release to the next free one above the trunk's, only in
+   the places where this change set its own release version, keep this change's
+   changelog section on top, and regenerate derived files. Change nothing else,
+   the plan and acceptance test report included. Any other conflict goes to
+   `loom-code:build`, then the complete closing review (§1–5).
 2. Commit, then run `finalize-review <change-id> --after-sync --check` through
    the same launcher. If it refuses for anything but uncommitted files, run the
    complete closing review.
