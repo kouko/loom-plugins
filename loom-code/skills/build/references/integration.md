@@ -28,7 +28,8 @@
    `TEST_COMMAND_MARKERS` row in `<loom-code>/scripts/loom_checker/probes.py`
    whose marker file is committed and not git-ignored; when it is `none`, the complete package suite is skipped:
    the change reaches
-   Ship unattested and the PR discloses `absent`.
+   Ship unattested and the PR discloses `absent`. The run stops after the
+   `test-timeout:` seconds in `docs/loom/KICKOFF-DEFAULTS.md` (default 600).
 5. Unless the user skipped acceptance testing, call `loom-code:closing-review`
    while the suite runs, reporting the complete package suite still running.
    Meanwhile write nothing in the worktree, make no commit and keep HEAD where

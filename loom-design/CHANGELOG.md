@@ -12,6 +12,10 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.44.1] — 2026-12-30 — A new project's defaults file shows how to set the test time limit
+
+- The `KICKOFF-DEFAULTS.md` template that `capture-intent` copies when a project has no defaults file yet now includes the `test-timeout` line. It shows how to set how many seconds one test command may run, and that the default is 600. `loom-code` 3.144.0 and later reads this line.
+
 ## [2.44.0] — 2026-12-30 — Confirmations use the question tool
 
 - `capture-intent` and `write-spec`: confirming the intent and the product spec, and any choice left open in that message, now uses the host's question tool when it is available. The question itself states what is being decided and what yes leads to.

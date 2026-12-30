@@ -6,11 +6,15 @@ only on a clean pass over unchanged content, leaves a MAC-bound record that
 """
 # concern: A failing, moved or dirty run must never leave a reusable record.
 # concern: An edited or handwritten record must never be accepted as a checker run.
+# concern: A stopped checker must not leave the suite running.
 from __future__ import annotations
 
 import json
+import os
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -77,6 +81,43 @@ def test_failing_suite_writes_none(tmp_path: Path) -> None:
     result = package_tests(repo)
     assert result.returncode == 1
     assert "exited 1" in result.stderr and "AssertionError" in result.stderr
+    assert records(repo) == []
+
+
+@pytest.mark.parametrize("command, number", [
+    ("python3 runner.py", signal.SIGTERM),
+    ("python3 runner.py", signal.SIGQUIT),  # Ctrl-\ reaches only the checker's group.
+    ("bash quiet.sh", signal.SIGTERM),  # The shell dies first and its output ends with it.
+])
+def test_terminated_checker_lets_the_suite_stop_its_own_sessions(
+    tmp_path: Path, command: str, number: int,
+) -> None:
+    """The suite has its own session, so only the checker can pass a signal on;
+    a runner like ours then needs time to stop the sessions it started."""
+    repo = make_repo(tmp_path, command)
+    (repo / "quiet.sh").write_text("python3 runner.py >/dev/null 2>&1\nexit $?\n", encoding="utf-8")
+    beats = tmp_path / "beats"
+    (repo / "suite.py").write_text(
+        f"import time\nfor _ in range(150):\n    open({str(beats)!r}, 'a').write('.')\n"
+        "    time.sleep(0.1)\n", encoding="utf-8")
+    (repo / "runner.py").write_text(
+        "import signal, subprocess, sys, time\n"
+        "child = subprocess.Popen([sys.executable, 'suite.py'], start_new_session=True)\n"
+        "def stop(*_):\n    time.sleep(1)\n    child.kill()\n    sys.exit(1)\n"
+        "signal.signal(signal.SIGTERM, stop)\nchild.wait()\n", encoding="utf-8")
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", "runner")
+    checker = subprocess.Popen(
+        [sys.executable, str(CHECKER), "package-tests", CHANGE], cwd=str(repo),
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    while not beats.exists() and checker.poll() is None:
+        time.sleep(0.05)
+    os.killpg(checker.pid, number)
+    code = checker.wait(timeout=30)
+    at_return = beats.stat().st_size
+    time.sleep(0.5)
+    assert beats.stat().st_size == at_return, "the suite kept running after the stop"
+    assert code == 128 + number
     assert records(repo) == []
 
 

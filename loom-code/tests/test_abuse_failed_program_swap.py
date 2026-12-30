@@ -23,11 +23,12 @@ def test_finalize_started_program_not_passed_swap_refused(
 ) -> None:
     """The first run starts the program and refuses; a swap must refuse too."""
     repo = suite_repo(tmp_path)
+    with (repo / "docs/loom/KICKOFF-DEFAULTS.md").open("a", encoding="utf-8") as handle:
+        handle.write(f"- test-timeout: {limit} — fixture (2026-12-30)\n")
     (repo / FAILING).write_text(f"# concern: a defect\n{body}", encoding="utf-8")
     commit_all(repo, "a program that starts and does not pass")
     command = "python3 -m pytest " + options + "{}"
-    first = finalize(repo, review_input(tmp_path, PASSING, [item(FAILING, command)]),
-                     {"LOOM_PROBE_RUN_TIMEOUT": limit})
+    first = finalize(repo, review_input(tmp_path, PASSING, [item(FAILING, command)]))
     assert first.returncode == 1, first.stderr
     assert "adversarial started" in first.stderr and "adversarial failed" in first.stderr
 
