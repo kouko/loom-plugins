@@ -203,7 +203,7 @@ def _squash_note(repo: Path, relative: str, sha: str) -> str | None:
     2. the subject ends ` (#<n>)` -- exactly what GitHub writes;
     3. `sha` is on the trunk's first-parent chain (REOPEN_TRUNK_CANDIDATES
        -- the four names `branch_base()` tries first, without its later
-       fallbacks `origin/HEAD` and `@{upstream}`: a
+       fallbacks `@{upstream}` and `origin/HEAD`: a
        branch's own upstream must never stand in as "the trunk" here).
        This is checked by literal MEMBERSHIP in
        `git rev-list --first-parent <candidate>`, not by
