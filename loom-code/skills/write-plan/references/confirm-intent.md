@@ -172,10 +172,10 @@ not stop twice.
    answering yes authorizes a later non-forced push and a Ready PR awaiting merge
    after `closing-review` and the PR-opening checks pass, while merge remains a
    separate decision, and that the user may explicitly opt out before the PR is
-   opened. Send this message, then ask for the yes with the host's question tool
-   when it is available; otherwise end the message with that question. The
-   question itself states what is being decided and what yes leads to, because a
-   dialog may hide the message. Write
+   opened. Send this message, then ask for the yes and any choice with the host's
+   question tool when it is available; otherwise end the message with that
+   question. The question itself states what is being decided and what yes leads
+   to, any sampled scope included, because a dialog may hide the message. Write
    `publication: automatic — authorized <date> by <name>` only after that
    informed yes; an opt-out leaves the field absent.
 

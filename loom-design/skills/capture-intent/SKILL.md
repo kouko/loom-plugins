@@ -258,10 +258,10 @@ order.
    awaiting merge after `closing-review` and the PR-opening checks pass, that
    merge remains a separate decision, and that the user may opt out before the PR
    is opened. Never add that consequence after the user has answered. Send
-   this message, then ask for the yes with the host's question tool when it is
-   available; otherwise end the message with that question. The question itself
-   states what is being decided and what yes leads to, because a dialog may hide
-   the message.
+   this message, then ask for the yes and any choice with the host's question
+   tool when it is available; otherwise end the message with that question. The
+   question itself states what is being decided and what yes leads to, any sampled
+   scope included, because a dialog may hide the message.
 
 <!-- gate: capture-intent.no-confirmed-without-restatement -->
 A fork with materially different outcomes for the user or scope needs an

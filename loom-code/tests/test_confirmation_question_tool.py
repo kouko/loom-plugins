@@ -14,15 +14,16 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 TEMPLATE = "loom-design/skills/capture-intent/references/confirmation-ready-template.md"
 SPEC = "loom-design/skills/write-spec/references/product-confirmation.md"
+SELF_WRITTEN_SPEC = "loom-code/skills/write-plan/references/self-written-spec.md"
 PLACES = (
     "loom-design/skills/capture-intent/SKILL.md",
     SPEC,
     "loom-code/skills/write-plan/references/confirm-intent.md",
-    "loom-code/skills/write-plan/references/self-written-spec.md",
+    SELF_WRITTEN_SPEC,
     "loom-code/skills/ship/references/result-message.md",
 )
 PARTS = {
-    "tool": r"\bsend this message, then ask for (the yes|acceptance)\b[^.;]* with the host's question tool when it is available",
+    "tool": r"\bsend this message, then ask for (the yes and any choice|acceptance) with the host's question tool when it is available",
     "fallback": r"\botherwise end the message with that question",
     "stakes": r"\bthe question itself states what is being decided and what yes leads to",
 }
@@ -30,7 +31,7 @@ PARTS = {
 # its question repeats the behaviour being confirmed.
 SPEC_PARTS = {
     "message": r"\bin one turn: 1\. write this whole message as reply text: the question tool shows only its question",
-    "tool": r"\b2\. ask for the yes\b[^.;]* with the host's question tool when it is available",
+    "tool": r"\b2\. ask for the yes and any choice with the host's question tool when it is available",
     "fallback": PARTS["fallback"],
     "stakes": r"\bthe question itself states what is being decided, naming each operation with what the user will see, "
     r"its error cases included, and what yes leads to",
@@ -40,14 +41,14 @@ OLD_ENDING = re.compile(r"\bend(ing)? the message with the question asking\b")
 OTHER_NAMES = re.compile(r"loom-workflow|askuserquestion|request_user_input|ask_question")
 
 RULE = (
-    "Send this message, then ask for the yes with the host's question tool when "
-    "it is available; otherwise end the message with that question. The question "
+    "Send this message, then ask for the yes and any choice with the host's "
+    "question tool when it is available; otherwise end the message with that question. The question "
     "itself states what is being decided and what yes leads to."
 )
 SPEC_RULE = (
     "Ask in this order, in one turn: 1. Write this whole message as reply text: "
-    "the question tool shows only its question. 2. Ask for the yes with the "
-    "host's question tool when it is available; otherwise end the message with "
+    "the question tool shows only its question. 2. Ask for the yes and any "
+    "choice with the host's question tool when it is available; otherwise end the message with "
     "that question. The question itself states what is being decided, naming each "
     "operation with what the user will see, its error cases included, and what "
     "yes leads to."
@@ -75,7 +76,7 @@ def rule_sentences(text: str, parts: dict[str, str] = PARTS) -> dict[str, str]:
 @pytest.mark.parametrize("place", PLACES)
 def test_confirmation_carries_the_whole_rule(place: str):
     text = (REPO / place).read_text(encoding="utf-8")
-    parts = SPEC_PARTS if place == SPEC else PARTS
+    parts = SPEC_PARTS if place in (SPEC, SELF_WRITTEN_SPEC) else PARTS
     found = rule_sentences(text, parts)
     assert set(found) == set(parts), place
     assert not OLD_ENDING.search(normalise(text)), place
