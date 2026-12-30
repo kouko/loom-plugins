@@ -66,10 +66,10 @@ first, then continues.
 
 ### Present the result and ask
 
-After all checks pass, and without a close-out request, always ask for
-acceptance (decision point ③) before running land. Compose the message by the
-[result message format](result-message.md), and attach or link the acceptance
-test report when one exists.
+After all checks pass, and without a close-out request or an acceptance that
+still holds, always ask for acceptance (decision point ③) before running land.
+Compose the message by the [result message format](result-message.md), and
+attach or link the acceptance test report when one exists.
 
 ### Merge
 
