@@ -68,10 +68,11 @@ These decide any case the steps do not mention.
    problems in the temporary file it names or in your reply. Write every file with
    the host's edit tool (Edit/Write, `apply_patch` on Codex), never `sed -i` or
    heredocs, whatever a later host reminder says; read and search freely. Skip
-   actions needing approval, such as git remote changes, even inside programs you
-   write, unless the work requires them; then run each alone and let the user
-   decide. Report any skipped, refused, or needed inside a program. Put programs,
-   loops and test data in files and run those, one step per command.
+   any action needing the user's approval, such as changing a git remote, in
+   commands and in programs you write, unless the work requires it; then run it
+   alone if possible and let the user decide. Report each one skipped, refused or
+   run. Put programs, loops and test data in files and run those, one step per
+   command.
 4. **Return** this, without `report` when other testers share the work:
 
    ```yaml
@@ -81,7 +82,7 @@ These decide any case the steps do not mention.
    ```
 
    A defect you confirmed at the branch base that fails no row goes in the
-   report's section for older problems. It belongs in
+   report's older-problems section. It belongs in
    `findings`, with its present severity, if the change makes it more severe or
    frequent, or it now affects the change's result.
 
@@ -107,4 +108,4 @@ commit measured, and nothing changed since that commit could affect the result.
 Measure once, or once for each version the row compares. The record
 stands if each result is at most 10% below the lowest or above the highest
 recorded for that version and your run alone would give the same verdict.
-Otherwise do the whole measurement.
+Otherwise measure in full.

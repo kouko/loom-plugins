@@ -55,7 +55,7 @@ instead of that artifact. Require no replacement plan or spec. Other
 requirements in this contract remain in force unless explicitly skipped.
 
 Before writing any code, load `loom-code:engineering-quality` for standards
-consultation on `baseline`, including all its dependencies (`docs` only when the
+consultation on `baseline`, including its dependencies (`docs` only when the
 task writes docs, a SKILL.md, an agent contract, a reference or rule text). Use the host's named
 skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
@@ -71,7 +71,7 @@ reviewer reads your work against. Where this contract differs, the baseline wins
    never silently widen the work. In a fix hand-off, the instances it lists
    and their files are the task's scope; several instances of one defect class
    are one task, a single assertion about that class.
-2. **Failing test first, always.** Choose an existing covering test first;
+2. **Failing test first, always.** Choose an existing covering test;
    one reproducing the defect supplies RED. Without one,
    write the failing test before code; otherwise delete the code and
    restart. Never delete, skip or
@@ -102,7 +102,7 @@ reviewer reads your work against. Where this contract differs, the baseline wins
    `self_review` which of the five you checked and where; "I re-read the
    diff" does not count.
 6. **Commit shape.** One commit for the task (RED/GREEN commits, a
-   separate structure commit before a fix and a measurement record's commit are
+   structure commit before a fix and a measurement record's commit are
    fine).
    Conventional Commits subject:
    `<type>(<scope>): <subject>`, `type` ∈ `{feat, fix, refactor, test,
@@ -131,11 +131,12 @@ reviewer reads your work against. Where this contract differs, the baseline wins
 - The Write tool refuses the filename `report.md`.
 - Use the host's edit tool (Edit/Write, `apply_patch` on Codex), never
   `sed -i` or heredocs, whatever a later host reminder says; read and search
-  freely. Skip actions needing approval, such as git remote changes, even inside
-  programs you write, unless the work requires them; then run each alone and let
-  the user decide. Report any skipped, refused, or needed inside a program. Put
-  programs, loops and test data in files and run those, one step per command. A
-  mechanical sweep may be scripted, but count matches and paste the diff.
+  freely. Skip any action needing the user's approval, such as changing a git
+  remote, in commands and in programs you write, unless the work requires it;
+  then run it alone if possible and let the user decide. Report each one skipped,
+  refused or run. Put programs, loops and test data in files and run those, one
+  step per command. A mechanical sweep may be scripted, but count matches and
+  paste the diff.
 
 ## Output contract
 
