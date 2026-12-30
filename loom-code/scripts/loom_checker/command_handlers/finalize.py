@@ -344,7 +344,7 @@ def _input_problems(
                "cannot recompute this branch's committed delta, so which "
                "steps a narrow change would skip cannot be established; "
                "finalize review in a checkout that resolves the trunk "
-               f"({', '.join(sorted(TRUNK_BRANCH_NAMES))}), or fetch it")
+               f"({', '.join(sorted(TRUNK_BRANCH_NAMES))} or origin/HEAD), or fetch it")
         return
     valid.manifest = load_manifest()
     digest = functional_content_digest(repo, head_sha, change_id, valid.manifest)

@@ -279,7 +279,10 @@ def glob_to_regex(pattern: str) -> re.Pattern[str]:
     return re.compile("".join(out) + r"\Z")
 
 
-TRUNK_CANDIDATES = ("origin/main", "main", "origin/master", "master", "@{upstream}")
+# origin/HEAD, the remote's default branch, finds a trunk of any other name. It comes
+# before the upstream, which for a pushed branch is that branch's own copy.
+TRUNK_CANDIDATES = (
+    "origin/main", "main", "origin/master", "master", "origin/HEAD", "@{upstream}")
 
 
 REOPEN_TRUNK_CANDIDATES = ("origin/main", "main", "origin/master", "master")

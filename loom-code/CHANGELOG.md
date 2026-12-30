@@ -9,8 +9,8 @@
 - A pull request whose merge undoes what the trunk brought in no longer passes as reviewed, and your yes to the merge still holds when the review is kept.
 - `sync-trunk` now merges the trunk instead of rebasing once the branch's own commits contain a review record, so the reviewed commit stays in the branch's history.
 - Known limit: the independent agent can miss a contradiction between the two sides that the tests do not catch either.
-- Known limit: a branch stacked on another needs the complete review when its parent was squash-merged and the branch also edited a file of the parent.
-- Known limit: the checker finds the trunk only by the names `main` and `master`. In a repository whose trunk has another name, once the branch is pushed, a trunk update needs the complete review, and a merge that undoes the trunk's work is not noticed.
+- Known limit: a branch stacked on another needs the complete review after its parent was squash-merged, unless the branch edited no file of the parent and the trunk brought in nothing else.
+- Known limit: the checker takes `main`, `master` or the remote's default branch (`origin/HEAD`) as the trunk. In a checkout where none of them resolves, or only an outdated local `main`, a trunk update may need the complete review, and a merge that undoes the trunk's work may go unnoticed.
 - Known limit: an older `loom-code` reads a review kept this way as stale. If your CI runs an older checker on the branch, update it there, or run the complete review.
 - budget-exception: artifact:attestation.trunk_sync — adds one counted attestation field that records the checks of the combined content; regression eval `loom-code/tests/test_trunk_sync_record.py`.
 

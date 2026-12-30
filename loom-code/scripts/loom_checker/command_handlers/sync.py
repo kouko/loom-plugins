@@ -23,8 +23,8 @@ from loom_checker.command_handlers.land import _git_reason
 from loom_checker.command_handlers.publish import resolve_publish_executable
 from loom_checker.cli_advice import write_suggestion
 from loom_checker.helpers import STATUS_ARGS
+from loom_checker.helpers import REOPEN_TRUNK_CANDIDATES
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
-from loom_checker.helpers import TRUNK_CANDIDATES
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
@@ -88,10 +88,8 @@ def _trunk_name(git: str, repo: Path) -> str | None:
     prefix = "refs/remotes/origin/"
     if code == 0 and stdout.strip().startswith(prefix):
         return stdout.strip()[len(prefix):]
-    for candidate in TRUNK_CANDIDATES:
+    for candidate in REOPEN_TRUNK_CANDIDATES:
         name = candidate.removeprefix("origin/")
-        if name not in TRUNK_BRANCH_NAMES:
-            continue
         ref = f"refs/remotes/{candidate}" if candidate.startswith("origin/") else f"refs/heads/{name}"
         if _oid(git, repo, ref):
             return name
@@ -234,7 +232,7 @@ def cmd_sync_trunk(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
         return _block(err, "HEAD is detached; switch to the change branch before syncing.")
     trunk = _trunk_name(git, repo)
     if trunk is None:
-        tried = ", ".join([ORIGIN_HEAD, *(c for c in TRUNK_CANDIDATES if c != "@{upstream}")])
+        tried = ", ".join([ORIGIN_HEAD, *REOPEN_TRUNK_CANDIDATES])
         return _block(err, f"no trunk name resolves in {repo} (tried {tried}).")
     if branch == trunk or branch in TRUNK_BRANCH_NAMES:
         return _block(err, f"HEAD is the trunk branch {branch!r}; sync runs on a change branch, never the trunk.")

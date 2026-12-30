@@ -212,6 +212,26 @@ def test_finalize_refuses_acceptance_from_before_an_undone_trunk(
     assert git(repo, "status", "--porcelain") == ""
 
 
+@pytest.mark.parametrize("merge, kept, status", [
+    pytest.param([], 0, "stale (attestation functional content digest", id="honest-update"),
+    pytest.param(["-s", "ours"], 1, "stale (the trunk changed", id="undone-update"),
+])
+def test_trunk_named_otherwise_is_the_remote_default(reviewed: Path, copy, merge, kept, status) -> None:
+    """The branch is pushed, so its upstream is its own copy, which is not the trunk."""
+    repo = copy(reviewed)
+    sync(repo, TRUNK, *merge)
+    git(repo, "remote", "add", "origin", str(repo))
+    git(repo, "update-ref", "refs/remotes/origin/develop", "main")
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/develop")
+    git(repo, "branch", "-q", "-D", "main")
+    git(repo, "update-ref", "refs/remotes/origin/feature", "HEAD")
+    git(repo, "branch", "-q", "--set-upstream-to=origin/feature")
+
+    assert verification_status(repo, CHANGE, base="origin/develop").startswith(status)
+    result = checker(repo, "finalize-review", CHANGE, "--after-sync", "--check")
+    assert result.returncode == kept, result.stderr
+
+
 # A2 negative: suite-failure-no-record
 def test_failing_suite_leaves_the_record_alone(reviewed: Path, copy) -> None:
     repo = copy(reviewed)
