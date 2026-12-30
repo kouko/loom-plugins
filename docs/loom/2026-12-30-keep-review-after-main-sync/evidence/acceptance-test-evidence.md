@@ -1,10 +1,11 @@
 # main 更新後沿用審查結果，只查合併後的影響 — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at 8730b273.
+Tried on 2026-12-30, in a clean copy of the project at 7011e920.
 
-Four runs, all on 2026-12-30: the first at 508c3d63 (sections 1 to 7) and re-runs
-after fixes at 28808eb0, eb05c9a7 and f545aeef. At 23ef6e27 and 8730b273 nothing was run
-again; the last two sections say why the results carry over. Line 2 failed in the first run. Raw outputs are the tester's temporary output and are not kept here;
+Five runs, all on 2026-12-30: the first at 508c3d63 (sections 1 to 7) and re-runs
+after fixes at 28808eb0, eb05c9a7, f545aeef and 7011e920. At 23ef6e27 and 8730b273 nothing
+was run again; their sections say why the results carried over. Line 2 failed in the first
+run. Raw outputs are the tester's temporary output and are not kept here;
 what backs each verdict is quoted.
 
 Setup for lines 1 to 3: a new sample shop project with its own bare repository,
@@ -133,7 +134,8 @@ First run, at 508c3d63. Verdict: works. All 51 syncs were checked, no sample.
     finds a changed diff or a common non-release file.
   - The replay treats the sync's first parent as reviewed. Measured from the commit
     each record names, all 16 are refused too, and 13 instead of 18 could be kept:
-    five branches had unreviewed commits before the sync.
+    five branches had unreviewed commits before the sync. (Corrected at 7011e920: seven
+    records name no commit; without them it is 11 of 44.)
 - Evidence: captured output above.
 
 ## 5. 重現 PR 220 的情況時，不能沿用原本的審查結果。
@@ -416,3 +418,74 @@ from those runs and was not repeated by the tester.
 - 1 to 7: carried over — no program, test, skill or agent file changed since f545aeef. The
   samples of lines 1 to 3 and 7 are projects of their own and do not read this setting. No
   complete suite was run for this report.
+
+## Re-run on 2026-12-30, at 7011e920
+
+After three fixes that followed independent review. `trunk_sync.py`: a version is renumbered
+only where the trunk moved it too, and the change's own release takes a new number only when
+the trunk released that number or a higher one. `trunk-sync.md`: step 1 says so for lower and
+higher trunk releases, and the agent answers `not_verified` for a line it could not re-test.
+
+- 1: re-tested — the whole walk with two trunk updates: each `stale` before the procedure,
+  then `the original review is kept`, CI `valid` and hook silent; both original reviewers
+  unchanged; the three bad answers refused with the record untouched. New: the trunk released
+  1.2.5 while the change holds 1.3.0. `sync-trunk` reported four conflicts; following step 1
+  as written (trunk text, own section on top, own number restored) gave check exit 0, suite
+  passed, review kept, `valid`. Renumbering to 1.4.0 there anyway was refused. The other
+  histories that must stay valid gave the results of the re-run at 28808eb0.
+- 2: re-tested — 16 of 16 cases as required, the two allowed version cases `valid`. The eight
+  ways of undoing the trunk's work are all `stale`, in the clone and in a fresh one; repeating
+  `finalize-review` with the old input was refused 16 of 16 times; the undo over a record that
+  carries `trunk_sync` is `stale`. The table of trunk names at f545aeef came out the same in
+  all 36 cells. New cases, where another package's pin in the change moved by the same step as
+  its release, 1.2.0 to 1.3.0:
+
+  | Case | Checking / recording | CI |
+  |---|---|---|
+  | trunk took 1.3.0, release now 1.4.0, pin kept at 1.3.0 | kept | valid |
+  | same, the trunk changed another line of the pin's file | kept | valid |
+  | same as the first, pin renumbered to 1.4.0 | refused: `pins.txt` | stale |
+  | same as the second, pin renumbered to 1.4.0 | refused: `pins.txt` | stale |
+  | the trunk moved the pin to 1.3.0 too, pin renumbered to 1.4.0 | **kept (known limit)** | **valid** |
+  | the trunk moved the pin to 1.3.0 too, pin left at 1.3.0 | refused: `pins.txt` | stale |
+  | trunk released nothing, changelog alone renumbered | refused: `CHANGELOG.md` | stale |
+  | trunk released nothing, every release place renumbered | refused, all four files | stale |
+
+  The remaining limit needs both sides to move the pin to a number the trunk also released;
+  the checker cannot tell such a pin from the change's own version.
+- 3: re-tested — the same 34 false claims are stale and the genuine record is `valid`; the
+  whole claim forged over a failing suite is still `valid`.
+- 4: re-tested — the replay ran again on all 51 syncs: exit 0, output identical to the one now
+  recorded, 16 of 16 real overlaps refused, 18 reusable at the merge. The separate recount
+  found the same 51 syncs and 17 with a common non-release file (the 16 and PR 173); none is
+  kept. Of the 96 compared heads, 29 are kept, and in all 29 the change's diff is the same. All
+  16 are refused from the reviewed commit too. How many could be kept from there, corrected:
+
+  | Records counted | Could be kept |
+  |---|---|
+  | the 44 that name a reviewed commit | 11 |
+  | all 51, the 7 without one measured from the commit that wrote the record | 13 |
+  | all 51, those 7 measured from the sync's first parent | 14 |
+
+  Only the first row is measured from the commit each record names. The command itself refuses
+  a record that names none.
+- 5: re-tested — `6bff840e`: exit 1, 14 lines; `25c5f096`: exit 1, 10 lines; the same four
+  files in both, no record written. The control `ecfe30c1`: exit 0, can still be kept.
+- 6: carried over — in the section the agents followed, the question, the two instructions to
+  read both sides and search the combined tree, and the rule for a contradiction are identical
+  to those at 508c3d63 and at `ab9e27fc`, the guidance of the nine trials. Only the re-test
+  instruction, the verdict sentence and the status list changed, for a line that cannot be
+  re-tested. That leads to a complete review and does not affect how a contradiction is found.
+  The Program that builds the cases is unchanged.
+- 7: re-tested by reading the diff and the whole procedure. "Never ask the user in this
+  procedure" is unchanged and covers the new route: when the only problem is a `not_verified`
+  line, the agent runs the complete review directly. Tried on a sample: an answer with such a
+  line is refused whether its verdict is `NEEDS_REVISION` or `PASS`, and the record is
+  untouched. No file of ship and none of the round rules changed since eb05c9a7. That
+  complete review counts as a normal round, since the review is not kept. The five-update walk
+  was not repeated. Still not tried: an agent following this on a hosted PR.
+- Tests run, the ten files of the re-run at eb05c9a7: 267 passed.
+- Changed code that no test runs: measured the same way. Every checker module with changed code
+  ran; `trunk_sync.py` 219 of 231 added code lines. Most lines not reached are refusals; one
+  accepts an unchanged changelog section that is not a single release. The two Programs inside
+  the evidence files are still run by no automated test.
