@@ -15,7 +15,9 @@ import pytest
 from loom_checker import attestation as attestation_module
 from loom_checker import digest, probes, reviewers, verification
 from loom_checker.command_handlers import finalize, reviewer_count
-from test_selection_finalize import skip_acceptance_test
+from loom_checker.helpers import UsageError
+from test_probe_attribution import prerequisite_repo
+from test_selection_finalize import CHANGE as PROBE_CHANGE, graduate, skip_acceptance_test
 
 
 CHANGE = "2026-09-08-example"
@@ -337,6 +339,87 @@ def test_skipped_plan_intent_selection_requires_outside_reviewer(
     assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
 
 
+@pytest.mark.parametrize("name, family", [
+    ("codex", "openai"), ("openai", "openai"),
+    ("gemini", "google"), ("google", "google"), ("agy", "google"),
+    ("claude", "anthropic"), ("anthropic", "anthropic"),
+])
+def test_provider_name_selects_like_its_tool_name(
+    tmp_path: Path, name: str, family: str,
+) -> None:
+    repo = repo_with_content(tmp_path)
+    git(repo, "switch", "-q", "-c", "feature")
+    plan = repo / f"docs/loom/{CHANGE}/plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(f"## Risks\nuser-decided — second-vendor selection-confirmed: {name}\n",
+                    encoding="utf-8")
+    commit(repo, "select outside reviewer")
+    assert reviewers.selected_outside_family(repo, CHANGE) == family
+
+
+@pytest.mark.parametrize("path, section", [
+    (f"docs/loom/{CHANGE}/plan.md", "Risks"),
+    (f"docs/loom/intent/{CHANGE}.md", "Constraints"),
+])
+@pytest.mark.parametrize("name", ["mistral", "<vendor>", "openai — chosen by user", ""])
+def test_unknown_outside_name_is_refused_listing_names(
+    tmp_path: Path, monkeypatch, path: str, section: str, name: str,
+) -> None:
+    repo = repo_with_content(tmp_path)
+    git(repo, "switch", "-q", "-c", "feature")
+    line = "- user-decided — second-vendor selection-confirmed: "
+    record = repo / path
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text(f"## {section}\n{line}codex\n{line}{name}\n", encoding="utf-8")
+    commit(repo, "select an unknown reviewer last")
+    monkeypatch.chdir(repo)
+    review_input = tmp_path / "review-input.json"
+    review_input.write_text(json.dumps({
+        "verdicts": [complete(repo, reviewer="reviewer-1", vendor="openai", lens="code")],
+        "findings": [], "adversarial": [],
+    }), encoding="utf-8")
+    for refused in (
+        lambda: reviewer_count.cmd_reviewer_count([CHANGE], StringIO(), StringIO()),
+        lambda: finalize.cmd_finalize_review(
+            [CHANGE, "--input", str(review_input)], StringIO(), StringIO()),
+    ):
+        with pytest.raises(UsageError) as error:
+            refused()
+        for expected in (path, repr(name), "agy, anthropic, claude, codex, gemini, google, openai",
+                         "none"):
+            assert expected in str(error.value)
+
+    record.write_text(f"## {section}\n{line}{name}\n{line}codex\n", encoding="utf-8")
+    commit(repo, "a later valid choice governs")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
+
+
+def test_unknown_name_in_a_past_change_does_not_stop_the_current_one(tmp_path: Path) -> None:
+    repo, _, _, evidence = prerequisite_repo(tmp_path)
+    past = evidence.parent.name
+    # Back to the accepted past change, before the current intent exists.
+    git(repo, "reset", "-q", "--hard", "HEAD~2")
+    (evidence.parent / "plan.md").write_text(
+        "## Risks\nuser-decided — second-vendor selection-confirmed: mistral\n",
+        encoding="utf-8")
+    head = commit(repo, "past change names an unknown reviewer")
+    record = json.loads(evidence.read_text(encoding="utf-8"))
+    record["content_digest"] = digest.functional_content_digest(repo, head, past)
+    evidence.write_text(json.dumps(record), encoding="utf-8")
+    head = commit(repo, "past change attests again")
+    with pytest.raises(UsageError):
+        attestation_module.validate_attestation(repo, head, past, record)
+    intent = repo / f"docs/loom/intent/{PROBE_CHANGE}.md"
+    intent.parent.mkdir(parents=True)
+    intent.write_text("# Current work\n", encoding="utf-8")
+    commit(repo, "introduce current intent")
+    current = graduate(repo, "test_current.py")
+
+    # The earlier, valid revision of the same record still proves its probes.
+    assert probes.graduated_probe_programs(
+        repo, git(repo, "rev-parse", "HEAD"), PROBE_CHANGE) == [current]
+
+
 def test_outside_selection_is_only_read_from_owning_sections(tmp_path: Path) -> None:
     repo = repo_with_content(tmp_path)
     git(repo, "switch", "-q", "-c", "feature")
@@ -438,6 +521,21 @@ def test_fenced_intent_constraints_do_not_select_outside_reviewer(tmp_path: Path
     assert reviewers.selected_outside_family(repo, CHANGE) is None
 
 
+@pytest.mark.parametrize("marker", ["`<!--` in code", "<!-- in a sentence"])
+def test_selection_after_inline_marker_counts(tmp_path: Path, marker: str) -> None:
+    repo = repo_with_content(tmp_path)
+    git(repo, "switch", "-q", "-c", "feature")
+    plan = repo / f"docs/loom/{CHANGE}/plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(
+        f"## Risks\n1. The reader stopped at {marker}.\n"
+        "2. user-decided — second-vendor selection-confirmed: codex\n",
+        encoding="utf-8",
+    )
+    commit(repo, "selection after inline marker")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
+
+
 def test_commented_selection_does_not_select_outside_reviewer(tmp_path: Path) -> None:
     repo = repo_with_content(tmp_path)
     git(repo, "switch", "-q", "-c", "feature")
@@ -451,6 +549,14 @@ def test_commented_selection_does_not_select_outside_reviewer(tmp_path: Path) ->
     )
     commit(repo, "selection in HTML comment")
     assert reviewers.selected_outside_family(repo, CHANGE) is None
+
+    plan.write_text(
+        "## Risks\n<!--\nA closer in code still ends it: `-->`\n"
+        "3. user-decided — second-vendor selection-confirmed: codex\n",
+        encoding="utf-8",
+    )
+    commit(repo, "selection after a comment closed inside inline code")
+    assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
 
 
 def test_selected_outside_review_raises_narrow_floor_and_requires_both_families(
@@ -950,7 +1056,7 @@ def test_external_dispatch_gate_integrates_runner_verdict_and_attestation(tmp_pa
     verdicts[1]["dimension_scores"]["omission"] = "NEEDS_REVISION"
     review_input.write_text(json.dumps({"verdicts": verdicts, "findings": [],
                                         "adversarial": []}), encoding="utf-8")
-    assert any("overall verdict" in reason for _, reason in
+    assert any("NEEDS_REVISION dimension score without a non-nit finding" in reason for _, reason in
                finalize._finalize(repo, CHANGE, ["--input", str(review_input)], StringIO()))
     verdicts[1]["dimension_scores"]["omission"] = "PASS"
     for severities in (("fatal",), ("important", "important")):
@@ -1362,14 +1468,15 @@ def test_fenced_or_commented_none_ignored(tmp_path: Path) -> None:
     assert reviewers.selected_outside_family(repo, CHANGE) == "openai"
 
 
+@pytest.mark.parametrize("fixed_vendor", ["gemini", "agy"])
 def test_fixed_default_without_cancel_requires_outside(
-    tmp_path: Path, monkeypatch,
+    tmp_path: Path, monkeypatch, fixed_vendor: str,
 ) -> None:
     repo = repo_with_content(tmp_path)
     kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
     kickoff.write_text(
         "- package-tests: python3 -c pass — fixture (2026-09-08)\n"
-        "- second-vendor: gemini — fixed (2026-09-08)\n",
+        f"- second-vendor: {fixed_vendor} — fixed (2026-09-08)\n",
         encoding="utf-8",
     )
     commit(repo, "declare fixed gemini")
@@ -1386,12 +1493,66 @@ def test_fixed_default_without_cancel_requires_outside(
     assert out.getvalue() == "2\n"
 
 
-def test_fixed_default_missing_verdict_rejected(tmp_path: Path) -> None:
+@pytest.mark.parametrize("line, family", [
+    ("codex - our usual reviewer (2026-09-08)", "openai"),
+    ("codex (2026-09-08)", "openai"),
+    ("suggest - visible only", None),
+    ("ask", None),
+    ("codex — fixed\n<!--\n- second-vendor: gpt — retired\n-->", "openai"),
+    ("codex — fixed\n\nTo stop it, write:\n\n    - second-vendor: suggest — reason", "openai"),
+    ("codex — the first line governs\n- second-vendor: suggest — later", "openai"),
+    ("suggest — template default\n- second-vendor: codex — our choice", "openai"),
+    ("suggest — template default\n-  second-vendor : codex — spaced", "openai"),
+])
+def test_fixed_default_reads_the_value_before_its_reason(
+    tmp_path: Path, line: str, family: str | None,
+) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff.write_text(f"- second-vendor: {line}\n", encoding="utf-8")
+    commit(repo, "declare second-vendor")
+    assert reviewers.selected_outside_family(repo, CHANGE) == family
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("gpt — fixed", ("'gpt'", "agy, anthropic, claude, codex, gemini, google, openai",
+                     "suggest", "ask")),
+    ("Codex — fixed", ("'Codex'",)),
+    ("codex — fixed\n- second-vendor: gpt — later", ("'gpt'",)),
+    ("", ("''",)),
+    ("none — solo", ("replace it with `second-vendor: suggest`",)),
+])
+def test_unknown_fixed_default_is_refused_despite_a_per_change_choice(
+    tmp_path: Path, monkeypatch, value: str, expected: tuple[str, ...],
+) -> None:
+    repo = repo_with_content(tmp_path)
+    kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    kickoff.write_text(f"- second-vendor: {value}\n", encoding="utf-8")
+    commit(repo, "declare unknown second-vendor")
+    git(repo, "switch", "-q", "-c", "feature")
+    plan = repo / f"docs/loom/{CHANGE}/plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text("## Risks\nuser-decided — second-vendor selection-confirmed: codex\n",
+                    encoding="utf-8")
+    commit(repo, "select outside reviewer")
+    monkeypatch.chdir(repo)
+    with pytest.raises(UsageError) as error:
+        reviewer_count.cmd_reviewer_count([CHANGE], StringIO(), StringIO())
+    for text in ("docs/loom/KICKOFF-DEFAULTS.md", *expected):
+        assert text in str(error.value)
+
+
+@pytest.mark.parametrize("fixed_vendor, verdict_vendor", [
+    ("gemini", "anthropic"), ("agy", "anthropic"), ("agy", "agy"),
+])
+def test_fixed_default_missing_verdict_rejected(
+    tmp_path: Path, fixed_vendor: str, verdict_vendor: str,
+) -> None:
     repo = repo_with_content(tmp_path)
     kickoff = repo / "docs/loom/KICKOFF-DEFAULTS.md"
     kickoff.write_text(
         kickoff.read_text(encoding="utf-8")
-        + "- second-vendor: gemini — fixed (2026-09-08)\n",
+        + f"- second-vendor: {fixed_vendor} — fixed (2026-09-08)\n",
         encoding="utf-8",
     )
     commit(repo, "declare fixed gemini")
@@ -1411,7 +1572,7 @@ def test_fixed_default_missing_verdict_rejected(tmp_path: Path) -> None:
                attestation_module.validate_attestation(repo, head, CHANGE, evidence, manifest()))
 
     evidence["verdicts"].append({
-        "reviewer": "reviewer-2", "vendor": "anthropic", "model": "sonnet",
+        "reviewer": "reviewer-2", "vendor": verdict_vendor, "model": "sonnet",
         "lens": "docs", "verdict": "PASS", "findings": [],
     })
     review_input = tmp_path / "review-input.json"

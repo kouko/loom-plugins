@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from loom_checker.helpers import UsageError
 from loom_checker.helpers import is_real_date
 from loom_checker.helpers import kickoff_defaults, read_text
+from loom_checker.reviewers import default_outside_family
 from pathlib import Path
 import re
 import unicodedata
@@ -29,12 +31,11 @@ def check_standing_warn(principles, design, architecture, waived: bool, err) -> 
 
 
 def check_second_vendor(repo: Path) -> list[tuple[str, str]]:
-    if kickoff_defaults(repo).get("second-vendor", "").strip() == "none":
-        return [(
-            "standing.second-vendor-valid",
-            "`second-vendor: none` was removed; replace it with "
-            "`second-vendor: suggest` for non-blocking, opt-in behavior.",
-        )]
+    path = repo / "docs/loom/KICKOFF-DEFAULTS.md"
+    try:
+        default_outside_family(read_text(path) if path.is_file() else "")
+    except UsageError as error:
+        return [("standing.second-vendor-valid", str(error))]
     return []
 
 

@@ -325,3 +325,38 @@ def test_adversary_return_format_names_its_fields() -> None:
     assert re.search(r"^probes: \[\{artifact: .+, reason: ", block, re.M), block
     assert re.search(r"^adversarial: \[\{command: ", block, re.M), block
     assert re.search(r"^findings: \[\{severity: ", block, re.M), block
+
+
+def test_changed_intent_is_committed_alone_under_the_confirmed_subject() -> None:
+    paragraph = " ".join(
+        BUILD.split("When the user changes requirements during implementation", 1)[1].split("\n\n", 1)[0].split()
+    )
+    rule = (
+        "must commit", "the updated intent on its own", "After the user confirms",
+        "only file", "`docs(loom): intent <change-id> confirmed`",
+        "`intent_confirmed_sha` recomputed", "`needs-design:` line verbatim",
+    )
+    assert affirms(paragraph, *rule), paragraph
+    assert not affirms(paragraph.replace("must commit", "must commit never"), *rule)
+
+
+# --- An important fix is attacked once per fix round ------------------------
+
+_ATTACK_THE_FIX = {
+    "important-fix-dispatches-adversary": (
+        "Dispatch", "`loom-code:adversary`", "attack only that fix", "`important` or `fatal`",
+        "whoever reported it", "executed code or rules that agents follow",
+    ),
+    "records-only-fix-not-attacked": (
+        "Skip the attack", "changes only tests, records, version files or general descriptive text",
+    ),
+    "one-attack-per-fix-round": ("Attack once per fix round", "all of the round's fixes together"),
+}
+
+
+@pytest.mark.parametrize("rule", _ATTACK_THE_FIX.values(), ids=_ATTACK_THE_FIX)
+def test_fix_procedure_important_fix_attacked_once(rule: tuple[str, ...]) -> None:
+    example = " ".join(rule) + "."
+    assert affirms(example, *rule)
+    assert not affirms(f"Never {example}", *rule)
+    assert affirms(_flat(REFERENCES / "fix.md"), *rule)

@@ -416,24 +416,24 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.42.2"
-    assert codex_manifest["version"] == "2.42.2"
-    assert agy_manifest["version"] == "2.42.2"
-    assert package_manifest["version"] == "2.42.2"
-    assert "## [2.42.2]" in changelog
+    assert claude_manifest["version"] == "2.43.1"
+    assert codex_manifest["version"] == "2.43.1"
+    assert agy_manifest["version"] == "2.43.1"
+    assert package_manifest["version"] == "2.43.1"
+    assert "## [2.43.1]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.42.2 |",
-        "loom-design/README.md": "**Version**: 2.42.2",
-        "loom-design/README.ja.md": "**Version**: 2.42.2",
-        "loom-design/README.zh-TW.md": "**Version**: 2.42.2",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.43.1 |",
+        "loom-design/README.md": "**Version**: 2.43.1",
+        "loom-design/README.ja.md": "**Version**: 2.43.1",
+        "loom-design/README.zh-TW.md": "**Version**: 2.43.1",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
     root = (REPO / "README.md").read_text(encoding="utf-8")
     section = root.split("\n## loom-design\n", 1)[1].split("\n## ", 1)[0]
     line = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
-    assert line and line.group(1) == "2.42.2"
+    assert line and line.group(1) == "2.43.1"
 
 
 def test_capture_intent_bare_branch_absent() -> None:

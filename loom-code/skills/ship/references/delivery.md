@@ -25,7 +25,7 @@ A Claude Code or Codex Stop hook may remind you once about unfinished delivery.
 The reminder does not establish whether a human answer is pending. At a human
 decision boundary or external blocker, stop and explain it without claiming
 completion.
-OpenCode and Antigravity do not have verified termination enforcement;
+OpenCode does not have verified termination enforcement;
 use this same command and disclose that limitation rather than claiming a hook
 blocked termination.
 

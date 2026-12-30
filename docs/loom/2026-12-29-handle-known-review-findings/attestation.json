@@ -1,0 +1,159 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-29-handle-known-review-findings",
+  "content_digest": "dc12a7ee0c5cae7a58060c33a6935600761cb26c",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "bf83bfae8e2f418cca0fca89f8b50f87e0834f17",
+        "ran_at": "2026-12-29T06:10:17.590471+00:00",
+        "content_digest": "dc12a7ee0c5cae7a58060c33a6935600761cb26c"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python -m pytest loom-code/tests/test_verdict_content.py",
+      "artifact": "loom-code/tests/test_verdict_content.py",
+      "result": "pass",
+      "command_digest": "ec82969c5e74dc5340785bdcb9bbb10655b12095b4baf017964168c1db53b4b1"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "gemini-code",
+      "vendor": "google",
+      "model": "gemini-4-neon-medium",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "cdbb3f979719e9b796c0e9d15c1f90a8c8528a98",
+      "review_target_sha": "b7bbe637454007fd964eaad77bf13f3a54424db4",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — no ratified ARCHITECTURE.md in this repository",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/command_handlers/finalize.py:478-496",
+          "text": "nitpick (non-blocking): `_unfixed_problems` is an `Iterator[str]` that yields multiple problems, but resuming past its first yield raises `ValueError` at line 494 when a reviewer has multiple important findings and `AttributeError` at line 496 when an `unfixed` reason is not a string; current CLI callers stop at the first yield, so no supported path crashes today.",
+          "fix": "Guard the final loop with `len(anchors) == 1` (or return after yielding multi-important errors) and check `isinstance(reason, str)` before calling `reason.split()` at line 496."
+        }
+      ],
+      "notes": [
+        "Fix delta verified: `_unfixed_problems` now matches against raw report text per plan Risk 7, unused `_body_sections` import is removed, CLI help/changelog/tests align, and the prior non-blocking nit remains unfixed as expected in a fix round.",
+        "Ran `loom-code/tests/test_verdict_content.py` with the locked prefix (55 passed, 0 skipped)."
+      ],
+      "external_review": {
+        "status": "completed",
+        "executor": "agy",
+        "model": "gemini-4-neon-medium",
+        "effort": "medium",
+        "family": "google",
+        "evidence_level": "accepted-explicit-settings",
+        "observed_model": null,
+        "observed_effort": null,
+        "output_digest": "e777aa14bf863039d5deca267e9b184f9350aaabcfe252a62d1c405228f12170",
+        "reviewer": "gemini-code",
+        "review_target_sha": "b7bbe637454007fd964eaad77bf13f3a54424db4"
+      }
+    },
+    {
+      "reviewer": "claude-reviewer",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "cdbb3f979719e9b796c0e9d15c1f90a8c8528a98",
+      "review_target_sha": "b7bbe637454007fd964eaad77bf13f3a54424db4",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS — both report shapes that wrongly refused a visible reason are now accepted",
+        "naming": "PASS",
+        "tests": "PASS — loom-code/tests/test_verdict_content.py ran here: 55 passed, none skipped; its accepted cases now sit below an inline comment opener",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — one nit on the report charter",
+        "external-surface-grounding": "N/A — the delta adds no call into a surface the author does not own",
+        "principles-conformance": "PASS — the checker still recomputes the reason's presence from the committed report; dropping the visibility judgement is recorded as user-decided in plan Risk 7",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS — the fix removes a dependency and adds no mechanism"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "loom-code/contract/manifest.yaml:236-242",
+          "text": "issue (non-blocking, if-minor): The acceptance-test-report charter's `must` list names the report's other required content but not the new required section for problems that were there before the change, so the charter and the template disagree.",
+          "fix": "Add \"Problems that were there before this change\" to `artifacts.acceptance-test-report.charter.must`, between \"I decided for you\" and \"Steps you told me to skip\"."
+        }
+      ],
+      "notes": [
+        "Fixed: the important finding on the reason lookup. I re-ran my round 1 reproduction, and the inline comment opener and inline triple-backtick reports are both accepted. The help text, docstring, refusal message, changelog and acceptance report match the new raw-text behaviour. Dismissed: none.",
+        "The parser's remaining effect on PR bodies and selection lines predates the change, is no longer relied upon by it, and is listed in the acceptance report as an older problem."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "loom-code/scripts/loom_checker/command_handlers/finalize.py:493",
+      "text": "issue (non-blocking): any substring of the report counts as the reason; known limitation, needs deliberate evasion.",
+      "fix": "Recorded as a known limitation in the acceptance test report."
+    },
+    {
+      "severity": "nit",
+      "anchor": "loom-code/scripts/loom_checker/command_handlers/finalize.py:493",
+      "text": "issue (non-blocking): a reason that does not show in the rendered report counts; accepted by the user (plan Risk 7).",
+      "fix": "None; user-decided."
+    },
+    {
+      "severity": "nit",
+      "anchor": "loom-code/scripts/loom_checker/command_handlers/finalize.py:750",
+      "text": "issue (non-blocking): the attestation does not record the reason, so changing it in the report after finalization is not detected.",
+      "fix": "Recorded as a known limitation in the acceptance test report."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "327b127f8134dcf060198f44db5533c0504a536b",
+  "tested_commit": "bf83bfa",
+  "reviewed_commit": "b7bbe637454007fd964eaad77bf13f3a54424db4",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    }
+  ]
+}

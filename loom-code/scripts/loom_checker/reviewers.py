@@ -22,9 +22,16 @@ import yaml
 
 
 _LOW_RISK_DOC_EXTENSIONS = frozenset({".md", ".mdx", ".rst", ".txt"})
-_OUTSIDE_FAMILIES = {"claude": "anthropic", "codex": "openai", "gemini": "google"}
 _VENDOR_NAMES = {"anthropic": {"anthropic", "claude"},
                  "openai": {"openai", "codex"}, "google": {"google", "gemini"}}
+# `agy` selects Google but is no vendor: that CLI also runs other families'
+# models, so a verdict must state its model's own vendor.
+_FAMILY_BY_NAME = {"agy": "google"} | {
+    name: family for family, names in _VENDOR_NAMES.items() for name in names}
+_KICKOFF_DEFAULTS = "docs/loom/KICKOFF-DEFAULTS.md"
+_SECOND_VENDOR = re.compile(r"-[ \t]+second-vendor[ \t]*:")
+# Where the value ends: at its reason, its date or a trailing `# comment`.
+_SECOND_VENDOR_END = re.compile(r"\s+(?:—|(?:–|--?|#)(?:\s|$)|\(\d{4}-\d{2}-\d{2}\))")
 _DOC_DIMENSIONS = frozenset({
     "omission", "ambiguity", "inconsistency", "incorrect-fact",
     "missing-population", "deletion-first",
@@ -140,12 +147,18 @@ def _review_content_failure(review: dict) -> str | None:
         token = _score_token(score)
         # N/A judges nothing, so it is as mild as PASS.
         level = 0 if token == "N/A" else _CANONICAL_SCORES.index(token)
-        if level < _strictness_required([finding["severity"] for finding in findings
-                                         if finding["dimension"] == dimension]):
+        dim_severities = [finding["severity"] for finding in findings
+                          if finding["dimension"] == dimension]
+        if level < _strictness_required(dim_severities):
             return "has a dimension score milder than its findings"
+        if level == 2 and not any(s in ("important", "fatal") for s in dim_severities):
+            return "has a NEEDS_REVISION dimension score without a non-nit finding"
         strictest = max(strictest, level)
     if review.get("verdict") not in _CANONICAL_SCORES[strictest:]:
         return "has an overall verdict milder than its scores or findings"
+    if review.get("verdict") == "NEEDS_REVISION" and not any(
+            finding["severity"] in ("important", "fatal") for finding in findings):
+        return "has an overall NEEDS_REVISION verdict without a non-nit finding"
     return None
 
 
@@ -197,35 +210,73 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
     return None
 
 
+def default_outside_family(defaults: str) -> str | None:
+    """The outside family that KICKOFF-DEFAULTS.md text fixes for every
+    change; None when `second-vendor` is absent, `suggest` or `ask`. Any other
+    unusable value raises `UsageError` instead of reading no selection.
+
+    Every unindented `second-vendor` bullet is a setting, and the first that
+    names a reviewer governs; an indented one is an example or part of another
+    bullet."""
+    families = []
+    for line in _body_sections(defaults, strip_comments=True)[1]:
+        setting = _SECOND_VENDOR.match(line)
+        if setting is None:
+            continue
+        value = _SECOND_VENDOR_END.split(line[setting.end():], maxsplit=1)[0].strip()
+        if value == "none":
+            raise UsageError(
+                f"`second-vendor: none` in {_KICKOFF_DEFAULTS} was removed; replace it with "
+                "`second-vendor: suggest` for non-blocking, opt-in behavior.")
+        if value in _FAMILY_BY_NAME:
+            families.append(_FAMILY_BY_NAME[value])
+        elif value not in ("suggest", "ask"):
+            raise UsageError(
+                f"{_KICKOFF_DEFAULTS} sets `second-vendor` to an unknown value {value!r}. "
+                f"Use suggest, ask, or one of: {', '.join(sorted(_FAMILY_BY_NAME))}.")
+    return families[0] if families else None
+
+
 def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = None) -> str | None:
-    """Read an explicit outside selection from the committed review inputs."""
+    """Read an explicit outside selection from the committed review inputs.
+
+    The last selection line in the owning section governs, else the project
+    default. When either is unusable, raise `UsageError` instead of reading no
+    selection, even for a default that the change overrides.
+    """
     head = head_sha or git_maybe(repo, "rev-parse", "HEAD")
     if not head:
         return None
+    default = default_outside_family(
+        git_maybe(repo, "show", f"{head}:{_KICKOFF_DEFAULTS}") or "")
 
     def selection_in(record: str, section: str) -> str | None:
         for heading, lines in _body_sections(record, strip_comments=True)[0]:
             if heading.rstrip(" \t") != section:
                 continue
-            matches = [match.group(1) for line in lines if (match := re.fullmatch(
+            values = [match.group(1).strip() for line in lines if (match := re.fullmatch(
                 r"(?:(?:-|[0-9]+\.)[ \t]+)?user-decided — second-vendor "
-                r"selection-confirmed: (claude|codex|gemini|none)[ \t]*", line,
+                r"selection-confirmed:(.*)", line,
             ))]
-            return matches[-1] if matches else None
+            # A draft is not a final choice, so an earlier line still governs.
+            final = [value for value in values if not value.endswith("(draft)")]
+            return final[-1] if final else None
         return None
 
-    plan = git_maybe(repo, "show", f"{head}:docs/loom/{change_id}/plan.md") or ""
-    selected = selection_in(plan, "Risks")
-    if selected is None:
-        intent = git_maybe(repo, "show", f"{head}:docs/loom/intent/{change_id}.md") or ""
-        selected = selection_in(intent, "Constraints")
-    if selected is not None:
-        return None if selected == "none" else _OUTSIDE_FAMILIES[selected]
-    defaults = git_maybe(repo, "show", f"{head}:docs/loom/KICKOFF-DEFAULTS.md") or ""
-    match = re.search(
-        r"(?m)^- second-vendor:\s*(claude|codex|gemini)(?:\s+—|\s*$)", defaults,
-    )
-    return _OUTSIDE_FAMILIES[match.group(1)] if match else None
+    for path, section in ((f"docs/loom/{change_id}/plan.md", "Risks"),
+                          (f"docs/loom/intent/{change_id}.md", "Constraints")):
+        selected = selection_in(git_maybe(repo, "show", f"{head}:{path}") or "", section)
+        if selected is None:
+            continue
+        if selected == "none":
+            return None
+        if selected not in _FAMILY_BY_NAME:
+            raise UsageError(
+                f"{path} selects an unknown outside reviewer {selected!r} under {section}. "
+                f"Use one of: {', '.join(sorted(_FAMILY_BY_NAME))}; or none if the user "
+                "cancelled the outside review.")
+        return _FAMILY_BY_NAME[selected]
+    return default
 
 
 def _from_family(verdicts: list[dict], family: str) -> list[dict]:

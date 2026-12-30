@@ -7,8 +7,10 @@
    implementation work in a new build round, never by the command. On
    `WARN review.sync`, continue unsynced. Any other result, including exit 2,
    does not continue and reports the printed message.
-2. On the first run, or when a rerun requires dispatch under §3, dispatch the
-   `loom-code:adversary` agent fresh-context. Never dispatch an
+2. On the first run, or when the fix or recovery procedure requires
+   another dispatch, dispatch the `loom-code:adversary` agent fresh-context; on a repeat after a fix,
+   first re-run the committed adversarial programs and kept cases until they pass,
+   and only then attack. Never dispatch an
    agent that implemented any part of the change. Give it only the change id,
    `HEAD`, one sentence naming the risk most worth attacking, and paths: the intent, the retained plan when present, and the changed paths with their
    artifact types; never pass an implementer's explanation of its own code. The adversary commits its

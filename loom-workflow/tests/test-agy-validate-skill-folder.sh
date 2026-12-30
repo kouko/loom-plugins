@@ -43,25 +43,26 @@ run_hook() {
 decision() { printf '%s' "$OUT" | jq -r '.decision // empty' 2>/dev/null; }
 reason() { printf '%s' "$OUT" | jq -r '.reason // empty' 2>/dev/null; }
 payload() { jq -cn --arg k "$1" --arg p "$2" \
-  '{toolCall:{name:"write_to_file",args:{($k):$p}},stepIdx:1,conversationId:"c",workspacePaths:[],transcriptPath:""}'; }
+  '{toolCall:{name:"write_file",args:{($k):$p}},stepIdx:1,conversationId:"c",workspacePaths:[],transcriptPath:""}'; }
 
 # --- hooks.json registration -------------------------------------------------
 if [ -f "$HOOKS_JSON" ] && jq -e '
     .["loom-workflow-skill-folder"].PreToolUse[0]
-    | (.matcher | test("write_to_file")) and (.matcher | test("replace_file_content"))
+    | (.matcher == "write_file|edit_file")
+      and (.matcher | test("write_to_file|replace_file_content|multi_replace_file_content") | not)
       and (.hooks[0].type == "command")
       and (.hooks[0].command | test("\\./scripts/agy-validate-skill-folder\\.sh"))
   ' "$HOOKS_JSON" >/dev/null 2>&1; then
-  pass "hooks.json registers the adapter on agy file-write tools (PreToolUse)"
+  pass "hooks.json registers the adapter only on agy 1.6.4 write_file|edit_file (PreToolUse)"
 else
-  fail "hooks.json missing or does not register ./scripts/agy-validate-skill-folder.sh on PreToolUse"
+  fail "hooks.json missing or does not register ./scripts/agy-validate-skill-folder.sh on write_file|edit_file"
 fi
 
 # --- A7 positive: nested-skill-subfolder-write-denied ------------------------
 # Cwd of the run is the plugin root (no .claude copy there), but the target is
 # inside a repo that has one: the adapter must still enforce.
 NESTED="$REPO/plugin/skills/foo/assets/sub/x.md"
-run_hook "$(payload TargetFile "$NESTED")"
+run_hook "$(payload Path "$NESTED")"
 if [ "$CODE" -eq 0 ] && [ "$(decision)" = "deny" ] && reason | grep -q "assets/sub"; then
   pass "nested-skill-subfolder-write-denied (deny, reason names assets/sub)"
 else
@@ -73,18 +74,28 @@ else
   fail "adapter created $REPO/plugin/skills/foo/assets/sub"
 fi
 
-# Same nested target through each accepted path-arg key.
-for key in AbsolutePath FilePath file_path path; do
+# Legacy agy 1.2.2 path-arg keys must NOT trigger denial.
+for key in TargetFile AbsolutePath FilePath file_path path; do
   run_hook "$(payload "$key" "$NESTED")"
-  if [ "$(decision)" = "deny" ]; then
-    pass "nested write denied via args.$key"
+  if [ "$CODE" -eq 0 ] && [ "$(decision)" = "allow" ]; then
+    pass "legacy args.$key allowed (not matched)"
   else
-    fail "nested write via args.$key: out=$OUT"
+    fail "legacy args.$key should be allowed: out=$OUT"
+  fi
+done
+
+# Legacy agy 1.2.2 tool names must NOT match PreToolUse matcher.
+MATCHER=$(jq -r '.["loom-workflow-skill-folder"].PreToolUse[0].matcher' "$HOOKS_JSON")
+for legacy_tool in write_to_file replace_file_content multi_replace_file_content; do
+  if printf '%s' "$legacy_tool" | grep -Eq "^($MATCHER)$"; then
+    fail "legacy tool $legacy_tool still matched by PreToolUse matcher: $MATCHER"
+  else
+    pass "legacy tool $legacy_tool not matched by PreToolUse matcher"
   fi
 done
 
 # --- negative: flat-skill-file-write-allowed ---------------------------------
-run_hook "$(payload TargetFile "$REPO/plugin/skills/foo/assets/x.md")"
+run_hook "$(payload Path "$REPO/plugin/skills/foo/assets/x.md")"
 if [ "$CODE" -eq 0 ] && [ "$(decision)" = "allow" ]; then
   pass "flat-skill-file-write-allowed"
 else
@@ -92,7 +103,7 @@ else
 fi
 
 # A new file one level down in a brand-new subfolder is still flat.
-run_hook "$(payload TargetFile "$REPO/plugin/skills/foo/references/y.md")"
+run_hook "$(payload Path "$REPO/plugin/skills/foo/references/y.md")"
 if [ "$(decision)" = "allow" ]; then
   pass "new single-level subfolder write allowed"
 else
@@ -100,7 +111,7 @@ else
 fi
 
 # --- non-skill path ----------------------------------------------------------
-run_hook "$(payload TargetFile "$REPO/src/deep/nested/dir/file.py")"
+run_hook "$(payload Path "$REPO/src/deep/nested/dir/file.py")"
 if [ "$CODE" -eq 0 ] && [ "$(decision)" = "allow" ]; then
   pass "non-skill path allowed"
 else
@@ -108,7 +119,7 @@ else
 fi
 
 # --- malformed / unrecognised stdin ------------------------------------------
-for input in 'not json at all' '' '{"toolCall":{"name":"write_to_file","args":{"Other":"x"}}}'; do
+for input in 'not json at all' '' '{"toolCall":{"name":"write_file","args":{"Other":"x"}}}'; do
   run_hook "$input"
   if [ "$CODE" -eq 0 ] && [ "$(decision)" = "allow" ]; then
     pass "unrecognised stdin allowed: '${input:0:30}'"

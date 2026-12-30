@@ -112,10 +112,14 @@ When no case is kept, record only a `no_program` outcome. Its one-line reason sa
 what was found and why nothing was kept. Supply no existing test beside it, and
 leave no program of this change in the suite or store.
 
-## Update your own programs
+## On a re-dispatch
 
-On a re-dispatch, update only your own programs and cases. If one failed because
-the product is wrong, leave it unchanged and return a finding.
+To attack a fix, attack only that fix. Keep a new case under the rules above,
+including their limits. When you keep no new case, say so; what the change
+already recorded stands.
+
+After a scope change or trunk sync, update only your own programs and cases. If
+one failed because the product is wrong, leave it unchanged and return a finding.
 
 - An update never deletes, skips or weakens a case to make it pass.
 - An update shows it can still fail, as the `tests` standard §1

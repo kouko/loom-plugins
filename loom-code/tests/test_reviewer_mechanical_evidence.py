@@ -12,7 +12,9 @@ in those files is a finding.
 import re
 from pathlib import Path
 
-from prose_pin import has_negation, pins_exact_sentence
+import pytest
+
+from prose_pin import affirms, has_negation, pins_exact_sentence
 from prose_pin import split_sentences as _sentences
 
 
@@ -149,15 +151,15 @@ def test_ship_folds_nits_sentence_rejected() -> None:
 _SEVERITY_RULES = {
     "consequence": r"Severity is decided by consequence",
     "fatal-level": r"\*\*fatal\*\* — ships a defect",
-    "fatal-executor": r"an instruction that makes an executor do the wrong thing",
-    "important-level": r"\*\*important\*\* — a reader following the text would act wrongly",
+    "fatal-executor": r"executor instruction whose failure produces one of those",
+    "important-level": r"\*\*important\*\* — when no `fatal` consequence occurs",
     "nit-level": r"\*\*nit\*\* — everything else",
     "any-fatal": r"Any fatal → `NEEDS_REVISION`",
     "two-important": r"Two or more important → `NEEDS_REVISION`",
     "one-important": r"One important → `PASS_WITH_NOTES`",
     "only-nits": r"Only nits, or nothing → ?`PASS`",
     "nits-no-round": r"Nits do not trigger another formal review",
-    "opaque": r"is opaque and flips the whole verdict to `NEEDS_REVISION`",
+    "opaque": r"is malformed reviewer output — route it to the existing `malformed-response`",
     "suite-ban": r"never run the complete package suite or the adversarial programs",
     "not-grounds": r"not grounds for `PASS_WITH_NOTES`",
     "unchecked-claim": r"and did not, scores `PASS_WITH_NOTES`",
@@ -193,6 +195,35 @@ def test_reviewer_md_restates_severity_table() -> None:
     assert _restated_severity_rules(old)
     restated = _restated_severity_rules(_flat(REVIEWER_PATH))
     assert restated == [], f"reviewer.md restates lenses.md rules: {restated}"
+
+
+# Where each kind of finding goes: home file, then `affirms` verb, literal and extras.
+_REFERENCES = LENSES_PATH.parent
+_DESTINATIONS = {
+    "reproduced-malfunction-at-least-important": (
+        LENSES_PATH, "is", "at least `important`", "malfunction the reviewer reproduced"),
+    "never-nit": (LENSES_PATH, "rules out", "`nit`", "malfunction the reviewer reproduced"),
+    "older-defect-not-a-finding": (LENSES_PATH, "stays", "out of `findings`", "older defect"),
+    "older-defect-in-report": (
+        _REFERENCES / "acceptance.md", "add", "each older defect", "to the report"),
+    "round-batches-all-reviewers": (
+        _REFERENCES / "fixes.md", "collects", "every fatal or important finding", "all the reviewers"),
+    "nit-not-fixed-in-round": (
+        _REFERENCES / "fixes.md", "stays", "in the review record", "`nit`", "outside the fix round"),
+}
+
+
+@pytest.mark.parametrize("home, verb, literal, extras", [
+    (home, verb, literal, extras) for home, verb, literal, *extras in _DESTINATIONS.values()
+], ids=list(_DESTINATIONS))
+def test_finding_destination_has_one_home(
+    home: Path, verb: str, literal: str, extras: list[str],
+) -> None:
+    sample = f"{' '.join(extras)} {verb} {literal}."
+    assert affirms(sample, verb, literal, *extras)
+    assert not affirms(sample.replace(verb, f"never {verb}"), verb, literal, *extras)
+    assert affirms(_flat(home), verb, literal, *extras), home.name
+    assert not affirms(_flat(REVIEWER_PATH), verb, literal, *extras)
 
 
 def test_no_reviewer_or_lens_text_requires_suite_run_or_downgrade() -> None:

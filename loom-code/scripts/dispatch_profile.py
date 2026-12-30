@@ -77,10 +77,10 @@ def _classify(evidence: Any) -> tuple[str, str | None]:
         raise InputError("task_evidence contains unknown fields")
     if any(type(value) is not bool for value in evidence.values()):
         raise InputError("task evidence values must be booleans")
-    if all(evidence.get(field, False) for field in MECHANICAL_FIELDS):
-        return "mechanical", None
     if any(evidence.get(field, False) for field in COMPLEX_FIELDS):
         return "complex", None
+    if all(evidence.get(field, False) for field in MECHANICAL_FIELDS):
+        return "mechanical", None
     return "ordinary", None
 
 

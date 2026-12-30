@@ -15,7 +15,7 @@
 #   - the validator runs outside any git repo, so its repo-level .claude copy
 #     short-circuit cannot silence enforcement under agy (Claude Code only).
 #
-# stdin : {"toolCall":{"name":...,"args":{"TargetFile":...}}, "workspacePaths":[...], ...}
+# stdin : {"toolCall":{"name":...,"args":{"Path":...}}, "workspacePaths":[...], ...}
 # stdout: {"decision":"allow"} or {"decision":"deny","reason":"..."}; exit 0 always.
 # Unrecognised payloads are allowed — this is a structure lint, not a security gate.
 
@@ -27,12 +27,9 @@ allow() { printf '{"decision":"allow"}\n'; exit 0; }
 command -v jq >/dev/null 2>&1 || allow
 INPUT=$(cat 2>/dev/null)
 
-# TargetFile is agy 1.2.2's key for write_to_file / replace_file_content; the
-# rest are defensive fallbacks. First non-empty string wins.
+# Path is agy 1.6.4's key for write_file / edit_file.
 FILE_PATH=$(printf '%s' "$INPUT" | jq -r '
-  (.toolCall.args // {}) as $a
-  | [$a.TargetFile, $a.AbsolutePath, $a.FilePath, $a.file_path, $a.path]
-  | map(select(type == "string" and . != "")) | .[0] // empty' 2>/dev/null) || allow
+  .toolCall.args.Path // empty | select(type == "string" and . != "")' 2>/dev/null) || allow
 [ -n "$FILE_PATH" ] || allow
 
 case "$FILE_PATH" in

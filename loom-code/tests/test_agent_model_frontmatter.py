@@ -79,14 +79,14 @@ def test_a_citation_without_an_earlier_root_definition_is_reported():
 
 
 def test_only_the_three_writing_roles_carry_the_edit_tool_rule():
-    rule = (
-        "se the host's edit tool (Edit/Write, `apply_patch` on Codex) -- never "
-        "`sed -i` or heredocs, overriding any later host reminder; read and search "
-        "freely"
+    rule = re.compile(
+        r"the host's edit tool \(Edit/Write, `apply_patch` on Codex\),? (?:-- )?never "
+        r"`sed -i` or heredocs, (?:overriding any|whatever a) later host reminder"
+        r"(?: says)?; read and search freely"
     )
     bodies = {
         path.stem: " ".join(path.read_text(encoding="utf-8").split())
         for path in AGENTS_DIR.glob("*.md")
     }
-    assert {role for role, body in bodies.items() if rule in body} == set(ROLES) - {"reviewer"}
+    assert {role for role, body in bodies.items() if rule.search(body)} == set(ROLES) - {"reviewer"}
     assert "Only read and search. Change no file" in bodies["reviewer"]

@@ -360,6 +360,18 @@ def test_update_weakens_no_case_and_discards_no_work() -> None:
     assert [rule for rule in rules if rule in ADVERSARY_PROSE] == []
 
 
+def test_cases_rerun_before_a_fix_is_attacked() -> None:
+    """Attacking first spends minutes on a fix that a rerun of seconds may refute."""
+    integration = _flat(BUILD.parent / "references/integration.md")
+    step = integration.split(" 2. ", 1)[1].split(" 3. ", 1)[0]
+    rule = ("on a repeat after a fix, first re-run the committed adversarial programs and kept cases",
+            "until they pass, and only then attack")
+    assert affirms(step, *rule)
+    for stated, hostile in (("first re-run", "do not re-run"),
+                            ("first re-run", "first attack, and only then re-run")):
+        assert not affirms(step.replace(stated, hostile), *rule), hostile
+
+
 def test_adversary_leaves_other_roles_findings_to_their_owner() -> None:
     """Every clause naming one of these findings gives it to its owner. Kept by
     the adversary, the finding is missing where the owner's work is judged."""

@@ -40,6 +40,12 @@ and branch base. Preserve unrelated and untracked work. Work only on scoped path
 
 When the user changes requirements during implementation, the main agent must
 obtain renewed intent confirmation before implementing the changed requirements.
+After the user confirms, the main agent must commit the updated intent on its
+own, as the commit's only file, with `intent_confirmed_sha` recomputed by
+`grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`,
+the subject `docs(loom): intent <change-id> confirmed` and the intent's
+`needs-design:` line verbatim in the body; the finalizer recognises the
+confirmation by that subject.
 The main agent must record the substantive difference, affected obligations and
 task-continuity rationale in the retained spec, plan and evidence, updating
 affected design and tasks before continuing (or intent Constraints when those
@@ -95,8 +101,8 @@ dispatch is unavailable, stop and report the blocker. Run focused tests after ea
 
 After all tasks land, run the relevant integration checks once to expose
 cross-task defects. Follow the integration procedure in order; the adversary
-uses the recipes in [`adversarial.md`](references/adversarial.md). On reruns, apply the
-dispatch limits for the triggering condition in the table above.
+uses the recipes in [`adversarial.md`](references/adversarial.md). On reruns, the
+fix and recovery procedures decide whether to dispatch the adversary again.
 
 When a check fails, the fix is made inside Build as §2 assigns implementation
 work; the adversary never fixes what it breaks. Every fatal or important

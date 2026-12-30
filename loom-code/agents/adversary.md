@@ -41,9 +41,10 @@ load `loom-code:engineering-quality` for standards consultation on `tests`. Use 
 skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
 If consultation is incomplete, report the blocker and do not claim an attack
-run completed. On a re-dispatch,
-you also receive the widened changed paths, or the trunk paths a sync brought
-in, and the failing output.
+run completed. On a re-dispatch
+to attack a fix, you also receive the fix's commit range and the defect it fixed.
+On one after a scope change or trunk sync, you also receive the widened changed
+paths, or the trunk paths the sync brought in, and the failing output.
 
 ## The order you run in
 
