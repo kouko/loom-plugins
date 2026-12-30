@@ -1,10 +1,10 @@
 # 讓完整測試的時間上限可以由專案設定 — 試用結果
 
-Tried on 2026-12-30, in a clean copy of the project at 393522b8.
+Tried on 2026-12-30, in a clean copy of the project at b650759d.
 
 每一條怎麼試、得到什麼結果：`docs/loom/2026-12-30-configurable-suite-time-limit/evidence/acceptance-test-evidence.md`。
 
-第一次試用時第 6 條不通過；試用期間版本有幾次更新（補上缺漏、三次併入主線、修正說明文字）。更新後六條全部重試，以下是最新版本的結果。
+第一次試用時第 6 條不通過；試用期間版本有幾次更新（補上缺漏、四次併入主線、修正說明文字）。更新後六條全部重試，以下是最新版本的結果。
 
 ## 你要求的項目，逐條確認
 
