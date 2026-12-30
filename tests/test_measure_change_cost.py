@@ -289,6 +289,72 @@ def test_measure_reallogshape_givestruenumbers(tmp_path: Path, write, read, expe
     assert read(mcc.measure([tmp_path], {CHANGE, OTHER}, split_version=(3, 140, 0))) == expected
 
 
+def test_a_named_agent_is_counted_by_its_real_type(tmp_path: Path) -> None:
+    main_log(tmp_path).user(0, "go").reply(9, "m1").save()
+    log = agent_log(tmp_path, "t", "given-name").user(1, "try").reply(2, "t1")
+    log.path.with_suffix(".meta.json").write_text(json.dumps(
+        {"name": "given-name", "agentType": "given-name", "customAgentType": "loom-code:acceptance-tester"}))
+    log.save()
+    result = measure(tmp_path, **SPLIT)
+    assert [run.role for run in result.before] == ["loom-code:acceptance-tester"]
+
+
+INSTALLED = "/h/.claude/plugins/cache/loom-plugins/loom-code/3.140.0/skills/{}/SKILL.md"
+IN_REPO = "/h/loom-plugins/loom-code/skills/ship/SKILL.md"
+
+
+@pytest.mark.parametrize(("tool", "tool_input", "stage"), [
+    ("Read", {"file_path": INSTALLED.format("ship")}, "ship"),
+    ("Bash", {"command": f"cat '{INSTALLED.format('ship')}' | head -50"}, "ship"),
+    ("Read", {"file_path": IN_REPO}, "build"),
+    ("Bash", {"command": f"cat {INSTALLED.format('ship')} {INSTALLED.format('maintain')}"}, "build"),
+    ("Bash", {"command": f"diff {IN_REPO} {INSTALLED.format('ship')}"}, "build"),
+])
+def test_opening_one_installed_skill_file_enters_its_station(tmp_path: Path, tool, tool_input, stage: str) -> None:
+    building = {"attributionSkill": "loom-code:build"}  # stays on later replies, because no skill was invoked
+    (main_log(tmp_path).reply(0, "m1", **building).tool(1, "m2", tool, tool_input, **building)
+     .result(2).reply(9, "m3", **building).save())
+    seconds = measure(tmp_path).changes[CHANGE].stage_seconds
+    assert max(seconds, key=seconds.get) == stage
+
+
+@pytest.mark.parametrize(("station", "role", "stage"), [
+    ("ship", "implementer", "build"), ("ship", "adversary", "build"), ("closing-review", "implementer", "closing-review"),
+    ("build", "acceptance-tester", "closing-review"),
+    ("ship", "reviewer", "closing-review"), ("write-plan", "reviewer", "write-plan"),
+    ("ship", "general-purpose", "ship"),
+])
+def test_a_role_that_settles_the_stage_overrides_a_stale_station(tmp_path: Path, station: str, role: str, stage: str) -> None:
+    main_log(tmp_path).user(0, "go").tool(1, "m1", "Skill", {"skill": f"loom-code:{station}"}).reply(9, "m2").save()
+    agent_log(tmp_path, "a", f"loom-code:{role}").user(2, "do it").reply(3, "a1").save()
+    change = measure(tmp_path).changes[CHANGE]
+    assert [run.stage for run in change.runs] == [stage]
+    assert change.review_rounds == (role == "reviewer" and stage == "closing-review")
+
+
+def test_the_report_shows_what_it_leaves_out(tmp_path: Path) -> None:
+    main_log(tmp_path, branch="main").user(0, "go").reply(9, "m1", out=400).save()
+    agent_log(tmp_path, "a", "x", branch="main").user(3, f"work on {CHANGE}").reply(4, "a1").save()
+    agent_log(tmp_path, "early", "x").user(1, "do it").reply(3, "e1").save()
+    agent_log(tmp_path, "ended", "x").user(0, "do it").reply(1, "d1").save()
+    main_log(tmp_path, "s2", "feat/2026-11-01-someone-elses-change").user(2, "x").reply(9, "n1", out=700).save()
+    text = mcc.render(measure(tmp_path, since=mcc.parse_time(at(2))))
+    assert f"| {CHANGE} | 未歸屬 |" in text
+    left_out = [line.split(" | ")[1:] for line in text[text.index("## 沒有算進"):].splitlines() if line.startswith("| ")]
+    assert left_out[2:5] == [["1", "501 |"], ["1", "801 |"], ["1", "— |"]]
+
+
+def test_a_log_that_cannot_be_opened_is_counted_and_the_rest_is_measured(tmp_path: Path) -> None:
+    good = main_log(tmp_path).user(0, "go").reply(1, "m1").save()
+    good.with_name("dangling.jsonl").symlink_to(tmp_path / "gone.jsonl")
+    good.with_name("loop.jsonl").symlink_to(good.with_name("loop.jsonl"))
+    good.with_name("folder.jsonl").mkdir()
+    good.with_name("again.jsonl").symlink_to(good)
+    result = measure(tmp_path)
+    assert (result.unreadable_files, result.changes[CHANGE].usage.output) == (3, 10)
+    assert "| 打不開而略過的紀錄檔 | 3 | — |" in mcc.render(result)
+
+
 def test_command_is_read_only_repeatable_and_prints_nothing_private(tmp_path: Path) -> None:
     logs = tmp_path / "logs"
     main_log(logs).user(0, "private words").reply(1, "m1").save()

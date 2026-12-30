@@ -9,26 +9,41 @@ It opens the logs for reading only, uses no network, and prints Markdown holding
 change ids of this repository, skill and agent names, model ids and numbers.
 Conversation text, paths and other projects' names are never printed. The log
 format is undocumented; it was read from Claude Code 2.1.358, and a line that
-does not fit is skipped and counted.
+does not fit, or a log that cannot be opened, is skipped and counted.
 
 How a number is made:
 
 - Change: the dated id in the record's Git branch. A subagent whose branch names
   none takes the change its session was on when it started, else the only change
-  its prompt names, because sessions often dispatch from the main branch. Ids without an intent file in this repository are counted,
-  never named; records with no id are counted as unattributed.
-- Stage: the last loom station the session entered. Utility skills do not end it.
+  id its prompt names, because sessions often dispatch from the main branch. Ids
+  without an intent file in this repository are counted, never named; records
+  with no id are counted as unattributed.
+- Stage: the last loom station the session entered, through the Skill tool, a
+  change of the skill Claude Code attributes replies to, or a Read or Bash call
+  naming one installed station file and no other. Utility skills do not end it.
+- Subagent stage: the session's, unless the role settles it, because work redone
+  after a later station was loaded would land there. An implementer or adversary
+  is build, except in closing-review, where it is a fix round. An acceptance
+  tester is closing-review, and so is a reviewer started in build or ship.
+- Role: the agent type in the subagent's meta file, not the name it was given.
 - Main-agent time: gaps between consecutive records, except a gap that ends with
-  a user message or an answer to a question. Waiting for a subagent is included,
-  so main-agent time and subagent time overlap and are not added together. A
-  permission prompt leaves no mark, so waiting on one is counted as work.
+  a user message, an answer to a question, or injected text after a finished
+  turn. Waiting for a subagent is included, so main-agent time and subagent time
+  overlap and are not added together. A permission prompt leaves no mark, so
+  waiting on one is counted as work. A change without any main-agent record
+  shows no time instead of zero.
 - Subagent time: first to last record, less the idle time before it was resumed.
+  A subagent that started before --since is left out whole; one still active
+  after it is counted as left out.
 - Review round: reviewers of closing-review whose work overlaps in time, so a
   resumed confirmation is a new round.
+- Copied history: a log repeating another's records adds no time or tokens for
+  them, but they still tell which station and change the log was in.
 - Tokens: one count per reply id, at its largest value, because one reply spans
-  several lines and copied histories repeat it. Steps are ranked by fresh tokens
-  (input + cache write + output); cache reads are listed beside them.
-- Before or after: the loom-code version the session loaded, else the start time.
+  several lines. Steps are ranked by fresh tokens (input + cache write + output);
+  cache reads are listed beside them.
+- Before or after: the version in the folder of the last loom-code skill the
+  session loaded, else the start time; with neither, the run is on no side.
 """
 from __future__ import annotations
 
@@ -50,8 +65,12 @@ NO_STAGE = "（站點之外）"
 MAIN_ROLE = "主 agent"
 CHANGE_ID = r"\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*"
 BRANCH_CHANGE = re.compile(rf"(?:^|/)({CHANGE_ID})$")
-PROMPT_CHANGE = re.compile(rf"docs/loom/(?:intent/)?({CHANGE_ID})")
-PLUGIN_VERSION = re.compile(r"plugins/cache/[^/\"\\]+/loom-code/(\d+)\.(\d+)\.(\d+)/")
+PROMPT_CHANGE = re.compile(rf"(?<!\d){CHANGE_ID}")
+LOADED_VERSION = re.compile(r"Base directory for this skill:[^\n]*/plugins/cache/[^/\n]+/loom-code/(\d+)\.(\d+)\.(\d+)/")
+STATION_FILE = re.compile(rf"(.*?)skills/({'|'.join(sorted(STATIONS))})/SKILL\.md")
+INSTALLED_PLUGIN = re.compile(r"/plugins/(?:[^/]+/)*loom-[a-z]+/(?:[^/]+/)?$")
+BETWEEN_PATHS = re.compile(r"[\s\"';|&,=(){}<>]+")
+OPENING_TOOLS = {"Read": "file_path", "Bash": "command"}
 QUESTION_TOOLS = {"AskUserQuestion", "ExitPlanMode"}
 RESUME_SECONDS = 60
 MIN_SAMPLE = 10
@@ -79,9 +98,9 @@ class Record:
     is_reply: bool
     station: str | None
     has_text: bool  # a user record that is not a tool result
-    is_meta: bool
+    is_injected: bool  # written by Claude Code or another agent, not typed
     is_notification: bool
-    ends_turn: bool  # a reply that calls no tool
+    ends_turn: bool  # a reply that calls no tool, or a result that hands the turn back
     answers_question: bool
 
 
@@ -92,6 +111,7 @@ class Log:
     records: list[Record] = field(default_factory=list)
     replies: dict[str, tuple[Record, str, Usage]] = field(default_factory=dict)
     versions: list[tuple[float, Version]] = field(default_factory=list)
+    attributed: str | None = None
     own_type: str | None = None
     prompt_change: str | None = None
     unreadable: int = 0
@@ -114,6 +134,7 @@ class Change:
     stage_usage: dict[str, Usage] = field(default_factory=lambda: defaultdict(Usage))
     main_models: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     runs: list[Run] = field(default_factory=list)
+    has_main: bool = False
 
     @property
     def main_seconds(self) -> float:
@@ -149,9 +170,14 @@ class Result:
     split: bool = False
     acceptance_elsewhere: int = 0
     version_unknown: int = 0
+    on_no_side: int = 0
     unattributed: int = 0
+    unattributed_usage: Usage = field(default_factory=Usage)
     elsewhere: int = 0
+    elsewhere_usage: Usage = field(default_factory=Usage)
+    started_early: int = 0
     unreadable: int = 0
+    unreadable_files: int = 0
 
 
 def parse_time(text: str) -> float:
@@ -171,6 +197,24 @@ def _station(name: object) -> str | None:
     return skill if plugin.startswith("loom-") and skill in STATIONS else None
 
 
+def _opened_station(call: dict) -> str | None:
+    """The station whose installed skill file is the only one this call names."""
+    if call["name"] not in OPENING_TOOLS:
+        return None
+    words = BETWEEN_PATHS.split(str(call["input"].get(OPENING_TOOLS[call["name"]])))
+    named = {(bool(INSTALLED_PLUGIN.search(found[1])), found[2]) for found in map(STATION_FILE.match, words) if found}
+    installed, station = named.pop() if len(named) == 1 else (False, None)
+    return station if installed else None
+
+
+def _stage_of(role: str, session_stage: str) -> str:
+    if role.endswith(("implementer", "adversary")) and session_stage != "closing-review":
+        return "build"
+    if role.endswith("acceptance-tester") or (role.endswith("reviewer") and session_stage in ("build", "ship")):
+        return "closing-review"
+    return session_stage
+
+
 def read_log(path: Path, until: float) -> Log:
     log = Log(path)
     tools: dict[str, dict] = {}
@@ -181,14 +225,14 @@ def read_log(path: Path, until: float) -> Log:
             try:
                 data = json.loads(line)
                 if data.get("type") in ("user", "assistant"):
-                    _read_record(log, data, line, tools, until)
+                    _read_record(log, data, tools, until)
             except (ValueError, TypeError, AttributeError, KeyError):
                 log.unreadable += 1
     log.records.sort(key=lambda record: record.time)
     return log
 
 
-def _read_record(log: Log, data: dict, line: str, tools: dict[str, dict], until: float) -> None:
+def _read_record(log: Log, data: dict, tools: dict[str, dict], until: float) -> None:
     time = parse_time(data["timestamp"])
     if time > until:
         return
@@ -200,17 +244,22 @@ def _read_record(log: Log, data: dict, line: str, tools: dict[str, dict], until:
     results = [block for block in blocks if block["type"] == "tool_result"]
     text = "".join(block.get("text", "") for block in blocks if block["type"] == "text")
 
-    station = _station(data.get("attributionSkill"))
+    station = None
+    # The attribution repeats on later replies, so only a change of it is an entry.
+    if is_reply and data.get("attributionSkill") != log.attributed:
+        log.attributed = data.get("attributionSkill")
+        station = _station(log.attributed)
     for call in calls:
         tools[call["id"]] = call
         if call["name"] == "Skill":
             station = _station(call["input"].get("skill")) or station
+        station = _opened_station(call) or station
     asked = [tools.get(result.get("tool_use_id"), {}) for result in results]
 
     log.session = log.session or data.get("sessionId", "")
     log.own_type = log.own_type or data.get("attributionAgent")
-    # A tool result can quote any path, so only injected skill text proves a version.
-    if data.get("isMeta") and (found := PLUGIN_VERSION.search(line)):
+    # Any other text can quote a path, so only the head of injected skill text proves a version.
+    if data.get("isMeta") and (found := LOADED_VERSION.match(text)):
         major, minor, patch = (int(part) for part in found.groups())
         log.versions.append((time, (major, minor, patch)))
 
@@ -221,8 +270,10 @@ def _read_record(log: Log, data: dict, line: str, tools: dict[str, dict], until:
     branch = BRANCH_CHANGE.search(data.get("gitBranch") or "")
     record = Record(
         time=time, uuid=data["uuid"], branch_change=branch.group(1) if branch else None, is_reply=is_reply,
-        station=station, has_text=not is_reply and not results, is_meta=bool(data.get("isMeta")),
-        is_notification=(data.get("origin") or {}).get("kind") == "task-notification", ends_turn=is_reply and not calls,
+        station=station, has_text=not is_reply and not results,
+        is_injected=bool(data.get("isMeta") or data.get("isCompactSummary")),
+        is_notification=(data.get("origin") or {}).get("kind") == "task-notification",
+        ends_turn=(is_reply and not calls) or data.get("toolEndsTurn") is True,
         answers_question=any(call.get("name") in QUESTION_TOOLS for call in asked))
     usage = message.get("usage")
     if is_reply and usage and message["model"] != "<synthetic>":
@@ -254,9 +305,14 @@ def _legs(records: list[Record]) -> list[tuple[float, float]]:
 def measure(roots: Iterable[Path], known: set[str], *, since: float = float("-inf"), until: float = float("inf"),
             split_version: Version | None = None, split_time: float | None = None) -> Result:
     # Config folders can link to one another; a real path is read once.
-    paths = {path.resolve() for root in roots for path in root.rglob("*.jsonl")}
-    logs = [read_log(path, until) for path in sorted(paths, key=lambda path: (_is_agent(path), str(path)))]
+    paths = {Path(os.path.realpath(path)) for root in roots for path in root.rglob("*.jsonl")}
     result = Result(split=split_version is not None or split_time is not None)
+    logs = []
+    for path in sorted(paths, key=lambda path: (_is_agent(path), str(path))):
+        try:
+            logs.append(read_log(path, until))
+        except OSError:
+            result.unreadable_files += 1
     result.unreadable = sum(log.unreadable for log in logs)
     changes: dict[str, Change] = defaultdict(Change)
     seen_records: set[str] = set()
@@ -267,18 +323,21 @@ def measure(roots: Iterable[Path], known: set[str], *, since: float = float("-in
         if not _is_agent(log.path):
             versions[log.session] += log.versions
 
-    def own(change: str | None) -> Change | None:
+    def own(change: str | None, usage: Usage) -> Change | None:
         if change in known:
             return changes[change]
         if change:
             result.elsewhere += 1
+            result.elsewhere_usage.add(usage)
         else:
             result.unattributed += 1
+            result.unattributed_usage.add(usage)
         return None
 
     for log in logs:
         fresh_records = [record for record in log.records if record.uuid not in seen_records]
-        seen_records.update(record.uuid for record in fresh_records)
+        fresh_ids = {record.uuid for record in fresh_records}
+        seen_records |= fresh_ids
         replies = {key: value for key, value in log.replies.items() if key not in seen_replies}
         seen_replies.update(replies)
         if not fresh_records:
@@ -290,20 +349,24 @@ def measure(roots: Iterable[Path], known: set[str], *, since: float = float("-in
             continue
 
         stage, previous, stage_at = NO_STAGE, None, {}
-        for record in fresh_records:
+        for record in log.records:
             stage = record.station or stage
             stage_at[record.uuid] = stage
             timelines[log.session].append((record.time, record.branch_change, stage))
             user_wait = record.answers_question or (
-                record.has_text and not record.is_meta and not record.is_notification)
-            if previous and record.time >= since and not user_wait and record.branch_change in known:
-                changes[record.branch_change].stage_seconds[stage] += record.time - max(previous.time, since)
+                record.has_text and not record.is_notification
+                and (not record.is_injected or (previous is not None and previous.ends_turn)))
+            if record.uuid in fresh_ids and record.time >= since and record.branch_change in known:
+                change = changes[record.branch_change]
+                change.has_main = True
+                if previous and not user_wait:
+                    change.stage_seconds[stage] += record.time - max(previous.time, since)
             previous = record
         timelines[log.session].sort(key=lambda entry: entry[0])
         for record, model, usage in replies.values():
             if record.time < since:
                 continue
-            if change := own(record.branch_change):
+            if change := own(record.branch_change, usage):
                 where = stage_at.get(record.uuid, NO_STAGE)
                 change.stage_usage[where].add(usage)
                 change.main_models[where].add(model)
@@ -315,6 +378,7 @@ def _add_run(log, records, replies, result, own, known, timeline, versions,
              since, split_version, split_time) -> None:
     start = records[0].time
     if start < since:
+        result.started_early += records[-1].time >= since
         return
     index = bisect_right(timeline, start, key=lambda entry: entry[0]) - 1
     _, parent_change, stage = timeline[index] if index >= 0 else (0, None, NO_STAGE)
@@ -326,27 +390,30 @@ def _add_run(log, records, replies, result, own, known, timeline, versions,
         usage.add(part)
         models.add(model)
     legs = _legs(records)
-    run = Run(role, stage, start, sum(end - begin for begin, end in legs), legs, usage, models)
-    if owner := own(change):
+    run = Run(role, _stage_of(role, stage), start, sum(end - begin for begin, end in legs), legs, usage, models)
+    if owner := own(change, usage):
         owner.runs.append(run)
 
     if not result.split or not role.endswith("acceptance-tester"):
         return
-    result.acceptance_elsewhere += change not in known
     loaded = [version for time, version in sorted(versions) if time <= start]
     if loaded and split_version:
         is_after = loaded[-1] >= split_version
     else:
-        result.version_unknown += 1
         if split_time is None:
+            result.on_no_side += 1
             return
+        result.version_unknown += not loaded
         is_after = start >= split_time
+    result.acceptance_elsewhere += change not in known
     (result.after if is_after else result.before).append(run)
 
 
 def _own_type(path: Path) -> str | None:
     try:
-        return json.loads(path.with_suffix(".meta.json").read_text(encoding="utf-8")).get("agentType")
+        meta = json.loads(path.with_suffix(".meta.json").read_text(encoding="utf-8"))
+        # For an agent that was given a name, agentType repeats that name.
+        return meta.get("customAgentType") or meta.get("agentType")
     except (OSError, ValueError, AttributeError):
         return None
 
@@ -405,15 +472,16 @@ def _comparison(result: Result) -> list[str]:
         old, new = (statistics.median(seconds) for seconds in sides.values())
         lines.append(f"中位數變化：{_minutes(old)} → {_minutes(new)} 分鐘。這是觀察到的差異，不證明原因。")
     return [*lines, "", f"其中 {result.acceptance_elsewhere} 次不屬於本 repo 的已知變更；"
-            f"{result.version_unknown} 次看不出版本，依開始時間分邊。", ""]
+            f"{result.version_unknown} 次看不出版本，依開始時間分邊。",
+            f"另有 {result.on_no_side} 次看不出版本，也沒有給分界時間，所以前後都沒有算進去。", ""]
 
 
 def render(result: Result) -> str:
     lines = ["# 變更成本量測", "", "## 每個變更", ""]
     changes = sorted(result.changes.items())
     lines += _table(["變更", "主 agent 分鐘", "審查輪數", "subagent 數", "新 token", "其中輸出", "快取讀取", "實際模型"],
-                    ([name, _minutes(change.main_seconds), change.review_rounds, len(change.runs), f"{change.usage.fresh:,}",
-                      f"{change.usage.output:,}", f"{change.usage.cache_read:,}", _names(change.models)]
+                    ([name, _minutes(change.main_seconds) if change.has_main else "未歸屬", change.review_rounds,
+                      len(change.runs), f"{change.usage.fresh:,}", f"{change.usage.output:,}", f"{change.usage.cache_read:,}", _names(change.models)]
                      for name, change in changes))
     lines += ["## 每個變更的階段", ""]
     lines += _table(["變更", "階段", "執行者", "次數", "分鐘", "新 token"],
@@ -427,9 +495,13 @@ def render(result: Result) -> str:
     if result.split:
         lines += _comparison(result)
     lines += ["## 沒有算進上面的紀錄", "",
-              *_table(["情況", "數量"], [["未歸屬：分支與 subagent 提示都沒有變更代號（回覆或 subagent）", result.unattributed],
-                                     ["代號不在本 repo（回覆或 subagent）", result.elsewhere],
-                                     ["讀不懂而略過的行", result.unreadable]])]
+              *_table(["情況", "數量", "新 token"], [
+                  ["未歸屬：分支與 subagent 提示都沒有指出單一變更（回覆或 subagent）", result.unattributed,
+                   f"{result.unattributed_usage.fresh:,}"],
+                  ["代號不在本 repo（回覆或 subagent）", result.elsewhere, f"{result.elsewhere_usage.fresh:,}"],
+                  ["在 --since 之前開始、之後仍有紀錄的 subagent", result.started_early, "—"],
+                  ["讀不懂而略過的行", result.unreadable, "—"],
+                  ["打不開而略過的紀錄檔", result.unreadable_files, "—"]])]
     return "\n".join(lines)
 
 
