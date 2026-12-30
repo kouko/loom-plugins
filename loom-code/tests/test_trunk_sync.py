@@ -3,6 +3,7 @@
 Each case writes the four trees of one sync by hand and asks the module's one
 entry; the release scenario covers every way a shared file may differ.
 """
+# concern: A sync that loses or alters either side's content must never keep the review.
 from __future__ import annotations
 
 import subprocess
@@ -30,9 +31,12 @@ BASE = {
     "plugin.json": '{"version": "1.0.0"}\n',
     "README.md": "Sample 1.0.0, lint 5.0.0.\nUsage: old\n",
     "table.md": "| sample | 1.0.0 |\n| other | old |\n",
+    "setup.cfg": "yaml==1.1.0\nname = old\n",
+    "changelog.py": "a = 1\nb = 2\n",
 }
 REVIEWED = {
     **BASE,
+    "setup.cfg": "yaml==1.1.0\nname = new\n",
     "app.py": "print('new')\n",
     "deps.txt": "requests==2.0.0\nyaml==6.0.0\n",
     "CHANGELOG.md": OLD.replace("## [1.0.0]", OURS + "## [1.0.0]"),
@@ -57,6 +61,8 @@ SYNCED = {
     "plugin.json": '{"version": "1.2.0"}\n',
     "README.md": "Sample 1.2.0, lint 5.0.1.\nUsage: new\n",
     "table.md": "| sample | 1.2.0 |\n| other | rewritten |\n",
+    "setup.cfg": REVIEWED["setup.cfg"],
+    "changelog.py": BASE["changelog.py"],
 }
 
 
@@ -144,6 +150,24 @@ def test_unchanged_change_is_reusable(repo, reviewed, trunk, synced) -> None:
                  {"CHANGELOG.md": SYNCED["CHANGELOG.md"].replace("- Since", "### Needs requests 2.0.1\n\n- Since")},
                  [OVERLAP + name for name in ("CHANGELOG.md", "README.md", "plugin.json", "table.md")],
                  id="version-in-other-heading"),
+    pytest.param({"deps.txt": "requests==2.1.0\n"}, {"deps.txt": "requests==3.0.0\n"},
+                 {"deps.txt": "requests==2.1.0\n"},
+                 [OVERLAP + "deps.txt"], id="same-pin-moved-by-both"),
+    pytest.param({"deps.txt": "requests==2.1.0\n"}, {"deps.txt": "requests==2.0.0\nyaml==2.1.0\n"},
+                 {"deps.txt": "requests==2.0.0\nyaml==2.1.0\n"},
+                 [OVERLAP + "deps.txt"], id="dropped-own-version-seen-elsewhere"),
+    pytest.param({"deps.txt": "requests==2.0.0\nyaml==2.0.0\n"}, {"deps.txt": "requests==2.0.1\n"},
+                 {"deps.txt": "requests==2.0.0\nyaml==2.0.0\n"},
+                 [OVERLAP + "deps.txt"], id="dropped-trunk-version-repeated-by-change"),
+    pytest.param({}, {}, {"setup.cfg": "yaml==1.2.0\nname = new\n"},
+                 [CONTENT + "setup.cfg"], id="untouched-pin-renumbered-as-release"),
+    pytest.param({"changelog.py": "a = 1\nours = 0\nb = 2\n"}, {"changelog.py": "theirs = 0\na = 1\nb = 2\n"},
+                 {"changelog.py": "theirs = 0\na = 1\nours = 0\nb = 2\n"},
+                 [OVERLAP + "changelog.py"], id="code-named-changelog"),
+    pytest.param({}, {},
+                 {"CHANGELOG.md": OLD.replace("## [1.0.0]", THEIRS.replace("- Trunk", OURS_SYNCED + "- Trunk") + "## [1.0.0]")},
+                 [OVERLAP + name for name in ("CHANGELOG.md", "README.md", "plugin.json", "table.md")],
+                 id="own-section-splits-trunk-entry"),
 ])
 def test_other_difference_is_refused(repo, reviewed, trunk, synced, expected) -> None:
     result = problems(
