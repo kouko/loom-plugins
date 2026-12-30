@@ -105,7 +105,9 @@ def close_out(tmp_path: Path, monkeypatch, prepare):
           ("list", f"Surface: a terminal.\n<!--\n- one note\n-->\n{LISTED}\n  - q again → no effect"),
           ("table", "| id | case | what they see |\n|---|---|---|\n"
                     "| UI-1 | run | a greeting |\n| UI-2 | quit | the shell |"),
-          ("diagram", "```mermaid\nflowchart TD\n  A[UI-1 開啟] --> B[UI-2離開]\n```"))],
+          ("diagram", "```mermaid\nflowchart TD\n  A[UI-1 開啟] --> B[UI-2離開]\n```"),
+          ("captioned-diagram", f"{LISTED}\n\nUI-2 in detail:\n\n```\nlist --> shell\n```\n\n"
+                               "```\n+--------+\n| layout |\n+--------+\n```"))],
 ])
 def test_land_close_out_merges_when_recorded_facts_pass(
     tmp_path: Path, monkeypatch, prepare
@@ -141,12 +143,14 @@ def test_land_close_out_merges_when_recorded_facts_pass(
     pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works", "fails")),
                  "Acceptance UI-2 is recorded fails, not works", ASK_NEXT, id="flow-failed"),
     *[pytest.param(change(verdicts=("works",), spec=f"{LISTED}\n{rest}", flows=("works", "works")),
-                   f"the spec defines a UI flow with no leading `UI-<n>` id: {named!r}",
+                   f"the spec defines a UI flow with no `UI-<n>` id of its own: {named!r}",
                    ASK_NEXT, id=f"flow-unnumbered-{name}")
       for name, rest, named in (
           ("item", "- press b → back to UI-1", "- press b → back to UI-1"),
           ("prose", "\nPress b → goes back", "Press b → goes back"),
-          ("row", "\n| case | sees |\n|-|-|\n| back | UI-1 |", "| back | UI-1 |"))],
+          ("row", "\n| case | sees |\n|-|-|\n| back | UI-1 |", "| back | UI-1 |"),
+          ("diagram", "\nDeleting:\n```mermaid\nflowchart TD\n  list --> trash\n```", "list --> trash"),
+          ("repeated-id", "- UI-1 — press b → goes back", "- UI-1 — press b → goes back"))],
     # A8 positive: close_out_still_refuses_each_recorded_blocker
     pytest.param(change(verdicts=("works",), spec=LISTED, flows=("works",)),
                  "verification stale (", REVIEW_NEXT, id="flow-unrecorded"),

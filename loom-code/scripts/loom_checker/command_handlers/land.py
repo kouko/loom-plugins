@@ -1037,7 +1037,7 @@ def _close_out_blocker(repo: Path, change_id: str, head: str) -> str | None:
         return ("the spec defines a UI flow or its UI flows section is more than one `N/A` "
                 "line; without a `UI-<n>` id no recorded status covers it")
     if unnumbered:
-        return f"the spec defines a UI flow with no leading `UI-<n>` id: {unnumbered[:80]!r}"
+        return f"the spec defines a UI flow with no `UI-<n>` id of its own: {unnumbered[:80]!r}"
     untested = [flow for flow in numbered if flow not in recorded]
     if untested:
         return f"the spec defines a UI flow with no recorded status: {', '.join(untested)}"
