@@ -2,15 +2,16 @@
 
 Compares four whole trees path by path: the fork point, the reviewed commit,
 the trunk commit and the synced head. Comparing trees, not patches, also shows
-an edit made inside the merge commit. Whatever cannot be decided is a reason to
-refuse. Only release versions, read from the changelog sections the change
-added, may be renumbered by the sync.
+an edit made inside the merge commit. For every path the change touched it
+computes the one text the head must hold. Release versions, read from
+changelog sections, are the only thing the sync may renumber, and only where
+the change itself moved them. Whatever cannot be decided is a reason to refuse.
 """
 from __future__ import annotations
 
 from collections import Counter
 from collections import defaultdict
-from functools import cache
+from difflib import SequenceMatcher
 from git_exec import run_git
 from loom_checker.digest import publication_only_matchers
 from loom_checker.helpers import GIT_TIMEOUT
@@ -18,7 +19,6 @@ from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
 from loom_checker.helpers import show_text
 from pathlib import Path
-from typing import Callable
 import os.path
 import re
 
@@ -41,7 +41,8 @@ _CONTENT = "the change's own content differs from what was reviewed: "
 _OVERLAP = "the change and the trunk both changed "
 
 _Tree = dict[str, str]
-_Renumbering = dict[str, set[str]]
+_Mask = tuple[str, ...]  # a line's text around its versions
+_Releases = dict[tuple[str, str], str]  # (release before the change, as reviewed) to as synced
 
 
 def sync_reuse_problems(
@@ -71,23 +72,32 @@ def sync_reuse_problems(
     if not changed:
         return [f"the reviewed commit {reviewed_sha} changes no file since it left the trunk"]
 
-    @cache
-    def texts(path: str) -> list[str] | None:
-        return _texts(repo, [tree.get(path) for tree in trees])
+    sections = {}
+    for path in sorted(filter(_is_changelog, changed)):
+        texts = _texts(repo, [tree.get(path) for tree in trees])
+        section = _synced_section(*texts) if texts else None
+        if section is not None:
+            sections[path] = section
+    renumbered = defaultdict(set)
+    for before, own, synced in filter(None, sections.values()):
+        renumbered[before, own].add(synced)
+    # Changelogs that disagree on a release allow no renumbering of it.
+    releases = {pair: min(synced) for pair, synced in renumbered.items() if len(synced) == 1}
+    trunk_releases = _trunk_releases(repo, base, trunk)
 
-    sections, renumbered, released = _release_renumbering(sorted(changed), texts)
     problems = []
     for path in sorted(base.keys() | reviewed.keys() | trunk.keys() | head.keys()):
+        shared = path in changed and base.get(path) != trunk.get(path)
         if path not in changed:
-            if head.get(path) != trunk.get(path):
-                problems.append(_CONTENT + show_text(path))
-        elif base.get(path) == trunk.get(path):
-            if head.get(path) != reviewed.get(path) and not _only_renumbered(
-                _texts(repo, [reviewed.get(path), head.get(path)]), renumbered
-            ):
-                problems.append(_CONTENT + show_text(path))
-        elif path not in sections and not _versions_reconciled(texts(path), renumbered, released):
-            problems.append(_OVERLAP + show_text(path))
+            kept = head.get(path) == trunk.get(path)
+        elif path in sections:
+            kept = True
+        elif texts := _texts(repo, [tree.get(path) for tree in trees]):
+            kept = texts[3] == _synced_text(*texts[:3], releases, trunk_releases)
+        else:
+            kept = not shared and head.get(path) == reviewed.get(path)
+        if not kept:
+            problems.append((_OVERLAP if shared else _CONTENT) + show_text(path))
     return problems
 
 
@@ -144,39 +154,55 @@ def _texts(repo: Path, entries: list[str | None]) -> list[str] | None:
     return texts
 
 
-def _release_renumbering(
-    changed: list[str], texts: Callable[[str], list[str] | None]
-) -> tuple[set[str], _Renumbering, _Renumbering]:
-    """What the change's own changelog sections say about its releases.
+def _trunk_releases(repo: Path, base: _Tree, trunk: _Tree) -> set[str]:
+    """Every version the trunk released since the fork, read from its changelogs."""
+    releases = set()
+    for path in trunk:
+        if not _is_changelog(path) or trunk[path] == base.get(path):
+            continue
+        texts = _texts(repo, [tree[path] for tree in (base, trunk) if path in tree])
+        if texts is not None:
+            *before, after = map(_release_versions, texts)
+            releases.update(set(after).difference(*before))
+    return releases
 
-    Returns the changelogs whose section the sync only moved and renumbered,
-    each reviewed release version with its synced versions, and each version
-    the trunk last released with the change's version that follows it.
+
+def _is_changelog(path: str) -> bool:
+    """Whether the name marks a Markdown or plain-text changelog, not code."""
+    name, extension = os.path.splitext(os.path.basename(path).casefold())
+    return name.startswith("changelog") and extension in ("", ".md")
+
+
+def _synced_section(base: str, reviewed: str, trunk: str, head: str) -> tuple[str, ...] | None:
+    """What became of the section the change added to a changelog.
+
+    None when the head is not the trunk's text plus that whole section. The
+    three versions of its release (last one before it, as reviewed, as synced)
+    when it is one release, which may be renumbered and dated anew. Otherwise
+    (), and the section is unchanged.
     """
-    sections: set[str] = set()
-    renumbered: _Renumbering = defaultdict(set)
-    released: _Renumbering = defaultdict(set)
-    for path in changed:
-        if not os.path.basename(path).casefold().startswith("changelog"):
-            continue
-        sides = texts(path)
-        if sides is None:
-            continue
-        base, reviewed, trunk, head = sides
-        pairs = _section_pairs(_insertions(base, reviewed), _insertions(trunk, head))
-        if pairs is None:
-            continue
-        sections.add(path)
-        for old, new in pairs.items():
-            renumbered[old].add(new)
-        trunk_releases = _release_versions(trunk)
-        if pairs and trunk_releases:
-            released[_newest(trunk_releases)].add(_newest(pairs.values()))
-    return sections, renumbered, released
+    for old, _ in _insertions(base, reviewed):
+        for new, rest in _insertions(trunk, head):
+            if not _RELEASE_HEADING.match(new.lstrip("\r\n")):
+                continue
+            if rest and not _RELEASE_HEADING.match(rest):
+                continue
+            earlier, before, after = map(_release_versions, (base, old, new))
+            if not earlier or len(before) != 1 or len(after) != 1:
+                if old == new:
+                    return ()
+                continue
+            old_text, new_text = _without_release_dates(old), _without_release_dates(new)
+            if _VERSIONS.split(old_text) == _VERSIONS.split(new_text) and all(
+                was == now or [was, now] == before + after
+                for was, now in zip(_VERSIONS.findall(old_text), _VERSIONS.findall(new_text))
+            ):
+                return _newest(earlier), *before, *after
+    return None
 
 
-def _insertions(old: str, new: str) -> list[str]:
-    """Every contiguous block of lines whose insertion turns `old` into `new`.
+def _insertions(old: str, new: str) -> list[tuple[str, str]]:
+    """Every contiguous block whose insertion turns `old` into `new`, and the text after it.
 
     There is more than one when the block repeats a line next to it: the same
     edit can then be read as an insertion a line earlier or later.
@@ -187,10 +213,10 @@ def _insertions(old: str, new: str) -> list[str]:
         return []
     prefix = _common_length(before, after)
     suffix = _common_length(before[::-1], after[::-1])
-    return list(dict.fromkeys(
-        "".join(after[start:start + size])
+    return [
+        ("".join(after[start:start + size]), "".join(after[start + size:]))
         for start in range(len(before) - suffix, prefix + 1)
-    ))
+    ]
 
 
 def _common_length(left: list[str], right: list[str]) -> int:
@@ -201,24 +227,6 @@ def _common_length(left: list[str], right: list[str]) -> int:
             break
         count += 1
     return count
-
-
-def _section_pairs(reviewed: list[str], synced: list[str]) -> dict[str, str] | None:
-    """Release version to synced version for the section both sides inserted, or None."""
-    for old in reviewed:
-        for new in synced:
-            before, after = _release_versions(old), _release_versions(new)
-            pairs = dict(zip(before, after))
-            if (
-                len(before) == len(after)
-                and [pairs[version] for version in before] == after
-                and _only_renumbered(
-                    [_without_release_dates(old), _without_release_dates(new)],
-                    {version: {synced_as} for version, synced_as in pairs.items()},
-                )
-            ):
-                return pairs
-    return None
 
 
 def _release_versions(text: str) -> list[str]:
@@ -235,7 +243,7 @@ def _without_release_dates(section: str) -> str:
     )
 
 
-def _newest(versions) -> str:
+def _newest(versions: list[str]) -> str:
     """The highest version, compared as numbers of any length."""
     def order(version: str) -> list[tuple[int, str]]:
         numbers = [part.lstrip("0") for part in version.split(".")]
@@ -243,73 +251,68 @@ def _newest(versions) -> str:
     return max(versions, key=order)
 
 
-def _only_renumbered(sides: list[str] | None, renumbered: _Renumbering) -> bool:
-    """Whether the second text is the first with only allowed version changes."""
-    if sides is None:
-        return False
-    old, new = sides
-    return _matches(old, new, [
-        {version} | renumbered.get(version, set()) for version in _VERSIONS.findall(old)
-    ])
+def _synced_text(
+    base: str, reviewed: str, trunk: str, releases: _Releases, trunk_releases: set[str]
+) -> str | None:
+    """The one text the synced file must hold, or None when it cannot be computed.
 
-
-def _versions_reconciled(
-    sides: list[str] | None, renumbered: _Renumbering, released: _Renumbering
-) -> bool:
-    """Whether a file both sides changed differs only by versions on one of them."""
-    if sides is None:
-        return False
-    base, reviewed, trunk, head = sides
-    base_versions = _VERSIONS.findall(base)
-    if _same_but_versions(base, trunk) and _matches(reviewed, head, _with_trunk_versions(
-        _VERSIONS.findall(reviewed), base_versions, _VERSIONS.findall(trunk), renumbered
-    )):
-        return True
-    if not _same_but_versions(base, reviewed):
-        return False
-    # Every version the change set must still be there, a release under its
-    # synced number: taking the trunk's text could silently drop one.
-    kept = set(_VERSIONS.findall(head))
-    return all(
-        kept & renumbered.get(new, {new})
-        for old, new in zip(base_versions, _VERSIONS.findall(reviewed)) if old != new
-    ) and _matches(trunk, head, [
-        {version} | released.get(version, set()) for version in _VERSIONS.findall(trunk)
-    ])
-
-
-def _with_trunk_versions(
-    reviewed: list[str], base: list[str], trunk: list[str], renumbered: _Renumbering
-) -> list[set[str]]:
-    """The versions allowed at each position of the reviewed text.
-
-    A version the change left alone takes the trunk's value, so an update made
-    on the trunk cannot be lost. When the change added or removed mentions of
-    that version, positions no longer line up and the reviewed value or any
-    trunk value passes; aligning the lines first would close that gap.
+    One side must have edited nothing but versions. The result is the other
+    side's text, with the versions of both sides on the lines it shares with
+    the base; its other lines stay as that side wrote them.
     """
-    moved = defaultdict(list)
-    for old, new in zip(base, trunk):
-        moved[old].append(new)
-    counts, seen = Counter(reviewed), Counter()
-    allowed = []
-    for version in reviewed:
-        choices = moved[version]
-        if version in renumbered or len(choices) != counts[version]:
-            allowed.append({version, *choices} | renumbered.get(version, set()))
-        else:
-            allowed.append({choices[seen[version]]})
-        seen[version] += 1
-    return allowed
-
-
-def _same_but_versions(old: str, new: str) -> bool:
-    """Whether two texts are equal once every version is left out."""
-    return _VERSIONS.split(old) == _VERSIONS.split(new)
-
-
-def _matches(old: str, new: str, allowed: list[set[str]]) -> bool:
-    """Whether `new` is `old` with an allowed version at each version's position."""
-    return _same_but_versions(old, new) and all(
-        version in choices for version, choices in zip(_VERSIONS.findall(new), allowed)
+    old, ours, theirs = (text.splitlines(keepends=True) for text in (base, reviewed, trunk))
+    old_masks, our_masks, their_masks = (
+        [tuple(_VERSIONS.split(line)) for line in lines] for lines in (old, ours, theirs)
     )
+    our_lines, their_lines = _aligned(old_masks, our_masks), _aligned(old_masks, their_masks)
+    if their_masks == old_masks:
+        synced, synced_lines = list(ours), our_lines
+    elif our_masks == old_masks:
+        synced, synced_lines = list(theirs), their_lines
+    else:
+        return None
+    for number, line in enumerate(old):
+        our_line = ours[our_lines[number]] if number in our_lines else None
+        their_line = theirs[their_lines[number]] if number in their_lines else None
+        if our_line is None or their_line is None:
+            if {our_line, their_line} - {None, line}:
+                return None  # a version moved on a line the other side rewrote
+            continue
+        versions = [
+            _synced_version(*sides, releases, trunk_releases, trunk != base)
+            for sides in zip(*map(_VERSIONS.findall, (line, our_line, their_line)))
+        ]
+        if None in versions:
+            return None
+        first, *others = old_masks[number]
+        synced[synced_lines[number]] = first + "".join(map("".join, zip(versions, others)))
+    return "".join(synced)
+
+
+def _aligned(old: list[_Mask], new: list[_Mask]) -> dict[int, int]:
+    """Old line number to new line number, for lines equal apart from versions.
+
+    A line that occurs more or less often in the new text is left out: which
+    of its copies is the old one would be a guess.
+    """
+    before, after = Counter(old), Counter(new)
+    return {
+        block.a + step: block.b + step
+        for block in SequenceMatcher(None, old, new, autojunk=False).get_matching_blocks()
+        for step in range(block.size)
+        if before[old[block.a + step]] == after[old[block.a + step]]
+    }
+
+
+def _synced_version(
+    old: str, ours: str, theirs: str, releases: _Releases, trunk_releases: set[str], shared: bool
+) -> str | None:
+    """The version one place must hold, or None when both sides really changed the file.
+
+    `shared` tells that the trunk changed the file too; then only releases may differ.
+    """
+    if theirs != old and theirs not in trunk_releases:
+        return None
+    if ours == old:
+        return theirs
+    return releases.get((old, ours), None if shared else ours)

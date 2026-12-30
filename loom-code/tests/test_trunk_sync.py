@@ -33,6 +33,7 @@ BASE = {
     "table.md": "| sample | 1.0.0 |\n| other | old |\n",
     "setup.cfg": "yaml==1.1.0\nname = old\n",
     "changelog.py": "a = 1\nb = 2\n",
+    "lint/CHANGELOG.md": "## [5.0.0] — 2026-01-01 — Lint\n",
 }
 REVIEWED = {
     **BASE,
@@ -51,6 +52,7 @@ TRUNK = {
     "plugin.json": '{"version": "1.1.0"}\n',
     "README.md": "Sample 1.1.0, lint 5.0.1.\nUsage: old\n",
     "table.md": "| sample | 1.1.0 |\n| other | rewritten |\n",
+    "lint/CHANGELOG.md": "## [5.0.1] — 2026-01-02 — Fix\n\n" + BASE["lint/CHANGELOG.md"],
 }
 SYNCED = {
     "app.py": REVIEWED["app.py"],
@@ -63,6 +65,7 @@ SYNCED = {
     "table.md": "| sample | 1.2.0 |\n| other | rewritten |\n",
     "setup.cfg": REVIEWED["setup.cfg"],
     "changelog.py": BASE["changelog.py"],
+    "lint/CHANGELOG.md": TRUNK["lint/CHANGELOG.md"],
 }
 
 
@@ -168,6 +171,13 @@ def test_unchanged_change_is_reusable(repo, reviewed, trunk, synced) -> None:
                  {"CHANGELOG.md": OLD.replace("## [1.0.0]", THEIRS.replace("- Trunk", OURS_SYNCED + "- Trunk") + "## [1.0.0]")},
                  [OVERLAP + name for name in ("CHANGELOG.md", "README.md", "plugin.json", "table.md")],
                  id="own-section-splits-trunk-entry"),
+    pytest.param({"app.py": "print('new')\n# since 1.1.0\n"}, {}, {"app.py": "print('new')\n# since 1.2.0\n"},
+                 [CONTENT + "app.py"], id="added-line-renumbered"),
+    pytest.param({}, {"setup.cfg": "yaml==1.3.0\nname = old\n"}, {"setup.cfg": "yaml==1.3.0\nname = new\n"},
+                 [OVERLAP + "setup.cfg"], id="trunk-pin-in-file-both-changed"),
+    pytest.param({"plugin.json": REVIEWED["plugin.json"] + BASE["plugin.json"]}, {},
+                 {"plugin.json": SYNCED["plugin.json"] + BASE["plugin.json"]},
+                 [OVERLAP + "plugin.json"], id="dropped-trunk-version-under-look-alike-line"),
 ])
 def test_other_difference_is_refused(repo, reviewed, trunk, synced, expected) -> None:
     result = problems(

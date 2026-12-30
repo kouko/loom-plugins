@@ -26,7 +26,7 @@ Re-run closing review after the functional fixes changed the reviewed content.
 
 - Review depth comes from the checker; acceptance testing runs on every change unless you ask to skip it or the checker finds the change narrow enough to be exempt.
 - Functional fixes return to Build. Review proceeds within a bounded episode and stops with a non-convergence report when that limit is reached.
-- Finalization re-executes the adversarial programs, and the package suite when content changed since Build. Agents never hand-edit the attestation.
+- Finalization re-executes the adversarial programs, and the package suite when content changed since Build. When a review is kept after a trunk update, the independent agent runs the adversarial programs instead. Agents never hand-edit the attestation.
 - An authorized skip of required verification is disclosed as verification absent; it is not reported as a passing review.
 - A clear request naming an outside reviewer runs in the same active turn after disclosure. It grants no host execution approval; a host refusal is reported as incomplete and is never bypassed.
 
