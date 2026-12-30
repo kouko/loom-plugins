@@ -313,7 +313,7 @@ again, without a round limit.
 
 Everything after the intent lives on that branch; small and engineering-only
 changes retain branch/PR policy. Observation never authorizes publication or
-merge. On withdrawal of either, immediately follow `loom-code:ship` §1.
+merge. On withdrawal of either, immediately follow `loom-code:ship`.
 Explicit local-only: `--goal local`. Observe
 `delivery --goal published --intent <absolute-intent-path> --json`
 via `loom-code:ship` before completion.

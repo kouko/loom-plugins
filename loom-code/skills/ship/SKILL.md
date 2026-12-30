@@ -51,7 +51,7 @@ The user may explicitly withdraw automatic publication: immediately remove that
 field and commit before another attempt to publish or merge.
 Withdrawing only the merge is itself the confirmation of this edit: immediately
 return the field to `automatic`, recompute `intent_confirmed_sha:` with the
-command in `loom-code:build` §1, and commit the intent alone as
+command in `loom-code:build`, and commit the intent alone as
 `docs(loom): intent <change-id> confirmed` with its `needs-design:` line verbatim
 in the body. Do not ask to reconfirm; change nothing else, because requirement
 edits still need the user's confirmation. Before publishing, merging or asking

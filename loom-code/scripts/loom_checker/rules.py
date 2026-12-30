@@ -192,7 +192,8 @@ RULES: list[tuple[str, str]] = [
         "ones), and a MERGEABLE state other than BLOCKED, DIRTY, BEHIND, UNSTABLE, or DRAFT. "
         "No attestation is required; an absent or stale one is printed after the merge. "
         "With --close-out, land also refuses unless verification is valid, the spec's UI "
-        "flows section is empty or one `N/A` line, and the attestation records at least one Acceptance status, all works, or, "
+        "flows section is empty, one `N/A` line or `UI-<n>` numbered flows that are each "
+        "recorded as works, and the attestation records at least one Acceptance status, all works, or, "
         "with no report, the acceptance test was skipped by a recorded instruction or the "
         "narrow-change rule.",
     ),
