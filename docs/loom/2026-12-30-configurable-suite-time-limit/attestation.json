@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-30-configurable-suite-time-limit",
-  "content_digest": "b006c31243aa6ba4ae4e3f74b86c097c9f54b017",
+  "content_digest": "2e6bad9e2b8b40ba3df7303bd8a6a5befba32c35",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "afa693016aaef20da35acd70350e0c438681eb3a",
-        "ran_at": "2026-12-30T07:08:28.430224+00:00",
-        "content_digest": "b006c31243aa6ba4ae4e3f74b86c097c9f54b017"
+        "head_sha": "393522b80d8942bd5719af3ff103214386d0411d",
+        "ran_at": "2026-12-30T07:36:00.295580+00:00",
+        "content_digest": "2e6bad9e2b8b40ba3df7303bd8a6a5befba32c35"
       }
     },
     {
@@ -37,21 +37,21 @@
       "model": "inherited",
       "lens": "code",
       "verdict": "PASS",
-      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
-      "review_target_sha": "d761ada15a3304abd20bb6343dc6cf11e3e5249a",
+      "reviewed_sha": "462a56d57883d1f9c7db808b4446adc7ebcd9fa8",
+      "review_target_sha": "ecae0b6907cbee0b305ff0beef828b71e1fb9022",
       "dimension_scores": {
-        "security": "PASS — this change's code lines are identical to the ones judged in round 1; the merge added nothing to them",
-        "architecture": "PASS — the checker and contract part of the change is unchanged against the new base; main's PR #289 touches none of the same script files",
-        "correctness": "PASS — the added and removed lines under loom-code/scripts and loom-code/contract are the same against the old and the new base, so the round 1 direct-run results still apply; the changed test files pass at the new target",
+        "security": "PASS — nothing under loom-code/scripts or loom-code/contract changed since d761ada1",
+        "architecture": "PASS — the shared runner and both handlers are unchanged; main's PR #298 changes skill wording, tests and release files, not the checker",
+        "correctness": "PASS — the checker code is the same as at d761ada1, so the round 1 direct-run results still apply, and the changed test files pass at the new target",
         "naming": "PASS",
-        "tests": "PASS — all seven changed test files re-run at d761ada1 under the locked prefix: 2, 24, 23, 70, 16, 40 and 39 passed, none skipped. The two round 1 nits remain",
+        "tests": "PASS — all seven changed test files re-run at ecae0b69 with the locked requirements: 175 passed for the six loom-code files and 39 for the loom-design file, none skipped. The two earlier nits remain",
         "refactoring": "PASS",
-        "cross-task-coherence": "PASS — the merge keeps main's loom-workflow 5.49.0 row and both sides' changelog entries in order; every 3.143.0 and 2.43.2 version string agrees; the manifest sync check passes and the two template copies are byte-identical",
+        "cross-task-coherence": "PASS — the merge keeps main's loom-workflow 5.50.0 row and its 3.143.0 and 2.44.0 changelog sections below the new ones; the 3.144.0 and 2.44.1 version strings agree; the manifest sync check passes and the two template copies are the same git blob",
         "external-surface-grounding": "PASS — only Python standard library and POSIX process calls, exercised on Linux",
         "principles-conformance": "PASS — the limit is still read from the repository on each run, and the requested setting arrives with regression tests",
         "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
-        "deliberate-simplification": "PASS — the six-digit bound and the grace period state their reasons; the changelog now also states which processes a stop cannot reach",
-        "deletion-first": "PASS — the delta since round 1 adds no mechanism to this change"
+        "deliberate-simplification": "PASS — the six-digit bound and the grace period state their reasons",
+        "deletion-first": "PASS — the delta since round 2 adds no mechanism to this change"
       },
       "findings": [
         {
@@ -76,15 +76,15 @@
       "model": "inherited",
       "lens": "docs",
       "verdict": "PASS",
-      "reviewed_sha": "ace4dccc52fb337bbfc9103887de4657caef60a5",
-      "review_target_sha": "d761ada15a3304abd20bb6343dc6cf11e3e5249a",
+      "reviewed_sha": "462a56d57883d1f9c7db808b4446adc7ebcd9fa8",
+      "review_target_sha": "ecae0b6907cbee0b305ff0beef828b71e1fb9022",
       "dimension_scores": {
-        "omission": "PASS — both templates, the manifest, both help texts, the Build guidance and docs/loom/README.md now state or name the setting",
-        "ambiguity": "PASS — integration.md now names docs/loom/KICKOFF-DEFAULTS.md instead of 'the same file'",
-        "inconsistency": "PASS — default, range and scope agree across every changed text and the code; the merge keeps main's 3.142.0 and 2.43.1 changelog sections unchanged, in order below the new ones",
-        "incorrect-fact": "PASS — versions, README pins, roadmap row, and the report's older-problem claims about scripts/run_package_tests.py (lines 203, 223, 225, 289; file unchanged since 6a7385d) checked against source",
+        "omission": "PASS — both templates, the manifest, both help texts, the Build guidance and docs/loom/README.md still state or name the setting after the merge",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — default, range and scope agree across every changed text and the code; the changelog diffs against the new base only add this change's sections, above main's 3.143.0 and 2.44.0; the plan heading, roadmap row and loom-design changelog reference all name the new versions",
+        "incorrect-fact": "PASS — version strings, README pins and the roadmap row match 3.144.0 / 2.44.1; the evidence's claim that no checker, contract or template file changed between afa69301 and 393522b8 is true, and so is its claim that docs-lint was already missing from docs/loom/README.md at 6a7385d",
         "missing-population": "PASS",
-        "deletion-first": "PASS — no station text added since round 1; the additions remain one sentence, one manifest row and one template line, all required by Acceptance 6"
+        "deletion-first": "PASS — the change adds no station text beyond the sentence, manifest row and template line that Acceptance 6 requires; the skill wording in the delta since round 2 comes from main's #298"
       },
       "findings": []
     }
@@ -92,8 +92,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "b774dd8e505b7f879c78fc59d3596ecf89cc8777",
-  "tested_commit": "afa69301",
-  "reviewed_commit": "7b7b27a2767fde77129c615c35aa34a1e0cbd088",
+  "tested_commit": "393522b8",
+  "reviewed_commit": "ecae0b6907cbee0b305ff0beef828b71e1fb9022",
   "acceptance_status": [
     {
       "acceptance": 1,
