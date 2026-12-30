@@ -3,7 +3,7 @@
 ## [3.146.0] — 2026-12-30 — Agents skip approval-needing actions the work does not require
 
 - The implementer, adversary and acceptance tester are now told to skip any action that needs your approval, such as changing a git remote, when the work does not require it, also inside programs they write, where your host cannot ask you. When the work does require it, they run it alone if possible, so you can see what you are approving. They are told to report each such action they skipped or ran, or that was refused.
-- They are also told to put programs, loops and test data in files and run one step per command. Each command is easier to read, but there are more of them (17 against at least 10 in a small comparison), so a host that asks about every command may ask more often, not less.
+- They are also told to put programs, loops and test data in files and run one step per command. Each command is easier to read, but there are more of them (20 against at least 10 in a small comparison), so a host that asks about every command may ask more often, not less.
 
 ## [3.145.0] — 2026-12-30 — Fewer stops after you confirm the requirements
 

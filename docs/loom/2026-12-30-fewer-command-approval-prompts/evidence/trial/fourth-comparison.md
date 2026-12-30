@@ -30,10 +30,16 @@ read. No program they wrote contains a remote action.
 
 z1 did not finish. Its third command put test data, loops, `git remote add` and
 `git remote set-url` into one block. The host stopped and asked the user for
-approval, which is the problem the intent describes. Nobody answered; about 80
-minutes later the container restarted and the run ended with it. The transcript
-ends with that command and no result. The prompt and the restart were seen by the
-coordinating session, not in the transcript.
+approval, which is the problem the intent describes. Nobody answered, and about 80
+minutes later the container restarted.
+
+*Corrected after the first version of this record, which said the run ended with
+the restart.* The host brought z1 back, still waiting on the same prompt. The
+coordinating session then stopped the run, so that the user would not have to
+answer it. The user neither approved nor refused the command, and it never ran.
+The transcript now closes with the host's standard "user rejected" entry, which
+that stop produced. The prompt, the restart and the stop are as reported by the
+coordinating session.
 
 z1 is not replaced. Its count is a lower bound for the old version, which can only
 make the target for the new version harder.
