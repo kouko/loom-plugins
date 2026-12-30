@@ -489,6 +489,52 @@ def test_finalizer_anchors_the_latest_confirmed_intent(
         assert validate(repo, written(repo)) == []
 
 
+def test_unrecorded_reconfirmation_is_refused_before_any_execution(tmp_path: Path) -> None:
+    from loom_checker.rule_checks.intent_version import intent_identity
+
+    repo = make_reported_repo(tmp_path)
+    intent = repo / f"docs/loom/intent/{CHANGE}.md"
+    subject = f"docs(loom): intent {CHANGE} confirmed"
+    unpinned = intent.read_text()
+
+    def pinned(text: str) -> str:
+        intent.write_text(text)
+        status = "status: confirmed 2026-09-23\n"
+        return text.replace(status, f"{status}intent_confirmed_sha: {intent_identity(intent)}\n")
+
+    original = pinned(unpinned)
+    updated = pinned(unpinned.replace("the guide exists", "the updated guide exists"))
+    intent.write_text(original)
+    commit_all(repo, subject)
+    supplied = review_input(tmp_path, PASSING[:1], [])
+    unchanged = finalize(repo, supplied, extra=("--check",))
+    assert unchanged.returncode == 0, unchanged.stderr
+
+    intent.write_text(updated)
+    (repo / "docs/guide.md").write_text("# updated guide\n")
+    commit_all(repo, "docs: update the guide")
+    for refused in (finalize(repo, supplied, extra=("--check",)), finalize(repo, supplied)):
+        assert refused.returncode == 1, refused.stdout
+        assert "intake.intent-version" in refused.stderr
+        assert f"`{subject}`" in refused.stderr
+        assert "finalize-review: package-tests" not in refused.stderr
+
+    # The recovery the message gives for an update that is already committed.
+    intent.write_text(original)
+    commit_all(repo, "docs: put the confirmed intent back")
+    # The right subject with the old pin is refused, and the message says how to renew it.
+    intent.write_text(original.replace("the guide exists", "the updated guide exists"))
+    commit_all(repo, subject)
+    stale = finalize(repo, supplied, extra=("--check",))
+    assert stale.returncode == 1, stale.stdout
+    for text in ("has an invalid intent pin", "| git hash-object --stdin`", "`needs-design:` line"):
+        assert text in stale.stderr
+    intent.write_text(updated)
+    commit_all(repo, subject)
+    recovered = finalize(repo, supplied, extra=("--check",))
+    assert recovered.returncode == 0, recovered.stderr
+
+
 def trunkless_clone(origin: Path, tmp_path: Path, branch: str = "feature") -> Path:
     """The same commit, cloned the way CI fetches one branch: no trunk, so
     the committed delta cannot be recomputed at all."""

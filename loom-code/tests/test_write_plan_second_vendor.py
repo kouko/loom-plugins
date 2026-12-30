@@ -152,3 +152,16 @@ def test_policy_defaults_and_launcher():
                    "`${CLAUDE_PLUGIN_ROOT}/contract/templates/`", "missing file")
     assert ('"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair '
             '--script second_vendor_policy.py') in policy
+
+
+def test_unusable_default_blocks_planning_until_corrected() -> None:
+    step = " ".join(_section(SKILL.read_text(encoding="utf-8"), "## Step 2 — Standing documents").split())
+    blocks = ("Two outcomes do block", "`standing.product-principles-reject`",
+              "`standing.second-vendor-valid`")
+    assert affirms(step, *blocks)
+    assert affirms(step, "stop and correct", "`docs/loom/KICKOFF-DEFAULTS.md`",
+                   "a value the message lists", "re-run until")
+    assert affirms(step, "ask the user", "which one", "unclear")
+    altered = step.replace("Two outcomes do block", "Two outcomes do not block", 1)
+    assert altered != step
+    assert not affirms(altered, "Two outcomes", *blocks[1:])
