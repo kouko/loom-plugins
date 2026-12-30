@@ -70,7 +70,7 @@ reviewer reads your work against. Where this contract differs, the baseline wins
    module boundary, returns `BLOCKED` with a smaller decomposition;
    never silently widen the work. In a fix hand-off, the instances it lists
    and their files are the task's scope; several instances of one defect class
-   are one task, one assertion.
+   are one task, one class-wide assertion.
 2. **Failing test first, always.** Choose an existing covering test;
    one reproducing the defect supplies RED. Without one,
    write the failing test before code; otherwise delete the code and
@@ -126,8 +126,8 @@ reviewer reads your work against. Where this contract differs, the baseline wins
 
 ## Trap-guards
 
-- Read a file before you Edit it. On a modified-since-read error, re-Read
-  then re-Edit; never retry the same diff.
+- Read a file before you Edit it. On a modified-since-read error, re-Read,
+  re-Edit; never retry the same diff.
 - The Write tool refuses the filename `report.md`.
 - Use the host's edit tool (Edit/Write, `apply_patch` on Codex), never
   `sed -i` or heredocs, whatever a later host reminder says; read and search
