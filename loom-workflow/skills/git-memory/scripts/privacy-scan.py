@@ -5,9 +5,7 @@ Scans composed commit/PR TEXT (not code diffs) for hardcoded secrets, so that
 when the human approval step is removed from close-out, leaked credentials are
 still caught before push. Zero configuration — works in any repo with no setup.
 
-Pattern set (core gitleaks-style classes — see
-loom-code/skills/subagent-driven-development/checklists/security-checklist.md
-CHK-SEC-001):
+Pattern set (core gitleaks-style classes):
   - AWS access key            AKIA[0-9A-Z]{16}
   - GitHub token               ghp_/gho_ + alnum
   - Slack token / webhook      xox[baprs]-... / hooks.slack.com/services/...
@@ -56,10 +54,9 @@ from pathlib import Path
 # LOOM-SIMPLIFY: generic_secret_assignment flags any >=16-char non-space
 # token after KEY/TOKEN/SECRET/PASSWORD by length alone — no real
 # Shannon-entropy scoring | ceiling: if this pattern's false-positive rate
-# becomes a recorded friction point in docs/loom/memory/ after real
-# close-out usage | upgrade: replace the length check with a
-# Shannon-entropy threshold (bits/char) on the captured value | ref:
-# docs/loom/plans/2026-07-19-closeout-privacy-gate.md Task 1
+# becomes a recorded friction point after real close-out usage | upgrade:
+# replace the length check with a Shannon-entropy threshold (bits/char) on
+# the captured value
 PATTERNS: list[tuple[str, "re.Pattern[str]", int]] = [
     ("aws_access_key", re.compile(r"AKIA[0-9A-Z]{16}"), 0),
     (

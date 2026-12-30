@@ -7,8 +7,14 @@ retained in active task context only; there is no committed dispatch ledger.
 
 The assertion covers the whole ``agents/`` directory rather than a hand list,
 so a new contract cannot silently bypass dispatch-time resolution.
+
+The role bodies are also checked for a defined plugin root and for which roles
+carry the edit-tool rule.
 """
+import re
 from pathlib import Path
+
+import pytest
 
 AGENTS_DIR = Path(__file__).resolve().parent.parent / "agents"
 
@@ -41,3 +47,46 @@ def test_module_contract_rejects_retired_dispatch_ledger_wording():
         text = path.read_text(encoding="utf-8").lower()
         assert "review.json" not in text, path
         assert "dispatch[]" not in text, path
+
+
+# A plugin file cited by one of the prefixes a role may use.
+PLUGIN_CITATION = re.compile(r"(?<![\w/.<>-])(loom-code|contract|scripts|\.\.)/\w")
+
+
+def _undefined_citations(text):
+    """Cited prefixes that no earlier plugin-root paragraph maps."""
+    root = text.find("${CLAUDE_PLUGIN_ROOT}")
+    start = text.rfind("\n\n", 0, root) if root >= 0 else len(text)
+    definition = text[start:text.find("\n\n", root)] if root >= 0 else ""
+    return [
+        match.group() for match in PLUGIN_CITATION.finditer(text)
+        if match.start() < start or f"`{match.group(1)}/<rest>`" not in definition
+    ]
+
+
+@pytest.mark.parametrize("path", sorted(AGENTS_DIR.glob("*.md")), ids=lambda p: p.stem)
+def test_each_role_defines_the_plugin_root_before_citing_plugin_files(path):
+    assert _undefined_citations(path.read_text(encoding="utf-8")) == []
+
+
+def test_a_citation_without_an_earlier_root_definition_is_reported():
+    definition = "\n\n`contract/<rest>` is under `${CLAUDE_PLUGIN_ROOT}`.\n\n"
+    citation = "Read `contract/manifest.yaml`."
+    assert _undefined_citations(definition + citation) == []
+    assert _undefined_citations(citation) == ["contract/m"]
+    assert _undefined_citations(citation + definition) == ["contract/m"]
+    assert _undefined_citations(definition + "Run `scripts/x.py`.") == ["scripts/x"]
+
+
+def test_only_the_three_writing_roles_carry_the_edit_tool_rule():
+    rule = re.compile(
+        r"the host's edit tool \(Edit/Write, `apply_patch` on Codex\),? (?:-- )?never "
+        r"`sed -i` or heredocs, (?:overriding any|whatever a) later host reminder"
+        r"(?: says)?; read and search freely"
+    )
+    bodies = {
+        path.stem: " ".join(path.read_text(encoding="utf-8").split())
+        for path in AGENTS_DIR.glob("*.md")
+    }
+    assert {role for role, body in bodies.items() if rule.search(body)} == set(ROLES) - {"reviewer"}
+    assert "Only read and search. Change no file" in bodies["reviewer"]

@@ -1,6 +1,6 @@
 [
   {"query": "I've burned through a lot of loom-code PRs lately — what can I learn from the JSONL logs about which skills missed-trigger?", "should_trigger": true},
-  {"query": "Mine my Claude Code session logs to find friction patterns in skill brief-before-asking and propose SKILL.md edits", "should_trigger": true},
+  {"query": "Mine my Claude Code session logs to find friction patterns in skill whats-next and propose SKILL.md edits", "should_trigger": true},
   {"query": "Distill MEMORY.md friction memos into concrete SKILL.md edit proposals for loom-workflow skills", "should_trigger": true},
   {"query": "Analyze ~/.claude/projects/ JSONL transcripts to figure out which loom-workflow skills need iteration this week", "should_trigger": true},
   {"query": "技能ログから知見を蒸留して既存 SKILL.md の description / body 改善提案を出してほしい", "should_trigger": true},

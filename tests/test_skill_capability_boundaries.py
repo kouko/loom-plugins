@@ -132,9 +132,9 @@ def _check_links(skill):
                 continue
             if source.parent.name == "references" and ref == "../../external-review/SKILL.md":
                 continue
-            if ref in {"contract/manifest.yaml", "loom-code/contract/manifest.yaml",
+            if ref in {"contract/manifest.yaml", "<loom-code>/contract/manifest.yaml",
                        "<loom-code>/scripts/loom_checker/probes.py"}:
-                path = ref.removeprefix("loom-code/").removeprefix("<loom-code>/")
+                path = ref.removeprefix("<loom-code>/")
                 assert (ROOT / "loom-code" / path).is_file(), (source, ref)
                 continue
             # Host agent contracts and plugin executables are infrastructure.

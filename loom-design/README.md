@@ -10,7 +10,7 @@ Skill guides open in English unless a matching translation is available.
 > never grades. Every verdict on what it produces is rendered by
 > `loom-code:closing-review`, by an agent that did not write the draft.
 
-**Version**: 2.43.0 — 7 skills + 1 optional router. See
+**Version**: 2.43.1 — 7 skills + 1 optional router. See
 [CHANGELOG.md](CHANGELOG.md) for releases.
 **Languages**: [English](README.md) | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 **Repository**: [kouko/loom-plugins](https://github.com/kouko/loom-plugins)
@@ -84,7 +84,7 @@ own yes.
 
 ## What the user is asked
 
-A change asks its user three things. loom-design owns the first two:
+A change has three planned decision points. loom-design owns the first two:
 
 1. **① Is this what you want?** — at `capture-intent`: the restated intent,
    with any choice that is expensive to undo phrased as its consequence —
@@ -96,6 +96,13 @@ A change asks its user three things. loom-design owns the first two:
    recorded as `confirmed-behavior:`.
 3. **③ Did it work?** — at the end of the flow in `loom-code`, through the
    report showing how each Acceptance line was tried.
+
+Outside them, the user is asked only when a choice that changes the result they
+want, visible behaviour or a confirmed requirement is still open, or new facts
+would replace such a choice, even one confirmed earlier; when an action needs
+authorization they have not given, including to weaken a safeguard; or when the
+current station's procedure says to ask. Questions describe consequences, never
+code.
 
 Nothing about task splitting, review mechanics or verification is put to
 the user.

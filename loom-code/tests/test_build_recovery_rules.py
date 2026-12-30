@@ -68,7 +68,7 @@ STATION_REFERENCE = re.compile(
 # restatement scan; anything else inside backticks is still read as prose,
 # because a mapping hidden in backticks is still a second copy of it.
 LEGITIMATE_CITATIONS = [
-    "loom-code/contract/manifest.yaml",
+    "<loom-code>/contract/manifest.yaml",
     "stations[].produces",
     "actions[].owner",
     "charter.signoff",
@@ -143,7 +143,7 @@ def test_RL_02_no_second_copy_of_the_artifact_station_mapping():
     naming a station, by artifact nouns alone, or hidden in a code span."""
     passage = _recovery_passage()
 
-    for citation in ("loom-code/contract/manifest.yaml", "stations[].produces", "actions[].owner"):
+    for citation in ("<loom-code>/contract/manifest.yaml", "stations[].produces", "actions[].owner"):
         if citation not in passage:
             print(f"RL-02 FAIL: recovery passage does not cite {citation}")
             sys.exit(1)
@@ -174,7 +174,7 @@ def test_RL_12_the_pointer_is_not_a_second_copy_of_the_rule():
         "distinct antecedent",
         "re-run, never re-dispatched",
         "runs the integration procedure from step 1",
-        "loom-code/contract/manifest.yaml",
+        "<loom-code>/contract/manifest.yaml",
         "stations[].produces",
         "actions[].owner",
     ]

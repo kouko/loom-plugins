@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -148,9 +149,11 @@ def test_injects_authorized_same_turn_continuation_before_decision_points(empty_
         "action in the same turn. Acknowledging the request or describing future work is not completion."
     )
     assert context.count(paragraph) == 1
-    assert paragraph + "\n\nYou ask the user exactly three times." in context
+    assert paragraph + "\n\nThere are three planned decision points, numbered below." in context
 
 
+# A1 positive: hook_names_three_points_and_ask_cases; negative: hook_has_no_exact_count
+# A2 positive: changed_premise_reopens_confirmed_choice; boundary: other_choices_stay_agent_decided
 def test_states_the_three_decision_points_in_plain_words(empty_repo):
     context = _context(_run(empty_repo))
     for marker in ("①", "②", "③"):
@@ -158,6 +161,21 @@ def test_states_the_three_decision_points_in_plain_words(empty_repo):
     # plain-language content, not mechanism names
     assert "this is what I want" in context
     assert "product" in context  # ② is product-only
+    outside = "Outside them, ask the user only when"
+    pins = [
+        ("There are", "three planned decision points"),
+        (outside, "a choice that changes the outcome they want, visible behaviour or a confirmed requirement is still open"),
+        (outside, "new facts would replace such a choice already made, even one they confirmed earlier"),
+        ("an action needs", "authorization you lack, including to weaken a safeguard"),
+        ("the station you are in", "tells you to ask"),
+        ("Decide everything else yourself", "record the reason as agent-decided"),
+    ]
+    for pin in pins:
+        sample = " ".join(pin) + "."
+        assert affirms(sample, *pin)
+        assert not affirms(f"Never assume {sample}", *pin)
+        assert affirms(context, *pin), pin
+    assert not re.search(r"\b(?:exactly|only|at most) three\b|\bthree times\b", context)
 
 
 # A1 positive: startup_names_the_merge_request

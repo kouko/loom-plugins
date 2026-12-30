@@ -1,7 +1,7 @@
 """test_report.py — tests for report.py (Stage 5c advisory dispatch-payload generator).
 
 v0.5 architecture: report.py emits a JSON dispatch payload to stdout; the
-Claude Code orchestrator dispatches the Sonnet 4.6 advisory-analyst
+Claude Code orchestrator dispatches the Sonnet 5.6 advisory-analyst
 subagent and writes the returned markdown to ``output_path``. All
 heuristic clustering + rendering moved out of report.py into the
 subagent prompt (see ``agents/prompt-advisory-analyst.md``).
@@ -140,7 +140,7 @@ def test_build_dispatch_payload_emits_correct_schema() -> None:
     assert set(payload.keys()) == {"dispatch_payload", "output_path"}
     dp = payload["dispatch_payload"]
     assert dp["prompt_path"] == "agents/prompt-advisory-analyst.md"
-    assert dp["model"] == "claude-sonnet-4-6"
+    assert dp["model"] == "claude-sonnet-5-6"
     assert set(dp["input"].keys()) == {"merged_data", "lang", "date_str", "skill_dir"}
     assert dp["input"]["lang"] == "zh-TW"
     assert dp["input"]["date_str"] == "2026-05-27"
@@ -178,7 +178,7 @@ def test_main_emits_dispatch_payload_to_stdout(
     captured = capsys.readouterr()
     parsed = json.loads(captured.out)
     assert parsed["output_path"] == str(out_path)
-    assert parsed["dispatch_payload"]["model"] == "claude-sonnet-4-6"
+    assert parsed["dispatch_payload"]["model"] == "claude-sonnet-5-6"
     assert parsed["dispatch_payload"]["prompt_path"] == "agents/prompt-advisory-analyst.md"
     assert parsed["dispatch_payload"]["input"]["lang"] == "zh-TW"
     assert parsed["dispatch_payload"]["input"]["date_str"] == "2026-05-27"

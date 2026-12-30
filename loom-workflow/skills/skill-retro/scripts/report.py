@@ -2,7 +2,7 @@
 
 Reads ``merged.json`` (Stage 4 output from ``main.py``) and emits a JSON
 dispatch payload to stdout that the Claude Code orchestrator consumes to
-dispatch a Sonnet 4.6 advisory-analyst subagent
+dispatch an advisory-analyst subagent on the current Sonnet
 (``agents/prompt-advisory-analyst.md``).
 
 Pipeline position: Stage 5c (post-propose.py, review-only).
@@ -10,7 +10,7 @@ Input: merged.json produced by ``main.py`` Stage 4 cluster step.
 Output (stdout JSON payload): ``{dispatch_payload, output_path}`` —
 
 - ``dispatch_payload.prompt_path``: relative path to the analyst prompt.
-- ``dispatch_payload.model``: ``claude-sonnet-4-6`` (parity with main.py
+- ``dispatch_payload.model``: ``claude-sonnet-5-6`` (parity with main.py
   Stage 3 per-trajectory subagent — 1M context, semantic clustering
   capable).
 - ``dispatch_payload.input``: ``{merged_data, lang, date_str, skill_dir}`` fed to
@@ -43,11 +43,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
-# Subagent model for v0.5 advisory-analyst dispatch.  Parity with main.py:63
-# (Stage 3 per-trajectory subagent also runs on Sonnet 4.6 1M-context).  The
-# Claude Code orchestrator dispatches this prompt; report.py only emits the
-# dispatch-payload JSON to stdout, no LLM call inside this script.
-SUBAGENT_MODEL_ID = "claude-sonnet-4-6"
+# Subagent model for advisory-analyst dispatch; same as SUBAGENT_MODEL_ID in
+# main.py, which the Stage 3 per-trajectory subagents run on.  The Claude Code
+# orchestrator dispatches this prompt; report.py only emits the dispatch-payload
+# JSON to stdout, no LLM call inside this script.
+SUBAGENT_MODEL_ID = "claude-sonnet-5-6"
 
 # Absolute skill-retro skill folder (holds SKILL.md); the analyst
 # substitutes it for `<skill-dir>` in report command lines.
@@ -82,14 +82,14 @@ def build_dispatch_payload(
     date_str: str,
     output_path: Path | str,
 ) -> dict[str, object]:
-    """Construct the orchestrator-consumable JSON payload for Sonnet 4.6 advisory dispatch.
+    """Construct the orchestrator-consumable JSON payload for advisory dispatch.
 
     Returns the dict the Claude Code orchestrator reads from this script's
-    stdout.  The orchestrator dispatches ``prompt_path`` (Sonnet 4.6) with
+    stdout.  The orchestrator dispatches ``prompt_path`` with
     ``input`` and writes the returned markdown to ``output_path``.
 
     Pure function — no I/O, no side effects.  Pattern parity with
-    ``main.py`` Stage 3 dispatch payloads (see ``main.py:312-334``).
+    ``main.py`` Stage 3 dispatch payloads (see ``_build_subagent_entries``).
     """
     return {
         "dispatch_payload": {
@@ -117,7 +117,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="report",
         description=(
             "Stage 5c: read skill-retro Stage 4 merged.json and emit a "
-            "dispatch payload for the Sonnet 4.6 advisory-analyst subagent."
+            "dispatch payload for the advisory-analyst subagent."
         ),
     )
     parser.add_argument(
