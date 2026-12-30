@@ -25,7 +25,8 @@ from loom_checker.command_handlers.finalize import cmd_finalize_review
 from loom_checker.intent_state import intent_delivery_state
 from loom_checker.verification import verification_status
 from test_selection_finalize import (
-    CHANGE, CHECKER, PASSING, commit_all, finalize, git, make_reported_repo, review_input, written,
+    CHANGE, CHECKER, PASSING, commit_all, finalize, git, make_reported_repo, review_input,
+    reviewed_input, written,
 )
 
 RECORD = f"docs/loom/{CHANGE}/attestation.json"
@@ -181,6 +182,20 @@ def test_unchanged_content_after_a_trunk_update(reviewed: Path, copy, files, mer
                 for name, text in files.items()}, *merge)
 
     assert verification_status(repo, CHANGE) == status
+
+
+def test_finalize_undone_trunk_stays_stale(reviewed: Path, copy, tmp_path: Path) -> None:
+    """Verdicts given before the merge cannot renew the record of a head that undid the trunk."""
+    repo = copy(reviewed)
+    source = reviewed_input(repo, review_input(tmp_path, PASSING, [{"no_program": "guide only"}]))
+    sync(repo, TRUNK, "-s", "ours")
+    assert verification_status(repo, CHANGE).startswith("stale (the trunk changed")
+
+    checker(repo, "finalize-review", CHANGE, "--input", str(source))
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "--allow-empty", "-m", "record again")
+
+    assert verification_status(repo, CHANGE).startswith("stale (the trunk changed")
 
 
 # A2 negative: suite-failure-no-record
