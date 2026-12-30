@@ -15,7 +15,7 @@ is the whole record. Their version numbers never continued here —
 ## [2.44.0] — 2026-12-30 — Confirmations use the question tool
 
 - `capture-intent` and `write-spec`: confirming the intent and the product spec, and any choice left open in that message, now uses the host's question tool when it is available. The question itself states what is being decided and what yes leads to.
-- `write-spec` asks the agent to send its whole message as text before the question, because the question tool shows only the question. The agent may still ask without that message first, for example when you tell it to ask right away, so the question itself names each operation with what you will see, its error cases included.
+- `write-spec` asks the agent to send its whole message as text before the question, because the question tool shows only the question. The agent may still ask without that message first, so the question itself names each operation with what you will see, its error cases included.
 - When the tool is not available, the message ends with the question as before.
 
 ## [2.43.0] — 2026-12-30 — You confirm which items are all checked and how many are sampled
