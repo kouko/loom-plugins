@@ -151,7 +151,12 @@ def test_land_close_out_merges_when_recorded_facts_pass(
           ("prose-returning", "\nPress d → deletes, back to UI-1", "Press d → deletes, back to UI-1"),
           ("prose-double-arrow", "\nPress d ⇒ deletes", "Press d ⇒ deletes"),
           ("indented-block", "\nDeleting:\n\n    press d → deletes", "press d → deletes"),
-          ("other-id-caption", "\nUnlike UI-1, deleting:\n```\nlist --> trash\n```", "list --> trash"))],
+          ("other-id-caption", "\nUnlike UI-1, deleting:\n```\nlist --> trash\n```", "list --> trash"),
+          ("indented-after-rule", "\n---\n\n    press d → deletes", "press d → deletes"))],
+    # A fence opened on a list item's own line closes there and hides no later section.
+    pytest.param(change(verdicts=("works",), spec="\n## Current state\n- ```sh\n  tool\n  ```\n\n"
+                                                  "## UI flows\n- press d → deletes"),
+                 "the spec defines a UI flow", ASK_NEXT, id="ui-flow-after-item-fence"),
     # A quoted `## ` line inside a fence does not end the section, so UI-3 owes a row.
     pytest.param(change(verdicts=("works",), flows=("works", "works"),
                         spec=f"{LISTED}\n\n```markdown\n## Notes\n```\n\n- UI-3 — press d → deletes"),
