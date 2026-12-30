@@ -268,3 +268,18 @@ Focused tests (`uv run --isolated --no-project --with-requirements requirements-
   - Reported, not counted: the intent's file list also has "related existing tests". Two of the tests this branch changes still cite concept-model: test_session_start_words.py:9 (with plan and requirement numbers at lines 2-3) and loom-design's test_capture_intent_contract.py:55. The row names instructions and programs, not tests. The first is unchanged from main (73dcfbfc). Earlier runs did not mention these.
 - 7: carried over from 5118861f (re-tested earlier today) - none of the four passages is in the fix diff.
 - 8: carried over from 5118861f (re-tested earlier today) - none of the three rules is in the fix diff.
+
+## Re-run of row 3 on 2026-12-30, at 8ac27da5
+
+8ac27da5 adds only the report, evidence and attestation to 878cafc1; the
+functional content is the same. Run on the user's Mac, where Claude Code is
+signed in, by a separate session that had not worked on the change.
+
+- 3: re-tested - works (Claude Code only).
+  - Host: Claude Code 2.1.358, model claude-sonnet-5-6, one run per role, no repeats.
+  - Project: a new git repository holding only README.md and calc.py, started with `claude -p --plugin-dir <clone>/loom-code`. Edit, Write and NotebookEdit were denied.
+  - Each init event lists loom-code 3.142.0 from the clone as the only loom-code loaded. The recorded Agent calls show the named role and the prompt unchanged, with no path in it.
+  - All four roles stated the same root, `<clone>/loom-code`, which is correct.
+  - Opened with the Read tool, all under that root: implementer `contract/manifest.yaml`; adversary `contract/manifest.yaml` and `skills/build/references/adversarial.md`; reviewer `contract/manifest.yaml`, `skills/closing-review/references/lenses.md`, `skills/closing-review/references/probe-evidence.md` and `scripts/loom_checker/xcresult.py`; acceptance-tester `skills/closing-review/references/acceptance-test-report.md`. Judged from the recorded tool calls, not from the roles' statements.
+  - The implementer's first combined shell command was refused by the permission check; it then opened the file with Read.
+  - Codex, OpenCode and Antigravity remain untested.
