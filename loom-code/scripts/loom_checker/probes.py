@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Iterable
 from repo_files import repository_files
 import ast
+import contextlib
 import importlib.util
 import json
 import os
@@ -24,6 +25,7 @@ import shlex
 import signal
 import subprocess
 import tempfile
+import time
 import tomllib
 
 
@@ -771,7 +773,7 @@ def run_test_command(
 
     # In a session of its own, the command no longer gets the signals sent to
     # this process's group. One the caller ignores (nohup) stays ignored.
-    caught = [number for number in (signal.SIGTERM, signal.SIGHUP)
+    caught = [number for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
               if signal.getsignal(number) == signal.SIG_DFL]
     try:
         for number in caught:
@@ -792,23 +794,30 @@ def run_test_command(
 
 
 def _stop_group(process: subprocess.Popen) -> None:
-    """SIGTERM to the process group, then SIGKILL once its output has ended or
-    the grace is over. Nothing is read after that: a process outside the group
-    may hold the pipe open."""
+    """SIGTERM to the process group, then SIGKILL once its output has ended and
+    the group is empty, or the grace is over. Nothing is read after that: a
+    process outside the group may hold the pipe open."""
+    deadline = time.monotonic() + STOP_GRACE_SECONDS
     _signal_group(process, signal.SIGTERM)
     try:
-        process.communicate(timeout=STOP_GRACE_SECONDS)
-    except (subprocess.TimeoutExpired, ValueError):
-        pass  # ValueError: the output is not valid text.
+        # ValueError: the output is not valid text.
+        with contextlib.suppress(subprocess.TimeoutExpired, ValueError):
+            process.communicate(timeout=STOP_GRACE_SECONDS)
+        # The command itself is reaped by now, but what it started may still be
+        # cleaning up. Signal 0 only asks whether the group has a member.
+        while time.monotonic() < deadline and _signal_group(process, 0):
+            time.sleep(0.05)
     finally:
         _signal_group(process, signal.SIGKILL)
 
 
-def _signal_group(process: subprocess.Popen, number: int) -> None:
+def _signal_group(process: subprocess.Popen, number: int) -> bool:
+    """Whether the process group had a member to signal."""
     try:
         os.killpg(process.pid, number)
     except (ProcessLookupError, PermissionError):
-        pass  # Nothing is left; macOS reports a group of zombies as EPERM.
+        return False  # Nothing is left; macOS reports a group of zombies as EPERM.
+    return True
 
 
 def timed_out_message(command: str, seconds: float) -> str:
