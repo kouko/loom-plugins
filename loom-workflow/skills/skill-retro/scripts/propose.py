@@ -65,9 +65,8 @@ def normalize_memory_item(raw: dict) -> dict:
     mechanism = str(raw.get("failure_mechanism", "")).strip()
     if surface == "skill-instructions" and not section_anchor:
         raise ValueError(
-            "Memory Item missing required 'section_anchor' — v0.2 promoted "
-            "this field to mandatory (Finding #4: dogfood showed v0.1's "
-            "'Examples' default silently misfired on real SKILL.md files). "
+            "Memory Item missing required 'section_anchor': name a real "
+            "heading in the target SKILL.md. "
             f"Got raw item: {raw!r}"
         )
     if surface == "plugin-integration":
@@ -120,10 +119,10 @@ def extract_memory_items(
     return one flat list with each item normalized + tagged with its source
     session id (for traceability in rendered output).
 
-    When ``target_skill_path`` is provided (v2.7.1 hotfix), entries whose
+    When ``target_skill_path`` is provided, entries whose
     ``target_skill_path`` does NOT match are skipped — necessary when
     merged.json carries items for multiple target skills in one run (e.g.
-    skill-retro targeted both writing-plans AND brainstorming).
+    skill-retro targeted both write-plan AND build).
     Without this filter, items intended for skill A leak into skill B's
     proposal. ``None`` default preserves backward-compat (legacy callers
     that pre-filter merged.json themselves are unaffected). An entry with an
@@ -454,7 +453,7 @@ def _render_v02_item(item: dict) -> list[str]:
         "",
         f"**Target section**: §{item['section_anchor']}",
         f"**Kind**: {item['kind']}",
-        "**Deferred to v0.2**: requires new reference file (per Q4 — v0.1 is SKILL.md only).",
+        "**Deferred to v0.2**: requires new reference file (this proposal covers SKILL.md only).",
         "",
         item["content"],
     ]
@@ -571,7 +570,7 @@ def render_proposals_markdown(
     promoted, pending = cluster_memory_items(clusterable, min_n=2)
     main, v02 = partition_by_v02_marker(promoted)
 
-    # v0.2 Finding #4: items whose section_anchor doesn't match a real
+    # Items whose section_anchor doesn't match a real
     # heading in the target SKILL.md route to a third bucket instead of
     # silently producing dead-anchor proposals.
     skill_headings = extract_skill_md_headings(target_skill_md_content)
@@ -689,8 +688,8 @@ def render_proposals_markdown(
     parts.append("")
     if v02:
         parts.append(
-            "_These proposals require new reference files; per Q4 of the v0.1 "
-            "brief, defer them to a future iteration._"
+            "_These proposals require new reference files; defer them "
+            "to a future iteration._"
         )
         parts.append("")
         for item in v02:

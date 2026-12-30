@@ -28,7 +28,7 @@ Build enters the end-of-Build checks on absence as well as after a fix: when
 Build is entered with every planned task already committed and an item Build
 owes is absent, it runs the integration procedure from step 1 to produce that item. Absence
 is a distinct antecedent from a failing check; an item that exists and fails is
-a failure and is fixed under §2. Read `loom-code/contract/manifest.yaml`
+a failure and is fixed under §2. Read `<loom-code>/contract/manifest.yaml`
 (`stations[].produces` and `actions[].owner`) to decide whether an absent item
 is Build's to produce; this file keeps no second copy of that mapping. This
 lookup covers only an item this rule names: the adversarial programs, the

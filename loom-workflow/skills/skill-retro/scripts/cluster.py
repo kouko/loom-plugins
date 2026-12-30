@@ -14,9 +14,9 @@ Design notes
 - Pure function: no I/O; input dicts are not mutated (copies built as needed).
 - Stdlib-only: no embeddings, no third-party deps.
 
-Locked decision Q-v0.3-1 = A (Filter):
+Filtering:
     N=1 items go to pending (not silently dropped) so the §Cross-session
-    evidence pending bucket renderer (Task 2) can surface them.
+    evidence pending bucket renderer can surface them.
 """
 
 import copy

@@ -1,14 +1,14 @@
-"""friction_signals.py — four Q5-default friction detectors over Event[].
+"""friction_signals.py — four friction detectors over Event[].
 
-Pattern provenance (ported, not vendored, from /tmp/loom-code-mine.py
-demo run on ~/.claude/projects/ 2026-05-22):
+Pattern provenance (from a demo mining run on
+~/.claude/projects/, 2026-05-22):
 
 - **Pattern 1** (interrupt-after-brainstorm): 25% of mined `[Request
   interrupted by user]` events fired within 10 min of a brainstorming
   Skill invocation. `detect_interrupt_after_brainstorm` emits one Signal
   per (brainstorming, interrupt) pair with `Δt ≤ window_sec`.
 - **Pattern 3** (NEEDS_REVISION streak per session): 7/10 explicit
-  re-dispatch prompts targeted code-reviewer. `detect_needs_revision_streak`
+  re-dispatch prompts targeted a reviewer. `detect_needs_revision_streak`
   emits one Signal per session whose NEEDS_REVISION text-match count
   meets or exceeds `threshold`.
 - **Pattern 3 symmetric** (RE-DISPATCH FIX concentration):
@@ -19,7 +19,7 @@ demo run on ~/.claude/projects/ 2026-05-22):
   emits one Signal per event whose forward window of `proximity_events`
   contains ≥2 tool errors (inclusive of the anchor).
 
-Q5 thresholds (baked from the same demo run; see plan Part 1 §Task 4):
+Thresholds (baked from the same demo run):
 
     BAKED_THRESHOLDS = {
         "interrupt_window_sec": 600,
@@ -29,11 +29,9 @@ Q5 thresholds (baked from the same demo run; see plan Part 1 §Task 4):
     }
 
 `load_thresholds(override_path)` reads a JSON override file (NOT YAML —
-stdlib-lean per plan-time Decision 1) and merges its keys over the baked
+stdlib-lean) and merges its keys over the baked
 defaults; unknown keys survive but emit a `warnings.warn` so the operator
 sees the typo.
-
-Per Plan Part 1 §Task 4.
 """
 
 from __future__ import annotations
@@ -48,7 +46,7 @@ from pathlib import Path
 from event import Event
 
 # ---------------------------------------------------------------------------
-# Baked Q5 thresholds (plan T4 §Q5 verbatim).
+# Baked thresholds.
 # ---------------------------------------------------------------------------
 
 BAKED_THRESHOLDS: dict[str, int] = {
@@ -61,6 +59,7 @@ BAKED_THRESHOLDS: dict[str, int] = {
 # Skill names that count as "brainstorming" for Pattern 1. Accept both
 # bare and plugin-qualified forms because ingest.py preserves whichever
 # shape Claude Code emitted (Skill tool_use input.skill verbatim).
+# The skills are retired; the names stay because old session logs hold them.
 _BRAINSTORMING_SKILLS = frozenset(
     {
         "brainstorming",
@@ -349,7 +348,7 @@ def load_thresholds(override_path: Path | None) -> dict[str, int]:
             fresh copy of ``BAKED_THRESHOLDS`` (mutating the result must
             never affect the module constant).
 
-    JSON-only (NOT YAML) per plan-time Decision 1 — stdlib-lean, zero
+    JSON-only (NOT YAML) — stdlib-lean, zero
     third-party deps.
 
     Unknown keys in the override file are kept in the returned dict but

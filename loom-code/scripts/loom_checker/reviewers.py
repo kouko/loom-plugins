@@ -24,7 +24,14 @@ import yaml
 _LOW_RISK_DOC_EXTENSIONS = frozenset({".md", ".mdx", ".rst", ".txt"})
 _VENDOR_NAMES = {"anthropic": {"anthropic", "claude"},
                  "openai": {"openai", "codex"}, "google": {"google", "gemini"}}
-_FAMILY_BY_NAME = {name: family for family, names in _VENDOR_NAMES.items() for name in names}
+# `agy` selects Google but is no vendor: that CLI also runs other families'
+# models, so a verdict must state its model's own vendor.
+_FAMILY_BY_NAME = {"agy": "google"} | {
+    name: family for family, names in _VENDOR_NAMES.items() for name in names}
+_KICKOFF_DEFAULTS = "docs/loom/KICKOFF-DEFAULTS.md"
+_SECOND_VENDOR = re.compile(r"-[ \t]+second-vendor[ \t]*:")
+# Where the value ends: at its reason, its date or a trailing `# comment`.
+_SECOND_VENDOR_END = re.compile(r"\s+(?:—|(?:–|--?|#)(?:\s|$)|\(\d{4}-\d{2}-\d{2}\))")
 _DOC_DIMENSIONS = frozenset({
     "omission", "ambiguity", "inconsistency", "incorrect-fact",
     "missing-population", "deletion-first",
@@ -203,15 +210,45 @@ def _review_yaml_failure(parsed: object, verdict: dict) -> str | None:
     return None
 
 
+def default_outside_family(defaults: str) -> str | None:
+    """The outside family that KICKOFF-DEFAULTS.md text fixes for every
+    change; None when `second-vendor` is absent, `suggest` or `ask`. Any other
+    unusable value raises `UsageError` instead of reading no selection.
+
+    Every unindented `second-vendor` bullet is a setting, and the first that
+    names a reviewer governs; an indented one is an example or part of another
+    bullet."""
+    families = []
+    for line in _body_sections(defaults, strip_comments=True)[1]:
+        setting = _SECOND_VENDOR.match(line)
+        if setting is None:
+            continue
+        value = _SECOND_VENDOR_END.split(line[setting.end():], maxsplit=1)[0].strip()
+        if value == "none":
+            raise UsageError(
+                f"`second-vendor: none` in {_KICKOFF_DEFAULTS} was removed; replace it with "
+                "`second-vendor: suggest` for non-blocking, opt-in behavior.")
+        if value in _FAMILY_BY_NAME:
+            families.append(_FAMILY_BY_NAME[value])
+        elif value not in ("suggest", "ask"):
+            raise UsageError(
+                f"{_KICKOFF_DEFAULTS} sets `second-vendor` to an unknown value {value!r}. "
+                f"Use suggest, ask, or one of: {', '.join(sorted(_FAMILY_BY_NAME))}.")
+    return families[0] if families else None
+
+
 def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = None) -> str | None:
     """Read an explicit outside selection from the committed review inputs.
 
-    The last selection line in the owning section governs. When it names an
-    unknown reviewer, raise `UsageError` instead of reading no selection.
+    The last selection line in the owning section governs, else the project
+    default. When either is unusable, raise `UsageError` instead of reading no
+    selection, even for a default that the change overrides.
     """
     head = head_sha or git_maybe(repo, "rev-parse", "HEAD")
     if not head:
         return None
+    default = default_outside_family(
+        git_maybe(repo, "show", f"{head}:{_KICKOFF_DEFAULTS}") or "")
 
     def selection_in(record: str, section: str) -> str | None:
         for heading, lines in _body_sections(record, strip_comments=True)[0]:
@@ -239,11 +276,7 @@ def selected_outside_family(repo: Path, change_id: str, head_sha: str | None = N
                 f"Use one of: {', '.join(sorted(_FAMILY_BY_NAME))}; or none if the user "
                 "cancelled the outside review.")
         return _FAMILY_BY_NAME[selected]
-    defaults = git_maybe(repo, "show", f"{head}:docs/loom/KICKOFF-DEFAULTS.md") or ""
-    match = re.search(
-        rf"(?m)^- second-vendor:\s*({'|'.join(_FAMILY_BY_NAME)})(?:\s+—|\s*$)", defaults,
-    )
-    return _FAMILY_BY_NAME[match.group(1)] if match else None
+    return default
 
 
 def _from_family(verdicts: list[dict], family: str) -> list[dict]:

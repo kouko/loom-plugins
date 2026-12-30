@@ -73,37 +73,32 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
     return None
 
 
+# A line that starts an HTML block; an autolink is not HTML.
+_HTML_START = re.compile(r" {0,3}<(?![A-Za-z][\w.+-]*:[^\s<>]*>)[A-Za-z/!?]")
+_COMMENT = r"<!--.*?-->"
 # Read left to right as CommonMark does: an escaped backtick opens nothing,
 # and a code span closes at the next backtick run of the same length. Only a
-# span closed on its own line is recognised. An autolink is not HTML.
-_HTML_OR_CODE = re.compile(
-    r"\\[\\`]|(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|`+"
-    r"|<[A-Za-z][\w.+-]*:[^\s<>]*>|(?P<html><[A-Za-z/!?])"
-)
+# span closed on its own line is recognised.
+_CODE_OR_COMMENT = re.compile(
+    rf"(\\[\\`]|(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)|`+)|{_COMMENT}")
 _FENCE = re.compile(r" {0,3}(`{3,}(?!.*`)|~{3,})(.*)$")
 _HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]|$)")
 
 
 def _visible_part(line: str, in_comment: bool) -> tuple[str, bool]:
     """The line with HTML comment text removed, and whether a comment is
-    still open at its end. A comment opener inside inline code is text, but
-    from the first tag or comment on the line onward backticks are not
-    trusted to be code."""
-    html = 0 if in_comment else next(
-        (token.start() for token in _HTML_OR_CODE.finditer(line) if token["html"]), len(line))
-    visible, line = line[:html], line[html:]
-    while line:
-        if in_comment:
-            end = line.find("-->")
-            if end < 0:
-                return visible, True
-            line, in_comment = line[end + 3:], False
-        else:
-            start = line.find("<!--")
-            if start < 0:
-                return visible + line, False
-            visible, line, in_comment = visible + line[:start], line[start + 4:], True
-    return visible, in_comment
+    still open at its end. Only a line that starts an HTML block can leave
+    one open, and backticks there are not code. On any other line a comment
+    closes on that line or is text, as is one inside inline code."""
+    if in_comment:
+        _hidden, closer, line = line.partition("-->")
+        if not closer:
+            return "", True
+    elif _HTML_START.match(line):
+        *before, last = re.split(_COMMENT, line)
+        last, opener, _hidden = last.partition("<!--")
+        return "".join(before) + last, bool(opener)
+    return _CODE_OR_COMMENT.sub(r"\1", line), False
 
 
 def _read_lines(body: str, strip_comments: bool) -> Iterator[tuple[str, int]]:
@@ -115,9 +110,9 @@ def _read_lines(body: str, strip_comments: bool) -> Iterator[tuple[str, int]]:
     the returned text: a removed comment no longer shows there.
 
     Known limit: HTML blocks are not followed across lines, which needs a
-    Markdown parser. On a later line of such a block, a comment opener in
-    backticks is read as code and a fence as a fence, so text GitHub hides
-    after them counts; a heading there counts too."""
+    Markdown parser. On a later line of such a block that does not itself
+    start with a tag, a comment opener hides nothing after it and a fence is
+    read as a fence; a heading there counts too, though GitHub hides it."""
     fence, in_comment = "", False
     for line in body.splitlines():
         marker = _FENCE.match(line)

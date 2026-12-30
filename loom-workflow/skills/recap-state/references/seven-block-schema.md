@@ -3,8 +3,6 @@
 > **SSOT for `loom-workflow:recap-state` v0.1**
 > This file owns the L3 orientation contract and retains the historical
 > seven-block lineage for the possible L2 HANDOFF sister skill.
-> Source research: `AI Agent Recap 框架研究` (2026-05-25),
-> `對話接續綜論` (2026-05-25), and `2026-05-26-recap-v0.1-brief.md`.
 
 The renderer keeps planning private. Never output `<thinking>` or `<recap>`
 tags, their closing forms, or numbered `Block N` labels.
@@ -215,10 +213,6 @@ with `loom-visualization`'s alignment tool.
 This hides the user's purpose, treats a guess as a fact, and continues without
 a directed question. Six padded headings or a decorative graph would make the
 same short exchange harder to scan.
-
-The historical implementation example mentioned
-`loom-workflow/skills/recap-state/scripts/`; it is retained here only as a
-lineage pointer, not as a current test-location instruction.
 
 ## 6 — Other diagram examples
 

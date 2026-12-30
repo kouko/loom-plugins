@@ -78,7 +78,16 @@ parts:
    fully met first. Without an acceptance test report, still give each result, say
    what evidence it rests on, and say that there was no independent acceptance test.
 7. **Before merging.** What to know first: limits, effect on existing data,
-   review findings left unfixed, open questions in the report.
+   review findings left unfixed, open questions in the report. From the
+   acceptance test report, also list:
+   - every item under "Changed code that no test runs", each with the reason the
+     report gives;
+   - at most the three most important items under "Problems that were there before
+     this change", then how many more the report lists, if any.
+
+   Omit either list when its section reports nothing. The lists add no stop
+   and no question. When the user accepted the merge in advance, the final report
+   after the merge carries both lists instead.
 8. **What yes means.** The PR is merged and the branch cleaned up, or the
    worktree and branch kept when the user asked for that. Send this message,
    then ask for acceptance with the host's question tool when it is available;

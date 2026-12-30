@@ -19,8 +19,10 @@ SCANNED = (
     "loom-workflow/skills/git-memory/protocols/recall.md",
     *(path.relative_to(REPO_ROOT).as_posix()
       for path in REPO_ROOT.glob("loom-workflow/skills/git-memory/protocols/compose-*.md")),
-    "loom-workflow/skills/skill-retro/agents/prompt-failure-analysis.md",
-    "loom-workflow/skills/skill-retro/agents/prompt-success-analysis.md",
+    # friction_signals.py matches retired names on purpose: old session logs hold them.
+    *(path.relative_to(REPO_ROOT).as_posix()
+      for path in REPO_ROOT.glob("loom-workflow/skills/skill-retro/**/*")
+      if path.suffix in {".md", ".py"} and path.name != "friction_signals.py"),
 )
 
 # Host maps and READMEs name skills in plain prose and sample output, so a

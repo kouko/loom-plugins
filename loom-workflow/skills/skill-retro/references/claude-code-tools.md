@@ -22,11 +22,9 @@ Agent({
 })
 ```
 
-`model: "sonnet"` is required here too — `scripts/main.py` locks the
-Stage 3 subagent model to `claude-sonnet-4-6`, and per the alias note below, only the
-harness alias reaches `Agent()` without failing enum validation; the
-`model` field is easy to drop when copying this call shape since the
-literal id in `top.json`'s payload is not directly usable.
+`model: "sonnet"` is required here too: the literal id in `top.json`'s
+payload is not directly usable (see the alias note below), and the field
+is easy to drop when copying this call shape.
 
 One such call per `subagent_payload[]` entry, all issued in the same
 assistant message so they run concurrently. **Do not add `name:`**: it turns the one-shot blocking call
@@ -48,9 +46,8 @@ Agent({
 ### Model alias
 
 `model: "sonnet"` is Claude Code's harness-level alias for the current
-Sonnet generation (Sonnet 4.6 at time of writing). Passing the literal
-model id `"claude-sonnet-4-6"` (the id the prompt's own YAML frontmatter
-documents) fails `Agent()`'s enum validation — always dispatch with the
+Sonnet. Passing a literal model id, such as the one in the prompt's YAML
+frontmatter, fails `Agent()`'s enum validation — always dispatch with the
 alias, not the literal id.
 
 ## Source evidence

@@ -18,6 +18,11 @@ is the whole record. Their version numbers never continued here —
 - `write-spec` asks the agent to send its whole message as text before the question, because the question tool shows only the question. The agent may still ask without that message first, so the question itself names each operation with what you will see, its error cases included.
 - When the tool is not available, the message ends with the question as before.
 
+## [2.43.1] — 2026-12-30 — The README says when you are asked
+
+- README only: it now describes three planned decision points, the first two in `loom-design`, instead of saying a change asks you three things.
+- It also names when else you are asked: a choice that changes your outcome, visible behaviour or a confirmed requirement is still open, or new facts would replace such a choice, even one you confirmed earlier; an action needs authorization you have not given; or the current station's procedure says to ask. The skills are unchanged.
+
 ## [2.43.0] — 2026-12-30 — You confirm which items are all checked and how many are sampled
 
 - `capture-intent`: when an Acceptance line covers many items of the same kind, the line now says what a program checks on every item and, for judgement a program cannot make, how many items are sampled. The number is chosen for each change, and the confirmation message shows it, so you agree to it with the intent. Before, nothing said whether sampling was allowed, and testers could check hundreds of items one by one.

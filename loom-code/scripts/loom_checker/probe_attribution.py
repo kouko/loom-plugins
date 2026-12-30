@@ -5,8 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from loom_checker.helpers import UsageError
-from loom_checker.helpers import git_maybe
+from loom_checker.helpers import UsageError, git_maybe
 
 
 def prerequisite_probe_programs(

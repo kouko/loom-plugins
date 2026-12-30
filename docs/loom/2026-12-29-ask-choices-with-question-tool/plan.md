@@ -25,7 +25,7 @@ Wave 1 edits the card and the confirmations; Wave 2 publishes their versions.
 **W2-01 Release three plugins**  after: W1-01, W1-02  acceptance: 6
 - Files: loom-workflow release files, loom-design release files, loom-code release files, README.md, loom-workflow/tests/scripts/test_release_metadata.py, loom-design/tests/spec/test_capture_intent_contract.py, loom-code/tests/test_write_plan_station_text.py
 - Test: A6 positive: release-metadata-synchronized; negative: stale-version-fails.
-- Risk: agent-decided: minor bumps because station guidance changes: loom-workflow 5.49.0, loom-design 2.44.0, loom-code 3.141.0 (renumbered after the trunk sync), each with CHANGELOG, three READMEs and synced manifests.
+- Risk: agent-decided: minor bumps because station guidance changes: loom-workflow 5.50.0, loom-design 2.44.0, loom-code 3.143.0 (renumbered after the trunk sync), each with CHANGELOG, three READMEs and synced manifests.
 
 ## Simplicity check
 - merge the loom-design and loom-code confirmation tasks and share one parametrized test — taken
@@ -42,3 +42,4 @@ Wave 1 edits the card and the confirmations; Wave 2 publishes their versions.
 3. Live trials cover Claude Code only; other hosts keep the text fallback and are not exercised live.
 4. user-decided — choosing alone may stay near half in the dialog; the wider wording reached 10/12 but turned symptom descriptions into invented options 3/3.
 5. Only Acceptance 1 narrowed and the implementation did not change, so evidence for lines 2-6 still applies; same task and review episode.
+6. agent-decided — the spec confirmation may open the dialog without its message (2 of 2 neutral re-tests on 2026-12-30). Shipped as is and disclosed; the user listed a clearer, more visual explanation before a decision as a later improvement.

@@ -151,9 +151,9 @@ apply the shared privacy gate in SKILL.md to the final message:
    dispatch failure, or a non-conforming judge output → treat as BLOCK
    (never as PASS). This is an explicit branch, not an emergent default.
 
-**Quality advisory (non-blocking).** In the commit carrier, the layer-2
-supply the judge with these criteria for the optional `quality_note` defined in
-`protocols/privacy-judge-spec.md` (body anti-patterns:
+**Quality advisory (non-blocking).** In the commit carrier, when layer 2
+dispatches the judge, supply it with these criteria for the optional
+`quality_note` defined in `protocols/privacy-judge-spec.md` (body anti-patterns:
 restates the diff / lists files / restates subject / body is
 what-not-why). ADVISORY ONLY — it never blocks and never escalates;
 carry it into the close-out report as a note.
