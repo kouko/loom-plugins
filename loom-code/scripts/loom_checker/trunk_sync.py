@@ -176,10 +176,11 @@ def _is_changelog(path: str) -> bool:
 def _synced_section(base: str, reviewed: str, trunk: str, head: str) -> tuple[str, ...] | None:
     """What became of the section the change added to a changelog.
 
-    None when the head is not the trunk's text plus that whole section. The
-    three versions of its release (last one before it, as reviewed, as synced)
-    when it is one release, which may be renumbered and dated anew. Otherwise
-    (), and the section is unchanged.
+    None when the head is not the trunk's text plus that whole section, or when
+    the trunk already has a release of that number. The three versions of its
+    release (last one before it, as reviewed, as synced) when it is one
+    release, which may be renumbered and dated anew. Otherwise (), and the
+    section is unchanged.
     """
     for old, _ in _insertions(base, reviewed):
         for new, rest in _insertions(trunk, head):
@@ -188,6 +189,8 @@ def _synced_section(base: str, reviewed: str, trunk: str, head: str) -> tuple[st
             if rest and not _RELEASE_HEADING.match(rest):
                 continue
             earlier, before, after = map(_release_versions, (base, old, new))
+            if not set(after).isdisjoint(_release_versions(trunk)):
+                return None
             if not earlier or len(before) != 1 or len(after) != 1:
                 if old == new:
                     return ()

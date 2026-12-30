@@ -178,6 +178,12 @@ def test_unchanged_change_is_reusable(repo, reviewed, trunk, synced) -> None:
     pytest.param({"plugin.json": REVIEWED["plugin.json"] + BASE["plugin.json"]}, {},
                  {"plugin.json": SYNCED["plugin.json"] + BASE["plugin.json"]},
                  [OVERLAP + "plugin.json"], id="dropped-trunk-version-under-look-alike-line"),
+    pytest.param({}, {},
+                 {"CHANGELOG.md": OLD.replace("## [1.0.0]", OURS + THEIRS + "## [1.0.0]"),
+                  "plugin.json": REVIEWED["plugin.json"], "table.md": TRUNK["table.md"],
+                  "README.md": "Sample 1.1.0, lint 5.0.1.\nUsage: new\n"},
+                 [OVERLAP + name for name in ("CHANGELOG.md", "README.md", "plugin.json", "table.md")],
+                 id="release-left-at-trunk-number"),
 ])
 def test_other_difference_is_refused(repo, reviewed, trunk, synced, expected) -> None:
     result = problems(
