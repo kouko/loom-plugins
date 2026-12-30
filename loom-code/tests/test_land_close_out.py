@@ -102,7 +102,7 @@ def close_out(tmp_path: Path, monkeypatch, prepare):
     *[pytest.param(change(verdicts=("works",), spec=spec, flows=("works", "works")),
                    id=f"flows-{name}")
       for name, spec in (
-          ("list", f"Surface: a terminal.\n<!--\n- one note\n-->\n{LISTED}\n  - q again → no effect"),
+          ("list", f"### Surface: a terminal\n<!--\n- one note\n-->\n{LISTED}\n  - q again → no effect"),
           ("table", "| id | case | what they see |\n|---|---|---|\n"
                     "| UI-1 | run | a greeting |\n| UI-2 | quit | the shell |"),
           ("diagram", "```mermaid\nflowchart TD\n  A[UI-1 開啟] --> B[UI-2離開]\n```"),

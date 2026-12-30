@@ -25,4 +25,4 @@ REQ-1 — <name>
 - Boundary: <…>
 
 ## UI flows                                        [user-readable; shown for product]
-<every flow starts with its own `UI-<n>`; short flow: one `- UI-1 — <action> → <reaction>` line per operation (command/screen → output/state); several parallel cases: a table `UI-2 case | what the user does | what they see`; branching states or paths: a Mermaid stateDiagram-v2 or flowchart, its id inside or on the line before; write N/A — <reason> if there is no interface>
+<every unindented line starts with its own `UI-<n>`, except arrowless headings and lead-ins ending in a colon; short flow: one `- UI-1 — <action> → <reaction>` line per operation; parallel cases: a table `case | what the user does | what they see`, `UI-2` opening a row; branches: a Mermaid stateDiagram-v2 or flowchart, its id inside or opening the lead-in; write N/A — <reason> if there is no interface>

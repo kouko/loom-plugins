@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 from loom_checker.helpers import artifact_path, artifact_text
-from loom_checker.parsing import parse_document
-from loom_checker.rule_checks.intake import ARROW, HTML_COMMENT, prose_lines
+from loom_checker.rule_checks.publish import _read_lines
 from pathlib import Path
 import re
 
@@ -21,11 +20,11 @@ FLOW_LIST_ITEM = re.compile(r"^(\s*(?:[-*+]|\d+[.)])\s+)(.*)$")
 
 FLOW_TABLE_SEPARATOR = re.compile(r"^(?=.*\|)(?=.*-)[\s|:-]+$")
 
-FENCED_BLOCK = re.compile(
-    r"^ {0,3}(`{3,}(?=[^`\n]*$)|~{3,})[^\n]*\n(.*?)(?:^ {0,3}\1[`~]*[ \t]*$|\Z)",
-    re.MULTILINE | re.DOTALL)
+FLOW_ARROW = re.compile(r"[→⇒▶►▼↓]|[-=─]>")
 
-DIAGRAM_ARROW = re.compile(r"[→⇒▶►▼↓]|[-=─]>")
+# A layout drawing: a corner first, then box characters at both ends of each line.
+LAYOUT = re.compile(
+    r"\s*[+┌╔╭](?:.*[+|\u2500-\u257f])?(?:\s*\n\s*[+|\u2500-\u257f](?:.*[+|\u2500-\u257f])?)*\s*")
 
 # A report table data row, matched by its FIRST cell only. The header row and
 # the `|---|` separator do not start with `| <digits> |` or `| UI-<n> |`, and
@@ -58,53 +57,60 @@ def _get_intent_acceptance_numbers(intent_sections: dict[str, str]) -> set[int]:
 
 def spec_flows(spec_text: str) -> tuple[list[str], str]:
     """The `UI-<n>` ids the spec's UI flows section carries, in number order,
-    and the first flow without an id of its own ("" when each has one). An
+    and the first block without an id of its own ("" when each has one). An
     empty section or one `N/A` line defines no flow; anything else is a flow."""
-    body = HTML_COMMENT.sub(" ", parse_document(spec_text)[1].get("UI flows", "")).strip()
+    lines, inside = [], False
+    for line, level in _read_lines(spec_text, strip_comments=True, keep_code=True):
+        if level == 2:
+            inside = "ui flow" in line.casefold()
+        elif inside:
+            lines.append((line, level))
+    body = "\n".join(line for line, _level in lines).strip()
     if not body or re.fullmatch(r"(?:[-*+]\s+)?N/A\b.*", body):
         return [], ""
     numbers = sorted({int(number) for number in FLOW_ID.findall(body)})
-    unnumbered = (_unnumbered_flow(prose_lines(body)) or _unnumbered_diagram(body)
-                  if numbers else body.splitlines()[0])
+    unnumbered = _unnumbered_block(lines) if numbers else body.splitlines()[0]
     return [f"UI-{number}" for number in numbers], unnumbered
 
 
-def _unnumbered_flow(lines: list[str]) -> str:
-    """The first top-level list item or table body row that does not start
-    with an id no earlier flow starts with, or prose arrow line that carries
-    none or repeats one. Lines indented under a list item belong to it."""
-    item_indent, in_table, seen = 0, False, set()
-    for line, following in zip(lines, [*lines[1:], ""]):
-        if not line.strip():
-            in_table = False
-            continue
-        if item_indent and len(line) - len(line.lstrip()) >= item_indent:
+def _unnumbered_block(lines: list[tuple[str, int]]) -> str:
+    """The first line or fenced block that lacks an id no earlier one has.
+
+    Closed on purpose: only what is listed here is not a flow, so an
+    unforeseen shape stops the merge instead of passing. Not a flow: a line
+    indented under a numbered item, an arrowless heading, lead-in line or
+    table header, a table separator, and an arrowless layout drawing."""
+    item_indent, caption, previous, seen = 0, "", "", set()
+    for (line, level), (following, _) in zip(lines, [*lines[1:], ("", 0)]):
+        row_before, previous = "|" in previous, line
+        line = line.expandtabs(4)
+        if not line.strip(" |:-") or (
+                item_indent and len(line) - len(line.lstrip()) >= item_indent):
             continue
         item = FLOW_LIST_ITEM.match(line)
         item_indent = len(item[1]) if item else 0
-        if FLOW_TABLE_SEPARATOR.match(line):
-            in_table = True
+        if level < 0:
+            content = [text for text in line.splitlines()[1:] if text.strip()]
+            arrows = [text for text in content if FLOW_ARROW.search(text)]
+            if not arrows and LAYOUT.fullmatch("\n".join(content)):
+                continue
+            ids = set(FLOW_ID.findall(line))
+            if not caption and ids <= seen:
+                return (arrows or content or [line])[0].strip()
+            seen |= {*ids, caption}
+            caption = ""
             continue
-        if not item and "|" in line and FLOW_TABLE_SEPARATOR.match(following):
-            continue  # the table's header row
         own_id = LEADING_FLOW_ID.match(item[2] if item else line)
-        if not item and not (in_table and "|" in line):
-            if not ARROW.search(line) or (FLOW_ID.search(line) and not own_id):
-                continue  # prose that shows no flow, or refers to a numbered one
+        introduces = level or (
+            not row_before and FLOW_TABLE_SEPARATOR.match(following) if "|" in line
+            else not item and line.rstrip(" *_").endswith((":", "：")))
+        if introduces and not FLOW_ARROW.search(line):
+            caption = own_id[1] if own_id else ""
+            continue
+        caption = ""
         if not own_id or own_id[1] in seen:
             return line.strip()
         seen.add(own_id[1])
-    return ""
-
-
-def _unnumbered_diagram(body: str) -> str:
-    """The first arrow line of a fenced block that has no id inside it or in
-    the nearest non-blank line before it."""
-    for block in FENCED_BLOCK.finditer(body):
-        caption = body[:block.start()].rstrip().rpartition("\n")[2]
-        arrows = [line for line in block[2].splitlines() if DIAGRAM_ARROW.search(line)]
-        if arrows and not FLOW_ID.search(caption + "\n" + block[2]):
-            return arrows[0].strip()
     return ""
 
 
