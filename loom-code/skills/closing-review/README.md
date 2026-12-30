@@ -6,7 +6,7 @@ Independently review completed work and generate evidence tied to the content th
 
 ## When to use
 
-Use this after Build finishes its required checks, or when functional changes have made earlier review evidence stale.
+Use this after Build finishes its required checks, or when functional changes or a trunk update have made earlier review evidence stale. After a trunk update that left the change itself as reviewed, it can keep the review and check only the combined content.
 
 ## What you get
 
