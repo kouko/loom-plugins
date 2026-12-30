@@ -8,6 +8,8 @@ any of it is pushed to any remote, or the branch has a configured upstream or
 push remote (or that cannot be told), trunk is merged instead, so
 pushed history is never rewritten. A branch whose own commits touch an
 ignored or untracked local path also merges, so the replay cannot delete it.
+So does a branch whose own commits touch a review attestation, so the
+reviewed commit that record names stays in its history.
 A rebase gives the branch's commits new ids, so its output says to re-pin
 any commit-sha reference recorded on the branch.
 A rebase that fails without a conflict is
@@ -24,6 +26,7 @@ from loom_checker.helpers import STATUS_ARGS
 from loom_checker.helpers import TRUNK_BRANCH_NAMES
 from loom_checker.helpers import TRUNK_CANDIDATES
 from loom_checker.helpers import UsageError
+from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import show_text
 from loom_checker.helpers import status_paths
@@ -47,6 +50,8 @@ import sys
 # git rebase --merge --no-autostash --no-autosquash --no-update-refs --no-rebase-merges / --abort: https://git-scm.com/docs/git-rebase
 # git ls-remote --heads <remote> <pattern> (tail match, so lines are compared exactly): https://git-scm.com/docs/git-ls-remote
 # git rev-list --count / --merges / --not --remotes: https://git-scm.com/docs/git-rev-list
+# git rev-list --full-history --no-merges -- <pathspec>: https://git-scm.com/docs/git-rev-list
+# pathspec magic :(glob), where * does not match a slash: https://git-scm.com/docs/gitglossary
 # git log --format= --name-only -z --no-renames: https://git-scm.com/docs/git-log
 # git config --get, exit 1 when the key is unset: https://git-scm.com/docs/git-config
 
@@ -178,12 +183,23 @@ def _has_push_target(git: str, repo: Path, branch: str, trunk: str) -> bool:
     return bool(remote) and (remote, merge) != ("origin", f"refs/heads/{trunk}")
 
 
-def _may_rebase(git: str, repo: Path, branch: str, trunk: str, tip: str) -> bool:
+def _own_record_commits(git: str, repo: Path, tip: str) -> int | None:
+    """How many of the branch's own commits touch an attestation of any
+    change; None when the lookup failed. Merge commits are left out: one that
+    brought in an earlier trunk carries other changes' records."""
+    pattern = load_manifest()["artifacts"]["attestation"]["path"].replace("<change-id>", "*")
+    return _count(git, repo, "--full-history", "--no-merges", f"{tip}..HEAD", "--", f":(glob){pattern}")
+
+
+def _may_rebase(git: str, repo: Path, branch: str, trunk: str, tip: str, records: int | None) -> bool:
     """True only when the branch is provably unpushed and its own commits hold
-    no merge commit and touch no ignored or untracked local path; every
+    no merge commit, touch no attestation (`records`, from
+    _own_record_commits) and touch no ignored or untracked local path; every
     failed lookup answers False, so the caller merges.
     Pushed means: origin lists the branch (origin is where loom publishes), a
     push target is configured, or an own commit is on any remote-tracking ref."""
+    if records != 0:
+        return False
     code, stdout, _detail = _git(git, repo, "ls-remote", "--heads", "origin", f"refs/heads/{branch}")
     if code != 0 or any(line.endswith(f"\trefs/heads/{branch}") for line in stdout.splitlines()):
         return False
@@ -281,7 +297,8 @@ def cmd_sync_trunk(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
 
     # The fetched commit id, never the name `origin/<trunk>`: a local branch or
     # tag of that name would shadow the remote-tracking ref.
-    rebase = _may_rebase(git, repo, branch, trunk, tip)
+    records = _own_record_commits(git, repo, tip)
+    rebase = _may_rebase(git, repo, branch, trunk, tip, records)
     if rebase:
         # Explicit flags override user rebase.* config (backend, autoStash,
         # autoSquash, updateRefs, rebaseMerges); only unpushed commits move.
@@ -319,10 +336,16 @@ def cmd_sync_trunk(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
             )
         else:
             out.write(f"sync-trunk: merged origin/{trunk} ({tip}) into {branch}; HEAD is now {new_head}.\n")
-        out.write(
-            "sync-trunk: content changed -- re-run the package suite and adversarial programs "
-            "before dispatching reviewers.\n"
-        )
+        if records:
+            out.write(
+                "sync-trunk: content changed after a review record was made -- follow closing-review's "
+                "trunk-sync procedure; it says whether the record can be kept.\n"
+            )
+        else:
+            out.write(
+                "sync-trunk: content changed -- re-run the package suite and adversarial programs "
+                "before dispatching reviewers.\n"
+            )
         return 0
 
     conflicts = _unmerged(git, repo)
