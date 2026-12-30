@@ -1,0 +1,247 @@
+"""Contract tests for scripts/measure_change_cost.py, on hand-written logs only."""
+# concern: One wrong join or double count would make every before/after claim false.
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import measure_change_cost as mcc
+
+REPO = Path(__file__).resolve().parents[1]
+CHANGE = "2026-12-30-sample-change"
+BRANCH = f"feat/{CHANGE}"
+PLUGIN = "/x/plugins/cache/loom-plugins/loom-code/{}/skills/build"
+
+
+def at(minute: float) -> str:
+    total = round(minute * 60)
+    return f"2026-12-30T{total // 3600:02d}:{total // 60 % 60:02d}:{total % 60:02d}.000Z"
+
+
+class Log:
+    """Builds one JSONL file in the shape Claude Code writes."""
+
+    def __init__(self, path: Path, session: str, branch: str = BRANCH) -> None:
+        self.path, self.session, self.branch, self.lines = path, session, branch, []
+
+    def add(self, minute: float, kind: str, content: object, message: dict | None = None, **extra: object) -> "Log":
+        self.lines.append(json.dumps({
+            "type": kind, "uuid": f"{self.path.stem}-{len(self.lines)}", "timestamp": at(minute),
+            "sessionId": self.session, "gitBranch": self.branch, "cwd": "/Users/someone/secret-project",
+            "message": {"role": kind, "content": content, **(message or {})}, **extra,
+        }))
+        return self
+
+    def user(self, minute: float, text: str, **extra: object) -> "Log":
+        return self.add(minute, "user", text, **extra)
+
+    def result(self, minute: float, tool: str = "t", **extra: object) -> "Log":
+        return self.add(minute, "user", [{"type": "tool_result", "tool_use_id": tool}], **extra)
+
+    def reply(self, minute: float, mid: str, out: int = 10, model: str = "model-a",
+              content: object = None, **extra: object) -> "Log":
+        usage = {"input_tokens": 1, "cache_creation_input_tokens": 100,
+                 "cache_read_input_tokens": 1000, "output_tokens": out}
+        return self.add(minute, "assistant", content or [{"type": "text", "text": "private words"}],
+                        {"id": mid, "model": model, "usage": usage}, **extra)
+
+    def tool(self, minute: float, mid: str, name: str, tool_input: dict, tid: str = "t", **extra: object) -> "Log":
+        return self.reply(minute, mid, content=[{"type": "tool_use", "id": tid, "name": name, "input": tool_input}], **extra)
+
+    def save(self) -> Path:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text("\n".join(self.lines) + "\n", encoding="utf-8")
+        return self.path
+
+
+def main_log(root: Path, session: str = "s1", branch: str = BRANCH) -> Log:
+    return Log(root / "proj" / f"{session}.jsonl", session, branch)
+
+
+def agent_log(root: Path, name: str, kind: str, session: str = "s1", branch: str = BRANCH) -> Log:
+    log = Log(root / "proj" / session / "subagents" / f"agent-{name}.jsonl", session, branch)
+    log.path.parent.mkdir(parents=True, exist_ok=True)
+    log.path.with_suffix(".meta.json").write_text(json.dumps({"agentType": kind}))
+    return log
+
+
+def measure(root: Path, **options: object) -> "mcc.Result":
+    return mcc.measure([root], {CHANGE}, **options)
+
+
+def test_a_reply_split_over_several_lines_is_counted_once_with_its_final_usage(tmp_path: Path) -> None:
+    main_log(tmp_path).user(0, "go").reply(1, "m1", out=2).reply(2, "m1", out=30).save()
+    change = measure(tmp_path).changes[CHANGE]
+    assert (change.usage.fresh, change.usage.output, change.usage.cache_read) == (131, 30, 1000)
+
+
+def test_history_copied_into_another_log_is_not_counted_again(tmp_path: Path) -> None:
+    first = main_log(tmp_path).user(0, "go").reply(1, "m1").save()
+    (tmp_path / "proj" / "s2.jsonl").write_text(first.read_text())
+    agent = agent_log(tmp_path, "acompact-1", "compact")
+    agent.save()
+    agent.path.write_text(first.read_text())
+    change = measure(tmp_path).changes[CHANGE]
+    assert change.usage.output == 10
+    assert change.main_seconds == 60
+    assert change.runs == []
+
+
+def test_stage_time_skips_waiting_for_the_user(tmp_path: Path) -> None:
+    (main_log(tmp_path).user(0, "go")
+     .tool(1, "m1", "Skill", {"skill": "loom-code:build"}).result(2)
+     .reply(5, "m2")
+     .user(65, "typed an hour later").reply(66, "m3")
+     .tool(67, "m4", "AskUserQuestion", {}, tid="q").result(97, "q").reply(98, "m5").save())
+    change = measure(tmp_path).changes[CHANGE]
+    assert change.stage_seconds == {"build": 7 * 60}
+
+
+def test_a_utility_skill_does_not_end_the_station_and_attribution_names_it(tmp_path: Path) -> None:
+    (main_log(tmp_path).user(0, "go")
+     .reply(1, "m1", attributionSkill="loom-code:closing-review")
+     .reply(2, "m2", attributionSkill="loom-workflow:critique").save())
+    assert measure(tmp_path).changes[CHANGE].stage_seconds == {"closing-review": 120}
+
+
+def test_a_subagent_belongs_to_the_change_that_dispatched_it(tmp_path: Path) -> None:
+    (main_log(tmp_path).user(0, "go")
+     .tool(1, "m1", "Skill", {"skill": "loom-code:build"}).reply(30, "m2").save())
+    agent_log(tmp_path, "a", "loom-code:implementer", branch="main").user(2, "do it").reply(6, "a1", out=7, model="model-b").save()
+    change = measure(tmp_path).changes[CHANGE]
+    assert [(run.role, run.stage, run.seconds) for run in change.runs] == [("loom-code:implementer", "build", 240)]
+    assert change.usage.output == 27
+    assert change.models == {"model-a", "model-b"}
+
+
+def test_a_subagent_prompt_naming_one_change_wins_over_the_dispatching_branch(tmp_path: Path) -> None:
+    main_log(tmp_path, branch="main").user(0, "go").reply(9, "m1").save()
+    agent_log(tmp_path, "a", "x", branch="main").user(1, f"read docs/loom/{CHANGE}/plan.md").reply(2, "a1").save()
+    assert len(measure(tmp_path).changes[CHANGE].runs) == 1
+
+
+def test_agent_type_falls_back_to_the_dispatching_call(tmp_path: Path) -> None:
+    (main_log(tmp_path).user(0, "go")
+     .tool(1, "m1", "Agent", {"subagent_type": "loom-code:reviewer"}, tid="d")
+     .result(2, "d", toolUseResult={"agentId": "z"}).save())
+    log = agent_log(tmp_path, "z", "unused").user(1, "review").reply(2, "a1")
+    log.save()
+    log.path.with_suffix(".meta.json").unlink()
+    assert measure(tmp_path).changes[CHANGE].runs[0].role == "loom-code:reviewer"
+
+
+def test_review_rounds_group_overlapping_reviewers_and_count_a_resume(tmp_path: Path) -> None:
+    (main_log(tmp_path).user(0, "go")
+     .tool(1, "m1", "Skill", {"skill": "loom-code:closing-review"}).reply(90, "m2").save())
+    (agent_log(tmp_path, "r1", "loom-code:reviewer").user(2, "review").reply(10, "a1")
+     .user(40, "confirm the fix").reply(45, "a2").save())
+    agent_log(tmp_path, "r2", "loom-code:reviewer").user(3, "review").reply(12, "b1").save()
+    change = measure(tmp_path).changes[CHANGE]
+    assert change.review_rounds == 2
+    assert sorted(run.seconds for run in change.runs) == [9 * 60, 13 * 60]
+
+
+def test_a_reviewer_outside_closing_review_is_not_a_review_round(tmp_path: Path) -> None:
+    main_log(tmp_path).user(0, "go").tool(1, "m1", "Skill", {"skill": "loom-code:write-plan"}).reply(9, "m2").save()
+    agent_log(tmp_path, "r1", "loom-code:reviewer").user(2, "review the plan").reply(3, "a1").save()
+    assert measure(tmp_path).changes[CHANGE].review_rounds == 0
+
+
+def test_unmatched_other_and_unreadable_records_are_counted_not_guessed(tmp_path: Path) -> None:
+    log = main_log(tmp_path, branch="main").user(0, "go").reply(1, "m1")
+    log.lines += ["{broken", "[]", '{"type": "assistant", "message": 3, "timestamp": "nonsense"}']
+    log.save()
+    main_log(tmp_path, "s2", "feat/2026-11-01-someone-elses-change").user(0, "go").reply(1, "n1").save()
+    result = measure(tmp_path)
+    assert result.changes == {}
+    assert (result.unattributed, result.elsewhere, result.unreadable) == (1, 1, 3)
+
+
+def testers(root: Path, count: int, start: float, version: str | None, tag: str, minutes: float = 1) -> None:
+    session = f"s-{tag}"
+    log = main_log(root, session).user(start, "go")
+    if version:
+        log.user(start, "Base directory for this skill: " + PLUGIN.format(version), isMeta=True)
+    log.reply(start + 100, f"{tag}-m").save()
+    for i in range(count):
+        (agent_log(root, f"{tag}{i}", "loom-code:acceptance-tester", session)
+         .user(start + 1, "try").reply(start + 1 + minutes, f"{tag}-{i}").save())
+
+
+SPLIT = {"split_version": (3, 140, 0), "split_time": mcc.parse_time(at(300))}
+
+
+def test_installed_version_decides_the_side_and_time_only_fills_the_gap(tmp_path: Path) -> None:
+    testers(tmp_path, 2, 400, "3.139.0", "old-plugin-after-merge")
+    testers(tmp_path, 3, 400, "3.140.0", "new-plugin")
+    testers(tmp_path, 4, 0, None, "unknown-early")
+    testers(tmp_path, 5, 400, None, "unknown-late")
+    result = measure(tmp_path, **SPLIT)
+    assert (len(result.before), len(result.after), result.version_unknown) == (6, 8, 9)
+
+
+@pytest.mark.parametrize(("after", "insufficient"), [(9, True), (10, False)])
+def test_small_samples_never_get_a_conclusion(tmp_path: Path, after: int, insufficient: bool) -> None:
+    testers(tmp_path, 10, 0, "3.139.0", "b", minutes=4)
+    testers(tmp_path, after, 400, "3.140.0", "a", minutes=1)
+    text = mcc.render(measure(tmp_path, **SPLIT))
+    assert ("資料不足" in text) is insufficient
+    assert ("中位數變化" in text) is not insufficient
+
+
+def test_slowest_twelve_share() -> None:
+    assert mcc.top_share([10.0] * 12 + [1.0] * 80, 12) == pytest.approx(0.6)
+    assert mcc.top_share([], 12) is None
+
+
+def test_steps_are_ranked_by_fresh_tokens(tmp_path: Path) -> None:
+    (main_log(tmp_path).user(0, "go")
+     .tool(1, "m1", "Skill", {"skill": "loom-code:build"}).reply(30, "m2").save())
+    agent_log(tmp_path, "a", "loom-code:implementer").user(2, "do it").reply(6, "a1", out=9000).save()
+    text = mcc.render(measure(tmp_path))
+    ranking = text[text.index("## 步驟用量排名"):]
+    assert ranking.index("loom-code:implementer") < ranking.index("主 agent")
+
+
+def test_since_and_until_bound_what_is_measured(tmp_path: Path) -> None:
+    log = main_log(tmp_path).user(0, "go").reply(1, "m1").reply(2, "m2").reply(3, "m3")
+    log.save()
+    window = {"since": mcc.parse_time(at(1.5)), "until": mcc.parse_time(at(2.5))}
+    before = mcc.render(measure(tmp_path, **window))
+    assert measure(tmp_path, **window).changes[CHANGE].usage.output == 10
+    log.reply(4, "m4").save()
+    assert mcc.render(measure(tmp_path, **window)) == before
+
+
+def test_command_is_read_only_repeatable_and_prints_nothing_private(tmp_path: Path) -> None:
+    logs = tmp_path / "logs"
+    main_log(logs).user(0, "private words").reply(1, "m1").save()
+    main_log(logs, "s2", "feat/2026-11-01-someone-elses-change").user(0, "x").reply(1, "n1").save()
+    agent_log(logs, "o", "secret-plugin:helper", "s2", "feat/2026-11-01-someone-elses-change").user(0, "x").reply(1, "o1").save()
+    repo = tmp_path / "repo"
+    (repo / "docs/loom/intent").mkdir(parents=True)
+    (repo / f"docs/loom/intent/{CHANGE}.md").write_text("x")
+
+    def digest() -> list[tuple[str, str, int]]:
+        return [(str(p), hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_mtime_ns)
+                for p in sorted(logs.rglob("*")) if p.is_file()]
+
+    before = digest()
+    command = [sys.executable, str(REPO / "scripts/measure_change_cost.py"), "--logs", str(logs), "--repo", str(repo)]
+    runs = [subprocess.run(command, capture_output=True, text=True, check=True).stdout for _ in range(2)]
+    assert digest() == before
+    assert runs[0] == runs[1]
+    assert CHANGE in runs[0]
+    for private in ("private words", "secret", "someone", str(tmp_path)):
+        assert private not in runs[0]
+
+
+def test_a_missing_log_folder_is_an_error_not_an_empty_report(tmp_path: Path) -> None:
+    done = subprocess.run([sys.executable, str(REPO / "scripts/measure_change_cost.py"), "--logs", str(tmp_path / "none")],
+                          capture_output=True, text=True)
+    assert done.returncode == 2
