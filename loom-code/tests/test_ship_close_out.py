@@ -224,6 +224,30 @@ def test_step_5_reads_ui_flows() -> None:
     assert pins_exact_sentence(_text("close-out"), rule)
 
 
+# A5 boundary: withdrawing only the merge renews the confirmation without another question
+def test_merge_withdrawal_renews_the_confirmation() -> None:
+    ship = " ".join(SHIP.read_text(encoding="utf-8").split())
+    for sample, *pin in (
+        ("Withdrawing only the merge is itself the confirmation of this edit: return the field to `automatic`, "
+         "recompute `intent_confirmed_sha:`, and commit the intent alone as "
+         "`docs(loom): intent <change-id> confirmed` with its `needs-design:` line verbatim in the body.",
+         "is itself the confirmation", "return the field to `automatic`", "only the merge",
+         "recompute `intent_confirmed_sha:`",
+         "commit the intent alone as `docs(loom): intent <change-id> confirmed`",
+         "`needs-design:` line verbatim"),
+        ("Before asking for acceptance again, renew the evidence through `loom-code:closing-review`.",
+         "renew the evidence", "`loom-code:closing-review`", "asking for acceptance again"),
+    ):
+        assert affirms(sample, *pin)
+        assert not affirms(f"Never assume: {sample}", *pin)
+        assert affirms(ship, *pin), pin
+    for rule in ("Do not ask to reconfirm;",
+                 "change nothing else, because requirement edits still need the user's confirmation."):
+        assert pins_exact_sentence(rule, rule)
+        assert not pins_exact_sentence(f"Never assume: {rule}", rule)
+        assert pins_exact_sentence(ship, rule)
+
+
 # A2 negative: no_merge_before_valid; A4 positive: final_report_lists_each_step
 def test_chain_verifies_before_it_merges_and_ends_on_the_trunk() -> None:
     steps = re.findall(r"^\d\. \*\*([^*.]+)", _procedure("close-out"), re.M)
