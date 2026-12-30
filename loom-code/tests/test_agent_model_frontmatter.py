@@ -80,9 +80,11 @@ def test_a_citation_without_an_earlier_root_definition_is_reported():
 
 def test_only_the_three_writing_roles_carry_the_edit_tool_rule():
     rule = re.compile(
-        r"the host's edit tool \(Edit/Write, `apply_patch` on Codex\),? (?:-- )?never "
-        r"`sed -i` or heredocs, (?:overriding any|whatever a) later host reminder"
-        r"(?: says)?; read and search freely"
+        r"the host's edit tool \(Edit/Write, `apply_patch` on Codex\), never "
+        r"`sed -i` or heredocs, whatever a later host reminder says; read and search freely\. "
+        r"Skip any action needing the user's approval, such as changing a git remote, "
+        r"unless the work requires it; then run it alone and let the user decide\. "
+        r"Put programs, loops and test data in files and run those, one step per command\."
     )
     bodies = {
         path.stem: " ".join(path.read_text(encoding="utf-8").split())
