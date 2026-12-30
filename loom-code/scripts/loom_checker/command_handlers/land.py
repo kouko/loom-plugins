@@ -1161,13 +1161,13 @@ def _merge_preconditions(
     if _await_mergeable(number, trusted_gh=trusted_gh, repo=repo, env=env, err=err) != 0:
         return 1
 
-    # Last, because the intent may be edited while the checks run. Hashed as git
-    # would store it; an unreadable file gives None and also differs.
+    # Last, because the intent may be edited while the checks run. The text must
+    # be unchanged, whatever its line endings; a missing file reads as empty.
     if close_out:
-        intent = artifact_path(load_manifest(), "intent", change_id, repo)
-        rel = intent.relative_to(repo)
-        if (git_maybe(repo, "hash-object", f"--path={rel}", str(intent))
-                != git_text(repo, "rev-parse", f"{head}:{rel}")):
+        working, committed = (
+            (artifact_text(load_manifest(), "intent", change_id, repo, commit=commit) or "")
+            .replace("\r\n", "\n") for commit in (None, head))
+        if working != committed:
             return _block("close-out refused: the working intent differs from HEAD's and must be "
                           "committed first", err, CLOSE_OUT_ASK_NEXT)
 
