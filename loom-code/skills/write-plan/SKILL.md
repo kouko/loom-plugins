@@ -11,6 +11,10 @@ Turn one intent into `docs/loom/<change-id>/plan.md`: waved tasks with files,
 Acceptance ownership, positive and negative or boundary cases, and risk. Do **not**
 implement or ask the user to approve task splitting; decide and record why.
 
+**The user's request, however clear, is not a confirmed intent.** Until the user
+answers step 3's confirmation message, change no file except the intent, its
+records, and what step 2 tells you to write or correct.
+
 Relative paths here start at this skill's own directory.
 
 Commands below show Claude Code. `<loom-code>` is this plugin's root: on any
@@ -120,7 +124,7 @@ in its body.
 Otherwise apply Planning policies, read `references/confirm-intent.md` and
 `references/confirmation-message.md` in full, and follow both before step 4: once
 required facts are settled, your next message to the user is the confirmation
-message they describe. Write no plan or code before the user answers it.
+message they describe.
 
 ## Step 4 — Does this need a spec?
 

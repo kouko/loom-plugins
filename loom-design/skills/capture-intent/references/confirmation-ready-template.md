@@ -27,7 +27,7 @@ Outside the expected files, omit
 unneeded paths and code structure.
 
 Say each thing once; omit parts that add nothing. Keep a small change's message
-under 420 English words, answers included: drop only examples; otherwise
+under 380 English words, answers included: drop only examples; otherwise
 run over.
 
 Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
@@ -66,10 +66,10 @@ assumptions the user can judge without reading code, and what happens if wrong; 
 two>
 
 **Effects you did not mention**
-<table |Effect|Recommendation|: one row for everything that will break, stop,
-change or be asked of the user, found in the repository, even when nothing needs
-deciding; Step 4's one-way doors too. What the agent adds to handle it is the
-recommendation, marked (agent added - confirm)>
+<table |Effect|Recommendation|: one row for each thing that will break, stop,
+reset or be asked of the user, found in the repository, even when nothing needs
+deciding; not routine file updates; Step 4's one-way doors too. What the agent
+adds to handle it is the recommendation, marked (agent added - confirm)>
 **Expected files**
 <table>
 <Step 4's other items, in order>

@@ -1,7 +1,7 @@
 # Confirmation message
 
 Say each thing once, in plain language; omit parts that add nothing. Keep a
-small change's message under 420 English words, answers included: drop only
+small change's message under 380 English words, answers included: drop only
 examples; otherwise run over.
 
 Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
@@ -41,10 +41,10 @@ wrong; new: why impossible today>
 two>
 
 **Effects you did not mention**
-<table |Effect|Recommendation|: one row for everything that will break, stop,
-change or be asked of the user, found in the repository, even when nothing needs
-deciding; one-way doors too. What you add to handle it is the recommendation,
-marked (agent added - confirm)>
+<table |Effect|Recommendation|: one row for each thing that will break, stop,
+reset or be asked of the user, found in the repository, even when nothing needs
+deciding; not routine file updates; one-way doors too. What you add to handle it
+is the recommendation, marked (agent added - confirm)>
 **Expected files**
 <table>
 <remaining items, in order>

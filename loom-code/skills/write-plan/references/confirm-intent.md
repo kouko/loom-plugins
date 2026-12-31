@@ -25,7 +25,7 @@ enters the intent file.
 `confirmation-message.md`.
 
 Any intent section may use a Markdown table or a Mermaid `flowchart`;
-Acceptance stays a numbered list, diagrams show no UI
+diagrams show no UI
 reactions or state transitions beyond the Proposed outcome's flow, a product
 Problem holds no identifiers (Mermaid node ids included), and chat shows text
 tables or diagrams, not Mermaid.
@@ -43,7 +43,7 @@ Proposed outcome holds the wanted capability, how the
 result behaves, every branch with its condition, result and reason (a Mermaid
 `flowchart` for a loop or 2+ levels of decision), and the expected
 file list, and the author pass keeps all of these;
-Acceptance holds each observable delivery outcome, not value, complete
+Acceptance holds each observable delivery outcome, not value,
 scenarios, UI placement, state transitions, test steps, or implementation.
 When one Acceptance line covers many items of the same kind, it
 says what a program checks on every item and, for judgement a program cannot
@@ -116,7 +116,7 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
    principles interview, if step 2 demanded it.
 
 5. **The carried details, `kind: engineering` only.** Show those not already in
-   the message as a table, confirmed by the same yes; the list stays complete.
+   the message as a table, confirmed by the same yes.
    A product change's appear only at ②.
 
 6. **What the user is confirming.** This closes the restatement. For the current

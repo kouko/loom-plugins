@@ -6,7 +6,7 @@
 - A section named "Effects you did not mention" now comes before the expected files. It lists each effect found in the repository, even one that needs no decision, and each choice that is hard to undo, with a recommendation. Anything the agent added to handle an effect appears there as the recommendation, marked as its own addition; "Done when" lists only what you asked for. The opening says how many effects there are and how many need your answer.
 - When another approach would change your result, the message lists up to two that were not chosen, with what you would get and why not. The cause gives its evidence or is labelled a guess, and assumptions you can judge without reading code are stated with what happens if they are wrong.
 - What your yes authorises, and the two answers you can give, are unchanged. With `loom-design` installed, its `capture-intent` writes this message in the same form.
-- The form of this message has its own file, `references/confirmation-message.md`, which the agent reads right before it writes the message. `write-plan` now also says at its confirmation step that this message comes next, and that no plan or code is written before you answer.
+- The form of this message has its own file, `references/confirmation-message.md`, which the agent reads right before it writes the message. `write-plan` now also says at its start that a clear request is not yet a confirmed one, so it writes no plan or code before you answer this message.
 
 ## [3.151.0] — 2026-12-31 — You see which model actually ran each review
 
