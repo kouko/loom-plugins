@@ -110,13 +110,13 @@ not stop twice.
 
    Say each thing once, in plain language; omit parts that add nothing:
    small changes usually keep only Goal, Cause and Solution, plus a one-line
-   before/after. Keep them under 460 English words, answers included: drop
+   before/after. Keep the message under 460 English words, answers included: drop
    examples and exclusions first, never assumptions or applicable Not chosen
    rows.
 
    Copy this form in the user's language (現狀、目標、差距、原因、解決方案). The table
-   always has five rows. Head each detail `Label: point` (its conclusion), never
-   a bare label, "done when" or "assumption"; no other headings before Effects.
+   always has five rows. Head each detail `Label: point`, the part's
+   conclusion, never a bare label; no other headings before Effects.
 
    Flow: for a decision or loop, explain the complete logic from start to end,
    every branch with its condition and result, as a text flowchart for a loop or
@@ -135,7 +135,7 @@ not stop twice.
    **Today: two hours lost**
    <who, how often, workaround>
    **Goal: no order missing**
-   <numbered, checkable done-when list; unexpected exclusions>
+   Done when: <numbered, checkable list; unexpected exclusions>
    **Gap: orders cannot be saved**
    <if behaviour changes, one concrete before/after example; several
    differences: table marking each removed, changed or added>
