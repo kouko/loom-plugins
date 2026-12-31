@@ -108,6 +108,9 @@ echo '{"message":"unavailable"}'"""
     for cause in ("unconfirmed name or version", "non-zero exit"):
         (record,) = [record for outcome, record in rows if cause in outcome]
         assert record.startswith('"Not checked"'), cause
+        assert 'never "no known advisory"' in record, cause
+    (outcome,) = [outcome for outcome, record in rows if record == "No known advisory"]
+    assert "for a confirmed name and version" in outcome
 
 
 def test_security_check_shows_advisories_for_the_exact_version(tmp_path):

@@ -89,12 +89,22 @@ for a package or version it does not know, even one that is nearly right.
 Confirmed means the registry lists that version under that name, in its own
 spelling:
 
-- PyPI, npm: step 1. Leave out PyPI extras such as `[security]`.
+- PyPI: `curl -fsS https://pypi.org/pypi/<pkg>/<version>/json` succeeds. Leave
+  out extras such as `[security]`.
+- npm: `npm view <pkg>@<version> version` prints exactly that version; empty
+  output means unconfirmed.
 - crates.io: `curl -fsSI https://static.crates.io/crates/<crate>/<version>/download`
   succeeds. The crate's web page answers 200 even for a missing version.
-- Go: the module path exactly as in `go.mod`, letter case included, not a
-  package import path. `https://pkg.go.dev/<module>@<version>` opens and is
-  labelled "module"; an import path inside a module is labelled only "package".
+- Go: use the module path, not a package import path. Both checks must pass:
+  - Version: `https://pkg.go.dev/<module>@<version>` opens without a redirect
+    and is labelled "module", not only "package". It can also open for a wrong
+    letter case, so it does not confirm the spelling.
+  - Spelling: the path equals, letter case included, the `module` line of the
+    repository's own `go.mod` at that version. For a github.com module without
+    a `go.mod`, `<owner>/<repo>` equals what
+    `gh api repos/<owner>/<repo> --jq .full_name` prints.
+
+A mismatch, a redirect or a spelling you cannot check is unconfirmed.
 
 Then query the exact version under consideration:
 
