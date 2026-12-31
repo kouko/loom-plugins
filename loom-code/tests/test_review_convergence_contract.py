@@ -21,13 +21,40 @@ REVIEW_WORDS = " ".join(REVIEW.split())
 CONTRACT = " ".join((REVIEW + "\n" + REVIEWER).split())
 
 
-def test_dispatch_preserves_antigravity_second_vendor_stop() -> None:
-    policy = (ROOT / "loom-code/skills/write-plan/references/second-vendor.md").read_text(encoding="utf-8")
-    block = policy.split("## Second vendor\n", 1)[1].split("\n## ", 1)[0].strip()
-    # The stop lives in the one procedure that is read for a selected vendor.
+_BARS_OUTSIDE_VENDOR = re.compile(
+    r"\b(?:probes?|runs?|has|supports?) (?:no|nothing)\b"
+    r"|(?:\b(?:cannot|never|not)|n't) (?:\w+ ){0,2}(?:run|probe|use|supported)\b",
+    re.IGNORECASE,
+)
+
+
+def _antigravity_bars(text: str) -> list[str]:
+    """Sentences saying an Antigravity host cannot run or probe an outside vendor."""
+    return [s for s in split_sentences(" ".join(text.split()))
+            if re.search(r"\b(?:antigravity|agy)\b", s, re.IGNORECASE) and _BARS_OUTSIDE_VENDOR.search(s)]
+
+
+def test_unusable_vendor_is_reported_and_antigravity_hosts_are_not_barred() -> None:
+    # The rule lives in the one procedure that is read for a selected vendor.
     route = re.search(r"gate: review\.external-dispatch -->.*?\]\((references/[^)]+)\)", ENTRY, re.S)
     assert route
-    assert block and block in (SKILL / route.group(1)).read_text(encoding="utf-8")
+    dispatch = (SKILL / route.group(1)).read_text(encoding="utf-8")
+    policy = (ROOT / "loom-code/skills/write-plan/references/second-vendor.md").read_text(encoding="utf-8")
+
+    for barred in ("An agy host probes no vendor.", "On Antigravity CLI, do not probe other vendors.",
+                   "A fixed CLI cannot run on Antigravity CLI."):
+        assert _antigravity_bars(barred), barred
+    assert not _antigravity_bars("Never infer a family from a CLI's name: `agy` runs models from several.")
+    assert _antigravity_bars(policy) == []
+    assert _antigravity_bars(dispatch) == []
+
+    pin = ("report", "the blocker", "selected vendor is unusable")
+    sample = "When the selected vendor is unusable or its run fails, report the blocker;"
+    assert affirms(sample, *pin)
+    assert not affirms(sample.replace("report", "do not report"), *pin)
+    flat = " ".join(dispatch.split())
+    assert affirms(flat, *pin)
+    assert pins_exact_sentence(flat, "never silently drop the second vendor.")
 
 
 def test_planned_input_checked_before_reviewers_are_dispatched() -> None:

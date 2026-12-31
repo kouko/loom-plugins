@@ -20,14 +20,6 @@ file's conditions; a fixed CLI and `suggest` never add a selection question.
 Keep review authorization out of the intent except for a skipped plan's
 [selection record](second-vendor-record.md).
 
-## Second vendor
-
-Antigravity CLI has no verified second-vendor runner yet, so an agy host
-probes no vendor: `suggest` and a declined `ask` continue without a second
-vendor. A fixed CLI or an accepted `ask` answer cannot run on Antigravity CLI,
-so Closing Review follows the existing review failure behavior: it reports the
-blocker and never silently drops the second vendor.
-
 ## Availability probe
 
 A review is independent only when the **selected model's provider family** —
