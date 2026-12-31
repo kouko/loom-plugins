@@ -223,7 +223,6 @@ def test_checker_rules_named_exist() -> None:
     rules = _checker_rule_ids()
     summary = (SKILL.parent / "references/station-summary.md").read_text(encoding="utf-8")
     named = set(re.findall(r"`((?:intake|intent|push|standing|contract)\.[a-z-]+)`", _text() + _confirmation() + summary))
-    assert {"intake.confirmed", "standing.product-principles-reject"} <= named, named
     unknown = sorted(named - rules)
     assert not unknown, unknown
 

@@ -1,25 +1,24 @@
 # Second-vendor modes
 
-Read the `second-vendor:` line of `docs/loom/KICKOFF-DEFAULTS.md`. When it is
-absent, initialize it without a question as
+Read the `second-vendor:` line of `docs/loom/KICKOFF-DEFAULTS.md`. If absent,
+add it without asking:
 `- second-vendor: suggest — default non-blocking visibility (<date>)`; for a
 missing file, copy `KICKOFF-DEFAULTS.md` from
-`${CLAUDE_PLUGIN_ROOT}/contract/templates/`, replacing its example selection so
-the file has just one line for this key. `${CLAUDE_PLUGIN_ROOT}` is the plugin
-root on Claude Code; on any other host, the directory three levels above this
-reference's directory.
+`${CLAUDE_PLUGIN_ROOT}/contract/templates/` and replace its example selection,
+leaving one line for this key. `${CLAUDE_PLUGIN_ROOT}` is the plugin root on
+Claude Code; on any other host, three levels above this file's directory.
 
 Read this file, then only the configured setting's file, both in full before
-probing or invoking the resolver:
+probing or invoking the policy:
 
 - `suggest`, after both Step 5 checks pass: [suggest](second-vendor-suggest.md)
 - `ask`, with this file: [ask](second-vendor-ask.md)
 - a fixed CLI, with this file: [fixed](second-vendor-fixed.md)
 
-When listing decision points or composing ①, include only an unanswered `ask`
-choice that meets its file's conditions; a fixed choice and `suggest` add no
-selection question. Keep review authorization out of intent content except for
-a skipped plan's [selection record](second-vendor-record.md).
+Among decision points, include only an unanswered `ask` choice that meets its
+file's conditions; a fixed CLI and `suggest` never add a selection question.
+Keep review authorization out of the intent except for a skipped plan's
+[selection record](second-vendor-record.md).
 
 ## Second vendor
 
@@ -31,39 +30,38 @@ blocker and never silently drops the second vendor.
 
 ## Availability probe
 
-An independent cross-model review counts only when the **selected model's
-provider family** — `claude` (Anthropic), `codex` (OpenAI) or `gemini`
-(Google) — differs from the current model's family. Neither a CLI name nor an
-installed CLI establishes this: `agy` can run models from several families.
+A review is independent only when the **selected model's provider family** —
+`claude` (Anthropic), `codex` (OpenAI) or `gemini` (Google) — differs from the
+current model's. Exclude same-family candidates under any executable. Never
+infer a family from a CLI's name or presence: `agy` runs models from several.
 
-The eligible executors are `claude`, `codex`, and `agy`. Detect one locally
-with `command -v <cli>`: **any non-empty output plus a `<cli> --version`
-that exits 0 counts as present**, and nothing else does. In zsh the output may
-be an alias or a function body; do not try to parse it. Never `which`: it
-reports shell aliases and stale hashes. Do not install or authenticate CLIs.
-
-Without the user's choice, do not run network-backed model discovery, a model
-probe, or an outside review. In `usable_vendors`, pass a candidate with already
-authorized model evidence as `{executor, model, vendor}`, after checking the
-model identifier's family; an installed `agy` without it may be supplied as
-`{executor: "agy"}`. `host_vendor` is the current **model** family, on
-Antigravity CLI too. Exclude same-family candidates even under a different
-executable; never guess an unknown family from CLI branding.
+Without the user's choice, run no network-backed model discovery, model probe or
+outside review. Locally probe only the other-vendor CLIs among `claude`, `codex`
+and `agy`. One is present only when `command -v <cli>` prints anything **and**
+`<cli> --version` exits 0. Do not parse the output: in zsh it may be an alias or
+function body. Never use `which`: it reports aliases and stale hashes. Do not
+install or authenticate CLIs.
 
 ## Policy invocation
 
-Probe only the eligible other-vendor CLIs, then pass one JSON object on stdin with
-exactly these keys: `contract_version` (integer 1), `configured_mode`,
-`host_vendor`, `usable_vendors`, `risk_evidence` (anchored risk evidence),
-`response` (`pending` | `decline` | `accept`), `response_vendor` (only with
-`accept`), `review_started` (whether Closing Review has started), and
-`fixed_vendor` (only in fixed mode), to:
+Pass one JSON object on stdin with exactly these keys:
+
+- `contract_version`: integer 1
+- `configured_mode`
+- `host_vendor`: the current **model** family, on Antigravity CLI too
+- `usable_vendors`: `{executor, model, vendor}` per candidate with already
+  authorized model evidence, its model identifier's family checked; an installed
+  `agy` without it may be `{executor: "agy"}`
+- `risk_evidence`: grounded `{signal, anchors}` items
+- `response`: `pending` | `decline` | `accept`
+- `response_vendor`: only with `accept`
+- `review_started`: whether Closing Review has started
+- `fixed_vendor`: only in fixed mode
 
 ```
 "${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair --script second_vendor_policy.py
 ```
 
-Treat the JSON result as the decision: render its `notice_kind`,
-`notice_vendor`, and `recommendation_reasons`; never reclassify risk or add a
-reason it did not return. Its `notice_executor`/`notice_model` fields identify
-the actual candidate.
+The JSON result is the decision: render its `notice_kind`, `notice_vendor`,
+`notice_executor`/`notice_model` (the actual candidate) and
+`recommendation_reasons`. Never reclassify risk or add a reason.
