@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.148.0] — 2026-12-30 — Agents skip approval-needing actions the work does not require
+
+- The implementer, adversary and acceptance tester are now told to skip any action that needs your approval, such as changing a git remote, when the work does not require it, also inside programs they write, where your host cannot ask you. When the work does require it, they run it alone if possible, so you can see what you are approving. They are told to report each such action they skipped or ran, or that was refused. This also holds for the agent that checks a trunk update.
+- They are also told to put programs, loops and test data in files and run one step per command. Each command is easier to read, but there are more of them (20 against at least 10 in a small comparison), so a host that asks about every command may ask more often, not less.
+
 ## [3.147.0] — 2026-12-30 — A review is kept when only the trunk moved
 
 - When the trunk (usually `main`) is updated after a review passed, the whole closing review no longer has to run again if the change's own content is the same as when it was reviewed and the change and the trunk edited no other file in common. Release version numbers and the changelog are excepted: they may be adjusted for the update.
