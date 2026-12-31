@@ -5,6 +5,10 @@ Tried on 2026-12-31, in a clean copy of the project at 3c0f5d698f909eb80a27793f1
 
 這是修正審查意見、並再次合併 main 之後的重新測試，主要修正的是名稱含 Claude 的模型怎麼標示。九條中八條通過。第 4 條有一部分沒試到：Antigravity CLI 沒有實際執行過。測試用的本機模型是一支假的模型服務，但 Claude Code、它寫的執行紀錄和 loom 的指令都是真的。GitHub 用模擬的回應，沒有開真實的 PR。
 
+Reviewer model: label-code-reviewer (a30f99812396d3605) — confirmed Claude (claude-opus-5-6)
+
+Reviewer model: label-skill-reviewer (a2da075b1c738a9b6) — confirmed Claude (claude-opus-5-6)
+
 ## 你要求的事，逐條結果
 
 | # | 你要求的事 | Verdict | 發生了什麼 | 重測 |
