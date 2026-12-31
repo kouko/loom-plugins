@@ -1,6 +1,6 @@
 # Message formats
 
-One message has one job. Choose by the result of the motive check.
+Choose by the result of the motive check.
 
 ## Direction not settled
 
@@ -14,45 +14,49 @@ it rests on. The full confirmation follows the user's choice.
 
 Before drafting the intent, establish:
 
-- the before side, from the repository, not from the request;
-- whether the resulting behaviour has a decision or a loop;
-- which files are expected to change, from the repository's current state;
+- the before side and its cause, from the repository, not the request;
+- which files are expected to change;
 - what the agent added rather than the user. Mark it `(agent added - confirm)`,
-  written in the user's language, in the table, the flowchart or one short
-  sentence. Never present an inference as the user's words.
+  in the user's language. Never present an inference as the user's words.
 
 Work nobody asked for never enters the scope; mention it in at most one sentence.
-A feasibility risk is one line here, not a separate question. Omit empty parts.
-Outside the expected files, leave out paths and code structure unless the user
-needs them to recognise the request. The saved intent carries the same
-description and file list; its flowchart is Mermaid.
+A feasibility risk is one line, not a question. Outside the expected files, leave
+out paths and code structure the user does not need.
 
-The message, in this order:
+Say each thing once; omit empty parts. Keep a small change's message near
+480 English words: drop examples and exclusions first, never assumptions. In
+this order:
 
-1. **Purpose.** Two or three connected sentences: who is held up by what today,
-   why it matters, and what this change does about it. When the method came from
-   the user, end with the assumption line from the motive check.
-2. **Before and after.** When existing behaviour changes, show today and after
-   side by side in the same form and order (table or short boxes). Mark every
-   differing step or branch as removed (before), changed (after: was ...), or
-   added (after); leave unchanged ones unmarked and say so once. For something
-   entirely new, show only the after side and say nothing exists today.
-3. **How it will work.** Whenever the resulting behaviour has a decision or a
-   loop, explain the complete logic from start to end, every branch with its
-   condition and its result. The before/after comparison never replaces this.
-   - two or more levels of decision, or a loop: a text flowchart, split into
-     named charts when too long to read, every branch kept;
-   - one level of decision: a compact table;
-   - no branch: skip this section.
-4. **Expected files.** In a table, show the files expected to be added, modified
-   and deleted, each with its purpose and what this change does in it. Label it
-   an estimate from the repository's current state; say plainly what cannot be
-   determined yet, and say so when nothing is deleted. The change's own
-   records (intent, plan, reviews) count too. Those records, version-only files
-   and script-generated files may each share one row that names them all.
-   A later difference in files needs no new confirmation unless the outcome for
-   the user changes.
-5. **Done when.** A short numbered list derived from the above.
-6. **The other items of Step 4's message**, in its order: one-way doors
-   to product principles.
+1. **Goal line.** One sentence: what the user gets; then how many decisions they
+   face, and where.
+2. **Summary table.** Five rows of one or two short sentences: today, goal, gap,
+   cause, solution (現狀、目標、差距、原因、解決方案).
+3. **Details.** The same five, same order, only what the table lacks. Each
+   heading states the point ("Cause: each script has its own copy").
+   - **Today**: who is affected, how often, the workaround.
+   - **Goal**: numbered, checkable done-when list; exclusions the user may not
+     expect.
+   - **Gap**: when behaviour changes, one concrete example before and after; for
+     several differences, a table marking each removed (before), changed
+     (after: was ...) or added (after).
+   - **Cause**: the evidence, or a labelled guess and whether the solution holds
+     if wrong; assumptions about the user's situation they can judge without
+     reading code, the motive check's included, and what happens if wrong.
+     Entirely new: why it cannot be done today, merged with an identical gap.
+   - **Solution**: for a decision or loop, explain the complete logic from start
+     to end, every branch with its condition and result, as a text flowchart for
+     a loop or 2+ levels (split when long), otherwise a compact table.
+     The before/after comparison never replaces this. Then what the agent added,
+     and at most two rejected solutions that would change the user's result,
+     cost, limits or risk: what each gives and why not, "do nothing" or
+     "remove it" first when reasonable. Never invent one.
+4. **Effects to decide.** A table of consequences the user did not mention and
+   Step 4's one-way doors, each with a recommendation.
+5. **Expected files.** In a table, show the files expected to be added, modified
+   and deleted, each with its purpose and change. Label it an estimate from the
+   repository's current state; say what is unknown and when nothing is deleted.
+   Include the change's own records (intent, plan, reviews), version-only files
+   and script-generated files; each kind may share one row naming all. A later
+   difference needs no new confirmation unless the outcome for the user changes.
+6. **Step 4's other items**, in order.
 7. **What yes authorises.** State it and ask for the yes as Step 4 says.

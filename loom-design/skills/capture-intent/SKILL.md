@@ -211,14 +211,15 @@ For `kind: product` only, follow "Product principles" in
 4. **Only for `second-vendor: ask`**, read `references/second-vendor.md`.
 
 Compose **one message**. Everything below goes into it; you do not stop
-twice, and this is the only stop this station makes. Send the items in order.
+twice, and this is the only stop this station makes. Once required facts are
+settled, send them in the template's order.
 
-1. **The restatement.** Once required facts are settled, follow
-   `references/confirmation-ready-template.md`, Purpose to Done when.
+1. **The restatement.** Goal line, table and details of
+   `references/confirmation-ready-template.md`.
 
-2. **The engineering one-way doors found so far**, in consequence form. A
-   product change's doors, class (e) included, wait for decision point ②;
-   when no spec will be written, disclose their consequences here.
+2. **The engineering one-way doors found so far**, in consequence form, before
+   the file list. A product change's doors, class (e) included, wait for
+   decision point ②; when no spec will be written, disclose their consequences here.
 
    Class (e) counts without a fork: rewriting, deleting, or sending the user's
    existing data off their machine requires explicit consent. If Constraints or
@@ -241,9 +242,9 @@ twice, and this is the only stop this station makes. Send the items in order.
    `suggest` (also the meaning of a missing line) and a fixed CLI add no
    question here; `write-plan` owns the post-plan notice.
 
-4. **The carried details, `kind: engineering` only.** Show them as a table, one
-   row per detail; an empty list shows no table. A product change's carried
-   details never appear in this message.
+4. **The carried details, `kind: engineering` only.** Show those not already
+   shown, one table row each. A product change's carried details never appear in
+   this message.
 
 5. **Any complexity check result.**
 

@@ -126,8 +126,9 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     prose = " ".join(PLAN_CONFIRM.split())
     parts = ("**Earlier decisions.**", "**Expected file list.**", "Proposed outcome holds",
              "(agent added - confirm)", "existing visualization skill", "Compose **one message**",
-             "**Purpose.**", "**Before and after.**", "**How it will work.**",
-             "**Expected files.**", "**Scope and acceptance.**", "**The engineering one-way doors",
+             "**Goal line.**", "**Summary table.**", "today, goal, gap, cause, solution", "**Details.**",
+             "**Today**", "**Goal**", "**Gap**", "**Cause**", "**Solution**",
+             "**The engineering one-way doors", "**Expected files.**",
              "**The carried details", "**What the user is confirming.**")
     places = [prose.index(part) for part in parts]
     assert places == sorted(places)

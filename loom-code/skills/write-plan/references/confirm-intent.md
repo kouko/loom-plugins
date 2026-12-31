@@ -1,10 +1,8 @@
 # Decision point ①: restate and confirm
 
-Loaded by step 3 of `../SKILL.md` when the intent's `status:` is not already
-`confirmed`. Relative paths use this file's directory; step
-numbers are that SKILL.md's. `${CLAUDE_PLUGIN_ROOT}` is substituted by Claude
-Code; on any other host substitute `<loom-code>`, the directory three levels
-above this file.
+Relative paths use this file's directory; step numbers are `../SKILL.md`'s.
+Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`; on any other host substitute
+`<loom-code>`, the directory three levels above this file.
 
 `kind: product` changes what a user reads, types, or sees happen;
 `kind: engineering` covers internal work, tooling, tests, and docs.
@@ -20,18 +18,16 @@ dropped; so are inferred detail and background or usage remarks. Quote the
 user's words, or the proposal they said yes to, with nothing added. It never
 enters the intent file.
 
-**Earlier decisions.** Look up earlier decisions on the parts the request names,
-the way step 5's **Forks you decided yourself** says: one can change the file
-list below, and a question about replacing one can join the message. Step 5
-covers files found later.
+**Earlier decisions.** Look them up for the parts the request names, as step
+5's **Forks you decided yourself** says; a question about replacing one can join
+the message.
 
 **Expected file list.** Before writing the intent, list the files expected to be
-added, modified and deleted, each with its purpose and what this change does in
-it. Label it an estimate from the repository's current state; say plainly what
-cannot be determined yet, and say so when nothing is deleted. The change's own
-records (intent, plan, reviews) count too. Those records, version-only files and
-script-generated files may each share one row that names them all. A later
-difference in files needs no new confirmation unless the outcome for the user
+added, modified and deleted, each with its purpose and change. Label it an
+estimate from the repository's current state; say what is unknown and when
+nothing is deleted. Include the change's own records (intent, plan, reviews),
+version-only files and script-generated files; each kind may share one row naming
+all. A later difference needs no new confirmation unless the outcome for the user
 changes.
 
 Any intent section may use a Markdown table or a Mermaid `flowchart`;
@@ -86,58 +82,61 @@ the intent must remain `open`.
 **Before composing the message:**
 
 - Load `one-way-door.md`; it decides what is disclosed and what is asked.
-- Follow Planning policies in the entry.
-- Mark what you added rather than the user `(agent added - confirm)`, written in
-  the user's language, in the table, the flowchart or one short sentence; never
-  present an inference as the user's words.
+- Mark what you added rather than the user `(agent added - confirm)`, in the
+  user's language, flowchart included; never present an inference as the user's
+  words.
 - Follow the existing visualization skill when available.
 
-**Check before sending that every question in the message is one of these:**
-
-- what do you want (the restatement),
-- what will you see (visible behaviour — product only, and it belongs to
-  decision point ②),
-- did it work (acceptance — decision point ③),
-- the consequence form for an unresolved user outcome or authorization.
+**Check before sending that every question is one of these:**
+what do you want (the restatement); what will you see (visible behaviour, product
+only, at decision point ②); did it work (acceptance, decision point ③); the
+consequence form for an unresolved user outcome or authorization.
 
 A question that fits none is not the user's decision. If answering requires
 reading code, follow repository precedent, decide it yourself, and record the
-reason as `agent-decided`.
-
-Closing-review returns NEEDS_REVISION on such a `user-judgment-leak`. Ask nothing about spec
-quality, task splitting, or review verdicts.
+reason as `agent-decided`. Closing-review returns NEEDS_REVISION on such a
+`user-judgment-leak`.
 
 Compose **one message**. Everything below goes in it, in this order; you do
 not stop twice.
 
-1. **The restatement.** Only when required facts are settled; if any are
-   missing, continue the existing interview without asking for confirmation.
-   Use only supplied or evidenced facts, requirements, boundaries and
-   guarantees; do not infer unspecified restrictions from goals or examples:
-   "results may differ" does not mean "the method cannot change"; do
-   not copy example facts. Preserve supplied ordering and conditions that affect
-   acceptance. Keep sections proportionate and avoid repetition. Outside the
-   expected files, avoid paths, identifiers, and mechanism names unless needed to
-   understand the request.
+1. **The restatement.** Only when required facts are settled; otherwise continue
+   the interview without asking for confirmation. Use only supplied or evidenced
+   facts, requirements, boundaries and guarantees; do not infer restrictions
+   from goals or examples. Preserve supplied ordering and conditions that affect
+   acceptance. Outside the expected files, avoid paths, identifiers and mechanism
+   names the user does not need.
 
-   Cover what is needed in the user's plain language, in this order, omitting
-   empty parts:
-   - **Purpose.** Background and current direction, then current problem and
-     impact; connect known, necessary project or function context and supplied
-     facts: <person> faces <problem>; this change enables <outcome>.
-   - **Before and after.** What changes, as a table or text frames; label before
-     and expected after inside each frame and align the frame edges on every line.
-   - **How it will work.** Whenever the resulting behaviour has a decision or a
-     loop, explain the complete logic from start to end, every branch with its
-     condition and its result. The before/after comparison never replaces this.
-     Two or more levels of decision, or a loop: a text flowchart, split into
-     named charts when too long to read, every branch kept; one level: a compact
-     table; no branch: skip this part.
-   - **Expected files.** The list above, as a table.
-   - **Scope and acceptance.**
+   Say each thing once, in plain language; omit empty parts. Keep a small change's
+   message near 480 English words: drop examples and exclusions first, never
+   assumptions.
 
-2. **The engineering one-way doors found so far**, in consequence form, per
-   `one-way-door.md`. A pinned user choice is not asked again unless new facts or
+   - **Goal line.** One sentence: what the user gets; then how many decisions
+     they face, and where.
+   - **Summary table.** Five rows of one or two short sentences: today, goal,
+     gap, cause, solution (現狀、目標、差距、原因、解決方案).
+   - **Details.** The same five, same order, only what the table lacks. Each
+     heading states its point ("Cause: six scripts, six copies").
+     - **Today**: who is affected, how often, the workaround.
+     - **Goal**: numbered, checkable done-when list; exclusions the user may not
+       expect.
+     - **Gap**: when behaviour changes, one concrete example before and after;
+       for several differences, a table marking each removed, changed or added.
+     - **Cause**: the evidence, or a labelled guess and whether the solution
+       holds if wrong; assumptions about the user's situation they can judge
+       without reading code, and what happens if wrong. Entirely new: why it
+       cannot be done today, merged with an identical gap.
+     - **Solution**: for a decision or loop, explain the complete logic from
+       start to end, every branch with its condition and result, as a text
+       flowchart for a loop or 2+ levels (split when long), otherwise a
+       compact table. The before/after comparison never replaces this. Then what
+       you added, and at most two rejected solutions that would change the
+       user's result, cost, limits or risk: what each gives and why not,
+       "do nothing" or "remove it" first when reasonable. Never invent one.
+
+2. **The engineering one-way doors found so far**, in consequence form, in
+   one table with other consequences the user did not mention, each with a
+   recommendation. A pinned user choice is not asked again unless new facts or
    needs are shown to defeat its reason. Ask for an
    unresolved outcome preference only when alternatives materially change what
    the user receives, or for missing authorization. A class (e) action
@@ -150,16 +149,16 @@ not stop twice.
    asked here instead when no spec will be written; a spec written
    later does not ask them again at ②.
 
-3. **Applicable policy questions** from Planning policies. Include only required
-   questions, using the specified interface or fallback.
+3. **Expected files.** The list above, as a table.
 
-4. **The principles interview**, if step 2 demanded it.
+4. **Applicable policy questions** that Planning policies require, by the
+   specified interface or fallback; then the principles interview, if step 2
+   demanded it.
 
-5. **The carried details, `kind: engineering` only.** Show them as a table,
-   one row per detail in the user's language, confirmed by the same yes; no
-   extra stop. An empty list shows no table. A product change's carried details
-   never appear in this message but at decision point ② of the station writing its
-   spec — `write-spec`, or this station (step 4).
+5. **The carried details, `kind: engineering` only.** Show those not already in
+   the message as a table in the user's language, confirmed by the same yes; the
+   list itself stays complete. A product change's carried details appear only
+   at that decision point ②.
 
 6. **What the user is confirming.** This closes the restatement. For the current
    contract, opening the PR automatically is the default. Offer two answers in
