@@ -1,0 +1,168 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-label-actual-review-model",
+  "content_digest": "60fb33706925bdc528387ab766be9ac3047600a4",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "3c0f5d698f909eb80a27793f1a9be48fc5894d68",
+        "ran_at": "2026-12-31T04:36:18.212663+00:00",
+        "content_digest": "60fb33706925bdc528387ab766be9ac3047600a4"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_review_model.py",
+      "artifact": "loom-code/tests/test_review_model.py",
+      "result": "pass",
+      "command_digest": "f6311d778abf3289fef4a5f8daefc7f0263a9886ed18c45e720573c8579c062d"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_verdict_content.py",
+      "artifact": "loom-code/tests/test_verdict_content.py",
+      "result": "pass",
+      "command_digest": "de3ae66c6a9604da5e50bced6654e81d75db0ec3f08e903c3ce1c3ea6e73be0c"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_loom_publish.py",
+      "artifact": "loom-code/tests/test_loom_publish.py",
+      "result": "pass",
+      "command_digest": "0b226da812e50758d42c505316c312b6da6ef04c888ad5e127b435e51de9fc3b"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "label-code-reviewer (a30f99812396d3605)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "0059566cd3caecc7f4ba05bb87df60b20ef4a701",
+      "review_target_sha": "08171bd91e5fb87333c9b9909814c112ac3ad3a5",
+      "dimension_scores": {
+        "security": "PASS — widening the kept names leaks nothing in my trials: hosts, keys and home folders stay hidden, and a Claude name shortened from a path or address never becomes the plain name",
+        "architecture": "PASS",
+        "correctness": "PASS — the five Claude names that Round 1 showed as not Claude now show as unconfirmed with the custom-connection reason, and only the plain name on a direct connection is confirmed",
+        "naming": "PASS",
+        "tests": "PASS — I ran the changed test modules this fix touches or feeds: test_review_model and test_verdict_content 105 passed, test_review_convergence_contract and test_selection_finalize 94, test_evidence_drift_guards 32, test_trunk_sync_record 46",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — checker help, finalization.md and the tests agree on the reviewer id with the agent id and on the new no-log wording",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS — the agent id only separates logs that already match the verdict's content, so the claim is not trusted on its own",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS — the hidden host-like names, the current-session limit and the environment-variable limit are stated",
+        "deletion-first": "PASS — `settled` is gone and the gateway prefix list is shorter"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/review_model.py:156",
+          "text": "suggestion (if-minor): the Claude word is searched in the whole name, including a leading host. `claude-gw.example.net/qwen3` is therefore recorded as `claude-[address hidden]`, which hides the name qwen3. The label falls on the safe side, unconfirmed, and a model name logged with its gateway host in front is unusual.",
+          "fix": "Search `_HOST_PREFIX.sub('', name)` instead of `name` in that condition, and add this name to the existing cases in test_label_follows_the_logged_model."
+        }
+      ],
+      "notes": [
+        "Round 1 findings, all fixed: Claude names called not Claude; harmless dotted names hidden (.mlx and .onnx now show, the rest is a stated limit); the no-log wording; `settled` removed.",
+        "The left nit about `requests went through a custom connection` on a direct connection is disclosed in the acceptance report, and I agree that it does not block. Acceptance 4 for Antigravity CLI is still `not verified` there.",
+        "I did not rerun test_loom_publish, test_acceptance_test_report_shape, test_ship_station_text and test_write_plan_station_text: they passed in Round 1, and the fix delta changes neither them nor the publish code."
+      ],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    },
+    {
+      "reviewer": "label-skill-reviewer (a2da075b1c738a9b6)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "0059566cd3caecc7f4ba05bb87df60b20ef4a701",
+      "review_target_sha": "08171bd91e5fb87333c9b9909814c112ac3ad3a5",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "loom-code/CHANGELOG.md:6",
+          "text": "nitpick (non-blocking): The entry now says that a model such as qwen3-claude-distill shows as unconfirmed, but not that its line always gives a custom connection as the reason, even when the connection was direct. Only the acceptance test report tells the user this.",
+          "fix": "Add to that sentence: its line always gives a custom connection as the reason, even on a direct connection."
+        }
+      ],
+      "notes": [
+        "All four Round 1 findings are fixed: the extra-review sentence is now written or removed during finalization, the review the user asks for has a procedure in the finalization, convergence and entry texts, and both changelog corrections are in place.",
+        "The new instruction to put the agent id in reviewer matches the checker: ids are matched inside the reviewer value, and confirmation and unfixed are looked up by that same value.",
+        "I ran the ten changed test files that hold test cases at the target commit: 466 passed. The loom-code folder and the root README are identical at 684b66d0 and the target commit."
+      ],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "ab686ddbe86bbacb004541e74a72744b2bcedef7",
+  "tested_commit": "3c0f5d698f909eb80a27793f1a9be48fc5894d68",
+  "reviewed_commit": "c7a7c0f78f3efc777df20f43d8cded8f3119c502",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "not_verified"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    }
+  ]
+}
