@@ -29,10 +29,11 @@ _HOME_END = re.compile(r"(?i)(^|[\\/])(users|home)[\\/]+[^\\/]*[\\/\s]*$")
 _FILE_PATH = re.compile(
     r"(?i)^[.~]|\\|^arn:|(^|[^\w.\-/])~?/(?=\S)|(^|\W)[a-z]:/|(^|[/\s])(users|home)/")
 _HOST_PREFIX = re.compile(r"^([\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}/)+")
+_WEIGHTS = r"(?i:gguf|safetensors|bin|mlx|onnx)\b"  # the endings of a local model's file
 # What no model name holds: a query or escape, an IP address, a port, a host.name.
 _HOST = re.compile(
     r"(?i)[=?%]|::|([0-9a-f]{1,4}:){3}|\d{1,3}(\.\d{1,3}){3}|:\d{2,}(?!\w)|\blocalhost\b"
-    r"|[\w-]\.(?!gguf|safetensors|(bin|mlx|onnx)\b)[a-z]{2,}(?![\w-]|\.\w)")
+    r"|[\w-]\.(?!" + _WEIGHTS + r")[a-z]{2,}(?![\w-]|\.\w)")
 # Characters that GitHub Markdown or HTML would act on. `_` acts only at the
 # edge of a word and `@` only at its start, so both stay inside a name.
 _MARKUP = re.compile(r"[*`<>|~&\\#$^]|(?<![^\W_])_+|_+(?![^\W_])|(?<!\w)@")
@@ -40,8 +41,8 @@ _MARKUP = re.compile(r"[*`<>|~&\\#$^]|(?<![^\W_])_+|_+(?![^\W_])|(?<!\w)@")
 _GATEWAY = re.compile(
     r"(?i)^((openai|google|azure|foundry|bedrock|vertex(_ai)?|databricks|snowflake|openrouter"
     r"|litellm|github|copilot|global|us|eu|apac)[:._-]+)+")
-_CLAUDE_WORD = re.compile(r"(?i)(?<![^\W\d_])(claude|anthropic)(?![^\W\d_])")
-_PLAIN_CLAUDE = re.compile(r"claude-[\w.-]+(?:\[1m\])?")
+_CLAUDE_WORD = re.compile(r"(?i)claude|anthropic|(^|/)(opus|sonnet|haiku)")
+_PLAIN_CLAUDE = re.compile(r"claude-(?!.*\." + _WEIGHTS + r")[\w.-]+(?:\[1m\])?")
 _FAMILY_WORD = {"anthropic": "claude", "google": "gemini", "openai": "gpt"}
 _CUSTOM_PROVIDERS = tuple(f"CLAUDE_CODE_USE_{name}" for name in (
     "BEDROCK", "VERTEX", "FOUNDRY", "MANTLE", "ANTHROPIC_AWS", "ANTHROPIC_GOOGLE_CLOUD",
@@ -144,15 +145,16 @@ def _observation(names: list[str], reason: str | None) -> dict:
 
 
 def model_family(name: str) -> str | None:
-    """The vendor family of a model name. One that mentions Claude or Anthropic
-    anywhere counts as Anthropic, so that it is never called "not Claude". Otherwise a prefix only
-    says who serves the model, so `openai/qwen3` is no OpenAI model."""
+    """The vendor family of a model name. One that mentions Claude, Anthropic or
+    a Claude tier counts as Anthropic, so that it is never called "not Claude";
+    the folders of a file path do not count. Otherwise a prefix only says who
+    serves the model, so `openai/qwen3` is no OpenAI model."""
     from external_review import provider_family
 
     name = _printable(name)
-    if _CLAUDE_WORD.search(name):
-        return "anthropic"
     last = re.split(r"[\\/]", name.rstrip("\\/ "))[-1].strip()
+    if _CLAUDE_WORD.search(last if _FILE_PATH.search(name) else name):
+        return "anthropic"
     return provider_family(_GATEWAY.sub("", last))
 
 

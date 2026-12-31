@@ -87,13 +87,13 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
                  VIA_CUSTOM.replace(CLAUDE, "qwen3-claude-distill, Qwen-claude-opus.gguf"),
                  id="local-model-named-after-claude"),
     pytest.param(["qwen2.5-coder", "org/m-v0.2.Q4_K_M.gguf", "qwen3-8b@q4_k_m",
-                  "claudette.mlx", "phi.onnx"], {}, "other",
+                  "gemma.mlx", "phi.onnx"], {}, "other",
                  "not Claude (qwen2.5-coder, org/m-v0.2.Q4_K_M.gguf, qwen3-8b@q4_k_m, "
-                 "claudette.mlx, phi.onnx)",
+                 "gemma.mlx, phi.onnx)",
                  id="ordinary-local-names-shown"),
-    pytest.param(["bedrock-claude-opus-5"], {}, "unconfirmed",
-                 VIA_CUSTOM.replace(CLAUDE, "bedrock-claude-opus-5"),
-                 id="decorated-claude-never-confirmed"),
+    *(pytest.param([name], {}, "unconfirmed", VIA_CUSTOM.replace(CLAUDE, name),
+                   id=f"never-confirmed-{name}")
+      for name in ("bedrock-claude-opus-5", "claude-opus-5.gguf", "opus-5", "org/Sonnet 5.6")),
     *(pytest.param([name], {"ANTHROPIC_BASE_URL": GATEWAY}, "unconfirmed",
                    VIA_CUSTOM.replace(CLAUDE, name), id=f"gateway-{name}")
       for name in ("openrouter/anthropic/claude-sonnet-5", "vertex_ai/claude-opus-5",

@@ -20,7 +20,11 @@ the same file before any verdict exists.
 }
 ```
 
-`reviewer`, `vendor` and `model` say who reviewed. Copy every other field from
+`reviewer`, `vendor` and `model` say who reviewed. On Claude Code, put the agent id
+that the host returned for each reviewer in `reviewer`, beside its name, such as
+`code-reviewer (a1b2c3)`: two reviews with the same content are told apart by it.
+The planned input holds the name alone. Use this same value for that reviewer in
+`unfixed` and `confirmation`. Copy every other field from
 that reviewer's original output, whose format `../../../agents/reviewer.md`
 defines; never fill one in yourself. A selected outside reviewer's row also
 carries what [`external-dispatch.md`](external-dispatch.md) adds.

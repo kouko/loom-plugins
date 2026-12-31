@@ -522,6 +522,9 @@ Finalization reads which model ran each review from this session's logs and
 refuses until a committed acceptance test report carries exactly the resulting
 Reviewer model: lines above its first level-two heading, and no other such
 line anywhere; copy the printed lines.
+On Claude Code, write each reviewer as its name and the agent id that the host
+returned, such as "code-reviewer (a1b2c3)", and use that value in "unfixed" and
+"confirmation" too: two reviews with the same content are told apart by it.
 A reviewer id must not hold a URL, a user@host address, a key or a named
 user's home folder.
 

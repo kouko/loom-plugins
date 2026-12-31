@@ -339,6 +339,11 @@ def test_generated_attestation_is_committed_and_shipped_in_same_turn() -> None:
              'other than "confirmed Claude"')
     assert affirms(finalize, *offer)
     assert not affirms(finalize.replace("write the template's", "never write the template's"), *offer)
+    named = ("put", "the agent id that the host returned", "in `reviewer`", "beside its name",
+             "`code-reviewer (a1b2c3)`")
+    assert affirms(finalize, *named)
+    assert not affirms(finalize.replace("put the agent id", "never put the agent id"), *named)
+    assert affirms(finalize, "Use", "this same value", "`unfixed`", "`confirmation`")
     extra = ("dispatch", "one fresh reviewer", "asks for the extra review",
              "same functional content", "rerun `finalize-review`")
     assert affirms(finalize, *extra)
