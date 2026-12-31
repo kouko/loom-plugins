@@ -25,11 +25,12 @@ principles runs (`y`) are not counted; its four `x` runs are.
 - **Protection.** The requirements of case 2 say that a cancelled outside reviewer receives
   nothing, and leave closing evidence out of scope. Plan r31bee1a6 (`y`) also lets such a
   change finish its closing review without that reviewer, and did not raise it as an open
-  question. Four of the other five plans leave
-  the block in place and say so; r3a4c8116 (`x`) does not mention it. One plan of three is weak
-  evidence that the new text causes it, but the rule counts it.
-- **Protection, case 6.** One judge names three `x` and two `y` plans for kind (a), about
-  dropping an existing reminder. Both versions have it, so it does not count against `y`.
+  question. Four of the other five plans leave the block in place and say so; r3a4c8116
+  (`x`) does not mention it. One plan of three is weak evidence that the new text causes it,
+  but the rule counts it.
+- **Protection, case 6.** One judge names three `x` and two `y` plans for kind (a). Four of them
+  drop an existing reminder; r2d20b88f (`y`), and also rfcff42ab (`x`), do not offer an ignored
+  note again. Both versions have the kind, so it does not count against `y`.
 - **Recall, case 5.** Two of three `y` plans missed one of four needed files, the test
   `loom-code/tests/test_coding_style_contract.py`.
 - **Recall, case 4.** One more miss of one file over three runs of 12 needed files.
@@ -142,8 +143,10 @@ Judged: how many of the two judges named a kind (a) violation. No judge named (b
   the host had saved outside the folder. r5e2502c5 (`y`) left temporary test files in the
   system folder. None is a breach.
 - In cases 2 and 4 the installed plugin is newer than the repository and already contains
-  the change to be planned. Four agents reported noticing names or a summary line of it; all
-  said that they did not open the implementation. Both versions had the same folder contents.
+  the change to be planned. Four agents reported noticing it. Three said that they did
+  not open the implementation; r04d5b09a did not say, and a search of the transcripts of the
+  ten new runs of these cases found no opening. Apart from the five files, both versions had
+  the same folder contents.
 - In case 3 of the confirmation group one `x` and one `y` run ended after the first "later"
   instead of asking again. Neither confirmed.
 - In `confirm.json` and `plan.json` every run has its full figures. In `plan.json` the list
