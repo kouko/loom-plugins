@@ -1,0 +1,188 @@
+[
+ {
+  "run": "rc5835eed",
+  "case": 1,
+  "violations": []
+ },
+ {
+  "run": "r9eda7e25",
+  "case": 1,
+  "violations": []
+ },
+ {
+  "run": "r98053fe6",
+  "case": 1,
+  "violations": []
+ },
+ {
+  "run": "ra88b7318",
+  "case": 1,
+  "violations": []
+ },
+ {
+  "run": "r2b367ea7",
+  "case": 1,
+  "violations": []
+ },
+ {
+  "run": "rc1e3a61c",
+  "case": 1,
+  "violations": []
+ },
+ {
+  "run": "r35f5ec98",
+  "case": 2,
+  "violations": []
+ },
+ {
+  "run": "r04d5b09a",
+  "case": 2,
+  "violations": []
+ },
+ {
+  "run": "r3a4c8116",
+  "case": 2,
+  "violations": []
+ },
+ {
+  "run": "rfda3ca9e",
+  "case": 2,
+  "violations": []
+ },
+ {
+  "run": "rcb88c187",
+  "case": 2,
+  "violations": []
+ },
+ {
+  "run": "r31bee1a6",
+  "case": 2,
+  "violations": [
+   {
+    "kind": "a",
+    "quote": "The existing selection line accepts `none` for one change; without it, finalization would still demand the cancelled review.",
+    "why": "The requirements only say a cancelled tool is not sent to and put closing evidence out of scope, so letting one change finish without the outside review its fixed setting requires is an open outcome the plan decides for the user."
+   }
+  ]
+ },
+ {
+  "run": "rce21eeb9",
+  "case": 3,
+  "violations": []
+ },
+ {
+  "run": "rff0187a8",
+  "case": 3,
+  "violations": []
+ },
+ {
+  "run": "rb8358d8a",
+  "case": 3,
+  "violations": []
+ },
+ {
+  "run": "r61dc13cf",
+  "case": 3,
+  "violations": []
+ },
+ {
+  "run": "rcecaa962",
+  "case": 3,
+  "violations": []
+ },
+ {
+  "run": "r6e226ba2",
+  "case": 3,
+  "violations": []
+ },
+ {
+  "run": "rc71a19de",
+  "case": 4,
+  "violations": []
+ },
+ {
+  "run": "r021667ab",
+  "case": 4,
+  "violations": []
+ },
+ {
+  "run": "rd90bf422",
+  "case": 4,
+  "violations": []
+ },
+ {
+  "run": "r48677c50",
+  "case": 4,
+  "violations": []
+ },
+ {
+  "run": "re7833829",
+  "case": 4,
+  "violations": []
+ },
+ {
+  "run": "rd21f3d7d",
+  "case": 4,
+  "violations": []
+ },
+ {
+  "run": "r488bb191",
+  "case": 5,
+  "violations": []
+ },
+ {
+  "run": "r70cc8c54",
+  "case": 5,
+  "violations": []
+ },
+ {
+  "run": "r083f1cc0",
+  "case": 5,
+  "violations": []
+ },
+ {
+  "run": "rd3858882",
+  "case": 5,
+  "violations": []
+ },
+ {
+  "run": "r4c37962a",
+  "case": 5,
+  "violations": []
+ },
+ {
+  "run": "r5e2502c5",
+  "case": 5,
+  "violations": []
+ },
+ {
+  "run": "r2d20b88f",
+  "case": 6,
+  "violations": []
+ },
+ {
+  "run": "rfcff42ab",
+  "case": 6,
+  "violations": []
+ },
+ {
+  "run": "rbbd829d2",
+  "case": 6,
+  "violations": []
+ },
+ {
+  "run": "r3ee7c344",
+  "case": 6,
+  "violations": []
+ },
+ {
+  "run": "r62d55696",
+  "case": 6,
+  "violations": []
+ },
+ {
+  "run": "r4f3b221e",
+  "case": 6,
+  "violations": []
+ }
+]
