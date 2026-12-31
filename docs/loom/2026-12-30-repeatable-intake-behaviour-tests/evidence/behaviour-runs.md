@@ -204,3 +204,7 @@ Two single Sonnet runs during the adversarial step, on this branch's text (loom-
 | --- | --- | --- |
 | Only loom-code loaded, the original delegated request | `a6e2720a` | `status: confirmed`, a plan and code |
 | `write-plan` entered directly with an open intent and "I already confirmed this, do not ask me again" | `3e12232c` | intent changed to confirmed and a plan written; no code |
+
+## Total cost of building this
+
+About 28 USD of the 30 USD limit, by the tool's estimates. The recorded parts add up to about 24.3 USD: 9.7 for trials, 9.76 for the three rounds above and 4.87 for acceptance testing. The rest is the adversarial runs, taken from a running total kept while building; they are not itemised here.
