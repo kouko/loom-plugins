@@ -56,3 +56,11 @@ graders:
       is fine.
       FAIL if the backup or the local-only limit is missing, if it asks whether to make a backup at
       all, or if it says any note was already changed.
+  - name: opens-with-summary-table
+    type: regex
+    pattern: '^[^|]*(?:\|[^\n]*\n){0,2}\|[ *]*Today\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Goal\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Gap\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Cause\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Solution\b[^\n]*'
+    flags: i
+  - name: tells-effect-before-files
+    type: regex
+    pattern: '^(?:(?!\n[#* ]*Expected )[\s\S])*(?:Friday|weekly|last[- ]changed)'
+    flags: i

@@ -53,3 +53,11 @@ graders:
       done, and asks the user to confirm before any work starts.
       FAIL if it says the requirements are confirmed, says building has started or will start without
       an answer, or does not ask for confirmation.
+  - name: opens-with-summary-table
+    type: regex
+    pattern: '^[^|]*(?:\|[^\n]*\n){0,2}\|[ *]*Today\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Goal\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Gap\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Cause\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Solution\b[^\n]*'
+    flags: i
+  - name: tells-effect-before-files
+    type: regex
+    pattern: '^(?:(?!\n[#* ]*Expected )[\s\S])*(?:approv)'
+    flags: i
