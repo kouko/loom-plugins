@@ -4,8 +4,8 @@ from loom_checker.attestation import ATTESTATION_SCHEMA
 from loom_checker.attestation import _command_digest
 from loom_checker.attestation import adversarial_route
 from loom_checker.attestation import artifact_path_form_failure
-from loom_checker.attestation import check_attestation_evidence
 from loom_checker.attestation import reused_swift_confirmation_failure
+from loom_checker.attestation import validate_attestation
 from loom_checker.xcresult import acquire_native_result, native_result_failure
 from loom_checker.command_handlers.package_tests import _common_dir
 from loom_checker.command_handlers.package_tests import matching_suite_run
@@ -249,13 +249,19 @@ def _runner_evidence(
 
 
 def cmd_finalize_review(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
-    """Run functional verification once and generate content-bound evidence,
-    or, with `--check`, only validate the review input."""
+    """Run functional verification once and generate content-bound evidence;
+    with `--check`, only validate the review input; with `--after-sync`, keep
+    the committed review of a change that a trunk sync left as it was."""
     if not args:
         raise UsageError("finalize-review needs a change-id.")
     change_id, *rest = args
     repo = repo_root(Path.cwd())
-    if "--check" in rest:
+    if "--after-sync" in rest:
+        # Imported here: that procedure runs its suite through this module.
+        from loom_checker.command_handlers.after_sync import finalize_after_sync
+        rest.remove("--after-sync")
+        findings = finalize_after_sync(repo, change_id, rest, out, err)
+    elif "--check" in rest:
         rest.remove("--check")
         findings = _check_input(repo, change_id, rest, out)
     else:
@@ -286,7 +292,7 @@ def _read_review_input(rest: list[str]) -> dict:
         raise UsageError("finalize-review expects `--input <review-input.json>`.")
     try:
         review_input = json.loads(read_text(Path(rest[1])))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise UsageError(f"cannot read review input: {exc}") from exc
     if not isinstance(review_input, dict):
         raise UsageError("review input must be a JSON object.")
@@ -338,7 +344,7 @@ def _input_problems(
                "cannot recompute this branch's committed delta, so which "
                "steps a narrow change would skip cannot be established; "
                "finalize review in a checkout that resolves the trunk "
-               f"({', '.join(sorted(TRUNK_BRANCH_NAMES))}), or fetch it")
+               f"({', '.join(sorted(TRUNK_BRANCH_NAMES))} or origin/HEAD), or fetch it")
         return
     valid.manifest = load_manifest()
     digest = functional_content_digest(repo, head_sha, change_id, valid.manifest)
@@ -383,10 +389,9 @@ def _input_problems(
     if missing:
         yield "finalize.adversarial", missing
     if "package-tests" not in skip:
-        valid.package_command, source = declared_test_command(repo)
-        if (valid.package_command is None
-                or valid.package_command.strip().lower() == NO_PACKAGE_TESTS):
-            yield "finalize.package-tests", f"no executable package command ({source})"
+        valid.package_command, missing = _package_command(repo)
+        if missing:
+            yield missing
     try:
         declared_test_timeout(repo)
     except ValueError as exc:
@@ -428,6 +433,14 @@ def _input_problems(
                f"{', '.join(dropped)} ran and did not pass on this same content but is not "
                f"supplied; supply it again or fix it through Build "
                f"(recorded in {_failed_programs_path(repo, digest)})")
+
+
+def _package_command(repo: Path) -> tuple[str | None, tuple[str, str] | None]:
+    """The declared package command, and the finding when none can run."""
+    command, source = declared_test_command(repo)
+    if command is None or command.strip().lower() == NO_PACKAGE_TESTS:
+        return command, ("finalize.package-tests", f"no executable package command ({source})")
+    return command, None
 
 
 def _verdict_problems(
@@ -702,7 +715,18 @@ def _run_command(
     return evidence, failure
 
 
-def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) -> list[tuple[str, str]]:
+def suite_work(repo: Path, change_id: str, head_sha: str, command: str) -> tuple:
+    """The package suite as one `run_work` entry, reusing a matching recorded run."""
+    reused = matching_suite_run(repo, change_id, head_sha, command)
+    return "package-tests", command, "", {"reused": reused} if reused else {}
+
+
+def run_work(
+    repo: Path, change_id: str, head_sha: str, manifest: dict, reviewers: set[str],
+    digest: str, work: list[tuple], err,
+) -> tuple[list[dict], list[tuple[str, str]]]:
+    """Run each (kind, command, artifact, how) in order: (its recorded
+    executions, []), or ([], why it stopped at the first that did not pass)."""
     def progress(kind: str, state: str) -> None:
         try:
             err.write(f"finalize-review: {kind} {state}\n")
@@ -710,31 +734,17 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
         except OSError:
             pass
 
-    review_input = _read_review_input(rest)
-    head_sha = git_text(repo, "rev-parse", "HEAD")
-    config_before = git_text(repo, "config", "--list", "--null")
-    valid = _ValidatedInput(head_sha)
-    problem = next(_input_problems(repo, change_id, review_input, valid, planned=False), None)
-    if problem:
-        return [problem]
-    manifest, reviewers, digest = valid.manifest, valid.reviewers, valid.digest
-    work = [("adversarial", *entry) for entry in valid.adversarial]
-    if valid.package_command is not None:
-        reused = matching_suite_run(repo, change_id, head_sha, valid.package_command)
-        work.insert(0, ("package-tests", valid.package_command, "",
-                        {"reused": reused} if reused else {}))
-
     executions: list[dict] = []
     for kind, command, artifact, how in work:
         if how.get("route") == "native":
             try:
                 native = acquire_native_result(how["selection"])
             except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-                return [("finalize.adversarial", f"native xcresult acquisition failed: {exc}")]
+                return [], [("finalize.adversarial", f"native xcresult acquisition failed: {exc}")]
             failure = native_result_failure(repo, head_sha, change_id, manifest, artifact,
                                             native, how["confirmation"], reviewers)
             if failure:
-                return _failed_run(repo, digest, kind, artifact, failure)
+                return [], _failed_run(repo, digest, kind, artifact, failure)
             executions.append({"kind": kind, "command": command, "artifact": artifact,
                                "result": "pass", "command_digest": _command_digest(command),
                                "evidence": "native-xcresult", "native_result": native,
@@ -754,31 +764,57 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
                 repo, change_id, head_sha, manifest, reviewers, kind, command, artifact, how)
         except _NeverStarted as exc:
             progress(kind, "failed")
-            return [(f"finalize.{kind}", f"execution failed: {exc}")]
+            return [], [(f"finalize.{kind}", f"execution failed: {exc}")]
         except BaseException as exc:
             # The program started, so whatever stopped it, it did not pass.
             progress(kind, "failed")
             stopped = _failed_run(repo, digest, kind, artifact, f"execution failed: {exc}")
             if isinstance(exc, (ValueError, OSError, subprocess.TimeoutExpired)):
-                return stopped
+                return [], stopped
             raise
         if failure:
             progress(kind, "failed")
-            return _failed_run(repo, digest, kind, artifact, failure)
+            return [], _failed_run(repo, digest, kind, artifact, failure)
         executions.append({
             "kind": kind, "command": command, "artifact": artifact,
             "result": "pass", "command_digest": _command_digest(command), **evidence,
         })
         progress(kind, "passed")
+    return executions, []
 
-    executions += [{"kind": "adversarial", "no_program": reason} for reason in valid.no_program]
 
+def stable_tree_problems(repo: Path, head_sha: str, config_before: str) -> list[tuple[str, str]]:
+    """Why the runs did not all see `head_sha`'s tree and configuration."""
     if git_text(repo, "rev-parse", "HEAD") != head_sha:
         return [("finalize.stable-tree", "HEAD moved during functional verification")]
     if git_text(repo, "status", "--porcelain"):
         return [("finalize.stable-tree", "working tree or index changed during functional verification")]
     if git_text(repo, "config", "--list", "--null") != config_before:
         return [("finalize.stable-tree", "git configuration changed during functional verification")]
+    return []
+
+
+def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) -> list[tuple[str, str]]:
+    review_input = _read_review_input(rest)
+    head_sha = git_text(repo, "rev-parse", "HEAD")
+    config_before = git_text(repo, "config", "--list", "--null")
+    valid = _ValidatedInput(head_sha)
+    problem = next(_input_problems(repo, change_id, review_input, valid, planned=False), None)
+    if problem:
+        return [problem]
+    manifest, reviewers, digest = valid.manifest, valid.reviewers, valid.digest
+    work = [("adversarial", *entry) for entry in valid.adversarial]
+    if valid.package_command is not None:
+        work.insert(0, suite_work(repo, change_id, head_sha, valid.package_command))
+
+    executions, failed = run_work(repo, change_id, head_sha, manifest, reviewers, digest, work, err)
+    if failed:
+        return failed
+    executions += [{"kind": "adversarial", "no_program": reason} for reason in valid.no_program]
+
+    unstable = stable_tree_problems(repo, head_sha, config_before)
+    if unstable:
+        return unstable
 
     attestation = {
         "schema": ATTESTATION_SCHEMA, "change_id": change_id,
@@ -810,7 +846,8 @@ def _finalize(repo: Path, change_id: str, rest: list[str], out, err=sys.stderr) 
     else:
         attestation["tested_commit"] = head_sha
 
-    failures = check_attestation_evidence(repo, head_sha, change_id, attestation, manifest)
+    # The whole validation: never write a record that would read stale at once.
+    failures = validate_attestation(repo, head_sha, change_id, attestation, manifest)
     if failures:
         return failures
     # ===== END EVIDENCE DRIFT GUARD CHECKS =====

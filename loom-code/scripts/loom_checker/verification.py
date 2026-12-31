@@ -118,7 +118,7 @@ def verification_status(
         payload = json.loads(git_text(repo, "show", f"{head_sha}:{path}"))
     except UsageError:
         return "stale (attestation is not committed at HEAD)"
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):  # also a number or nesting beyond Python's limits
         return "stale (attestation is not readable JSON)"
     try:
         failures = validate_attestation(repo, head_sha, change_id, payload, manifest)
