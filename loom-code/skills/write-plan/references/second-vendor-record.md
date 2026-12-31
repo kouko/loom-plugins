@@ -2,48 +2,42 @@
 
 ## Under `suggest`, after an opt-in reply
 
-The reply authorizes this change's reviews. For `availability-unverified`, reevaluate
-with `response: "accept"` and
-no `response_vendor`: `discovery-authorized` permits only bounded model
-discovery for `effective_executor` within `allowed_vendors`. It is not a
-selected reviewer and must not produce a `selection-confirmed` plan line.
-Discover through `loom-code:external-review`, which notifies the user first.
-Then identify a concrete model and verify its family;
-reevaluate with that candidate and `response_vendor`. Do
-not ask a second time unless the executor, review target
-or allowed model families change. If discovery finds no eligible model,
-report the limitation and do not record a reviewer.
+The reply authorizes this change's reviews. Ask again only if the executor,
+review target or allowed model families change.
 
-The resolver's `effective_executor`/`effective_model` fields identify the
-candidate. Write the record below only when the concrete-candidate reevaluation
-returns `selection-confirmed`.
+1. For `availability-unverified` only, rerun the policy with
+   `response: "accept"` and no `response_vendor`. `discovery-authorized` permits
+   only bounded model discovery for `effective_executor` within
+   `allowed_vendors`; it selects no reviewer and must not be recorded. Discover
+   through `loom-code:external-review`, which notifies the user first, then
+   verify a concrete model's family. If none is eligible, report the limitation
+   and record no reviewer.
+2. Rerun with `response: "accept"`, the concrete candidate and
+   `response_vendor`. A reviewer is selected only when this returns
+   `selection-confirmed`: the candidate in
+   `effective_executor`/`effective_model`.
 
 ## Selection record
 
-Write this only once the user has selected a reviewer for the change's code review. Append
+Only once the user has selected a reviewer for the change's code review, append
 `user-decided — second-vendor selection-confirmed: <vendor>` to the plan's
-`## Risks` section and commit that plan edit before Closing Review starts; the
-plan charter's `plan-maintained` edits-after rule authorizes this even after
-the initial plan commit. When plan is skipped, append the exact Markdown bullet
-`- user-decided — second-vendor selection-confirmed: <vendor>` to the
-confirmed intent's `## Constraints` instead; if a plan is created later, copy
-the unbulleted line into its Risks before review. The checker reads plan Risks
-first and intent Constraints when plan is absent or has no selection.
+`## Risks` and commit before Closing Review starts; the plan charter's
+`plan-maintained` rule allows this after the initial plan commit. When plan is
+skipped, append the exact bullet
+`- user-decided — second-vendor selection-confirmed: <vendor>` to the confirmed
+intent's `## Constraints` instead; if a plan is created later, copy the
+unbulleted line into its Risks before review.
 
-`<vendor>` is the selected model's provider family, not the executable. Write
-`openai` or `codex`; `google`, `gemini` or `agy`; `anthropic` or `claude`. The
-names in each group mean the same, so `agy` here selects a Google model, not
-any model that CLI can run. The checker refuses any other name except
-`none`, which the next section covers. Closing Review consumes the line as the
-selected reviewer; it is a result record, not a fabricated entry in
-`## Questions asked`. Keep the user's verbatim request outside this line.
+`<vendor>` is the selected model's provider family, not the executable:
+`openai` or `codex`; `google`, `gemini` or `agy`; `anthropic` or `claude`. Names
+in a group are equal, so `agy` selects a Google model. The checker refuses any
+other name except `none`, a cancellation. The line is a result, not a
+`## Questions asked` entry; keep the user's verbatim request outside it.
 
 ## Per-change cancellation
 
-Write `user-decided — second-vendor selection-confirmed: none` in the plan's
-`## Risks` section (or `- user-decided — second-vendor selection-confirmed: none`
-in the confirmed intent's `## Constraints` when plan is skipped) only when the
-user explicitly cancels a repo-fixed external reviewer for this change. An agent
-must never write `selection-confirmed: none` unilaterally or skip a fixed
-external reviewer without explicit user cancellation. A later explicit
-re-selection of a vendor overrides `selection-confirmed: none` for this change.
+Write `user-decided — second-vendor selection-confirmed: none` in the same place
+and form only when the user explicitly cancels a repo-fixed external reviewer
+for this change. Never write `selection-confirmed: none` unilaterally or skip a
+fixed external reviewer without that cancellation. A later explicit re-selection
+of a vendor overrides `selection-confirmed: none` for this change.

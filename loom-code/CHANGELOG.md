@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.149.0] — 2026-12-31 — You see which model actually ran each review
+## [3.150.0] — 2026-12-31 — You see which model actually ran each review
 
 - The pull request and the acceptance test report now carry one `Reviewer model:` line for each reviewer. The checker reads the model from Claude Code's own session logs. Before, the agent filled in the name itself and nothing checked it, so a review run by a local model could be reported as Claude.
 - Each line says one of three things: confirmed Claude, with the model name; not Claude, with the name in the log; or unconfirmed, with the reason. A Claude name is unconfirmed when requests went through a custom connection or another cloud service, because that service can change the model without changing the name.
@@ -14,6 +14,11 @@
 - Known limit: only Claude Code logs are read. Reviews run in Codex CLI, Antigravity CLI or OpenCode, and reviews by a chosen outside tool, show as unconfirmed, with the reported name marked "not checked".
 - Known limit: only environment variables are checked for a custom connection. A gateway configured in another way, such as through organisation sign-in, can still show as confirmed Claude. After you resume a session on another connection, its earlier reviews are judged by the new one.
 - Known limit: the models that ran acceptance testing, the implementation, the adversarial step and the check after a trunk update are not read.
+
+## [3.149.0] — 2026-12-31 — Write-plan's guides say the same rules in about 30% fewer words
+
+- The files `write-plan` reads about second-vendor review, sending work to other agents, host tool names and the station summary are shorter: ten files went from 3,848 to 2,647 words. No rule changed. What you are asked, what needs your consent before anything leaves your machine, and how you cancel stay the same. The copies in `build` and `closing-review` are shortened the same way.
+- The station summary now lists only each station, what it produces and who decides. It no longer lists checkers and checkpoints, which each station states itself.
 
 ## [3.148.0] — 2026-12-30 — Agents skip approval-needing actions the work does not require
 

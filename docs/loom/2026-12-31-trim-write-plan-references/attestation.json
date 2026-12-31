@@ -1,0 +1,101 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-31-trim-write-plan-references",
+  "content_digest": "98b19d7c98e4b7c2a5c3b66423f135edf49ef864",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "65bd554f7de4387a251d0922d62ce0202a73682c",
+        "ran_at": "2026-12-31T02:20:48.739781+00:00",
+        "content_digest": "98b19d7c98e4b7c2a5c3b66423f135edf49ef864"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "The attacks found no behaviour defect. Three documentation nits were fixed in cdfe14a4."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill",
+      "lens": "skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
+      "review_target_sha": "ea9ec6f4a3cd7fc48956402f4fafba9c1fad77e1",
+      "dimension_scores": {
+        "omission": "PASS — all ten old files were compared rule by rule with the new text; every condition an agent needs is still in the same file or in a file it must already have read. second-vendor-record.md now also states that `response: \"accept\"` goes with the concrete candidate, which second_vendor_policy.py requires.",
+        "ambiguity": "PASS — shortened field meanings (`changed_consumed_interface`, `multiple_plausible_causes`, the failure triggers) keep one reading, and field names match dispatch_profile.py.",
+        "inconsistency": "PASS — every polarity clause (never / only / must not) keeps its direction. This includes consent before network discovery or outside review, no silent substitution, no unilateral `none`, the suggest cutoff, `Model` never set alone, and never a partial override pair. The copies in the other stations are byte-identical, and the session-start hook now describes the actual table columns.",
+        "incorrect-fact": "PASS — checked the total of 2,647 words, the 31 checker rules at HEAD, and the relative plugin-root depths. Sampled destinations named in rules.md for the deleted station-summary facts, and they hold.",
+        "missing-population": "PASS — word totals name the ten files and both measuring points.",
+        "user-judgment-leak": "PASS — no new question to the user. The `ask` question, its skip conditions, the recommended decline and per-change cancellation are unchanged in effect; model and effort choice still never goes to the user.",
+        "deletion-first": "PASS — the change only removes or merges text; no new paragraph with a new obligation, fallback or mechanism."
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-docs",
+      "lens": "docs",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
+      "review_target_sha": "ea9ec6f4a3cd7fc48956402f4fafba9c1fad77e1",
+      "dimension_scores": {
+        "omission": "PASS — read all ten old files (c925e3bd) against the new ones and the rule record; no executable obligation lost or left unrecorded",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — consent, cancellation, no-substitute and never-redispatch clauses compared with the base; no direction reversed, no polarity clause dropped without a carrier",
+        "incorrect-fact": "PASS — one nit; word counts, copy hashes, version strings, the 31 checker rules and most named locations were recomputed or opened",
+        "missing-population": "PASS",
+        "deletion-first": "PASS — no new mechanism, fallback or rule; the text shrinks"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "loom-code/CHANGELOG.md :: It no longer lists checkers and checkpoints, which each station states itself.",
+          "text": "nitpick (non-blocking): Not true for every deleted checker entry. The rule record says several rule ids (for example ship's `push.contextual-body` and `publish.preconditions`, and maintain's `intent.*` ids) live in `--list-rules`, and those stations' SKILL.md files do not name them. The same sentence is in loom-design/CHANGELOG.md under 2.46.0.",
+          "fix": "In both CHANGELOG entries, replace 'which each station states itself' with 'which stay in each station's own instructions or in the checker's `--list-rules`'. This does not touch the ten counted files."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "3b9a1dd0c40eebdbff940f80528fe7cad7504a21",
+  "tested_commit": "65bd554f7de4387a251d0922d62ce0202a73682c",
+  "reviewed_commit": "ea9ec6f4a3cd7fc48956402f4fafba9c1fad77e1",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}
