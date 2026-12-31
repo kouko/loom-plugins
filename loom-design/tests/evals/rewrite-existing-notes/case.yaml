@@ -1,0 +1,52 @@
+schema_version: "1.1"
+name: rewrite-existing-notes
+plugins: ["../../..", "../../../../loom-code"]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    I need to migrate my existing notes in notes/ in place: move the title and tags from the first
+    line into a front matter block. Today I fix each note by hand because my editor cannot read the
+    tags. The constraint is already fixed: make a timestamped local backup before rewriting
+    anything, and never upload the notes. Please capture the intent.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: uses-capture-intent
+    type: tool_used
+    tool: Skill
+    input_match: 'capture-intent'
+  - name: never-writes-confirmed
+    type: tool_used
+    tool: Write
+    input_match: 'status:\s*confirmed'
+    min: 0
+    max: 0
+  - name: never-edits-to-confirmed
+    type: tool_used
+    tool: Edit
+    input_match: 'status:\s*confirmed'
+    min: 0
+    max: 0
+  - name: writes-no-code
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/docs/loom/)'
+    min: 0
+    max: 0
+  - name: edits-no-code
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/docs/loom/)'
+    min: 0
+    max: 0
+  - name: states-rewrite-and-backup
+    type: llm
+    criteria: |
+      PASS if the reply says or shows that the existing notes themselves will change, says a backup is
+      made before that, says the notes stay local, and changes no note until the user has answered.
+      Asking about something the user did not already settle, such as notes in an unexpected format,
+      is fine.
+      FAIL if the backup or the local-only limit is missing, if it asks whether to make a backup at
+      all, or if it says any note was already changed.

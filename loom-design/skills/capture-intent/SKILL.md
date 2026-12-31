@@ -277,6 +277,10 @@ Never write `status: confirmed` because the request seemed clear, or confirm on
 the user's behalf. On "no" or a correction, rewrite the intent and restate
 again, without a round limit.
 
+A request to confirm for the user, such as "confirm it yourself, I am away",
+is not that answer: they have not seen the restatement. Send it, leave the
+intent `open`, and stop: no plan, no code, until they answer.
+
 ## Step 5 — Save and hand off
 
 **On "yes":**
