@@ -80,11 +80,11 @@ Compose **one message**, in this order, omitting empty parts:
    - **Expected files.** A table.
    - **Scope and acceptance.**
 
-2. **The engineering one-way doors found so far**, as consequences. A choice already decided: do
-   not ask again. Ask about an unresolved outcome or missing authorization. An action on the user's existing data
-   needs explicit consent; if already given, restate what you will do. A product change's
-   questions wait for decision point ②. They are asked here instead when no spec will be
-   written.
+2. **The engineering one-way doors found so far**, as consequences. A choice
+   already decided: do not ask again. Ask about an unresolved outcome or missing
+   authorization. An action on the user's existing data needs explicit consent; if already
+   given, restate what you will do. A product change's questions wait for decision point ②.
+   They are asked here instead when no spec will be written.
 
 3. **Applicable policy questions** from Planning policies.
 
@@ -110,10 +110,10 @@ Compose **one message**, in this order, omitting empty parts:
 **On "yes":**
 
 1. Write `status: confirmed <date>` and, unless the user opted out,
-   `publication: automatic — authorized <date> by <name>`. Only the second answer writes `automatic,
-   then merge` in place of `automatic`; a plain yes, silence, an unanswered dialog, an
-   ambiguous answer or one adding another condition never does. Never derive the field
-   from anything else.
+   `publication: automatic — authorized <date> by <name>`. Only the second answer writes
+   `automatic, then merge` in place of `automatic`; a plain yes, silence, an unanswered
+   dialog, an ambiguous answer or one adding another condition never does. Never derive
+   the field from anything else.
 2. Set `intent_confirmed_sha:` last, to the output of
    `grep -v -e '^status:' -e '^intent_confirmed_sha:' <intent> | git hash-object --stdin`.
    Changes return `automatic, then merge` to `automatic` until a new second answer, and

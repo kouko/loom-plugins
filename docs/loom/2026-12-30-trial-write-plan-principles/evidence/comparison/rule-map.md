@@ -1,0 +1,122 @@
+# Where each rule of the four references goes, and what changed in the main file
+
+Source: write-plan's text at `6989f1d7`. `CP1`-`CP4` are the principles of the new
+`confirm-intent.md`, `D1`-`D3` those of the new `one-way-door.md`, `P1`-`P7` those of the
+new `SKILL.md`. "Kept" means the rule stays in the same file, shorter. "Dropped" means
+nothing carries it, with the reason. The main file's own rules are in `../rule-map.md`;
+its changes since the pilot are at the end.
+
+## confirm-intent.md
+
+| Current rule | Carried by |
+|---|---|
+| Meaning of product and engineering | kept |
+| Write down every question asked, with point, type and text | kept, part 1 |
+| Carried details: only stated or agreed command or screen behaviour, quoted, outside the intent | kept, part 1; CP1, CP4 |
+| Unanswered, deferred or off-topic proposals are dropped | CP4 |
+| Look up earlier decisions on the named parts | kept, part 1; P2 |
+| Expected file list with purpose; estimate from the current state; unknowns named; own records count | kept, part 1 |
+| Say so when nothing is deleted; records, version-only and generated files may share a row | dropped: layout only |
+| Later file differences need no new confirmation unless the outcome changes | kept, part 1 |
+| Tables and Mermaid allowed in the intent, text diagrams in chat | kept, part 2 |
+| Diagrams stay at intent altitude | CP3 |
+| Product Problem holds no identifiers | kept, part 2; `intent.product-no-identifiers` |
+| Ask only for missing content; no fixed question quota | kept, part 2 |
+| Publication and merge permission stay out of intent sections | part 4: written only as the `publication:` line |
+| Unknown visible surface without a spec means `needs-design: yes` | kept, part 2 |
+| What Problem, Proposed outcome, Acceptance, Constraints, Value case, Open questions hold | kept, part 2; `intent.md` template |
+| Out of scope names excluded capability | `intent.md` template |
+| Sampling: the line states what is checked and how many; never for money, data or permissions | kept, part 2 |
+| Acceptance never needs the full suite or CI to pass | kept word for word |
+| One author pass; defers behaviour and method; adds nothing | kept, part 2; CP3 |
+| An outcome fork needs an explicit answer; intent stays open | kept, part 2 |
+| Load the one-way-door file; follow Planning policies | kept, part 3 |
+| Mark what the agent added; no inference as the user's words | kept, part 3; CP1 |
+| Four kinds of allowed question; never one that needs reading code | CP2 |
+| Ask nothing about spec quality, task splitting or verdicts | CP2 |
+| One message; no confirmation while required facts are missing | kept, part 3 |
+| Only supplied or evidenced facts; do not infer restrictions; do not copy example facts | CP1 |
+| Preserve supplied order and conditions; keep it proportionate | CP1; dropped "proportionate": empty parts are omitted |
+| Avoid paths and mechanism names in the message | CP1 ("plain language"), expected files excepted by the table |
+| Purpose, before and after, how it will work, expected files, scope and acceptance, in this order | kept, part 3 |
+| Every branch with condition and result; form by depth; comparison never replaces it | kept, part 3 |
+| Frame edges aligned on every line | dropped: the visualization skill covers it |
+| One-way doors: consequences, pinned choices, consent for existing data, where product questions go | kept, part 3; D2, D3, class (e) |
+| Policy questions, principles interview, carried details, in this order | kept, part 3 |
+| Two answers with their results; opt-out; stops that remain; the question repeats the decision | kept, part 3 |
+| Status, publication and pin writing; only the second answer includes the merge | kept, part 4 |
+| A changed intent needs reconfirmation; continuity belongs to closing-review | kept, part 4 |
+| Commit on the change branch with the `needs-design:` line in the body | kept, part 4 |
+| Run the intent check until it passes | kept, part 4 |
+| Rewrite and restate without limit on "no" | kept, part 4 |
+
+## one-way-door.md
+
+| Current rule | Carried by |
+|---|---|
+| Definition; a class flags a consequence, not a question | kept, opening |
+| Check decisions, evidence, tests and sources, measure, then decide and record | D1 |
+| Three or more trade-offs alone need no question | D1 |
+| Outside sources do not give the user's preference or permission | D3 |
+| A pinned choice is not asked again unless new facts defeat its reason | D3 |
+| Disclose each major consequence even without a question | D2 |
+| Ask only for an unresolved outcome or missing permission | D3 |
+| Classes (a), (b), (c) | kept word for word |
+| Class (d): 20% on something the user feels, or money or privacy | kept, shorter |
+| Class (d): internal differences do not count | carried by "something the user feels" |
+| Class (e): consent for rewriting, deleting or sending data, even without a fork | kept, shorter |
+| Acceptance testing never touches existing data | dropped: a statement about another station, not a rule here |
+| Merge questions into ① or ②; not asked twice | kept |
+| Continue independent work while waiting | main, step 6 |
+| Two example sentences | kept, shorter |
+| `user-decided` and `agent-decided` records | D1, D3; P7 |
+| Later choices go to the acceptance report's "I decided for you" | kept |
+| Classes (b), (c), (e) without permission: conservative option or ask | main, step 5 gate, kept word for word |
+
+## self-written-spec.md
+
+| Current rule | Carried by |
+|---|---|
+| When to write it | kept; "rationale outgrows its Risk line" dropped, see `../rule-map.md` |
+| No spec for an empty list | kept: written only when details exist |
+| Engineering spec has no `confirmed-behavior:` line | kept: "Confirm, product only" |
+| UI flows `N/A` without visible detail; `intent:` line | `spec-minimal.md` template |
+| Agent decides `pre-build-review`; when it is required | kept |
+| One requirement per Acceptance line; where a carried detail goes | kept |
+| An engineering detail may sit on a Design decision line | dropped: an optional second place |
+| One line telling the user what loom-design adds | kept |
+| Review packet, must pass, same reviewer for fixes | kept; `dispatch-profile.md` |
+| No acceptance testing, adversary or finalize-review at this point | dropped: only a reviewer is named |
+| Not required: go on; missing declaration blocks | `intake.spec-ready` |
+| Table or text diagram first, no Mermaid; full message, then the question | kept |
+| Gate on `confirmed-behavior:` | kept; its last sentence, engineering skips it, is the heading "product only" |
+
+## no-intent-interview.md
+
+| Current rule | Carried by |
+|---|---|
+| A feature or fix request goes to the interview | kept, 1 |
+| Offer the template to such a user only when asked | kept, 1: only other requests get it |
+| Other requests: hand over the template and stop unless they describe it | kept, 1 |
+| Interview questions | kept, 2 |
+| Step 3's confirmation runs as this interview | replaced: write the file, return to step 2, step 3 sends the one message |
+| Intent-writing rules; `- none`; change-id form; user never writes the file | kept, 3 |
+
+## Main file, changes since the pilot text
+
+| Change | Reason |
+|---|---|
+| Planning policies moved from step 2 to step 3 | used first in step 3 and after the plan |
+| Step 1 no longer sends the reader to step 2's policies | reading order |
+| Shorter wording in the opening, P2, P4, P5, P7, steps 1, 2, 4, 5 and 6 | no rule removed |
+
+## Existing tests
+
+All 1,004 tests in files that mention these texts were run with version `y` in place.
+Two need an edit if it is adopted:
+
+- `test_ship_bundles_current_risk_guidance` compares the five classes with ship's own
+  copy. Ship's copy gets the same shorter classes; the test stays.
+- `test_intakeReferences_holdMovedRules_bodyDoesNot` pins "run step 3's
+  restate-and-confirm as a short interview instead", a jump forward. The pinned sentence
+  changes to the new step 3 and 4 of the interview; its order check stays.
