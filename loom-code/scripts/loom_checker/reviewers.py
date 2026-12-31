@@ -290,6 +290,8 @@ def outside_composition_problems(verdicts: list[dict], family: str | None) -> li
     first reason; `finalize-review --check` reports all of them."""
     if family is None:
         return []
+    from external_review import provider_family
+
     problems = []
     outside = _from_family(verdicts, family)
     if not outside:
@@ -301,6 +303,16 @@ def outside_composition_problems(verdicts: list[dict], family: str | None) -> li
         problems.append("outside and incumbent verdicts must use the same review lens")
     if len(outside) > 1:
         problems.append("selected outside execution needs exactly one attributed verdict")
+    seen = [v.get("model_check") for v in verdicts if v not in outside]
+    # Only names read from the session's logs count: an unconfirmed reviewer,
+    # or one recorded before models were read, is taken at its claimed vendor.
+    if seen and all(check and check["reason"] is None and
+                    all(provider_family(name) == family for name in check["names"])
+                    for check in seen):
+        problems.append(
+            "the session logs show that every incumbent review ran on a model of the "
+            "selected outside vendor, so both opinions come from the same vendor; get an "
+            "incumbent review from a model of another vendor")
     return problems
 
 

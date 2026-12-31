@@ -518,6 +518,9 @@ repeated in the optional top-level "unfixed": {"<reviewer id>": "<reason>"}.
 The text must match the report's raw text apart from whitespace. A reviewer
 without an important finding must not be named there. Two or more from one
 reviewer, counted across all its rows, must be fixed. --check ignores this field.
+Finalization reads which model ran each review from this session's logs and
+refuses until a committed acceptance test report carries each resulting
+Reviewer model: line above its first level-two heading; copy the printed lines.
 
 Use the actual committed probe and supported runner command from Build's
 handoff. Where required, copy the reviewer's probe confirmation as
@@ -586,7 +589,8 @@ Under Verification include Verification status: <computed status>.
 The checker reports valid, absent or stale (<reason>); if refused, copy the
 reported corrected Verification status: line into the body without inventing
 a stronger status. Disclose actual instructed skips and missing evidence.
-When recorded, include Adversarial outcome: no program — <recorded reason>.
+When recorded, include Adversarial outcome: no program — <recorded reason>
+and each reviewer's Reviewer model: line; a refusal prints the exact lines.
 Detailed body, skipped-step and risk requirements: <loom-code>/skills/ship/SKILL.md.
 The checker requires a safe symbolic branch, one literal supported GitHub origin
 without redirect overrides, known nondiverged remote ancestry and unchanged

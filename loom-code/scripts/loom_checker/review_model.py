@@ -17,6 +17,7 @@ import re
 import unicodedata
 
 
+MODEL_LABEL = "Reviewer model:"
 _NAME_LIMIT = 80
 _HIDDEN = "address hidden"
 _ADDRESS = re.compile(
@@ -77,7 +78,7 @@ def model_line(verdict: dict) -> str:
                   f"models ({names}); {claimed}")
     else:
         result = f"unconfirmed: no execution log of this review was found; {claimed}"
-    return f"Reviewer model: {_clean(verdict.get('reviewer'))} — {result}"
+    return f"{MODEL_LABEL} {_clean(verdict.get('reviewer'))} — {result}"
 
 
 def model_check_failure(value: object) -> str | None:

@@ -18,13 +18,16 @@ import yaml
 
 from test_selection_finalize import CHANGE
 from test_selection_finalize import CHECKER
+from test_review_model import CLAUDE, GATEWAY, SESSION, VIA_CUSTOM, _log, _text
 from test_selection_finalize import CODE_SCORES
+from test_selection_finalize import MODEL_LINES
 from test_selection_finalize import commit_all
 from test_selection_finalize import git
 from test_selection_finalize import make_narrow_repo
 from test_selection_finalize import make_reported_repo
 from test_selection_finalize import no_host_session  # noqa: F401
 from test_selection_finalize import review_input
+from test_selection_finalize import unlogged
 from test_selection_finalize import validate
 from test_selection_finalize import written
 
@@ -261,13 +264,9 @@ def outside(row: dict) -> dict:
         "review_output": yaml.safe_dump(raw)})
 
 
-@pytest.mark.parametrize("stale", [None, "ann", "out"])
-def test_review_survives_report_commits_but_not_code_commits(
-    tmp_path: Path, stale: str | None,
-) -> None:
-    """`stale` names the reviewer who judged the content before the last change."""
-    repo = make_reported_repo(tmp_path)
-    before = git(repo, "rev-parse", "HEAD")
+def select_outside(repo: Path, *labels: str) -> str:
+    """Select an outside Claude review of `repo`, then commit a report with the
+    label lines of `ann`, `out` and `labels`; the commit to review."""
     intent = repo / f"docs/loom/intent/{CHANGE}.md"
     intent.write_text(intent.read_text(encoding="utf-8").replace(
         "## Constraints\n- none",
@@ -276,9 +275,21 @@ def test_review_survives_report_commits_but_not_code_commits(
     reviewed = commit_all(repo, "select an outside reviewer")
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     report.write_text(
-        f"Tried on 2026-09-23, in a clean copy of the project at {reviewed}.\n\n"
+        MODEL_LINES + unlogged(("out", "anthropic", "sonnet")) + "\n".join(labels) +
+        f"\n\nTried on 2026-09-23, in a clean copy of the project at {reviewed}.\n\n"
         "| 1 | the guide exists | works | it is there | — |\n", encoding="utf-8")
     commit_all(repo, "report only")
+    return reviewed
+
+
+@pytest.mark.parametrize("stale", [None, "ann", "out"])
+def test_review_survives_report_commits_but_not_code_commits(
+    tmp_path: Path, stale: str | None,
+) -> None:
+    """`stale` names the reviewer who judged the content before the last change."""
+    repo = make_reported_repo(tmp_path)
+    before = git(repo, "rev-parse", "HEAD")
+    reviewed = select_outside(repo)
     rows = {name: verdict(repo, name, review_target_sha=before if name == stale else reviewed,
                           verdict="PASS_WITH_NOTES", findings=[finding("nit", "docs/guide.md:1-1")])
             for name in ("ann", "out")}
@@ -292,6 +303,70 @@ def test_review_survives_report_commits_but_not_code_commits(
         assert validate(repo, written(repo)) == []
 
 
+def log_review(tmp_path: Path, monkeypatch, row: dict, model: str) -> None:
+    """A session whose only log shows `model` returning this verdict."""
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", SESSION)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / ".claude"))
+    returned = {key: value for key, value in row.items()
+                if key not in {"reviewer", "vendor", "model", "model_check"}}
+    _log(tmp_path, "a1", _text(model, yaml.safe_dump(returned)))
+
+
+def test_false_claude_claim_is_corrected_from_the_log(tmp_path: Path, monkeypatch) -> None:
+    """One reviewer stays enough for a narrow change, whatever model ran it."""
+    repo = make_reported_repo(tmp_path)
+    row = verdict(repo, "local", vendor="anthropic", model=CLAUDE,
+                  model_check={"status": "confirmed", "names": [CLAUDE], "reason": None})
+    log_review(tmp_path, monkeypatch, row, "qwen3-coder")
+    label = "Reviewer model: local — not Claude (qwen3-coder)"
+    report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
+    text = report.read_text(encoding="utf-8")
+    assert run(repo, tmp_path, [row], "--check").returncode == 0
+
+    report.write_text(f"{text}\n## Notes\n{label}\n", encoding="utf-8")
+    commit_all(repo, "label below the first heading")
+    result = run(repo, tmp_path, [row])
+    refused(repo, result, "acceptance test report", "above its first `## ` heading")
+    assert label in result.stderr.splitlines()
+    assert "package-tests started" not in result.stderr
+
+    report.write_text(f"{label}\n\n{text}", encoding="utf-8")
+    commit_all(repo, "label on top")
+    result = run(repo, tmp_path, [row])
+    assert result.returncode == 0, result.stderr
+    assert written(repo)["verdicts"][0]["model_check"] == {
+        "status": "other", "names": ["qwen3-coder"], "reason": None}
+    assert validate(repo, written(repo)) == []
+
+
+@pytest.mark.parametrize("model, address, label", [
+    ("qwen3-coder", "", "not Claude (qwen3-coder)"),
+    (CLAUDE, GATEWAY, VIA_CUSTOM),
+    (CLAUDE, "", None),
+], ids=["different-family-accepted", "unconfirmed-never-blocks", "same-family-refused"])
+def test_outside_review_needs_an_incumbent_from_another_observed_family(
+    tmp_path: Path, monkeypatch, model: str, address: str, label: str | None,
+) -> None:
+    """`ann` claims OpenAI beside a selected Anthropic reviewer."""
+    repo = make_reported_repo(tmp_path)
+    reviewed = select_outside(repo, f"Reviewer model: ann — {label}")
+    ann, out = (verdict(repo, name, review_target_sha=reviewed) for name in ("ann", "out"))
+    log_review(tmp_path, monkeypatch, ann, model)
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", address)
+
+    result = run(repo, tmp_path, [ann, outside(out)])
+
+    if label is None:
+        refused(repo, result, "same vendor")
+        return
+    assert result.returncode == 0, result.stderr
+    record = written(repo)
+    assert validate(repo, record) == []
+    record["verdicts"][0]["model_check"] = {
+        "status": "confirmed", "names": [CLAUDE], "reason": None}
+    assert "same vendor" in str(validate(repo, record))
+
+
 def test_committed_attestation_without_scores_stays_valid(tmp_path: Path) -> None:
     repo = make_narrow_repo(tmp_path)
     assert run(repo, tmp_path, [verdict(repo)]).returncode == 0
@@ -299,6 +374,9 @@ def test_committed_attestation_without_scores_stays_valid(tmp_path: Path) -> Non
            "verdict": "PASS", "findings": []}
     attestation = dict(written(repo), verdicts=[old])
     assert validate(repo, attestation) == []
+    malformed = dict(old, model_check={"status": "confirmed", "names": ["qwen3"], "reason": None})
+    [(_rule, reason)] = validate(repo, dict(attestation, verdicts=[malformed]))
+    assert "reviewer 'ann'" in reason and "model_check" in reason
     (repo / f"docs/loom/{CHANGE}/attestation.json").unlink()
     refused(repo, run(repo, tmp_path, [old]), "reviewer 'ann'", RETRY)
 

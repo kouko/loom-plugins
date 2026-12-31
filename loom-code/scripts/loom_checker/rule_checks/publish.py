@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from loom_checker.review_model import MODEL_LABEL
+
 
 CONTEXTUAL_PR_HEADINGS = (
     "Context", "Intended outcome", "Scope", "Decisions", "Implementation",
@@ -57,13 +59,7 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
     """Each recorded no-program reason appears as its own bare visible line
     `Adversarial outcome: no program — <reason>` under `## Verification`;
     any level-1 or level-2 ATX heading ends that section."""
-    visible: set[str] = set()
-    in_verification = False
-    for line, level in _read_lines(body, strip_comments=True):
-        if level in (1, 2):
-            in_verification = line == "## Verification"
-        elif in_verification:
-            visible.add(line.strip())
+    visible = _bare_lines(body, "## Verification")
     for reason in reasons:
         line = f"{NO_PROGRAM_LABEL} {reason}"
         if line not in visible:
@@ -71,6 +67,38 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
                     "the body must carry exactly this bare line under the Verification "
                     f"heading:\n{line}")
     return None
+
+
+def validate_model_labels(body: str, labels: list[str]) -> str | None:
+    """Each recorded reviewer's model label is its own bare visible line under
+    `## Verification`, beside no such line that the record does not back."""
+    stated = {line for line in _bare_lines(body, "## Verification")
+              if line.startswith(MODEL_LABEL)}
+    if stated == set(labels):
+        return None
+    recorded = "\n".join(labels) or "(none recorded)"
+    return ("the body must carry exactly these bare lines, as the attestation records them, "
+            f"under the Verification heading:\n{recorded}\n"
+            f"and no other line that starts with `{MODEL_LABEL}`")
+
+
+def missing_report_labels(report_text: str, labels: list[str]) -> list[str]:
+    """The model labels that are not their own bare visible line above the
+    acceptance test report's first `## ` heading."""
+    stated = _bare_lines(report_text, None)
+    return [label for label in labels if label not in stated]
+
+
+def _bare_lines(text: str, heading: str | None) -> list[str]:
+    """The visible lines, trimmed, under this level-2 heading up to the next
+    level-1 or level-2 one; with None, those above the first level-2 heading."""
+    lines, inside = [], heading is None
+    for line, level in _read_lines(text, strip_comments=True):
+        if level == 2 or (level == 1 and heading is not None):
+            inside = line == heading
+        elif inside:
+            lines.append(line.strip())
+    return lines
 
 
 # A line that starts an HTML block; an autolink is not HTML.

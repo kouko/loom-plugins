@@ -1480,13 +1480,14 @@ NO_PROGRAM_LINE = f"Adversarial outcome: no program — {NO_PROGRAM_REASON}"
 
 
 def attested_publication(tmp_path: Path, monkeypatch, executions: list, body_text: str,
-                         status: str = "valid"):
+                         status: str = "valid", verdicts: list = ()):
     """A committed attestation carrying `executions`, published with `status`."""
     calls = ExternalCalls("")
     repo = repository(tmp_path)
     git(repo, "branch", "main")
     attestation(repo).write_text(
-        json.dumps({"change_id": "change", "executions": executions}), encoding="utf-8"
+        json.dumps({"change_id": "change", "executions": executions,
+                    "verdicts": list(verdicts)}), encoding="utf-8"
     )
     git(repo, "add", ".")
     git(repo, "commit", "-q", "-m", "attest")
@@ -1580,6 +1581,32 @@ def test_adversarial_programs_need_no_outcome_line(tmp_path: Path, monkeypatch) 
     )
 
     assert rc == 0, err
+
+
+@pytest.mark.parametrize("lines, opens", [
+    (["Reviewer model: r1 — not Claude (qwen3-coder)"], True),
+    ([], False),
+    (["Reviewer model: r1 — confirmed Claude (claude-opus-5-6)"], False),
+    (["Reviewer model: r1 — not Claude (qwen3-coder)",
+      "Reviewer model: r1 — confirmed Claude (claude-opus-5-6)"], False),
+], ids=["pr-with-labels-opens", "missing", "changed", "changed-beside-the-true-one"])
+def test_recorded_reviewer_model_must_be_shown_unchanged(
+    tmp_path: Path, monkeypatch, lines: list[str], opens: bool,
+) -> None:
+    claimed = {"reviewer": "r1", "vendor": "anthropic", "model": "claude-opus-5-6",
+               "model_check": {"status": "other", "names": ["qwen3-coder"], "reason": None}}
+    older = {"reviewer": "r2", "vendor": "openai", "model": "m"}  # recorded before labels
+    rc, err, calls = attested_publication(
+        tmp_path, monkeypatch, [], disclosed_body(["Verification status: valid", *lines]),
+        verdicts=[claimed, older])
+
+    if opens:
+        assert rc == 0, err
+    else:
+        assert rc == 1
+        assert "push.contextual-body" in err
+        assert "Reviewer model: r1 — not Claude (qwen3-coder)" in err.splitlines()
+        assert calls.calls == []
 
 
 def test_open_pr_user_text_never_says_publish():

@@ -22,7 +22,9 @@ import tempfile
 from functools import cache
 from pathlib import Path
 
-REMOVED = {"LOOM_CODE_MODE", "XDG_CONFIG_HOME", "ZDOTDIR"}
+REMOVED = {"LOOM_CODE_MODE", "XDG_CONFIG_HOME", "ZDOTDIR", "CLAUDE_CONFIG_DIR"}
+# finalize-review labels a review from the running Claude Code session's logs and connection.
+REMOVED_PREFIXES = ("GIT_", "CLAUDE_CODE_", "ANTHROPIC_")
 
 
 @cache  # several conftests can call this in one process; they share one HOME
@@ -32,7 +34,7 @@ def isolate() -> None:
     Each pytest-xdist worker imports conftest too and gets a HOME of its own.
     """
     for name in list(os.environ):
-        if name.startswith("GIT_") or name in REMOVED:
+        if name.startswith(REMOVED_PREFIXES) or name in REMOVED:
             del os.environ[name]
     # Python finds `pip install --user` packages through HOME; child processes still
     # need the pytest and PyYAML this process may have come from there.
