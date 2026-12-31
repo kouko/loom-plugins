@@ -1,213 +1,56 @@
-"""Guard for the design-station knowledge-triage doctrine (plan task 9,
-docs/loom/plans/2026-07-18-knowledge-triage-three-buckets.md) plus the v2.1
-cut (b) mechanization (plan task 15).
-
-Loom 1.0 cut this doctrine's surface from three artifacts to one. It used to
-cover two `references/knowledge-triage.md` files (interaction-flows and
-design-system) plus a findings-schema addition and a mechanical pre-check
-inside `design-critic/SKILL.md`. `interaction-flows` and `design-critic` are
-deleted; `design-system` is the only station that still mounts the doctrine,
-so every twin-file check below collapsed to a single-file check and the
-critic-side checks went with the skill they described.
-
-What is deliberately NOT weakened by that collapse:
-
-  1. The pin block is still compared byte-for-byte against the plan's fenced
-     vocabulary, which keeps a transcribed pin from drifting.
-  2. Structural assertions (paths, tags, verdict tokens, bucket names) are
-     re-aimed from a loop over two files to the one; prose-wording
-     assertions were later pruned.
-  3. The tier vocabulary (SHAPING / DEFERRABLE) is still required to be
-     present. The supplement sentences' exact wording is no longer pinned
-     here; a rewording is a closing-review skill-lens finding, not a test
-     failure.
-
-Section 11 below is inherited, not new. `scripts/test_bucket_vocabulary_
-consistency.py` was the repo-root guard on the bucket vocabulary "across the
-plugins that carry it"; loom 1.0 left exactly one carrier — this file — so a
-cross-file drift guard had nothing left to compare and was deleted. Its one
-assertion that was not already made here (no variant spelling of a bucket
-name inside a tag/value context) moved in with it, scoping helper included.
+"""Guard for design-system's lookup guidance (`references/knowledge-triage.md`):
+where a question goes when neither PRINCIPLES.md nor the user settles it.
 """
 from __future__ import annotations
 
-import re
+import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-PLUGIN_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "loom-code/scripts"))
+from prose_pin import affirms, flat_prose, pins_exact_sentence  # noqa: E402
 
-PLAN_PATH = (
-    REPO_ROOT / "docs/loom/plans/2026-07-18-knowledge-triage-three-buckets.md"
+SKILL_ROOT = REPO_ROOT / "loom-design/skills/design-system"
+TRIAGE = SKILL_ROOT / "references/knowledge-triage.md"
+
+OUTSIDE_EVIDENCE_ROUTE = (
+    "Send", "`loom-design:design-research`", "`domain-convention`", "`craft`",
+)
+WEB_SEARCH_BAN = "This skill never searches the web and never guesses the answer."
+RETIRED_TERMS = (
+    "Axis 4", "SHAPING", "DEFERRABLE", "evidence_needed", "NEEDS_REVISION",
+    "write-spec", "closing-review",
 )
 
-DS_SKILL = PLUGIN_ROOT / "skills" / "design-system" / "SKILL.md"
-DS_TRIAGE = PLUGIN_ROOT / "skills" / "design-system" / "references" / "knowledge-triage.md"
 
-PIN_ANCHOR = "Three buckets"
-
-
-def _fenced_block(text: str):
-    for match in re.finditer(r"```\n(.*?)\n```", text, re.DOTALL):
-        if match.group(1).lstrip().startswith(PIN_ANCHOR):
-            return match.group(1)
-    return None
-
-
-def _plan_pin_block() -> str:
-    text = PLAN_PATH.read_text(encoding="utf-8")
-    fence = _fenced_block(text)
-    assert fence, "plan's pinned bucket vocabulary fenced block not found"
-    return fence
-
-
-def _text(path: Path) -> str:
-    assert path.is_file(), f"expected file missing: {path}"
-    return path.read_text(encoding="utf-8")
-
-
-# --- 1. references/knowledge-triage.md exists, carries the pin verbatim -----
-
-
-def test_knowledge_triage_file_exists():
-    assert DS_TRIAGE.is_file(), f"expected file missing: {DS_TRIAGE}"
-
-
-def test_pin_block_transcribed_verbatim():
-    expected = _plan_pin_block()
-    fence = _fenced_block(_text(DS_TRIAGE))
-    assert fence is not None, "design-system knowledge-triage.md missing pin fence"
-    assert fence == expected, (
-        "design-system knowledge-triage.md pin block is not byte-identical to "
-        "the plan's pinned bucket vocabulary"
-    )
-
-
-def test_pin_precedes_station_doctrine():
-    text = _text(DS_TRIAGE)
-    fence_match = re.search(r"```\n.*?\n```", text, re.DOTALL)
-    assert fence_match, "design-system knowledge-triage.md missing fenced pin block"
-    doctrine_idx = text.lower().find("## station mount doctrine")
-    assert doctrine_idx > fence_match.end(), (
-        "the station mount doctrine must come AFTER the transcribed pin block"
-    )
-
-
-# --- 2. HIGH-bar two-tier wording -------------------------------------------
-
-
-def test_triage_names_shaping_and_deferrable_tiers():
-    low = _text(DS_TRIAGE).lower()
-    assert "shaping" in low, "knowledge-triage.md missing SHAPING tier"
-    assert "deferrable" in low, "knowledge-triage.md missing DEFERRABLE tier"
-
-
-# --- 3. SHAPING route: names the design-conformance lens --------------------
-
-
-def test_shaping_route_names_the_design_conformance_lens():
-    """Was `design-critic`'s verdict; loom 1.0 moved that verdict into
-    loom-code's review station under the design-conformance lens."""
-    low = _text(DS_TRIAGE).lower()
-    assert "design-conformance" in low, (
-        "must name the design-conformance lens that renders the verdict"
-    )
-
-
-# --- 4. DEFERRABLE route: tagged open question, loom-design named, no path ---
-
-
-def test_deferrable_route_names_loom_design_without_cross_plugin_path():
-    text = _text(DS_TRIAGE)
-    low = text.lower()
-    assert "evidence_needed: domain-convention" in text, (
-        "must give the tagged-open-question format"
-    )
-    assert "loom-design" in low and "write-spec" in low, (
-        "must name loom-design's write-spec by name (prose mention)"
-    )
-    # no cross-plugin filesystem path (the plan forbids this)
-    assert "loom-design/skills" not in text, (
-        "must NOT embed a cross-plugin file path to loom-design"
-    )
-
-
-def test_deferrable_target_artifact_matches_station():
-    # design-system defers into DESIGN.md (interaction-flows, which deferred
-    # into ui-flows.md, is deleted).
-    assert "DESIGN.md" in _text(DS_TRIAGE)
-
-
-# --- 5. cross-severing guard: review verdict vocabulary unchanged -----------
-
-
-def test_cross_severing_guard_restates_review_verdict_vocabulary():
-    text = _text(DS_TRIAGE)
-    assert "PASS_WITH_NOTES" in text and "NEEDS_REVISION" in text, (
-        "must restate the review station's verdict enum"
-    )
-
-
-# --- 6. mount line in the drafting SKILL.md ---------------------------------
-
-
-def test_design_system_skill_mounts_its_own_reference():
-    text = _text(DS_SKILL)
-    assert "references/knowledge-triage.md" in text, (
-        "design-system SKILL.md must mount references/knowledge-triage.md"
-    )
-
-
-def test_skill_does_not_mount_a_deleted_sibling_reference():
-    assert "interaction-flows/references/knowledge-triage.md" not in _text(DS_SKILL)
-
-
-# --- 7. flat-skill structure (repo hook enforces) ---------------------------
+def test_skill_mounts_the_reference():
+    assert "`references/knowledge-triage.md`" in flat_prose(SKILL_ROOT / "SKILL.md")
 
 
 def test_references_dir_stays_flat():
-    for child in DS_TRIAGE.parent.iterdir():
-        assert not child.is_dir(), (
-            "flat-skill violation: nested subdir under design-system's references/"
-        )
+    assert [child for child in TRIAGE.parent.iterdir() if child.is_dir()] == []
 
 
-# --- 11. bucket-name spellings, inherited from the repo-root drift guard ----
-
-BUCKET_NAMES = ("craft", "domain-convention", "project-local")
-
-# Variant spellings that must never appear in a TAG/VALUE context. Prose like
-# "the business domain's rule" is fine — these are only checked inside the
-# scoped tag/value neighbourhood computed by `_scoped_tag_text` (see
-# docs/loom/memory/grep-tests-scope-to-measured-neighborhood.md: whole-file
-# substring checks go false-green when the phrase pre-exists in unrelated
-# prose).
-VARIANT_SPELLINGS = ("domain_convention", "project_local", "domain convention")
+def test_three_question_kinds_are_named():
+    text = flat_prose(TRIAGE)
+    for kind in ("project-local", "domain-convention", "craft"):
+        assert f"**`{kind}`**" in text, kind
 
 
-def _scoped_tag_text(text: str) -> str:
-    """Text narrowed to tag/value contexts: the fenced pin block, and any
-    line naming the `evidence_needed` tag."""
-    parts = []
-    fence = _fenced_block(text)
-    if fence:
-        parts.append(fence)
-    for line in text.splitlines():
-        if "evidence_needed" in line:
-            parts.append(line)
-    return "\n".join(parts)
+def test_outside_evidence_questions_go_to_design_research():
+    example = (
+        "Send `domain-convention` and `craft` questions to "
+        "`loom-design:design-research`."
+    )
+    assert affirms(example, *OUTSIDE_EVIDENCE_ROUTE)
+    assert not affirms(f"Never {example}", *OUTSIDE_EVIDENCE_ROUTE)
+    assert affirms(flat_prose(TRIAGE), *OUTSIDE_EVIDENCE_ROUTE)
 
 
-def test_carrier_contains_all_three_bucket_names():
-    text = _text(DS_TRIAGE)
-    for name in BUCKET_NAMES:
-        assert name in text, f"knowledge-triage.md missing bucket name {name!r}"
+def test_web_search_ban_stands():
+    assert pins_exact_sentence(flat_prose(TRIAGE), WEB_SEARCH_BAN)
 
 
-def test_carrier_has_no_variant_spelling_in_tag_context():
-    scoped = _scoped_tag_text(_text(DS_TRIAGE))
-    for variant in VARIANT_SPELLINGS:
-        assert variant not in scoped, (
-            f"knowledge-triage.md uses variant spelling {variant!r} in a "
-            "tag/value context"
-        )
+def test_retired_terms_are_absent():
+    text = flat_prose(TRIAGE).lower()
+    assert [term for term in RETIRED_TERMS if term.lower() in text] == []
