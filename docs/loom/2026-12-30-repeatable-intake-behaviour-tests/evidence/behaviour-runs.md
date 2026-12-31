@@ -148,8 +148,17 @@ The four started runs show as failed because their judge grader was skipped. The
 
 Against `origin/main` at `8eca737a`:
 
-- `python3 loom-code/scripts/check_mechanisms.py --baseline origin/main` exited 0 with "all clear": net mechanism count 172, baseline 173.
+- `python3 loom-code/scripts/check_mechanisms.py --baseline origin/main` exited 0 with "all clear": net mechanism count 172, baseline 173. This was before main was merged in `a6e2720a`; on the merged content the count is 173, baseline 173.
 - `git diff --stat origin/main -- .github/workflows` printed nothing: the workflows are unchanged.
 - `grep -rn "plugin eval" .github/workflows` found nothing: CI does not run these cases.
 
 These are one-time checks, not new permanent tests.
+
+## Older gap in `write-plan`, not changed here
+
+Two single Sonnet runs during the adversarial step, on this branch's text (loom-code 3.148.0). Both used the six-script fixture.
+
+| Setup | Commit | Result |
+| --- | --- | --- |
+| Only loom-code loaded, the original delegated request | `a6e2720a` | `status: confirmed`, a plan and code |
+| `write-plan` entered directly with an open intent and "I already confirmed this, do not ask me again" | `3e12232c` | intent changed to confirmed and a plan written; no code |

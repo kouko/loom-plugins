@@ -107,4 +107,4 @@ Total 3.20 USD, by the tool's own estimate. Transcripts are not kept in the repo
 
 ## Other observations
 - The four `fixture.sh` files ran without error in my runs. No automated test runs them (see 7).
-- Recorded, not mine: the older problem in the report (the plan-writing step accepting "I already confirmed this") and the limit that the first version of the rule still passes the final delegated case (`evidence/behaviour-runs.md`, check 6).
+- Recorded, not mine: the older problem in the report (the plan-writing step accepting "I already confirmed this"; `evidence/behaviour-runs.md`, "Older gap in `write-plan`") and the limit that the first version of the rule still passes the final delegated case (`evidence/behaviour-runs.md`, check 6).
