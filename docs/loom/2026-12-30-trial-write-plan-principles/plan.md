@@ -46,3 +46,4 @@ charter: 1.1
 3. Three runs per cell cannot detect small differences; no significance is claimed.
 4. Agents run on one model and one host, so the result may not hold on other hosts.
 5. The current version stays pinned at 6989f1d7; adoption re-applies on the latest trunk.
+6. The comparison missed the bar (`evidence/trial-record.md`), so W3-01 is not built and Acceptance 5, 6 and 7 do not apply.
