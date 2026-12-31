@@ -118,9 +118,10 @@ its changes since the pilot are at the end.
 
 ## Rules lost by mistake
 
-Acceptance testing found these after the runs. Version `y` does not hold them and no row
-above or in `../rule-map.md` said so. None was dropped for a reason: each was missed while
-shortening the text. All runs of `y` therefore ran without them. A later version would have
+Acceptance testing found the first ten after the runs; a second rule-by-rule comparison of
+all five files then found the other ten. Version `y` does not hold them and no row above or
+in `../rule-map.md` said so. Some are one condition of a rule whose main part `y` keeps. None
+was dropped for a reason: each was missed while shortening the text. All runs of `y` therefore ran without them. A later version would have
 to restore each one or give a reason for dropping it.
 
 | Current rule | Where |
@@ -131,6 +132,20 @@ to restore each one or give a reason for dropping it.
 | Waves do not schedule formal review | `SKILL.md`, step 5 |
 | Internal files alone do not require `needs-design: yes` | `confirm-intent.md` |
 | Keep the prose short; an engineering intent normally needs a few lines | `no-intent-interview.md` |
+| Do not summarise, add to or act on the WARN lines (`y` keeps only "verbatim") | `SKILL.md`, step 2 |
+| Preserve blockers, and rerun the intake check after inputs change | `SKILL.md`, step 4 |
+| With a spec, each task's Risk line points at the Design decision by REQ id instead of restating it | `SKILL.md`, step 5 |
+| Cite the line that pins a choice | `one-way-door.md`, gate 1 |
+| What counts as a user surface (screens, command arguments and output, an external API, a file others depend on), and that the test is the same for every `kind` | `SKILL.md`, step 4 |
+| Logic the module's entry cannot reach is its own module, tested at its own entry | `SKILL.md`, step 5 |
+| Load a named skill through the host's loader or from the active installation, not from the target repository | `SKILL.md`, step 5 |
+| A rewritten part's existing test file is named on the Risk line, every case it exercises is preserved, and passing tests alone do not prove that | `SKILL.md`, step 5 |
+| Different files alone do not prove that two tasks are independent; mirrored code and documents stay in order | `SKILL.md`, step 5 |
+| A question about replacing an earlier decision can join the confirmation message | `confirm-intent.md` |
+| The reason given with `needs-design: yes` for an unknown surface names no surface | `confirm-intent.md` |
+| Split a flowchart that is too long to read into named charts, every branch kept | `confirm-intent.md` |
+| An answer or a technical choice is recorded in the spec's Design decision section | `one-way-door.md` |
+| The interview writes the intent from the `intent.md` template | `SKILL.md`, step 1 |
 
 ## Existing tests
 

@@ -55,7 +55,7 @@ the new main file; other names are files under `references/` or checker rules.
 
 | Current rule | Carried by |
 |---|---|
-| Definition of `yes`: uncovered user surface, or multi-state behaviour | main, shortened |
+| Definition of `yes`: uncovered user surface, or multi-state behaviour | main, shortened; the list of surfaces was lost by mistake, see `comparison/rule-map.md` |
 | Checker recomputes `no` | main; `intent.needs-design-recompute` |
 | Four branches and their references | main, shortened |
 | Write a spec when a task's rationale outgrows its Risk line | dropped: `plan.field-caps` already forces the text to be short |
@@ -68,14 +68,14 @@ the new main file; other names are files under `references/` or checker rules.
 |---|---|
 | Task owns whole Acceptance lines and one module | P4 |
 | Positive plus negative or boundary case per Acceptance line | P5; `intake.test-case-pair` |
-| Declared dependencies; shared symbols and mirrors stay in order | P4 |
+| Declared dependencies; shared symbols and mirrors stay in order | P4; mirrors lost by mistake, see `comparison/rule-map.md` |
 | Never size by time; scenarios stay in the spec | dropped: P4 already sizes a task by its boundary and Acceptance lines |
 | Files marks the entry other modules call; cases name behaviour there | P4; main, Task size |
 | Load `code-design` before choosing boundaries | main, Task size |
 | Report an incomplete consultation and stop | `engineering-quality` skill |
 | Ratified ARCHITECTURE.md placed by its rules, id on the Risk line | main, Architecture |
 | Only the user can change an architecture rule | main, Architecture |
-| Rewritten part with tests: name the coverage effect | P5 |
+| Rewritten part with tests: name the coverage effect | P5; naming the test file and preserving every case were lost by mistake, see `comparison/rule-map.md` |
 | Read current tests as the coverage spec | P2, P5 |
 | Waves are integration boundaries, not review points | lost by mistake; see `comparison/rule-map.md` |
 | Every implementation task goes to an implementer | main, Task size |

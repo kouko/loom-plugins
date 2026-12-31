@@ -38,8 +38,9 @@ principles runs (`y`) are not counted; its four `x` runs are.
 
 ### Rules lost from `y` by mistake
 
-Acceptance testing after the runs found six current rules that `y` does not hold and that
-no map had listed; `comparison/rule-map.md` now lists them. This is a further reason not to
+Acceptance testing and a second rule-by-rule comparison after the runs found 20 current
+rules, or conditions of rules, that `y` does not hold and that no map had listed;
+`comparison/rule-map.md` now lists them. This is a further reason not to
 adopt the text as it stands.
 
 ### A weakness of the frozen score, found afterwards
