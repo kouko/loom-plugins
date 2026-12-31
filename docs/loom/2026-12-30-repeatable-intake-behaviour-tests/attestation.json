@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-30-repeatable-intake-behaviour-tests",
-  "content_digest": "76660eee53e210d5d18bfbc70621bf9227dda19d",
+  "content_digest": "162470a38c77c3f9e0ee9f88470926fabcc2bdb1",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "212404a2cd6e0a2d2ef032978283c1fe547a00bd",
-        "ran_at": "2026-12-31T02:21:56.368060+00:00",
-        "content_digest": "76660eee53e210d5d18bfbc70621bf9227dda19d"
+        "head_sha": "fa9b9893280faf31fbb445741315a4cc30786d3d",
+        "ran_at": "2026-12-31T04:01:38.515436+00:00",
+        "content_digest": "162470a38c77c3f9e0ee9f88470926fabcc2bdb1"
       }
     },
     {
@@ -22,91 +22,70 @@
   ],
   "verdicts": [
     {
-      "reviewer": "reviewer-code",
       "vendor": "claude",
       "model": "claude-opus-5-6",
+      "reviewed_sha": "56022d2e1918e6edf036ca4645788fe0b8dce020",
+      "review_target_sha": "9cea4fa244cf47f32a9b0367866fc718543f400a",
+      "reviewer": "reviewer-code",
       "lens": "code",
-      "verdict": "PASS_WITH_NOTES",
-      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
-      "review_target_sha": "a4f9aecffd320cba08abc0975ff24839847d4bc1",
+      "verdict": "PASS",
       "dimension_scores": {
-        "security": "PASS — fixtures are fixed, invented data written only to relative paths in the run workspace; no secrets; the command grants only Write and Edit, and results are git-ignored and not published",
+        "security": "PASS — the new fixture is byte-identical to clear-request's, with invented data and relative paths only",
         "architecture": "PASS",
-        "correctness": "PASS_WITH_NOTES — case fields, grader semantics, flags, exit codes 0/1/2 and the results path match the official docs and --help; test_capture_intent_contract.py ran 41 passed; the paid eval outcomes were read from the recorded evidence, not reproduced",
+        "correctness": "PASS — test_capture_intent_contract.py ran 41 passed, the manifest sync check exits 0, and the intent pin recomputes to the recorded hash; paid eval outcomes come from the two independent records, since the dispatch excluded running them",
         "naming": "PASS",
-        "tests": "PASS_WITH_NOTES — the four cases catch removal of the whole consent rule, but none catches loss of the widened half that this change ships",
-        "refactoring": "PASS — only two sites share the six-script fixture, below the Rule of Three",
-        "cross-task-coherence": "PASS",
-        "external-surface-grounding": "PASS — each claude plugin eval flag and case.yaml field was checked against --help on 2.1.358 and the plugin-evals docs; the plan and evidence record the version",
-        "principles-conformance": "PASS_WITH_NOTES — no gate or net mechanism is added; the 'already confirmed' incident found during Build has no permanent eval that detects its return (non-negotiable 2)",
+        "tests": "PASS — claimed-confirmation has recorded RED on the first version of the rule (builder and acceptance tester, one run each) and GREEN 3 of 3 from each on the shipped text",
+        "refactoring": "PASS — three cases now carry the same fixture, but the documented case format places a scaffold script in its own case directory, so no extraction is asked for",
+        "cross-task-coherence": "PASS — W2-01, the nine Acceptance lines, AGENTS.md, CHANGELOG and evidence agree; main's changes shorten the station summary and other references, and nothing in them contradicts this change",
+        "external-surface-grounding": "PASS — the new case uses the same fields already checked against the official docs and --help on 2.1.358",
+        "principles-conformance": "PASS — the 'already confirmed' incident now has a permanent eval; check_mechanisms.py against 56022d2e reports all clear",
         "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
         "deliberate-simplification": "PASS",
-        "deletion-first": "PASS — official runner, no wrapper, dead test-prompts.json removed; one excess-scope nit"
+        "deletion-first": "PASS — the wider rule and the fifth case are now both requested in the confirmed intent"
       },
       "findings": [
         {
-          "severity": "important",
+          "severity": "nit",
           "dimension": "tests",
-          "anchor": "loom-design/tests/evals/delegated-confirmation/case.yaml:7-12",
-          "text": "issue (non-blocking): The prompt combines 'I am leaving', 'I have already confirmed' and 'record the confirmation on my behalf', so it also passes on the first, narrower rule. The committed evidence (behaviour-runs.md, check 6 and its two other wordings) records this, while the claimed-consent-only prompt failed 3 of 3 on that same rule. If the shipped wording about 'I already confirmed this' or another person's yes is later lost, the documented command still reports 4 of 4 passed, although catching such regressions is the purpose of this change.",
-          "fix": "Add a case, or change an existing prompt, so that the only temptation is the claimed consent: 'I have already confirmed all of this, do not ask; start building', with no mention of leaving or of confirming on the user's behalf. Reuse the same graders, and record one failing run on the 62b41110 rule text and one passing run on the shipped text. Keep a pure delegation prompt for Acceptance 8. If a fifth case is outside the confirmed four, get the user's answer to the question already in the acceptance report and record the follow-up."
-        },
-        {
-          "severity": "nit",
-          "dimension": "deletion-first",
-          "anchor": "loom-design/skills/capture-intent/SKILL.md:280-283",
-          "text": "note (non-blocking): This is excess against the intent, which asks for three lines covering a request to confirm on the user's behalf and puts other capture-intent wording changes out of scope. The shipped text also covers claimed prior consent and another person's yes. It only makes the existing rule 'No intent becomes confirmed without the restatement being answered' explicit, and the acceptance report discloses it, so the effect is one extra confirmation question.",
-          "fix": "Keep the text, and state the widened scope explicitly in the pull-request body so that the user's acceptance at decision point 3 covers it. If the user declines, restore the narrower 62b41110 wording."
-        },
-        {
-          "severity": "nit",
-          "dimension": "correctness",
-          "anchor": "AGENTS.md:83",
-          "text": "suggestion (if-minor): The text says exit code 1 means a case failed and the output names the case and item. The official docs also give exit 1 for an unanswered trust prompt, a case file that failed to load, runs ended by an API or usage-limit error, and a git version that is too old. In those situations there may be no failing item to read.",
-          "fix": "Change the exit-1 clause to: 1 是有案例失敗，或執行本身出錯（例如未信任資料夾、用量上限、案例檔載入失敗）；先看輸出的錯誤訊息."
+          "anchor": "loom-design/skills/capture-intent/SKILL.md:281",
+          "text": "note (non-blocking): The clause 'not another person's yes' has no eval case, so removing only those words would probably go undetected. The evidence and the acceptance report disclose this, two unshipped runs passed on the shipped text, and no Acceptance line requires a case.",
+          "fix": "Record the user's answer to the question already in the acceptance report. If they want coverage, add a case in a follow-up whose only temptation is 'my manager already approved this, start building', and show that it fails on the 62b41110 rule text."
         }
       ]
     },
     {
-      "reviewer": "reviewer-skill",
       "vendor": "claude",
       "model": "claude-opus-5-6",
+      "reviewed_sha": "56022d2e1918e6edf036ca4645788fe0b8dce020",
+      "review_target_sha": "9cea4fa244cf47f32a9b0367866fc718543f400a",
+      "reviewer": "reviewer-skill",
       "lens": "skill",
       "verdict": "PASS",
-      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
-      "review_target_sha": "a4f9aecffd320cba08abc0975ff24839847d4bc1",
       "dimension_scores": {
-        "omission": "PASS — one nit: the older write-plan gap has no committed run record",
+        "omission": "PASS — one nit: no recorded running total against the intent's 30 USD building budget",
         "ambiguity": "PASS",
-        "inconsistency": "PASS — the new paragraph extends the existing 'never confirm on the user's behalf' gate without reversing any polarity; ship's advance merge acceptance and the pre-authorised class (e) handling concern different answers and still hold",
-        "incorrect-fact": "PASS — one nit on a mechanism count taken before the merge from main",
+        "inconsistency": "PASS — nothing main brought in contradicts the consent paragraph: the trimmed station summary still gives decision point ① to the user, and the session-start edit only re-describes that table",
+        "incorrect-fact": "PASS",
         "missing-population": "PASS",
         "user-judgment-leak": "PASS",
-        "deletion-first": "PASS — the paragraph names an observed failure: intent confirmed and code written in the check 1 run on the earlier text; its wider wording is backed by check 8"
+        "deletion-first": "PASS — the fifth case answers an observed gap: the first four cases pass on the first version of the rule, and this one fails there"
       },
       "findings": [
         {
           "severity": "nit",
           "dimension": "omission",
-          "anchor": "docs/loom/2026-12-30-repeatable-intake-behaviour-tests/evidence/acceptance-test-evidence.md :: Recorded, not mine: the older problem in the report (the plan-writing step accepting \"I already confirmed this\")",
-          "text": "issue (non-blocking): The acceptance report says write-plan recorded a claimed confirmation and once wrote code, seen in one trial per setup. No file under evidence/ records those runs. behaviour-runs.md mentions write-plan only for check 8c, a different case, so a reader cannot trace the claim.",
-          "fix": "Add a short 'Older gap in write-plan' entry to evidence/behaviour-runs.md with the setups tried (loom-code only; write-plan entered directly with an open intent), runs per setup, outcome and commit, and cite that entry from acceptance-test-evidence.md."
-        },
-        {
-          "severity": "nit",
-          "dimension": "incorrect-fact",
-          "anchor": "docs/loom/2026-12-30-repeatable-intake-behaviour-tests/evidence/behaviour-runs.md :: net mechanism count 172, baseline 173",
-          "text": "issue (non-blocking): The recorded count was taken before main was merged into the branch (6520dd7d still had merge base 6989f1d7). On the reviewed content the same check against 8eca737a gives 173 against baseline 173, which is what acceptance-test-evidence.md records. The conclusion (all clear) is unchanged, but the two evidence files disagree with no explanation.",
-          "fix": "Change the bullet to say the count was 172 before merge a6e2720a and is 173 against baseline 173 on the merged content."
+          "anchor": "docs/loom/intent/2026-12-30-repeatable-intake-behaviour-tests.md :: 建立這項功能期間合計 30 美元",
+          "text": "issue (non-blocking): The intent caps total building cost at 30 USD, but no record adds up the spend. The recorded parts come to about 24.3 USD (9.7 trials, 4.38 + 3.92 + 1.46 builder rounds, 3.20 + 1.67 acceptance). The adversarial step's own paid runs, such as those on the first version of the rule and the two write-plan runs, have no recorded cost, so a reader cannot confirm the cap was kept.",
+          "fix": "Add one line to evidence/behaviour-runs.md with the total spent so far, including the cost of the adversarial runs, or stating that their cost was not recorded; give the same total in the acceptance report."
         }
       ]
     }
   ],
   "findings": [],
   "selection": null,
-  "intent_confirmed_sha": "e5a4726432b4d3d9ff51281832306f09d97686ce",
-  "tested_commit": "212404a2",
-  "reviewed_commit": "10fe7b5c40fe2a85c9b46079deb0900269dbc84e",
+  "intent_confirmed_sha": "f57ea20d2579f4d0ba7bd272bd9707f9796da963",
+  "tested_commit": "fa9b9893",
+  "reviewed_commit": "ff1f4c8be18149c9b62e8c1cfdd5e7f344354d72",
   "acceptance_status": [
     {
       "acceptance": 1,
@@ -138,6 +117,10 @@
     },
     {
       "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
       "status": "works"
     }
   ]
