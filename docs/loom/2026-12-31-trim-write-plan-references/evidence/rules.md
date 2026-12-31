@@ -125,3 +125,88 @@ record = `second-vendor-record.md`.
 ### Tests changed
 
 None. Existing tests pass on the new wording.
+
+## Dispatch guides
+
+Short names: profile = `dispatch-profile.md`, failure = `dispatch-failure.md`.
+The copies in build and closing-review are byte-identical to these two.
+JSON examples and commands are unchanged.
+
+### Old `dispatch-profile.md`
+
+| Old rule | Now |
+|---|---|
+| Routing comes from this contract alone; a static pin in an agent contract is invalid | Kept: profile, opening |
+| "normative, host-neutral" | Deleted: no rule; "this contract alone" and the per-host commands say both |
+| You observe and judge the inputs; the resolver computes the route | Kept: profile, opening |
+| Do not ask the user to choose a model or effort | Kept: profile, opening |
+| Set a `task_evidence` field true only on checkable evidence | Kept: profile, Judge the task (gate marker unchanged) |
+| Repair missing evidence before execution when you can; omit only fields still unsupported | Kept: profile, Judge the task |
+| Role names and round labels are not routing evidence | Kept: joined to the evidence sentence |
+| Any one of five fields makes a task `complex` | Kept: profile, Judge the task |
+| `changed_consumed_interface`: an interface another module consumes changes | Kept: "changed" is in the name, "another module" in the meaning |
+| `multiple_plausible_causes`: two or more remain after initial diagnosis | Kept: "multiple" already says two or more |
+| `trust_boundary`: security or privacy | Kept |
+| `irreversible_decision`: architecture or data | Kept |
+| `inconsistent_evidence`: pieces of evidence contradict each other | Name kept; meaning deleted: it repeated the name |
+| Otherwise all three fields together make it `mechanical` | Kept: profile, Judge the task |
+| `exact_transformation`: the change is an exact transformation | Name kept; meaning deleted: it repeated the name |
+| `bounded_targets`: the places to change are a known, closed set | Kept: "targets" already says the places to change |
+| `mechanical_oracle`: a mechanical check decides correctness | Kept word for word |
+| `main_profile`: observed tier (three values) and effort; `null` when unobservable; never guess | Kept: profile, Fill in the event |
+| `capabilities`: combinations the adapter verified immediately before this dispatch, not the example | Kept: profile, Fill in the event |
+| Leave out unknown combinations | Kept as "only ... verified" |
+| Add a host-native effort only when verified for that model | Kept as "only model-effort combinations, host-native efforts included, that the host adapter verified" |
+| `inheritance_guaranteed`: true only when the host currently guarantees it | Kept word for word |
+| `completed_redispatches`: executions after the first, packet repairs included; no reset | Kept: profile, Fill in the event |
+| The limit is two; only `after-execution` enforces it; at 2 never dispatch again | Kept: "At 2, never dispatch" states the limit once |
+| Before every host-native dispatch, exactly one JSON object on standard input | Kept: profile, Run the resolver |
+| Command on Claude Code and on the other hosts | Kept; the second label is now "Any other host", which also covers OpenCode |
+| `<loom-code>` is `${CLAUDE_PLUGIN_ROOT}` on Claude Code | Deleted: duplicate of the Claude Code command |
+| `<loom-code>` elsewhere is two levels above the invoking station's SKILL.md | Kept: moved before the command that uses it |
+| Unknown top-level or `task_evidence` field, or other malformed input: non-zero exit, no decision | Kept: profile, Run the resolver |
+| Keep each returned record in active task context only | Kept: profile, Run the resolver |
+| Spawn only when `outcome` is `dispatch` | Kept: profile, Apply the result |
+| Both `overrides` fields, or neither when `null`; never a partial pair | Kept: profile, Apply the result |
+| Host cannot apply both: omit both; record `inherited` or `host-default/unverified` | Kept: profile, Apply the result |
+| Which outcomes require reading the failure guide before redispatching or ending | Kept: profile, last paragraph ("read and follow" is now "follow") |
+
+### Old `dispatch-failure.md`
+
+| Old rule | Now |
+|---|---|
+| Events use the profile's resolver command, field meanings and result rules | Kept: failure, opening |
+| Rejection before execution: send the event, apply its override-free replacement in the same attempt | Kept word for word: failure, Host rejection |
+| Second rejection: resend with `rejection_retried` true | Kept word for word: failure, Host rejection |
+| A rejection is not a capability-quality failure and does not raise the count | Kept word for word: failure, Host rejection |
+| Feed back every completed unsuccessful or non-conforming attempt, also one accepted first and later found wrong | Kept: failure, After execution |
+| "before redispatching or ending the task" | Deleted there: duplicate of profile, last paragraph, which sends the reader here |
+| `completed`, `success`, `conforming` | Kept: failure, After execution |
+| `profile`: `effective_profile`, never `requested_profile`; complete pair or exact label | Kept: failure, After execution |
+| A host-native effort must also appear in this event's `capabilities` | Kept: failure, After execution |
+| Pass `next_redispatch` as `completed_redispatches` only after that redispatch completes | Kept: moved to the end of failure, because it applies after the event is filled in and sent |
+| An unsuccessful or non-conforming attempt needs the observed `failure_kind` | Kept: "each such attempt", the ones the section covers |
+| `capability-quality`, `reasoning-depth` | Kept word for word |
+| `malformed-response`: completed output is non-conforming; send `conforming: false` | Kept: "completed" is the section's condition |
+| `missing-input`: the packet lacked something the task needed | Kept: failure, After execution |
+| `host-unavailable`, `timeout`, `transient-executor` | Names kept; meanings deleted: each repeated the name |
+| Only two failure kinds at two profiles take a `failure_trigger` | Kept: failure, After execution |
+| Send a trigger only when retained evidence shows it; five things are not such evidence | Kept: same paragraph, all five |
+| "The resolver trusts it" | Deleted: reason for the rule above, not a rule |
+| Triggers after a completed attempt at `frontier/medium` | Kept: list "At `frontier/medium`"; "completed" is the section's condition |
+| `blocker-survived-substantive-fix`: the same blocker | Kept; the rest repeated the name |
+| `mutually-exclusive-conclusions`: identical evidence | Kept; the rest repeated the name |
+| `high-risk-decision-unsettled`: medium failed to settle a high-risk decision | Name kept; meaning deleted: name plus list heading say it |
+| `round-3-redesign-adjudication`: a technical design re-look requires adjudication | Kept |
+| `unresolved-multi-step-security-chain` | Name kept; meaning deleted: it repeated the name |
+| Triggers after a completed attempt at `frontier/high` | Kept: list "At `frontier/high`" |
+| `same-high-risk-blocker-with-artifact`: a checkable artifact shows it | Kept |
+| `mutually-exclusive-frontier-high-conclusions`: independent conclusions, identical evidence | Kept |
+
+### Tests changed
+
+`test_documented_values_equal_the_values_the_resolver_accepts` in
+`loom-code/tests/test_dispatch_profile_contract.py`: its list pattern required a
+meaning after every value; the meaning is now optional, because seven values
+explain themselves. It still compares every listed value with the resolver's
+constants; removing or renaming any one of the 22 values makes it fail.
