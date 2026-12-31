@@ -1,0 +1,128 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-fewer-command-approval-prompts",
+  "content_digest": "c41cb8cba31d758b88364c0ab6c9fe22c6f2b72b",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "9eb5b07bd46674804d162d1a81bc36eb2eaba9ce",
+        "ran_at": "2026-12-31T01:19:21.358814+00:00",
+        "content_digest": "c41cb8cba31d758b88364c0ab6c9fe22c6f2b72b"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Three attack passes found only instruction-wording and evidence-limit problems, fixed or disclosed; no executable behaviour defect, so no case was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "c925e3bd94b7b8f2273247609e29c2470f0196be",
+      "review_target_sha": "72859062fa3f1ac36e32608a71a18644f54c858e",
+      "dimension_scores": {
+        "omission": "PASS — only nits; the trunk-update check now has a named place for approval-needing actions",
+        "ambiguity": "PASS — \"except your rules for writing files and running commands\" could also cover where step 3 says to write, but trunk-sync.md:58 still says to write nothing in the repository, so one reading remains",
+        "inconsistency": "PASS — the reported contradiction is closed. Section \"What the agent does\" now keeps the command rule that main's \"replaces its steps and report\" switched off, and step 3 no longer says the opposite. My search of the three plugins' Markdown files for similar replacement wording found only this place. No polarity sentence of main's trunk-sync.md was reversed or lost",
+        "incorrect-fact": "PASS — 3.148.0 agrees in plugin.json, the derived manifests, the three plugin READMEs, the root README, the CHANGELOG and the pin test; sync_codex_manifests.py --all --check reports no drift; the three agent files total 2954 words; the CHANGELOG line about the trunk-update agent matches the text",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS — the fix adds no question to the user; the two open questions in the acceptance test report ask for a preference and state the consequence",
+        "deletion-first": "PASS — the fix replaces the old clause with two short sentences and answers an observed contradiction; no smaller shape keeps both the rule and the report"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/skills/closing-review/references/trunk-sync.md:67",
+          "text": "suggestion (non-blocking): the sample object describes `summary` only as '<what you compared>', while lines 58-59 also require the approval-needing actions there. An agent that copies the sample can leave them out; the prose just above still states the duty.",
+          "fix": "Change the placeholder to '<what you compared; approval-needing actions skipped, refused or run>'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/agents/adversary.md:78-79",
+          "text": "suggestion (non-blocking): carried from round 1, unfixed. 'Report each one skipped, refused or run' names no place, and the return blocks of the adversary and the acceptance tester have no field for it (also loom-code/agents/acceptance-tester.md:74-75). The recorded testers did tell their caller.",
+          "fix": "Add 'in your reply' to that sentence in all three files, pay for it with 'Run programs, loops and test data from files' in place of 'Put programs, loops and test data in files and run those', and update the regex in loom-code/tests/test_agent_model_frontmatter.py. Leaving the measured wording as it is remains reasonable."
+        },
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "loom-code/agents/implementer.md:136-137",
+          "text": "note (non-blocking): carried from round 1, unfixed. The reporting duty is in neither the intent nor the plan, and now also covers the trunk-update check. It answers the recorded third comparison, and the acceptance test report discloses it as a removable agent decision.",
+          "fix": "Add one agent-decided line to the plan's Risks naming the duty and the third comparison as its reason; or, if the user does not want it, delete the sentences and their test pins."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "c925e3bd94b7b8f2273247609e29c2470f0196be",
+      "review_target_sha": "72859062fa3f1ac36e32608a71a18644f54c858e",
+      "dimension_scores": {
+        "security": "PASS — no permission rule, hook or product code changes. The fix restores the rule against needless approval-triggering actions for the agent that checks a trunk update.",
+        "architecture": "PASS — the exception sits in the section the agent itself receives and points to the role's existing rules instead of copying them.",
+        "correctness": "PASS — the important finding is closed. trunk-sync.md:33-34 keeps the agent's rules for writing files and running commands, which covers the command rule in step 3 of acceptance-tester.md, and lines 58-59 give the actions a place in `summary`. The three agent files are unchanged since round 1 and total 2954 words, so the round 1 measurements still apply. The remerge diff of ec92fd94 shows manual resolution only in version strings and the changelog, with main's 3.147.0 section intact.",
+        "naming": "PASS",
+        "tests": "PASS — I ran the three changed test files: 73 passed. From the matcher's code, removing either new sentence leaves no sentence that satisfies its pin, so the new test fails; the acceptance tester recorded the same result by running it. The test carries affirmative and negated self-tests. One nit on its strength.",
+        "refactoring": "PASS — the test reuses the existing affirms and _flat_procedure helpers, and the rule text is not duplicated in trunk-sync.md.",
+        "cross-task-coherence": "PASS — the contradiction between main's trunk-update check and this change's rule is resolved. My search of loom-code's skills and agents found no other text that replaces an agent's steps. Version 3.148.0 agrees in all release locations, and sync_codex_manifests.py --all --check exits 0.",
+        "external-surface-grounding": "N/A — the delta adds no call into an outside API, SDK, tool or CLI flag.",
+        "principles-conformance": "PASS — no new gate or mechanism. The acceptance report discloses the extra file changed, the untried live run of the trunk-update check and the three known gaps.",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md.",
+        "deliberate-simplification": "PASS — the accepted limits are stated in the acceptance report and evidence.",
+        "deletion-first": "PASS — the fix is two sentences answering a concrete found contradiction. The old 'which replaces its steps and report' clause was removed, not kept beside the new one. trunk-sync.md is outside the intent's expected file list, but the intent's outcome needs it and the report discloses it."
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/test_review_convergence_contract.py:92-102",
+          "text": "suggestion (non-blocking): the test matches fragments within a sentence, so a qualifier that weakens the rule, such as appending 'when convenient' to the exception, stays green. Deletion and plain negation are caught.",
+          "fix": "Replace the two fragment pins with the existing pins_exact_sentence helper, one assertion for each of the two sentences already in `samples`, and drop the then unneeded sample loop."
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/skills/closing-review/references/trunk-sync.md:67",
+          "text": "suggestion (non-blocking): the JSON sample's `summary` placeholder says only '<what you compared>', while the text just above also requires approval-needing actions there. An agent following the text still does the right thing.",
+          "fix": "Change the placeholder to '<what you compared; approval-needing actions skipped, refused or run>'."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "0026189339ee7d175ce653f628a1681bb49d273a",
+  "tested_commit": "9eb5b07b",
+  "reviewed_commit": "89dcb77824474d02079012e96ae966cd8c17f9be",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    }
+  ]
+}

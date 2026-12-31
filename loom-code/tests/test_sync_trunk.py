@@ -27,6 +27,7 @@ def identify(repo: Path) -> None:
 
 
 def commit_file(repo: Path, name: str, text: str, message: str) -> str:
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
     (repo / name).write_text(text, encoding="utf-8")
     git(repo, "add", name)
     git(repo, "commit", "-q", "-m", message)
@@ -144,7 +145,27 @@ def test_unpushed_behind_rebases_linear(tmp_path: Path) -> None:
     assert git(change, "status", "--porcelain") == ""
     assert f"rebased feature onto origin/main ({trunk_tip})" in result.stdout
     assert "commit ids changed -- re-pin any commit-sha reference" in result.stdout.splitlines()[1]
-    assert "content changed" in result.stdout
+    assert "content changed -- re-run the package suite" in result.stdout
+
+
+@pytest.mark.parametrize("pushed", [False, True], ids=["attested-unpushed-merges", "attested-pushed"])
+def test_attested_branch_merges_and_names_the_trunk_sync_procedure(tmp_path: Path, pushed: bool) -> None:
+    _origin, change, teammate = repos(tmp_path)
+    reviewed = commit_file(change, "feature.txt", "feature\n", "feature work")
+    record = commit_file(change, "docs/loom/2026-01-01-x/attestation.json", "{}\n", "record")
+    if pushed:
+        push_branch(change)
+    trunk_tip = land_on_main(teammate, "other.txt", "other\n")
+
+    result = sync(change)
+
+    assert result.returncode == 0, result.stderr
+    assert git(change, "rev-list", "--parents", "-n", "1", "HEAD").split()[1:] == [record, trunk_tip]
+    assert git(change, "merge-base", "--is-ancestor", reviewed, "HEAD") == ""
+    assert result.stdout.splitlines()[1:] == [
+        "sync-trunk: content changed after a review record was made -- follow closing-review's "
+        "trunk-sync procedure; it says whether the record can be kept."
+    ]
 
 
 def test_pushed_behind_merges_then_plain_push_accepted(tmp_path: Path) -> None:
@@ -253,7 +274,8 @@ def test_rebase_failing_without_conflict_falls_back_to_merge(
 def test_unpushed_with_prior_merge_commit_merges(tmp_path: Path) -> None:
     _origin, change, teammate = repos(tmp_path)
     commit_file(change, "feature.txt", "feature\n", "feature work")
-    land_on_main(teammate, "first.txt", "first\n")
+    # Another change's record, merged in from trunk, is not this branch's own.
+    land_on_main(teammate, "docs/loom/2026-01-01-other/attestation.json", "{}\n")
     git(change, "fetch", "-q", "origin")
     git(change, "merge", "-q", "--no-edit", "origin/main")
     prior = git(change, "rev-parse", "HEAD")
@@ -263,6 +285,7 @@ def test_unpushed_with_prior_merge_commit_merges(tmp_path: Path) -> None:
 
     assert result.returncode == 0, result.stderr
     assert git(change, "rev-list", "--parents", "-n", "1", "HEAD").split()[1:] == [prior, trunk_tip]
+    assert "content changed -- re-run the package suite" in result.stdout
 
 
 def test_trunk_name_resolves_without_origin_head(tmp_path: Path) -> None:
