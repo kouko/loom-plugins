@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.47.0] — 2026-12-31 — Design-system has one way to look up what it does not know
+
+- `design-system`: when neither `PRINCIPLES.md` nor your own words settle what a color, type, component or output convention means, such as which color shows a market rise, the agent now follows one route. A fact about your project comes from the project's documents or from you. A question that needs outside evidence goes to `design-research`; `design-system` does not search the web itself and does not guess. The old guidance told the agent both to search and never to search.
+- A question that is still undecided is left out of the design tokens, listed under `## Open questions` in `DESIGN.md`, and pointed out to you.
+- The guidance no longer uses the labels `SHAPING`, `DEFERRABLE` and `evidence_needed`, or says that later stations read them. No station did.
+
 ## [2.46.0] — 2026-12-31 — A shorter station summary in capture-intent and write-spec
 
 - The station summary that `capture-intent` and `write-spec` each carry now lists only each station, what it produces and who decides. It no longer lists checkers and checkpoints, which each station states itself. No rule changed.
