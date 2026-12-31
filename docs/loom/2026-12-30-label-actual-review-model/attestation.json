@@ -1,7 +1,7 @@
 {
   "schema": "loom-attestation/v2",
   "change_id": "2026-12-30-label-actual-review-model",
-  "content_digest": "60fb33706925bdc528387ab766be9ac3047600a4",
+  "content_digest": "e4d9c6115bc81b2d9a72acdeb87d3f3d6784f255",
   "executions": [
     {
       "kind": "package-tests",
@@ -10,9 +10,9 @@
       "result": "pass",
       "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
       "reused_run": {
-        "head_sha": "3c0f5d698f909eb80a27793f1a9be48fc5894d68",
-        "ran_at": "2026-12-31T04:36:18.212663+00:00",
-        "content_digest": "60fb33706925bdc528387ab766be9ac3047600a4"
+        "head_sha": "efd8914bb79c71ac4eb692de01432a33563c185f",
+        "ran_at": "2026-12-31T05:14:38.719545+00:00",
+        "content_digest": "e4d9c6115bc81b2d9a72acdeb87d3f3d6784f255"
       }
     },
     {
@@ -44,35 +44,35 @@
       "model": "inherited",
       "verdict": "PASS",
       "lens": "code",
-      "reviewed_sha": "0059566cd3caecc7f4ba05bb87df60b20ef4a701",
-      "review_target_sha": "08171bd91e5fb87333c9b9909814c112ac3ad3a5",
+      "reviewed_sha": "6d56c608a9276f7f8b62d32a3fc60d49fa4a780c",
+      "review_target_sha": "4f8cf6450ebfdf8d066f510568293ae45d3fdd28",
       "dimension_scores": {
-        "security": "PASS — widening the kept names leaks nothing in my trials: hosts, keys and home folders stay hidden, and a Claude name shortened from a path or address never becomes the plain name",
+        "security": "PASS",
         "architecture": "PASS",
-        "correctness": "PASS — the five Claude names that Round 1 showed as not Claude now show as unconfirmed with the custom-connection reason, and only the plain name on a direct connection is confirmed",
+        "correctness": "PASS — this change's added and removed lines under loom-code/scripts and loom-code/contract are identical to the Round 2 content, and the merges changed no file there",
         "naming": "PASS",
-        "tests": "PASS — I ran the changed test modules this fix touches or feeds: test_review_model and test_verdict_content 105 passed, test_review_convergence_contract and test_selection_finalize 94, test_evidence_drift_guards 32, test_trunk_sync_record 46",
+        "tests": "PASS — on this HEAD I ran test_review_convergence_contract, test_review_model, test_write_plan_station_text, test_ship_station_text and test_acceptance_test_report_shape: 142 passed",
         "refactoring": "PASS",
-        "cross-task-coherence": "PASS — checker help, finalization.md and the tests agree on the reviewer id with the agent id and on the new no-log wording",
+        "cross-task-coherence": "PASS — in test_review_convergence_contract.py the incoming outside-vendor case and all of this change's label, agent-id and extra-review assertions are present and pass together",
         "external-surface-grounding": "PASS",
-        "principles-conformance": "PASS — the agent id only separates logs that already match the verdict's content, so the claim is not trusted on its own",
+        "principles-conformance": "PASS",
         "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
-        "deliberate-simplification": "PASS — the hidden host-like names, the current-session limit and the environment-variable limit are stated",
-        "deletion-first": "PASS — `settled` is gone and the gateway prefix list is shorter"
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
       },
       "findings": [
         {
           "severity": "nit",
           "dimension": "correctness",
           "anchor": "loom-code/scripts/loom_checker/review_model.py:156",
-          "text": "suggestion (if-minor): the Claude word is searched in the whole name, including a leading host. `claude-gw.example.net/qwen3` is therefore recorded as `claude-[address hidden]`, which hides the name qwen3. The label falls on the safe side, unconfirmed, and a model name logged with its gateway host in front is unusual.",
+          "text": "suggestion (if-minor): a leading gateway host that contains the word claude, as in `claude-gw.example.net/qwen3`, still hides the model name. The label stays on the safe side, unconfirmed, and the case is rare; it was left unfixed on purpose.",
           "fix": "Search `_HOST_PREFIX.sub('', name)` instead of `name` in that condition, and add this name to the existing cases in test_label_follows_the_logged_model."
         }
       ],
       "notes": [
-        "Round 1 findings, all fixed: Claude names called not Claude; harmless dotted names hidden (.mlx and .onnx now show, the rest is a stated limit); the no-log wording; `settled` removed.",
-        "The left nit about `requests went through a custom connection` on a direct connection is disclosed in the acceptance report, and I agree that it does not block. Acceptance 4 for Antigravity CLI is still `not verified` there.",
-        "I did not rerun test_loom_publish, test_acceptance_test_report_shape, test_ship_station_text and test_write_plan_station_text: they passed in Round 1, and the fix delta changes neither them nor the publish code."
+        "Nothing incoming contradicts this change. Outside review is now allowed inside Antigravity CLI, and such a review still gets the unconfirmed label, because every outside review skips the log search.",
+        "The release number is 3.151.0 in the four loom-code manifests, the root README and the version test, and the CHANGELOG keeps the trunk's 3.150.0 entry below this one.",
+        "Not rerun this round: test_verdict_content, test_selection_finalize, test_evidence_drift_guards and test_trunk_sync_record passed in Round 2, and test_loom_publish in Round 1. None of them, nor the checker code, changed since."
       ],
       "model_check": {
         "status": "confirmed",
@@ -88,8 +88,8 @@
       "model": "inherited",
       "verdict": "PASS",
       "lens": "skill",
-      "reviewed_sha": "0059566cd3caecc7f4ba05bb87df60b20ef4a701",
-      "review_target_sha": "08171bd91e5fb87333c9b9909814c112ac3ad3a5",
+      "reviewed_sha": "6d56c608a9276f7f8b62d32a3fc60d49fa4a780c",
+      "review_target_sha": "4f8cf6450ebfdf8d066f510568293ae45d3fdd28",
       "dimension_scores": {
         "omission": "PASS",
         "ambiguity": "PASS",
@@ -104,14 +104,14 @@
           "severity": "nit",
           "dimension": "incorrect-fact",
           "anchor": "loom-code/CHANGELOG.md:6",
-          "text": "nitpick (non-blocking): The entry now says that a model such as qwen3-claude-distill shows as unconfirmed, but not that its line always gives a custom connection as the reason, even when the connection was direct. Only the acceptance test report tells the user this.",
+          "text": "nitpick (non-blocking): The entry says that a model such as qwen3-claude-distill shows as unconfirmed, but not that its line always gives a custom connection as the reason, even when the connection was direct. The acceptance test report tells the user this, so it can stay as it is.",
           "fix": "Add to that sentence: its line always gives a custom connection as the reason, even on a direct connection."
         }
       ],
       "notes": [
-        "All four Round 1 findings are fixed: the extra-review sentence is now written or removed during finalization, the review the user asks for has a procedure in the finalization, convergence and entry texts, and both changelog corrections are in place.",
-        "The new instruction to put the agent id in reviewer matches the checker: ids are matched inside the reviewer value, and confirmation and unfixed are looked up by that same value.",
-        "I ran the ten changed test files that hold test cases at the target commit: 466 passed. The loom-code folder and the root README are identical at 684b66d0 and the target commit."
+        "Nothing incoming contradicts this change's texts. Outside review inside Antigravity CLI is no longer refused; such a session leaves no Claude Code log, so its reviewers show as unconfirmed, as the changelog and the acceptance test report say. The new rule to report an unusable outside vendor as a blocker concerns a review that did not run, not a label.",
+        "The changelog is whole and in order: 3.151.0, 3.150.0, 3.149.0. This change's entry is unchanged except its number, and everything below it is identical to the base. The version strings in the READMEs, manifests, version test and plan all say 3.151.0.",
+        "I ran the ten changed test files that hold test cases at the target commit: 466 passed. The committed attestation.json still describes the content reviewed at 08171bd9, so finalize-review must generate it again."
       ],
       "model_check": {
         "status": "confirmed",
@@ -125,8 +125,8 @@
   "findings": [],
   "selection": null,
   "intent_confirmed_sha": "ab686ddbe86bbacb004541e74a72744b2bcedef7",
-  "tested_commit": "3c0f5d698f909eb80a27793f1a9be48fc5894d68",
-  "reviewed_commit": "c7a7c0f78f3efc777df20f43d8cded8f3119c502",
+  "tested_commit": "efd8914bb79c71ac4eb692de01432a33563c185f",
+  "reviewed_commit": "adffec9419206247b2fdc78313a1f97b18e09443",
   "acceptance_status": [
     {
       "acceptance": 1,
