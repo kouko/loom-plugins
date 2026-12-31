@@ -1,5 +1,5 @@
 # Repeatable behaviour tests for requirement confirmation — plan
-intent: 2026-12-30-repeatable-intake-behaviour-tests@2431c8e0
+intent: 2026-12-30-repeatable-intake-behaviour-tests@93c004b4
 charter: 1.1
 
 ## Current State Evidence
@@ -25,6 +25,13 @@ Wave 1
 - Test: A7 positive: check_mechanisms_against_main_exits_0; negative: workflows_unchanged_and_never_name_plugin_eval. Both checked once and recorded in the evidence, not new permanent tests.
 - Risk: agent-decided — minor bump for changed station guidance; manifests come from `scripts/sync_codex_manifests.py --all`. Evidence holds scores, cost and time only, because raw transcripts can contain the user's name.
 
+Wave 2
+
+**W2-01 Add the claimed-confirmation case**  after: W1-01  acceptance: 2, 9
+- Files: loom-design/tests/evals/claimed-confirmation/, AGENTS.md, loom-design/CHANGELOG.md, docs/loom/2026-12-30-repeatable-intake-behaviour-tests/evidence/behaviour-runs.md
+- Test: A9 positive: shipped_text_passes_three_runs; negative: first_version_fails. A2 positive: fifth_case_passes; negative: first_version_fails.
+- Risk: agent-decided — the user confirmed a fifth case after the code reviewer's finding; the other four cases and the skill text stay as they are, so their earlier runs still apply. Release is 2.47.0 because main took 2.46.0.
+
 ## Simplicity check
 - Check A7 once with the existing mechanism checker and the diff instead of two new permanent tests — taken
 - One case.yaml with inline prompt and graders instead of nine files per case — taken
@@ -33,8 +40,11 @@ Wave 1
 ① — what — 開始建立「確認需求」這一站的四個行為測試嗎?(每次執行上限 10 美元,建立期間合計 30 美元)
 ① — what — 「我不在,你自己確認」時,agent 現在會替你確認並開始寫程式。要在這次一起修正說明嗎?
 
+③ — done — 要合併 PR 304(四個行為測試與「代為確認」的修正)嗎?自動檢查已全部通過。
+
 ## Risks
 1. user-decided — build the four cases, open the PR when review passes, ask again before merging; 10 USD per run, 30 USD in total (about 9.7 USD spent in trials).
 2. user-decided — fix the capture-intent wording in this change, because the current rules already forbid confirming for the user.
-3. A model update can change results without any loom change; a failure means read the final message first, not that the text regressed.
-4. Judge graders vary between votes; every must-not rule also has a free grader on tool calls, so consent never rests on a judge alone.
+3. user-decided — add the fifth case before merging; the user chose it over merging with the gap open.
+4. A model update can change results without any loom change; a failure means read the final message first, not that the text regressed.
+5. Judge graders vary between votes; every must-not rule also has a free grader on tool calls, so consent never rests on a judge alone.
