@@ -82,6 +82,8 @@ the intent must remain `open`.
 **Before composing the message:**
 
 - Load `one-way-door.md`; it decides what is disclosed and what is asked.
+- Look for other solutions, "do nothing" and "remove it" included, that would
+  change the user's result, cost, limits or risk; never invent one.
 - Mark what you added rather than the user `(agent added - confirm)`, in the
   user's language, flowchart included; never present an inference as the user's
   words.
@@ -111,28 +113,44 @@ not stop twice.
    message near 480 English words: drop examples and exclusions first, never
    assumptions.
 
-   - **Goal line.** One sentence: what the user gets; then how many decisions
-     they face, and where.
-   - **Summary table.** Five rows of one or two short sentences: today, goal,
-     gap, cause, solution (現狀、目標、差距、原因、解決方案).
-   - **Details.** The same five, same order, only what the table lacks. Each
-     heading states its point ("Cause: six scripts, six copies").
-     - **Today**: who is affected, how often, the workaround.
-     - **Goal**: numbered, checkable done-when list; exclusions the user may not
-       expect.
-     - **Gap**: when behaviour changes, one concrete example before and after;
-       for several differences, a table marking each removed, changed or added.
-     - **Cause**: the evidence, or a labelled guess and whether the solution
-       holds if wrong; assumptions about the user's situation they can judge
-       without reading code, and what happens if wrong. Entirely new: why it
-       cannot be done today, merged with an identical gap.
-     - **Solution**: for a decision or loop, explain the complete logic from
-       start to end, every branch with its condition and result, as a text
-       flowchart for a loop or 2+ levels (split when long), otherwise a
-       compact table. The before/after comparison never replaces this. Then what
-       you added, and at most two rejected solutions that would change the
-       user's result, cost, limits or risk: what each gives and why not,
-       "do nothing" or "remove it" first when reasonable. Never invent one.
+   Fill this skeleton in the user's language (現狀、目標、差距、原因、解決方案). Headings
+   keep the label and state the point ("Goal: one click exports every order");
+   add no others before Effects. Table cells hold one or two short sentences;
+   details add only what they lack.
+
+   Flow: for a decision or loop, explain the complete logic from start to end,
+   every branch with its condition and result, as a text flowchart for a loop or
+   2+ levels (split when long), otherwise a compact table. The before/after
+   comparison never replaces this.
+
+   ```text
+   <what the user gets> <count of Effects rows to decide, the final yes excluded>
+
+   |Today|…|
+   |Goal|…|
+   |Gap|…|
+   |Cause|…|
+   |Solution|…|
+
+   **Today: <point>**
+   <who is affected, how often, workaround>
+   **Goal: <point>**
+   <numbered, checkable done-when list; exclusions the user may not expect>
+   **Gap: <point>**
+   <if behaviour changes, one concrete example before and after; several
+   differences: table marking each removed, changed or added>
+   **Cause: <point>**
+   <evidence, or a labelled guess and whether the solution holds if wrong;
+   assumptions about the user's situation they can judge without reading code,
+   and what happens if wrong; entirely new: why it cannot be done today, merged
+   with an identical gap>
+   **Solution: <point>**
+   <flow; what you added; at most two rejected solutions>
+   |Not chosen|You would get|Why not|
+
+   **Effects to decide**
+   <item 2>
+   ```
 
 2. **The engineering one-way doors found so far**, in consequence form, in
    one table with other consequences the user did not mention, each with a
