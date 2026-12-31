@@ -89,6 +89,19 @@ def test_failed_reuse_returns_to_build() -> None:
     assert affirms(_flat_procedure("trunk-sync"), *pin)
 
 
+def test_trunk_sync_agent_keeps_its_command_rules() -> None:
+    keeps = ("replaces", "your steps and report", "except your rules for writing files and running commands")
+    names = ("name", "action needing the user's approval", "in `summary`", "skipped", "were refused", "ran")
+    samples = (
+        "This section replaces your steps and report, except your rules for writing files and running commands.",
+        "Also name in `summary` any action needing the user's approval that you skipped, were refused or ran.",
+    )
+    for pin, sample in zip((keeps, names), samples):
+        assert affirms(sample, *pin)
+        assert not affirms(f"Never assume: {sample}", *pin)
+        assert affirms(_flat_procedure("trunk-sync"), *pin)
+
+
 def test_contract_adds_no_review_round_ledger_or_schema() -> None:
     forbidden = ("review-round.json", "rounds.json", "review_episode.json")
     assert not any(name in CONTRACT for name in forbidden)
