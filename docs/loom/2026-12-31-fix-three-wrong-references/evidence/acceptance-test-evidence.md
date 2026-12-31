@@ -118,3 +118,17 @@ Covering tests of all six lines, run again in the clean clone: `python3 -m pytes
 - 4: carried over — the three stations' texts, the scripts and the guarding tests are unchanged since the re-test at d98ea190; still simulated evidence only, so still `not verified`.
 - 5: carried over — the design-system skill and its lookup reference are unchanged.
 - 6: carried over — the lookup reference is unchanged.
+
+## Re-run on 2026-12-31, at 3918fa74
+
+Merge commit of this branch and main at `760e5f77` (PR 304). In the shipped files, `git diff 93faaf9a 3918fa74` holds only main's five added lines in `capture-intent/SKILL.md`, main's removal of `capture-intent/test-prompts.json`, and the loom-design release metadata (2.47.0 -> 2.48.0). `loom-code` is unchanged, and so are the discovery guide, `capture-intent/references/second-vendor.md` and the design-system skill. No conflict markers are left.
+
+Covering tests as in the previous re-runs: `166 passed in 0.71s`. `sync_codex_manifests.py --all --check` reports no drift; `claude plugin validate` passes for both plugins. PR 304's own behaviour tests (`claude plugin eval`) call a model and were not run.
+
+- 1: carried over — the discovery guide is unchanged.
+- 2: carried over — the discovery guide is unchanged.
+- 3: carried over — the discovery guide is unchanged.
+- 4: re-tested — `capture-intent`'s text changed. The new paragraph says nothing said before the restatement counts as the answer to the restatement. That answer is the yes that confirms the intent; it is not the choice of an outside reviewer, which `references/second-vendor.md` still lets a direct request settle. So it agrees with `write-plan` and `closing-review`, and it names no host. The search for wording that bars Antigravity finds nothing in the three stations. The fake-CLI simulation gave the same results as before: tools present and absent detected, selection confirmed after acceptance, `completed` with a working tool, `failed` with a reason for a failing and a missing one, finalization refused without the outside verdict. Compared with main at `760e5f77`, this change still touches no script, hook or agent. Still simulated evidence only, so still `not verified`.
+- 5: re-tested — walked through the merged skill again with the Taiwan/US stock app: SKILL.md step 1 -> triage reference -> `domain-convention` -> `loom-design:design-research`, with no color chosen and no web use. The sample `DESIGN.md` with `## Open questions` still validates. Main's paragraph concerns confirming an intent and does not touch this route.
+- 6: carried over — the lookup reference is unchanged.
+- User decision on line 4: the decision card "Antigravity 這項只有模擬證據,審查與測試通過後可以直接合併嗎?" was answered on 2026-12-31 with "可以,通過後直接合併". It accepts the limit; it does not change the verdict.
