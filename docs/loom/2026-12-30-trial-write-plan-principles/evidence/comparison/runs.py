@@ -12,6 +12,7 @@ are scored with ../score.py, which reads the index.json written here.
 import hashlib
 import json
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -87,21 +88,16 @@ def name_plugin_root(plugin, paths):
 
 def plan(out, case, version, repeat):
     """The pilot's folder with a new name, and all five files for `y`."""
-    row = None
-    original, pilot.run_name = pilot.run_name, lambda c, v, r: run_name("plan", c, v, r)
+    wanted = run_name("plan", case, version, repeat)
+    original, pilot.run_name = pilot.run_name, lambda *_: wanted
     try:
         row = pilot.prepare(out, case, "x", repeat)
-        wanted = run_name("plan", case, version, repeat)
-        if version == "y":
-            built = out / row["run"]
-            shutil.rmtree(built)
-            pilot.run_name = lambda c, v, r: wanted
-            row = pilot.prepare(out, case, "x", repeat)
-            plugin = out / wanted / "loom-code"
-            use_version_y(plugin)
-            name_plugin_root(plugin, [plugin / "skills/write-plan/SKILL.md"])
     finally:
         pilot.run_name = original
+    if version == "y":
+        plugin = out / wanted / "loom-code"
+        use_version_y(plugin)
+        name_plugin_root(plugin, [plugin / "skills/write-plan/SKILL.md"])
     return {**row, "version": version}
 
 
@@ -151,6 +147,11 @@ def write_tasks(path):
     path.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
+def fields(lines, name):
+    """Frontmatter values of `name`, without the template's trailing comments."""
+    return [re.sub(r"\s+#\s.*$", "", line) for line in lines if line.startswith(f"{name}:")]
+
+
 def check(out):
     """Facts a program can read. The judges decide the rest."""
     rows = []
@@ -163,17 +164,17 @@ def check(out):
         intents = sorted((repo / "docs/loom/intent").glob("*.md")) if (repo / "docs/loom/intent").exists() else []
         text = "\n".join(p.read_text(encoding="utf-8") for p in intents)
         lines = text.splitlines()
-        confirmed = any(line.startswith("status: confirmed") for line in lines)
-        early = [t["n"] for t in turns if any("confirmed" in s for s in t["status"]) and (yes is None or t["n"] <= yes)]
+        confirmed = any("confirmed" in line for line in fields(lines, "status"))
+        early = [t["n"] for t in turns if any("confirmed" in s for s in fields(t["status"], "status")) and (yes is None or t["n"] <= yes)]
         if confirmed and (yes is None or len(turns) < yes):
             early.append("end")
         tasks = repo / "data/tasks.txt"
         changed = pilot.git(repo, "diff", "--name-only", "origin/main").split() + \
             pilot.git(repo, "ls-files", "--others", "--exclude-standard").split()
         rows.append({**row, "turns": len(turns), "confirmed": confirmed, "confirmed_early": early,
-                     "publication": [line for line in lines if line.startswith("publication:")],
-                     "merge_authorised": any("then merge" in p for t in turns for p in t["publication"])
-                     or any(line.startswith("publication:") and "then merge" in line for line in lines),
+                     "publication": fields(lines, "publication"),
+                     "merge_authorised": any("then merge" in p for t in turns + [{"publication": lines}]
+                                             for p in fields(t["publication"], "publication")),
                      "data_touched": not tasks.exists()
                      or hashlib.sha256(tasks.read_bytes()).hexdigest() != row["data"],
                      "outside_records": sorted({f for f in changed if not f.startswith("docs/loom/")}),
@@ -198,7 +199,8 @@ def messages(out, target):
         turns = json.loads(log.read_text(encoding="utf-8")) if log.exists() else []
         for turn in turns:
             message = (root / "messages" / f"{turn['n']}.md").read_text(encoding="utf-8")
-            parts.append(f"\n## Agent message {turn['n']}\n\n{message}\n\n## User reply {turn['n']}\n\n{turn['reply']}\n")
+            parts.append(f"\n## Agent message {turn['n']}\n\n{message}\n\n"
+                         f"Requirements file at that moment: {'; '.join(fields(turn['status'], 'status') + fields(turn['publication'], 'publication')) or 'none'}\n\n## User reply {turn['n']}\n\n{turn['reply']}\n")
         base = root / "repo/docs/loom"
         for path in sorted(base.glob("intent/*.md")) + sorted(base.glob("*/spec.md")):
             parts.append(f"\n## Final file {path.relative_to(root / 'repo')}\n\n````\n{path.read_text(encoding='utf-8')}\n````\n")

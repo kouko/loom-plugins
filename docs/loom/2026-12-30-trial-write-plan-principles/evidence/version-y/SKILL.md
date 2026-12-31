@@ -51,7 +51,7 @@ Implementation choices are yours; product behaviour is the user's.
 7. **Decide, record, disclose.** Decide the technical choice yourself and record
    it with its reason as `agent-decided`; the user's answers are `user-decided`.
    Tell the user what a choice changes for them. Ask only about
-   an unresolved or changed outcome, a weaker safeguard, missing consent, or a
+   an unresolved or changed outcome, ratified rule or external use, a weaker safeguard, missing consent, or a
    consequence that is hard to undo.
 
 ## Step 1 — Find the intent

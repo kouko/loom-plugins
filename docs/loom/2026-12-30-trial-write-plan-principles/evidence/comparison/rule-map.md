@@ -48,7 +48,8 @@ its changes since the pilot are at the end.
 | A changed intent needs reconfirmation; continuity belongs to closing-review | kept, part 4 |
 | Commit on the change branch with the `needs-design:` line in the body | kept, part 4 |
 | Run the intent check until it passes | kept, part 4 |
-| Rewrite and restate without limit on "no" | kept, part 4 |
+| Rewrite and restate on "no" | kept, part 4 |
+| "Rounds are unlimited" | dropped: no limit is stated anywhere, so none applies |
 
 ## one-way-door.md
 
@@ -58,12 +59,14 @@ its changes since the pilot are at the end.
 | Check decisions, evidence, tests and sources, measure, then decide and record | D1 |
 | Three or more trade-offs alone need no question | D1 |
 | Outside sources do not give the user's preference or permission | D3 |
-| A pinned choice is not asked again unless new facts defeat its reason | D3 |
+| A pinned choice is not asked again; new facts reopen only an earlier user decision | D3 |
 | Disclose each major consequence even without a question | D2 |
 | Ask only for an unresolved outcome or missing permission | D3 |
 | Classes (a), (b), (c) | kept word for word |
 | Class (d): 20% on something the user feels, or money or privacy | kept, shorter |
 | Class (d): internal differences do not count | carried by "something the user feels" |
+| Class (d): presence against absence of coverage | carried by coverage in the list of what the user feels |
+| No mechanism vocabulary in door questions | CP1, plain language; the two example sentences |
 | Class (e): consent for rewriting, deleting or sending data, even without a fork | kept, shorter |
 | Acceptance testing never touches existing data | dropped: a statement about another station, not a rule here |
 | Merge questions into ① or ②; not asked twice | kept |
@@ -89,6 +92,7 @@ its changes since the pilot are at the end.
 | No acceptance testing, adversary or finalize-review at this point | dropped: only a reviewer is named |
 | Not required: go on; missing declaration blocks | `intake.spec-ready` |
 | Table or text diagram first, no Mermaid; full message, then the question | kept |
+| Open-ended questions stay plain text | dropped: a question tool takes choices only |
 | Gate on `confirmed-behavior:` | kept; its last sentence, engineering skips it, is the heading "product only" |
 
 ## no-intent-interview.md
@@ -108,6 +112,8 @@ its changes since the pilot are at the end.
 |---|---|
 | Planning policies moved from step 2 to step 3 | used first in step 3 and after the plan |
 | Step 1 no longer sends the reader to step 2's policies | reading order |
+| P7 names a ratified rule and use outside the repository | the pilot text had lost both; the current step 5 asks before replacing a decision on them |
+| The one-commit fix of `needs-design:` | step 3 names that commit; quoting the line in its body is in `confirm-intent.md` for a new intent, and `intent.needs-design-reason` blocks a mismatch |
 | Shorter wording in the opening, P2, P4, P5, P7, steps 1, 2, 4, 5 and 6 | no rule removed |
 
 ## Existing tests

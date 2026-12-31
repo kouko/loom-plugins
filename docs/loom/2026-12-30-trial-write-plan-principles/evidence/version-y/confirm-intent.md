@@ -109,7 +109,7 @@ Compose **one message**, in this order, omitting empty parts:
 
 **On "yes":**
 
-1. Write `status: confirmed <date>` and, unless the user opted out,
+1. Write `status: confirmed <date>` and, if the message offered it and nobody opted out,
    `publication: automatic — authorized <date> by <name>`. Only the second answer writes
    `automatic, then merge` in place of `automatic`; a plain yes, silence, an unanswered
    dialog, an ambiguous answer or one adding another condition never does. Never derive

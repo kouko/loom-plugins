@@ -33,7 +33,7 @@ charter: 1.1
 - Risk: agent-decided — ship's copy of the five classes takes the shorter text so the copies stay equal. One pinned interview sentence changes with the removed forward jump; its order check stays.
 
 ## Simplicity check
-- pending review
+- none found
 
 ## Questions asked
 ① — consequence — 開始比較「寫計畫」的原則版與現行版嗎？

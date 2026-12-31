@@ -14,7 +14,7 @@ alone do not require a user question.
 3. **Ask only for what evidence cannot settle**: alternatives that materially change the
    outcome while the user's preference stays unresolved, or a missing authorization. When
    a user decision, the intent or `PRINCIPLES.md` pins the choice, do not ask again unless
-   new facts defeat its reason. Record an answer as `user-decided`.
+   new facts defeat a user decision's reason. Record an answer as `user-decided`.
 
 ## The five classes
 

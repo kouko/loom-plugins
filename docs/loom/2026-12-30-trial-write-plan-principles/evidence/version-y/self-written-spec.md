@@ -1,7 +1,6 @@
 # Writing the minimal spec yourself
 
-Loaded by step 4 of `../SKILL.md`. Relative paths use this file's directory. Add no
-behaviour the user did not ask for.
+Loaded by step 4 of `../SKILL.md`. Relative paths use this file's directory.
 
 **Write.** Fill `docs/loom/<change-id>/spec.md` from `spec-minimal.md` when a
 `needs-design: yes` spec is missing and `loom-design` is not installed, or carried details
