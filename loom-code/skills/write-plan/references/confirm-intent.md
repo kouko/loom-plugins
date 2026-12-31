@@ -108,10 +108,8 @@ not stop twice.
    acceptance. Outside the expected files, avoid paths, identifiers and mechanism
    names the user does not need.
 
-   Say each thing once, in plain language; omit parts that add nothing:
-   small changes usually keep only Goal, Cause and Solution, plus a one-line
-   before/after. Keep the message under 460 English words, answers included: drop
-   examples and exclusions first, never assumptions or applicable Not chosen
+   Say each thing once, in plain language; omit parts that add nothing. Keep a
+   small change's message under 420 English words, answers included: drop examples and exclusions first, never assumptions or applicable Not chosen
    rows.
 
    Copy this form in the user's language (現狀、目標、差距、原因、解決方案). The table
@@ -133,11 +131,11 @@ not stop twice.
    |**Solution**|…|
 
    **Today: two hours lost**
-   <who, how often, workaround>
+   <only what the table lacks: who, how often, workaround; otherwise omit Today>
    **Goal: no order missing**
    Done when: <numbered, checkable list; unexpected exclusions>
    **Gap: orders cannot be saved**
-   <if behaviour changes, one concrete before/after example; several
+   <omit unless it adds to the table: one concrete before/after example; several
    differences: table marking each removed, changed or added>
    **Cause: only one page read**
    <evidence, or labelled guess and whether the solution holds if wrong;
