@@ -130,7 +130,7 @@ record = `second-vendor-record.md`.
 | `discovery-authorized` is not a selected reviewer and gives no record line | Kept: record, step 1 |
 | Discover through `external-review`, which notifies first; verify a concrete model's family | Kept: record, step 1 |
 | No eligible model: report the limitation, record nobody | Kept: record, step 1 |
-| Rerun with the candidate and `response_vendor`; record only on `selection-confirmed` | Kept: record, step 2 (`response: "accept"` is now written out; the policy already required it) |
+| Rerun with the candidate and `response_vendor`; record only on `selection-confirmed` | Kept: record, step 2 says a reviewer is selected only on `selection-confirmed`; Selection record says to record only a selected reviewer (`response: "accept"` is now written out; the policy already required it) |
 | `effective_executor`/`effective_model` identify the candidate | Kept: record, step 2 |
 | Record only after the user selected a reviewer for the code review | Kept: record, Selection record |
 | Exact plan line, in `## Risks`, committed before Closing Review; allowed after the first plan commit | Kept: record, Selection record |

@@ -13,8 +13,8 @@ review target or allowed model families change.
    verify a concrete model's family. If none is eligible, report the limitation
    and record no reviewer.
 2. Rerun with `response: "accept"`, the concrete candidate and
-   `response_vendor`. Write the record below only when this returns
-   `selection-confirmed`, for the candidate in
+   `response_vendor`. A reviewer is selected only when this returns
+   `selection-confirmed`: the candidate in
    `effective_executor`/`effective_model`.
 
 ## Selection record
@@ -31,7 +31,7 @@ unbulleted line into its Risks before review.
 `<vendor>` is the selected model's provider family, not the executable:
 `openai` or `codex`; `google`, `gemini` or `agy`; `anthropic` or `claude`. Names
 in a group are equal, so `agy` selects a Google model. The checker refuses any
-other name except `none`, below. The line is a result, not a
+other name except `none`, a cancellation. The line is a result, not a
 `## Questions asked` entry; keep the user's verbatim request outside it.
 
 ## Per-change cancellation
