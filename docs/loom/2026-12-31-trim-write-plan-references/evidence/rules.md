@@ -15,11 +15,11 @@ Words by `wc -w`; before is c925e3bd, after is the release commit.
 | `second-vendor-record.md` | 386 | 302 | -84 |
 | `second-vendor-suggest.md` | 252 | 226 | -26 |
 | `dispatch-profile.md` | 497 | 405 | -92 |
-| `dispatch-failure.md` | 419 | 324 | -95 |
+| `dispatch-failure.md` | 419 | 325 | -94 |
 | `antigravity-tools.md` | 622 | 288 | -334 |
 | `opencode-tools.md` | 337 | 151 | -186 |
 | `station-summary.md` | 317 | 134 | -183 |
-| Total | 3,848 | 2,646 | -1,202 (31%) |
+| Total | 3,848 | 2,647 | -1,201 (31%) |
 
 The target is at most 2,648.
 
@@ -209,7 +209,7 @@ JSON examples and commands are unchanged.
 | `profile`: `effective_profile`, never `requested_profile`; complete pair or exact label | Kept: failure, After execution |
 | A host-native effort must also appear in this event's `capabilities` | Kept: failure, After execution |
 | Pass `next_redispatch` as `completed_redispatches` only after that redispatch completes | Kept: moved to the end of failure, because it applies after the event is filled in and sent |
-| An unsuccessful or non-conforming attempt needs the observed `failure_kind` | Kept: "each such attempt", the ones the section covers |
+| An unsuccessful or non-conforming attempt needs the observed `failure_kind` | Kept word for word: failure, After execution |
 | `capability-quality`, `reasoning-depth` | Kept word for word |
 | `malformed-response`: completed output is non-conforming; send `conforming: false` | Kept: "completed" is the section's condition |
 | `missing-input`: the packet lacked something the task needed | Kept: failure, After execution |
@@ -338,4 +338,13 @@ station produces and who decides".
   `loom-design/tests/spec/test_write_spec_contract.py`: it required
   `intake.confirmed` and `standing.product-principles-reject` to be named, and
   only the deleted checker column named them. That line is removed; any rule id
-  write-spec names must still exist in the checker.
+  write-spec names must still exist in the checker. Write-spec now names no rule
+  id, so the test guards only ids added later.
+- `test_station_summary_rows_name_builds_mechanical_checks` in
+  `loom-code/tests/test_simplified_station_text.py`: the checker column it named
+  is gone. It is now
+  `test_station_summary_has_one_build_and_one_review_row_in_stations_only`, and
+  still requires exactly one build row and one closing-review row in each of the
+  three stations and none in the three design tools. Four forbidden phrases about
+  when checks run or who dispatches them are removed: only the deleted columns
+  held such text.

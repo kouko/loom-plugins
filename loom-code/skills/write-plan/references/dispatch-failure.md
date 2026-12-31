@@ -41,14 +41,14 @@ non-conforming, including one accepted first and later found wrong:
   `host-default/unverified`. This event's `capabilities` must list any
   host-native effort.
 
-Each such attempt needs the observed `failure_kind`:
+An unsuccessful or non-conforming attempt needs the observed `failure_kind`:
 
 - `capability-quality` — completed work omitted a checkable obligation, was
   wrong by an oracle, or failed to connect required system relationships.
 - `reasoning-depth` — completed work did not reason far enough to settle the
   task.
 - `malformed-response` — non-conforming output; send `conforming: false`.
-- `missing-input` — the packet lacked something needed.
+- `missing-input` — the packet lacked something.
 - `host-unavailable`
 - `timeout`
 - `transient-executor`
