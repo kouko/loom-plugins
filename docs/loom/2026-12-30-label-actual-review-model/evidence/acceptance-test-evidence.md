@@ -184,3 +184,35 @@ updated clean copy, in new throwaway repositories. `test_review_model.py`, `test
   `strace`, all 8 opens in the session folder were read-only, and its files were unchanged.
 - 9: carried over — the changed program acts only on records that hold a model field, and none of the 283 does. A new
   record written by the version before the change was also accepted by this version, and its stand-in PR opened.
+
+## Re-run on 2026-12-31, at efd8914bb79c71ac4eb692de01432a33563c185f
+
+The range 3c0f5d69..efd8914b merges main twice and sets the release to loom-code 3.151.0. `git diff` over it is empty
+for `loom-code/scripts`, `loom-code/contract`, `loom-code/skills/ship`, `loom-code/agents` and `loom-code/hooks`. Real
+Claude Code runs loaded the 3.151.0 plugin with its 10 skills. `test_review_model.py`,
+`test_review_convergence_contract.py`, `test_loom_publish.py` and `test_write_plan_station_text.py`: 215 passed.
+
+- 1: re-tested — the same program in a new repository, with Anthropic claimed: `not Claude (Qwen-local-test)` in the
+  report, the record and the published body; missing and changed lines were refused by the real `open-pr` too.
+- 2, 3: carried over — `review_model.py`, which names the model and judges the connection, did not change.
+- 4: carried over, still not verified — `review_model.py` did not change and reads Claude Code logs only. Antigravity
+  CLI was not installed or run.
+- 5: carried over — the publishing programs did not change; the row 1 run showed the refusals again.
+- 6: carried over — the counting program did not change; the row 1 run showed a count of 1 before and after.
+- 7: re-tested — new runs that reuse the repository and the real outside Claude review of the first run: an incumbent
+  really run by Claude was refused with `both opinions come from the same vendor` and no record; the local-model and
+  the custom-connection incumbents finalized.
+- 8, 9: carried over — the name cleaning and the record checks did not change.
+
+Incoming texts against the nine lines: no contradiction found.
+
+- Outside review inside Antigravity CLI is no longer refused by `second-vendor.md` and `external-dispatch.md`. Lines 4
+  and 7 still hold with it: such a session leaves no Claude Code log, so both reviewers are labelled unconfirmed, and
+  an unconfirmed reviewer is only labelled. I checked that case without any Claude Code session, not in Antigravity
+  itself: an incumbent claiming OpenAI and the real outside Claude review were both `unconfirmed: no execution log that
+  matches this review was found`, and the review finalized. The limit is that two reviewers of the same vendor cannot
+  be found out there; the report says so.
+- `external-dispatch.md` now says to report an unusable outside vendor as a blocker. That concerns an outside review
+  that did not run, not a label, so it does not conflict with line 6.
+- `capture-intent` now refuses a confirmation given before the restatement. It concerns the intent, not the labels.
+- The `engineering-research` guide, the evaluation cases and the AGENTS.md section do not mention review models.
