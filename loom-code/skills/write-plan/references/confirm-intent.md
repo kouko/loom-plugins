@@ -108,9 +108,10 @@ not stop twice.
    acceptance. Outside the expected files, avoid paths, identifiers and mechanism
    names the user does not need.
 
-   Say each thing once, in plain language; omit parts that add nothing. Keep a
-   small change's message under 480 English words, answers included: drop examples and exclusions
-   first, never assumptions.
+   Say each thing once, in plain language; omit parts that add nothing:
+   small changes usually keep only Goal, Cause and Solution, a one-line
+   before/after example inside. Keep their message under 430 English words,
+   answers included: drop examples and exclusions first, never assumptions.
 
    Copy this form in the user's language (現狀、目標、差距、原因、解決方案). The table
    always has five rows. Head each detail `Label: point`, never a bare label
@@ -133,19 +134,19 @@ not stop twice.
    **Today: two hours lost**
    <who is affected, how often, workaround>
    **Goal: no order missing**
-   <numbered, checkable done-when list; exclusions the user may not expect>
+   <numbered, checkable done-when list; unexpected exclusions>
    **Gap: orders cannot be saved**
    <if behaviour changes, one concrete before/after example; several
    differences: table marking each removed, changed or added>
    **Cause: only one page read**
    <evidence, or labelled guess and whether the solution holds if wrong;
-   assumptions about the user's situation they can judge without reading code,
-   and what happens if wrong; entirely new: why it cannot be done today>
+   assumptions the user can judge without reading code, and what happens if
+   wrong; entirely new: why impossible today>
    **Solution: export button**
    <flow; what you added>
    |Not chosen|You would get|Why not|
-   <expected whenever another approach changes the user's result; small change:
-   one row; at most two>
+   <expected whenever another approach changes the user's result; one row,
+   at most two>
 
    **Effects to decide**
    <item 2>
