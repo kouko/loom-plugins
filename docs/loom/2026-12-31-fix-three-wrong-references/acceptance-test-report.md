@@ -1,6 +1,6 @@
 # 修正三份內容錯誤的 skill 參考說明 — 我試了什麼、結果如何
 
-Tried on 2026-12-31, in a clean copy of the project at d98ea190. 每一項怎麼試、得到什麼結果：`docs/loom/2026-12-31-fix-three-wrong-references/evidence/acceptance-test-evidence.md`。
+Tried on 2026-12-31, in a clean copy of the project at 93faaf9a. 每一項怎麼試、得到什麼結果：`docs/loom/2026-12-31-fix-three-wrong-references/evidence/acceptance-test-evidence.md`。
 
 六項中有五項通過。第 4 項的說明內容正確，模擬執行的結果也符合，但這裡沒有真的 Antigravity，所以標為未驗證。
 
@@ -11,7 +11,7 @@ Tried on 2026-12-31, in a clean copy of the project at d98ea190. 每一項怎麼
 | 1 | 照指南的安全檢查步驟，查一個已知有漏洞的套件版本會列出漏洞，查一個沒有已知漏洞的版本會得到「沒有查到」。 | works | 連線到真的漏洞資料庫查詢：Python、npm、Rust、Go 的有漏洞版本都列出漏洞；Python、npm、Rust 的沒有已知漏洞的版本都得到「沒有查到」。Go 的沒有已知漏洞的版本，在這個環境無法完成名稱核對，照指南要記為「未檢查」。 | carried over — 上次測試後，這一項用到的說明內容完全沒有改變 |
 | 2 | 照同一步驟，在工具沒安裝或連線失敗時，結果記為「未檢查」並附原因，不會記為沒有漏洞。 | works | 找不到查詢工具、連不上網路、服務回報錯誤時，指令都會失敗並顯示原因，指南要求記為「未檢查」。名稱幾乎正確但寫錯的套件也一樣。 | carried over — 上次測試後，這一項用到的說明內容完全沒有改變 |
 | 3 | 指南中讀取星號專案內容的指令，對一個公開專案執行會成功並列出檔案。 | works | 對公開專案 kouko/loom-plugins 執行，列出了最上層的檔案，也成功讀出其中一個檔案；舊指令對同一個專案執行會失敗。 | carried over — 上次測試後，這一項用到的說明內容完全沒有改變 |
-| 4 | 需求確認、寫計畫與審查三站的說明，都不再說在 Antigravity 裡不能請其他廠商審查；在 Antigravity 且設定為每次詢問時，有可用工具就會詢問，使用者同意後會實際嘗試，失敗時回報原因且不算通過。在 Claude Code 與 Codex 上的行為不變。 | not verified | 三站的說明都已沒有「不能」的說法，Claude Code 與 Codex 用的說明和程式也沒有其他改變。但在 Antigravity 裡會詢問、會嘗試、失敗會回報這三點，只有用假工具模擬的證據，沒有在真的 Antigravity 上試過。模擬的結果都符合要求。 | re-tested |
+| 4 | 需求確認、寫計畫與審查三站的說明，都不再說在 Antigravity 裡不能請其他廠商審查；在 Antigravity 且設定為每次詢問時，有可用工具就會詢問，使用者同意後會實際嘗試，失敗時回報原因且不算通過。在 Claude Code 與 Codex 上的行為不變。 | not verified | 三站的說明都已沒有「不能」的說法，Claude Code 與 Codex 用的說明和程式也沒有其他改變。但在 Antigravity 裡會詢問、會嘗試、失敗會回報這三點，只有用假工具模擬的證據，沒有在真的 Antigravity 上試過。模擬的結果都符合要求。 | carried over — 上次測試後，這一項用到的說明和程式完全沒有改變 |
 | 5 | 依視覺設計的說明，遇到「漲跌用什麼顏色」這類使用者沒有回答的問題時，agent 不自行決定，也不在這一站上網，而是交給設計研究 skill。 | works | 我以一個同時服務台灣（紅色是漲）和美國（紅色是跌）使用者的股票 app 為例，照說明逐步做：問題交給了設計研究 skill，沒有在這一站選顏色，也沒有上網。 | carried over — 上次測試後，這一項用到的說明內容完全沒有改變 |
 | 6 | 視覺設計的查資料說明不再提到已退役的做法，也不再聲稱其他站會讀取實際上沒有站使用的標記。 | works | 舊做法的引文和三個舊標記都已移除，在所有 skill 的說明中也找不到這些標記。 | carried over — 上次測試後，這一項用到的說明內容完全沒有改變 |
 

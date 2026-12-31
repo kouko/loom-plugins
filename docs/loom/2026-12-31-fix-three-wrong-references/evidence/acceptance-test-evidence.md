@@ -107,3 +107,14 @@ Covering tests of all six lines, run again in the clean clone: `python3 -m pytes
 - 5: carried over — the design-system skill and its lookup reference are byte-identical; their covering tests passed again.
 - 6: carried over — the lookup reference is byte-identical; its covering tests passed again.
 - Version numbers: main is still at loom-code 3.149.0 and loom-design 2.46.0, so 3.150.0 and 2.47.0 stand.
+
+## Re-run on 2026-12-31, at 93faaf9a
+
+`git diff --stat d98ea190 93faaf9a` lists three files: this change's acceptance report, this evidence file, and one line of `plan.md`, the `intent:` commit pin (`7af32a5e` -> `2a8070c3`, the intent commit after the rebase). No skill, agent, script, hook, test, manifest, changelog or README changed. The covering tests listed in the previous re-run passed again in the clean clone: `166 passed in 13.97s`.
+
+- 1: carried over — the discovery guide is unchanged.
+- 2: carried over — the discovery guide is unchanged.
+- 3: carried over — the discovery guide is unchanged.
+- 4: carried over — the three stations' texts, the scripts and the guarding tests are unchanged since the re-test at d98ea190; still simulated evidence only, so still `not verified`.
+- 5: carried over — the design-system skill and its lookup reference are unchanged.
+- 6: carried over — the lookup reference is unchanged.
