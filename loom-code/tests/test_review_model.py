@@ -81,6 +81,9 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
                  f"confirmed Claude ({CLAUDE})", id="official-address-direct"),
     pytest.param(["/Users/someone/my models/qwen3-8b.gguf"], {"ANTHROPIC_BASE_URL": GATEWAY},
                  "other", "not Claude (qwen3-8b.gguf)", id="path-model-name-shortened"),
+    pytest.param(["qwen3-claude-distill", "org/Qwen-claude-opus-distill"], {}, "other",
+                 "not Claude (qwen3-claude-distill, org/Qwen-claude-opus-distill)",
+                 id="local-model-named-after-claude"),
     *(pytest.param([name], {"ANTHROPIC_BASE_URL": GATEWAY}, "unconfirmed",
                    VIA_CUSTOM.replace(CLAUDE, name), id=f"gateway-claude-{name.split('claude')[0]}")
       for name in ("openrouter/anthropic/claude-sonnet-5", "vertex_ai/claude-opus-5",
@@ -124,6 +127,34 @@ def test_other_review_log_ignored(tmp_path) -> None:
     assert (seen["status"], seen["reason"]) == ("unconfirmed", "ambiguous-log")
     assert "several execution logs fit" in line
     assert _label(tmp_path, {**VERDICT, "reviewer": "design (b2)"})[0]["names"] == ["qwen3"]
+
+
+def test_one_log_backs_one_reviewer_per_lens(tmp_path) -> None:
+    _log(tmp_path, "a1", _text(CLAUDE), _text(CLAUDE, REPLY.replace('"design"', "code")))
+    env = {"HOME": str(tmp_path), "CLAUDE_CODE_SESSION_ID": SESSION}
+
+    def reasons(*rows: dict) -> list:
+        return [observe_model(row, env, rows)["reason"] for row in rows]
+
+    other = {**VERDICT, "reviewer": "reviewer B"}
+    assert reasons(VERDICT, {**VERDICT, "lens": "code"}, {**other, "lens": "code"}) == [
+        None, "shared-log", "shared-log"]
+    assert reasons({**VERDICT, "reviewer": "A (a1)"}, other) == [None, "shared-log"]
+    assert reasons({**VERDICT, "reviewer": "A (a1)"}, {**other, "reviewer": "B (a1)"}) == [
+        "shared-log"] * 2
+    _log(tmp_path, "a2", _text(CLAUDE))
+    assert reasons(VERDICT, other) == [None, None]
+    assert "fewer execution logs" in model_line(
+        {**other, "model_check": {"status": "unconfirmed", "names": [CLAUDE], "reason": "shared-log"}})
+
+
+@pytest.mark.parametrize("name", [
+    "users/alice", "models%2Fhome%2Falice", "alices-mac.local", "2001:db8:0:1:2:3:4:5",
+    "sk-ant-0123", "qwen3?api_key=abc", "token=abc",
+])
+def test_private_looking_name_is_hidden_whole(tmp_path, name: str) -> None:
+    _log(tmp_path, "a1", _text(name))
+    assert _label(tmp_path)[0]["names"] == ["address hidden"]
 
 
 def test_address_never_shown(tmp_path) -> None:

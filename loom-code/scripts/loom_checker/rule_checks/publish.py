@@ -3,8 +3,6 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from loom_checker.review_model import MODEL_LABEL
-
 
 CONTEXTUAL_PR_HEADINGS = (
     "Context", "Intended outcome", "Scope", "Decisions", "Implementation",
@@ -22,14 +20,14 @@ STATUS_PREFIXES = ("Verification status:", "Skipped by instruction:")
 # cannot, since one line cannot tell a header row from a data row. The value
 # runs from past the separators and emphasis to the next cell border.
 _STATUS_CLAIM = re.compile(r"^(?:\d+ )?(?:x )?verification status ?:")
+_MODEL_CLAIM = re.compile(r"^(?:\d+ )?(?:x )?reviewer model ?:")
 _STATUS_VALUE = re.compile(r"status[\W_]*?[:：][\s:：|*_`]*([^|]*)", re.IGNORECASE)
 
 
-def _status_claim(line: str) -> bool:
-    """Whether the line, with all Markdown punctuation reduced to spaces,
-    opens with the `Verification status:` label."""
-    normalized = re.sub(r"[^\w:]+|_", " ", line.casefold().replace("：", ":")).strip()
-    return _STATUS_CLAIM.match(normalized) is not None
+def _plain(line: str) -> str:
+    """The line in lower case with all Markdown punctuation reduced to spaces,
+    so that a label is found in any dress."""
+    return re.sub(r"[^\w:]+|_", " ", line.casefold().replace("：", ":")).strip()
 
 
 def validate_stated_status(body: str, status: str) -> str | None:
@@ -40,7 +38,7 @@ def validate_stated_status(body: str, status: str) -> str | None:
     prefix = STATUS_PREFIXES[0]
     for line in _body_sections(body, strip_comments=True)[1]:
         stated = line.strip()
-        if not _status_claim(line):
+        if not _STATUS_CLAIM.match(_plain(line)):
             continue
         # Detection casefolds; the raw line may not match (a ligature such
         # as "ﬆ"), and a claim whose value cannot be parsed is refused.
@@ -69,24 +67,22 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
     return None
 
 
-def validate_model_labels(body: str, labels: list[str]) -> str | None:
-    """Each recorded reviewer's model label is its own bare visible line under
-    `## Verification`, beside no such line that the record does not back."""
-    stated = {line for line in _bare_lines(body, "## Verification")
-              if line.startswith(MODEL_LABEL)}
-    if stated == set(labels):
+def validate_model_labels(text: str, labels: list[str], *, report: bool = False) -> str | None:
+    """The model labels stated in the PR body under `## Verification`, or in the
+    acceptance test report above its first `## ` heading, are exactly `labels`,
+    each as its own bare visible line; a decorated one counts as another."""
+    place = ("the acceptance test report at HEAD, above its first `## ` heading," if report
+             else "the PR body, under the Verification heading,")
+    stated = list(dict.fromkeys(
+        line for line in _bare_lines(text, None if report else "## Verification")
+        if _MODEL_CLAIM.match(_plain(line))))
+    if set(stated) == set(labels):
         return None
-    recorded = "\n".join(labels) or "(none recorded)"
-    return ("the body must carry exactly these bare lines, as the attestation records them, "
-            f"under the Verification heading:\n{recorded}\n"
-            f"and no other line that starts with `{MODEL_LABEL}`")
-
-
-def missing_report_labels(report_text: str, labels: list[str]) -> list[str]:
-    """The model labels that are not their own bare visible line above the
-    acceptance test report's first `## ` heading."""
-    stated = _bare_lines(report_text, None)
-    return [label for label in labels if label not in stated]
+    extra = [line for line in stated if line not in labels]
+    return (f"{place} must carry exactly these reviewer model lines, each as its own bare line:\n"
+            + "\n".join(labels or ["(none)"])
+            + ("\nremove these lines:\n" + "\n".join(extra) if extra else "")
+            + "\ncopy them unchanged" + (" and commit the report" if report else ""))
 
 
 def _bare_lines(text: str, heading: str | None) -> list[str]:

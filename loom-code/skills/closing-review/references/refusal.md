@@ -10,7 +10,9 @@ round, unless its item asks for one:
 - **The acceptance test report is missing (`finalize.acceptance`):** run §3,
   commit the report and re-run.
 - **The report lacks `Reviewer model:` lines:** copy them in as the finalization
-  procedure says.
+  procedure says, and remove those the refusal names.
+- **A reviewer id holds an address, a key or a file path:** give that reviewer one
+  short name wherever the input names it and re-run.
 - **A field lost while copying a verdict:** restore it from that reviewer's
   original output, or `reviewer`, `vendor` and `model` from who actually
   ran that review.

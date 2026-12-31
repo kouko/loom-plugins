@@ -6,6 +6,7 @@ from git_exec import run_git
 from loom_checker.cli_advice import write_suggestion
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
+from loom_checker.helpers import artifact_text
 from loom_checker.helpers import current_branch
 from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
@@ -904,6 +905,10 @@ def _cmd_publish_trusted(
     body_text = body_file.read_text(encoding="utf-8")
     disclosure_error = (validate_disclosed_outcome(body_text, reasons)
                         or validate_model_labels(body_text, labels))
+    report_text = artifact_text(load_manifest(), "acceptance-test-report", change_id, repo,
+                                commit=head)
+    if not disclosure_error and report_text is not None:
+        disclosure_error = validate_model_labels(report_text, labels, report=True)
     if disclosure_error:
         return _publish_block(disclosure_error, err, rule="push.contextual-body")
     out.write(f"Verification {status} for {head}\n")

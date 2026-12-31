@@ -25,7 +25,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from loom_checker.rule_checks.publish import missing_report_labels  # noqa: E402
+from loom_checker.rule_checks.publish import validate_model_labels  # noqa: E402
 from prose_pin import affirms, flat_prose, split_sentences  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -322,7 +322,7 @@ MODEL_LINES = ["Reviewer model: <a line that `finalize-review` printed>",
 def _shows_model_lines_apart(report: str) -> bool:
     """Where finalize-review looks, and each in its own Markdown paragraph."""
     head = report.split("\n## ", 1)[0].strip().split("\n\n")
-    return (missing_report_labels(report, MODEL_LINES) == []
+    return (validate_model_labels(report, MODEL_LINES, report=True) is None
             and [part for part in head if "Reviewer model:" in part] == MODEL_LINES
             and head.index(MODEL_LINES[0]) > next(
                 i for i, part in enumerate(head) if part.startswith("Tried on")) + 1)

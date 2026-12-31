@@ -20,7 +20,6 @@ from test_selection_finalize import CHANGE
 from test_selection_finalize import CHECKER
 from test_review_model import CLAUDE, GATEWAY, SESSION, VIA_CUSTOM, _log, _text
 from test_selection_finalize import CODE_SCORES
-from test_selection_finalize import MODEL_LINES
 from test_selection_finalize import commit_all
 from test_selection_finalize import git
 from test_selection_finalize import make_narrow_repo
@@ -39,6 +38,7 @@ FINALIZATION = CHECKER.parents[1] / "skills/closing-review/references/finalizati
 
 
 REASON = "Left for later: the guide is a stub until the release."
+ANN = unlogged({"reviewer": "ann", "vendor": "openai", "model": "m"})
 CJK_REASON = "指南還是草稿，等到發行時再修。"
 
 
@@ -58,7 +58,7 @@ def report_reason(repo: Path) -> None:
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     tried = re.sub(r"at [0-9a-f]{7}\.", f"at {git(repo, 'rev-parse', 'HEAD')[:7]}.",
                    report.read_text(encoding="utf-8"))
-    report.write_text(f"{tried}\nA comment starts with `<!--`.\n\n"
+    report.write_text(f"{ANN}\n{tried}\nA comment starts with `<!--`.\n\n"
                       f"- {REASON.replace(' stub ', ' stub' + chr(10) + '  ')}\n"
                       f"- {CJK_REASON.replace('等到', '等到' + chr(10) + '  ')}\n",
                       encoding="utf-8")
@@ -264,9 +264,9 @@ def outside(row: dict) -> dict:
         "review_output": yaml.safe_dump(raw)})
 
 
-def select_outside(repo: Path, *labels: str) -> str:
+def select_outside(repo: Path, label: str = ANN) -> str:
     """Select an outside Claude review of `repo`, then commit a report with the
-    label lines of `ann`, `out` and `labels`; the commit to review."""
+    label lines of `ann` and `out`; the commit to review."""
     intent = repo / f"docs/loom/intent/{CHANGE}.md"
     intent.write_text(intent.read_text(encoding="utf-8").replace(
         "## Constraints\n- none",
@@ -275,8 +275,8 @@ def select_outside(repo: Path, *labels: str) -> str:
     reviewed = commit_all(repo, "select an outside reviewer")
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     report.write_text(
-        MODEL_LINES + unlogged(("out", "anthropic", "sonnet")) + "\n".join(labels) +
-        f"\n\nTried on 2026-09-23, in a clean copy of the project at {reviewed}.\n\n"
+        label + "\n" + unlogged({"reviewer": "out", "vendor": "anthropic", "model": "sonnet"}) +
+        f"\nTried on 2026-09-23, in a clean copy of the project at {reviewed}.\n\n"
         "| 1 | the guide exists | works | it is there | — |\n", encoding="utf-8")
     commit_all(repo, "report only")
     return reviewed
@@ -394,6 +394,11 @@ def test_outside_review_needs_an_incumbent_from_another_observed_family(
     record["verdicts"][0]["model_check"] = {
         "status": "confirmed", "names": [CLAUDE], "reason": None}
     assert "same vendor" in str(validate(repo, record))
+
+
+def test_reviewer_id_with_a_path_is_refused(tmp_path: Path) -> None:
+    repo = make_narrow_repo(tmp_path)
+    refused(repo, run(repo, tmp_path, [verdict(repo, "/home/alice/reviewer")]), "short name")
 
 
 def test_committed_attestation_without_scores_stays_valid(tmp_path: Path) -> None:

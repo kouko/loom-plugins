@@ -38,6 +38,7 @@ from loom_checker.probes import probe_directory
 from loom_checker.probes import runs_pytest
 from loom_checker.probes import suite_collection
 from loom_checker.review_model import model_line, observe_model
+from loom_checker.review_model import private_name_failure, published_name
 from loom_checker.reviewers import _from_family
 from loom_checker.reviewers import acceptance_test_skipped
 from loom_checker.reviewers import auto_skipped_steps
@@ -52,7 +53,7 @@ from loom_checker.reviewers import selected_outside_family
 from loom_checker.rule_checks.evidence_coverage import acceptance_coverage
 from loom_checker.rule_checks.commit_identity import report_tested_commit
 from loom_checker.rule_checks.intent_version import check_intent_version
-from loom_checker.rule_checks.publish import missing_report_labels
+from loom_checker.rule_checks.publish import validate_model_labels
 from dataclasses import dataclass
 from dataclasses import field
 from pathlib import Path
@@ -463,9 +464,13 @@ def _verdict_problems(
                     or v.get("verdict") not in ("PASS", "PASS_WITH_NOTES")]
         if blocking:
             yield f"every reviewer verdict must pass; not passing: {', '.join(blocking)}"
-    # The label is read here, never supplied.
-    verdicts = [{key: value for key, value in v.items() if key != "model_check"}
-                for v in verdicts]
+    # The label is read here, never supplied, and the record can be public.
+    verdicts = [{key: published_name(value) if key in ("vendor", "model") else value
+                 for key, value in v.items() if key != "model_check"} for v in verdicts]
+    for position, verdict in enumerate(verdicts, 1):
+        failure = private_name_failure(verdict.get("reviewer"))
+        if failure:
+            yield f"reviewer verdict {position} {failure}"
     valid.reviewers = {str(v.get("reviewer", "")).strip() for v in verdicts}
     valid.reviewers.discard("")
     reviewer_floor = (0 if "reviewers" in skip
@@ -495,17 +500,16 @@ def _verdict_problems(
         if failure:
             yield f"{reviewer_label(verdict, position)} {failure}; {retry}"
     for verdict in valid.verdicts:
-        verdict["model_check"] = observe_model(verdict)
+        verdict["model_check"] = observe_model(verdict, verdicts=valid.verdicts)
     yield from outside_composition_problems(valid.verdicts, family)
     report_text = artifact_text(valid.manifest, "acceptance-test-report", change_id, repo,
                                 commit=valid.head_sha)
     yield from _unfixed_problems(verdicts, review_input.get("unfixed", {}), report_text)
-    missing = [] if report_text is None else missing_report_labels(
-        report_text, list(dict.fromkeys(map(model_line, valid.verdicts))))
-    if missing:
-        yield ("the acceptance test report at HEAD must carry each of these reviewer model "
-               "lines as its own bare line above its first `## ` heading; copy them in, "
-               "commit the report and run finalize-review again:\n" + "\n".join(missing))
+    labels = list(map(model_line, valid.verdicts))
+    unlike = (validate_model_labels(report_text, labels, report=True)
+              if report_text is not None else None)
+    if unlike:
+        yield unlike
 
 
 def _unfixed_problems(

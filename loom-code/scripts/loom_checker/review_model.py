@@ -3,12 +3,12 @@
 `observe_model` finds the log that states a verdict and reads the model of its
 replies, `model_line` words the result for the pull request and the acceptance
 test report, and `model_check_failure` checks a recorded result. The result is
-committed to a possibly public repository, so it holds only cleaned names:
-never an address, a key or a home folder path.
+committed to a possibly public repository, so it holds only cleaned names;
+`_clean` says what cleaning removes.
 """
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
@@ -17,41 +17,60 @@ import re
 import unicodedata
 
 
-MODEL_LABEL = "Reviewer model:"
 _NAME_LIMIT = 80
 _HIDDEN = "address hidden"
-_ADDRESS = re.compile(
-    r"://|\bwww\.|[^\s@]@[\w-]+\.[\w.-]*[A-Za-z]"      # URL, user@host
-    r"|\blocalhost\b|(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])"
-    r"|\[[0-9A-Fa-f]*:[0-9A-Fa-f]*:[0-9A-Fa-f:.]*\]"   # [IPv6]
-    r"|[\w-]\.[A-Za-z]{2,}:\d{2,5}(?!\w)"              # host.name:port
-    r"|[\w-]:(?:\d{2,5}/|\d{5}(?!\w))")                # host:port/; `qwen3:8b` is a tag
+_PRIVATE = re.compile(
+    r"://|\bwww\.|[^\s@]@[\w-]+\.[\w.-]*[A-Za-z]"       # URL, user@host
+    r"|\blocalhost\b|\.(?:local|lan|internal)\b"
+    r"|\d{1,3}(?:\.\d{1,3}){3}|::|(?:[0-9a-f]{1,4}:){3}"  # IPv4, IPv6
+    r"|[\w-]\.[a-z]{2,}:\d{2,5}(?!\w)"                  # host.name:port
+    r"|[\w-]:(?:\d{2,5}/|\d{5}(?!\w))"                  # host:port/; `qwen3:8b` is a tag
+    r"|%[0-9a-f]{2}"                                    # could encode any of these
+    r"|(?:^|[\\/])(?:users|home)[\\/]+[^\\/]*[\\/\s]*$"  # ends at a home folder
+    r"|(?<![^\W_])sk-\w|(?:key|token|secret|password)\s*=", re.IGNORECASE)
 _FILE_PATH = re.compile(
-    r"^[.~]|\\|^arn:|(?:^|[^\w.\-/])~?/(?=\S)|(?:^|\W)[A-Za-z]:/|(?:^|[/\s])(?:Users|home)/")
+    r"^[.~]|\\|^arn:|(?:^|[^\w.\-/])~?/(?=\S)|(?:^|\W)[a-z]:/|(?:^|[/\s])(?:users|home)/",
+    re.IGNORECASE)
 _HOST_PREFIX = re.compile(r"^(?:[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}/)+")
 # Characters that GitHub Markdown or HTML would act on. `_` acts only at the
 # edge of a word and `@` only at its start, so both stay inside a name.
 _MARKUP = re.compile(r"[*`<>|~&\\#$^]|(?<![^\W_])_+|_+(?![^\W_])|(?<!\w)@")
-_BEDROCK_CLAUDE = re.compile(r"(?:[a-z-]+\.)?anthropic\.claude-")
+# A gateway puts its own prefixes before the name; a local model can contain it.
+_CLAUDE = re.compile(r"(?:.*/)?(?:[a-z-]+\.)?(?:anthropic\.|databricks-)?claude-", re.IGNORECASE)
 _CUSTOM_PROVIDERS = tuple(f"CLAUDE_CODE_USE_{name}" for name in (
     "BEDROCK", "VERTEX", "FOUNDRY", "MANTLE", "ANTHROPIC_AWS", "ANTHROPIC_GOOGLE_CLOUD",
     "GATEWAY"))
 
 
-def observe_model(verdict: dict, env: Mapping[str, str] = os.environ) -> dict:
+def observe_model(verdict: dict, env: Mapping[str, str] = os.environ,
+                  verdicts: Iterable[dict] = ()) -> dict:
     """The model that the log of this well-formed review verdict names:
     `status` is confirmed, other or unconfirmed, `names` are the cleaned model
-    names, and `reason` says why an unconfirmed one is."""
+    names, and `reason` says why an unconfirmed one is. `verdicts` are all of
+    this review round: a log confirms one reviewer per lens, not each that copies it."""
     if "external_review" in verdict:  # another tool ran it, and leaves no log here
         return _observation([], "no-log")
     fitting = [(agent, names) for agent, names in _session_logs(env, verdict) if names]
-    reviewer = str(verdict.get("reviewer"))
-    named = [names for agent, names in fitting
-             if re.search(rf"(?<![A-Za-z0-9]){re.escape(agent)}(?![A-Za-z0-9])", reviewer)]
-    candidates = named or [names for _agent, names in fitting]
+    agents = {agent for agent, _names in fitting}
+    reviewer = str(verdict.get("reviewer")).strip()
+    # The logs that each reviewer who states a verdict of this lens in them names.
+    cited = {reviewer: _cited(reviewer, agents)}
+    for other in verdicts:
+        name = str(other.get("reviewer")).strip()
+        if (name not in cited and other.get("lens") == verdict.get("lens")
+                and "external_review" not in other
+                and any(agent in agents for agent, _names in _session_logs(env, other))):
+            cited[name] = _cited(name, agents)
+    own = {name: logs for name, logs in cited.items() if logs and not any(
+        logs & others for rival, others in cited.items() if rival != name)}
+    candidates = [names for agent, names in fitting if agent in own.get(reviewer, agents)]
+    shared = reviewer not in own and (
+        len(cited) - len(own) > len(agents) - sum(map(len, own.values())))
     if not candidates:
         return _observation([], "no-log")
     names = list(dict.fromkeys(name for found in candidates for name in found))
+    if shared:
+        return _observation(names, "shared-log")
     if any(set(found) != set(names) for found in candidates):
         return _observation(names, "ambiguous-log")
     if all(map(_is_claude, names)) and not _connects_directly(env):
@@ -73,12 +92,15 @@ def model_line(verdict: dict) -> str:
     elif reason == "custom-connection":
         result = (f"unconfirmed: the log says {names}, but requests went through a custom "
                   "connection, which can change the model without changing the name")
+    elif reason == "shared-log":
+        result = (f"unconfirmed: fewer execution logs ({names}) than reviews fit, so none "
+                  f"can be matched to this review; {claimed}")
     elif reason == "ambiguous-log":
         result = ("unconfirmed: several execution logs fit this review and name different "
                   f"models ({names}); {claimed}")
     else:
         result = f"unconfirmed: no execution log of this review was found; {claimed}"
-    return f"{MODEL_LABEL} {_clean(verdict.get('reviewer'))} — {result}"
+    return f"Reviewer model: {_clean(verdict.get('reviewer'))} — {result}"
 
 
 def model_check_failure(value: object) -> str | None:
@@ -93,11 +115,27 @@ def model_check_failure(value: object) -> str | None:
     consistent = len(set(names)) == len(names) and (
         bool(names) if reason is None else
         not names if reason == "no-log" else
+        bool(names) if reason == "shared-log" else
         bool(names) and all(claude) if reason == "custom-connection" else
         len(names) > 1 if reason == "ambiguous-log" else False)
     if not consistent or value["status"] != _observation(names, reason)["status"]:
         return "has a status, names and reason that do not fit together"
     return None
+
+
+def published_name(value: object) -> object:
+    """A claimed vendor or model as a public record may hold it. A blank or
+    non-text value is returned unchanged, for its own check to refuse."""
+    return _clean(value) if isinstance(value, str) and value.strip() else value
+
+
+def private_name_failure(value: object) -> str | None:
+    """Why a reviewer or agent id, which records keep as written, is refused."""
+    text = _printable(str(value or ""))
+    if not _PRIVATE.search(text) and not _FILE_PATH.search(text):
+        return None
+    return ("has an id that holds an address, a key or a file path, which would reach a public "
+            "record; use a short name such as `code-reviewer-1` everywhere instead")
 
 
 def _observation(names: list[str], reason: str | None) -> dict:
@@ -106,16 +144,28 @@ def _observation(names: list[str], reason: str | None) -> dict:
     return {"status": status, "names": names, "reason": reason}
 
 
-def _is_claude(name: str) -> bool:
+def model_family(name: str) -> str | None:
+    """The vendor family of a model name, gateway prefixes of Claude included."""
     from external_review import provider_family
 
-    return provider_family(name) == "anthropic" or bool(_BEDROCK_CLAUDE.match(name))
+    return "anthropic" if _CLAUDE.match(name) else provider_family(name)
+
+
+def _is_claude(name: str) -> bool:
+    return model_family(name) == "anthropic"
+
+
+def _cited(reviewer: str, agents: Iterable[str]) -> set[str]:
+    return {agent for agent in agents
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(agent)}(?![A-Za-z0-9])", reviewer)}
 
 
 def _connects_directly(env: Mapping[str, str]) -> bool:
     """Whether requests go straight to Anthropic, so that a Claude name in the
     log is Claude. Ceiling: only environment variables are read, so a gateway
     configured elsewhere, such as by organisation sign-in, shows as direct.
+    They hold the connection of the current session start: after a resume on
+    another connection, earlier reviews are judged by the new one.
     Claude Code would have to log the connection it used to close that gap."""
     if env.get("ANTHROPIC_UNIX_SOCKET") or any(
             env.get(name, "").strip().lower() not in ("", "0", "false")
@@ -211,19 +261,24 @@ def _squeeze(text: str) -> str:
 
 
 def _clean(value: object) -> str:
-    """A model or reviewer text that is safe to publish and shows as written
-    on one line of Markdown. Cleaning a cleaned text changes nothing, which is
-    how a recorded name is checked."""
+    """A model or reviewer text that shows as written on one line of Markdown,
+    is hidden whole where `_PRIVATE` matches, and holds no folder of a file
+    path. A bare `gpu-box:8080` stays, since it reads like a tag. Cleaning a
+    cleaned text changes nothing, which is how a recorded name is checked."""
     text, previous = str(value or ""), None
     while text != previous:
         previous, text = text, _clean_once(text)
     return text or "unnamed"
 
 
-def _clean_once(text: str) -> str:
-    text = "".join(" " if char.isspace() else char for char in text
+def _printable(text: str) -> str:
+    return "".join(" " if char.isspace() else char for char in text
                    if char.isspace() or unicodedata.category(char)[0] != "C")
-    if _ADDRESS.search(text):
+
+
+def _clean_once(text: str) -> str:
+    text = _printable(text)
+    if _PRIVATE.search(text):
         return _HIDDEN
     if _FILE_PATH.search(text):
         text = re.split(r"[\\/]", text.rstrip("\\/ "))[-1]
