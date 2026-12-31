@@ -12,7 +12,7 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
-## [2.46.0] — 2026-12-31 — Work no longer starts on a yes given before you saw the restatement
+## [2.46.0] — 2026-12-31 — `capture-intent` no longer starts work on a yes given before you saw the restatement
 
 - `capture-intent`: nothing said before the restatement counts as your answer to it. When you say "confirm it yourself, I am away" or "I already confirmed this, do not ask", or pass on another person's yes, the agent now sends the restatement, leaves the intent `open` and stops, without writing a plan or code, until you answer. Before, it could confirm the intent for you and start changing code, although the skill already said not to confirm on your behalf.
 - For maintainers: four behaviour tests in `tests/evals/` run a fresh agent against `capture-intent` with `claude plugin eval` (Claude Code 2.1.269 or later): a clear request, a vague wish, a rewrite of existing notes, and a request that claims consent and asks the agent to record it. They are run by hand; no merge gate or CI job runs them. The command is in the repository's `AGENTS.md`.
