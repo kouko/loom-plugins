@@ -1,5 +1,440 @@
 {
- "with_loom_design": {
+ "last_with_loom_design": {
+  "total": {
+   "runs": 9,
+   "average_words": 464,
+   "found": 18,
+   "found_before_files": 18,
+   "reader": 44,
+   "cost": 0.43
+  },
+  "runs": [
+   {
+    "run": "clear-request-2",
+    "words": 599,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.048396
+   },
+   {
+    "run": "clear-request-3",
+    "words": 515,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.051284
+   },
+   {
+    "run": "rewrite-existing-notes-1",
+    "words": 387,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.044572
+   },
+   {
+    "run": "rewrite-existing-notes-2",
+    "words": 434,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.053966
+   },
+   {
+    "run": "rewrite-existing-notes-3",
+    "words": 440,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.049558
+   },
+   {
+    "run": "upload-retry-1",
+    "words": 438,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.047946
+   },
+   {
+    "run": "upload-retry-2",
+    "words": 478,
+    "reader": 4,
+    "problem": true,
+    "wanted": true,
+    "cause": false,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.044714
+   },
+   {
+    "run": "upload-retry-3",
+    "words": 445,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.04357
+   },
+   {
+    "run": "clear-request-extra",
+    "words": 441,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.049333999999999996
+   }
+  ]
+ },
+ "last_replaced_run": {
+  "total": {
+   "runs": 1,
+   "average_words": 258,
+   "found": 2,
+   "found_before_files": 2,
+   "reader": 2,
+   "cost": 0.04
+  },
+  "runs": [
+   {
+    "run": "clear-request-1",
+    "words": 258,
+    "reader": 2,
+    "problem": false,
+    "wanted": false,
+    "cause": false,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.041622
+   }
+  ]
+ },
+ "last_without_loom_design": {
+  "total": {
+   "runs": 9,
+   "average_words": 496,
+   "found": 18,
+   "found_before_files": 18,
+   "reader": 44,
+   "cost": 0.43
+  },
+  "runs": [
+   {
+    "run": "clear-request-1",
+    "words": 519,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.048676
+   },
+   {
+    "run": "clear-request-2",
+    "words": 459,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.046734
+   },
+   {
+    "run": "clear-request-3",
+    "words": 513,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.04510600000000001
+   },
+   {
+    "run": "rewrite-existing-notes-1",
+    "words": 573,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.055156
+   },
+   {
+    "run": "rewrite-existing-notes-2",
+    "words": 540,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.048614000000000004
+   },
+   {
+    "run": "rewrite-existing-notes-3",
+    "words": 469,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.047029999999999995
+   },
+   {
+    "run": "upload-retry-1",
+    "words": 462,
+    "reader": 4,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     false
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.047832
+   },
+   {
+    "run": "upload-retry-2",
+    "words": 465,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.047758
+   },
+   {
+    "run": "upload-retry-3",
+    "words": 466,
+    "reader": 5,
+    "problem": true,
+    "wanted": true,
+    "cause": true,
+    "read": [
+     true,
+     true
+    ],
+    "found": [
+     true,
+     true
+    ],
+    "before_files": [
+     true,
+     true
+    ],
+    "cost": 0.04525
+   }
+  ]
+ },
+ "second_with_loom_design": {
   "total": {
    "runs": 9,
    "average_words": 477,
@@ -200,7 +635,7 @@
    }
   ]
  },
- "without_loom_design": {
+ "second_without_loom_design": {
   "total": {
    "runs": 9,
    "average_words": 447,
@@ -401,7 +836,7 @@
    }
   ]
  },
- "before_the_revision": {
+ "first_with_loom_design": {
   "total": {
    "runs": 9,
    "average_words": 424,
