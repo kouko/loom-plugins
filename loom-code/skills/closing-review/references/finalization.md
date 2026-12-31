@@ -64,9 +64,15 @@ that report carries exactly the `Reviewer model:` lines it prints, and `open-pr`
 checks the report again. Copy these model
 lines unchanged to the place the [report template](acceptance-test-report.md)
 gives, remove any others, commit the report and run it again.
+In the same edit, when any line says something other than "confirmed Claude",
+write the template's extra-review sentence above the lines, in the user's
+language; when every line says it, remove that sentence.
 A commit of only the report keeps every verdict and its `review_target_sha`
 valid. A line that does not say "confirmed Claude" is only a label: it changes no
 reviewer count, starts no review and is never a reason to ask the user.
+When the user then asks for the extra review, dispatch one fresh reviewer on the
+same functional content, add its verdict to the input and rerun `finalize-review`.
+This uses no review round.
 
 The checker reuses Build's passing `package-tests` run when functional content
 and the suite command are unchanged,

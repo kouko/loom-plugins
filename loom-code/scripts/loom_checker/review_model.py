@@ -32,15 +32,15 @@ _HOST_PREFIX = re.compile(r"^([\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}/)+")
 # What no model name holds: a query or escape, an IP address, a port, a host.name.
 _HOST = re.compile(
     r"(?i)[=?%]|::|([0-9a-f]{1,4}:){3}|\d{1,3}(\.\d{1,3}){3}|:\d{2,}(?!\w)|\blocalhost\b"
-    r"|[\w-]\.(?!gguf|safetensors|bin\b)[a-z]{2,}(?![\w-]|\.\w)")
+    r"|[\w-]\.(?!gguf|safetensors|(bin|mlx|onnx)\b)[a-z]{2,}(?![\w-]|\.\w)")
 # Characters that GitHub Markdown or HTML would act on. `_` acts only at the
 # edge of a word and `@` only at its start, so both stay inside a name.
 _MARKUP = re.compile(r"[*`<>|~&\\#$^]|(?<![^\W_])_+|_+(?![^\W_])|(?<!\w)@")
-# The words that a gateway joins before a vendor's own model name.
+# The words that a gateway joins before a GPT or Gemini name.
 _GATEWAY = re.compile(
-    r"(?i)^((anthropic|openai|google|azure|foundry|bedrock|aws|mantle|vertex(_ai)?|databricks"
-    r"|snowflake|openrouter|litellm|github|copilot|global"
-    r"|(us|eu|ap|apac|ca|sa|jp|au)(-gov)?(-[a-z]+-\d)?)[:._-]+)+")
+    r"(?i)^((openai|google|azure|foundry|bedrock|vertex(_ai)?|databricks|snowflake|openrouter"
+    r"|litellm|github|copilot|global|us|eu|apac)[:._-]+)+")
+_CLAUDE_WORD = re.compile(r"(?i)(?<![^\W\d_])(claude|anthropic)(?![^\W\d_])")
 _PLAIN_CLAUDE = re.compile(r"claude-[\w.-]+(?:\[1m\])?")
 _FAMILY_WORD = {"anthropic": "claude", "google": "gemini", "openai": "gpt"}
 _CUSTOM_PROVIDERS = tuple(f"CLAUDE_CODE_USE_{name}" for name in (
@@ -59,27 +59,21 @@ def observe_model(verdict: dict, env: Mapping[str, str] = os.environ,
     if not logs:
         return _observation([], "no-log")
     reviewer = str(verdict.get("reviewer")).strip()
-    rows = [(str(row.get("reviewer")).strip(), row.get("lens"),
-             logs.keys() & dict(_session_logs(env, row))) for row in verdicts
-            if "external_review" not in row]
-    others = [row for row in rows if row[0] != reviewer]
-    # A lens that these logs state for this reviewer too is disputed in that row,
-    # not in this one. No log can pass this way for two reviewers: it would need
-    # to state, for each, every lens of the other and one more.
-    settled = {lens for name, lens, found in rows
-               if name == reviewer and found} - {verdict.get("lens")}
-    owners = {agent: name for name, _, found in others for agent in _cited(name, found)}
-    rivals = {name for name, lens, found in others if found and lens not in settled}
+    others = [(name, logs.keys() & dict(_session_logs(env, row))) for row in verdicts
+              if "external_review" not in row
+              and (name := str(row.get("reviewer")).strip()) != reviewer]
+    owners = {agent: name for name, found in others for agent in _cited(name, found)}
+    rivals = {name for name, found in others if found} - set(owners.values())
     own = _cited(reviewer, logs)
     free = (own or logs.keys()) - owners.keys()
-    shared = not free or (not own and len(rivals - set(owners.values())) >= len(free))
+    shared = not free or (not own and len(rivals) >= len(free))
     candidates = [logs[agent] for agent in (logs if shared else free)]
     names = list(dict.fromkeys(name for found in candidates for name in found))
     if shared:
         return _observation(names, "shared-log")
     if any(set(found) != set(names) for found in candidates):
         return _observation(names, "ambiguous-log")
-    # Only a gateway decorates a Claude name.
+    # Only the plain name on a direct connection is known to be Claude.
     if all(map(_is_claude, names)) and not (
             _connects_directly(env) and all(map(_PLAIN_CLAUDE.fullmatch, names))):
         return _observation(names, "custom-connection")
@@ -103,7 +97,7 @@ def model_line(verdict: dict) -> str:
                        f"can be matched to this review; {claimed}"),
         "ambiguous-log": ("unconfirmed: several execution logs fit this review and name different "
                           f"models ({names}); {claimed}"),
-        "no-log": f"unconfirmed: no execution log of this review was found; {claimed}",
+        "no-log": f"unconfirmed: no execution log that matches this review was found; {claimed}",
     }[reason]
     reviewer = verdict.get("reviewer")  # an id, whose path or colons are no address
     shown = _clean(reviewer) if private_name_failure(reviewer) else _on_one_line(str(reviewer))
@@ -150,11 +144,15 @@ def _observation(names: list[str], reason: str | None) -> dict:
 
 
 def model_family(name: str) -> str | None:
-    """The vendor family of a model name, whatever gateway or path is before it:
-    a prefix says who serves the model, so `openai/qwen3` is no OpenAI model."""
+    """The vendor family of a model name. One that mentions Claude or Anthropic
+    anywhere counts as Anthropic, so that it is never called "not Claude". Otherwise a prefix only
+    says who serves the model, so `openai/qwen3` is no OpenAI model."""
     from external_review import provider_family
 
-    last = re.split(r"[\\/]", _printable(name).rstrip("\\/ "))[-1].strip()
+    name = _printable(name)
+    if _CLAUDE_WORD.search(name):
+        return "anthropic"
+    last = re.split(r"[\\/]", name.rstrip("\\/ "))[-1].strip()
     return provider_family(_GATEWAY.sub("", last))
 
 
@@ -163,7 +161,8 @@ def _recorded(logged: str) -> str:
     that hiding an address never makes the name another vendor's, and does not
     show a Claude name as plain when it was not."""
     name, family = _clean(logged), model_family(logged)
-    kept = name == logged if family == "anthropic" else family in (None, model_family(name))
+    kept = family in (None, model_family(name)) and (
+        name == logged or not _PLAIN_CLAUDE.fullmatch(name))
     return name if kept else f"{_FAMILY_WORD[family]}-[{_HIDDEN}]"
 
 
@@ -275,7 +274,8 @@ def _clean(value: object) -> str:
     hidden whole where it holds an address or a key, and is cut to its last part
     where it is a file path. Cleaning a cleaned text changes nothing, which is
     how a recorded name is checked. Ceiling: a computer name without dots or
-    port, or a short key of an unknown kind, reads like a model name and shows;
+    port, or a short key of an unknown kind, reads like a model name and shows,
+    and a model name that looks like a host name, such as `Z.ai`, is hidden;
     only a list of allowed model names would close that."""
     text, previous = str(value or ""), None
     while text != previous:

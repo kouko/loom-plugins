@@ -81,20 +81,23 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
                  f"confirmed Claude ({CLAUDE})", id="official-address-direct"),
     pytest.param(["/Users/someone/my models/qwen3-8b.gguf"], {"ANTHROPIC_BASE_URL": GATEWAY},
                  "other", "not Claude (qwen3-8b.gguf)", id="path-model-name-shortened"),
-    pytest.param(["qwen3-claude-distill", "org/Qwen-claude-opus-distill"], {}, "other",
-                 "not Claude (qwen3-claude-distill, org/Qwen-claude-opus-distill)",
+    pytest.param(["qwen3-claude-distill", "/models/Qwen-claude-opus.gguf"], {}, "unconfirmed",
+                 VIA_CUSTOM.replace(CLAUDE, "qwen3-claude-distill, Qwen-claude-opus.gguf"),
                  id="local-model-named-after-claude"),
-    pytest.param(["qwen2.5-coder", "org/m-v0.2.Q4_K_M.gguf", "qwen3-8b@q4_k_m"], {}, "other",
-                 "not Claude (qwen2.5-coder, org/m-v0.2.Q4_K_M.gguf, qwen3-8b@q4_k_m)",
+    pytest.param(["qwen2.5-coder", "org/m-v0.2.Q4_K_M.gguf", "qwen3-8b@q4_k_m",
+                  "claudette.mlx", "phi.onnx"], {}, "other",
+                 "not Claude (qwen2.5-coder, org/m-v0.2.Q4_K_M.gguf, qwen3-8b@q4_k_m, "
+                 "claudette.mlx, phi.onnx)",
                  id="ordinary-local-names-shown"),
     pytest.param(["bedrock-claude-opus-5"], {}, "unconfirmed",
                  VIA_CUSTOM.replace(CLAUDE, "bedrock-claude-opus-5"),
                  id="decorated-claude-never-confirmed"),
     *(pytest.param([name], {"ANTHROPIC_BASE_URL": GATEWAY}, "unconfirmed",
-                   VIA_CUSTOM.replace(CLAUDE, name), id=f"gateway-claude-{name.split('claude')[0]}")
+                   VIA_CUSTOM.replace(CLAUDE, name), id=f"gateway-{name}")
       for name in ("openrouter/anthropic/claude-sonnet-5", "vertex_ai/claude-opus-5",
                    "bedrock/us.anthropic.claude-opus-5-v1:0", "databricks-claude-sonnet-5",
-                   "anthropic--claude-4.5-sonnet")),
+                   "anthropic--claude-4.5-sonnet", "claude", "Claude Opus 5.6", "claude3-opus",
+                   "claude/opus-5", "team-claude-opus-5", "anthropic/opus-5", "sonnet")),
 ])
 def test_label_follows_the_logged_model(tmp_path, models, env, status, ending) -> None:
     *earlier, last = models
@@ -118,8 +121,8 @@ def test_no_log_unconfirmed(tmp_path) -> None:
     seen, line = _label(tmp_path)
 
     assert seen == {"status": "unconfirmed", "names": [], "reason": "no-log"}
-    assert line == ("Reviewer model: reviewer A — unconfirmed: no execution log of this review "
-                    "was found; reported as Anthropic claude-opus-5-6, not checked")
+    assert line == ("Reviewer model: reviewer A — unconfirmed: no execution log that matches "
+                    "this review was found; reported as Anthropic claude-opus-5-6, not checked")
     _log(tmp_path, "a1", _text(CLAUDE))
     assert _label(tmp_path, {**VERDICT, "external_review": {}})[0] == seen
 
@@ -143,7 +146,7 @@ def test_other_review_log_ignored(tmp_path) -> None:
     assert _label(tmp_path, {**VERDICT, "reviewer": "design (b2)"})[0]["names"] == ["qwen3"]
 
 
-def test_one_log_backs_one_reviewer_per_lens(tmp_path) -> None:
+def test_one_log_backs_one_reviewer(tmp_path) -> None:
     _log(tmp_path, "a1", _text(CLAUDE), _text(CLAUDE, REPLY.replace('"design"', "code")))
     env = {"HOME": str(tmp_path), "CLAUDE_CODE_SESSION_ID": SESSION}
 
@@ -151,8 +154,9 @@ def test_one_log_backs_one_reviewer_per_lens(tmp_path) -> None:
         return [observe_model(row, env, rows)["reason"] for row in rows]
 
     other = {**VERDICT, "reviewer": "reviewer B"}
-    assert reasons(VERDICT, {**VERDICT, "lens": "code"}, {**other, "lens": "code"}) == [
-        None, "shared-log", "shared-log"]
+    both_lenses = (VERDICT, {**VERDICT, "lens": "code"})
+    assert reasons(*both_lenses) == [None, None]
+    assert reasons(*both_lenses, {**other, "lens": "code"}) == ["shared-log"] * 3
     assert reasons({**VERDICT, "reviewer": "A (a1)"}, other) == [None, "shared-log"]
     assert reasons({**VERDICT, "reviewer": "A (a1)"}, {**other, "reviewer": "B (a1)"}) == [
         "shared-log"] * 2

@@ -39,7 +39,8 @@ and replaces no independent verification or missing execution evidence.
 Resolve the branch base, read the confirmed intent and retained plan when present, and list the
 cumulative diff. If only publication metadata changed and a matching
 attestation already exists, call `loom-code:ship` in the same turn unless a
-stated stop condition applies. Do not rerun `finalize-review`: the evidence is
+stated stop condition applies. Do not rerun `finalize-review`, except for
+an extra review the user asks for under the finalization procedure: the evidence is
 still valid and Ship owns the remaining work. A progress report naming Ship
 does not complete this hand-off. When a Ship close-out lacks its required
 acceptance test report, continue to §3 instead, commit the report and rerun

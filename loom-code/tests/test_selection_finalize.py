@@ -375,8 +375,8 @@ def test_only_a_recorded_skip_finalizes_without_a_report(
 def unlogged(*verdicts: dict) -> str:
     """The label line of each verdict that no session log shows."""
     return "".join(
-        f"Reviewer model: {v['reviewer']} — unconfirmed: no execution log of this review was "
-        f"found; reported as {v['vendor']} {v['model']}, not checked\n" for v in verdicts)
+        f"Reviewer model: {v['reviewer']} — unconfirmed: no execution log that matches this review "
+        f"was found; reported as {v['vendor']} {v['model']}, not checked\n" for v in verdicts)
 
 
 def make_reported_repo(tmp_path: Path, labels: str = "") -> Path:

@@ -49,6 +49,10 @@ execution-boundary result remains excluded and does not automatically become
 Report every completed, failed host-native attempt before any permitted retry,
 retaining its actual count and effective profile.
 
+An extra review that the user asks for under the finalization procedure uses no
+review round. When it returns `NEEDS_REVISION`, return its defects to Build
+while rounds remain.
+
 Content fixed because `finalize-review` refused must pass the next review round
 before `finalize-review` runs again. Earlier verdicts are never reused for the
 fixed content. When no round remains, the fix would need a fourth distinct

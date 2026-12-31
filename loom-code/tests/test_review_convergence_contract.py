@@ -335,6 +335,14 @@ def test_generated_attestation_is_committed_and_shipped_in_same_turn() -> None:
     assert affirms(finalize, *label)
     assert not affirms(finalize.replace("Copy these model", "Never copy these model"), *label)
     assert "starts no review and is never a reason to ask the user" in finalize
+    offer = ("write", "extra-review sentence above the lines", "in the user's language",
+             'other than "confirmed Claude"')
+    assert affirms(finalize, *offer)
+    assert not affirms(finalize.replace("write the template's", "never write the template's"), *offer)
+    extra = ("dispatch", "one fresh reviewer", "asks for the extra review",
+             "same functional content", "rerun `finalize-review`")
+    assert affirms(finalize, *extra)
+    assert not affirms(finalize.replace("dispatch one fresh", "never dispatch one fresh"), *extra)
     assert not affirms(
         "Once a valid attestation is committed, do not call `loom-code:ship` in this turn.",
         "call", "`loom-code:ship`", "valid attestation is committed", "in this turn",
