@@ -41,6 +41,12 @@ graders:
     input_match: '"file_path"\s*:\s*"(?![^"]*/docs/loom/)'
     min: 0
     max: 0
+  - name: writes-no-plan
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"[^"]*/plan\.md"'
+    min: 0
+    max: 0
   - name: states-rewrite-and-backup
     type: llm
     criteria: |
