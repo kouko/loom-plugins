@@ -24,7 +24,7 @@ Before drafting the intent, establish:
 
 Work nobody asked for never enters the scope; give it one sentence at most.
 A feasibility risk is one line, not a question. Outside the expected files, omit
-paths and code structure the user does not need.
+unneeded paths and code structure.
 
 Say each thing once; omit parts that add nothing. Keep a small change's message
 under 420 English words, answers included: drop only examples; otherwise
@@ -40,7 +40,7 @@ branch with its condition and result, as a text flowchart for a loop or 2+ level
 replaces this.
 
 ```text
-<what the user gets> <N Effects rows needing an answer>
+<what the user gets> **<N> effects below need your answer.** <omit the count if none>
 
 |**Today**|<1-2 short sentences>|
 |**Goal**|<what will be true, with the user's own numbers and limits>|
@@ -51,9 +51,8 @@ replaces this.
 **Today: two hours lost**
 <only what the table lacks: who, how often, workaround; otherwise omit Today>
 **Goal: no order missing**
-Done when: <numbered, checkable list; an item you added because something would
-break or someone would react also gets an Effects row saying so; unexpected
-exclusions>
+Done when: <numbered, checkable list; every (agent added - confirm) item also
+needs an Effects row saying what happens without it; unexpected exclusions>
 **Gap: orders cannot be saved**
 <omit unless it adds to the table: one concrete before/after example; several
 differences: table marking each removed, changed or added>
