@@ -210,3 +210,108 @@ JSON examples and commands are unchanged.
 meaning after every value; the meaning is now optional, because seven values
 explain themselves. It still compares every listed value with the resolver's
 constants; removing or renaming any one of the 22 values makes it fail.
+
+## Host tool guides and station summary
+
+Short names: agy = `antigravity-tools.md`, opencode = `opencode-tools.md`,
+summary = `station-summary.md`. The copies of agy and opencode in build and
+closing-review, and of summary in loom-design's capture-intent and write-spec,
+are byte-identical to these. In agy and opencode, "Plugin root" moved to the
+front because the dispatch text uses `<loom-code>`.
+
+### Old `antigravity-tools.md`
+
+| Old rule | Now |
+|---|---|
+| Advisory reference; it maps the station text's names to agy's | Kept: agy, opening and Tool map |
+| For which stations; "changes nothing on Claude Code or Codex CLI" | Kept as "for agy only"; the station list is deleted: each of the three stations links the guide |
+| Facts observed on agy 1.2.2 | Kept: agy, opening |
+| Anything unverified on 1.2.2: follow the station's fail-closed or fallback rule, do not assume | Kept: agy, one list right after the version |
+| Unverified: argument names of `ask_question`, `grep_search`, `find_by_name`, `list_dir`; read the live tool schema | Kept: agy, Unverified list |
+| Unverified: meaning of each `Workspace` value | Kept: agy, Unverified list |
+| Unverified: whether several items in one `Subagents` array run concurrently | Kept: agy, Unverified list |
+| Unverified: effort inheritance | Kept: agy, Unverified list |
+| Tool map, eight rows with every tool and argument name | Kept: agy, Tool map |
+| "Concept" column | Deleted: the Claude Code tool name says the same |
+| `subagent_type: "loom-code:<role>"` in the `Agent` row | Deleted: the station text already writes the `loom-code:<role>` name; the value to pass on agy is in Dispatch |
+| "as described under Dispatching loom roles" | Deleted: pointer to a later section |
+| On Codex CLI the question tool is `request_user_input` | Deleted: not about agy; `second-vendor-ask.md` names it where Codex asks |
+| Four agent contracts, each in `<loom-code>/agents/<role>.md` | Kept: agy, Dispatch, `Role` and `Prompt` |
+| agy's plugin agents of the same names have no tools; never use one as a `TypeName` | Kept: agy, Dispatch |
+| Why they have no tools (Markdown default, none declared) | Deleted: reason for the row above, not a rule |
+| Dispatch every role to the built-in `self`; it does not see the parent conversation and has working tools | Kept: agy, Dispatch |
+| "including `view_file`, `write_to_file` and `run_command`" | Deleted: examples of "working tools"; the Tool map names them |
+| Role table, four rows | Merged into the `TypeName`, `Role` and `Prompt` items: only the role name differed |
+| `Subagents` array; `TypeName`, `Role`, `Prompt` required, `Model`, `Workspace` optional, with their values | Kept: agy, Dispatch |
+| `Prompt`: first an instruction to read and follow the contract by absolute path, then the station's dispatch packet as its input section defines | Kept: agy, Dispatch |
+| Packet contents "resource paths, task, acceptance criteria" | Deleted: duplicate of the contract's input section the sentence names |
+| One `self` invocation per reviewer identity, implementer task, adversary and acceptance tester | Kept: agy, last paragraph |
+| "Every station requirement for fresh-context or distinct reviewers still applies", "with a complete prompt" | Deleted: duplicates of the row above, of "does not see the parent conversation" and of the `Prompt` item |
+| Runs as a background task; wait for its reply | Kept: agy, last paragraph |
+| Never reuse one reply as another reviewer's verdict | Kept: agy, last paragraph |
+| No effort parameter; omit both overrides, `Model` unset or `inherit`, record `host-default/unverified`, never `Model` alone | Kept: moved to the `Model` item, where it is applied |
+| No variable substitution; what `<loom-code>` is; installed path | Kept: agy, Plugin root |
+
+### Old `opencode-tools.md`
+
+| Old rule | Now |
+|---|---|
+| Advisory reference for OpenCode v2; other hosts unchanged | Kept as "for OpenCode v2 only"; the station list is deleted, as in agy |
+| Observed on 2.0.18; for anything not listed read the live schema, do not assume | Kept: opencode, opening |
+| Tool map with every tool and argument name | Kept: opencode, Tool map; resume joined to `Agent`, `Write` joined to `Edit` |
+| "Concept" column and "as described under" | Deleted: same reasons as in agy |
+| Pass the plugin-qualified id as `agent`; no separate agent-type argument | Kept: opencode, Dispatch |
+| Four role ids | Kept: opencode, Dispatch, one sentence instead of a table |
+| One registered agent per `<loom-code>/agents/<role>.md` | Deleted: OpenCode loads the contract from the id; no step opens the file |
+| Give each dispatch the station's normal packet and its contents | Deleted: duplicate of the station's own dispatch step and the contract's input section; nothing differs on OpenCode |
+| Station rules for fresh-context or distinct reviewers still apply | Deleted: duplicate of the next row |
+| One `subagent` call per reviewer identity; never reuse a reply as another verdict | Kept: opencode, Dispatch |
+| Resume only for the same role and task | Kept: opencode, Dispatch |
+| No effort parameter; omit both overrides, record `host-default/unverified`, never a model alone | Kept: opencode, Dispatch |
+| No `CLAUDE_PLUGIN_ROOT` substitution; base directory line; what `<loom-code>` is | Kept: opencode, Plugin root |
+
+### Old `station-summary.md`
+
+Station, artifact and "who decides" stay. "intent —", "spec —" and similar
+labels are deleted: the file name says them. "Reviewer count comes from the
+installed Review policy" stays, shorter. "`PRINCIPLES.md` and `DESIGN.md` at the
+repo root are side outputs of the tools it calls" stays, shorter.
+
+The checker and checkpoint columns are deleted: no step looks a rule or a
+checkpoint up there. Rule ids live in `--list-rules`. The other facts live here:
+
+| Station | Deleted fact | Where it lives |
+|---|---|---|
+| capture-intent | four `intent.*` ids; no checkpoint | `--list-rules`; two of them also in its `SKILL.md`, Step 2 |
+| write-spec | refuses an unconfirmed intent and a product without ratified principles | its `SKILL.md`, Step 1; ids in `--list-rules` |
+| write-spec | `required`: one independent `spec+adversarial` reviewer, no acceptance testing; `not-required`: none | its `SKILL.md`, Step 4, items 2 and 3 |
+| write-plan | four `intake.*` ids | `--list-rules`; `intake.test-case-pair` also in its `SKILL.md`, Step 5, `intake.spec-ready` in `self-written-spec.md` |
+| write-plan | a fresh `plan`-lens reviewer looks for a simpler shape before Build | `plan-simplicity.md` |
+| write-plan | invokes the required spec review only when it wrote the spec | `self-written-spec.md` |
+| build | task and integration tests | its `SKILL.md`, §2 and §3 |
+| build | independent adversary's committed programs and the complete package suite pass before hand-off | its `SKILL.md`, §3, and `integration.md` |
+| build | no formal review during Build; one closing review after completed work | its `SKILL.md`, §4; write-plan's `SKILL.md`, Step 5 ("waves do not schedule formal review") |
+| closing-review | reviewers see only content that passed Build's checks | its `SKILL.md`, §2 |
+| closing-review | `finalize-review` reuses Build's suite run if content is unchanged and reruns the programs | `finalization.md` |
+| closing-review | at branch end, again only after functional content changes | its `SKILL.md`, description and §1 |
+| ship | `push.contextual-body`, `publish.preconditions` | `--list-rules` |
+| ship | the verification status is disclosed, not a refusal | `open.md` |
+| ship | no functional replay | its `SKILL.md`, opening |
+| ship | checks run before push; publication-only fixes reuse matching evidence | `open.md`; closing-review's `SKILL.md`, §1 |
+| maintain | four `intent.*` ids on a new intent, before hand-off to write-plan | `--list-rules`; write-plan's `SKILL.md`, Step 3 and the intake check |
+
+The session-start hook described the removed columns; it now says "what each
+station produces and who decides".
+
+### Tests changed
+
+- `loom-code/tests/test_agy_tool_mapping.py`, `_role_dispatch_ok`: it needed one
+  table row per role. It now checks, for every role, that the `TypeName` item
+  passes `self`, the `Role` item names the role and the `Prompt` item says to
+  read `<loom-code>/agents/<role>.md`. The examples it accepts and rejects moved
+  to the new shape; three rejected examples replace one.
+- `test_checker_rules_named_exist` in
+  `loom-design/tests/spec/test_write_spec_contract.py`: it required
+  `intake.confirmed` and `standing.product-principles-reject` to be named, and
+  only the deleted checker column named them. That line is removed; any rule id
+  write-spec names must still exist in the checker.
