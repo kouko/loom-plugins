@@ -12,6 +12,12 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.46.0] — 2026-12-31 — Asking the agent to confirm for you no longer starts the work
+
+- `capture-intent`: when you say something like "confirm it yourself, I am away", the agent now sends the restatement, leaves the intent `open` and stops, without writing a plan or code, until you answer. Before, it could confirm the intent for you and start changing code, although the skill already said not to confirm on your behalf.
+- For maintainers: four behaviour tests in `tests/evals/` run a fresh agent against `capture-intent` with `claude plugin eval` (Claude Code 2.1.269 or later): a clear request, a vague wish, a rewrite of existing notes, and a request to confirm for the user. They are run by hand; no merge gate or CI job runs them. The command is in the repository's `AGENTS.md`.
+- These tests replace `skills/capture-intent/test-prompts.json`, whose three prompts moved to the new cases.
+
 ## [2.45.0] — 2026-12-30 — You can agree to the merge when you confirm the requirements
 
 - `capture-intent`: the confirmation message now offers two answers and says what each one does. "Yes" starts the work and opens a PR when it is ready, and you are asked before the merge. "Yes, and merge once it passes" also merges without asking again once review, acceptance testing and checks pass, so you see the acceptance test report after the merge. It still stops when an Acceptance line or a UI flow has not passed, or the change affects your existing data.
