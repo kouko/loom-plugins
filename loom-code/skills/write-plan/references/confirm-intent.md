@@ -15,31 +15,26 @@ as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
 or reacts, and only what the user stated or answered with an explicit yes.
 A proposal left unanswered, deferred, or answered about something else is
 dropped; so are inferred detail and background or usage remarks. Quote the
-user's words, or the proposal they said yes to, with nothing added. It never
+user's words, or the proposal they said yes to, adding nothing. It never
 enters the intent file.
 
 **Earlier decisions.** Look them up for the parts the request names, per step
 5's **Forks you decided yourself**; a question about replacing one can join
 the message.
 
-**Expected file list.** Before writing the intent, list the files expected to be
-added, modified and deleted, each with its purpose and change. Label it an
-estimate from the repository's current state; say what is unknown and when
-nothing is deleted. Include the change's records (intent, plan, reviews),
-version-only and script-generated files; each kind may share one row naming all.
-A later difference needs no new confirmation unless the outcome for the user
-changes.
+**Expected file list.** Before writing the intent, make it per
+`confirmation-message.md`.
 
 Any intent section may use a Markdown table or a Mermaid `flowchart`;
-Acceptance stays a numbered list, diagrams stay at intent altitude (no UI
-reactions or state transitions beyond the Proposed outcome's flow), a product
+Acceptance stays a numbered list, diagrams show no UI
+reactions or state transitions beyond the Proposed outcome's flow, a product
 Problem holds no identifiers (Mermaid node ids included), and chat shows text
 tables or diagrams, not Mermaid.
 
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 When this station performs code-only intake, use the same capture boundary:
 ask only for missing required-field content, never a fixed intake question
-quota; existing decision points remain unchanged.
+quota.
 Keep publication and merge authorisation out of intent sections and in the intent's
 `publication:` frontmatter line. Follow Planning policies for
 authorization records.
@@ -59,9 +54,7 @@ Choose the number per change and show the scope in the confirmation message.
 Never sample when the line
 concerns money, deleting or rewriting existing data, or permissions. A line that
 states no sample is checked in full.
-Constraints are already fixed; product Value case gives beneficiary, urgency,
-and GO/NO-GO, while an engineering intent omits obvious value;
-Out of scope names excluded capability; Open questions contains only unresolved
+Constraints, Value case and Out of scope follow `intent.md`; Open questions contains only unresolved
 outcome or scope choices.
 Acceptance never requires the full test suite or CI to pass: that result may not
 exist yet when acceptance is tested. If the user asked for it, record only that
@@ -82,7 +75,7 @@ the intent must remain `open`.
 **Before composing:**
 
 - Load `one-way-door.md`; it decides what is disclosed and asked.
-- Look for other workable approaches that would change the user's result, cost,
+- Look for other workable approaches that change the user's result, cost,
   limits or risk: "do nothing" or "remove it" first when reasonable, doing less
   too; never invent one.
 - Mark what you added rather than the user `(agent added - confirm)`, in the
@@ -103,57 +96,15 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
 1. **The restatement.** Only when required facts are settled; otherwise continue
    the interview without asking for confirmation. Use only supplied or evidenced
    facts, requirements, boundaries and guarantees; never infer restrictions
-   from goals or examples. Preserve supplied ordering and conditions that affect
+   from goals or examples. Preserve supplied ordering and conditions affecting
    acceptance. Outside the expected files, avoid paths, identifiers and mechanism
    names the user does not need.
 
-   Say each thing once, in plain language; omit parts that add nothing. Keep a
-   small change's message under 420 English words, answers included: drop
-   only examples and exclusions; otherwise run over.
-
-   Copy this form, not its facts, in the user's language
-   (現狀、目標、差距、原因、解決方案). The table always has five rows. Head each
-   detail `Label: conclusion`, never a bare label; no other headings before Effects.
-
-   Flow: for a decision or loop, explain the complete logic from start to end,
-   every branch with its condition and result, as a text flowchart for a loop or
-   2+ levels (split when long), otherwise a table. The before/after
-   comparison never replaces this.
-
-   ```text
-   <what the user gets> <N Effects rows needing an answer>
-
-   |**Today**|<1-2 short sentences>|
-   |**Goal**|<what will be true, with the user's own numbers and limits>|
-   |**Gap**|…|
-   |**Cause**|…|
-   |**Solution**|…|
-
-   **Today: two hours lost**
-   <only what the table lacks: who, how often, workaround; otherwise omit Today>
-   **Goal: no order missing**
-   Done when: <numbered, checkable list; unexpected exclusions>
-   **Gap: orders cannot be saved**
-   <omit unless it adds to the table: one concrete before/after example; several
-   differences: table marking each removed, changed or added>
-   **Cause: only one page read**
-   <evidence, or labelled guess and whether the solution holds if wrong;
-   assumptions the user can judge without reading code, and what happens if
-   wrong; new: why impossible today>
-   **Solution: export button**
-   <flow; what you added>
-   |Not chosen|You would get|Why not|
-   <expected whenever another approach changes the user's result; one row,
-   at most two>
-
-   **Effects to decide**
-   <item 2. A Done-when item or file added because of a consequence never
-   replaces its row>
-   ```
+   Read `confirmation-message.md` now and copy its form: five table rows,
+   `Label: conclusion` headings.
 
 2. **The engineering one-way doors found so far**, in consequence form, in
-   one table with other consequences the user did not mention, even those you
-   handle, each with a recommendation. A pinned user choice is not asked again unless new facts or
+   the Effects table. A pinned user choice is not asked again unless new facts or
    needs are shown to defeat its reason. Ask for an
    unresolved outcome preference only when alternatives materially change what
    the user receives, or for missing authorization. A class (e) action
@@ -166,7 +117,7 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
    asked here instead when no spec will be written; a spec written
    later does not ask them again at ②.
 
-3. **Expected files.** As a table.
+3. **Expected files.**
 
 4. **Applicable policy questions** that Planning policies require; then the
    principles interview, if step 2 demanded it.

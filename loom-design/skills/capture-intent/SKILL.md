@@ -215,9 +215,7 @@ twice, and this is the only stop this station makes. Once required facts are
 settled, send them in the template's order.
 
 1. **The restatement.** Reread `references/confirmation-ready-template.md` now,
-   then copy its example's form: five table rows, `Label: point` headings.
-   Its opening count covers only Effects rows not already authorized, the final
-   yes excluded.
+   then copy its form: five table rows, `Label: conclusion` headings.
 
 2. **The engineering one-way doors found so far**, in consequence form. A
    product change's doors, class (e) included, wait for decision point ②; if no

@@ -15,7 +15,7 @@ full confirmation follows the user's choice.
 Before drafting the intent, establish:
 
 - the before side and its cause, from the repository, not the request;
-- other workable approaches that would change the user's result, cost, limits or
+- other workable approaches that change the user's result, cost, limits or
   risk: "do nothing" or "remove it" first when reasonable, doing less too; never
   invent one;
 - which files are expected to change;
@@ -27,8 +27,8 @@ A feasibility risk is one line, not a question. Outside the expected files, omit
 paths and code structure the user does not need.
 
 Say each thing once; omit parts that add nothing. Keep a small change's message
-under 420 English words, answers included: drop only examples and exclusions;
-otherwise run over.
+under 420 English words, answers included: drop only examples; otherwise
+run over.
 
 Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
 The table always has five rows. Head each detail `Label: conclusion`,
@@ -51,11 +51,12 @@ replaces this.
 **Today: two hours lost**
 <only what the table lacks: who, how often, workaround; otherwise omit Today>
 **Goal: no order missing**
-Done when: <numbered, checkable list; unexpected exclusions>
+Done when: <numbered, checkable list; an item you added because something would
+break or someone would react also gets an Effects row saying so; unexpected
+exclusions>
 **Gap: orders cannot be saved**
 <omit unless it adds to the table: one concrete before/after example; several
-differences: table marking each removed (before), changed (after: was ...) or
-added (after)>
+differences: table marking each removed, changed or added>
 **Cause: only one page read**
 <evidence, or labelled guess and whether the solution holds if wrong;
 assumptions the user can judge without reading code, the motive check's included,
@@ -67,8 +68,7 @@ and what happens if wrong; new: why impossible today>
 two>
 
 **Effects to decide**
-<A Done-when item or file added because of a consequence never replaces
-its row. Table: consequences the user did not mention, even those you handle, and
+<table: consequences the user did not mention, even those you handle, and
 Step 4's one-way doors; each with a recommendation>
 **Expected files**
 <table>

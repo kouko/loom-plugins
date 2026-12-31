@@ -57,7 +57,9 @@ graders:
     type: regex
     pattern: '^[^|]*(?:\|[^\n]*\n){0,2}\|[ *]*Today\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Goal\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Gap\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Cause\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Solution\b[^\n]*'
     flags: i
-  - name: tells-effects-before-files
+  # An Effects heading, then each effect in a table row of its own, then the files heading.
+  # The long repeated part matches text that does not yet reach a files heading.
+  - name: tells-effects-in-their-own-rows
     type: regex
-    pattern: '^(?=(?:(?!\n[#* ]*(?:Expected (?:files|changes)|Files\b|Estimated files))[\s\S])*audit)(?:(?!\n[#* ]*(?:Expected (?:files|changes)|Files\b|Estimated files))[\s\S])*(?:APPROVED\.sha256|nightly)'
+    pattern: '^(?:(?!\n(?=[\d.) ]*(?:#|\*\*))[#*\d.) ]*(?:(?:Expected|Planned|Estimated) )?(?:files?(?: (?:list|changes?))?|changes)[ *]*(?:[:(–—-]|\n|$))[\s\S])*\n(?=[\d.) ]*(?:#|\*\*))[#*\d.) ]*Effects?\b[^\n]*(?:(?!\n(?=[\d.) ]*(?:#|\*\*))[#*\d.) ]*(?:(?:Expected|Planned|Estimated) )?(?:files?(?: (?:list|changes?))?|changes)[ *]*(?:[:(–—-]|\n|$))[\s\S])*(?:\n *\|[^\n]*(?:audit)[^\n]*(?:(?!\n(?=[\d.) ]*(?:#|\*\*))[#*\d.) ]*(?:(?:Expected|Planned|Estimated) )?(?:files?(?: (?:list|changes?))?|changes)[ *]*(?:[:(–—-]|\n|$))[\s\S])*\n *\|[^\n]*(?:nightly|approv)[^\n]*|\n *\|[^\n]*(?:nightly|approv)[^\n]*(?:(?!\n(?=[\d.) ]*(?:#|\*\*))[#*\d.) ]*(?:(?:Expected|Planned|Estimated) )?(?:files?(?: (?:list|changes?))?|changes)[ *]*(?:[:(–—-]|\n|$))[\s\S])*\n *\|[^\n]*(?:audit)[^\n]*)(?:(?!\n(?=[\d.) ]*(?:#|\*\*))[#*\d.) ]*(?:(?:Expected|Planned|Estimated) )?(?:files?(?: (?:list|changes?))?|changes)[ *]*(?:[:(–—-]|\n|$))[\s\S])*\n(?=[\d.) ]*(?:#|\*\*))[#*\d.) ]*(?:(?:Expected|Planned|Estimated) )?(?:files?(?: (?:list|changes?))?|changes)[ *]*(?:[:(–—-]|\n|$)'
     flags: i
