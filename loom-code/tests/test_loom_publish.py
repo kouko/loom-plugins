@@ -1591,12 +1591,15 @@ FALSE_MODEL = "Reviewer model: r1 — confirmed Claude (claude-opus-5-6)"
 
 @pytest.mark.parametrize("lines, report, opens", [
     ([TRUE_MODEL], TRUE_MODEL, True),
+    ([TRUE_MODEL], f"{TRUE_MODEL}\n\n## Asked\n| 1 | Reviewer model: line shown | works |", True),
+    ([TRUE_MODEL], f"{TRUE_MODEL}\n\n## Asked\n{FALSE_MODEL}", False),
     ([], "", False),
     ([FALSE_MODEL], "", False),
     ([TRUE_MODEL, FALSE_MODEL], "", False),
     ([TRUE_MODEL, "- **Reviewer model:** r1 is Claude"], "", False),
     ([TRUE_MODEL], FALSE_MODEL, False),
-], ids=["pr-with-labels-opens", "missing", "changed", "changed-beside-the-true-one",
+], ids=["pr-with-labels-opens", "report-table-mentions-the-line", "report-false-line-below",
+        "missing", "changed", "changed-beside-the-true-one",
         "decorated-beside-the-true-one", "report-changed-later"])
 def test_recorded_reviewer_model_must_be_shown_unchanged(
     tmp_path: Path, monkeypatch, lines: list[str], report: str, opens: bool,

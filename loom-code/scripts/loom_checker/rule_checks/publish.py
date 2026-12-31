@@ -68,20 +68,22 @@ def validate_disclosed_outcome(body: str, reasons: list[str]) -> str | None:
 
 
 def validate_model_labels(text: str, labels: list[str], *, report: bool = False) -> str | None:
-    """The model labels stated in the PR body under `## Verification`, or in the
-    acceptance test report above its first `## ` heading, are exactly `labels`,
-    each as its own bare visible line; a decorated one counts as another."""
+    """Each of `labels` is its own bare visible line in the PR body under
+    `## Verification`, or in the acceptance test report above its first `## `
+    heading, and no other visible line of the document starts as a model label;
+    a decorated one counts as another. In a table row only the first cell can,
+    so that a row about these lines is not one."""
     place = ("the acceptance test report at HEAD, above its first `## ` heading," if report
              else "the PR body, under the Verification heading,")
-    stated = list(dict.fromkeys(
-        line for line in _bare_lines(text, None if report else "## Verification")
-        if _MODEL_CLAIM.match(_plain(line))))
-    if set(stated) == set(labels):
+    placed = _bare_lines(text, None if report else "## Verification")
+    lines = [line.strip() for line, _level in _read_lines(text, strip_comments=True)]
+    extra = [line for line in dict.fromkeys(lines) if line not in labels
+             and _MODEL_CLAIM.match(_plain(line.lstrip("|").partition("|")[0]))]
+    if not extra and set(labels) <= set(placed):
         return None
-    extra = [line for line in stated if line not in labels]
     return (f"{place} must carry exactly these reviewer model lines, each as its own bare line:\n"
             + "\n".join(labels or ["(none)"])
-            + ("\nremove these lines:\n" + "\n".join(extra) if extra else "")
+            + ("\nremove these lines, wherever they are:\n" + "\n".join(extra) if extra else "")
             + "\ncopy them unchanged" + (" and commit the report" if report else ""))
 
 

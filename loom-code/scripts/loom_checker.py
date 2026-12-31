@@ -520,8 +520,10 @@ without an important finding must not be named there. Two or more from one
 reviewer, counted across all its rows, must be fixed. --check ignores this field.
 Finalization reads which model ran each review from this session's logs and
 refuses until a committed acceptance test report carries exactly the resulting
-Reviewer model: lines above its first level-two heading; copy the printed lines.
-A reviewer id must not hold an address, a key or a file path.
+Reviewer model: lines above its first level-two heading, and no other such
+line anywhere; copy the printed lines.
+A reviewer id must not hold a URL, a user@host address, a key or a named
+user's home folder.
 
 Use the actual committed probe and supported runner command from Build's
 handoff. Where required, copy the reviewer's probe confirmation as

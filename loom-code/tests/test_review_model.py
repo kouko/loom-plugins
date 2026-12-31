@@ -84,6 +84,12 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
     pytest.param(["qwen3-claude-distill", "org/Qwen-claude-opus-distill"], {}, "other",
                  "not Claude (qwen3-claude-distill, org/Qwen-claude-opus-distill)",
                  id="local-model-named-after-claude"),
+    pytest.param(["qwen2.5-coder", "org/m-v0.2.Q4_K_M.gguf", "qwen3-8b@q4_k_m"], {}, "other",
+                 "not Claude (qwen2.5-coder, org/m-v0.2.Q4_K_M.gguf, qwen3-8b@q4_k_m)",
+                 id="ordinary-local-names-shown"),
+    pytest.param(["bedrock-claude-opus-5"], {}, "unconfirmed",
+                 VIA_CUSTOM.replace(CLAUDE, "bedrock-claude-opus-5"),
+                 id="decorated-claude-never-confirmed"),
     *(pytest.param([name], {"ANTHROPIC_BASE_URL": GATEWAY}, "unconfirmed",
                    VIA_CUSTOM.replace(CLAUDE, name), id=f"gateway-claude-{name.split('claude')[0]}")
       for name in ("openrouter/anthropic/claude-sonnet-5", "vertex_ai/claude-opus-5",
@@ -152,6 +158,8 @@ def test_one_log_backs_one_reviewer_per_lens(tmp_path) -> None:
         "shared-log"] * 2
     _log(tmp_path, "a2", _text(CLAUDE))
     assert reasons(VERDICT, other) == [None, None]
+    assert reasons({**VERDICT, "reviewer": "A (a1)"}, {**other, "reviewer": "B (a1)"}) == [
+        "shared-log"] * 2
     assert "fewer execution logs" in model_line(
         {**other, "model_check": {"status": "unconfirmed", "names": [CLAUDE], "reason": "shared-log"}})
 
