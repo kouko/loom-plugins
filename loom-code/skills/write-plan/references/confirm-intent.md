@@ -24,7 +24,7 @@ enters the intent file.
 **Expected file list.** Before writing the intent, make it per
 `confirmation-message.md`.
 
-Any intent section may use a Markdown table or a Mermaid `flowchart`;
+Any intent section except Acceptance (numbered lines) may use a Markdown table or a Mermaid `flowchart`;
 diagrams show no UI
 reactions or state transitions beyond the Proposed outcome's flow, a product
 Problem holds no identifiers (Mermaid node ids included), and chat shows text
@@ -116,7 +116,7 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
 4. **Applicable policy questions** that Planning policies require; then the
    principles interview, if step 2 demanded it.
 
-5. **The carried details, `kind: engineering` only.** Show those not already in
+5. **The carried details, `kind: engineering` only.** Show those not in
    the message as a table, confirmed by the same yes; keep the list complete.
    A product change's appear only at ②.
 
@@ -153,7 +153,7 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
    **Branch before the first commit** rule. The message is `docs(loom): intent <change-id> confirmed`,
    and its body **must contain the `needs-design:` line verbatim**.
 3. Verify: `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intent docs/loom/intent/<change-id>.md`
-   Fix what it names and re-run until it exits 0.
+   Fix and re-run until it exits 0.
 
 **On "no" or a correction:** rewrite the intent, restate again. Rounds are
 unlimited; guessing is not.

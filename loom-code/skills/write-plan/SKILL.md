@@ -11,9 +11,9 @@ Turn one intent into `docs/loom/<change-id>/plan.md`: waved tasks with files,
 Acceptance ownership, positive and negative or boundary cases, and risk. Do **not**
 implement or ask the user to approve task splitting; decide and record why.
 
-**The user's request, however clear, is not a confirmed intent.** Until the user
-answers step 3's confirmation message, change no file except the intent, its
-records, and what step 2 tells you to write or correct.
+**The user's request, however clear, is not a confirmed intent.** Unless `status:`
+is already `confirmed`, until the user answers step 3's confirmation message change
+no file except the intent, its records, and what step 2 tells you to write or correct.
 
 Relative paths here start at this skill's own directory.
 

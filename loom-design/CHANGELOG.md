@@ -18,7 +18,7 @@ is the whole record. Their version numbers never continued here —
 - A section named "Effects you did not mention" now comes before the expected files. It lists each effect found in the repository, even one that needs no decision, and each choice that is hard to undo, with a recommendation. Anything the agent added to handle an effect appears there as the recommendation, marked as its own addition; "Done when" lists only what you asked for. The opening says how many effects there are and how many need your answer.
 - When another approach would change your result, the message lists up to two that were not chosen, with what you would get and why not. The cause gives its evidence or is labelled a guess, and assumptions you can judge without reading code are stated with what happens if they are wrong.
 - What your yes authorises, and the two answers you can give, are unchanged.
-- For maintainers: two behaviour cases in `tests/evals/`, `clear-request` and `rewrite-existing-notes`, now check that the message opens with the summary table and gives each of the two effects you did not mention its own row under an Effects heading, before the expected files.
+- For maintainers: two behaviour cases in `tests/evals/`, `clear-request` and `rewrite-existing-notes`, now check that the message opens with the summary table and lists both effects you did not mention in the effects table, before the expected files.
 
 ## [2.48.0] — 2026-12-31 — Design-system has one way to look up what it does not know
 
