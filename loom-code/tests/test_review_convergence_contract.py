@@ -331,6 +331,10 @@ def test_generated_attestation_is_committed_and_shipped_in_same_turn() -> None:
         "in this turn", "unless a stated stop condition applies",
     )
     assert "progress report alone does not complete the hand-off" in finalize
+    label = ("Copy", "commit the report", "run it again", "unchanged", "model lines")
+    assert affirms(finalize, *label)
+    assert not affirms(finalize.replace("Copy these model", "Never copy these model"), *label)
+    assert "starts no review and is never a reason to ask the user" in finalize
     assert not affirms(
         "Once a valid attestation is committed, do not call `loom-code:ship` in this turn.",
         "call", "`loom-code:ship`", "valid attestation is committed", "in this turn",
@@ -341,6 +345,7 @@ def test_failed_finalization_keeps_its_existing_routes() -> None:
     finalize = _flat_procedure("refusal")
     assert "obtain a fresh confirmation" in finalize
     assert "return the fix to Build" in finalize
+    assert "**The report lacks `Reviewer model:` lines:** copy them in" in finalize
     assert "**A committed program left out of the input**, unless it ran and failed: supply it" in finalize
     # Round rules after a refusal live with the other round rules.
     after = _flat_procedure("convergence").split("because `finalize-review` refused", 1)[1]

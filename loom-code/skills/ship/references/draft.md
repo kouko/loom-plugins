@@ -36,7 +36,11 @@ where `<status>` is the status `open-pr` computes locally and prints on its
 `Verification status:` line the refusal prints into the body. When the
 attestation records that the adversarial step's outcome is no program, write
 the line
-`Adversarial outcome: no program — <reason>` with the recorded reason. Build the line
+`Adversarial outcome: no program — <reason>` with the recorded reason. Copy each
+`Reviewer model:` line of the acceptance test report, or that `open-pr` prints,
+unchanged under Verification as its own bare line, with a blank line between
+them. Elsewhere in the body, say nothing about a reviewer's model or vendor
+that its line does not say. Build the line
 `Skipped by instruction: <steps>` from the intent's and plan's `skipped-by-instruction:`
 lines plus any skip decided at Ship (entry §1), not from conversation recall; with
 none recorded or decided, write no such line,

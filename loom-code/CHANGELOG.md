@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.149.0] — 2026-12-31 — You see which model actually ran each review
+
+- The pull request and the acceptance test report now carry one `Reviewer model:` line for each reviewer. The checker reads the model from Claude Code's own session logs. Before, the agent filled in the name itself and nothing checked it, so a review run by a local model could be reported as Claude.
+- Each line says one of three things: confirmed Claude, with the model name; not Claude, with the name in the log; or unconfirmed, with the reason. A Claude name is unconfirmed when requests went through a custom connection or another cloud service, because that service can change the model without changing the name.
+- When a review was not run by Claude or is unconfirmed, the acceptance test report says so at the top and tells you that you can ask for one more review. Nothing else changes: you are not asked, the work is not stopped, and the number of reviewers stays the same.
+- The agent cannot leave the lines out or change them. `finalize-review` refuses a committed report without them, and `open-pr` refuses a pull request whose lines differ from the review record. Both print the lines to use.
+- When you chose an outside vendor's review and the logs show that every other reviewer also ran on that vendor's models, the review no longer counts as two independent opinions, and `finalize-review` refuses it.
+- The lines and the record never contain a connection address or a key. A model name that is a file path is shortened to its last part.
+- Review records made before this release stay valid.
+- Known limit: only Claude Code logs are read. Reviews run in Codex CLI, Antigravity CLI or OpenCode, and reviews by a chosen outside tool, show as unconfirmed, with the reported name marked "not checked".
+- Known limit: only environment variables are checked for a custom connection. A gateway configured in another way, such as through organisation sign-in, can still show as confirmed Claude.
+- Known limit: the models that ran acceptance testing, the implementation, the adversarial step and the check after a trunk update are not read.
+
 ## [3.148.0] — 2026-12-30 — Agents skip approval-needing actions the work does not require
 
 - The implementer, adversary and acceptance tester are now told to skip any action that needs your approval, such as changing a git remote, when the work does not require it, also inside programs they write, where your host cannot ask you. When the work does require it, they run it alone if possible, so you can see what you are approving. They are told to report each such action they skipped or ran, or that was refused. This also holds for the agent that checks a trunk update.

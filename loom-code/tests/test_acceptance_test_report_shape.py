@@ -25,6 +25,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from loom_checker.rule_checks.publish import missing_report_labels  # noqa: E402
 from prose_pin import affirms, flat_prose, split_sentences  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -295,7 +296,7 @@ def _names_fixed_english(text: str) -> bool:
 
 def test_template_and_contract_name_the_words_that_stay_english():
     good = (
-        "Two parts stay in the template's English: "
+        "Three parts stay in the template's English: "
         '"Tried on <date>, in a clean copy of the project at <short sha>.", and '
         "each Verdict cell, which holds only `works`, `partly`, `not verified` or `fails`."
     )
@@ -304,12 +305,45 @@ def test_template_and_contract_name_the_words_that_stay_english():
 
     template = flat_prose(TEMPLATE)
     assert _names_fixed_english(template)
-    assert "Write both as plain text: no backticks or bold" in template
+    assert "Write them as plain text: no backticks or bold" in template
     assert affirms(template, "Everything else", "is in the user's language")
     assert affirms(
         flat_prose(TESTER), "the report itself stays in the user's language",
         "except the words the template fixes in English",
     ), "tester contract gives the report's language without its exception"
+
+
+# --- which model ran each review ---------------------------------------------
+
+MODEL_LINES = ["Reviewer model: <a line that `finalize-review` printed>",
+               "Reviewer model: <the next one>"]
+
+
+def _shows_model_lines_apart(report: str) -> bool:
+    """Where finalize-review looks, and each in its own Markdown paragraph."""
+    head = report.split("\n## ", 1)[0].strip().split("\n\n")
+    return (missing_report_labels(report, MODEL_LINES) == []
+            and [part for part in head if "Reviewer model:" in part] == MODEL_LINES
+            and head.index(MODEL_LINES[0]) > next(
+                i for i, part in enumerate(head) if part.startswith("Tried on")) + 1)
+
+
+def test_report_template_has_a_place_for_the_model_lines():
+    report = _report_block()
+    assert _shows_model_lines_apart(report)
+    assert not _shows_model_lines_apart(report.replace(f"{MODEL_LINES[1]}\n", ""))
+    assert not _shows_model_lines_apart(report.replace("\n\nReviewer", "\nReviewer"))
+
+
+def test_reader_is_told_of_an_extra_review():
+    pin = ("tells the user", "can ask for one more review", "a model other than Claude",
+           "is unconfirmed")
+    template = flat_prose(TEMPLATE)
+    told = [s for s in split_sentences(template) if affirms(s, *pin)]
+    assert len(told) == 1
+    assert not affirms(template.replace(told[0], ""), *pin)
+    assert not affirms(told[0].replace("tells", "never tells"), *pin)
+    assert "When every line says so, leave the sentence out." in template
 
 
 # --- graduated adversarial probes ---------------------------------------------

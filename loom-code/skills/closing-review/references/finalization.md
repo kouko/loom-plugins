@@ -58,6 +58,15 @@ When the required reviewer verdicts and probe evidence are available and §4
 permits finalization, run `finalize-review` in this turn. A progress update
 alone does not complete this step.
 
+`finalize-review` reads which model ran each review from this session's logs,
+whatever `vendor` and `model` say. When a report is committed, it refuses until
+that report carries the `Reviewer model:` lines it prints. Copy these model
+lines unchanged to the place the [report template](acceptance-test-report.md)
+gives, remove any left from an earlier round, commit the report and run it again.
+A commit of only the report keeps every verdict and its `review_target_sha`
+valid. A line that does not say "confirmed Claude" is only a label: it changes no
+reviewer count, starts no review and is never a reason to ask the user.
+
 The checker reuses Build's passing `package-tests` run when functional content
 and the suite command are unchanged,
 runs the package suite again when functional content or the command changed, and runs each `adversarial` item once.
