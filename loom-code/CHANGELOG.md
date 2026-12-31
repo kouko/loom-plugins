@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.150.0] — 2026-12-31 — The package safety check reports real results, and outside review is no longer refused inside Antigravity CLI
+
+- `engineering-research`: the safety check in the package discovery guide now asks the OSV vulnerability database about the exact version being considered. The old commands failed while hiding their errors, so a package with known vulnerabilities could look clean. A query that fails is now recorded as "not checked", with the reason, and never as "no known advisory".
+- The same guide now has the agent confirm the package name and version in the registry first, because OSV gives the same empty answer for a package or version it does not know as for one with no known advisory. It says what counts as confirmed, such as the Go module path instead of a package import path, and records a name it cannot confirm as "not checked".
+- The guide's command for reading a repository you starred now works. It asked GitHub for a field that does not exist; it now lists the repository's top-level files, and a second command reads one of them.
+- `write-plan` and `closing-review` no longer say that an outside review cannot run inside Antigravity CLI. `capture-intent` could offer you one there, and saying yes then ended in a blocker. Inside Antigravity CLI the same rules now apply as in Claude Code and Codex, where nothing changes: when the chosen tool cannot be used or its run fails, you are told why, and the review is never silently dropped.
+- Known limit: outside review started from inside Antigravity CLI has only been exercised with simulated runs, not on a real Antigravity CLI host.
+
 ## [3.149.0] — 2026-12-31 — Write-plan's guides say the same rules in about 30% fewer words
 
 - The files `write-plan` reads about second-vendor review, sending work to other agents, host tool names and the station summary are shorter: ten files went from 3,848 to 2,647 words. No rule changed. What you are asked, what needs your consent before anything leaves your machine, and how you cancel stay the same. The copies in `build` and `closing-review` are shortened the same way.

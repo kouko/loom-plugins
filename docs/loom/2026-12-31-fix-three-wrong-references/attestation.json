@@ -1,0 +1,129 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-31-fix-three-wrong-references",
+  "content_digest": "4d045380f5f1d8c93e65d252f0dc7373874a533a",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "3918fa742fe0dac86f08cbb112a9c14f93708f6f",
+        "ran_at": "2026-12-31T04:57:17.822339+00:00",
+        "content_digest": "4d045380f5f1d8c93e65d252f0dc7373874a533a"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Two attack rounds found two important defects, both missing guidance text about confirming a package name before the OSV query; both were fixed. The only oracle for that wording is the live OSV service and package registries, so no repeatable case was kept. Test gaps the attacks found were closed in existing tests."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "loom-reviewer-1",
+      "vendor": "anthropic",
+      "model": "inherited/unverified",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "760e5f77347f2a9766b5ef4c15e6542731c4dc50",
+      "review_target_sha": "359e4373d7e4068e0d892699463e6d13bab8ed89",
+      "dimension_scores": {
+        "omission": "PASS — the three rewritten references are unchanged since round 1; each step still names its input, command and failure result",
+        "ambiguity": "PASS — the round-1 nit stands, with no other forking instruction",
+        "inconsistency": "PASS — capture-intent's new paragraph governs only the answer to the restatement, so it does not conflict with second-vendor.md letting a direct request select an outside reviewer; the AGENTS.md section and the behaviour tests name neither vendors, hosts nor design-system; one nit on a stale plan version",
+        "incorrect-fact": "PASS — the 2.48.0 pin test passes over the manifests, CHANGELOG and READMEs; both CHANGELOG entries survive the merge in order; the plan's intent pin 2a8070c3 is an ancestor of HEAD",
+        "missing-population": "PASS — the rewritten references state no measured number without a scope",
+        "user-judgment-leak": "PASS — only project-owned facts go to the user; outside-evidence questions go to loom-design:design-research",
+        "deletion-first": "PASS — the merge adds no new instruction text from this change; the round-1 judgment is unchanged"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/skills/engineering-research/references/discovery-guide.md:122",
+          "text": "suggestion (non-blocking): Round-1 finding confirmed, unfixed. The Not checked row says what to record but not which verdict (KEEP, DEFER or DROP) the candidate gets; the reason is still recorded, so nothing looks clean.",
+          "fix": "Append to that row's Record cell: 'mark the candidate DEFER until the check succeeds', or state that it may be KEEP with 'not checked' in the Gap column."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "docs/loom/2026-12-31-fix-three-wrong-references/plan.md:33",
+          "text": "nitpick (non-blocking): After the merge the task title still says 'loom-design 2.47.0' and the Risk line (plan.md:36) still calls PR 304 pending, while this change ships 2.48.0. The acceptance report states the correct version and why.",
+          "fix": "Change the title to 'loom-design 2.48.0' and the Risk sentence to say PR 304 took 2.47.0, if the plan is edited again; otherwise leave it in the record."
+        }
+      ]
+    },
+    {
+      "reviewer": "loom-reviewer-2",
+      "vendor": "anthropic",
+      "model": "inherited/unverified",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "760e5f77347f2a9766b5ef4c15e6542731c4dc50",
+      "review_target_sha": "359e4373d7e4068e0d892699463e6d13bab8ed89",
+      "dimension_scores": {
+        "security": "PASS — the package safety guidance is byte-identical to round 1; the merge resolution touches only version strings and the changelog",
+        "architecture": "PASS",
+        "correctness": "PASS — remerge-diff of 3918fa74 shows only loom-design moving 2.47.0 to 2.48.0 and conflict markers removed; the five changed test files give 118 passed at HEAD",
+        "naming": "PASS",
+        "tests": "PASS — no test of either side was lost: test_capture_intent_contract.py differs from main only by this branch's Antigravity assertion and the version pins; the round-1 nit stands",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — both CHANGELOG entries survive in order (2.48.0 above main's 2.47.0), and 3.150.0 and 2.48.0 agree across manifests, READMEs and pin tests; one nit on the plan's stale release number",
+        "external-surface-grounding": "PASS_WITH_NOTES — unchanged from round 1: the OSV, registry and gh api commands rest on captured acceptance evidence that I did not re-run live, and the Go go.mod spelling step was never executed by anyone",
+        "principles-conformance": "PASS — no new gate, question or mechanism",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-code/tests/engineering-research/test_package.py:127-128",
+          "text": "suggestion (non-blocking): Confirmed from round 1, unfixed. The test only rejects the old `--json files` field, so it still passes if the replacement contents commands are deleted or misspelt; the plan's A3 positive case has no automated test, only the acceptance run, which the report discloses.",
+          "fix": "Extend this test to run the section 7 `gh api repos/<owner>/<repo>/contents --jq '.[].path'` line against a stub `gh` that prints file names only for that exact request, and assert the names appear; or change the plan's A3 positive entry to name the acceptance run as its evidence."
+        },
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "docs/loom/2026-12-31-fix-three-wrong-references/plan.md:33",
+          "text": "nitpick (non-blocking): Task W1-01 still says loom-design 2.47.0, but the merge released this change as 2.48.0 and 2.47.0 now belongs to PR 304. The acceptance report explains the move, and nothing mechanical that I found reads this number.",
+          "fix": "Change `loom-design 2.47.0` to `loom-design 2.48.0` in the W1-01 title."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "e63aadcbf238a2561ca23c280e0c5790f1079557",
+  "tested_commit": "3918fa74",
+  "reviewed_commit": "359e4373d7e4068e0d892699463e6d13bab8ed89",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "not_verified"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    }
+  ]
+}

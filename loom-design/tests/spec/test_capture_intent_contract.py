@@ -321,6 +321,7 @@ def test_second_vendor_direct_request_and_antigravity_route() -> None:
     assert "continue without asking" in routing
     assert "agy" in routing
     assert "selected model's provider family" in _flat(routing)
+    assert affirms(_flat(routing), "check", "on Codex, Claude Code or Antigravity CLI")
     assert "On Antigravity CLI, probe nothing" not in routing
     assert "cannot run on Antigravity CLI" not in routing
     assert "direct user request" in station
@@ -452,24 +453,24 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.47.0"
-    assert codex_manifest["version"] == "2.47.0"
-    assert agy_manifest["version"] == "2.47.0"
-    assert package_manifest["version"] == "2.47.0"
-    assert "## [2.47.0]" in changelog
+    assert claude_manifest["version"] == "2.48.0"
+    assert codex_manifest["version"] == "2.48.0"
+    assert agy_manifest["version"] == "2.48.0"
+    assert package_manifest["version"] == "2.48.0"
+    assert "## [2.48.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.47.0 |",
-        "loom-design/README.md": "**Version**: 2.47.0",
-        "loom-design/README.ja.md": "**Version**: 2.47.0",
-        "loom-design/README.zh-TW.md": "**Version**: 2.47.0",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.48.0 |",
+        "loom-design/README.md": "**Version**: 2.48.0",
+        "loom-design/README.ja.md": "**Version**: 2.48.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.48.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
     root = (REPO / "README.md").read_text(encoding="utf-8")
     section = root.split("\n## loom-design\n", 1)[1].split("\n## ", 1)[0]
     line = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
-    assert line and line.group(1) == "2.47.0"
+    assert line and line.group(1) == "2.48.0"
 
 
 def test_capture_intent_bare_branch_absent() -> None:
