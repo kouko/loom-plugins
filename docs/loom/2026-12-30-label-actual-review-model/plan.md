@@ -23,7 +23,7 @@ Wave 0 reads the logs and words the label, usable alone. Wave 1 records and dema
 - Test: A1 positive: `false-claude-claim-corrected`; negative: `report-without-label-refused`. A5 positive: `pr-with-labels-opens`; negative: `pr-label-missing-or-changed`. A6 positive: `local-model-review-finalizes`; boundary: `floor-unchanged`. A7 positive: `different-family-accepted`; negative: `same-family-refused`. A9 positive: `old-record-valid`; negative: `malformed-label-refused`.
 - Risk: agent-decided: labels are fixed English lines, like the no-program line, so programs can compare them; existing publish and finalize tests are preserved and widened. Finalize overwrites any supplied label.
 
-**W2-01 Explain the label in the station texts and release 3.150.0**  after: W1-01  acceptance: 1, 4
+**W2-01 Explain the label in the station texts and release 3.151.0**  after: W1-01  acceptance: 1, 4
 - Files: `loom-code/skills/closing-review/references/`, `loom-code/skills/ship/references/draft.md`, `loom-code/tests/`, `loom-code/CHANGELOG.md`, `loom-code/README*.md`, `README.md`, `loom-code/.claude-plugin/plugin.json`, derived manifests
 - Test: A1 positive: `report-template-has-label-place`; negative: `label-line-removed`. A4 positive: `reader-told-of-extra-review`; negative: `sentence-removed`.
 - Risk: agent-decided: the report offers an extra review only when a reviewer is not confirmed Claude; texts never tell the agent to ask. Minor bump: the record gains a field; manifests come from `sync_codex_manifests.py`.
