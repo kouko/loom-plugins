@@ -321,6 +321,7 @@ def test_second_vendor_direct_request_and_antigravity_route() -> None:
     assert "continue without asking" in routing
     assert "agy" in routing
     assert "selected model's provider family" in _flat(routing)
+    assert affirms(_flat(routing), "check", "on Codex, Claude Code or Antigravity CLI")
     assert "On Antigravity CLI, probe nothing" not in routing
     assert "cannot run on Antigravity CLI" not in routing
     assert "direct user request" in station
