@@ -1,0 +1,96 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-trial-write-plan-principles",
+  "content_digest": "5f71ed15244a1a45c0181cfa44cb2a2e8fec053b",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "cc142a7411d01747731b4a92c05f9442bb4ecc74",
+        "ran_at": "2026-12-31T02:58:21.907357+00:00",
+        "content_digest": "5f71ed15244a1a45c0181cfa44cb2a2e8fec053b"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Only two wording errors in the record; documentation errors get no test."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-numbers",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "docs",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
+      "review_target_sha": "486b01e7aae9e86bb3034daa9c325561a28af640",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — every figure derivable from the committed data still matches; statements that rest on the uncommitted plans, transcripts and judge instructions could not be checked (see notes)",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-record",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
+      "review_target_sha": "486b01e7aae9e86bb3034daa9c325561a28af640",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "a6bf2c4cf70db417f935bd782d5fdcaae2c6fab3",
+  "tested_commit": "cc142a7411d01747731b4a92c05f9442bb4ecc74",
+  "reviewed_commit": "486b01e7aae9e86bb3034daa9c325561a28af640",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}
