@@ -14,7 +14,7 @@ as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
 **Keep a carried-details list**: only how the command or screen behaves
 or reacts, and only what the user stated or answered with an explicit yes.
 A proposal left unanswered, deferred, or answered about something else is
-dropped; so are inferred detail and background or usage remarks. Quote the
+dropped; so are background or usage remarks. Quote the
 user's words, or the proposal they said yes to, adding nothing. It never
 enters the intent file.
 
@@ -40,22 +40,20 @@ Keep publication and merge authorisation out of intent sections and in the inten
 authorization records.
 Visible effects with an unknown surface and no spec require
 `needs-design: yes` with a surface-neutral reason; internal files alone do not.
-Problem holds present pain, who it affects, and the consequence, with no
-diagnosis or fix; Proposed outcome holds the wanted capability, how the
+Proposed outcome holds the wanted capability, how the
 result behaves, every branch with its condition, result and reason (a Mermaid
 `flowchart` for a loop or two or more levels of decision), and the expected
 file list, and the author pass keeps all of these;
 Acceptance holds each observable delivery outcome, not value, complete
 scenarios, UI placement, state transitions, test steps, or implementation.
-When one Acceptance line covers many items of the same kind, the line itself
+When one Acceptance line covers many items of the same kind, it
 says what a program checks on every item and, for judgement a program cannot
-make, how many items are sampled. This states the agreed scope, not a test step.
-Choose the number per change and show the scope in the confirmation message.
+make, how many items are sampled. Choose the number per change.
 Never sample when the line
 concerns money, deleting or rewriting existing data, or permissions. A line that
 states no sample is checked in full.
-Constraints, Value case and Out of scope follow `intent.md`; Open questions contains only unresolved
-outcome or scope choices.
+Problem, Constraints, Value case and Out of scope follow `intent.md`; Open
+questions contains only unresolved outcome or scope choices.
 Acceptance never requires the full test suite or CI to pass: that result may not
 exist yet when acceptance is tested. If the user asked for it, record only that
 part in Constraints; every other outcome named beside it, such as "no existing
@@ -66,7 +64,7 @@ neutralize, defer, reopen, or delete**. Behaviour beyond the
 Proposed outcome's flow defers to spec, method to plan, and unsupported detail
 is deleted. This pass creates no field, ID,
 requirement, scenario, product behaviour, or review loop.
-Complete it before confirmation. A material outcome
+A material outcome
 or scope fork needs an explicit answer; accepting the restatement is
 insufficient; reopen means move it to Open questions, stop confirmation, and
 the intent must remain `open`.
@@ -88,8 +86,8 @@ what do you want (the restatement); what will you see (visible behaviour, produc
 only, at ②); did it work (acceptance, at ③); the
 consequence form for an unresolved user outcome or authorization.
 
-Decide any other question yourself by repository precedent and record the reason
-as `agent-decided`.
+Decide any other question yourself by repository precedent, recording why as
+`agent-decided`.
 
 Compose **one message**. Everything below goes in it, in order; never stop twice.
 
@@ -97,11 +95,10 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
    the interview without asking for confirmation. Use only supplied or evidenced
    facts, requirements, boundaries and guarantees; never infer restrictions
    from goals or examples. Preserve supplied ordering and conditions affecting
-   acceptance. Outside the expected files, avoid paths, identifiers and mechanism
-   names the user does not need.
+   acceptance. Outside the expected files, avoid unneeded paths, identifiers and
+   mechanism names.
 
-   Read `confirmation-message.md` now and copy its form: five table rows,
-   `Label: conclusion` headings.
+   Read `confirmation-message.md` now and copy its form.
 
 2. **The engineering one-way doors found so far**, in consequence form, in
    the Effects table. A pinned user choice is not asked again unless new facts or

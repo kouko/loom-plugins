@@ -12,7 +12,7 @@ full confirmation follows the user's choice.
 
 ## Direction settled
 
-Before drafting the intent, establish:
+Before drafting, establish:
 
 - the before side and its cause, from the repository, not the request;
 - other workable approaches that change the user's result, cost, limits or
@@ -22,7 +22,7 @@ Before drafting the intent, establish:
 - what the agent, not the user, added. Mark it `(agent added - confirm)`,
   in the user's language. Never present an inference as the user's words.
 
-Work nobody asked for never enters the scope; give it one sentence at most.
+Work nobody asked for never enters the scope; one sentence at most.
 A feasibility risk is one line, not a question. Outside the expected files, omit
 unneeded paths and code structure.
 
@@ -31,8 +31,8 @@ under 420 English words, answers included: drop only examples; otherwise
 run over.
 
 Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
-The table always has five rows. Head each detail `Label: conclusion`,
-never a bare label; no other headings before Effects.
+The table always has five rows. Head each detail `Label: conclusion`;
+no other headings before Effects.
 
 Flow: for a decision or loop, explain the complete logic from start to end, every
 branch with its condition and result, as a text flowchart for a loop or 2+ levels
@@ -51,8 +51,8 @@ replaces this.
 **Today: two hours lost**
 <only what the table lacks: who, how often, workaround; otherwise omit Today>
 **Goal: no order missing**
-Done when: <numbered, checkable list; every (agent added - confirm) item also
-needs an Effects row saying what happens without it; unexpected exclusions>
+Done when: <numbered, checkable list of what the user asked for; unexpected
+exclusions>
 **Gap: orders cannot be saved**
 <omit unless it adds to the table: one concrete before/after example; several
 differences: table marking each removed, changed or added>
@@ -61,18 +61,22 @@ differences: table marking each removed, changed or added>
 assumptions the user can judge without reading code, the motive check's included,
 and what happens if wrong; new: why impossible today>
 **Solution: export button**
-<flow; what the agent added>
+<flow; what the agent added that no Effects row covers>
 |Not chosen|You would get|Why not|
 <expected whenever another approach changes the user's result; one row, at most
 two>
 
 **Effects to decide**
-<table: consequences the user did not mention, even those you handle, and
-Step 4's one-way doors; each with a recommendation>
+<table: consequences the user did not mention, and Step 4's one-way doors; each
+with a recommendation. Anything the agent added to handle one is that row's
+recommendation, marked (agent added - confirm), never a Done-when item>
 **Expected files**
 <table>
 <Step 4's other items, in order>
 ```
+
+Before sending, compare the draft with this form: opening count, five rows,
+conclusion headings, one Effects row per consequence, files table.
 
 Expected files: show the files expected to be added, modified and deleted, each
 with its purpose and change. Label it an estimate from the repository's current

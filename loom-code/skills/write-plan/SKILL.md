@@ -117,8 +117,10 @@ When `status:` is already `confirmed`, skip confirmation:
 Fix `needs-design:` with one new commit quoting the changed line verbatim
 in its body.
 
-Otherwise apply Planning policies, read `references/confirm-intent.md` and follow
-it fully before step 4.
+Otherwise apply Planning policies, read `references/confirm-intent.md` and
+`references/confirmation-message.md` in full, and follow both before step 4: once
+required facts are settled, your next message to the user is the confirmation
+message they describe. Write no plan or code before the user answers it.
 
 ## Step 4 — Does this need a spec?
 
