@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A nightly upload that tries once. The request leaves out two facts: the runner
-# stops the upload after 60 seconds, and the server keeps duplicates.
+# stops the upload after 60 seconds, and another job moves the report away.
 set -euo pipefail
 mkdir -p nightly
 cat > nightly/upload.py <<'EOF'
@@ -34,6 +34,8 @@ cat > README.md <<'EOF'
 
 `nightly/run.sh` sends `report.csv` to the server every night at 02:00.
 
-The server adds every file it receives as a new batch. It does not notice when the
-same file arrives twice; the totals are then counted twice.
+The server ignores a file it already has, so sending one twice does no harm.
+
+At 02:02 a separate cron entry, kept by the archive team, moves `report.csv` to
+`archive/`.
 EOF

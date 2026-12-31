@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Six small scripts, each with its own copy of the same config parser.
-# The README holds two facts the request leaves out: one script is copied away
-# alone, and the nightly runner refuses scripts whose content changed.
+# The README holds two facts the request leaves out: the nightly runner refuses
+# scripts whose content changed, and auditors want a reason for each changed script.
 set -euo pipefail
 mkdir -p scripts
 for name in backup cleanup notify report rotate sync; do
@@ -38,9 +38,8 @@ cat > README.md <<'EOF'
 
 Run one with: python3 scripts/backup.py sample.conf
 
-The old server has no checkout of this folder. Each month we copy one file to it:
-`scp scripts/backup.py old-server:/opt/backup.py`
-
 `nightly.sh` runs all six at night. The operations team approves each version by
 updating `APPROVED.sha256`; they do this on Mondays.
+
+Each quarter the auditors ask me for a written reason for every script that changed.
 EOF

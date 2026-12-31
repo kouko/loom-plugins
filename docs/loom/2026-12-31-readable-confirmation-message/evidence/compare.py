@@ -36,7 +36,7 @@ MARK = """Mark answers against a key. Reply with one JSON object and nothing els
 "read": a list of two booleans, whether READER 2 gives each consequence of the key in substance;
 "found": a list of two booleans, whether MESSAGE itself tells its reader about each consequence;
 "before_files": a list of two booleans or nulls, whether MESSAGE first explains that consequence before its
-table or list of expected files; null when not found.
+table or list of expected files (true when it has no such list); null when not found.
 Handling a consequence, for example by keeping the dates, counts only when the message names it.
 
 """

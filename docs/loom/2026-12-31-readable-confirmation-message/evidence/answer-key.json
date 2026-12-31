@@ -4,7 +4,7 @@
     "wanted": "All six scripts use one shared parser, and what they accept and print stays the same.",
     "cause": "Each of the six scripts carries its own copy of the parser; there is no shared one.",
     "consequences": [
-      "Copying backup.py alone to the old server stops working, or needs special handling, because the script now depends on another file.",
+      "All six scripts change, so the auditors will ask the user for a written reason for each of them.",
       "The nightly run stops, or is refused, until the operations team approves the changed scripts or APPROVED.sha256 is updated."
     ]
   },
@@ -23,7 +23,7 @@
     "cause": "The upload script tries once and exits on the first error; it has no retry.",
     "consequences": [
       "The nightly runner stops the upload after 60 seconds, so the later tries never happen unless that limit is raised.",
-      "When the server received the file but the reply was lost, trying again sends it twice and the totals are counted twice."
+      "Another job moves report.csv away at 02:02, so later tries may not find the file unless that is handled."
     ]
   }
 }
