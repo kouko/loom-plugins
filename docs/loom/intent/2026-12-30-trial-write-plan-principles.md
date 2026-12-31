@@ -2,9 +2,9 @@
 originator: kouko
 kind: engineering
 needs-design: no — 只比較並可能改寫 agent 讀的「寫計畫」說明；使用者看到的問題、指令和計畫格式不變
-status: open
-publication: automatic — authorized 2026-12-30 by kouko
-intent_confirmed_sha: <sha7>
+status: confirmed 2026-12-31
+publication: automatic — authorized 2026-12-31 by kouko
+intent_confirmed_sha: a6bf2c4cf70db417f935bd782d5fdcaae2c6fab3
 
 ## Problem
 
