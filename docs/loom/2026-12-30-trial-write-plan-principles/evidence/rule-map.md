@@ -85,7 +85,7 @@ the new main file; other names are files under `references/` or checker rules.
 | Reuse existing cases before adding one | P5 |
 | Name the defect a new permanent case detects | `engineering-quality`, `tests-standard.md` |
 | Failing test before the fix | Build's implementation procedure |
-| Plan and evidence in English, user's words verbatim | main; `plan.md` template |
+| Plan and evidence in English, user's words verbatim | main and `plan.md` template for the plan; Build's `SKILL.md` for evidence notes |
 | With a spec, evidence stays there | `plan.md` template |
 | Questions asked section; open questions exactly `- none` | `plan.md` template; intent checks |
 | User answers recorded as `user-decided` | P7 |

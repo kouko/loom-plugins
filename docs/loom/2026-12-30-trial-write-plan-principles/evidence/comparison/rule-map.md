@@ -36,7 +36,7 @@ its changes since the pilot are at the end.
 | Ask nothing about spec quality, task splitting or verdicts | CP2 |
 | One message; no confirmation while required facts are missing | kept, part 3 |
 | Only supplied or evidenced facts; do not infer restrictions; do not copy example facts | CP1 |
-| Preserve supplied order and conditions; keep it proportionate | CP1; dropped "proportionate": empty parts are omitted |
+| Preserve supplied order and conditions; keep it proportionate | order and conditions lost by mistake, see below; dropped "proportionate": empty parts are omitted |
 | Avoid paths and mechanism names in the message | CP1 ("plain language"), expected files excepted by the table |
 | Purpose, before and after, how it will work, expected files, scope and acceptance, in this order | kept, part 3 |
 | Every branch with condition and result; form by depth; comparison never replaces it | kept, part 3 |
@@ -118,8 +118,8 @@ its changes since the pilot are at the end.
 
 ## Rules lost by mistake
 
-Acceptance testing found the first ten after the runs; a second rule-by-rule comparison of
-all five files then found the other ten. Version `y` does not hold them and no row above or
+Acceptance testing found 17 of these 27 after the runs; a second rule-by-rule comparison of
+all five files found the other ten. Version `y` does not hold them and no row above or
 in `../rule-map.md` said so. Some are one condition of a rule whose main part `y` keeps. None
 was dropped for a reason: each was missed while shortening the text. All runs of `y` therefore ran without them. A later version would have
 to restore each one or give a reason for dropping it.
@@ -146,6 +146,13 @@ to restore each one or give a reason for dropping it.
 | Split a flowchart that is too long to read into named charts, every branch kept | `confirm-intent.md` |
 | An answer or a technical choice is recorded in the spec's Design decision section | `one-way-door.md` |
 | The interview writes the intent from the `intent.md` template | `SKILL.md`, step 1 |
+| With no spec, the plan's Risks section holds each user answer as one `user-decided` line (P7 keeps the label, not the place) | `SKILL.md`, step 5 |
+| Planned case-ids do not require new permanent test functions or files | `SKILL.md`, step 5 |
+| The restatement stays in the user's language while the plan is in English | `SKILL.md`, step 5 |
+| An architecture rule is changed with the user before Build | `SKILL.md`, step 5 |
+| Choose the number of sampled items for each change | `confirm-intent.md` |
+| Preserve the supplied order and the conditions that affect acceptance | `confirm-intent.md` |
+| After a failed spec review, close each finding, commit, and send only those fixes back (`y` keeps only "the same reviewer checks fixes") | `self-written-spec.md` |
 
 ## Existing tests
 

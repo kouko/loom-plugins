@@ -38,7 +38,7 @@ principles runs (`y`) are not counted; its four `x` runs are.
 
 ### Rules lost from `y` by mistake
 
-Acceptance testing and a second rule-by-rule comparison after the runs found 20 current
+Acceptance testing and a second rule-by-rule comparison after the runs found 27 current
 rules, or conditions of rules, that `y` does not hold and that no map had listed;
 `comparison/rule-map.md` now lists them. This is a further reason not to
 adopt the text as it stands.
@@ -220,7 +220,7 @@ last run and its scoring, unchanged since `dca81485`. This repository allows no 
 change's records outside `evidence/probes/`, and these are not probes. To rerun or check a
 number, take the files from commit `0a746a99`, which the pull request of this change keeps:
 `git fetch origin pull/<number>/head`, then
-`git restore --source 0a746a99 -- docs/loom/2026-12-30-trial-write-plan-principles`.
+`git restore --source 0a746a99 -- <path>` for each of the five paths above.
 The texts compared, the protocols, all scores and all judgements stay here.
 
 ## Departures and notes
