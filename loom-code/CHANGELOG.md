@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.149.0] — 2026-12-31 — Write-plan's guides say the same rules in about 30% fewer words
+
+- The files `write-plan` reads about second-vendor review, sending work to other agents, host tool names and the station summary are shorter: ten files went from 3,848 to 2,647 words. No rule changed. What you are asked, what needs your consent before anything leaves your machine, and how you cancel stay the same. The copies in `build` and `closing-review` are shortened the same way.
+- The station summary now lists only each station, what it produces and who decides. It no longer lists checkers and checkpoints, which each station states itself.
+
 ## [3.148.0] — 2026-12-30 — Agents skip approval-needing actions the work does not require
 
 - The implementer, adversary and acceptance tester are now told to skip any action that needs your approval, such as changing a git remote, when the work does not require it, also inside programs they write, where your host cannot ask you. When the work does require it, they run it alone if possible, so you can see what you are approving. They are told to report each such action they skipped or ran, or that was refused. This also holds for the agent that checks a trunk update.

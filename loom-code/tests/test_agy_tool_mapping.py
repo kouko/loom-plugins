@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from prose_pin import affirms
+
 PLUGIN = Path(__file__).resolve().parents[1]
 REFERENCE = PLUGIN / "skills" / "write-plan" / "references" / "antigravity-tools.md"
 LINK = "references/antigravity-tools.md"
@@ -86,11 +88,17 @@ SELF_TYPENAME = 'TypeName: "self"'
 
 
 def _role_dispatch_ok(text: str, role: str) -> bool:
-    """A line routes ``role`` to the ``self`` subagent reading its contract."""
-    contract = f"<loom-code>/agents/{role}.md"
-    return any(
-        f"`{role}`" in line and "`self`" in line and contract in line
-        for line in text.splitlines()
+    """The dispatch items pass ``self``, name ``role`` and read its contract."""
+    items = {
+        field: item
+        for item in re.split(r"\n(?=- |\n)", text)
+        for field in ("TypeName", "Role", "Prompt")
+        if item.startswith(f"- `{field}")
+    }
+    return (
+        SELF_TYPENAME in items.get("TypeName", "")
+        and f"`{role}`" in items.get("Role", "")
+        and affirms(items.get("Prompt", ""), "read", "`<loom-code>/agents/<role>.md`")
     )
 
 
@@ -152,9 +160,14 @@ def test_violation_check_rejects_claude_tool_in_agy_column_and_prose() -> None:
 
 
 def test_role_dispatch_checks_accept_self_and_reject_plugin_typename() -> None:
-    good = "| `reviewer` | `self` | `<loom-code>/agents/reviewer.md` |"
+    good = (
+        '\n- `TypeName: "self"` (required).\n- `Role`: `reviewer`.\n'
+        "- `Prompt`: first, read `<loom-code>/agents/<role>.md`.\n"
+    )
     assert _role_dispatch_ok(good, "reviewer")
-    assert not _role_dispatch_ok("| `reviewer` | `self` |", "reviewer")
+    assert not _role_dispatch_ok(good, "adversary")
+    assert not _role_dispatch_ok(good.replace("self", "reviewer"), "reviewer")
+    assert not _role_dispatch_ok(good.replace("first, read", "never read"), "reviewer")
     assert _plugin_agent_typenames('Use `TypeName: "reviewer"`.') == ["reviewer"]
     assert _plugin_agent_typenames("`TypeName` `acceptance-tester`") == ["acceptance-tester"]
     assert _plugin_agent_typenames("`TypeName` (required), for example `reviewer`.") == ["reviewer"]
