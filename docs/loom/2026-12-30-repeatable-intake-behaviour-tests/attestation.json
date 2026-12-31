@@ -123,5 +123,67 @@
       "acceptance": 9,
       "status": "works"
     }
-  ]
+  ],
+  "trunk_sync": {
+    "content_digest": "c6e3bdcab3c59c6356483aabe9019786c674c132",
+    "execution": {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "8ce247a73ed7e37030e3f5fe5a1595f8e9fe3c2e",
+        "ran_at": "2026-12-31T04:19:23.767331+00:00",
+        "content_digest": "c6e3bdcab3c59c6356483aabe9019786c674c132"
+      }
+    },
+    "check": {
+      "agent": "acceptance-tester-sync",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "checked_commit": "8ce247a73ed7e37030e3f5fe5a1595f8e9fe3c2e",
+      "verdict": "PASS",
+      "summary": "No contradiction found between the two sides. WHAT CAME IN: the trunk side is one commit that adds 23 files, all under docs/loom/ (records of 2026-12-30-trial-write-plan-principles and its intent), and changes or deletes nothing. Outside docs/loom the head is identical to the reviewed commit. loom-code, loom-workflow, .github and the incoming records are identical to the trunk. READ: this change's diff outside docs/loom, except the repeated end of the vague-wish case, its fixture and the contract-test edit; its intent, plan, report and evidence; and the incoming intent, plan, report, attestation, trial record, both protocols, both rule maps, principles text, test evidence and five version-y texts. The raw score and judge JSON files were searched only for names this change uses. COMPARED: (1) Consent rule. The incoming records and the unadopted version-y text both say that only an explicit yes to a message that showed the requirements counts, which agrees with the new capture-intent paragraph. (2) Older write-plan gap. This change records that write-plan accepted 'I already confirmed this'. The trial records no early confirmation in 24 confirmation runs, but none of its four request cases, as its protocol describes them, claims prior confirmation, so both statements can stand. The trial kept the current write-plan text, so the gap remains as recorded. (3) Old forms. The trial's plan.json lists capture-intent/test-prompts.json only as a scored path at older commits, not as a live reference. The intent's phrase that another change 'is comparing' write-plan was true when confirmed and changes nothing now. (4) Names and versions. The incoming version-y/SKILL.md is named write-plan but sits under docs/ without a plugin manifest; the eval cases load only the loom-design and loom-code folders, so it cannot replace the real skill. The incoming records contain no loom-design version, eval command or case name. RE-TESTED in a clean clone of the head: 136 selected tests passed (capture-intent contract, folder flatness, two write-plan text files); the mechanism check against the trunk commit reported 173 against a baseline of 173, all clear; the contract-citation check was OK; loom-design validation passed with warnings; .github is unchanged and does not mention the eval; no .py, .sh, .yml, .yaml or .json file names the eval command or folder; the five cases are present, the old prompt file is absent, and the results folder is ignored by Git. Lines 1-4, 8 and 9 rest on paid model runs, which were not repeated because the skill, plugins, cases and documented command are byte-identical to the reviewed commit. The attestation records no adversarial program to run. The full package suite was not run here. No action needing the user's approval was skipped, refused or run.",
+      "findings": [],
+      "acceptance": [
+        {
+          "acceptance": 1,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 2,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 3,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 4,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 5,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 6,
+          "status": "works"
+        },
+        {
+          "acceptance": 7,
+          "status": "works"
+        },
+        {
+          "acceptance": 8,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 9,
+          "status": "unaffected"
+        }
+      ]
+    }
+  }
 }
