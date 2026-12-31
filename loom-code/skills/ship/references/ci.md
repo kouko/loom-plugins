@@ -35,7 +35,8 @@ follow `loom-code:build` for defect search and recording. Apply the minimum
 fix under Build's test-first discipline, covering every instance of the
 defect's class the search finds, including the flagged one. Rerun the test
 to observe GREEN. Every committed-file change, including code, tests, and
-version files, invalidates the attestation
+version files, except a trunk update whose review closing-review's trunk-sync
+procedure keeps, invalidates the attestation
 and resumes the same bounded Review episode at its next functional digest
 without resetting the episode or adding another retry budget, then returns to
 Ship. A PR title, body, or other PR data not committed to the

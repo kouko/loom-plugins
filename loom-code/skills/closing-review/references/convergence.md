@@ -15,7 +15,8 @@ for the same failed task, even in another episode. Before treating work as a new
 task, it must record a concrete changed obligation and the task-continuity
 rationale, with checkable evidence, in those artifacts. A digest is distinct
 whenever a functional-content file changed since the reviewers last read;
-publication-only edits do not change it.
+publication-only edits do not change it. A trunk update whose review the
+trunk-sync procedure keeps leaves the digest count unchanged.
 
 - **Round 1 — full review.** Review the cumulative functional content.
 - **Round 2 — fix verification.** Batch fatal and important findings, return to

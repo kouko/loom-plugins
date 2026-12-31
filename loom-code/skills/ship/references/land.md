@@ -48,11 +48,14 @@ context leaves this change in doubt, "close this branch" or
 typed request unconfirmable.
 
 Ordinary acceptance is a yes to the acceptance question that presented the
-result of the current content; land then runs without `--close-out`. Any other
-request to merge now that is free of unchecked conditions, a yes to that
-clarifying question or one sent after the content changed included, is a
-close-out request: land runs with `--close-out`, except as the `close-out`
-procedure's refusal section says.
+result of the current content, and still holds after a trunk update whose review
+closing-review's trunk-sync procedure kept; land then runs without
+`--close-out`. When the review was not kept, the earlier yes is spent and is no
+close-out request: after the complete review, present the new result and ask
+again. Any other request to merge now that is free of unchecked conditions, a
+yes to that clarifying question or one sent after the content changed in any
+other way included, is a close-out request: land runs with `--close-out`, except
+as the `close-out` procedure's refusal section says.
 
 The request stands until the merge, a withdrawal, or a refusal or step 5 finding
 that spends it under the `close-out` procedure. Work added afterwards ends a
@@ -63,10 +66,10 @@ first, then continues.
 
 ### Present the result and ask
 
-After all checks pass, and without a close-out request, always ask for
-acceptance (decision point ③) before running land. Compose the message by the
-[result message format](result-message.md), and attach or link the acceptance
-test report when one exists.
+After all checks pass, and without a close-out request or an acceptance that
+still holds, always ask for acceptance (decision point ③) before running land.
+Compose the message by the [result message format](result-message.md), and
+attach or link the acceptance test report when one exists.
 
 ### Merge
 

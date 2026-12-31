@@ -1,0 +1,157 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-keep-review-after-main-sync",
+  "content_digest": "95fa1f29f935ff02b428231631e0247517220875",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "7011e920d63b39d27d61d8ff451d4831e2625c8b",
+        "ran_at": "2026-12-30T16:34:47.765318+00:00",
+        "content_digest": "95fa1f29f935ff02b428231631e0247517220875"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_trunk_sync.py",
+      "artifact": "loom-code/tests/test_trunk_sync.py",
+      "result": "pass",
+      "command_digest": "974aefb03ea4e6dab00a0fbc680f0284598e2c0cbfd7ae2bebac8e74f8b9353e"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_trunk_sync_record.py",
+      "artifact": "loom-code/tests/test_trunk_sync_record.py",
+      "result": "pass",
+      "command_digest": "6f90b7b0a6f9828cc4d2fd5f63c88a163df15fd334662f05b443f9f57e2c282c"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-code",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "6989f1d76418155761e1fd897a5964f65a99e4b0",
+      "review_target_sha": "34ac2dba19b460219ec0bc26284266ea8fba6a37",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS — my round 1 reproduction now gives the right answer both ways: the head that keeps the reviewed pin is accepted, the head that renumbers it is refused",
+        "naming": "PASS",
+        "tests": "PASS — test_trunk_sync.py, test_trunk_sync_record.py and test_review_convergence_contract.py re-run: 98 passed, no skips; the fix delta adds cases for both pin directions, a lower trunk release and a changelog renumbered alone",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — step 1 of trunk-sync.md now matches the checker on when a release may be renumbered, and the checker refuses the new not_verified status",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS — the fix removes the moved-version shortcut and the shared flag; the one remaining item is a nit"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/trunk_sync.py:195",
+          "text": "issue (if-minor): Unfixed, left outside the fix round. The change's changelog section is still accepted when inserted inside the trunk's entry before a version-led sub-heading, and also below the trunk's newer entry. Changelog adjustments are excepted by the intent, and the acceptance report discloses the first case.",
+          "fix": "In `_synced_section`, also require that no release heading of the trunk text precedes the inserted block, and add the sub-heading case next to `own-section-splits-trunk-entry`."
+        },
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/helpers.py:432",
+          "text": "issue (if-minor): Unfixed, left outside the fix round. On a trunk of another name with no upstream and nothing unpushed, the origin/HEAD fallback gives an empty diff where `branch_base` used to raise. The docstring still calls being on the trunk fatal. Found by reading, and disclosed in the acceptance report.",
+          "fix": "Also set `on_trunk` when the current branch is the one refs/remotes/origin/HEAD points to, or state this exception in the docstring."
+        },
+        {
+          "severity": "nit",
+          "dimension": "deletion-first",
+          "anchor": "docs/loom/KICKOFF-DEFAULTS.md:9",
+          "text": "note (non-blocking): Unfixed, left outside the fix round. The repository-wide test time limit rises from 600 to 1200 seconds, which the intent does not request. The line gives a measured reason and the acceptance report discloses it.",
+          "fix": "Keep it as the disclosed support change and name it in the pull request, or move the line to its own change."
+        }
+      ]
+    },
+    {
+      "reviewer": "reviewer-skill",
+      "vendor": "anthropic",
+      "model": "claude-opus-5-6",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "6989f1d76418155761e1fd897a5964f65a99e4b0",
+      "review_target_sha": "34ac2dba19b460219ec0bc26284266ea8fba6a37",
+      "dimension_scores": {
+        "omission": "PASS — both important omissions are closed; one nit remains",
+        "ambiguity": "PASS — one nit remains",
+        "inconsistency": "PASS — step 1 now states the same renumbering condition as the checker; one nit remains",
+        "incorrect-fact": "PASS — the corrected 11-of-44 figure agrees between the report, the evidence and the replay record; the 51-sync replay was not re-run",
+        "missing-population": "PASS — the corrected figures name their population (44 records that name a reviewed commit, out of 51)",
+        "user-judgment-leak": "PASS — the new not_verified route goes to the complete review without asking the user",
+        "deletion-first": "PASS — the added sentences each close a finding from round 1"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "loom-code/skills/closing-review/references/trunk-sync.md:6",
+          "text": "suggestion (non-blocking): Step 1 still does not say what to do when sync-trunk exits 0 with 'WARN review.sync' (fetch failed, nothing merged) or blocks for a reason other than a conflict.",
+          "fix": "Add to step 1: on WARN, or on a BLOCK that names no conflict, resolve the printed cause and rerun sync-trunk; continue only after 'merged' or 'up to date'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/closing-review/SKILL.md:96-98",
+          "text": "nitpick (non-blocking): In a complete review of a branch that already carries a record, §2 routes 'content changed' to Build, while the sync-trunk message for that branch says to follow the trunk-sync procedure.",
+          "fix": "Add to the §2 'content changed' bullet: this route also applies when the message names the trunk-sync procedure, because a complete review is already running."
+        },
+        {
+          "severity": "nit",
+          "dimension": "ambiguity",
+          "anchor": "loom-code/skills/ship/references/land.md:55-58",
+          "text": "nitpick (non-blocking): 'one sent after the content changed in any other way included, is a close-out request' is hard to parse; 'any other way' must be traced back over two sentences.",
+          "fix": "Split it: 'Any other request to merge now that is free of unchecked conditions is a close-out request. That includes a yes to the clarifying question, and a yes sent after the content changed by anything but a trunk update.'"
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "8cfc435feec5c2bc9856e6aeafd78e101825e9fe",
+  "tested_commit": "7011e920",
+  "reviewed_commit": "34ac2dba19b460219ec0bc26284266ea8fba6a37",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}

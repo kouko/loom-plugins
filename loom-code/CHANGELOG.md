@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.147.0] — 2026-12-30 — A review is kept when only the trunk moved
+
+- When the trunk (usually `main`) is updated after a review passed, the whole closing review no longer has to run again if the change's own content is the same as when it was reviewed and the change and the trunk edited no other file in common. Release version numbers and the changelog are excepted: they may be adjusted for the update.
+- Two checks of the combined content replace it. The complete package suite runs, and one independent agent that took no part in the change looks for contradictions between the two sides and re-tests the Acceptance lines the update could affect. The original review stays valid only when both pass.
+- Everything else still gets the complete review: a change of its own content, including an edit slipped into the merge, another file edited on both sides, a failed suite, or an `important` or `fatal` problem or a failed Acceptance line reported by the agent. The checker recomputes whether the content is unchanged each time it reads the record.
+- Keeping a review this way uses no review round and asks you nothing. If the trunk moves again, the same checks start over.
+- A pull request whose merge undoes what the trunk brought in no longer passes as reviewed, and your yes to the merge still holds when the review is kept.
+- `sync-trunk` now merges the trunk instead of rebasing once the branch's own commits contain a review record, so the reviewed commit stays in the branch's history.
+- Known limit: the independent agent can miss a contradiction between the two sides that the tests do not catch either.
+- Known limit: a branch stacked on another needs the complete review after its parent was squash-merged, unless the branch edited no file of the parent and the trunk brought in nothing else.
+- Known limit: the checker takes `main` or `master` as the trunk, else the branch yours tracks, else the remote's default branch (`origin/HEAD`); once your branch is pushed and tracks its own copy, it is measured from that default branch. In a checkout where none of them resolves, or only an outdated local `main`, a trunk update may need the complete review, and a merge that undoes the trunk's work may go unnoticed. The same holds for a pull request into another branch, such as a release branch, when the checker measures it from the trunk.
+- Known limit: an older `loom-code` reads a review kept this way as stale. If your CI runs an older checker on the branch, update it there, or run the complete review.
+- budget-exception: artifact:attestation.trunk_sync — adds one counted attestation field that records the checks of the combined content; regression eval `loom-code/tests/test_trunk_sync_record.py`.
+
 ## [3.145.0] — 2026-12-30 — Fewer stops after you confirm the requirements
 
 - You are no longer asked what to do when adversarial test cases make the total number of test lines grow. Duplicate or dead tests are still removed first; when there are none, the new tests stay, work continues, and the PR says how many lines were added and why.

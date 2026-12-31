@@ -250,7 +250,7 @@ def test_manifest_declares_generated_attestation(manifest):
     names = [field["name"] for field in schema["fields"]]
     assert names == [
         "schema", "change_id", "content_digest", "executions", "verdicts", "findings", "selection",
-        "intent_confirmed_sha", "tested_commit", "reviewed_commit", "acceptance_status",
+        "intent_confirmed_sha", "tested_commit", "reviewed_commit", "acceptance_status", "trunk_sync",
     ]
     assert "review" not in manifest["artifacts"]
 
