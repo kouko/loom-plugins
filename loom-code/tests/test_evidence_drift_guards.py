@@ -207,7 +207,8 @@ def test_coverage_requires_a_report(tmp_path: Path) -> None:
 def test_finalize_records_one_row_for_each_numbered_flow(
     tmp_path: Path, spec: str, rows: dict[str, str], refusal: str | None,
 ) -> None:
-    repo = finalizing.make_reported_repo(tmp_path)
+    repo = finalizing.make_reported_repo(
+        tmp_path, finalizing.unlogged(*finalizing.PASSING[:1]))
     store = repo / "docs/loom" / finalizing.CHANGE
     (store / "spec.md").write_text(f"# Spec\n\n## UI flows\n{spec}\n", encoding="utf-8")
     tested = finalizing.commit_all(repo, "spec")

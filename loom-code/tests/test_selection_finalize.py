@@ -327,7 +327,7 @@ def test_mechanical_verification_without_a_report_keeps_evidence_boundaries(
         assert validate(repo, claimed)
     if with_intent:
         report.write_text(
-            f"Tried on 2026-11-02, in a clean copy of the project at {head}.\n\n"
+            f"{unlogged(*verdicts)}\nTried on 2026-11-02, in a clean copy of the project at {head}.\n\n"
             "| 1 | the guide exists | maybe | incomplete | re-tested |\n",
         )
         commit_all(repo, "a present report still needs valid evidence")
@@ -372,9 +372,17 @@ def test_only_a_recorded_skip_finalizes_without_a_report(
                 "under the plan's Risks or the intent's Constraints") in result.stderr
 
 
-def make_reported_repo(tmp_path: Path) -> Path:
+def unlogged(*verdicts: dict) -> str:
+    """The label line of each verdict that no session log shows."""
+    return "".join(
+        f"Reviewer model: {v['reviewer']} — unconfirmed: no execution log that matches this review "
+        f"was found; reported as {v['vendor']} {v['model']}, not checked\n" for v in verdicts)
+
+
+def make_reported_repo(tmp_path: Path, labels: str = "") -> Path:
     """A narrow delta that also carries a confirmed intent and an acceptance
-    report naming the commit its evidence was produced on."""
+    report naming the commit its evidence was produced on, with the reviewer
+    model lines `labels`."""
     repo = make_narrow_repo(tmp_path)
     intent = repo / f"docs/loom/intent/{CHANGE}.md"
     intent.parent.mkdir(parents=True, exist_ok=True)
@@ -394,7 +402,7 @@ def make_reported_repo(tmp_path: Path) -> Path:
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(
-        "# A change — what I tried and what happened\n\n"
+        f"# A change — what I tried and what happened\n\n{labels}\n"
         f"Tried on 2026-09-23, in a clean copy of the project at {tested[:7]}.\n\n"
         "| # | What you asked for | Verdict | What happened | Re-run |\n"
         "|---|---|---|---|---|\n"
@@ -411,7 +419,7 @@ def test_finalize_binds_the_report_verdicts_into_acceptance_status(
     """The generated acceptance_status carries the report's Verdict cells in
     the validator's vocabulary, and the tested/reviewed bookkeeping names
     the tree the evidence was produced on and the tree being finalized."""
-    repo = make_reported_repo(tmp_path)
+    repo = make_reported_repo(tmp_path, unlogged(*PASSING[:1]))
 
     result = finalize(repo, review_input(tmp_path, PASSING[:1], []))
 
@@ -474,7 +482,7 @@ def test_finalizer_anchors_the_latest_confirmed_intent(
     tested = git(repo, "rev-parse", "HEAD")
     report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
     report.write_text(
-        f"Tried on 2026-11-02, in a clean copy of the project at {tested}.\n\n"
+        f"{unlogged(*PASSING[:1])}\nTried on 2026-11-02, in a clean copy of the project at {tested}.\n\n"
         "| 1 | the guide exists | works | observed | re-tested |\n",
     )
     commit_all(repo, "test the current intent version")

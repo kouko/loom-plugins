@@ -9,12 +9,17 @@ round, unless its item asks for one:
   publication records and re-run; listed functional files go to Build.
 - **The acceptance test report is missing (`finalize.acceptance`):** run §3,
   commit the report and re-run.
+- **The report lacks `Reviewer model:` lines:** copy them in as the finalization
+  procedure says, and remove those the refusal names.
+- **A reviewer id holds an address, a key or a home folder:** give that reviewer one
+  short name wherever the input names it and re-run.
 - **A field lost while copying a verdict:** restore it from that reviewer's
   original output, or `reviewer`, `vendor` and `model` from who actually
   ran that review.
-- **No real review, or a review of different functional content:** dispatch a
-  review of the current content within the episode's limits. Never fill in the
-  fields.
+- **No real review, a review of different functional content, or incumbent
+  reviews that all ran on the outside vendor's models:** dispatch a review of the
+  current content within the episode's limits, in the last case an incumbent one
+  on another vendor's model. Never fill in the fields.
 - **An original output that is itself incomplete, malformed or contradictory:**
   return it to that reviewer, who alone may correct it, under the retry limit
   for a malformed response.

@@ -1,0 +1,168 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-label-actual-review-model",
+  "content_digest": "e4d9c6115bc81b2d9a72acdeb87d3f3d6784f255",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "efd8914bb79c71ac4eb692de01432a33563c185f",
+        "ran_at": "2026-12-31T05:14:38.719545+00:00",
+        "content_digest": "e4d9c6115bc81b2d9a72acdeb87d3f3d6784f255"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_review_model.py",
+      "artifact": "loom-code/tests/test_review_model.py",
+      "result": "pass",
+      "command_digest": "f6311d778abf3289fef4a5f8daefc7f0263a9886ed18c45e720573c8579c062d"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_verdict_content.py",
+      "artifact": "loom-code/tests/test_verdict_content.py",
+      "result": "pass",
+      "command_digest": "de3ae66c6a9604da5e50bced6654e81d75db0ec3f08e903c3ce1c3ea6e73be0c"
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_loom_publish.py",
+      "artifact": "loom-code/tests/test_loom_publish.py",
+      "result": "pass",
+      "command_digest": "0b226da812e50758d42c505316c312b6da6ef04c888ad5e127b435e51de9fc3b"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "label-code-reviewer (a30f99812396d3605)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "lens": "code",
+      "reviewed_sha": "6d56c608a9276f7f8b62d32a3fc60d49fa4a780c",
+      "review_target_sha": "4f8cf6450ebfdf8d066f510568293ae45d3fdd28",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS — this change's added and removed lines under loom-code/scripts and loom-code/contract are identical to the Round 2 content, and the merges changed no file there",
+        "naming": "PASS",
+        "tests": "PASS — on this HEAD I ran test_review_convergence_contract, test_review_model, test_write_plan_station_text, test_ship_station_text and test_acceptance_test_report_shape: 142 passed",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — in test_review_convergence_contract.py the incoming outside-vendor case and all of this change's label, agent-id and extra-review assertions are present and pass together",
+        "external-surface-grounding": "PASS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "correctness",
+          "anchor": "loom-code/scripts/loom_checker/review_model.py:156",
+          "text": "suggestion (if-minor): a leading gateway host that contains the word claude, as in `claude-gw.example.net/qwen3`, still hides the model name. The label stays on the safe side, unconfirmed, and the case is rare; it was left unfixed on purpose.",
+          "fix": "Search `_HOST_PREFIX.sub('', name)` instead of `name` in that condition, and add this name to the existing cases in test_label_follows_the_logged_model."
+        }
+      ],
+      "notes": [
+        "Nothing incoming contradicts this change. Outside review is now allowed inside Antigravity CLI, and such a review still gets the unconfirmed label, because every outside review skips the log search.",
+        "The release number is 3.151.0 in the four loom-code manifests, the root README and the version test, and the CHANGELOG keeps the trunk's 3.150.0 entry below this one.",
+        "Not rerun this round: test_verdict_content, test_selection_finalize, test_evidence_drift_guards and test_trunk_sync_record passed in Round 2, and test_loom_publish in Round 1. None of them, nor the checker code, changed since."
+      ],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    },
+    {
+      "reviewer": "label-skill-reviewer (a2da075b1c738a9b6)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "lens": "skill",
+      "reviewed_sha": "6d56c608a9276f7f8b62d32a3fc60d49fa4a780c",
+      "review_target_sha": "4f8cf6450ebfdf8d066f510568293ae45d3fdd28",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "loom-code/CHANGELOG.md:6",
+          "text": "nitpick (non-blocking): The entry says that a model such as qwen3-claude-distill shows as unconfirmed, but not that its line always gives a custom connection as the reason, even when the connection was direct. The acceptance test report tells the user this, so it can stay as it is.",
+          "fix": "Add to that sentence: its line always gives a custom connection as the reason, even on a direct connection."
+        }
+      ],
+      "notes": [
+        "Nothing incoming contradicts this change's texts. Outside review inside Antigravity CLI is no longer refused; such a session leaves no Claude Code log, so its reviewers show as unconfirmed, as the changelog and the acceptance test report say. The new rule to report an unusable outside vendor as a blocker concerns a review that did not run, not a label.",
+        "The changelog is whole and in order: 3.151.0, 3.150.0, 3.149.0. This change's entry is unchanged except its number, and everything below it is identical to the base. The version strings in the READMEs, manifests, version test and plan all say 3.151.0.",
+        "I ran the ten changed test files that hold test cases at the target commit: 466 passed. The committed attestation.json still describes the content reviewed at 08171bd9, so finalize-review must generate it again."
+      ],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "ab686ddbe86bbacb004541e74a72744b2bcedef7",
+  "tested_commit": "efd8914bb79c71ac4eb692de01432a33563c185f",
+  "reviewed_commit": "adffec9419206247b2fdc78313a1f97b18e09443",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "not_verified"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    }
+  ]
+}

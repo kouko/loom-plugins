@@ -6,6 +6,7 @@ from git_exec import run_git
 from loom_checker.cli_advice import write_suggestion
 from loom_checker.helpers import UsageError
 from loom_checker.helpers import artifact_path
+from loom_checker.helpers import artifact_text
 from loom_checker.helpers import current_branch
 from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
@@ -15,8 +16,10 @@ from loom_checker.helpers import load_manifest
 from loom_checker.helpers import repo_root
 from loom_checker.helpers import report
 from loom_checker.parsing import parse_document
+from loom_checker.review_model import model_check_failure, model_line
 from loom_checker.rule_checks.publish import validate_contextual_pr_body
 from loom_checker.rule_checks.publish import validate_disclosed_outcome
+from loom_checker.rule_checks.publish import validate_model_labels
 from loom_checker.rule_checks.publish import validate_stated_status
 from loom_checker.rule_checks.push import CANONICAL_PUSH_FLAGS
 from loom_checker.rule_checks.push import github_repo_from_origin
@@ -799,16 +802,25 @@ def cmd_publish(args: list[str], out=sys.stdout, err=sys.stderr) -> int:
             os.environ["PATH"] = previous_path
 
 
-def _no_program_reasons(repo: Path, head: str, attestation_rel: str) -> list[str]:
-    """The no-program reasons the attestation committed at `head` records."""
+def _recorded_disclosures(
+    repo: Path, head: str, attestation_rel: str,
+) -> tuple[list[str], list[str]]:
+    """The no-program reasons and the reviewer model labels that the
+    attestation committed at `head` records."""
     try:
-        executions = json.loads(git_maybe(repo, "show", f"{head}:{attestation_rel}") or "")
-        executions = executions.get("executions")
-    except (ValueError, AttributeError):
-        return []
-    return [row["no_program"] for row in executions if isinstance(row, dict)
-            and row.get("kind") == "adversarial" and isinstance(row.get("no_program"), str)
-            ] if isinstance(executions, list) else []
+        record = json.loads(git_maybe(repo, "show", f"{head}:{attestation_rel}") or "")
+    except ValueError:
+        return [], []
+
+    def rows(key: str) -> list[dict]:
+        value = record.get(key) if isinstance(record, dict) else None
+        return [row for row in value if isinstance(row, dict)] if isinstance(value, list) else []
+
+    reasons = [row["no_program"] for row in rows("executions")
+               if row.get("kind") == "adversarial" and isinstance(row.get("no_program"), str)]
+    labels = [model_line(row) for row in rows("verdicts")
+              if "model_check" in row and model_check_failure(row["model_check"]) is None]
+    return reasons, list(dict.fromkeys(labels))
 
 
 def _cmd_publish_trusted(
@@ -889,12 +901,16 @@ def _cmd_publish_trusted(
     stated_error = validate_stated_status(body_file.read_text(encoding="utf-8"), status)
     if stated_error:
         return _publish_block(stated_error, err, rule="push.contextual-body")
-    outcome_error = validate_disclosed_outcome(
-        body_file.read_text(encoding="utf-8"),
-        _no_program_reasons(repo, head, attestation_rel),
-    )
-    if outcome_error:
-        return _publish_block(outcome_error, err, rule="push.contextual-body")
+    reasons, labels = _recorded_disclosures(repo, head, attestation_rel)
+    body_text = body_file.read_text(encoding="utf-8")
+    disclosure_error = (validate_disclosed_outcome(body_text, reasons)
+                        or validate_model_labels(body_text, labels))
+    report_text = artifact_text(load_manifest(), "acceptance-test-report", change_id, repo,
+                                commit=head)
+    if not disclosure_error and report_text is not None:
+        disclosure_error = validate_model_labels(report_text, labels, report=True)
+    if disclosure_error:
+        return _publish_block(disclosure_error, err, rule="push.contextual-body")
     out.write(f"Verification {status} for {head}\n")
     if status != "valid":
         clause = missing_clause(missing_records(repo, change_id, status, head))

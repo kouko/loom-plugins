@@ -518,6 +518,15 @@ repeated in the optional top-level "unfixed": {"<reviewer id>": "<reason>"}.
 The text must match the report's raw text apart from whitespace. A reviewer
 without an important finding must not be named there. Two or more from one
 reviewer, counted across all its rows, must be fixed. --check ignores this field.
+Finalization reads which model ran each review from this session's logs and
+refuses until a committed acceptance test report carries exactly the resulting
+Reviewer model: lines above its first level-two heading, and no other such
+line anywhere; copy the printed lines.
+On Claude Code, write each reviewer as its name and the agent id that the host
+returned, such as "code-reviewer (a1b2c3)", and use that value in "unfixed" and
+"confirmation" too: two reviews with the same content are told apart by it.
+A reviewer id must not hold a URL, a user@host address, a key or a named
+user's home folder.
 
 Use the actual committed probe and supported runner command from Build's
 handoff. Where required, copy the reviewer's probe confirmation as
@@ -586,7 +595,9 @@ Under Verification include Verification status: <computed status>.
 The checker reports valid, absent or stale (<reason>); if refused, copy the
 reported corrected Verification status: line into the body without inventing
 a stronger status. Disclose actual instructed skips and missing evidence.
-When recorded, include Adversarial outcome: no program — <recorded reason>.
+When recorded, include Adversarial outcome: no program — <recorded reason>
+and each reviewer's Reviewer model: line; a refusal prints the exact lines.
+A committed acceptance test report must still carry the same model lines.
 Detailed body, skipped-step and risk requirements: <loom-code>/skills/ship/SKILL.md.
 The checker requires a safe symbolic branch, one literal supported GitHub origin
 without redirect overrides, known nondiverged remote ancestry and unchanged

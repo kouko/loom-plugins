@@ -8,13 +8,22 @@ Write it in the user's words. No file paths except the evidence file's, no
 function names, no loom vocabulary. Every section below is required, even with
 nothing to say.
 
-Two parts stay in the template's English because `finalize-review` reads
+Three parts stay in the template's English because `finalize-review` reads
 them: the sentence "Tried on <date>, in a clean copy of the project at
 <short sha>.", which starts its own line, reaches the sha on that line and
-appears once, and each Verdict cell, which holds only `works`, `partly`,
-`not verified` or `fails`. Write both as plain text: no backticks or bold,
-and no translation beside a verdict. Everything else, headings and table
-headers included, is in the user's language; technical terms stay in English.
+appears once, each `Reviewer model:` line, and each Verdict cell, which holds
+only `works`, `partly`, `not verified` or `fails`. Write them as plain text: no
+backticks or bold, and no translation beside a verdict. Everything else, headings
+and table headers included, is in the user's language; technical terms stay in
+English.
+
+Leave out the `Reviewer model:` lines and the sentence above them while testing;
+finalization adds them. One blank line separates the lines, so that each shows on
+its own. The sentence tells the user in plain words that a review was run by a
+model other than Claude, or is unconfirmed, whichever holds, and that they
+can ask for one more review. It is needed when any line does not say "confirmed
+Claude". When every line says so, leave the sentence out. Neither the lines nor
+the sentence names an address.
 
 Write the reason an important finding is left unfixed on one unbroken plain-text
 line: `finalize-review` must be given the same words as `unfixed`.
@@ -24,6 +33,12 @@ line: `finalize-review` must be given the same words as `unfixed`.
 
 Tried on <date>, in a clean copy of the project at <short sha>. How I tried
 each line and what came back: `docs/loom/<change-id>/evidence/acceptance-test-evidence.md`.
+
+<The sentence about an extra review, only when needed>
+
+Reviewer model: <a line that `finalize-review` printed>
+
+Reviewer model: <the next one>
 
 ## What you asked for, one line at a time
 

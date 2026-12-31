@@ -26,7 +26,7 @@ from loom_checker.intent_state import intent_delivery_state
 from loom_checker.verification import verification_status
 from test_selection_finalize import (
     CHANGE, CHECKER, PASSING, commit_all, finalize, git, make_reported_repo, review_input,
-    reviewed_input, written,
+    reviewed_input, unlogged, written,
 )
 
 RECORD = f"docs/loom/{CHANGE}/attestation.json"
@@ -50,7 +50,7 @@ def write(repo: Path, files: dict[str, str]) -> None:
 
 def reviewed_repo(tmp_path: Path) -> Path:
     """A finalized guide with one UI flow, reviewed by one reviewer."""
-    repo = make_reported_repo(tmp_path)
+    repo = make_reported_repo(tmp_path, unlogged(*PASSING[:1]))
     write(repo, {f"docs/loom/{CHANGE}/spec.md": "# Spec\n\n## UI flows\n- UI-1 run → greets\n"})
     tested = commit_all(repo, "number the flow")
     report = (repo / REPORT).read_text(encoding="utf-8") + "| UI-1 | a | works | ok | — |\n"
@@ -76,7 +76,7 @@ def checker(repo: Path, *args: str) -> subprocess.CompletedProcess:
         [sys.executable, str(CHECKER), *args], capture_output=True, text=True, cwd=repo)
 
 
-def after_sync(repo: Path) -> subprocess.CompletedProcess:
+def after_sync(repo: Path, **fields) -> subprocess.CompletedProcess:
     """Record a passing check of the combined content at HEAD."""
     source = repo.parent / "check.json"
     source.write_text(json.dumps({
@@ -85,7 +85,7 @@ def after_sync(repo: Path) -> subprocess.CompletedProcess:
         "summary": "compared the guide with the new trunk rule",
         "findings": [{"severity": "nit", "anchor": "other.py:1", "text": "short", "fix": "rename"}],
         "acceptance": [{"acceptance": row["acceptance"], "status": "unaffected"}
-                       for row in written(repo)["acceptance_status"]],
+                       for row in written(repo)["acceptance_status"]], **fields,
     }), encoding="utf-8")
     return checker(repo, "finalize-review", CHANGE, "--after-sync", "--input", str(source))
 
@@ -146,6 +146,17 @@ def test_synced_record_is_valid(reviewed: Path, recorded: Path, monkeypatch, rea
     assert git(recorded, "status", "--porcelain") == ""
 
 
+def test_check_record_holds_no_private_name(reviewed: Path, copy) -> None:
+    repo = copy(reviewed)
+    sync(repo, {"other.py": "OTHER = 1\n"})
+    refused = after_sync(repo, agent="/home/alice/tester")
+    assert refused.returncode == 1 and "short name" in refused.stderr
+    result = after_sync(repo, model="http://10.0.0.5/qwen3", vendor="/home/alice")
+    assert result.returncode == 0, result.stderr
+    check = written(repo)["trunk_sync"]["check"]
+    assert (check["vendor"], check["model"]) == ("address hidden", "address hidden")
+
+
 # A1 boundary: second-trunk-update
 def test_second_trunk_update_is_stale_until_redone(recorded: Path, copy, monkeypatch) -> None:
     repo = copy(recorded)
@@ -184,9 +195,16 @@ def test_unchanged_content_after_a_trunk_update(reviewed: Path, copy, files, mer
     assert verification_status(repo, CHANGE) == status
 
 
+def show_both_models(repo: Path) -> None:
+    text = (repo / REPORT).read_text(encoding="utf-8")
+    write(repo, {REPORT: text.replace(unlogged(PASSING[0]), unlogged(*PASSING))})
+    commit_all(repo, "a second reviewer")
+
+
 def test_finalize_undone_trunk_stays_stale(reviewed: Path, copy, tmp_path: Path) -> None:
     """Verdicts given before the merge cannot renew the record of a head that undid the trunk."""
     repo = copy(reviewed)
+    show_both_models(repo)
     source = reviewed_input(repo, review_input(tmp_path, PASSING, [{"no_program": "guide only"}]))
     sync(repo, TRUNK, "-s", "ours")
     assert verification_status(repo, CHANGE).startswith("stale (the trunk changed")
@@ -203,6 +221,7 @@ def test_finalize_refuses_acceptance_from_before_an_undone_trunk(
 ) -> None:
     """New verdicts do not help while the acceptance test is of the earlier commit."""
     repo = copy(reviewed)
+    show_both_models(repo)
     sync(repo, TRUNK, "-s", "ours")
 
     result = finalize(repo, review_input(tmp_path, PASSING, [{"no_program": "guide only"}]))

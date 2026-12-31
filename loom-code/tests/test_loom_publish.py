@@ -1480,14 +1480,17 @@ NO_PROGRAM_LINE = f"Adversarial outcome: no program — {NO_PROGRAM_REASON}"
 
 
 def attested_publication(tmp_path: Path, monkeypatch, executions: list, body_text: str,
-                         status: str = "valid"):
+                         status: str = "valid", verdicts: list = (), report: str = ""):
     """A committed attestation carrying `executions`, published with `status`."""
     calls = ExternalCalls("")
     repo = repository(tmp_path)
     git(repo, "branch", "main")
     attestation(repo).write_text(
-        json.dumps({"change_id": "change", "executions": executions}), encoding="utf-8"
+        json.dumps({"change_id": "change", "executions": executions,
+                    "verdicts": list(verdicts)}), encoding="utf-8"
     )
+    if report:
+        (repo / "docs/loom/change/acceptance-test-report.md").write_text(report, encoding="utf-8")
     git(repo, "add", ".")
     git(repo, "commit", "-q", "-m", "attest")
     body = tmp_path / "body.md"
@@ -1580,6 +1583,57 @@ def test_adversarial_programs_need_no_outcome_line(tmp_path: Path, monkeypatch) 
     )
 
     assert rc == 0, err
+
+
+TRUE_MODEL = "Reviewer model: r1 — not Claude (qwen3-coder)"
+FALSE_MODEL = "Reviewer model: r1 — confirmed Claude (claude-opus-5-6)"
+
+
+@pytest.mark.parametrize("lines, report, opens", [
+    ([TRUE_MODEL], TRUE_MODEL, True),
+    ([TRUE_MODEL], f"{TRUE_MODEL}\n\n## Asked\n| 1 | Reviewer model: line shown | works |", True),
+    ([TRUE_MODEL], f"{TRUE_MODEL}\n\n## Asked\n{FALSE_MODEL}", False),
+    ([], "", False),
+    ([FALSE_MODEL], "", False),
+    ([TRUE_MODEL, FALSE_MODEL], "", False),
+    ([TRUE_MODEL, "- **Reviewer model:** r1 is Claude"], "", False),
+    ([TRUE_MODEL], FALSE_MODEL, False),
+], ids=["pr-with-labels-opens", "report-table-mentions-the-line", "report-false-line-below",
+        "missing", "changed", "changed-beside-the-true-one",
+        "decorated-beside-the-true-one", "report-changed-later"])
+def test_recorded_reviewer_model_must_be_shown_unchanged(
+    tmp_path: Path, monkeypatch, lines: list[str], report: str, opens: bool,
+) -> None:
+    claimed = {"reviewer": "r1", "vendor": "anthropic", "model": "claude-opus-5-6",
+               "model_check": {"status": "other", "names": ["qwen3-coder"], "reason": None}}
+    older = {"reviewer": "r2", "vendor": "openai", "model": "m"}  # recorded before labels
+    rc, err, calls = attested_publication(
+        tmp_path, monkeypatch, [], disclosed_body(["Verification status: valid", *lines]),
+        verdicts=[claimed, older], report=report)
+
+    if opens:
+        assert rc == 0, err
+    else:
+        assert rc == 1
+        assert "push.contextual-body" in err
+        assert TRUE_MODEL in err.splitlines()
+        assert calls.calls == []
+
+
+def test_open_pr_false_model_line_outside_verification_refused(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    """A false line left in another section contradicts the recorded one."""
+    row = {"reviewer": "r1", "vendor": "anthropic", "model": "claude-opus-5-6",
+           "model_check": {"status": "other", "names": ["qwen3-coder"], "reason": None}}
+    body = disclosed_body(["Verification status: valid", TRUE_MODEL])
+    context = CONTEXT_CONTENT["Context"]
+    assert body.count(context) == 1
+    rc, err, calls = attested_publication(
+        tmp_path, monkeypatch, [], body.replace(context, f"{context}\n\n{FALSE_MODEL}"),
+        verdicts=[row])
+    assert rc == 1, err
+    assert calls.calls == []
 
 
 def test_open_pr_user_text_never_says_publish():

@@ -25,6 +25,7 @@ from loom_checker.helpers import dirty_tree_reason
 from loom_checker.helpers import git_text
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import show_text
+from loom_checker.review_model import private_name_failure, published_name
 from git_exec import run_git
 from pathlib import Path
 import json
@@ -98,7 +99,11 @@ def _record(repo: Path, change_id: str, check: dict, out, err) -> list[tuple[str
     original, _commits, findings = _committed_review(repo, change_id, head_sha, manifest)
     if findings:
         return findings
-    problems = trunk_check_problems(repo, head_sha, change_id, original, check, manifest)
+    check = {key: published_name(value) if key in ("vendor", "model") else value
+             for key, value in check.items()}  # the record can be public
+    failure = private_name_failure(check.get("agent"))
+    problems = [f"the check's agent {failure}"] if failure else []
+    problems += trunk_check_problems(repo, head_sha, change_id, original, check, manifest)
     if problems:
         return _refusals(problems)
     command, missing = _package_command(repo)

@@ -361,6 +361,23 @@ def test_generated_attestation_is_committed_and_shipped_in_same_turn() -> None:
         "in this turn", "unless a stated stop condition applies",
     )
     assert "progress report alone does not complete the hand-off" in finalize
+    label = ("Copy", "commit the report", "run it again", "unchanged", "model lines")
+    assert affirms(finalize, *label)
+    assert not affirms(finalize.replace("Copy these model", "Never copy these model"), *label)
+    assert "starts no review and is never a reason to ask the user" in finalize
+    offer = ("write", "extra-review sentence above the lines", "in the user's language",
+             'other than "confirmed Claude"')
+    assert affirms(finalize, *offer)
+    assert not affirms(finalize.replace("write the template's", "never write the template's"), *offer)
+    named = ("put", "the agent id that the host returned", "in `reviewer`", "beside its name",
+             "`code-reviewer (a1b2c3)`")
+    assert affirms(finalize, *named)
+    assert not affirms(finalize.replace("put the agent id", "never put the agent id"), *named)
+    assert affirms(finalize, "Use", "this same value", "`unfixed`", "`confirmation`")
+    extra = ("dispatch", "one fresh reviewer", "asks for the extra review",
+             "same functional content", "rerun `finalize-review`")
+    assert affirms(finalize, *extra)
+    assert not affirms(finalize.replace("dispatch one fresh", "never dispatch one fresh"), *extra)
     assert not affirms(
         "Once a valid attestation is committed, do not call `loom-code:ship` in this turn.",
         "call", "`loom-code:ship`", "valid attestation is committed", "in this turn",
@@ -371,6 +388,7 @@ def test_failed_finalization_keeps_its_existing_routes() -> None:
     finalize = _flat_procedure("refusal")
     assert "obtain a fresh confirmation" in finalize
     assert "return the fix to Build" in finalize
+    assert "**The report lacks `Reviewer model:` lines:** copy them in" in finalize
     assert "**A committed program left out of the input**, unless it ran and failed: supply it" in finalize
     # Round rules after a refusal live with the other round rules.
     after = _flat_procedure("convergence").split("because `finalize-review` refused", 1)[1]

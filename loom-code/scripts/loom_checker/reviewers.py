@@ -13,6 +13,7 @@ from loom_checker.helpers import git_text
 from loom_checker.helpers import is_program_path
 from loom_checker.helpers import load_manifest
 from loom_checker.helpers import tree_programs
+from loom_checker.review_model import model_family, published_name
 from loom_checker.parsing import parse_document
 from loom_checker.rule_checks.publish import _body_sections
 from pathlib import Path
@@ -301,6 +302,16 @@ def outside_composition_problems(verdicts: list[dict], family: str | None) -> li
         problems.append("outside and incumbent verdicts must use the same review lens")
     if len(outside) > 1:
         problems.append("selected outside execution needs exactly one attributed verdict")
+    seen = [v.get("model_check") for v in verdicts if v not in outside]
+    # Only names read from the session's logs count: an unconfirmed reviewer,
+    # or one recorded before models were read, is taken at its claimed vendor.
+    if seen and all(check and check["reason"] is None and
+                    all(model_family(name) == family for name in check["names"])
+                    for check in seen):
+        problems.append(
+            "the session logs show that every incumbent review ran on a model of the "
+            "selected outside vendor, so both opinions come from the same vendor; get an "
+            "incumbent review from a model of another vendor")
     return problems
 
 
@@ -460,11 +471,11 @@ def attach_outside_receipt(
         return prepared, "selected outside execution did not complete"
     verdict["external_review"] = {
         "status": result["status"], "executor": result.get("executor"),
-        "model": result.get("requested_model"),
+        "model": published_name(result.get("requested_model")),
         "effort": result.get("requested_effort"),
         "family": result.get("requested_family"),
         "evidence_level": result.get("evidence_level"),
-        "observed_model": result.get("observed_model"),
+        "observed_model": published_name(result.get("observed_model")),
         "observed_effort": result.get("observed_effort"),
         "output_digest": hashlib.sha256(output.encode("utf-8")).hexdigest(),
         "reviewer": verdict.get("reviewer"),

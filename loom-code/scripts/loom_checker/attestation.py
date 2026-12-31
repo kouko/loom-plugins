@@ -19,6 +19,7 @@ from loom_checker.probes import declared_test_command
 from loom_checker.probes import missing_adversarial_execution
 from loom_checker.probes import stored_probe_programs
 from loom_checker.probes import probe_directory
+from loom_checker.review_model import model_check_failure
 from loom_checker.reviewers import _target_has_head_content
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import required_reviewer_count
@@ -566,6 +567,11 @@ def validate_attestation(
             "PASS", "PASS_WITH_NOTES"
         }:
             return [(rule, "attestation contains a malformed or non-passing reviewer verdict")]
+        if "model_check" in verdict:
+            model_failure = model_check_failure(verdict["model_check"])
+            if model_failure:
+                return [(rule, f"reviewer {verdict.get('reviewer')!r} has a model_check that "
+                               f"{model_failure}")]
     outside_failure = outside_verdict_failure(
         verdicts, selected_outside_family(repo, change_id, head_sha), head_sha,
         repo=repo, change_id=change_id, content_digest=expected, manifest=manifest,

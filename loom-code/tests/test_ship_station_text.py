@@ -265,6 +265,10 @@ def test_ship_procedures_use_the_result_format_in_working_order() -> None:
     assert f"only when {shown}" in " ".join(_result_message().split())
     draft = _procedure("draft")
     assert affirms(" ".join(draft.split()), "use its parts 2 to 5", "headings below name them")
+    model = ("Copy", "`Reviewer model:` line", "unchanged", "under Verification", "own bare line")
+    prose = " ".join(draft.split())
+    assert affirms(prose, *model)
+    assert not affirms(prose.replace("Copy each", "Never copy each"), *model)
     bodies = dict(re.findall(r"^## (.+)\n<([^>]+)>", draft, re.M))
     assert "the actual-files table" in bodies["Implementation"]
     assert "before and after, then how it works" in bodies["Behaviour change"]

@@ -20,7 +20,11 @@ the same file before any verdict exists.
 }
 ```
 
-`reviewer`, `vendor` and `model` say who reviewed. Copy every other field from
+`reviewer`, `vendor` and `model` say who reviewed. On Claude Code, put the agent id
+that the host returned for each reviewer in `reviewer`, beside its name, such as
+`code-reviewer (a1b2c3)`: two reviews with the same content are told apart by it.
+The planned input holds the name alone. Use this same value for that reviewer in
+`unfixed` and `confirmation`. Copy every other field from
 that reviewer's original output, whose format `../../../agents/reviewer.md`
 defines; never fill one in yourself. A selected outside reviewer's row also
 carries what [`external-dispatch.md`](external-dispatch.md) adds.
@@ -57,6 +61,22 @@ Then run:
 When the required reviewer verdicts and probe evidence are available and §4
 permits finalization, run `finalize-review` in this turn. A progress update
 alone does not complete this step.
+
+`finalize-review` reads which model ran each review from this session's logs,
+whatever `vendor` and `model` say. When a report is committed, it refuses until
+that report carries exactly the `Reviewer model:` lines it prints, and `open-pr`
+checks the report again. Copy these model
+lines unchanged to the place the [report template](acceptance-test-report.md)
+gives, remove any others, commit the report and run it again.
+In the same edit, when any line says something other than "confirmed Claude",
+write the template's extra-review sentence above the lines, in the user's
+language; when every line says it, remove that sentence.
+A commit of only the report keeps every verdict and its `review_target_sha`
+valid. A line that does not say "confirmed Claude" is only a label: it changes no
+reviewer count, starts no review and is never a reason to ask the user.
+When the user then asks for the extra review, dispatch one fresh reviewer on the
+same functional content, add its verdict to the input and rerun `finalize-review`.
+This uses no review round.
 
 The checker reuses Build's passing `package-tests` run when functional content
 and the suite command are unchanged,
