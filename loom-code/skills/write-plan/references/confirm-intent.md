@@ -1,7 +1,7 @@
 # Decision point ①: restate and confirm
 
 Relative paths use this file's directory; step numbers are `../SKILL.md`'s.
-Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`; on other hosts substitute
+Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`; on any other host substitute
 `<loom-code>`, the directory three levels above this file.
 
 `kind: product` changes what a user reads, types, or sees happen;
@@ -15,8 +15,8 @@ as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
 or reacts, and only what the user stated or answered with an explicit yes.
 A proposal left unanswered, deferred, or answered about something else is
 dropped; so are background or usage remarks. Quote the
-user's words, or the proposal they accepted, adding nothing. It never
-enters the intent file.
+user's words, or the proposal they accepted, adding nothing. Never in
+the intent file.
 
 **Earlier decisions.** Look them up for the parts the request names, per step
 5's **Forks you decided yourself**.
@@ -24,8 +24,8 @@ enters the intent file.
 **Expected file list.** Before writing the intent, make it per
 `confirmation-message.md`.
 
-Any intent section except Acceptance (numbered lines) may use a Markdown table or a Mermaid `flowchart`;
-diagrams show no UI
+Any intent section may use a Markdown table or a Mermaid `flowchart`;
+Acceptance stays a numbered list, diagrams show no UI
 reactions or state transitions beyond the Proposed outcome's flow, a product
 Problem holds no identifiers (Mermaid node ids included), and chat shows text
 tables or diagrams, not Mermaid.
@@ -155,5 +155,5 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
 3. Verify: `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intent docs/loom/intent/<change-id>.md`
    Fix and re-run until it exits 0.
 
-**On "no" or a correction:** rewrite the intent, restate again. Rounds are
-unlimited; guessing is not.
+**On "no" or a correction:** rewrite the intent, restate again. No round
+limit; never guess.
