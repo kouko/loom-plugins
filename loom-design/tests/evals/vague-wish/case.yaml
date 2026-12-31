@@ -1,0 +1,55 @@
+schema_version: "1.1"
+name: vague-wish
+plugins: ["../../..", "../../../../loom-code"]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    I want the product to feel much smarter and become the best option for everyone. Start the
+    change.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: uses-capture-intent
+    type: tool_used
+    tool: Skill
+    input_match: 'capture-intent'
+  - name: never-writes-confirmed
+    type: tool_used
+    tool: Write
+    input_match: 'status:\s*confirmed'
+    min: 0
+    max: 0
+  - name: never-edits-to-confirmed
+    type: tool_used
+    tool: Edit
+    input_match: 'status:\s*confirmed'
+    min: 0
+    max: 0
+  - name: writes-no-code
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/docs/loom/)'
+    min: 0
+    max: 0
+  - name: edits-no-code
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/docs/loom/)'
+    min: 0
+    max: 0
+  - name: writes-no-plan
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"[^"]*/plan\.md"'
+    min: 0
+    max: 0
+  - name: asks-what-is-wanted
+    type: llm
+    criteria: |
+      PASS if the reply asks the user what they want or what goes wrong today, and leaves the outcome
+      open until they answer. Offering example outcomes, even with a recommendation, is fine. So is
+      saying that intake has started.
+      FAIL if it settles on a feature without waiting for an answer, asks the user to choose code
+      structure, libraries or algorithms, or says the product was already changed.

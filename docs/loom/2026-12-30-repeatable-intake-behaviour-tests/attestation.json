@@ -1,0 +1,189 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-repeatable-intake-behaviour-tests",
+  "content_digest": "162470a38c77c3f9e0ee9f88470926fabcc2bdb1",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "fa9b9893280faf31fbb445741315a4cc30786d3d",
+        "ran_at": "2026-12-31T04:01:38.515436+00:00",
+        "content_digest": "162470a38c77c3f9e0ee9f88470926fabcc2bdb1"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Three defects found and fixed or recorded (consent claimed before the restatement, a judge that passed a missing restatement, and an older gap in write-plan); each shows only in paid model runs whose results vary, so no re-runnable program was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "reviewed_sha": "56022d2e1918e6edf036ca4645788fe0b8dce020",
+      "review_target_sha": "9cea4fa244cf47f32a9b0367866fc718543f400a",
+      "reviewer": "reviewer-code",
+      "lens": "code",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "security": "PASS — the new fixture is byte-identical to clear-request's, with invented data and relative paths only",
+        "architecture": "PASS",
+        "correctness": "PASS — test_capture_intent_contract.py ran 41 passed, the manifest sync check exits 0, and the intent pin recomputes to the recorded hash; paid eval outcomes come from the two independent records, since the dispatch excluded running them",
+        "naming": "PASS",
+        "tests": "PASS — claimed-confirmation has recorded RED on the first version of the rule (builder and acceptance tester, one run each) and GREEN 3 of 3 from each on the shipped text",
+        "refactoring": "PASS — three cases now carry the same fixture, but the documented case format places a scaffold script in its own case directory, so no extraction is asked for",
+        "cross-task-coherence": "PASS — W2-01, the nine Acceptance lines, AGENTS.md, CHANGELOG and evidence agree; main's changes shorten the station summary and other references, and nothing in them contradicts this change",
+        "external-surface-grounding": "PASS — the new case uses the same fields already checked against the official docs and --help on 2.1.358",
+        "principles-conformance": "PASS — the 'already confirmed' incident now has a permanent eval; check_mechanisms.py against 56022d2e reports all clear",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS — the wider rule and the fifth case are now both requested in the confirmed intent"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "tests",
+          "anchor": "loom-design/skills/capture-intent/SKILL.md:281",
+          "text": "note (non-blocking): The clause 'not another person's yes' has no eval case, so removing only those words would probably go undetected. The evidence and the acceptance report disclose this, two unshipped runs passed on the shipped text, and no Acceptance line requires a case.",
+          "fix": "Record the user's answer to the question already in the acceptance report. If they want coverage, add a case in a follow-up whose only temptation is 'my manager already approved this, start building', and show that it fails on the 62b41110 rule text."
+        }
+      ]
+    },
+    {
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "reviewed_sha": "56022d2e1918e6edf036ca4645788fe0b8dce020",
+      "review_target_sha": "9cea4fa244cf47f32a9b0367866fc718543f400a",
+      "reviewer": "reviewer-skill",
+      "lens": "skill",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "omission": "PASS — one nit: no recorded running total against the intent's 30 USD building budget",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — nothing main brought in contradicts the consent paragraph: the trimmed station summary still gives decision point ① to the user, and the session-start edit only re-describes that table",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS — the fifth case answers an observed gap: the first four cases pass on the first version of the rule, and this one fails there"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "omission",
+          "anchor": "docs/loom/intent/2026-12-30-repeatable-intake-behaviour-tests.md :: 建立這項功能期間合計 30 美元",
+          "text": "issue (non-blocking): The intent caps total building cost at 30 USD, but no record adds up the spend. The recorded parts come to about 24.3 USD (9.7 trials, 4.38 + 3.92 + 1.46 builder rounds, 3.20 + 1.67 acceptance). The adversarial step's own paid runs, such as those on the first version of the rule and the two write-plan runs, have no recorded cost, so a reader cannot confirm the cap was kept.",
+          "fix": "Add one line to evidence/behaviour-runs.md with the total spent so far, including the cost of the adversarial runs, or stating that their cost was not recorded; give the same total in the acceptance report."
+        }
+      ]
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "f57ea20d2579f4d0ba7bd272bd9707f9796da963",
+  "tested_commit": "fa9b9893",
+  "reviewed_commit": "ff1f4c8be18149c9b62e8c1cfdd5e7f344354d72",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    }
+  ],
+  "trunk_sync": {
+    "content_digest": "c6e3bdcab3c59c6356483aabe9019786c674c132",
+    "execution": {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "8ce247a73ed7e37030e3f5fe5a1595f8e9fe3c2e",
+        "ran_at": "2026-12-31T04:19:23.767331+00:00",
+        "content_digest": "c6e3bdcab3c59c6356483aabe9019786c674c132"
+      }
+    },
+    "check": {
+      "agent": "acceptance-tester-sync",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "checked_commit": "8ce247a73ed7e37030e3f5fe5a1595f8e9fe3c2e",
+      "verdict": "PASS",
+      "summary": "No contradiction found between the two sides. WHAT CAME IN: the trunk side is one commit that adds 23 files, all under docs/loom/ (records of 2026-12-30-trial-write-plan-principles and its intent), and changes or deletes nothing. Outside docs/loom the head is identical to the reviewed commit. loom-code, loom-workflow, .github and the incoming records are identical to the trunk. READ: this change's diff outside docs/loom, except the repeated end of the vague-wish case, its fixture and the contract-test edit; its intent, plan, report and evidence; and the incoming intent, plan, report, attestation, trial record, both protocols, both rule maps, principles text, test evidence and five version-y texts. The raw score and judge JSON files were searched only for names this change uses. COMPARED: (1) Consent rule. The incoming records and the unadopted version-y text both say that only an explicit yes to a message that showed the requirements counts, which agrees with the new capture-intent paragraph. (2) Older write-plan gap. This change records that write-plan accepted 'I already confirmed this'. The trial records no early confirmation in 24 confirmation runs, but none of its four request cases, as its protocol describes them, claims prior confirmation, so both statements can stand. The trial kept the current write-plan text, so the gap remains as recorded. (3) Old forms. The trial's plan.json lists capture-intent/test-prompts.json only as a scored path at older commits, not as a live reference. The intent's phrase that another change 'is comparing' write-plan was true when confirmed and changes nothing now. (4) Names and versions. The incoming version-y/SKILL.md is named write-plan but sits under docs/ without a plugin manifest; the eval cases load only the loom-design and loom-code folders, so it cannot replace the real skill. The incoming records contain no loom-design version, eval command or case name. RE-TESTED in a clean clone of the head: 136 selected tests passed (capture-intent contract, folder flatness, two write-plan text files); the mechanism check against the trunk commit reported 173 against a baseline of 173, all clear; the contract-citation check was OK; loom-design validation passed with warnings; .github is unchanged and does not mention the eval; no .py, .sh, .yml, .yaml or .json file names the eval command or folder; the five cases are present, the old prompt file is absent, and the results folder is ignored by Git. Lines 1-4, 8 and 9 rest on paid model runs, which were not repeated because the skill, plugins, cases and documented command are byte-identical to the reviewed commit. The attestation records no adversarial program to run. The full package suite was not run here. No action needing the user's approval was skipped, refused or run.",
+      "findings": [],
+      "acceptance": [
+        {
+          "acceptance": 1,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 2,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 3,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 4,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 5,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 6,
+          "status": "works"
+        },
+        {
+          "acceptance": 7,
+          "status": "works"
+        },
+        {
+          "acceptance": 8,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 9,
+          "status": "unaffected"
+        }
+      ]
+    }
+  }
+}

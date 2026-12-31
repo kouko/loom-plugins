@@ -68,6 +68,22 @@ skills/init/references/v1/spec.md     ← references/ 下開 v1/
 - 例外：`docs/loom/` 底下的 evidence probe 程式留在原處
 - 移除一個 skill 時一併刪掉它的測試（Module Criteria 的 **remove**）：loom-workflow 刪 `tests/<skill>/` 資料夾；loom-code 刪 `loom-code/tests/` 裡以該 skill 命名的檔案
 
+### 「確認需求」的行為測試
+
+改了 `loom-design/skills/capture-intent/` 的說明後，手動執行一次，看新的 agent 照新說明處理五個固定請求時會不會出錯。這不是合併關卡，CI 也不會執行。
+
+在 repo 最上層執行（需要 Claude Code 2.1.269 以上）：
+
+```bash
+claude plugin eval . --eval-dir loom-design/tests/evals --ablation none --model sonnet -j 4 --max-cost-usd 10 --no-publish --scaffold --allow-tools Write Edit
+```
+
+- 每個案例跑三次。執行會占用你的方案用量，或計入你的 API 帳單；費用到 10 美元就不再啟動新的執行
+- 第一次執行可能會問是否信任這個資料夾；沒有終端機可以回答時，加上 `--trust-plugin`
+- 結束碼：0 是全部通過；1 是有案例失敗（輸出會列出是哪個案例的哪一項），或執行本身出錯，例如資料夾未受信任、用量已達上限、案例檔載入失敗，所以先讀錯誤訊息；2 是費用到達上限，結果不完整，不算通過
+- 案例失敗時，先讀 agent 最後的回覆，再決定要改說明還是改案例；模型更新也可能改變結果
+- 案例在 `loom-design/tests/evals/`，報告在其中的 `results/`，只留在本機。不要提交執行紀錄，裡面可能有你的名字
+
 ### Plugin Location & Marketplace Lists
 
 **MUST：只支援 Claude Code 的 plugin 放在 `claude-only/<plugin>/`，不放在 repo 最上層。**

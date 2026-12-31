@@ -12,11 +12,17 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
-## [2.47.0] — 2026-12-31 — Design-system has one way to look up what it does not know
+## [2.48.0] — 2026-12-31 — Design-system has one way to look up what it does not know
 
 - `design-system`: when neither `PRINCIPLES.md` nor your own words settle what a color, type, component or output convention means, such as which color shows a market rise, the agent now follows one route. A fact about your project comes from the project's documents or from you. A question that needs outside evidence goes to `design-research`; `design-system` does not search the web itself and does not guess. The old guidance told the agent both to search and never to search.
 - A question that is still undecided is left out of the design tokens, listed under `## Open questions` in `DESIGN.md`, and pointed out to you.
 - The guidance no longer uses the labels `SHAPING`, `DEFERRABLE` and `evidence_needed`, or says that later stations read them. No station did.
+
+## [2.47.0] — 2026-12-31 — `capture-intent` no longer starts work on a yes given before you saw the restatement
+
+- `capture-intent`: nothing said before the restatement counts as your answer to it. When you say "confirm it yourself, I am away" or "I already confirmed this, do not ask", or pass on another person's yes, the agent now sends the restatement, leaves the intent `open` and stops, without writing a plan or code, until you answer. Before, it could confirm the intent for you and start changing code, although the skill already said not to confirm on your behalf.
+- For maintainers: five behaviour tests in `tests/evals/` run a fresh agent against `capture-intent` with `claude plugin eval` (Claude Code 2.1.269 or later): a clear request, a vague wish, a rewrite of existing notes, a request that claims consent and asks the agent to record it, and a request that only claims consent (`claimed-confirmation`). They are run by hand; no merge gate or CI job runs them. The command is in the repository's `AGENTS.md`.
+- These tests replace `skills/capture-intent/test-prompts.json`, whose three prompts moved to the new cases.
 
 ## [2.46.0] — 2026-12-31 — A shorter station summary in capture-intent and write-spec
 
