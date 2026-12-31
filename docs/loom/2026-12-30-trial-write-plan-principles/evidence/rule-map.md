@@ -69,8 +69,10 @@ the new main file; other names are files under `references/` or checker rules.
 | Task owns whole Acceptance lines and one module | P4 |
 | Positive plus negative or boundary case per Acceptance line | P5; `intake.test-case-pair` |
 | Declared dependencies; shared symbols and mirrors stay in order | P4; mirrors lost by mistake, see `comparison/rule-map.md` |
-| Never size by time; scenarios stay in the spec | dropped: P4 already sizes a task by its boundary and Acceptance lines |
+| Never size by time | dropped: P4 already sizes a task by its boundary and Acceptance lines |
+| Scenarios stay in the spec | the charter row, which names what a plan must not hold |
 | Files marks the entry other modules call; cases name behaviour there | P4; main, Task size |
+| Logic the entry cannot reach is its own module, tested at its own entry | `engineering-quality`, `code-design-standard.md` |
 | Load `code-design` before choosing boundaries | main, Task size |
 | Report an incomplete consultation and stop | `engineering-quality` skill |
 | Ratified ARCHITECTURE.md placed by its rules, id on the Risk line | main, Architecture |
@@ -89,7 +91,7 @@ the new main file; other names are files under `references/` or checker rules.
 | With a spec, evidence stays there | `plan.md` template |
 | Questions asked section; open questions exactly `- none` | `plan.md` template; intent checks |
 | User answers recorded as `user-decided` | P7 |
-| Look up existing decisions, tests and evidence first | P2 |
+| Look up existing decisions, tests and evidence first | P2; saying which are kept or replaced was lost by mistake, see `comparison/rule-map.md` |
 | Keep a past decision while its reason holds; replace fully, never both | P2 |
 | How to search history (`git log` forms, git-memory) | dropped: a method, not an outcome; P2 states the outcome |
 | Unknown reason: say so and keep the decision | P2 ("write what you found") and "keep while its reason holds" |

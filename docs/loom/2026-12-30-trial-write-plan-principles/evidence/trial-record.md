@@ -36,9 +36,12 @@ principles runs (`y`) are not counted; its four `x` runs are.
 - **Recall, case 4.** One more miss of one file over three runs of 12 needed files.
 - Cases 1, 2, 3 and 6 have the same mean in both versions.
 
+Three runs per cell show only large differences, on one model and one host; no
+significance is claimed (limits in `comparison/protocol.md`).
+
 ### Rules lost from `y` by mistake
 
-Acceptance testing and a second rule-by-rule comparison after the runs found 27 current
+Acceptance testing, a second rule-by-rule comparison and closing review found 27 current
 rules, or conditions of rules, that `y` does not hold and that no map had listed;
 `comparison/rule-map.md` now lists them. This is a further reason not to
 adopt the text as it stands.

@@ -16,7 +16,8 @@ its changes since the pilot are at the end.
 | Unanswered, deferred or off-topic proposals are dropped | CP4 |
 | Look up earlier decisions on the named parts | kept, part 1; P2 |
 | Expected file list with purpose; estimate from the current state; unknowns named; own records count | kept, part 1 |
-| Say so when nothing is deleted; records, version-only and generated files may share a row | dropped: layout only |
+| Say so when nothing is deleted | part 1: the list covers added, modified and deleted files |
+| Records, version-only and generated files may share a row | dropped: layout only |
 | Later file differences need no new confirmation unless the outcome changes | kept, part 1 |
 | Tables and Mermaid allowed in the intent, text diagrams in chat | kept, part 2 |
 | Diagrams stay at intent altitude | CP3 |
@@ -26,7 +27,7 @@ its changes since the pilot are at the end.
 | Unknown visible surface without a spec means `needs-design: yes` | kept, part 2 |
 | What Problem, Proposed outcome, Acceptance, Constraints, Value case, Open questions hold | kept, part 2; `intent.md` template |
 | Out of scope names excluded capability | `intent.md` template |
-| Sampling: the line states what is checked and how many; never for money, data or permissions | kept, part 2 |
+| Sampling: the line states what is checked and how many; never for money, data or permissions | kept, part 2; its limit to judgement a program cannot make was lost by mistake, see below |
 | Acceptance never needs the full suite or CI to pass | kept word for word |
 | One author pass; defers behaviour and method; adds nothing | kept, part 2; CP3 |
 | An outcome fork needs an explicit answer; intent stays open | kept, part 2 |
@@ -72,7 +73,7 @@ its changes since the pilot are at the end.
 | Merge questions into ① or ②; not asked twice | kept |
 | Continue independent work while waiting | main, step 6 |
 | Two example sentences | kept, shorter |
-| `user-decided` and `agent-decided` records | D1, D3; P7 |
+| `user-decided` and `agent-decided` records, in the spec's Design decision section | D1, D3; P7; the section is named by the `spec-minimal.md` template |
 | Later choices go to the acceptance report's "I decided for you" | kept |
 | Classes (b), (c), (e) without permission: conservative option or ask | main, step 5 gate, kept word for word |
 
@@ -119,7 +120,7 @@ its changes since the pilot are at the end.
 ## Rules lost by mistake
 
 Acceptance testing found 17 of these 27 after the runs; a second rule-by-rule comparison of
-all five files found the other ten. Version `y` does not hold them and no row above or
+all five files found eight more, and closing review the last two. Version `y` does not hold them and no row above or
 in `../rule-map.md` said so. Some are one condition of a rule whose main part `y` keeps. None
 was dropped for a reason: each was missed while shortening the text. All runs of `y` therefore ran without them. A later version would have
 to restore each one or give a reason for dropping it.
@@ -137,14 +138,12 @@ to restore each one or give a reason for dropping it.
 | With a spec, each task's Risk line points at the Design decision by REQ id instead of restating it | `SKILL.md`, step 5 |
 | Cite the line that pins a choice | `one-way-door.md`, gate 1 |
 | What counts as a user surface (screens, command arguments and output, an external API, a file others depend on), and that the test is the same for every `kind` | `SKILL.md`, step 4 |
-| Logic the module's entry cannot reach is its own module, tested at its own entry | `SKILL.md`, step 5 |
 | Load a named skill through the host's loader or from the active installation, not from the target repository | `SKILL.md`, step 5 |
 | A rewritten part's existing test file is named on the Risk line, every case it exercises is preserved, and passing tests alone do not prove that | `SKILL.md`, step 5 |
 | Different files alone do not prove that two tasks are independent; mirrored code and documents stay in order | `SKILL.md`, step 5 |
 | A question about replacing an earlier decision can join the confirmation message | `confirm-intent.md` |
 | The reason given with `needs-design: yes` for an unknown surface names no surface | `confirm-intent.md` |
 | Split a flowchart that is too long to read into named charts, every branch kept | `confirm-intent.md` |
-| An answer or a technical choice is recorded in the spec's Design decision section | `one-way-door.md` |
 | The interview writes the intent from the `intent.md` template | `SKILL.md`, step 1 |
 | With no spec, the plan's Risks section holds each user answer as one `user-decided` line (P7 keeps the label, not the place) | `SKILL.md`, step 5 |
 | Planned case-ids do not require new permanent test functions or files | `SKILL.md`, step 5 |
@@ -153,6 +152,8 @@ to restore each one or give a reason for dropping it.
 | Choose the number of sampled items for each change | `confirm-intent.md` |
 | Preserve the supplied order and the conditions that affect acceptance | `confirm-intent.md` |
 | After a failed spec review, close each finding, commit, and send only those fixes back (`y` keeps only "the same reviewer checks fixes") | `self-written-spec.md` |
+| Sample only for judgement a program cannot make | `confirm-intent.md` |
+| Say in Current State Evidence or on the Risk line which earlier decisions are kept or replaced and why, or that none was found (`y` keeps only "write what you found") | `SKILL.md`, step 5 |
 
 ## Existing tests
 
