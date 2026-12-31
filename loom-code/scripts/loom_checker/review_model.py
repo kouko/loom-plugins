@@ -63,10 +63,11 @@ def observe_model(verdict: dict, env: Mapping[str, str] = os.environ,
              logs.keys() & dict(_session_logs(env, row))) for row in verdicts
             if "external_review" not in row]
     others = [row for row in rows if row[0] != reviewer]
-    # A lens that this reviewer states too is disputed in that row, not in this
-    # one. No log can pass this way for two reviewers: each would need to state
-    # every lens of the other and one more.
-    settled = {lens for name, lens, _ in rows if name == reviewer} - {verdict.get("lens")}
+    # A lens that these logs state for this reviewer too is disputed in that row,
+    # not in this one. No log can pass this way for two reviewers: it would need
+    # to state, for each, every lens of the other and one more.
+    settled = {lens for name, lens, found in rows
+               if name == reviewer and found} - {verdict.get("lens")}
     owners = {agent: name for name, _, found in others for agent in _cited(name, found)}
     rivals = {name for name, lens, found in others if found and lens not in settled}
     own = _cited(reviewer, logs)

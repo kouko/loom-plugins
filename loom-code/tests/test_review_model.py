@@ -170,6 +170,11 @@ def test_one_log_two_reviewers_of_different_lenses_not_both_confirmed(tmp_path) 
     env = {"HOME": str(tmp_path), "CLAUDE_CODE_SESSION_ID": SESSION}
     rows = [VERDICT, {**VERDICT, "reviewer": "reviewer B", "lens": "code"}]
     assert [observe_model(row, env, rows)["status"] for row in rows] != ["confirmed"] * 2
+    # Each also has a row in the other's lens that no log states.
+    rows += [{**row, "lens": lens, "verdict": "PASS_WITH_NOTES"}
+             for row, lens in zip(rows, ("code", "design"))]
+    assert [observe_model(row, env, rows)["reason"] for row in rows] == [
+        "shared-log", "shared-log", "no-log", "no-log"]
 
 
 @pytest.mark.parametrize("name", [
