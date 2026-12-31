@@ -212,6 +212,17 @@ The 8 runs used 1,745,004 tokens by the completion notices (1,906,271 new tokens
 took 335 seconds. At the same mean, the other 40 runs need about 8.7 million tokens,
 plus the blind judging.
 
+## Where the programs are
+
+The programs of both parts (`prepare.py`, `score.py`, `usage.py`, `comparison/runs.py`) and
+the small tool the confirmation runs worked on (`comparison/fixture/`) were removed after the
+last run and its scoring, unchanged since `dca81485`. This repository allows no program in a
+change's records outside `evidence/probes/`, and these are not probes. To rerun or check a
+number, take the files from commit `0a746a99`, which the pull request of this change keeps:
+`git fetch origin pull/<number>/head`, then
+`git restore --source 0a746a99 -- docs/loom/2026-12-30-trial-write-plan-principles`.
+The texts compared, the protocols, all scores and all judgements stay here.
+
 ## Departures and notes
 
 - Before any run, the first eight folders were found unusable: the checker refuses a
