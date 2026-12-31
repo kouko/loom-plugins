@@ -101,9 +101,9 @@ def test_shared_routing_gate_is_registered_once_with_executable_eval() -> None:
 
 
 def test_documented_values_equal_the_values_the_resolver_accepts() -> None:
-    """The last code span of a list's intro names it; items read "- `value` — meaning"."""
+    """The last code span of a list's intro names it; items read "- `value`" or "- `value` — meaning"."""
     lists = re.findall(
-        r"((?:^(?!- ).+\n)+)\n((?:^- `[^`]+` — .+\n(?:^  .+\n)*)+)", _contract(), re.M
+        r"((?:^(?!- ).+\n)+)\n((?:^- `[^`]+`(?: — .+)?\n(?:^  .+\n)*)+)", _contract(), re.M
     )
     listed = {
         re.findall(r"`([^`]+)`", intro)[-1]: sorted(re.findall(r"^- `([^`]+)`", items, re.M))

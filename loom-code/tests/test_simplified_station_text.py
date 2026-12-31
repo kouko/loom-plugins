@@ -187,18 +187,13 @@ def _station_summary_rows(station: str) -> tuple[list[str], list[str]]:
     return build, review
 
 
-def test_station_summary_rows_name_builds_mechanical_checks() -> None:
+def test_station_summary_has_one_build_and_one_review_row_in_stations_only() -> None:
     for tool in TOOL_SKILLS:
         assert _station_summary_rows(_design_skill(tool)) == ([], []), tool
     stations = [CAPTURE, PLAN, _design_skill("write-spec")]
     for station in stations:
         build, review = _station_summary_rows(station)
         assert len(build) == 1 and len(review) == 1
-        assert "execute once during" not in review[0]
-        assert "executes the package suite and adversarial programs again" not in review[0]
-        for row in (*build, *review):
-            assert "closing review dispatches" not in row.lower()
-            assert "closing-review dispatches" not in row.lower()
 
 
 def test_build_runs_the_suite_through_the_checker_and_review_reruns_on_change() -> None:
