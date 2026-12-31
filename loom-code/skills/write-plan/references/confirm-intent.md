@@ -7,19 +7,19 @@ Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`; on any other host substitute
 `kind: product` changes what a user reads, types, or sees happen;
 `kind: engineering` covers internal work, tooling, tests, and docs.
 
-**Write down every question you asked**, and only those, at ① and at ② if you run it here,
+**Write down exactly the questions you asked** at ① and at ② if you run it here,
 as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
 `done` / `consequence`, for the plan's `## Questions asked` section.
 
-**Keep a carried-details list**: only what the command or screen does or
-how it reacts, and only what the user stated or answered with an explicit yes.
+**Keep a carried-details list**: only how the command or screen behaves
+or reacts, and only what the user stated or answered with an explicit yes.
 A proposal left unanswered, deferred, or answered about something else is
 dropped; so are inferred detail and background or usage remarks. Quote the
 user's words, or the proposal they said yes to, with nothing added. It never
 enters the intent file.
 
-**Earlier decisions.** Look them up for the parts the request names, as step
-5's **Forks you decided yourself** says; a question about replacing one can join
+**Earlier decisions.** Look them up for the parts the request names, per step
+5's **Forks you decided yourself**; a question about replacing one can join
 the message.
 
 **Expected file list.** Before writing the intent, list the files expected to be
@@ -57,8 +57,8 @@ says what a program checks on every item and, for judgement a program cannot
 make, how many items are sampled. This states the agreed scope, not a test step.
 Choose the number per change and show the scope in the confirmation message.
 Never sample when the line
-concerns money, deleting or rewriting existing data, or permissions: everything
-is checked. A line that states no sample is checked in full.
+concerns money, deleting or rewriting existing data, or permissions. A line that
+states no sample is checked in full.
 Constraints are already fixed; product Value case gives beneficiary, urgency,
 and GO/NO-GO, while an engineering intent omits obvious value;
 Out of scope names excluded capability; Open questions contains only unresolved
@@ -79,9 +79,9 @@ insufficient; reopen means move it to Open questions, stop confirmation, and
 the intent must remain `open`.
 <!-- /gate -->
 
-**Before composing the message:**
+**Before composing:**
 
-- Load `one-way-door.md`; it decides what is disclosed and what is asked.
+- Load `one-way-door.md`; it decides what is disclosed and asked.
 - Look for other workable approaches that would change the user's result, cost,
   limits or risk: "do nothing" or "remove it" first when reasonable, doing less
   too; never invent one.
@@ -90,20 +90,19 @@ the intent must remain `open`.
   words.
 - Follow the existing visualization skill when available.
 
-**Check before sending that every question is one of these:**
+**Before sending, check every question is one of these:**
 what do you want (the restatement); what will you see (visible behaviour, product
-only, at decision point ②); did it work (acceptance, decision point ③); the
+only, at ②); did it work (acceptance, at ③); the
 consequence form for an unresolved user outcome or authorization.
 
-Any other question is not the user's decision: decide it yourself by repository
-precedent and record the reason as `agent-decided`.
+Decide any other question yourself by repository precedent and record the reason
+as `agent-decided`.
 
-Compose **one message**. Everything below goes in it, in this order; you do
-not stop twice.
+Compose **one message**. Everything below goes in it, in order; never stop twice.
 
 1. **The restatement.** Only when required facts are settled; otherwise continue
    the interview without asking for confirmation. Use only supplied or evidenced
-   facts, requirements, boundaries and guarantees; do not infer restrictions
+   facts, requirements, boundaries and guarantees; never infer restrictions
    from goals or examples. Preserve supplied ordering and conditions that affect
    acceptance. Outside the expected files, avoid paths, identifiers and mechanism
    names the user does not need.
@@ -113,8 +112,8 @@ not stop twice.
    only examples and exclusions; otherwise run over.
 
    Copy this form, not its facts, in the user's language
-   (現狀、目標、差距、原因、解決方案). The table always has five rows. Head each detail `Label: point`, the part's
-   conclusion, never a bare label; no other headings before Effects.
+   (現狀、目標、差距、原因、解決方案). The table always has five rows. Head each
+   detail `Label: conclusion`, never a bare label; no other headings before Effects.
 
    Flow: for a decision or loop, explain the complete logic from start to end,
    every branch with its condition and result, as a text flowchart for a loop or
@@ -125,7 +124,7 @@ not stop twice.
    <what the user gets> <N Effects rows needing an answer>
 
    |**Today**|<1-2 short sentences>|
-   |**Goal**|…|
+   |**Goal**|<what will be true, with the user's own numbers and limits>|
    |**Gap**|…|
    |**Cause**|…|
    |**Solution**|…|
@@ -148,7 +147,8 @@ not stop twice.
    at most two>
 
    **Effects to decide**
-   <item 2>
+   <item 2. A Done-when item or file added because of a consequence never
+   replaces its row>
    ```
 
 2. **The engineering one-way doors found so far**, in consequence form, in
@@ -172,9 +172,8 @@ not stop twice.
    principles interview, if step 2 demanded it.
 
 5. **The carried details, `kind: engineering` only.** Show those not already in
-   the message as a table, confirmed by the same yes; the list itself stays
-   complete. A product change's carried details appear only
-   at decision point ②.
+   the message as a table, confirmed by the same yes; the list stays complete.
+   A product change's appear only at ②.
 
 6. **What the user is confirming.** This closes the restatement. For the current
    contract, opening the PR automatically is the default. Offer two answers in

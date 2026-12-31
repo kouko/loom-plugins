@@ -1,14 +1,14 @@
 # Message formats
 
-Choose by the result of the motive check.
+Choose by the motive check's result.
 
 ## Direction not settled
 
 Send only the choice: no acceptance list, no publication text. In order:
-the question in one plain sentence; two or three sentences with what the user
-said, what was found and where, and what you infer (labelled); a table with one
-row per choice giving its result and cost; your recommendation and the condition
-it rests on. The full confirmation follows the user's choice.
+the question in one plain sentence; two or three sentences: what the user said,
+what was found and where, what you infer (labelled); a table giving each
+choice's result and cost; your recommendation and the condition it rests on. The
+full confirmation follows the user's choice.
 
 ## Direction settled
 
@@ -19,20 +19,20 @@ Before drafting the intent, establish:
   risk: "do nothing" or "remove it" first when reasonable, doing less too; never
   invent one;
 - which files are expected to change;
-- what the agent added rather than the user. Mark it `(agent added - confirm)`,
+- what the agent, not the user, added. Mark it `(agent added - confirm)`,
   in the user's language. Never present an inference as the user's words.
 
-Work nobody asked for never enters the scope; mention it in at most one sentence.
-A feasibility risk is one line, not a question. Outside the expected files, leave
-out paths and code structure the user does not need.
+Work nobody asked for never enters the scope; give it one sentence at most.
+A feasibility risk is one line, not a question. Outside the expected files, omit
+paths and code structure the user does not need.
 
 Say each thing once; omit parts that add nothing. Keep a small change's message
 under 420 English words, answers included: drop only examples and exclusions;
 otherwise run over.
 
 Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
-The table always has five rows. Head each detail `Label: point`, the part's
-conclusion, never a bare label; no other headings before Effects.
+The table always has five rows. Head each detail `Label: conclusion`,
+never a bare label; no other headings before Effects.
 
 Flow: for a decision or loop, explain the complete logic from start to end, every
 branch with its condition and result, as a text flowchart for a loop or 2+ levels
@@ -43,7 +43,7 @@ replaces this.
 <what the user gets> <N Effects rows needing an answer>
 
 |**Today**|<1-2 short sentences>|
-|**Goal**|…|
+|**Goal**|<what will be true, with the user's own numbers and limits>|
 |**Gap**|…|
 |**Cause**|…|
 |**Solution**|…|
@@ -67,7 +67,8 @@ and what happens if wrong; new: why impossible today>
 two>
 
 **Effects to decide**
-<table: consequences the user did not mention, even those you handle, and
+<A Done-when item or file added because of a consequence never replaces
+its row. Table: consequences the user did not mention, even those you handle, and
 Step 4's one-way doors; each with a recommendation>
 **Expected files**
 <table>
