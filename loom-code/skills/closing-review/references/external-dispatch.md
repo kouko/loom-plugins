@@ -10,11 +10,8 @@ selection, so `reviewer-count`, finalization and attestation validation can
 recompute it. A refused or superseded agent cannot fill the outside slot. A
 direct request is not an asked question in `## Questions asked`.
 
-Antigravity CLI has no verified second-vendor runner yet, so an agy host
-probes no vendor: `suggest` and a declined `ask` continue without a second
-vendor. A fixed CLI or an accepted `ask` answer cannot run on Antigravity CLI,
-so Closing Review follows the existing review failure behavior: it reports the
-blocker and never silently drops the second vendor.
+When the selected vendor is unusable or its run fails, report the blocker;
+never silently drop the second vendor.
 
 Compare the selected model's provider family with the current host model's
 family when that family is known; if they match, the selection is not

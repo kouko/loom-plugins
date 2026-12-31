@@ -1,6 +1,6 @@
 # Changelog
 
-## [3.150.0] — 2026-12-31 — You see which model actually ran each review
+## [3.151.0] — 2026-12-31 — You see which model actually ran each review
 
 - The pull request and the acceptance test report now carry one `Reviewer model:` line for each reviewer. The checker reads the model from Claude Code's own session logs. Before, the agent filled in the name itself and nothing checked it, so a review run by a local model could be reported as Claude.
 - Each line says one of three things: confirmed Claude, with the model name; not Claude, with the name in the log; or unconfirmed, with the reason. A Claude name is unconfirmed when requests went through a custom connection or another cloud service, because that service can change the model without changing the name. Any other name that mentions Claude, such as a local model named `qwen3-claude-distill`, is shown as unconfirmed too, never as "not Claude".
@@ -14,6 +14,14 @@
 - Known limit: only Claude Code logs are read. Reviews run in Codex CLI, Antigravity CLI or OpenCode, and reviews by a chosen outside tool, show as unconfirmed, with the reported name marked "not checked". Only the session that runs `finalize-review` is searched, so a review from an earlier session shows as unconfirmed too.
 - Known limit: only environment variables are checked for a custom connection. A gateway configured in another way, such as through organisation sign-in, can still show as confirmed Claude. After you resume a session on another connection, its earlier reviews are judged by the new one.
 - Known limit: the models that ran acceptance testing, the implementation, the adversarial step and the check after a trunk update are not read.
+
+## [3.150.0] — 2026-12-31 — The package safety check reports real results, and outside review is no longer refused inside Antigravity CLI
+
+- `engineering-research`: the safety check in the package discovery guide now asks the OSV vulnerability database about the exact version being considered. The old commands failed while hiding their errors, so a package with known vulnerabilities could look clean. A query that fails is now recorded as "not checked", with the reason, and never as "no known advisory".
+- The same guide now has the agent confirm the package name and version in the registry first, because OSV gives the same empty answer for a package or version it does not know as for one with no known advisory. It says what counts as confirmed, such as the Go module path instead of a package import path, and records a name it cannot confirm as "not checked".
+- The guide's command for reading a repository you starred now works. It asked GitHub for a field that does not exist; it now lists the repository's top-level files, and a second command reads one of them.
+- `write-plan` and `closing-review` no longer say that an outside review cannot run inside Antigravity CLI. `capture-intent` could offer you one there, and saying yes then ended in a blocker. Inside Antigravity CLI the same rules now apply as in Claude Code and Codex, where nothing changes: when the chosen tool cannot be used or its run fails, you are told why, and the review is never silently dropped.
+- Known limit: outside review started from inside Antigravity CLI has only been exercised with simulated runs, not on a real Antigravity CLI host.
 
 ## [3.149.0] — 2026-12-31 — Write-plan's guides say the same rules in about 30% fewer words
 

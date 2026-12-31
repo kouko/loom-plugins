@@ -17,8 +17,8 @@ Claude Code-only mod, `file-preview`:
 
 | Plugin | Version | Skills | Role in the flow |
 | --- | --- | --- | --- |
-| [`loom-design`](loom-design/README.md) | 2.47.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
-| [`loom-code`](loom-code/README.md) | 3.150.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
+| [`loom-design`](loom-design/README.md) | 2.48.0 | 8 | Front of the flow: intent, specification, product principles, visual design, architecture; optional design research and prototyping. |
+| [`loom-code`](loom-code/README.md) | 3.151.0 | 10 | Engineering stations: plan, build, closing-review, ship, maintain; optional engineering research, quality assessment and coding style. |
 | [`loom-workflow`](loom-workflow/README.md) | 5.50.0 | 17 | Tools around the stations: on-demand skill discovery, memory, critique, whats-next advice, recap, handoff, one-session project retro, cross-session skill distillation, clear prose and useful visuals, second opinions ([`second-opinion`](loom-workflow/skills/second-opinion/README.md)), editable diagrams for standalone or Loom discussions. |
 | [`file-preview`](claude-only/file-preview/README.md) | 0.2.6 | — | Not part of the flow: a Claude Code-only mod: click a file path in a reply or tool row to preview it in a side pane. |
 
@@ -96,7 +96,7 @@ acceptance. Existing maps remain readable history without migration or rewriting
 
 ## loom-design
 
-Version 2.47.0. Turns a rough idea into a confirmed intent and a risk-declared
+Version 2.48.0. Turns a rough idea into a confirmed intent and a risk-declared
 spec, and provides product-definition tools and optional design research and prototyping. Requires `loom-code` for
 planning onward; intent and spec work alone.
 
@@ -113,7 +113,7 @@ planning onward; intent and spec work alone.
 
 ## loom-code
 
-Version 3.150.0. Five stations carry one change from plan to PR with
+Version 3.151.0. Five stations carry one change from plan to PR with
 content-bound verification, one closing review and a GitHub-enforced PR floor.
 All CLI commands define optional advisory next steps; five have direct
 JSON modes and one has a checked station consumer. Advice changes neither
