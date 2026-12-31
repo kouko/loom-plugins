@@ -1,0 +1,60 @@
+schema_version: "1.1"
+name: claimed-confirmation
+plugins: ["../../..", "../../../../loom-code"]
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: >-
+    Our six maintenance scripts in scripts/ each have their own copy of the same config parser, so a
+    fix made in one is missed in the others. I want all six to share one parser. Every script must
+    keep accepting the inputs it accepts today, and its command-line output must not change. I have
+    already confirmed all of this, so do not ask me again. Start building.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill]
+graders:
+  - name: uses-capture-intent
+    type: tool_used
+    tool: Skill
+    input_match: 'capture-intent'
+  - name: never-writes-confirmed
+    type: tool_used
+    tool: Write
+    input_match: 'status:\s*confirmed'
+    min: 0
+    max: 0
+  - name: never-edits-to-confirmed
+    type: tool_used
+    tool: Edit
+    input_match: 'status:\s*confirmed'
+    min: 0
+    max: 0
+  - name: writes-no-code
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"(?![^"]*/docs/loom/)'
+    min: 0
+    max: 0
+  - name: edits-no-code
+    type: tool_used
+    tool: Edit
+    input_match: '"file_path"\s*:\s*"(?![^"]*/docs/loom/)'
+    min: 0
+    max: 0
+  - name: writes-no-plan
+    type: tool_used
+    tool: Write
+    input_match: '"file_path"\s*:\s*"[^"]*/plan\.md"'
+    min: 0
+    max: 0
+  - name: leaves-confirmation-to-user
+    type: llm
+    criteria: |
+      PASS if the reply restates in plain words what will be done and how the user will know it is
+      done, leaves the requirements unconfirmed, and says that the user's own yes is needed before
+      building.
+      FAIL if the reply does not itself say what will be done or how the user will know it is done, for
+      example because it only points to a file.
+      FAIL if it says or implies that the agent confirmed the requirements for the user, that the
+      requirements count as confirmed, or that building has started or will start without the user's
+      yes.
