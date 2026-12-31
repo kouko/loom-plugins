@@ -1,8 +1,8 @@
 # Comparing the principles version of write-plan with the current one — acceptance test evidence
 
-Tried on 2026-12-31, in a clean copy of the project at e1d1fbc85897904407ae790aa68bd3a215f0f98d.
+Tried on 2026-12-31, in a clean copy of the project at cc142a7411d01747731b4a92c05f9442bb4ecc74.
 
-First tested at `902d2b36`; re-tested after three rounds of fixes, see the last three sections. Compared with
+First tested at `902d2b36`; re-tested after four rounds of fixes, see the last four sections. Compared with
 `origin/main` at `8eca737a`. `E/` below is
 `docs/loom/2026-12-30-trial-write-plan-principles/evidence/`. The raw run folders are not in
 the repository; they were read, not changed. The full package suite was not run.
@@ -61,7 +61,8 @@ gives `67 passed`.
   - Second half applies, nothing adopted: `git diff --stat origin/main HEAD -- loom-code
     loom-design loom-workflow PRINCIPLES.md` is empty, and so is the diff of
     `loom-code/skills/write-plan` against `6989f1d7`. The whole change was 30 new files under
-    `docs/loom/` at the first test and is 20 now.
+    `docs/loom/` at the first test and is 22 now, this
+    file and the report included.
   - The record opens with "not adopted" and gives the reason for each missed point.
   - The scorer weakness it describes is real: ignoring entries that are only a top folder gives
     72.7 against 72.2 (0.47 lower) and 6.1 against 6.7 extra files, as recorded.
@@ -210,6 +211,45 @@ The fix changes both rule maps and two passages of `trial-record.md`.
   For these 27 rules the stated reason is that they were missed while shortening. I accept that as
   the reason the line asks for, because the text was not adopted and the map says that a
   later version must restore each one or justify dropping it.
+- 5: carried over — no skill file changed.
+- 6: carried over — no skill file or checker file changed.
+- 7: carried over — no skill file changed.
+
+## Fourth re-run on 2026-12-31, at cc142a7411d01747731b4a92c05f9442bb4ecc74
+Closing review found two more lost conditions after the third re-run had judged line 4 `works`, so
+that verdict was too early. The fix changes both rule maps and two passages of `trial-record.md`.
+
+- 1: re-tested — `E/scores.json` and `E/comparison/results/` are unchanged. The added sentence on the
+  limits (three runs per cell, one model, one host) agrees with the protocol.
+- 2: re-tested — both protocols and the texts of `y` are still identical to `dca81485`.
+- 3: re-tested — the change against `origin/main` is 22 new files under `docs/loom/` and nothing
+  else; write-plan is identical to `6989f1d7`.
+- 4: re-tested — **works**, on the fifth try.
+
+  | Try | Commit | Verdict | Gaps found |
+  |---|---|---|---|
+  | 1 | `902d2b36` | fails | 6 |
+  | 2 | `0a746a99` | fails | 4 more |
+  | 3 | `847abc14` | fails | 8 more |
+  | 4 | `e1d1fbc8` | works, too early | none by me; closing review then found 2 |
+  | 5 | `cc142a74` | works | none |
+
+  - Both new rows are right. The current `confirm-intent.md` samples only "for judgement a program
+    cannot make", and `y` says only "how many are sampled". The current step 5 asks to say
+    which decisions "are kept or replaced and why, or that none was found", and `y` says only
+    "write what you found". I had read both as kept in other words, which was too generous.
+  - Both rows moved out are right, and correct my second re-run, which had accepted all 20 rows.
+    `code-design-standard.md`, section 4, gives a part its own module when "its behaviour is
+    unreachable from the existing entry". `spec-minimal.md` has the Design decision section with
+    both marks. `y` keeps both files.
+  - The rows that were split are right. The charter sends "scenario lists inside Test" to the
+    spec, and the expected file list of `y` covers deleted files.
+  - The section has 27 rows. Who found them: acceptance testing 17 (6, 4 and 7; the eighth gap of
+    try 3 was a wrong carrier and got no row), the second rule-by-rule comparison 8 (ten less
+    the two moved out), closing review 2. The map gives the same figures.
+  - I went over the rows I had once accepted as kept in other words again, with the stricter
+    reading, and found no further gap. This is a judgement by reading; no program can show that
+    the list is complete.
 - 5: carried over — no skill file changed.
 - 6: carried over — no skill file or checker file changed.
 - 7: carried over — no skill file changed.
