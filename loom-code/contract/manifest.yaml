@@ -214,6 +214,7 @@ artifacts:           # per-change AND standing artifact charters (§2a); fields 
       signoff: closing-review
       edits_after:
         - {id: regenerate-after-functional-change, text: "the checker replaces the whole attestation after functional content changes and verification passes again"}
+        - {id: trunk-sync-keeps-review, text: "after a trunk sync that left the reviewed change as it was, the checker adds or replaces the trunk_sync key and changes nothing else"}
     fields:
       - {name: schema,         kind: json, required: true}
       - {name: change_id,      kind: json, required: true}
@@ -226,6 +227,7 @@ artifacts:           # per-change AND standing artifact charters (§2a); fields 
       - {name: tested_commit, kind: json, required: false, grammar: "<commit-sha>", note: "new generated records name the report's canonical Tried-on commit, or the actual execution commit when no report is required; finalize-review requires a report unless the user's acceptance-test skip is recorded or the checker's narrow-change rule applies, and older committed attestations without a report stay valid"}
       - {name: reviewed_commit, kind: json, required: false, grammar: "<commit-sha>", note: "new generated records name the reviewed content; publication checks its functional content against the selected committed tree"}
       - {name: acceptance_status, kind: json, required: false, grammar: "[{acceptance: <number> | 'UI-<n>', status: works|partly|not_verified|fails}]", note: "new generated records hold one entry per intent Acceptance line, then one per `UI-<n>` id in the spec's UI flows section, each agreeing with its report row; UI rows are not recorded when the spec numbers no flow; empty when no report is required, without claiming independent acceptance testing; older committed attestations with an empty list stay valid"}
+      - {name: trunk_sync, kind: json, required: false, grammar: "{content_digest, execution, check: {agent, vendor, model, checked_commit, verdict: PASS, summary, findings: [{severity: nit, anchor, text, fix}], acceptance: [{acceptance: <number> | 'UI-<n>', status: works|unaffected}]}}", note: "absent from a fresh record; only on a complete v2 record, written by finalize-review --after-sync; the other fields keep the original review, which is validated at reviewed_commit; execution is one package-tests execution on the synced content, whose functional digest is content_digest; acceptance covers exactly the lines in acceptance_status; whether the reviewed change is unchanged and overlaps no trunk edit is recomputed on every read; a later sync replaces the whole value"}
 
   acceptance-test-report:
     path: docs/loom/<change-id>/acceptance-test-report.md

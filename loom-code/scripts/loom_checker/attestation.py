@@ -1,8 +1,14 @@
 from __future__ import annotations
 
 from loom_checker.digest import functional_content_digest
+from loom_checker.digest import publication_only_matchers
+from loom_checker.helpers import UsageError
+from loom_checker.helpers import branch_base
+from loom_checker.helpers import git_maybe
 from loom_checker.helpers import git_ok
+from loom_checker.helpers import git_text
 from loom_checker.helpers import load_manifest
+from loom_checker.helpers import show_text
 from loom_checker.helpers import artifact_text
 from loom_checker.probe_results import Row
 from loom_checker.probe_results import claiming_row
@@ -13,11 +19,14 @@ from loom_checker.probes import declared_test_command
 from loom_checker.probes import missing_adversarial_execution
 from loom_checker.probes import stored_probe_programs
 from loom_checker.probes import probe_directory
+from loom_checker.reviewers import _target_has_head_content
 from loom_checker.reviewers import auto_skipped_steps
 from loom_checker.reviewers import required_reviewer_count
 from loom_checker.reviewers import outside_verdict_failure
 from loom_checker.reviewers import selected_outside_family
 from loom_checker.rule_checks.intent_version import pinned_confirmation
+from loom_checker.trunk_sync import sync_reuse_problems
+from collections import Counter
 from pathlib import Path
 import hashlib
 import posixpath
@@ -42,6 +51,11 @@ ATTESTATION_BOOKKEEPING = {
 ATTESTATION_KEYS_V2_LEGACY = ATTESTATION_KEYS_V1 | {"selection"}
 ATTESTATION_KEYS = ATTESTATION_KEYS_V2_LEGACY | ATTESTATION_BOOKKEEPING
 KEYS_BY_SCHEMA = {ATTESTATION_SCHEMA_V1: ATTESTATION_KEYS_V1, ATTESTATION_SCHEMA: ATTESTATION_KEYS}
+# The optional key a complete v2 record gets when a trunk sync keeps its review.
+TRUNK_SYNC = "trunk_sync"
+TRUNK_SYNC_KEYS = {"content_digest", "execution", "check"}
+TRUNK_CHECK_KEYS = {"agent", "vendor", "model", "checked_commit", "verdict", "summary",
+                    "findings", "acceptance"}
 NEW_CONFIRMATION_FIELDS = "a pinned canonical intent confirmation requires the complete v2 bookkeeping fields"
 
 
@@ -49,7 +63,8 @@ def attestation_shape_matches(attestation: object) -> bool:
     """Accept exact v1, historical v2, or complete bookkeeping-v2 shapes.
 
     Historical v2 predates all four bookkeeping fields. A partial extension
-    is neither historical nor complete and stays invalid.
+    is neither historical nor complete and stays invalid. Only a complete
+    record may also carry `trunk_sync`.
     """
     if not isinstance(attestation, dict):
         return False
@@ -58,7 +73,8 @@ def attestation_shape_matches(attestation: object) -> bool:
         return False
     keys = set(attestation)
     return keys == KEYS_BY_SCHEMA[schema] or (
-        schema == ATTESTATION_SCHEMA and keys == ATTESTATION_KEYS_V2_LEGACY
+        schema == ATTESTATION_SCHEMA
+        and keys in (ATTESTATION_KEYS_V2_LEGACY, ATTESTATION_KEYS | {TRUNK_SYNC})
     )
 
 
@@ -137,7 +153,6 @@ def reused_swift_confirmation_failure(repo: Path, revision: str, artifact: str,
                    for value in mapping.values())):
         return "unsupported collection needs a Swift source_to_test mapping (suite and test)"
     suite, test = mapping["suite"], mapping["test"]
-    from loom_checker.helpers import git_maybe
     source = git_maybe(repo, "show", f"{revision}:{artifact}") or ""
     declaration = re.compile(r"\bfunc\s+" + re.escape(test) + r"\s*\(")
     if (not re.search(r"\b(?:struct|class|enum)\s+" + re.escape(suite) + r"\b", source)
@@ -237,6 +252,176 @@ def check_attestation_evidence(
     return failures
 
 
+def _recorded_run_failure(repo: Path, head_sha: str, execution: dict) -> str | None:
+    """Why a recorded command cannot count as a passing run on `head_sha`."""
+    command = execution.get("command")
+    if not isinstance(command, str) or not command.strip():
+        return "attestation execution has no command"
+    if execution.get("command_digest") != _command_digest(command):
+        return "attestation execution command digest is forged or corrupted"
+    if execution.get("result") != "pass":
+        return "attestation contains a non-passing execution"
+    if (execution.get("kind") == "package-tests"
+            and command != declared_test_command(repo, head_sha)[0]):
+        return "package-tests execution does not match the declared package command"
+    return None
+
+
+def _named_commit(repo: Path, value: object) -> str | None:
+    """The full id of the commit a hexadecimal id names; a branch or tag name does not count."""
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{7,64}", value):
+        return None
+    sha = git_maybe(repo, "rev-parse", "--verify", "--quiet", f"{value}^{{commit}}")
+    return sha if sha and sha.startswith(value.lower()) else None
+
+
+def kept_review(
+    repo: Path, head_sha: str, change_id: str, original: dict, manifest: dict | None = None,
+) -> tuple[tuple[str, str] | None, list[str]]:
+    """Whether the review in `original` still covers `head_sha` after a trunk sync.
+
+    `original` is the record without its `trunk_sync` key. Returns the reviewed
+    and the trunk commit with no reason, or None with every reason a complete
+    closing review is needed. Everything is recomputed from the repository.
+    """
+    reviewed = _named_commit(repo, original.get("reviewed_commit"))
+    if reviewed is None:
+        return None, ["the record names no reviewed commit that this repository has"]
+    try:
+        trunk = git_text(repo, "merge-base", branch_base(repo), head_sha)
+        failures = validate_attestation(repo, reviewed, change_id, original, manifest)
+        failures += _report_failures(repo, head_sha, change_id, original, manifest)
+    except (UsageError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        return None, [f"the reviewed record cannot be checked: {exc}"]
+    problems = [reason for _rule, reason in failures]
+    problems += sync_reuse_problems(repo, reviewed, trunk, head_sha, change_id, manifest)
+    return (None if problems else (reviewed, trunk)), problems
+
+
+def _report_failures(
+    repo: Path, head_sha: str, change_id: str, original: dict, manifest: dict | None,
+) -> list[tuple[str, str]]:
+    """Why the report at `head_sha` no longer backs the reviewed record: it is
+    publication metadata, so comparing functional content cannot show an edit."""
+    from loom_checker.parsing import parse_document
+    from loom_checker.rule_checks.commit_identity import check_report_commit
+    from loom_checker.rule_checks.evidence_coverage import check_attestation_coverage
+
+    contract = dict(load_manifest(), **(manifest or {}))
+    intent = artifact_text(contract, "intent", change_id, repo, commit=head_sha)
+    _, sections = parse_document(intent or "")
+    return check_attestation_coverage(
+        contract, repo, change_id, sections, original, commit=head_sha, allow_missing_report=True,
+    ) + check_report_commit(
+        contract, repo, change_id, _named_commit(repo, original["tested_commit"]), commit=head_sha)
+
+
+def trunk_check_problems(
+    repo: Path, head_sha: str, change_id: str, original: dict, check: object,
+    manifest: dict | None = None,
+) -> list[str]:
+    """Every reason `check` is not a passing check of `head_sha`'s combined content.
+
+    `original` must be a record `kept_review` accepted, since its Acceptance
+    lines are the ones the check has to answer.
+    """
+    if not isinstance(check, dict) or set(check) != TRUNK_CHECK_KEYS:
+        return [f"the check must have exactly the keys {', '.join(sorted(TRUNK_CHECK_KEYS))}"]
+    problems = [f"the check needs a nonblank {key}" for key in ("agent", "vendor", "model", "summary")
+                if not _nonblank(check[key])]
+    if check["verdict"] != "PASS":
+        problems.append("the check's verdict is not PASS")
+    digest = functional_content_digest(repo, head_sha, change_id, manifest)
+    checked = _named_commit(repo, check["checked_commit"])
+    if digest is None or checked is None or not _target_has_head_content(
+            repo, checked, head_sha, change_id, digest, manifest):
+        problems.append("the check's checked_commit is not a commit of this branch with the "
+                        "synced functional content")
+    findings = check["findings"]
+    if not isinstance(findings, list) or any(
+            not isinstance(finding, dict)
+            or any(not _nonblank(finding.get(key)) for key in ("severity", "anchor", "text", "fix"))
+            for finding in findings):
+        problems.append("the check's findings must be a list with severity, anchor, text and fix")
+    elif any(finding["severity"] != "nit" for finding in findings):
+        problems.append("the check has a finding that is not a nit")
+    acceptance = check["acceptance"]
+    if not isinstance(acceptance, list) or any(
+            not isinstance(row, dict) or set(row) != {"acceptance", "status"}
+            # `True == 1` and `1.0 == 1`, so the type decides first.
+            or type(row["acceptance"]) not in (int, str)
+            or row["status"] not in ("works", "unaffected")
+            for row in acceptance):
+        problems.append("the check's acceptance must list each line as works or unaffected")
+    elif (Counter(row["acceptance"] for row in acceptance)
+          != Counter(row["acceptance"] for row in original["acceptance_status"])):
+        problems.append("the check's acceptance does not cover exactly the reviewed Acceptance lines")
+    return problems
+
+
+def _nonblank(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _trunk_sync_failure(
+    repo: Path, head_sha: str, change_id: str, attestation: dict, manifest: dict | None,
+) -> str | None:
+    """Why a record with `trunk_sync` does not verify `head_sha`, or None."""
+    sync = attestation[TRUNK_SYNC]
+    if not isinstance(sync, dict) or set(sync) != TRUNK_SYNC_KEYS:
+        return "attestation trunk_sync is malformed"
+    original = {key: value for key, value in attestation.items() if key != TRUNK_SYNC}
+    _commits, problems = kept_review(repo, head_sha, change_id, original, manifest)
+    if problems:
+        return ("the review cannot be kept after the trunk sync, so a complete closing review "
+                f"is needed: {problems[0]}")
+    digest = functional_content_digest(repo, head_sha, change_id, manifest)
+    if digest is None or sync["content_digest"] != digest:
+        return "attestation trunk_sync content digest does not match the selected tree"
+    execution = sync["execution"]
+    if not isinstance(execution, dict) or execution.get("kind") != "package-tests":
+        return "attestation trunk_sync records no package-tests execution"
+    failure = _recorded_run_failure(repo, head_sha, execution)
+    if failure:
+        return failure
+    problems = trunk_check_problems(repo, head_sha, change_id, original, sync["check"], manifest)
+    return problems[0] if problems else None
+
+
+def _missing_trunk_path(
+    repo: Path, head_sha: str, change_id: str, attestation: dict, manifest: dict | None,
+) -> str | None:
+    """A path the trunk changed after the review that `head_sha` does not hold as the trunk does.
+
+    `head_sha` must have the reviewed content. Every commit the evidence was
+    produced at counts, because finalize-review names its own HEAD as reviewed
+    whatever the verdicts read. A commit that cannot be resolved is left out;
+    None as well when no trunk resolves or HEAD is the trunk itself.
+    """
+    verdicts = attestation.get("verdicts")
+    named = [attestation.get("reviewed_commit"), attestation.get("tested_commit")] + [
+        verdict.get("review_target_sha")
+        for verdict in (verdicts if isinstance(verdicts, list) else []) if isinstance(verdict, dict)]
+    try:
+        fork = git_text(repo, "merge-base", branch_base(repo), head_sha)
+    except UsageError:
+        return None
+    seen = {_named_commit(repo, value) for value in named} - {None}
+    starts = {git_maybe(repo, "merge-base", sha, fork) for sha in seen} - {None, fork}
+    if not starts:
+        return None
+
+    def changed(old: str, new: str) -> set[str]:
+        # git diff-tree -r -z --name-only: https://git-scm.com/docs/git-diff-tree
+        listing = git_text(repo, "diff-tree", "-r", "-z", "--name-only", old, new)
+        return set(listing.split("\0")) - {""}
+
+    brought = set().union(*(changed(start, fork) for start in starts))
+    ignored = publication_only_matchers(change_id, manifest)
+    return min((path for path in brought & changed(fork, head_sha)
+                if not any(matcher.fullmatch(path) for matcher in ignored)), default=None)
+
+
 def validate_attestation(
     repo: Path, head_sha: str, change_id: str, attestation: object,
     manifest: dict | None = None,
@@ -245,7 +430,10 @@ def validate_attestation(
 
     A v2 attestation keeps its `selection` key, and the key must be null: no
     typed confirmation can waive a step any more, so a recorded selection
-    matches nothing. Only the automatic narrow-change simplification skips."""
+    matches nothing. Only the automatic narrow-change simplification skips.
+
+    With `trunk_sync`, the original evidence is validated at the commit it
+    reviewed, and that key must show the synced content was tested and checked."""
     rule = "push.attestation"
     if not isinstance(attestation, dict):
         return [(rule, "attestation has an unknown or incomplete schema")]
@@ -256,6 +444,9 @@ def validate_attestation(
         return [(rule, "attestation has an unknown or incomplete schema")]
     if attestation.get("change_id") != change_id:
         return [(rule, "attestation change_id does not match its path")]
+    if TRUNK_SYNC in attestation:
+        failure = _trunk_sync_failure(repo, head_sha, change_id, attestation, manifest)
+        return [(rule, failure)] if failure else []
     if not ATTESTATION_BOOKKEEPING.intersection(attestation):
         contract = dict(load_manifest(), **(manifest or {}))
         if pinned_confirmation(contract, repo, change_id, commit=head_sha) is not None:
@@ -274,6 +465,10 @@ def validate_attestation(
     expected = functional_content_digest(repo, head_sha, change_id, manifest)
     if expected is None or attestation.get("content_digest") != expected:
         return [(rule, "attestation functional content digest does not match the selected tree")]
+    missing_path = _missing_trunk_path(repo, head_sha, change_id, attestation, manifest)
+    if missing_path is not None:
+        return [(rule, f"the trunk changed {show_text(missing_path)} after the review, but this "
+                       "commit does not hold the trunk's version")]
 
     if schema == ATTESTATION_SCHEMA and attestation.get("selection") is not None:
         return [(rule, "attestation records a step selection, which nothing can bind")]
@@ -299,18 +494,12 @@ def validate_attestation(
                 return [(rule, "attestation contains a malformed no-program record")]
             no_program.append(execution["no_program"])
             continue
-        command = execution.get("command")
-        if not isinstance(command, str) or not command.strip():
-            return [(rule, "attestation execution has no command")]
-        if execution.get("command_digest") != _command_digest(command):
-            return [(rule, "attestation execution command digest is forged or corrupted")]
-        if execution.get("result") != "pass":
-            return [(rule, "attestation contains a non-passing execution")]
+        run_failure = _recorded_run_failure(repo, head_sha, execution)
+        if run_failure:
+            return [(rule, run_failure)]
+        command = execution["command"]
         if execution.get("kind") == "package-tests":
             package_runs += 1
-            declared, _ = declared_test_command(repo, head_sha)
-            if command != declared:
-                return [(rule, "package-tests execution does not match the declared package command")]
         elif execution.get("kind") == "adversarial":
             adversarial_runs += 1
             artifact = execution.get("artifact")

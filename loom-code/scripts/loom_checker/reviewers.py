@@ -601,7 +601,9 @@ def committed_branch_delta(
     """
     try:
         selected = head_sha or git_text(repo, "rev-parse", "HEAD")
-        base = branch_base(repo)
+        # An earlier commit of this branch may have left the trunk before the
+        # commit HEAD last synced with, so its own delta starts there.
+        base = git_text(repo, "merge-base", branch_base(repo), selected)
         status = git_text(
             repo, "diff", "--name-status", "--no-renames", base, selected
         )

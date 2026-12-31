@@ -28,6 +28,7 @@ Sub-commands (the CLI contract other stations depend on):
     loom_checker.py reviewer-count <change-id> [--json]
     loom_checker.py package-tests <change-id>
     loom_checker.py finalize-review <change-id> --input <review-input.json> [--check]
+    loom_checker.py finalize-review <change-id> --after-sync (--check | --input <check.json>)
     loom_checker.py standing <path-to-intent>
     loom_checker.py contract --require <major.minor> [--json]
     loom_checker.py charter [--manifest <path>]
@@ -282,8 +283,10 @@ Exit 0 includes fetch WARN with no sync, already-current and completed sync.
 Fetch WARN advice explicitly retains the unsynced state despite exit 0.
 Exit 1 means BLOCK review.sync; Exit 2 means arguments/internal error. Read the
 warning before assuming synchronization. Resolve origin/network or conflicts
-through normal Build and retry. Changed content needs full tests/probes again;
-rebased commit identities require updating pinned references before review.
+through normal Build and retry. Changed content needs full tests/probes again,
+unless the branch already carries a review record: closing-review's trunk-sync
+procedure then says whether that record can be kept. Rebased commit identities
+require updating pinned references before review.
 """,
     "github-rules": """github-rules — inspect GitHub trunk protection as advisory information
 Usage: github-rules [--print-setup]
@@ -443,6 +446,7 @@ PR-opening or merge authority.
 """,
     "finalize-review": """finalize-review — verify committed content and generate an attestation
 Usage: finalize-review <change-id> --input <review-input.json> [--check]
+       finalize-review <change-id> --after-sync (--check | --input <check.json>)
 <change-id> identifies the change; it is not a file path. --input names a
 readable JSON file (relative to the working directory or absolute). Keep this
 temporary input outside the repository so the checkout stays clean.
@@ -456,6 +460,24 @@ suite, adversarial program, native acquisition or reviewer and writes no
 attestation or record; pytest may collect test names, without running tests,
 to see which programs the suite holds and whether a file holds a test. Exit 0
 means the input is valid, not that anything passed: it is not review evidence.
+
+--after-sync keeps the committed review of a change after the trunk was merged
+into it. With --check it recomputes whether the reviewed content is unchanged:
+exit 0 prints the reviewed, trunk and head commits and the paths the trunk
+brought in; exit 1 gives every reason as BLOCK finalize.trunk-sync. That form
+runs no suite and writes nothing. With --input, the JSON file is one object, the
+answer of the independent agent that checked the combined content:
+{"agent": "<id>", "vendor": "<vendor>", "model": "<model>",
+ "checked_commit": "<commit with HEAD's functional content>", "verdict": "PASS",
+ "summary": "<what was compared>",
+ "findings": [{"severity": "nit", "anchor": "<where>", "text": "<what>", "fix": "<how>"}],
+ "acceptance": [{"acceptance": 1, "status": "works"},
+                {"acceptance": "UI-1", "status": "unaffected"}]}
+Acceptance must list exactly the lines the original review recorded. It then
+runs the package suite, or reuses a matching package-tests run, and adds only
+the trunk_sync key to the record. Any refusal leaves the record unchanged; a
+suite failure or a finding above nit goes to Build and a complete closing review.
+After another trunk update, run it again.
 
 Run inside the selected repository after committing functional content, intent,
 plan, required acceptance report and adversarial programs. Resolve the trunk

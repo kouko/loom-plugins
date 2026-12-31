@@ -279,9 +279,6 @@ def glob_to_regex(pattern: str) -> re.Pattern[str]:
     return re.compile("".join(out) + r"\Z")
 
 
-TRUNK_CANDIDATES = ("origin/main", "main", "origin/master", "master", "@{upstream}")
-
-
 REOPEN_TRUNK_CANDIDATES = ("origin/main", "main", "origin/master", "master")
 
 
@@ -434,7 +431,15 @@ def branch_base(repo: Path) -> str:
     # the trunk, where nothing will ever move.
     on_trunk = current in TRUNK_BRANCH_NAMES
     detached_at_the_base = current is None
-    for candidate in TRUNK_CANDIDATES:
+    # A trunk of another name is the upstream, unless that is this branch's own
+    # pushed copy; then the remote's default branch, origin/HEAD, comes first.
+    # branch.<name>.merge: https://git-scm.com/docs/git-config
+    pushed_to = git_maybe(repo, "config", "--get", f"branch.{current}.merge")
+    fallbacks = ("@{upstream}", "origin/HEAD")
+    if pushed_to == f"refs/heads/{current}":
+        fallbacks = fallbacks[::-1]
+    candidates = (*REOPEN_TRUNK_CANDIDATES, *fallbacks)
+    for candidate in candidates:
         merge_base = git_maybe(repo, "merge-base", "HEAD", candidate)
         if not merge_base:
             continue
@@ -449,7 +454,7 @@ def branch_base(repo: Path) -> str:
         return merge_base
     raise UsageError(
         "no branch base resolves in "
-        f"{repo} (tried {', '.join(TRUNK_CANDIDATES)}); the diff cannot be "
+        f"{repo} (tried {', '.join(candidates)}); the diff cannot be "
         f"recomputed; {ON_A_BRANCH}"
     )
 

@@ -5,10 +5,30 @@ from loom_checker.helpers import git_maybe
 from loom_checker.helpers import glob_to_regex
 from loom_checker.helpers import load_manifest
 from pathlib import Path
+import re
 import subprocess
 
 
 _CONTENT_TREE_CACHE: dict[tuple[str, str, tuple[str, ...]], str | None] = {}
+
+
+def _publication_only_patterns(change_id: str, manifest: dict | None) -> tuple[str, ...]:
+    """The manifest's publication-only globs, scoped to one change."""
+    contract = manifest if manifest is not None else load_manifest()
+    return tuple(
+        str(pattern).replace("<change-id>", change_id)
+        for pattern in contract.get("publication_only_paths", [])
+    )
+
+
+def publication_only_matchers(
+    change_id: str, manifest: dict | None = None
+) -> list[re.Pattern[str]]:
+    """Patterns whose full match marks a path as this change's publication metadata.
+
+    Every comparison of functional content leaves these paths out.
+    """
+    return [glob_to_regex(pattern) for pattern in _publication_only_patterns(change_id, manifest)]
 
 
 def functional_content_digest(
@@ -18,11 +38,7 @@ def functional_content_digest(
     for this change excluded. The declaration is repo-neutral; replacing
     ``<change-id>`` scopes every pattern so another change's evidence remains
     ordinary functional content."""
-    contract = manifest if manifest is not None else load_manifest()
-    patterns = tuple(
-        str(pattern).replace("<change-id>", change_id)
-        for pattern in contract.get("publication_only_paths", [])
-    )
+    patterns = _publication_only_patterns(change_id, manifest)
     key = (sha, change_id, patterns)
     if key in _CONTENT_TREE_CACHE:
         return _CONTENT_TREE_CACHE[key]

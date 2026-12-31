@@ -80,11 +80,19 @@ def check_commit_identity(
         selected_digest = functional_content_digest(repo, commit, change_id, manifest)
         if selected_digest is None or reviewed_digest != selected_digest:
             return [(rule, "the reviewed commit does not have the selected tree's functional content")]
+    return check_report_commit(manifest, repo, change_id, resolved[0], commit=commit)
+
+
+def check_report_commit(
+    manifest, repo: Path, change_id: str, tested_sha: str | None, *, commit: str | None = None,
+) -> list[tuple[str, str]]:
+    """A report that declares Tried-on provenance names the full id `tested_sha`."""
+    rule = "intake.commit-identity"
     report_text = artifact_text(manifest, "acceptance-test-report", change_id, repo, commit=commit)
     if report_text is not None and re.search(r"^Tried on\b", report_text, re.IGNORECASE | re.MULTILINE):
         declared = report_tested_commit(report_text)
         declared_sha = (git_maybe(repo, "rev-parse", "--verify", f"{declared}^{{commit}}")
                         if declared else None)
-        if declared_sha != resolved[0]:
+        if declared_sha is None or declared_sha != tested_sha:
             return [(rule, "acceptance report's Tried-on commit is missing, invalid, or differs from tested_commit")]
     return []
