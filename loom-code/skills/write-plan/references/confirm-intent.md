@@ -108,14 +108,13 @@ not stop twice.
    acceptance. Outside the expected files, avoid paths, identifiers and mechanism
    names the user does not need.
 
-   Say each thing once, in plain language; omit empty parts. Keep a small change's
-   message under 450 English words, answers included: drop examples and exclusions
+   Say each thing once, in plain language; omit parts that add nothing. Keep a
+   small change's message under 480 English words, answers included: drop examples and exclusions
    first, never assumptions.
 
-   Fill this skeleton in the user's language (現狀、目標、差距、原因、解決方案). Headings
-   state the point ("Goal: one-click export"); add no others before Effects; "Done
-   when" is not one. Keep a part only when it adds a fact the table lacks; small
-   changes usually need Goal, Solution and one of Gap or Cause.
+   Copy this form in the user's language (現狀、目標、差距、原因、解決方案). The table
+   always has five rows. Head each detail `Label: point`, never a bare label
+   or "Goal: done when"; no other headings before Effects.
 
    Flow: for a decision or loop, explain the complete logic from start to end,
    every branch with its condition and result, as a text flowchart for a loop or
@@ -125,24 +124,24 @@ not stop twice.
    ```text
    <what the user gets> <N Effects rows to decide>
 
-   |Today|<one or two short sentences>|
-   |Goal|…|
-   |Gap|…|
-   |Cause|…|
-   |Solution|…|
+   |**Today**|<one or two short sentences>|
+   |**Goal**|…|
+   |**Gap**|…|
+   |**Cause**|…|
+   |**Solution**|…|
 
-   **Today: <point>**
+   **Today: two hours lost**
    <who is affected, how often, workaround>
-   **Goal: <point>**
+   **Goal: no order missing**
    <numbered, checkable done-when list; exclusions the user may not expect>
-   **Gap: <point>**
-   <if behaviour changes, one concrete example before and after; several
+   **Gap: orders cannot be saved**
+   <if behaviour changes, one concrete before/after example; several
    differences: table marking each removed, changed or added>
-   **Cause: <point>**
+   **Cause: only one page read**
    <evidence, or labelled guess and whether the solution holds if wrong;
    assumptions about the user's situation they can judge without reading code,
    and what happens if wrong; entirely new: why it cannot be done today>
-   **Solution: <point>**
+   **Solution: export button**
    <flow; what you added>
    |Not chosen|You would get|Why not|
    <expected whenever another approach changes the user's result; small change:
@@ -153,8 +152,8 @@ not stop twice.
    ```
 
 2. **The engineering one-way doors found so far**, in consequence form, in
-   one table with other consequences the user did not mention, each with a
-   recommendation. A pinned user choice is not asked again unless new facts or
+   one table with other consequences the user did not mention, even those you
+   handle, each with a recommendation. A pinned user choice is not asked again unless new facts or
    needs are shown to defeat its reason. Ask for an
    unresolved outcome preference only when alternatives materially change what
    the user receives, or for missing authorization. A class (e) action
@@ -175,7 +174,7 @@ not stop twice.
 5. **The carried details, `kind: engineering` only.** Show those not already in
    the message as a table, confirmed by the same yes; the list itself stays
    complete. A product change's carried details appear only
-   at that decision point ②.
+   at decision point ②.
 
 6. **What the user is confirming.** This closes the restatement. For the current
    contract, opening the PR automatically is the default. Offer two answers in

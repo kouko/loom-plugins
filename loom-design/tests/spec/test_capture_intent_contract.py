@@ -143,7 +143,7 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
     template = _flat((SKILL.parent / "references/confirmation-ready-template.md")
                      .read_text(encoding="utf-8"))
     parts = ("which files are expected to change", "(agent added - confirm)",
-             "<what the user gets", "|Today|", "|Goal|", "|Gap|", "|Cause|", "|Solution|",
+             "<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
              "**Today: ", "**Goal: ", "**Gap: ", "**Cause: ", "**Solution: ", "|Not chosen|",
              "**Effects to decide**", "one-way doors", "**Expected files**", "**What yes authorises.**")
     places = [template.index(part) for part in parts]

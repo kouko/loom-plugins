@@ -26,14 +26,13 @@ Work nobody asked for never enters the scope; mention it in at most one sentence
 A feasibility risk is one line, not a question. Outside the expected files, leave
 out paths and code structure the user does not need.
 
-Say each thing once; omit empty parts. Keep a small change's message under 450
+Say each thing once; omit parts that add nothing. Keep a small change's message under 480
 English words, answers included: drop examples and exclusions first, never
 assumptions.
 
-Fill this skeleton in the user's language (現狀、目標、差距、原因、解決方案). Headings
-state the point ("Goal: one-click export"); add no others before Effects. Keep a
-part only when it adds a fact the table lacks; small changes usually need Goal,
-Solution and one of Gap or Cause.
+Copy this form in the user's language (現狀、目標、差距、原因、解決方案). The table
+always has five rows. Head each detail `Label: point`, never a bare label or
+"Goal: done when"; no other headings before Effects.
 
 Flow: for a decision or loop, explain the complete logic from start to end, every
 branch with its condition and result, as a text flowchart for a loop or 2+ levels
@@ -43,34 +42,34 @@ replaces this.
 ```text
 <what the user gets> <N Effects rows to decide>
 
-|Today|<one or two short sentences>|
-|Goal|…|
-|Gap|…|
-|Cause|…|
-|Solution|…|
+|**Today**|<one or two short sentences>|
+|**Goal**|…|
+|**Gap**|…|
+|**Cause**|…|
+|**Solution**|…|
 
-**Today: <point>**
+**Today: two hours lost**
 <who is affected, how often, workaround>
-**Goal: <point>**
+**Goal: no order missing**
 <numbered, checkable done-when list; exclusions the user may not expect>
-**Gap: <point>**
-<if behaviour changes, one concrete example before and after; several
+**Gap: orders cannot be saved**
+<if behaviour changes, one concrete before/after example; several
 differences: table marking each removed (before), changed (after: was ...) or
 added (after)>
-**Cause: <point>**
-<evidence, or a labelled guess and whether the solution holds if wrong;
+**Cause: only one page read**
+<evidence, or labelled guess and whether the solution holds if wrong;
 assumptions about the user's situation they can judge without reading code, the
 motive check's included, and what happens if wrong; entirely new: why it cannot
 be done today>
-**Solution: <point>**
+**Solution: export button**
 <flow; what the agent added>
 |Not chosen|You would get|Why not|
 <expected whenever another approach changes the user's result; small change: one
 row; at most two>
 
 **Effects to decide**
-<table: consequences the user did not mention, Step 4's one-way doors; each with
-a recommendation>
+<table: consequences the user did not mention, even those you handle, and
+Step 4's one-way doors; each with a recommendation>
 **Expected files**
 <table>
 <Step 4's other items, in order>

@@ -215,9 +215,8 @@ twice, and this is the only stop this station makes. Once required facts are
 settled, send them in the template's order.
 
 1. **The restatement.** Reread `references/confirmation-ready-template.md` now,
-   then fill its skeleton. The only headings between the summary table and
-   Effects are `Today:`, `Goal:`, `Gap:`, `Cause:` and `Solution:`, each with its
-   point; "Done when" is not one.
+   then copy its example's form: five table rows, `Label: point` headings.
+   Its opening count covers the Effects rows, the final yes excluded.
 
 2. **The engineering one-way doors found so far**, in consequence form. A
    product change's doors, class (e) included, wait for decision point ②; if no

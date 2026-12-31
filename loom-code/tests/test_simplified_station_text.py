@@ -126,7 +126,7 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     prose = " ".join(PLAN_CONFIRM.split())
     parts = ("**Earlier decisions.**", "**Expected file list.**", "Proposed outcome holds",
              "(agent added - confirm)", "existing visualization skill", "Compose **one message**",
-             "<what the user gets", "|Today|", "|Goal|", "|Gap|", "|Cause|", "|Solution|",
+             "<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
              "**Today: ", "**Goal: ", "**Gap: ", "**Cause: ", "**Solution: ", "|Not chosen|",
              "**The engineering one-way doors", "**Expected files.**",
              "**The carried details", "**What the user is confirming.**")
