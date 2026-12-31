@@ -1,5 +1,5 @@
 # Correct the wrong skill references — plan
-intent: 2026-12-31-fix-three-wrong-references@7af32a5e
+intent: 2026-12-31-fix-three-wrong-references@2a8070c3
 charter: 1.1
 
 ## Current State Evidence
