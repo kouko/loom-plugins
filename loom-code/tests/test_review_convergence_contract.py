@@ -23,7 +23,8 @@ CONTRACT = " ".join((REVIEW + "\n" + REVIEWER).split())
 
 _BARS_OUTSIDE_VENDOR = re.compile(
     r"\b(?:probes?|runs?|has|supports?) (?:no|nothing)\b"
-    r"|(?:\b(?:cannot|never|not)|n't) (?:\w+ ){0,2}(?:run|probe|use|supported)\b",
+    r"|(?:\b(?:cannot|never|not)|n't) (?:\w+ ){0,2}(?:run|probe|use|supported)\b"
+    r"|\bunavailable\b|\bwithout (?:[\w-]+ ){0,3}(?:vendor|review)",
     re.IGNORECASE,
 )
 
@@ -39,14 +40,17 @@ def test_unusable_vendor_is_reported_and_antigravity_hosts_are_not_barred() -> N
     route = re.search(r"gate: review\.external-dispatch -->.*?\]\((references/[^)]+)\)", ENTRY, re.S)
     assert route
     dispatch = (SKILL / route.group(1)).read_text(encoding="utf-8")
-    policy = (ROOT / "loom-code/skills/write-plan/references/second-vendor.md").read_text(encoding="utf-8")
+    policies = [(ROOT / station / "references/second-vendor.md").read_text(encoding="utf-8")
+                for station in ("loom-code/skills/write-plan", "loom-design/skills/capture-intent")]
 
     for barred in ("An agy host probes no vendor.", "On Antigravity CLI, do not probe other vendors.",
-                   "A fixed CLI cannot run on Antigravity CLI."):
+                   "A fixed CLI cannot run on Antigravity CLI.",
+                   "Outside review is unavailable on Antigravity CLI.",
+                   "On an agy host, continue without a second vendor."):
         assert _antigravity_bars(barred), barred
     assert not _antigravity_bars("Never infer a family from a CLI's name: `agy` runs models from several.")
-    assert _antigravity_bars(policy) == []
-    assert _antigravity_bars(dispatch) == []
+    for text in (*policies, dispatch):
+        assert _antigravity_bars(text) == []
 
     pin = ("report", "the blocker", "selected vendor is unusable")
     sample = "When the selected vendor is unusable or its run fails, report the blocker;"

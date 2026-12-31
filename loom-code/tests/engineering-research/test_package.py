@@ -94,10 +94,20 @@ def _run_security_block(tmp_path, curl_body):
 
 
 def test_security_check_failure_is_visible_and_never_looks_clean(tmp_path):
-    result = _run_security_block(tmp_path, "echo 'curl: (6) no host' >&2; exit 6")
+    # Like curl on an HTTP error: a failure only with -f, explained only with -S.
+    stub = """for arg; do case $arg in --*) ;; -*) flags="$flags$arg";; esac; done
+case $flags in *S*) echo 'curl: (22) error 503' >&2;; esac
+case $flags in *f*) exit 22;; esac
+echo '{"message":"unavailable"}'"""
+    result = _run_security_block(tmp_path, stub)
     assert result.returncode != 0
     assert result.stdout == ""
-    assert "no host" in result.stderr
+    assert "error 503" in result.stderr
+
+    rows = re.findall(r"^\| (.*?) \| (.*) \|$", _discovery_section(5), re.M)
+    for cause in ("unconfirmed name or version", "non-zero exit"):
+        (record,) = [record for outcome, record in rows if cause in outcome]
+        assert record.startswith('"Not checked"'), cause
 
 
 def test_security_check_shows_advisories_for_the_exact_version(tmp_path):

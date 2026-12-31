@@ -84,9 +84,19 @@ grep -rl "<pkg>" ~/my-projects/ 2>/dev/null | head -5
 
 ### 5. Security filter (before keeping)
 
-First confirm the exact name and version in the registry (step 1): OSV also
-returns `{}` for a package or version it does not know. Then query the exact
-version under consideration:
+First confirm the exact name and version in the registry: OSV also returns `{}`
+for a package or version it does not know, even one that is nearly right.
+Confirmed means the registry lists that version under that name, in its own
+spelling:
+
+- PyPI, npm: step 1. Leave out PyPI extras such as `[security]`.
+- crates.io: `curl -fsSI https://static.crates.io/crates/<crate>/<version>/download`
+  succeeds. The crate's web page answers 200 even for a missing version.
+- Go: the module path exactly as in `go.mod`, letter case included, not a
+  package import path. `https://pkg.go.dev/<module>@<version>` opens and is
+  labelled "module"; an import path inside a module is labelled only "package".
+
+Then query the exact version under consideration:
 
 ```bash
 curl -fsS --max-time 30 -d '{"package":{"name":"<pkg>","ecosystem":"PyPI"},"version":"<version>"}' https://api.osv.dev/v1/query
@@ -99,7 +109,7 @@ returns HTTP 400. The output can be long; read each entry's `id` and `summary`.
 |---|---|
 | `vulns` lists advisories | Stop point: DROP unless the project's risk tolerance explicitly accepts it (record why) |
 | Exactly `{}`, for a confirmed name and version | No known advisory |
-| Anything else: non-zero exit, `curl` missing, or other output such as only `next_page_token` | "Not checked", with the reason; never "no known advisory" |
+| Anything else: `{}` for an unconfirmed name or version, non-zero exit, `curl` missing, or other output such as only `next_page_token` | "Not checked", with the reason; never "no known advisory" |
 
 ### 6. License filter
 

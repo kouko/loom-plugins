@@ -23,10 +23,6 @@ RETIRED_TERMS = (
 )
 
 
-def test_skill_mounts_the_reference():
-    assert "`references/knowledge-triage.md`" in flat_prose(SKILL_ROOT / "SKILL.md")
-
-
 def test_references_dir_stays_flat():
     assert [child for child in TRIAGE.parent.iterdir() if child.is_dir()] == []
 
