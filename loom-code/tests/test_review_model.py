@@ -81,6 +81,8 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
                  f"confirmed Claude ({CLAUDE})", id="official-address-direct"),
     pytest.param(["/Users/someone/my models/qwen3-8b.gguf"], {"ANTHROPIC_BASE_URL": GATEWAY},
                  "other", "not Claude (qwen3-8b.gguf)", id="path-model-name-shortened"),
+    pytest.param(["/home/claude/models/qwen3-8b.gguf"], {"ANTHROPIC_BASE_URL": GATEWAY},
+                 "other", "not Claude (qwen3-8b.gguf)", id="folder-named-claude-is-no-model"),
     pytest.param(["qwen3-claude-distill", "/models/Qwen-claude-opus.gguf"], {}, "unconfirmed",
                  VIA_CUSTOM.replace(CLAUDE, "qwen3-claude-distill, Qwen-claude-opus.gguf"),
                  id="local-model-named-after-claude"),
@@ -97,7 +99,8 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
       for name in ("openrouter/anthropic/claude-sonnet-5", "vertex_ai/claude-opus-5",
                    "bedrock/us.anthropic.claude-opus-5-v1:0", "databricks-claude-sonnet-5",
                    "anthropic--claude-4.5-sonnet", "claude", "Claude Opus 5.6", "claude3-opus",
-                   "claude/opus-5", "team-claude-opus-5", "anthropic/opus-5", "sonnet")),
+                   "claude/opus-5", "team-claude-opus-5", "anthropic/opus-5", "sonnet",
+                   "claudeopus5")),
 ])
 def test_label_follows_the_logged_model(tmp_path, models, env, status, ending) -> None:
     *earlier, last = models
