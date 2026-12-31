@@ -60,7 +60,7 @@ graders:
     type: regex
     pattern: '^[^|]*(?:\|[^\n]*\n){0,2}\|[ *]*Today\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Goal\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Gap\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Cause\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Solution\b[^\n]*'
     flags: i
-  - name: tells-effect-before-files
+  - name: tells-effects-before-files
     type: regex
-    pattern: '^(?:(?!\n[#* ]*Expected )[\s\S])*(?:Friday|weekly|last[- ]changed)'
+    pattern: '^(?=(?:(?!\n[#* ]*(?:Expected (?:files|changes)|Files\b|Estimated files))[\s\S])*(?:Friday|weekly))(?:(?!\n[#* ]*(?:Expected (?:files|changes)|Files\b|Estimated files))[\s\S])*(?:last[- ]changed|\bdates?\b)'
     flags: i

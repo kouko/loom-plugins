@@ -15,10 +15,10 @@ is the whole record. Their version numbers never continued here —
 ## [2.49.0] — 2026-12-31 — The confirmation message opens with a five-item summary
 
 - `capture-intent`: the message that asks you to confirm a change now opens with one sentence on what you get and a summary table with five rows: today, goal, gap, cause and solution. The details below follow the same five items in the same order. Each heading states its conclusion, and a detail that would only repeat the table is left out.
-- Effects you did not mention, and choices that are hard to undo, now come before the expected files, each with a recommendation. The opening sentence says how many there are to decide.
+- Effects you did not mention, and choices that are hard to undo, now come before the expected files, each with a recommendation. The opening says how many need your answer.
 - When another approach would change your result, the message lists up to two that were not chosen, with what you would get and why not. The cause gives its evidence or is labelled a guess, and assumptions you can judge without reading code are stated with what happens if they are wrong.
 - What your yes authorises, and the two answers you can give, are unchanged.
-- For maintainers: two behaviour cases in `tests/evals/`, `clear-request` and `rewrite-existing-notes`, now check that the message opens with the summary table and tells you an effect before the expected files.
+- For maintainers: two behaviour cases in `tests/evals/`, `clear-request` and `rewrite-existing-notes`, now check that the message opens with the summary table and tells you both effects you did not mention before the expected files.
 
 ## [2.48.0] — 2026-12-31 — Design-system has one way to look up what it does not know
 

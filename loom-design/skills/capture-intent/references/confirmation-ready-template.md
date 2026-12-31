@@ -27,12 +27,12 @@ A feasibility risk is one line, not a question. Outside the expected files, leav
 out paths and code structure the user does not need.
 
 Say each thing once; omit parts that add nothing. Keep a small change's message
-under 420 English words, answers included: drop examples and exclusions first, never
-assumptions or applicable Not chosen rows.
+under 420 English words, answers included: drop only examples and exclusions;
+otherwise run over.
 
-Copy this form in the user's language (現狀、目標、差距、原因、解決方案). The table
-always has five rows. Head each detail `Label: point`, the part's conclusion, never
-a bare label; no other headings before Effects.
+Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
+The table always has five rows. Head each detail `Label: point`, the part's
+conclusion, never a bare label; no other headings before Effects.
 
 Flow: for a decision or loop, explain the complete logic from start to end, every
 branch with its condition and result, as a text flowchart for a loop or 2+ levels
@@ -40,7 +40,7 @@ branch with its condition and result, as a text flowchart for a loop or 2+ level
 replaces this.
 
 ```text
-<what the user gets> <N Effects rows to decide>
+<what the user gets> <N Effects rows needing an answer>
 
 |**Today**|<1-2 short sentences>|
 |**Goal**|…|
