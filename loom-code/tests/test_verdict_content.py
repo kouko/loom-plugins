@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from loom_checker.reviewers import outside_composition_problems
 from test_selection_finalize import CHANGE
 from test_selection_finalize import CHECKER
 from test_review_model import CLAUDE, GATEWAY, SESSION, VIA_CUSTOM, _log, _text
@@ -399,6 +400,21 @@ def test_outside_review_needs_an_incumbent_from_another_observed_family(
 def test_reviewer_id_with_a_path_is_refused(tmp_path: Path) -> None:
     repo = make_narrow_repo(tmp_path)
     refused(repo, run(repo, tmp_path, [verdict(repo, "/home/alice/reviewer")]), "short name")
+
+
+def test_finalize_codex_agent_path_as_reviewer_id_accepts(tmp_path: Path) -> None:
+    """Codex names its agents by task path; `/root` there is no folder."""
+    repo = make_narrow_repo(tmp_path)
+    result = run(repo, tmp_path, [verdict(repo, "/root/review_code")])
+    assert result.returncode == 0, result.stderr
+
+
+def test_outside_composition_gateway_named_incumbent_of_same_family_refused() -> None:
+    """A gateway prefix must not turn the outside vendor's model into another vendor's."""
+    seen = {"status": "other", "names": ["openrouter/openai/gpt-5.2"], "reason": None}
+    rows = [{"vendor": "local", "lens": "code", "model_check": seen},
+            {"vendor": "openai", "lens": "code"}]
+    assert "same vendor" in str(outside_composition_problems(rows, "openai"))
 
 
 def test_committed_attestation_without_scores_stays_valid(tmp_path: Path) -> None:

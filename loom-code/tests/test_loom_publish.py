@@ -1617,6 +1617,22 @@ def test_recorded_reviewer_model_must_be_shown_unchanged(
         assert calls.calls == []
 
 
+def test_open_pr_false_model_line_outside_verification_refused(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    """A false line left in another section contradicts the recorded one."""
+    row = {"reviewer": "r1", "vendor": "anthropic", "model": "claude-opus-5-6",
+           "model_check": {"status": "other", "names": ["qwen3-coder"], "reason": None}}
+    body = disclosed_body(["Verification status: valid", TRUE_MODEL])
+    context = CONTEXT_CONTENT["Context"]
+    assert body.count(context) == 1
+    rc, err, calls = attested_publication(
+        tmp_path, monkeypatch, [], body.replace(context, f"{context}\n\n{FALSE_MODEL}"),
+        verdicts=[row])
+    assert rc == 1, err
+    assert calls.calls == []
+
+
 def test_open_pr_user_text_never_says_publish():
     import ast
     import hashlib

@@ -87,7 +87,8 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
     *(pytest.param([name], {"ANTHROPIC_BASE_URL": GATEWAY}, "unconfirmed",
                    VIA_CUSTOM.replace(CLAUDE, name), id=f"gateway-claude-{name.split('claude')[0]}")
       for name in ("openrouter/anthropic/claude-sonnet-5", "vertex_ai/claude-opus-5",
-                   "bedrock/us.anthropic.claude-opus-5-v1:0", "databricks-claude-sonnet-5")),
+                   "bedrock/us.anthropic.claude-opus-5-v1:0", "databricks-claude-sonnet-5",
+                   "anthropic--claude-4.5-sonnet")),
 ])
 def test_label_follows_the_logged_model(tmp_path, models, env, status, ending) -> None:
     *earlier, last = models
@@ -98,6 +99,13 @@ def test_label_follows_the_logged_model(tmp_path, models, env, status, ending) -
 
     assert seen["status"] == status
     assert line == f"Reviewer model: reviewer A — {ending}"
+
+
+def test_label_hidden_claude_name_is_not_called_another_model(tmp_path) -> None:
+    """Hiding the address of a Claude name must not turn it into "not Claude"."""
+    _log(tmp_path, "a1", _text("https://gw.example.net/claude-opus-5"))
+    seen, line = _label(tmp_path, ANTHROPIC_BASE_URL=GATEWAY)
+    assert seen["status"] == "unconfirmed", line
 
 
 def test_no_log_unconfirmed(tmp_path) -> None:
@@ -148,9 +156,18 @@ def test_one_log_backs_one_reviewer_per_lens(tmp_path) -> None:
         {**other, "model_check": {"status": "unconfirmed", "names": [CLAUDE], "reason": "shared-log"}})
 
 
+def test_one_log_two_reviewers_of_different_lenses_not_both_confirmed(tmp_path) -> None:
+    """One agent's log holds a design and a code verdict; two reviewers claim them."""
+    _log(tmp_path, "a1", _text(CLAUDE), _text(CLAUDE, REPLY.replace('"design"', "code")))
+    env = {"HOME": str(tmp_path), "CLAUDE_CODE_SESSION_ID": SESSION}
+    rows = [VERDICT, {**VERDICT, "reviewer": "reviewer B", "lens": "code"}]
+    assert [observe_model(row, env, rows)["status"] for row in rows] != ["confirmed"] * 2
+
+
 @pytest.mark.parametrize("name", [
     "users/alice", "models%2Fhome%2Falice", "alices-mac.local", "2001:db8:0:1:2:3:4:5",
     "sk-ant-0123", "qwen3?api_key=abc", "token=abc",
+    "ghp_abc123", "llm.corp.example",
 ])
 def test_private_looking_name_is_hidden_whole(tmp_path, name: str) -> None:
     _log(tmp_path, "a1", _text(name))
