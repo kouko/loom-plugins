@@ -1,7 +1,7 @@
 # Decision point ①: restate and confirm
 
 Relative paths use this file's directory; step numbers are `../SKILL.md`'s.
-Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`; on any other host substitute
+Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`; on other hosts substitute
 `<loom-code>`, the directory three levels above this file.
 
 `kind: product` changes what a user reads, types, or sees happen;
@@ -15,7 +15,7 @@ as `{decision_point, text, type}` with `type` one of `what` / `behaviour` /
 or reacts, and only what the user stated or answered with an explicit yes.
 A proposal left unanswered, deferred, or answered about something else is
 dropped; so are background or usage remarks. Quote the
-user's words, or the proposal they said yes to, adding nothing. It never
+user's words, or the proposal they accepted, adding nothing. It never
 enters the intent file.
 
 **Earlier decisions.** Look them up for the parts the request names, per step
@@ -49,8 +49,8 @@ When one Acceptance line covers many items of the same kind, it
 says what a program checks on every item and, for judgement a program cannot
 make, how many items are sampled. Choose the number per change.
 Never sample when the line
-concerns money, deleting or rewriting existing data, or permissions. A line that
-states no sample is checked in full.
+concerns money, deleting or rewriting existing data, or permissions. A line
+stating no sample is checked in full.
 Problem, Constraints, Value case and Out of scope follow `intent.md`; Open
 questions contains only unresolved outcome or scope choices.
 Acceptance never requires the full test suite or CI to pass: that result may not
@@ -83,7 +83,8 @@ the intent must remain `open`.
 **Before sending, check every question is one of these:**
 what do you want (the restatement); what will you see (visible behaviour, product
 only, at ②); did it work (acceptance, at ③); the
-consequence form for an unresolved user outcome or authorization.
+consequence form for an unresolved user outcome or authorization. Decide anything
+else yourself.
 
 Compose **one message**. Everything below goes in it, in order; never stop twice.
 
@@ -116,7 +117,7 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
    principles interview, if step 2 demanded it.
 
 5. **The carried details, `kind: engineering` only.** Show those not already in
-   the message as a table, confirmed by the same yes.
+   the message as a table, confirmed by the same yes; keep the list complete.
    A product change's appear only at ②.
 
 6. **What the user is confirming.** This closes the restatement. For the current
@@ -150,8 +151,7 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
    closing-review's `review.bounded-episode` owns episode/task continuity.
 2. Commit it on the change branch, branching first per SKILL.md's
    **Branch before the first commit** rule. The message is `docs(loom): intent <change-id> confirmed`,
-   and its body **must contain the `needs-design:` line verbatim**, which
-   the checker compares.
+   and its body **must contain the `needs-design:` line verbatim**.
 3. Verify: `"${CLAUDE_PLUGIN_ROOT}/scripts/loom-python" --repair intent docs/loom/intent/<change-id>.md`
    Fix what it names and re-run until it exits 0.
 
