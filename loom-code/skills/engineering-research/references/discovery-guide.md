@@ -84,21 +84,22 @@ grep -rl "<pkg>" ~/my-projects/ 2>/dev/null | head -5
 
 ### 5. Security filter (before keeping)
 
+First confirm the exact name and version in the registry (step 1): OSV also
+returns `{}` for a package or version it does not know. Then query the exact
+version under consideration:
+
 ```bash
-# pip-audit must be installed separately: python3 -m pip install pip-audit
-pip-audit --format json <pkg> 2>/dev/null | head -c 2000
-
-# OSV scanner (optional): https://github.com/google/osv-scanner
-osv-scanner --pkg <pkg> 2>/dev/null || true
-
-# CLI-free alternative — OSV API:
-curl -s -X POST https://api.osv.dev/v1/query \
-  -H 'Content-Type: application/json' \
-  -d '{"package":{"name":"<pkg>","ecosystem":"PyPI"}}' | head -c 2000
+curl -fsS --max-time 30 -d '{"package":{"name":"<pkg>","ecosystem":"PyPI"},"version":"<version>"}' https://api.osv.dev/v1/query
 ```
 
-Stop point: a known CVE/HIGH advisory → DROP unless the project's risk
-tolerance explicitly accepts it (record why).
+Ecosystem names are exact: `PyPI`, `npm`, `crates.io`, `Go`. A misspelt one
+returns HTTP 400. The output can be long; read each entry's `id` and `summary`.
+
+| Result | Record |
+|---|---|
+| `vulns` lists advisories | Stop point: DROP unless the project's risk tolerance explicitly accepts it (record why) |
+| Exactly `{}`, for a confirmed name and version | No known advisory |
+| Anything else: non-zero exit, `curl` missing, or other output such as only `next_page_token` | "Not checked", with the reason; never "no known advisory" |
 
 ### 6. License filter
 
@@ -129,8 +130,9 @@ gh api user/starred --paginate --jq '.[] |
   {name: .full_name, desc: (.description // ""), lang: (.language // ""),
    stars: .stargazers_count, updated: .updated_at}'
 
-# Reference implementation: read the starred repo's files / dependency manifests
-gh repo view <owner>/<repo> --json files,description,primaryLanguage
+# Reference implementation: list the starred repo's top-level files, then read one
+gh api repos/<owner>/<repo>/contents --jq '.[].path'
+gh api repos/<owner>/<repo>/contents/<path> -H 'Accept: application/vnd.github.raw'
 ```
 
 Also inspect a starred repo's `requirements.txt` / `package.json` /
@@ -189,7 +191,7 @@ running this guide on 2026-11-25.
 | PyPI keyword search (browser) | search page is JS-rendered; curl returns no result rows — browser-only | — |
 | `python3 -m pip index versions regex` | `regex` 2026.11.23, installable | — |
 | License check (PyPI API `license_expression`) | `regex` = Apache-2.0 AND CNRI-Python (permissive, allowed) | — |
-| OSV API query for `regex` | `{}` — no known advisories | — |
+| OSV API query for `regex` 2026.11.23 | `{}` — no known advisory | — |
 | GitHub repo search `regex-trie` | `alexeld/regex-trie`, 57 stars, updated 2025-03-13; `pip index versions regex-trie` → not on PyPI | **DROP** (too small, not on registry) |
 | Stdlib `re` | no dependency, no advisory | **KEEP** |
 | Starred repos filter (null-safe jq) | no starred repo implements substring search specifically; the filter pattern ran clean | — |

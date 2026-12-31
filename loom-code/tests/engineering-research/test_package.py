@@ -1,8 +1,10 @@
 # concern: source-policy guidance can become unreachable or nonportable when bundled references drift.
 """Portable package invariants, not proof of research-agent behavior."""
 
+import os
 from pathlib import Path
 import re
+import subprocess
 
 import yaml
 
@@ -72,3 +74,42 @@ def test_code_stations_delegate_research_to_their_bundled_skill():
         text = (root / "loom-code/skills" / station / owner).read_text()
         calls = set(re.findall(r"`(loom-[\w-]+:engineering-research)`", text))
         assert calls == {"loom-code:engineering-research"}, station
+
+
+def _discovery_section(number):
+    text = (PACKAGE / "references/discovery-guide.md").read_text()
+    return re.search(rf"^### {number}\. .*?(?=^##)", text, re.M | re.S).group()
+
+
+def _run_security_block(tmp_path, curl_body):
+    curl = tmp_path / "curl"
+    curl.write_text(f"#!/bin/sh\n{curl_body}\n")
+    curl.chmod(0o755)
+    (block,) = re.findall(r"```bash\n(.*?)```", _discovery_section(5), re.S)
+    block = block.replace("<pkg>", "jinja2").replace("<version>", "2.4.1")
+    env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"}
+    return subprocess.run(
+        ["bash", "-c", block], env=env, capture_output=True, text=True, timeout=30
+    )
+
+
+def test_security_check_failure_is_visible_and_never_looks_clean(tmp_path):
+    result = _run_security_block(tmp_path, "echo 'curl: (6) no host' >&2; exit 6")
+    assert result.returncode != 0
+    assert result.stdout == ""
+    assert "no host" in result.stderr
+
+
+def test_security_check_shows_advisories_for_the_exact_version(tmp_path):
+    advisory = '{"vulns":[{"id":"GHSA-test","summary":"escape"}]}'
+    # The stub answers clean unless the request names the version, as OSV would.
+    result = _run_security_block(
+        tmp_path,
+        f"""case "$*" in *'"version":"2.4.1"'*) echo '{advisory}';; *) echo '{{}}';; esac""",
+    )
+    assert result.returncode == 0
+    assert result.stdout.strip() == advisory
+
+
+def test_starred_repo_read_does_not_request_the_nonexistent_files_field():
+    assert not re.search(r"--json[ =]\S*\bfiles\b", _discovery_section(7))
