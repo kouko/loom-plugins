@@ -1,0 +1,157 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-30-trial-write-plan-principles",
+  "content_digest": "5f71ed15244a1a45c0181cfa44cb2a2e8fec053b",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "cc142a7411d01747731b4a92c05f9442bb4ecc74",
+        "ran_at": "2026-12-31T02:58:21.907357+00:00",
+        "content_digest": "5f71ed15244a1a45c0181cfa44cb2a2e8fec053b"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Only two wording errors in the record; documentation errors get no test."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "reviewer-numbers",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "docs",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
+      "review_target_sha": "486b01e7aae9e86bb3034daa9c325561a28af640",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — every figure derivable from the committed data still matches; statements that rest on the uncommitted plans, transcripts and judge instructions could not be checked (see notes)",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    },
+    {
+      "reviewer": "reviewer-record",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "docs",
+      "verdict": "PASS",
+      "reviewed_sha": "8eca737a2f98beb3b0779f90b31d3f46db87b076",
+      "review_target_sha": "486b01e7aae9e86bb3034daa9c325561a28af640",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": []
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "a6bf2c4cf70db417f935bd782d5fdcaae2c6fab3",
+  "tested_commit": "cc142a7411d01747731b4a92c05f9442bb4ecc74",
+  "reviewed_commit": "486b01e7aae9e86bb3034daa9c325561a28af640",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ],
+  "trunk_sync": {
+    "content_digest": "7457f65973eaa2c7fe0cd38aea4bd17a79444ba3",
+    "execution": {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "c0b68debec718cbee5fafc2de04a7012759b3b34",
+        "ran_at": "2026-12-31T03:59:45.928666+00:00",
+        "content_digest": "7457f65973eaa2c7fe0cd38aea4bd17a79444ba3"
+      }
+    },
+    "check": {
+      "agent": "sync-tester",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "checked_commit": "c0b68debec718cbee5fafc2de04a7012759b3b34",
+      "verdict": "PASS",
+      "summary": "I found no contradiction between the two sides; there is one nit, already in this change alone. Against the trunk this change only adds files under docs/loom; its intent and records are the same as at the reviewed commit, except for attestation.json. I read its intent, plan, report, both rule maps, trial record, protocols, test evidence and the five version-y texts. From the trunk I read the old and new text of the second-vendor files, dispatch-profile and station-summary, plus its rules.md, intent, plan, report, hook line and loom-code test changes. RULE MAPS: of the ten shortened files, the maps name only two as carriers. `second-vendor.md` (authorization and record rules, absent settings) still holds these: add the line without asking when absent, no outside review without the user's choice, keep authorization out of the intent. `dispatch-profile.md` (routing before the spec review) keeps its rules, and the reviewer, lens and commit details stay in `self-written-spec.md`. The maps also mention reading the station summary and the host tool guides, and version-y points to those files; all still exist and serve that use. No row relies on the removed checker or checkpoint columns. The row that drops the engineering-research rule relies on the session guidance, which still names it after the trunk's hook edit. In the other direction, the places the trunk's rules.md cites in the write-plan SKILL.md and self-written-spec.md still hold, because this change adopts nothing. WORD COUNT: this change's report, plan and intent give 10,932 words; the combined tree now has 9,731. I do not count this as a contradiction: the figures belong to 6989f1d7 or the tested commit, and the intent names the other change that shortens ten files. With version-y in place the combined tree has 7,539 words, 22.5% fewer, so the 20% point would still be met. TESTS, in clean clones: 81 selected write-plan, second-vendor, dispatch and ship tests pass on the combined tree. With version-y put in place, 1,010 pass and 3 fail; two are the ones the map lists, the third is the nit. The attestation records no adversarial program to run. I did not run the complete suite. I skipped, was refused and ran no action needing the user's approval.",
+      "findings": [
+        {
+          "severity": "nit",
+          "anchor": "docs/loom/2026-12-30-trial-write-plan-principles/evidence/comparison/rule-map.md, 'Existing tests'; also evidence/rule-map.md, 'Existing tests'",
+          "text": "The record says two tests need an edit if version y is adopted, but a third also fails: test_code_stations_delegate_research_to_their_bundled_skill in loom-code/tests/engineering-research/test_package.py requires write-plan's SKILL.md to name loom-code:engineering-research, which y drops. It also fails at the reviewed commit 486b01e7 with y in place, and the test predates 6989f1d7, so the trunk update did not cause it. The pilot map's 'No test has to be moved, changed or dropped' has the same gap, because principles.md does not name that skill either. No effect today, since y was not adopted.",
+          "fix": "If the principles text is taken up again, list this third test in both maps, or keep the engineering-research sentence. Nothing is needed for this merge."
+        }
+      ],
+      "acceptance": [
+        {
+          "acceptance": 1,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 2,
+          "status": "unaffected"
+        },
+        {
+          "acceptance": 3,
+          "status": "works"
+        },
+        {
+          "acceptance": 4,
+          "status": "works"
+        },
+        {
+          "acceptance": 5,
+          "status": "works"
+        },
+        {
+          "acceptance": 6,
+          "status": "works"
+        },
+        {
+          "acceptance": 7,
+          "status": "unaffected"
+        }
+      ]
+    }
+  }
+}
