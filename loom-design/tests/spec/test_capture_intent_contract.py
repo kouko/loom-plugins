@@ -145,7 +145,7 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
     parts = ("which files are expected to change", "(agent added - confirm)",
              "<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
              "**Today: ", "**Goal: ", "**Gap: ", "**Cause: ", "**Solution: ", "|Not chosen|",
-             "**Effects to decide**", "one-way doors", "**Expected files**", "**What yes authorises.**")
+             "**Effects you did not mention**", "one-way doors", "**Expected files**", "**What yes authorises.**")
     places = [template.index(part) for part in parts]
     assert places == sorted(places)
     message = _section(_text(), STEP_4).split("Compose **one message**", 1)[1]

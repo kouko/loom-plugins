@@ -137,7 +137,8 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
              "**The carried details", "**What the user is confirming.**")
     form = ("<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
             "**Today: ", "**Goal: ", "**Gap: ", "**Cause: ", "**Solution: ", "|Not chosen|",
-            "**Effects to decide**", "one-way doors", "**Expected files**", "<remaining items, in order>")
+            "**Effects you did not mention**", "one-way doors", "**Expected files**",
+            "<remaining items, in order>")
     for text, wanted in ((prose, parts), (message, form)):
         places = [text.index(part) for part in wanted]
         assert places == sorted(places)

@@ -5,7 +5,7 @@ small change's message under 420 English words, answers included: drop only
 examples; otherwise run over.
 
 Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
-The table always has five rows. Head each detail `Label: conclusion`;
+Head each detail `Label: conclusion`;
 no other headings before Effects.
 
 Flow: for a decision or loop, explain the complete logic from start to end, every
@@ -14,7 +14,7 @@ branch with its condition and result, as a text flowchart for a loop or 2+ level
 replaces this.
 
 ```text
-<what the user gets> **<N> effects below need your answer.** <omit the count if none>
+<what the user gets> **<N> effects you did not mention are below; <M> need your answer.** <omit if none>
 
 |**Today**|<1-2 short sentences>|
 |**Goal**|<what will be true, with the user's own numbers and limits>|
@@ -25,8 +25,8 @@ replaces this.
 **Today: two hours lost**
 <only what the table lacks: who, how often, workaround; otherwise omit Today>
 **Goal: no order missing**
-Done when: <numbered, checkable list of what the user asked for; unexpected
-exclusions>
+Done when: <numbered, checkable list of what the user asked for, nothing you added;
+unexpected exclusions>
 **Gap: orders cannot be saved**
 <omit unless it adds to the table: one concrete before/after example; several
 differences: table marking each removed, changed or added>
@@ -40,17 +40,19 @@ wrong; new: why impossible today>
 <expected whenever another approach changes the user's result; one row, at most
 two>
 
-**Effects to decide**
-<table: consequences the user did not mention, and one-way doors; each with a
-recommendation. Anything you added to handle one is that row's recommendation,
-marked (agent added - confirm), never a Done-when item>
+**Effects you did not mention**
+<table |Effect|Recommendation|: one row for everything that will break, stop,
+change or be asked of the user, found in the repository, even when nothing needs
+deciding; one-way doors too. What you add to handle it is the recommendation,
+marked (agent added - confirm)>
 **Expected files**
 <table>
 <remaining items, in order>
 ```
 
 Before sending, compare the draft with this form: opening count, five rows,
-conclusion headings, one Effects row per consequence, files table.
+conclusion headings, one Effects row per consequence, none only under
+Done when, files table.
 
 Expected files: list the files expected to be added, modified and deleted, each
 with its purpose and change. Label it an estimate from the repository's current

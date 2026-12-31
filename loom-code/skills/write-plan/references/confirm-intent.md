@@ -19,8 +19,7 @@ user's words, or the proposal they said yes to, adding nothing. It never
 enters the intent file.
 
 **Earlier decisions.** Look them up for the parts the request names, per step
-5's **Forks you decided yourself**; a question about replacing one can join
-the message.
+5's **Forks you decided yourself**.
 
 **Expected file list.** Before writing the intent, make it per
 `confirmation-message.md`.
@@ -42,7 +41,7 @@ Visible effects with an unknown surface and no spec require
 `needs-design: yes` with a surface-neutral reason; internal files alone do not.
 Proposed outcome holds the wanted capability, how the
 result behaves, every branch with its condition, result and reason (a Mermaid
-`flowchart` for a loop or two or more levels of decision), and the expected
+`flowchart` for a loop or 2+ levels of decision), and the expected
 file list, and the author pass keeps all of these;
 Acceptance holds each observable delivery outcome, not value, complete
 scenarios, UI placement, state transitions, test steps, or implementation.
@@ -85,9 +84,6 @@ the intent must remain `open`.
 what do you want (the restatement); what will you see (visible behaviour, product
 only, at ②); did it work (acceptance, at ③); the
 consequence form for an unresolved user outcome or authorization.
-
-Decide any other question yourself by repository precedent, recording why as
-`agent-decided`.
 
 Compose **one message**. Everything below goes in it, in order; never stop twice.
 
