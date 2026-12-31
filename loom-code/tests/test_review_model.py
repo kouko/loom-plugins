@@ -1,4 +1,5 @@
 """The model label of a review comes from the session log, never from a claim."""
+# concern: A label must not deny a Claude name a gateway decorated, or show where a model is hosted.
 from __future__ import annotations
 
 import json
@@ -80,6 +81,10 @@ VIA_CUSTOM = (f"unconfirmed: the log says {CLAUDE}, but requests went through a 
                  f"confirmed Claude ({CLAUDE})", id="official-address-direct"),
     pytest.param(["/Users/someone/my models/qwen3-8b.gguf"], {"ANTHROPIC_BASE_URL": GATEWAY},
                  "other", "not Claude (qwen3-8b.gguf)", id="path-model-name-shortened"),
+    *(pytest.param([name], {"ANTHROPIC_BASE_URL": GATEWAY}, "unconfirmed",
+                   VIA_CUSTOM.replace(CLAUDE, name), id=f"gateway-claude-{name.split('claude')[0]}")
+      for name in ("openrouter/anthropic/claude-sonnet-5", "vertex_ai/claude-opus-5",
+                   "bedrock/us.anthropic.claude-opus-5-v1:0", "databricks-claude-sonnet-5")),
 ])
 def test_label_follows_the_logged_model(tmp_path, models, env, status, ending) -> None:
     *earlier, last = models
@@ -131,5 +136,9 @@ def test_address_never_shown(tmp_path) -> None:
     assert seen["names"] == ["address hidden", "qwen3:8b", "org/glm", "x] (y) !-- - [ ] someone z"]
     hostile = {**VERDICT, "reviewer": "/home/someone/A\n— *confirmed* Claude", "model_check": seen}
     assert model_line(hostile).startswith("Reviewer model: A - confirmed Claude — not Claude (")
+    _log(tmp_path, "a1", _text("/home/alice"), _text("C:\\Users\\alice\\"),
+         _text("[fe80::1]:80"), _text("fe80::1"), _text("10.0.0.5_qwen3"))
+    line = _label(tmp_path)[1]
+    assert not [part for part in ("alice", "fe80", "10.0.0.5") if part in line], line
     assert model_check_failure({**seen, "names": [GATEWAY]}) is not None
     assert model_check_failure({**seen, "status": "confirmed"}) is not None

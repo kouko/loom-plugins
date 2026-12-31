@@ -339,6 +339,35 @@ def test_false_claude_claim_is_corrected_from_the_log(tmp_path: Path, monkeypatc
     assert validate(repo, written(repo)) == []
 
 
+@pytest.mark.parametrize("logged, claims, stale, forbidden", [
+    (CLAUDE, {"ann": CLAUDE, "codex": "gpt-5"}, "", "codex — confirmed Claude"),
+    ("qwen3", {"ann": CLAUDE}, f"Reviewer model: ann — confirmed Claude ({CLAUDE})",
+     "confirmed Claude"),
+    ("qwen3", {"ann": f"{GATEWAY}/qwen3"}, "", "gw.example.net"),
+], ids=["one-log-backs-one-review", "stale-label-beside-the-true-one", "address-in-claimed-model"])
+def test_finalize_review_misleading_or_private_label_input_is_not_recorded(
+    tmp_path: Path, monkeypatch, logged: str, claims: dict, stale: str, forbidden: str,
+) -> None:
+    """The session has one log, that of `ann`; the other reviewers left none."""
+    repo = make_reported_repo(tmp_path)
+    rows = [verdict(repo, name, model=model) for name, model in claims.items()]
+    log_review(tmp_path, monkeypatch, rows[0], logged)
+    result = "confirmed Claude" if logged == CLAUDE else "not Claude"
+    report = repo / f"docs/loom/{CHANGE}/acceptance-test-report.md"
+    report.write_text("\n\n".join(
+        [f"Reviewer model: {name} — {result} ({logged})" for name in claims] +
+        [stale, report.read_text(encoding="utf-8")]), encoding="utf-8")
+    commit_all(repo, "copy the labels")
+
+    outcome = run(repo, tmp_path, rows)
+
+    if outcome.returncode:
+        assert "BLOCK finalize.verdicts" in outcome.stderr
+        return
+    recorded = report.read_text(encoding="utf-8") + json.dumps(written(repo))
+    assert forbidden not in recorded
+
+
 @pytest.mark.parametrize("model, address, label", [
     ("qwen3-coder", "", "not Claude (qwen3-coder)"),
     (CLAUDE, GATEWAY, VIA_CUSTOM),
