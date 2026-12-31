@@ -146,3 +146,41 @@ Real Claude Code runs loaded the 3.150.0 plugin with its 10 skills. `test_review
 - 8: carried over — no checker file changed.
 - 9: carried over — no checker file changed; the one record that the merge added gives the same result with the
   version before the change and with this one.
+
+## Re-run on 2026-12-31, at 3c0f5d698f909eb80a27793f1a9be48fc5894d68
+
+Since the last re-run, `review_model.py` changed in how it names a model's vendor, matches logs to reviewers and words
+a missing log; the checker's help and the finalization guides changed too, and main added documentation records only.
+The publishing, counting and record-checking programs did not change. Real Claude Code runs loaded the plugin from the
+updated clean copy, in new throwaway repositories. `test_review_model.py`, `test_review_convergence_contract.py`,
+`test_loom_publish.py` and `test_verdict_content.py`: 240 passed.
+
+- 1: re-tested — `Qwen-local-test` with Anthropic claimed: `not Claude (Qwen-local-test)` in the report, the record and
+  the published body. With `qwen3-claude-distill`: `unconfirmed: the log says qwen3-claude-distill, but requests went
+  through a custom connection, ...`, so the real name still shows.
+- 2: re-tested — a new real run directly on Anthropic: `confirmed Claude (claude-haiku-5-5)`.
+- 3: re-tested — the fake service returned `claude-opus-5-6`, then `Claude Opus 5.6`: both `unconfirmed: the log says
+  <name>, but requests went through a custom connection, which can change the model without changing the name`.
+  I also read 22 single names with a program, each directly and through a gateway. Only `claude-opus-5-6` on a direct
+  connection was confirmed. `ClaudeOpus5`, `claudeopus-5`, `opus-5-6`, `sonnet`, `anthropic/sonnet-5`,
+  `claude-distill.gguf` and `claude-7b-q4.safetensors` were unconfirmed. `/home/x/claude/qwen3-8b.gguf` was not
+  Claude, shown as `qwen3-8b.gguf`.
+- 4: re-tested for no log, Codex CLI and OpenCode, still not verified — all three: `unconfirmed: no execution log that
+  matches this review was found; reported as <claimed vendor and model>, not checked`. Antigravity CLI was not installed
+  or run.
+- 5: re-tested — in the fake-service, Codex and OpenCode runs, missing and changed lines: exit 1 from the stand-in (0
+  outside calls) and from the real command; the right line opened the stand-in PR.
+- 6: re-tested — `reviewer-count` equal before and after the change, 1 and 1 for the narrow cases and 2 and 2 for the
+  code change. The code change was refused with one reviewer and finalized with two whose reviews had the same content:
+  `code-reviewer (a1b2c3) — not Claude (Qwen-local-test)` and `code-reviewer (d4e5f6) — confirmed Claude
+  (claude-opus-5-6)` (synthetic logs). Two reviewers with one log were both `unconfirmed: fewer execution logs ... than
+  reviews fit`, and still finalized. An extra review added after a finished one: the second `finalize-review` asked for
+  both lines and then passed.
+- 7: re-tested — new runs that reuse the repository and the real outside Claude review of the first run: an incumbent
+  really run by Claude was refused with `both opinions come from the same vendor` and no record; the local-model and
+  the custom-connection incumbents finalized.
+- 8: re-tested, because the name cleaning changed — the same 12 made-up names, connection address and claims: 0 hits for
+  every user, password, key, address, port and home folder; only the bare computer name `gpu-box` shows. Under
+  `strace`, all 8 opens in the session folder were read-only, and its files were unchanged.
+- 9: carried over — the changed program acts only on records that hold a model field, and none of the 283 does. A new
+  record written by the version before the change was also accepted by this version, and its stand-in PR opened.
