@@ -1,8 +1,8 @@
 # 減少 loom agent 的指令核准提示 — acceptance test evidence
 
-Tried on 2026-12-30, in a clean copy of the project at 415feaf.
+Tried on 2026-12-31, in a clean copy of the project at 9eb5b07b.
 
-Sections 1 to 4 describe the first test, made at 46ad27d. The last section says what was re-tested at 415feaf.
+Sections 1 to 4 describe the first test, made at 46ad27d. The two dated sections at the end say what was re-tested at 415feaf and then at 9eb5b07b.
 
 Setup of the first test: fresh `git clone` of the repository, full HEAD `46ad27d066eb2d7d2e4ac389cc2b47811b79a310`, base `6989f1d`. `claude plugin validate loom-code` in the clone: `Validation passed` (one warning, no icon), and it lists the four agents. `pytest loom-code/tests/test_write_plan_station_text.py` (release number): `40 passed`. The complete package suite was not run here. "Kit" below is `docs/loom/2026-12-30-fewer-command-approval-prompts/evidence/trial/`; its two programs were removed after the first test, and its `kit.md` says how to read them.
 
@@ -90,3 +90,34 @@ The recovery instructions in `kit.md`:
 - Not tried: `git fetch origin pull/<number>/head`. `git ls-remote origin` shows neither this branch nor a pull request for it yet. The step works only if 46ad27d stays in the history that is pushed.
 
 The older gap in the test of section 3: a negation placed before the rule ("Do not use the host's edit tool", or "anything but the host's edit tool") in each of the three files still gives `9 passed`, both at 415feaf and at 6989f1d.
+
+## Re-run on 2026-12-31, at 9eb5b07b
+
+Fresh clone, full HEAD `9eb5b07bd46674804d162d1a81bc36eb2eaba9ce`. Since 415feaf, main at `c925e3bd` (loom-code 3.147.0) was merged in `ec92fd94`, this release became 3.148.0, and `9eb5b07b` is one fix. `claude plugin validate loom-code`: `Validation passed`, same icon warning, four agents listed.
+
+`git diff 415feaf 9eb5b07b -- loom-code/agents loom-code/tests/test_agent_model_frontmatter.py` is empty. The four agent files have the same sha256 as listed above for 415feaf. The acceptance-tester file on main is still the old one (`d4f464c4...`), so main did not change what "old" means.
+
+- 1: carried over — the instructions the measured agents read are byte-identical. No agent was run again. The counter, recovered from 46ad27d with the stated checksum, reported `36 of 36 samples correct` and gave on all seven transcripts the same numbers as the table of section 1:
+
+  | Version | Ask-rule per run | Inline program or loop, total | Ask-rule in written programs |
+  |---|---|---|---|
+  | old (z1, z3, z5) | 1, 1, 1 | 5 | 0 |
+  | new (v1, v2, v3) | 0, 0, 0 | 0 | 0 |
+  | new (n1) | 0 | 0 | 0 |
+
+- 2: carried over — same instructions; the recovered `make_fixture.py`, with the stated checksum, again makes commit `a89acab`, so the project and its defects are the same. The reports of the earlier runs were not read again.
+- 3: re-tested — a new script removed the whole practice, then each of its four parts, from each role file. Unchanged: `9 passed`. The practice was found exactly once per file. All 15 removals: `1 failed, 8 passed`, by `test_only_the_three_writing_roles_carry_the_edit_tool_rule`. Restored: `9 passed`, `git status` clean.
+- 4: re-tested — `wc -w` at 9eb5b07b: 1300 + 695 + 959 = 2954. On main at c925e3bd, the version before this change now: 1333 + 698 + 923 = 2954. Equal, with no margin. The fix added words to a different text, which this row does not count.
+
+The fixed finding, `loom-code/skills/closing-review/references/trunk-sync.md`:
+- Main's text gave the acceptance tester a section "which replaces its steps and report". The command rule sits in step 3 of that agent, so it was switched off. The section now begins "This section replaces your steps and report, except your rules for writing files and running commands.", and says "Also name in `summary` any action needing the user's approval that you skipped, were refused or ran."
+- `pytest loom-code/tests/test_review_convergence_contract.py`: `24 passed`. Removing the exception, or the sentence about `summary`, each gives `1 failed, 23 passed`, by `test_trunk_sync_agent_keeps_its_command_rules`. Restored: `24 passed`.
+- A search of all skill texts in loom-code, loom-workflow and loom-design found no other place that replaces the steps or rules of one of the three agents.
+- Not tried: an agent actually carrying out that check. The finding is settled on the text and its test only.
+- Known small gaps, reported by the independent attack on the fix and left unfixed: some rewordings that lose the meaning keep the new test green; the text does not say how to count an adversarial program that could not run because an approval was refused; the `summary` placeholder in the sample answer does not mention the approval-needing actions. The last two were confirmed by reading the text; the first was not repeated.
+
+Also run: the tests for the release number, the trunk-update check, the review contract, the agent files and the derived manifests, `182 passed, 3 skipped`. The skips are the tests that need another command-line tool installed. The complete package suite was not run here.
+
+Recovery instructions in `kit.md`: the pull request (number 302) now exists; `git ls-remote origin refs/pull/302/head` gives `6f22d286`, whose history contains 46ad27d. The `git fetch` command itself was not run.
+
+The older gap (a negation placed before the rule) was not tried again: both the agent files and that test are unchanged since 415feaf.
