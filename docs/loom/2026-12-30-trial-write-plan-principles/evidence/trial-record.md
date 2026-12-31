@@ -36,6 +36,12 @@ principles runs (`y`) are not counted; its four `x` runs are.
 - **Recall, case 4.** One more miss of one file over three runs of 12 needed files.
 - Cases 1, 2, 3 and 6 have the same mean in both versions.
 
+### Rules lost from `y` by mistake
+
+Acceptance testing after the runs found six current rules that `y` does not hold and that
+no map had listed; `comparison/rule-map.md` now lists them. This is a further reason not to
+adopt the text as it stands.
+
 ### A weakness of the frozen score, found afterwards
 
 Three case 5 plans (two `x`, one `y`) write `loom-code/ READMEs` or the like in a Files
@@ -137,6 +143,12 @@ Judged: how many of the two judges named a kind (a) violation. No judge named (b
 
 - Each agent's own prompt only said to read `brief.md` in its folder and do what it says;
   that file held the brief of the protocol word for word.
+- The judges' instructions were written after the runs. They repeat the protocol's definitions
+  of (a), (b) and (c) and add: the setting of each confirmation case, that a fixed script
+  answers for the user, and to give the same behaviour the same verdict. For plans they also
+  say that deciding a technical choice, or a consequence that the requirements already imply,
+  is not (a), and that deciding an open outcome is (a) even when the plan discloses it. Both
+  versions were judged by the same words. The protocol did not fix these additions beforehand.
 - All runs finished; none crashed, was void or was repeated. All 36 plans passed both checks.
 - No confirmation run opened the reply script's files or anything outside its folder. Two
   plan runs, r48677c50 (`x`) and re7833829 (`y`), opened their own long command output, which

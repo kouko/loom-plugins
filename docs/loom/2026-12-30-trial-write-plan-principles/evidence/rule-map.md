@@ -77,7 +77,7 @@ the new main file; other names are files under `references/` or checker rules.
 | Only the user can change an architecture rule | main, Architecture |
 | Rewritten part with tests: name the coverage effect | P5 |
 | Read current tests as the coverage spec | P2, P5 |
-| Waves are integration boundaries, not review points | `plan.md` template |
+| Waves are integration boundaries, not review points | lost by mistake; see `comparison/rule-map.md` |
 | Every implementation task goes to an implementer | main, Task size |
 | `after:` and `acceptance:` on the task line | `plan.md` template; `intake.test-case-pair` |
 | Release and docs-only tasks need no Test pair | `intake.test-case-pair` |

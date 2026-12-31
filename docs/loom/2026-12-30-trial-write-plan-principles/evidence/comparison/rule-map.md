@@ -114,7 +114,23 @@ its changes since the pilot are at the end.
 | Step 1 no longer sends the reader to step 2's policies | reading order |
 | P7 names a ratified rule and use outside the repository | the pilot text had lost both; the current step 5 asks before replacing a decision on them |
 | The one-commit fix of `needs-design:` | step 3 names that commit; quoting the line in its body is in `confirm-intent.md` for a new intent, and `intent.needs-design-reason` blocks a mismatch |
-| Shorter wording in the opening, P2, P4, P5, P7, steps 1, 2, 4, 5 and 6 | no rule removed |
+| Shorter wording in the opening, P2, P4, P5, P7, steps 1, 2, 4, 5 and 6 | no rule removed on purpose; see the next section |
+
+## Rules lost by mistake
+
+Acceptance testing found these after the runs. Version `y` does not hold them and no row
+above or in `../rule-map.md` said so. None was dropped for a reason: each was missed while
+shortening the text. All runs of `y` therefore ran without them. A later version would have
+to restore each one or give a reason for dropping it.
+
+| Current rule | Where |
+|---|---|
+| Keep the plan useful when implementation changes; no separate plan-history ledger | `SKILL.md`, step 5 |
+| If obeying an earlier decision needs a detour, special case or duplicate, re-evaluate it first | `SKILL.md`, step 5 |
+| To break an architecture rule, list `ARCHITECTURE.md` and its guard in Files | `SKILL.md`, step 5 |
+| Waves do not schedule formal review | `SKILL.md`, step 5 |
+| Internal files alone do not require `needs-design: yes` | `confirm-intent.md` |
+| Keep the prose short; an engineering intent normally needs a few lines | `no-intent-interview.md` |
 
 ## Existing tests
 
