@@ -109,13 +109,14 @@ not stop twice.
    names the user does not need.
 
    Say each thing once, in plain language; omit parts that add nothing:
-   small changes usually keep only Goal, Cause and Solution, a one-line
-   before/after example inside. Keep their message under 430 English words,
-   answers included: drop examples and exclusions first, never assumptions.
+   small changes usually keep only Goal, Cause and Solution, plus a one-line
+   before/after. Keep them under 460 English words, answers included: drop
+   examples and exclusions first, never assumptions or applicable Not chosen
+   rows.
 
    Copy this form in the user's language (現狀、目標、差距、原因、解決方案). The table
-   always has five rows. Head each detail `Label: point`, never a bare label
-   or "Goal: done when"; no other headings before Effects.
+   always has five rows. Head each detail `Label: point` (its conclusion), never
+   a bare label, "done when" or "assumption"; no other headings before Effects.
 
    Flow: for a decision or loop, explain the complete logic from start to end,
    every branch with its condition and result, as a text flowchart for a loop or
@@ -125,14 +126,14 @@ not stop twice.
    ```text
    <what the user gets> <N Effects rows to decide>
 
-   |**Today**|<one or two short sentences>|
+   |**Today**|<1-2 short sentences>|
    |**Goal**|…|
    |**Gap**|…|
    |**Cause**|…|
    |**Solution**|…|
 
    **Today: two hours lost**
-   <who is affected, how often, workaround>
+   <who, how often, workaround>
    **Goal: no order missing**
    <numbered, checkable done-when list; unexpected exclusions>
    **Gap: orders cannot be saved**
@@ -141,7 +142,7 @@ not stop twice.
    **Cause: only one page read**
    <evidence, or labelled guess and whether the solution holds if wrong;
    assumptions the user can judge without reading code, and what happens if
-   wrong; entirely new: why impossible today>
+   wrong; new: why impossible today>
    **Solution: export button**
    <flow; what you added>
    |Not chosen|You would get|Why not|
