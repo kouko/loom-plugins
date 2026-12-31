@@ -25,9 +25,9 @@ the message.
 **Expected file list.** Before writing the intent, list the files expected to be
 added, modified and deleted, each with its purpose and change. Label it an
 estimate from the repository's current state; say what is unknown and when
-nothing is deleted. Include the change's own records (intent, plan, reviews),
-version-only files and script-generated files; each kind may share one row naming
-all. A later difference needs no new confirmation unless the outcome for the user
+nothing is deleted. Include the change's records (intent, plan, reviews),
+version-only and script-generated files; each kind may share one row naming all.
+A later difference needs no new confirmation unless the outcome for the user
 changes.
 
 Any intent section may use a Markdown table or a Mermaid `flowchart`;
@@ -82,8 +82,9 @@ the intent must remain `open`.
 **Before composing the message:**
 
 - Load `one-way-door.md`; it decides what is disclosed and what is asked.
-- Look for other solutions, "do nothing" and "remove it" included, that would
-  change the user's result, cost, limits or risk; never invent one.
+- Look for other workable approaches that would change the user's result, cost,
+  limits or risk: "do nothing" or "remove it" first when reasonable, doing less
+  too; never invent one.
 - Mark what you added rather than the user `(agent added - confirm)`, in the
   user's language, flowchart included; never present an inference as the user's
   words.
@@ -94,10 +95,8 @@ what do you want (the restatement); what will you see (visible behaviour, produc
 only, at decision point ②); did it work (acceptance, decision point ③); the
 consequence form for an unresolved user outcome or authorization.
 
-A question that fits none is not the user's decision. If answering requires
-reading code, follow repository precedent, decide it yourself, and record the
-reason as `agent-decided`. Closing-review returns NEEDS_REVISION on such a
-`user-judgment-leak`.
+Any other question is not the user's decision: decide it yourself by repository
+precedent and record the reason as `agent-decided`.
 
 Compose **one message**. Everything below goes in it, in this order; you do
 not stop twice.
@@ -110,23 +109,23 @@ not stop twice.
    names the user does not need.
 
    Say each thing once, in plain language; omit empty parts. Keep a small change's
-   message near 480 English words: drop examples and exclusions first, never
-   assumptions.
+   message under 450 English words, answers included: drop examples and exclusions
+   first, never assumptions.
 
    Fill this skeleton in the user's language (現狀、目標、差距、原因、解決方案). Headings
-   keep the label and state the point ("Goal: one click exports every order");
-   add no others before Effects. Table cells hold one or two short sentences;
-   details add only what they lack.
+   state the point ("Goal: one-click export"); add no others before Effects; "Done
+   when" is not one. Keep a part only when it adds a fact the table lacks; small
+   changes usually need Goal, Solution and one of Gap or Cause.
 
    Flow: for a decision or loop, explain the complete logic from start to end,
    every branch with its condition and result, as a text flowchart for a loop or
-   2+ levels (split when long), otherwise a compact table. The before/after
+   2+ levels (split when long), otherwise a table. The before/after
    comparison never replaces this.
 
    ```text
-   <what the user gets> <count of Effects rows to decide, the final yes excluded>
+   <what the user gets> <N Effects rows to decide>
 
-   |Today|…|
+   |Today|<one or two short sentences>|
    |Goal|…|
    |Gap|…|
    |Cause|…|
@@ -140,13 +139,14 @@ not stop twice.
    <if behaviour changes, one concrete example before and after; several
    differences: table marking each removed, changed or added>
    **Cause: <point>**
-   <evidence, or a labelled guess and whether the solution holds if wrong;
+   <evidence, or labelled guess and whether the solution holds if wrong;
    assumptions about the user's situation they can judge without reading code,
-   and what happens if wrong; entirely new: why it cannot be done today, merged
-   with an identical gap>
+   and what happens if wrong; entirely new: why it cannot be done today>
    **Solution: <point>**
-   <flow; what you added; at most two rejected solutions>
+   <flow; what you added>
    |Not chosen|You would get|Why not|
+   <expected whenever another approach changes the user's result; small change:
+   one row; at most two>
 
    **Effects to decide**
    <item 2>
@@ -167,15 +167,14 @@ not stop twice.
    asked here instead when no spec will be written; a spec written
    later does not ask them again at ②.
 
-3. **Expected files.** The list above, as a table.
+3. **Expected files.** As a table.
 
-4. **Applicable policy questions** that Planning policies require, by the
-   specified interface or fallback; then the principles interview, if step 2
-   demanded it.
+4. **Applicable policy questions** that Planning policies require; then the
+   principles interview, if step 2 demanded it.
 
 5. **The carried details, `kind: engineering` only.** Show those not already in
-   the message as a table in the user's language, confirmed by the same yes; the
-   list itself stays complete. A product change's carried details appear only
+   the message as a table, confirmed by the same yes; the list itself stays
+   complete. A product change's carried details appear only
    at that decision point ②.
 
 6. **What the user is confirming.** This closes the restatement. For the current
