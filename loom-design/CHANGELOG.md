@@ -12,6 +12,10 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.46.0] — 2026-12-31 — A shorter station summary in capture-intent and write-spec
+
+- The station summary that `capture-intent` and `write-spec` each carry now lists only each station, what it produces and who decides. It no longer lists checkers and checkpoints, which each station states itself. No rule changed.
+
 ## [2.45.0] — 2026-12-30 — You can agree to the merge when you confirm the requirements
 
 - `capture-intent`: the confirmation message now offers two answers and says what each one does. "Yes" starts the work and opens a PR when it is ready, and you are asked before the merge. "Yes, and merge once it passes" also merges without asking again once review, acceptance testing and checks pass, so you see the acceptance test report after the merge. It still stops when an Acceptance line or a UI flow has not passed, or the change affects your existing data.

@@ -1,7 +1,31 @@
 # Where each rule went
 
-Old text: `git show origin/main:<path>`. File names are relative to
+Old text: `git show c925e3bd:<path>`. File names are relative to
 `loom-code/skills/write-plan/references/`.
+
+## Totals
+
+Words by `wc -w`; before is c925e3bd, after is the release commit.
+
+| File | Before | After | Change |
+|---|---|---|---|
+| `second-vendor.md` | 485 | 431 | -54 |
+| `second-vendor-ask.md` | 399 | 286 | -113 |
+| `second-vendor-fixed.md` | 134 | 99 | -35 |
+| `second-vendor-record.md` | 386 | 302 | -84 |
+| `second-vendor-suggest.md` | 252 | 226 | -26 |
+| `dispatch-profile.md` | 497 | 405 | -92 |
+| `dispatch-failure.md` | 419 | 324 | -95 |
+| `antigravity-tools.md` | 622 | 288 | -334 |
+| `opencode-tools.md` | 337 | 151 | -186 |
+| `station-summary.md` | 317 | 134 | -183 |
+| Total | 3,848 | 2,646 | -1,202 (31%) |
+
+The target is at most 2,648.
+
+Checker rules: `python3 loom-code/scripts/loom_checker.py --list-rules` prints
+31 lines both at c925e3bd and after this change, and `diff` of the two outputs
+is empty.
 
 ## Second vendor
 
