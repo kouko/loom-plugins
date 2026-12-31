@@ -18,9 +18,8 @@ procedure.
 3. Start `package-tests <change-id>`; step 4 reuses its run. Meanwhile give one
    fresh-context `loom-code:acceptance-tester` that took no part in the change
    the repository, the commits the check printed, the intent, any spec and
-   acceptance test report, `attestation.json`, and the section below, which
-   replaces its steps and report. Until the suite ends, write nothing in the
-   worktree.
+   acceptance test report, `attestation.json`, and the section below. Until the
+   suite ends, write nothing in the worktree.
 4. Put the answer in a JSON file outside the repository, fill in who ran it, run
    `finalize-review <change-id> --after-sync --input <temporary-json>`, commit
    the attestation and call `loom-code:ship` in the same turn.
@@ -31,6 +30,9 @@ procedure.
 
 ## What the agent does
 
+This section replaces your steps and report, except your rules for writing files
+and running commands.
+
 Does the change still do what its intent says, and does everything the trunk
 brought in still hold, now that both are together? Passing tests do not answer
 this; look for what they cannot see.
@@ -40,10 +42,10 @@ this; look for what they cannot see.
   `git diff <reviewed>...<trunk>`. If the second is large, list every file, then
   read each that states a rule, name, default, limit, interface or order this
   change states, uses or assumes.
-- For each of those that either side adds or changes, search the whole combined
-  tree for text or code of the other side that contradicts it, repeats it,
-  depends on it or still uses its old form. Documents, skills, prompts and
-  configuration count the same as code.
+- For each that either side adds or changes, search the whole combined tree for
+  text or code of the other side that contradicts it, repeats it, depends on it or
+  still uses its old form. Documents, skills, prompts and configuration count as
+  code.
 - In a clean copy, re-test on the real thing every Acceptance line the incoming
   content could affect; one you cannot re-test is `not_verified`. Mark the rest
   `unaffected`, whatever their recorded status, and also a re-tested line that is
@@ -53,9 +55,10 @@ this; look for what they cannot see.
 - A contradiction between the two sides is at least `important`, whichever side
   is right. A problem already in one side alone is a `nit`.
 
-Write nothing in the repository. Return only this object. `acceptance` lists
-exactly the lines in the attestation's `acceptance_status`. The verdict is
-`NEEDS_REVISION` when a finding is above `nit` or a line is `fails` or
+Write nothing in the repository. Return only this object. Also name in `summary`
+any action needing the user's approval that you skipped, were refused or ran.
+`acceptance` lists exactly the lines in the attestation's `acceptance_status`. The
+verdict is `NEEDS_REVISION` when a finding is above `nit` or a line is `fails` or
 `not_verified`.
 
 ```json
