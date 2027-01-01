@@ -4,7 +4,7 @@
 
 - `engineering-research`: a research note now starts with the conclusion. Claims in the findings carry numbers such as `[1]`, and the last section lists the source behind each number. Before, sources had no numbers, so you had to work out which one supported which claim.
 - Sources are listed in three groups: external sources, this repository, and what you said or supplied. When nothing from outside or from the repository was used, the note says why.
-- Each source in code obtained from Git names the commit that was read. When the file had uncommitted edits, the note says so and quotes the lines it relies on. An installed package is listed with its version.
+- Each source in code obtained from Git names a commit. When your repository's main branch does not contain the version that was read, such as uncommitted edits or work on another branch, the note says so and quotes the lines it relies on. An installed package is listed with its version.
 - The agent checks your repository's past notes, source code and existing implementations before it looks for external sources.
 - Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
 

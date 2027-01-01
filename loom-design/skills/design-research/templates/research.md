@@ -50,13 +50,17 @@ preference as consent or as evidence of feasibility or comparative superiority.
 
 ## Sources
 
-Number sources continuously from `[1]` across the three groups, each source once.
-Every number cited above is listed here, and every source listed here is cited
-above. Give each number its own brackets: `[1] [2]`, not `[1, 2]` or `[1-2]`.
+Number sources continuously from `[1]` in list order across the three groups,
+each source once, also after an update. Every number cited above is listed here,
+and every source listed here is cited above. Give each number its own brackets:
+`[1] [2]`, not `[1, 2]` or `[1-2]`.
 
-A search result, or a page or file that was not opened, is not a source;
+A search result, or a page or file that was never opened, is not a source;
 report it under Limitations and open questions. Report missing observations and
 missing historical output there too; a fresh run does not recover past output.
+A source that an earlier version of this note recorded as read stays listed; if
+it no longer opens, keep its original read date and add `not reopened` with the
+date of the attempt.
 
 Keep the external and repository groups even when empty, with one line saying
 why: searched and nothing relevant found, or not needed and the reason. When
@@ -91,8 +95,8 @@ in either group also give the Git version and name any missing revision data:
 
 | Code that was read | Also write |
 |---|---|
-| Committed file in this repository | The commit at reading time, path, and line or function name; also the tag or version number when the conclusion concerns a release |
-| File in this repository with uncommitted changes, or not yet tracked | The base commit, `includes uncommitted changes`, path, line or function name, and a quote of the lines the conclusion relies on, because Git cannot recover them later |
+| Committed file in this repository, in a version the main branch contains | A commit on the main branch that contains that version, path, and line or function name; also the tag or version number when the conclusion concerns a release |
+| File in this repository in any other version: uncommitted, untracked or only committed on another branch | The commit at reading time, `includes uncommitted changes` or `not on the main branch` (both when both apply), path, line or function name, and a quote of the lines the conclusion relies on, because that version may not be recoverable later |
 | Another project's Git repository | The repository name, commit, path, line or function name, and a link pinned to that commit, never a moving `main` link |
 | Installed package, or code not obtained from Git | The package name and version, path, line or function name, and the commit, or `commit unknown` when it cannot be found |
 

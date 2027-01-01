@@ -65,8 +65,10 @@ Use evidence proportionate to the engineering question.
    use a read operation to return the saved record's substantive content:
    conclusion, question/conditions, findings, sources/provenance and limitations.
    Read a short record in full; for a longer update, inspect the changed content
-   and the claims it affects. Check that every number cited in the body is in
-   `Sources` and every listed source is cited. Resolve local Markdown link targets from the saved
+   and the claims it affects. For each number cited in the body,
+   check that the `Sources` entry with that number supports the claim citing it,
+   and that every listed source is cited; repeat both checks for all numbers after
+   renumbering. Resolve local Markdown link targets from the saved
    record's directory and check that they identify the intended evidence.
    A header, hash, file existence or successful write alone does not inspect
    those contents; a tool's completion message does not waive this check.
@@ -152,9 +154,10 @@ ordinary URLs for external sources; paths must resolve from the record.
 - **Split by question, not invocation.** Create one file for each independently
   answerable question. Split unrelated questions from the same invocation.
   Reopen the existing file for a continuation of the same question under the
-  same conditions, adding evidence and updating the conclusion and date. If it
-  uses an older layout, move only that record to the current template: keep
-  its content, and number and cite every source it already has.
+  same conditions, adding evidence and updating the conclusion and date. Keep
+  every source it already has, and renumber the list and the body citations
+  together. If it uses an older layout, move only that record to the current
+  template and keep its content.
 - **Preserve earlier decisions.** If materially different versions, environments
   or assumptions make the earlier answer inapplicable, retain that record and
   create a separately scoped revalidation, linking the two. Do not silently

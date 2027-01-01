@@ -80,7 +80,8 @@ def test_both_research_templates_share_grouped_sources_with_required_fields():
     rows = dict(re.findall(r"^\| (.+?) \| (.+) \|$", text, re.M))
     for code, required in {
         "Committed file": ("commit", "path", "line", "function", "tag"),
-        "uncommitted changes": ("base commit", "includes uncommitted changes", "quote"),
+        "uncommitted": ("commit at reading time", "includes uncommitted changes",
+                        "not on the main branch", "quote"),
         "Another project": ("repository name", "commit", "link"),
         "Installed package": ("name", "version", "commit unknown"),
     }.items():

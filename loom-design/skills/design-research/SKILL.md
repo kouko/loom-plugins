@@ -118,10 +118,10 @@ an intent to obtain a directory. Resolve links from the saved record's directory
 
 Split independently answerable questions. For the same question and conditions,
 read and update its existing record's conclusion, findings, limitations, sources
-and `updated` date, preserving `created`. If it uses an older layout, move only
-that record to the current template: keep its content, and number and cite every
-source it already has. A follow-up challenge calls for reassessing
-support; it is not new factual evidence or an instruction to agree. Before
+and `updated` date, preserving `created` and every source it already has, and
+renumber the list and the body citations together. If it uses an older layout,
+move only that record to the current template and keep its content. A follow-up
+challenge calls for reassessing support; it is not new factual evidence or an instruction to agree. Before
 delivering a changed recommendation, update the matching saved conclusion and
 explain the evidence or reasoning change. Explicitly withdraw an unsupported
 earlier recommendation when necessary; do not fabricate a justification.
@@ -139,9 +139,10 @@ documents or complete transcripts.
 
 Before reporting completion, read back the saved substantive conclusion,
 question, conditions, findings, limitations and sources; inspect changed content
-and affected claims for a longer update. Check that every number cited in the
-body is in `Sources` and every listed source is cited. Verify local Markdown targets identify
-the intended evidence. File existence, a header or a successful write alone
+and affected claims for a longer update. For each number cited in the body, check
+that the `Sources` entry with that number supports the claim citing it, and that
+every listed source is cited; repeat both checks for all numbers after
+renumbering. Verify local Markdown targets identify the intended evidence. File existence, a header or a successful write alone
 does not verify content. If saving is prohibited or unavailable, return an
 explicitly unsaved draft and identify the missing retained record.
 
