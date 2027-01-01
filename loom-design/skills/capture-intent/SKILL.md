@@ -211,8 +211,8 @@ For `kind: product` only, follow "Product principles" in
 4. **Only for `second-vendor: ask`**, read `references/second-vendor.md`.
 
 Compose **one message**. Everything below goes into it; you do not stop
-twice, and this is the only stop this station makes. Once required facts are
-settled, send them in the template's order.
+twice, and this is the only stop this station makes. Once direction and
+required facts are settled, send them in the template's order.
 
 1. **The restatement.** Reread `references/confirmation-ready-template.md` now,
    then copy its form: five table rows, `Label: conclusion` headings.

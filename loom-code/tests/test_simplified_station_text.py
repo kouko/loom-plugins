@@ -150,6 +150,9 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     files = ("list", "files expected to be added, modified and deleted", "purpose")
     assert affirms(block, *flow) and affirms(message, *files)
     assert not affirms(block.replace("explain the complete", "do not explain the complete"), *flow)
+    # An "omit Solution" way out beside the condition made agents drop the flow.
+    assert affirms(block, "required", "decision, failure or loop", "user data", "first step")
+    assert "omit Solution" not in block
     for replacement in ("Done when", "example"):
         assert replacement in next(s for s in block.split(". ") if "never replace" in s)
     assert affirms(message, "Before sending", "flow", "example")

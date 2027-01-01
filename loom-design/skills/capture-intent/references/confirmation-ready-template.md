@@ -1,7 +1,8 @@
 # Message formats
 
 Direction is not settled when the motive check leaves a choice, or demands conflict and
-the choice changes what the change achieves; other conflicts are Effects rows.
+the choice changes what the change achieves, not just how its output looks;
+other conflicts are Effects rows, never a separate message.
 
 ## Direction not settled
 
@@ -20,12 +21,12 @@ Before drafting, establish:
 - what the agent, not the user, added. Mark it `(agent added - confirm)`,
   in the user's language. Never present an inference as the user's words.
 
-Work nobody asked for never enters the scope; one sentence at most.
+Work nobody asked for never enters the scope; mention it in one sentence at most.
 Outside the expected files, omit
 unneeded paths and code structure.
 
 Say each thing once. Keep a small change's message under 350 English words,
-answers included: shorten sentences, never drop a required part.
+answers included: shorten sentences, never drop a required part or heading.
 
 Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
 Headings read `Label: conclusion`; no others before Effects.
@@ -50,18 +51,18 @@ For example, <one real input or moment>: today <result>; after, <result>.
 marking each removed, changed or added>
 **Cause: only one page read**
 <evidence, or labelled guess and whether the solution holds if wrong;
-assumptions the user can judge without reading code, and what happens if
-wrong; new: why impossible today; otherwise omit Cause>
+each assumption the user can judge without reading code, as "I assume …; if
+wrong, <what fails>"; new: why impossible today; otherwise omit Cause>
 **Solution: export button**
-<required when the change has a decision, failure or loop: explain the complete
-logic from start to end, every branch with its condition and result, as a text
-flowchart for a loop or 2+ levels (split when long), otherwise a table. Done when and
-the example never replace it. Untouched flow: say so. Neither this nor an alternative:
-omit Solution>
+<flow, required for any decision, failure or loop, and always when user data is
+rewritten or deleted: explain the complete logic from start to end, the first step's
+failure first, every branch with its condition and result, as a text flowchart for a
+loop or 2+ levels (split when long), otherwise a table. Done when and the example
+never replace it. Untouched flow: say so>
 |Not chosen|You would get|Why not|
 <required when another reasonable approach, doing nothing, less or removal included,
-changes the user's result, cost, limits or risk, even if they named one; never
-invented, code-only or incomplete; at most two rows; otherwise omit>
+changes the user's result, cost, limits or risk, even if they named one or nothing
+branches; never invented, code-only or incomplete; at most two rows; otherwise omit>
 
 **Effects you did not mention**
 <none: omit. Table |Effect|Recommendation|: one row for each thing the change will
@@ -69,15 +70,16 @@ break, stop, reset or ask of the user, found in the repository, even when nothin
 needs deciding; Step 4's one-way doors too. What the agent adds to handle it is the
 recommendation, marked (agent added - confirm); other added behaviour gets its own
 marked row, an added file its mark below. Never harmless by-products, routine file
-updates or session limits. Questions only if the same yes settles them>
+updates or session limits. Questions only if the same yes settles them; others
+beside the yes, with options and a recommendation>
 **Expected files**
 <table>
 <Step 4's other items, in order>
 ```
 
-Before sending, check the opening's order, five rows, Goal heading, example, flow
-for any decision, failure or loop, alternatives, one Effects row per consequence or
-addition, files.
+Before sending, check five rows, Goal heading, example, Solution with the complete
+flow for any decision, failure or loop, alternatives, one Effects row per consequence
+or addition; last, the opening's counts and order.
 
 Expected files: show the files expected to be added, modified and deleted, each
 with its purpose and change. Label it an estimate from the current state; say

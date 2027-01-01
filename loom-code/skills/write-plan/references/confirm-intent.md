@@ -1,15 +1,14 @@
 # Decision point ①: restate and confirm
 
 Relative paths use this file's directory; step numbers are `../SKILL.md`'s.
-Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}`; on any other host use the
-directory three levels above this file.
+`${CLAUDE_PLUGIN_ROOT}` is, on any other host, the directory three levels above
+this file.
 
 `kind: product` changes what a user reads, types, or sees happen;
 `kind: engineering` covers internal work, tooling, tests, docs.
 
-**Write down exactly the questions you asked** at ①, and at ② if run here, as
-`{decision_point, text, type}`, `type` being `what`, `behaviour`, `done` or
-`consequence`, for the plan's `## Questions asked`.
+**Write down exactly the questions you asked** at ①, and at ② if run here,
+for the plan's `## Questions asked`.
 
 **Keep a carried-details list**: only how the command or screen behaves
 or reacts, and only what the user stated or answered with an explicit yes.
@@ -25,10 +24,8 @@ the intent file.
 `confirmation-message.md`.
 
 Any intent section may use a Markdown table or a Mermaid `flowchart`;
-Acceptance stays a numbered list, diagrams show no UI
-reactions or state transitions beyond the Proposed outcome's flow, a product
-Problem holds no identifiers (Mermaid node ids included), and chat shows text
-tables or diagrams, not Mermaid.
+Acceptance stays a numbered list, and a product Problem holds no identifiers
+(Mermaid node ids included).
 
 <!-- gate: write-plan.no-plan-without-confirmed-intent -->
 When this station performs code-only intake, use the same capture boundary:
@@ -69,19 +66,14 @@ the intent must remain `open`.
 
 **Before composing:**
 
-- Load `one-way-door.md`; it decides what is disclosed and asked.
-- Find approaches for the form's Not chosen row.
+- Load `one-way-door.md`.
 - Mark what you added rather than the user `(agent added - confirm)`, in the
   user's language, flowchart included; never present an inference as the user's
   words.
 - Follow the existing visualization skill when available.
 
-**Before sending, check every question** asks what the user wants,
-what they will see (product only, at ②), whether it worked (at ③), or, in the
-consequence form, an unresolved user outcome or authorization. Decide anything
-else yourself.
-
-Compose **one message** of everything below, in order; never stop twice.
+Compose **one message** of everything below, in order; never stop
+twice, except for `confirmation-message.md`'s conflict question.
 
 1. **The restatement.** Use only supplied or evidenced facts, requirements,
    boundaries and guarantees; never infer restrictions from goals or examples.
