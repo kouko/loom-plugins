@@ -34,7 +34,8 @@ Use evidence proportionate to the engineering question.
 
    Gather evidence when a factual uncertainty, contradiction, repeated
    failed attempt, or unverified assumption could change the decision. Check
-   relevant repository material first: past notes, source code and existing
+   relevant repository material first: past notes in `docs/loom/research/` and
+   each change's `docs/loom/<change-id>/research/`, source code and existing
    implementations. For current project behavior, inspect local code,
    configuration, tests, and history. Then, for external support or practice, use
    applicable original documentation and relevant implementations or reports;

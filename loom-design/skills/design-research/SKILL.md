@@ -22,7 +22,8 @@ reading a study does not mean conducting it.
 ## Bound the question
 
 Identify what decision could change and the missing evidence. Inspect the
-conversation, supplied artifacts and relevant repository material (past notes,
+conversation, supplied artifacts and relevant repository material (past notes in
+`docs/loom/research/` and each change's `docs/loom/<change-id>/research/`,
 source code and existing implementations) first, then external sources where
 they matter; do not add unrelated sources to fill a group. When the conclusion
 depends on an external source cited by a past note, reopen the original and list
@@ -76,8 +77,9 @@ region or product is in it, from the first round if that is already known, or
 when a consequential gap remains. Do not search merely to reach a language count
 when repository material, known official sources or existing evidence suffice.
 State in the limitations any default language that was searched and yielded
-nothing usable. Translations and republished copies of one source are not
-independent sources.
+nothing usable, and in Method and rationale any default language an external
+search left out and why. Translations and republished copies of one source are
+not independent sources.
 
 Ask the current user only for a missing preference or fact that cannot be
 resolved independently and would change direction. Use neutral questions about
