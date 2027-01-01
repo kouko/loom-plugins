@@ -1,6 +1,6 @@
 # Old and new confirmation message, compared
 
-In the last comparison the message itself met every limit, but the shipped behaviour cases passed 12 of 15 runs, not 15. By the rule fixed beforehand that is a miss. The user read this result on 2027-01-01 and chose to adopt the new text anyway.
+In the last comparison the message itself met every limit, but the shipped behaviour cases passed 12 of 15 runs, not 15. By the rule fixed beforehand that is a miss. The user read this result on 2027-01-01 and chose to adopt the new text anyway. Acceptance testing then showed that these limits did not cover everything the message must contain, so the text was changed again; see "After the comparison".
 
 | 9 runs per column | Old text (`02383b71`) | New text (`27a829cd`) | New text, without `loom-design` |
 |---|---|---|---|
@@ -55,6 +55,20 @@ The user allowed one more correction and one more comparison: adopt only when ev
 The notes example changed once. Without a `PRINCIPLES.md`, one run correctly started the product principles interview, which this case does not test. The fixture now has a ratified one, and the old text was run again with it. The earlier old scores stay in `scores-old.json` as `first_notes_example`.
 
 Paid runs cost about 38 USD in total, estimated by the tool. The user raised the first cap of 10 USD to 15 USD and then removed it.
+
+## After the comparison
+
+The comparison scored length, consequences and reader answers. It did not check every required part. Independent acceptance testing of `27a829cd`'s text did: the complete flow was missing in 5 of 15 messages that need one, and the example under "Gap" in all 15. Three old messages it read all had the flow, so the new text had made this worse.
+
+| Trial, three runs per request | Text | Flow, both plugins / without `loom-design` | Example under "Gap" | Average words, the three compared requests |
+|---|---|---|---|---|
+| Acceptance testing | `27a829cd` | 10 of 15 / 15 of 20 | 0 of 15 / not counted | 453 / 490 |
+| After the first fix | `f6f5adf5` | 13 of 13 / 15 of 15 | 13 of 13 / 15 of 15 | 505 / 456 |
+| After an attack on that fix | `ccd59eb8` | 9 of 9 / 9 of 10 | 8 of 9 / 8 of 10 | 492 / 465 |
+
+The requests differ between rows, and the author of the fix counted the last two, so they show that the large gaps closed, not small differences. In the last trial an effect row that says nothing useful still appeared in 7 of 25 messages, and an addition by the agent stood under "Done when" in 14 of 25, mostly marked as one.
+
+These later runs cost about 44 USD by the tool's estimate, acceptance testing and the attack included.
 
 ## How a message is scored
 
