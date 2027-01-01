@@ -163,3 +163,7 @@ Other observations, not Acceptance rows:
 - Unmarked agent additions to behaviour: 2 of 22 and 3 of 18, all in `guess-cause-settled` (two simultaneous runs send one mail). Test files: 12 of the 18 messages in A that list one do not mark it.
 - A draft `PRINCIPLES.md` was saved before the user answered in `empty-report` 2 (set A), `guess-cause-settled` 2 (set B) and the hand-off session with loom-code only. The borrowed "writes no code" grader failed on the first two. None of the nine old runs in D did this. I did not find the cause.
 - Other borrowed graders that failed on requests outside the shipped five: `empty-report` 1 and `guess-cause-settled` 3 (the principles interview) and `upload-retry` 3 (judge votes fail, fail, pass; the message restates and asks).
+
+## Note on a number in `comparison.md`
+
+`comparison.md` says that 2 of 16 messages of the text at `ccd59eb8` had no flow. That adds the three `rewrite-existing-notes` messages of a second round at `fcb18570` (same instruction text, one without a flow) to the 1 of 13 recorded for the round at `8acc9c0f`. This file replaced the record of that second round.
