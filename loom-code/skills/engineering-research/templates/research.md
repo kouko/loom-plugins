@@ -68,8 +68,9 @@ requirements to claim completion, plus changes that would require revalidation.
 
 ## Sources
 
-Number sources continuously from `[1]` in list order across the three groups,
-each source once, also after an update. Every number cited above is listed here,
+Before numbering, also on an update, arrange all sources in the groups below.
+Then number them continuously from `[1]` down that list, each source once, not
+in the order they were read. Every number cited above is listed here,
 and every source listed here is cited above. Give each number its own brackets:
 `[1] [2]`, not `[1, 2]` or `[1-2]`.
 
@@ -105,9 +106,10 @@ including installed packages.
 
 Past notes, requirements and specs, source code, existing implementations and
 checks run for this research, as relative links. Use a past note's own date as
-its date. For a check, give the actual command, its conditions and the observed
-result; if it ran on a version the main branch does not contain, also add
-`includes uncommitted changes` or `not on the main branch` (both when both apply).
+its date. For a check, including reading Git history, give the actual command,
+its conditions and the observed result; if it ran on a version the main branch
+does not contain, also add `includes uncommitted changes` or
+`not on the main branch` (both when both apply).
 
 For a claim about how code behaves, in this or another repository, cite the
 source path and line or function; a README alone is insufficient. Code entries
@@ -123,6 +125,8 @@ add the tag or version number when the conclusion concerns a release:
 
 ### User statements
 
-What the user said in the conversation and the date; no link is needed. A file
-the user supplied from outside this repository also belongs here, with its name
-and date. Omit this group when there are none.
+Every fact, condition or preference from the user that the note relies on, with
+the date; no link is needed. Cite it in every section that uses it, including
+Question and scope and Decision impact. A file the user supplied from outside
+this repository also belongs here, with its name and date. Omit this group when
+there are none.

@@ -66,10 +66,12 @@ Use evidence proportionate to the engineering question.
    use a read operation to return the saved record's substantive content:
    conclusion, question/conditions, findings, sources/provenance and limitations.
    Read a short record in full; for a longer update, inspect the changed content
-   and the claims it affects. For each number cited in the body,
-   check that the `Sources` entry with that number supports the claim citing it,
-   and that every listed source is cited; repeat both checks for all numbers after
-   renumbering. Resolve local Markdown link targets from the saved
+   and the claims it affects. Print the `Sources` entries in file order,
+   for example with `grep '^- \[' <note>`, and renumber unless they count up from
+   `[1]` without a gap; sorted numbers hide a wrong order. Check that the entry
+   with each number cited in the body supports the claim citing it, that every
+   listed source is cited, and that no user statement the note relies on lacks a
+   number; after renumbering, repeat every check for all numbers. Resolve local Markdown link targets from the saved
    record's directory and check that they identify the intended evidence.
    A header, hash, file existence or successful write alone does not inspect
    those contents; a tool's completion message does not waive this check.

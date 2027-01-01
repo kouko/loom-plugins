@@ -152,10 +152,12 @@ documents or complete transcripts.
 
 Before reporting completion, read back the saved substantive conclusion,
 question, conditions, findings, limitations and sources; inspect changed content
-and affected claims for a longer update. For each number cited in the body, check
-that the `Sources` entry with that number supports the claim citing it, and that
-every listed source is cited; repeat both checks for all numbers after
-renumbering. Verify local Markdown targets identify the intended evidence. File existence, a header or a successful write alone
+and affected claims for a longer update. Print the `Sources` entries in file
+order, for example with `grep '^- \[' <note>`, and renumber unless they count up
+from `[1]` without a gap; sorted numbers hide a wrong order. Check that the entry
+with each number cited in the body supports the claim citing it, that every
+listed source is cited, and that no user statement the note relies on lacks a
+number; after renumbering, repeat every check for all numbers. Verify local Markdown targets identify the intended evidence. File existence, a header or a successful write alone
 does not verify content. If saving is prohibited or unavailable, return an
 explicitly unsaved draft and identify the missing retained record.
 
