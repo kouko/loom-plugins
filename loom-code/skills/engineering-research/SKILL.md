@@ -64,33 +64,16 @@ Use evidence proportionate to the engineering question.
 5. Verify this research's claims and records. Before declaring a finding,
    experiment or research document complete, inspect the actual evidence and
    use a read operation to return the saved record's substantive content:
-   conclusion, question/conditions, findings, sources/provenance and limitations.
-   Read a short record in full; for a longer update, inspect the changed content
-   and the claims it affects. Check the saved `Sources`, and correct what
-   differs:
-
-   - **Order:** `grep '^- \[' <note>` counts up from `[1]` without a gap; sorted
-     numbers hide a wrong order.
-   - **Fields:** `grep -oE '^  [A-Z][a-z ]+:' <note> | sort | uniq -c` counts each
-     field of the template's form once for every entry, in all groups, and
-     `Language` once for every external one.
-   - **Locations:** each link and path, as written and resolved from the record's
-     directory, opens the intended evidence. For code, external repositories
-     included, check the named commit: run `git cat-file -e <commit>:<path>` in
-     the clone that was read, or open the pinned link. In this repository, also
-     run `git branch -a --contains <commit>`; when it does not list the main
-     branch, the entry says `not on the main branch`.
-   - **Claims:** the sources cited on a claim together support every part of it,
-     including each item it counts. Every listed source is cited, and every user
-     statement the note relies on has a number.
-
-   After a correction, repeat all four. A header, hash, file existence or
-   successful write alone does not inspect those contents; a tool's completion
-   message does not waive this check. Reuse adequate verification and report
-   only checks actually performed, including any remaining uncertainty. If
-   saving is prohibited or unavailable, return the explicitly unsaved draft
-   instead. Ordinary implementation and
-   delivery verification remains the owning task's responsibility.
+   conclusion, question/conditions, findings, sources/provenance and
+   limitations. Read a short record in full; for a longer update, inspect the
+   changed content and the claims it affects. Run the four checks in the
+   `Sources` section of [the template](templates/research.md). A header, hash,
+   file existence or successful write alone does not inspect those contents; a
+   tool's completion message does not waive this check. Reuse adequate
+   verification and report only checks actually performed, including any
+   remaining uncertainty. If saving is prohibited or unavailable, return the
+   explicitly unsaved draft instead. Ordinary implementation and delivery
+   verification remains the owning task's responsibility.
 
 ## Repository research
 
@@ -171,24 +154,25 @@ record.
 - **Split by question, not invocation.** Create one file for each independently
   answerable question. Split unrelated questions from the same invocation.
   Reopen the existing file for a continuation of the same question under the
-  same conditions, adding evidence and updating the conclusion and date. Keep
-  every source it already has, and renumber the list and the body citations
-  together. If it uses an older layout, move only that record to the current
-  template and keep its content and links.
-- **Preserve earlier decisions.** If materially different versions, environments
-  or assumptions make the earlier answer inapplicable, retain that record and
-  create a separately scoped revalidation, linking the two. Do not silently
-  replace the evidence on which an earlier decision depended. Respect frozen
-  trial records and explicit no-edit boundaries.
+  same conditions, or when the user asks to continue or update a named record,
+  adding evidence and updating the conclusion and date. Keep every source it
+  already has, and renumber the list and the body citations together. If it
+  uses an older layout, move only that record to the current template and keep
+  its content and links.
+- **Preserve earlier decisions.** If materially different versions,
+  environments or assumptions make the earlier answer inapplicable, keep its
+  basis visible: in a record the user asked to update, keep the dated earlier
+  conclusion and its evidence and state what changed; otherwise retain that
+  record and create a separately scoped revalidation, linking the two. Do not
+  silently replace the evidence on which an earlier decision depended. Respect
+  frozen trial records and explicit no-edit boundaries.
 - **Keep the current conclusion consistent.** A follow-up challenge calls for
   reassessing support, not agreement or invented new evidence. Change evidence
   conditions or recommendations only on an explained evidentiary basis or
   correction, not the challenge alone. Before delivering the revision, update
   the matching record's conclusion, question/conditions, findings, decision impact,
   limitations, sources and date as affected. Explicitly withdraw an unsupported earlier
-  recommendation when necessary. Preserve separately scoped and frozen records
-  as above. If saving is prohibited or unavailable, identify the unsaved update
-  rather than claiming synchronization.
+  recommendation when necessary.
 - **Use the active change.** Save under
   `docs/loom/<change-id>/research/<sequence>-<topic>.md`. Read existing records
   before allocating the next unused sequence; a matching filename alone is not
@@ -197,7 +181,6 @@ record.
 - **Without an active change**, save under
   `docs/loom/research/<YYYY-MM-DD>-<topic>.md`, adding a distinguishing suffix
   on a collision. Do not invent a goal or intent just to obtain a directory.
-  Later changes can reference that record without copying it.
 - **Metadata:** require `title`, `type: loom-research`, `status`, `created`,
   `updated` and a `tags` list containing `loom/research`. Add `change` only when
   an actual active change is known. Dates use YYYY-MM-DD. Preserve `created`

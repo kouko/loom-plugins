@@ -131,18 +131,20 @@ an intent to obtain a directory. Resolve links from the saved record's
 directory.
 
 Split independently answerable questions. For the same question and conditions,
-read and update its existing record's conclusion, findings, limitations,
-sources and `updated` date, preserving `created` and every source it already
-has, and renumber the list and the body citations together. If it uses an older
-layout, move only that record to the current template and keep its content and
-links. A follow-up challenge calls for reassessing support; it is not new
-factual evidence or an instruction to agree. Before delivering a changed
-recommendation, update the matching saved conclusion and explain the evidence
-or reasoning change. Explicitly withdraw an unsupported earlier recommendation
-when necessary; do not fabricate a justification. When conditions materially
-change, preserve the earlier decision's basis and create a linked revalidation
-under the new conditions. Respect frozen records and explicit no-edit
-boundaries.
+or when the user asks to continue or update a named record, read and update
+that existing record's conclusion, findings, limitations, sources and `updated`
+date, preserving `created` and every source it already has, and renumber the
+list and the body citations together. If it uses an older layout, move only
+that record to the current template and keep its content and links. A follow-up
+challenge calls for reassessing support; it is not new factual evidence or an
+instruction to agree. Before delivering a changed recommendation, update the
+matching saved conclusion and explain the evidence or reasoning change.
+Explicitly withdraw an unsupported earlier recommendation when necessary; do
+not fabricate a justification. When conditions materially change, preserve the
+earlier decision's basis: in a record the user asked to update, keep the dated
+earlier conclusion and its evidence and state what changed; otherwise create a
+linked revalidation under the new conditions. Respect frozen records and
+explicit no-edit boundaries.
 
 Keep flat metadata: `title`, `type: loom-research`, `status`, `created`, `updated`
 and `tags: [loom/research]`; add `change` only for a known active change.
@@ -153,27 +155,10 @@ transcripts.
 
 Before reporting completion, read back the saved substantive conclusion,
 question, conditions, findings, limitations and sources; inspect changed
-content and affected claims for a longer update. Check the saved `Sources`, and
-correct what differs:
-
-- **Order:** `grep '^- \[' <note>` counts up from `[1]` without a gap; sorted
-  numbers hide a wrong order.
-- **Fields:** `grep -oE '^  [A-Z][a-z ]+:' <note> | sort | uniq -c` counts each
-  field of the template's form once for every entry, in all groups, and
-  `Language` once for every external one.
-- **Locations:** each link and path, as written and resolved from the record's
-  directory, opens the intended evidence. For code, external repositories
-  included, check the named commit: run `git cat-file -e <commit>:<path>` in
-  the clone that was read, or open the pinned link. In this repository, also
-  run `git branch -a --contains <commit>`; when it does not list the main
-  branch, the entry says `not on the main branch`.
-- **Claims:** the sources cited on a claim together support every part of it,
-  including each item it counts. Every listed source is cited, and every user
-  statement the note relies on has a number.
-
-After a correction, repeat all four. File existence, a header or a successful
-write alone does not verify content. If saving is prohibited or unavailable,
-return an explicitly unsaved draft and identify the missing retained record.
+content and affected claims for a longer update. Run the four checks in the
+template's `Sources` section. File existence, a header or a successful write
+alone does not verify content. If saving is prohibited or unavailable, return
+an explicitly unsaved draft and identify the missing retained record.
 
 ## Return to design
 

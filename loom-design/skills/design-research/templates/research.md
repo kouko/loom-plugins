@@ -53,8 +53,7 @@ preference as consent or as evidence of feasibility or comparative superiority.
 Before numbering, also on an update, arrange all sources in the groups below.
 Then number them continuously from `[1]` down that list, each source once, not
 in the order they were read or cited; user statements take the last numbers.
-List every number cited above and cite every source listed here. Give each
-number its own brackets: `[1] [2]`, not `[1, 2]` or `[1-2]`.
+Give each number its own brackets: `[1] [2]`, not `[1, 2]` or `[1-2]`.
 
 A search result, or a page or file that was never opened, is not a source;
 report it under Limitations and open questions. Report missing observations and
@@ -71,7 +70,7 @@ Write every entry in this form, each field on its own line and none shared
 between entries, with `unknown` for data that cannot be found:
 
 ```text
-- [n] Title — publisher or author. URL or relative Markdown link.
+- [n] Title — publisher or author. URL or relative Markdown link, if it has one.
   Kind: web page, documentation, paper, source code, past note, check, user statement, ...
   Support: runtime observation, source inspection, documentation, reported case or user statement.
   Version or date: ...; for code, also its commit.
@@ -80,6 +79,25 @@ between entries, with `unknown` for data that cannot be found:
   Inspected: what was actually read or run.
   Conditions and limits: where it applies and does not, including population and context.
 ```
+
+Check the saved note, correct what differs, and after a correction repeat all
+four checks:
+
+- **Order:** `grep '^- \[[0-9]' <note>` counts up from `[1]` without a gap;
+  sorted numbers hide a wrong order.
+- **Fields:** `grep -oE '^ +[A-Z][a-z ]+:' <note> | sort | uniq -c` counts every
+  field as often as Order prints entries, user statements included, and
+  `Language` once for each external entry.
+- **Locations:** each link and path, as written and resolved from the note's
+  directory, opens the intended evidence. For code, external repositories
+  included, run `git cat-file -e <commit>:<path>` in the clone that was read, or
+  open the pinned link. In this repository, a file that `git status --short`
+  lists needs `includes uncommitted changes`. A commit needs
+  `not on the main branch` unless `git branch -a --contains <commit>` lists the
+  main branch, the remote's if there is one.
+- **Claims:** the sources cited on a claim together support every part of it,
+  including each item it counts. Every number cited is listed, every source
+  listed is cited, and every user statement the note relies on has a number.
 
 ### External sources
 
@@ -95,22 +113,22 @@ its conditions and the observed result; if it ran on a version the main branch
 does not contain, also add `includes uncommitted changes` or
 `not on the main branch` (both when both apply).
 
-For a claim about how code behaves, in this or another repository, cite the
-source path and line or function; a README alone is insufficient. Code entries
-in either group also give the Git version, name any missing revision data, and
-add the tag or version number when the conclusion concerns a release:
+Every code entry, in either group, cites the source path and line or function
+name; for how code behaves, a README alone is insufficient. It also gives the
+Git version, names any missing revision data, and adds the tag or version number
+when the conclusion concerns a release:
 
 | Code that was read | Also write |
 |---|---|
-| Committed file in this repository, in a version the main branch contains | A commit on the main branch that contains that version, path, and line or function name |
-| File in this repository in any other version: uncommitted, untracked or only committed on another branch | The commit at reading time, `includes uncommitted changes` or `not on the main branch` (both when both apply), path, line or function name, and a quote of the lines the conclusion relies on, because that version may not be recoverable later |
-| Another project's Git repository | The repository name, commit, path, line or function name, and a link pinned to that commit, never a moving `main` link |
-| Installed package, or code not obtained from Git | The package name and version, path, line or function name, and the commit, or `commit unknown` when it cannot be found |
+| Committed file in this repository, in a version the main branch contains | A commit on the main branch that contains that version |
+| File in this repository in any other version: uncommitted, untracked or only committed on another branch | The commit at reading time, `includes uncommitted changes` or `not on the main branch` (both when both apply), and a quote of the lines the conclusion relies on, because that version may not be recoverable later |
+| Another project's Git repository | The repository name, commit and a link pinned to that commit, never a moving `main` link |
+| Installed package, or code not obtained from Git | The package name and version, and the commit, or `commit unknown` when it cannot be found |
 
 ### User statements
 
 Every fact, condition or preference from the user that the note relies on,
-including the decision the request asks about, with the date; no link is
-needed. Cite it in every section that uses it, including Question and scope and
-Decision impact. A file the user supplied from outside this repository also
-belongs here, with its name and date. Omit this group when there are none.
+including the decision the request asks about. Cite it in every section that
+uses it, including Question and scope and Decision impact. A file the user
+supplied from outside this repository also belongs here, under its name. Omit
+this group when there are none.

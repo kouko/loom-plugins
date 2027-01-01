@@ -81,10 +81,11 @@ def test_both_research_templates_share_grouped_sources_with_required_fields():
         "Conditions and limits",
     ]
     table_intro = text.partition("\n\n| Code that was read")[0].rpartition("\n\n")[2]
-    assert "tag" in table_intro
+    for term in ("path", "line", "function", "tag"):
+        assert term in table_intro, term
     rows = dict(re.findall(r"^\| (.+?) \| (.+) \|$", text, re.M))
     for code, required in {
-        "Committed file": ("commit on the main branch", "path", "line", "function"),
+        "Committed file": ("commit on the main branch",),
         "uncommitted": ("commit at reading time", "includes uncommitted changes",
                         "not on the main branch", "quote"),
         "Another project": ("repository name", "commit", "link"),
