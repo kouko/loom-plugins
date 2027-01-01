@@ -241,8 +241,9 @@ settled, send them in the template's order.
    this code review. `suggest`, a missing line and a fixed CLI add none;
    `write-plan` owns the post-plan notice.
 
-4. **The carried details, `kind: engineering` only.** Show those not yet
-   shown, one table row each. A product change's never appear in this message.
+4. **The carried details, `kind: engineering` only.** Show only those no part
+   above states in any wording, one table row each; none left, no table. A
+   product change's never appear in this message.
 
 5. **Any complexity check result.**
 
