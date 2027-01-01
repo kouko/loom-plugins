@@ -2,6 +2,10 @@
 
 Tried on 2027-01-01, in a clean copy of the project at 30f3e223. 每一條怎麼試、得到什麼結果：`docs/loom/2026-12-31-readable-confirmation-message/evidence/acceptance-test-evidence.md`.
 
+Reviewer model: skill-reviewer (acc0f3d9ede9ba22b) — confirmed Claude (claude-opus-5-6)
+
+Reviewer model: code-reviewer (af5ff6b41c90f0ab6) — confirmed Claude (claude-opus-5-6)
+
 **11 條中有 6 條通過、5 條沒通過；上次同樣的測試是 5 條通過、6 條沒通過。** 這次改善最多的是替代方案（三次都有列）、假設錯了會怎樣，以及小矛盾不再多問一輪。還沒做到的多半是單則訊息漏掉一小部分。沒有發生還沒確認就改程式，比較用的 9 則訊息也沒有漏掉事先埋入的後果。只要有一則沒做到，那一條就算沒通過。
 
 ## 你要求的事，逐條結果
