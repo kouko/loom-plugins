@@ -66,18 +66,30 @@ Use evidence proportionate to the engineering question.
    use a read operation to return the saved record's substantive content:
    conclusion, question/conditions, findings, sources/provenance and limitations.
    Read a short record in full; for a longer update, inspect the changed content
-   and the claims it affects. Print the `Sources` entries in file order,
-   for example with `grep '^- \[' <note>`, and renumber unless they count up from
-   `[1]` without a gap; sorted numbers hide a wrong order. Check that the entry
-   with each number cited in the body supports the claim citing it, that every
-   listed source is cited, and that no user statement the note relies on lacks a
-   number; after renumbering, repeat every check for all numbers. Resolve local Markdown link targets from the saved
-   record's directory and check that they identify the intended evidence.
-   A header, hash, file existence or successful write alone does not inspect
-   those contents; a tool's completion message does not waive this check.
-   Reuse adequate verification and report only checks actually performed,
-   including any remaining uncertainty. If saving is prohibited or unavailable,
-   return the explicitly unsaved draft instead. Ordinary implementation and
+   and the claims it affects. Check the saved `Sources`, and correct what
+   differs:
+
+   - **Order:** `grep '^- \[' <note>` counts up from `[1]` without a gap; sorted
+     numbers hide a wrong order.
+   - **Fields:** `grep -oE '^  [A-Z][a-z ]+:' <note> | sort | uniq -c` counts each
+     field of the template's form once for every entry, in all groups, and
+     `Language` once for every external one.
+   - **Locations:** each link and path, as written and resolved from the record's
+     directory, opens the intended evidence. For code, external repositories
+     included, check the named commit: run `git cat-file -e <commit>:<path>` in
+     the clone that was read, or open the pinned link. In this repository, also
+     run `git branch -a --contains <commit>`; when it does not list the main
+     branch, the entry says `not on the main branch`.
+   - **Claims:** the sources cited on a claim together support every part of it,
+     including each item it counts. Every listed source is cited, and every user
+     statement the note relies on has a number.
+
+   After a correction, repeat all four. A header, hash, file existence or
+   successful write alone does not inspect those contents; a tool's completion
+   message does not waive this check. Reuse adequate verification and report
+   only checks actually performed, including any remaining uncertainty. If
+   saving is prohibited or unavailable, return the explicitly unsaved draft
+   instead. Ordinary implementation and
    delivery verification remains the owning task's responsibility.
 
 ## Repository research
@@ -149,10 +161,12 @@ without rendering; a diagram does not establish causality or replace sources.
 
 Every invocation produces or updates a Markdown research record, including an
 inconclusive investigation or a finding that existing evidence is sufficient.
-Use [the research template](templates/research.md). Keep metadata flat and the
-body readable in Obsidian, GitHub and plain Markdown editors. No Obsidian plugin
-is required. Use standard relative Markdown links to project artifacts and
-ordinary URLs for external sources; paths must resolve from the record.
+Use [the research template](templates/research.md). Right before writing the
+record, read it again in full, even if you read it earlier. Keep metadata flat
+and the body readable in Obsidian, GitHub and plain Markdown editors. No
+Obsidian plugin is required. Use standard relative Markdown links to project
+artifacts and ordinary URLs for external sources; paths must resolve from the
+record.
 
 - **Split by question, not invocation.** Create one file for each independently
   answerable question. Split unrelated questions from the same invocation.
@@ -160,7 +174,7 @@ ordinary URLs for external sources; paths must resolve from the record.
   same conditions, adding evidence and updating the conclusion and date. Keep
   every source it already has, and renumber the list and the body citations
   together. If it uses an older layout, move only that record to the current
-  template and keep its content.
+  template and keep its content and links.
 - **Preserve earlier decisions.** If materially different versions, environments
   or assumptions make the earlier answer inapplicable, retain that record and
   create a separately scoped revalidation, linking the two. Do not silently
@@ -191,10 +205,10 @@ ordinary URLs for external sources; paths must resolve from the record.
 - `status` is `in-progress`, `concluded` or `superseded`; it describes the work,
   not evidence quality or user acceptance. `concluded` can still mean that a
   consequential question cannot currently be settled. Explain that in the body.
-- Retain the conclusion, question and applicable conditions, findings, decision
-  impact, limitations/open questions, and every source or experiment with the
-  data the template's `Sources` section requires. Do not fabricate missing observations. Save a useful
-  summary and links, not an entire browsing transcript.
+- Retain every required section of the template, and every source or experiment
+  with the data its `Sources` section requires. Do not fabricate missing
+  observations. Save a useful summary and links, not an entire browsing
+  transcript.
 - Specs and plans reference relevant research records; do not duplicate their
   evidence. A separate index is optional and contains links rather than a
   second copy of the conclusions.

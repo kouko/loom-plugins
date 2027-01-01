@@ -74,10 +74,12 @@ def test_both_research_templates_share_grouped_sources_with_required_fields():
         "User statements",
     ]
     (entry,) = re.findall(r"```text\n(.*?)```", text, re.S)
-    for field in ("Title", "publisher", "URL or relative", "Kind:", "Support:",
-                  "Version or date:", "Read:", "Language:", "Inspected:",
-                  "Conditions and limits:"):
+    for field in ("Title", "publisher", "URL or relative"):
         assert field in entry, field
+    assert re.findall(r"^  ([A-Z][a-z ]+):", entry, re.M) == [
+        "Kind", "Support", "Version or date", "Read", "Language", "Inspected",
+        "Conditions and limits",
+    ]
     table_intro = text.partition("\n\n| Code that was read")[0].rpartition("\n\n")[2]
     assert "tag" in table_intro
     rows = dict(re.findall(r"^\| (.+?) \| (.+) \|$", text, re.M))

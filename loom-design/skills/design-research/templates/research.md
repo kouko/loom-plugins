@@ -52,9 +52,9 @@ preference as consent or as evidence of feasibility or comparative superiority.
 
 Before numbering, also on an update, arrange all sources in the groups below.
 Then number them continuously from `[1]` down that list, each source once, not
-in the order they were read. Every number cited above is listed here,
-and every source listed here is cited above. Give each number its own brackets:
-`[1] [2]`, not `[1, 2]` or `[1-2]`.
+in the order they were read or cited; user statements take the last numbers.
+List every number cited above and cite every source listed here. Give each
+number its own brackets: `[1] [2]`, not `[1, 2]` or `[1-2]`.
 
 A search result, or a page or file that was never opened, is not a source;
 report it under Limitations and open questions. Report missing observations and
@@ -67,13 +67,15 @@ Keep the external and repository groups even when empty, with one line saying
 why: searched and nothing relevant found, or not needed and the reason. When
 there is no usable source at all, also write `None` and why before the groups.
 
-Write each entry in this form, with `unknown` for data that cannot be found:
+Write every entry in this form, each field on its own line and none shared
+between entries, with `unknown` for data that cannot be found:
 
 ```text
 - [n] Title — publisher or author. URL or relative Markdown link.
   Kind: web page, documentation, paper, source code, past note, check, user statement, ...
   Support: runtime observation, source inspection, documentation, reported case or user statement.
-  Version or date: ... Read: YYYY-MM-DD.
+  Version or date: ...; for code, also its commit.
+  Read: YYYY-MM-DD.
   Language: external sources only; the human language of the text read, such as English; for code, of its comments or documentation, or `none`.
   Inspected: what was actually read or run.
   Conditions and limits: where it applies and does not, including population and context.
@@ -107,8 +109,8 @@ add the tag or version number when the conclusion concerns a release:
 
 ### User statements
 
-Every fact, condition or preference from the user that the note relies on, with
-the date; no link is needed. Cite it in every section that uses it, including
-Question and scope and Decision impact. A file the user supplied from outside
-this repository also belongs here, with its name and date. Omit this group when
-there are none.
+Every fact, condition or preference from the user that the note relies on,
+including the decision the request asks about, with the date; no link is
+needed. Cite it in every section that uses it, including Question and scope and
+Decision impact. A file the user supplied from outside this repository also
+belongs here, with its name and date. Omit this group when there are none.

@@ -29,8 +29,7 @@ they matter; do not add unrelated sources to fill a group. When the conclusion
 depends on an external source cited by a past note, reopen the original and list
 both; if it cannot be opened, state that only the past note was read. Reuse
 adequate, applicable evidence; routine facts and immaterial uncertainty need no new
-investigation. An invocation still retains its bounded finding as described
-below. Do not reopen settled preferences or impose an interview quota.
+investigation. Do not reopen settled preferences or impose an interview quota.
 
 Own questions about affected people, workflow, outcome priorities, behavior
 options and design-owned architecture tradeoffs. Classify by the question,
@@ -121,45 +120,60 @@ adequate evidence still return directly.
 
 ## Retain and continue the conclusion
 
-Use [the self-contained research template](templates/research.md). Every
-invocation creates or updates a Markdown record, including inconclusive work
-or reuse of sufficient evidence. Use existing project-local research paths:
+Use [the self-contained research template](templates/research.md). Right before
+writing the record, read it again in full, even if you read it earlier. Every
+invocation creates or updates a Markdown record, including inconclusive work or
+reuse of sufficient evidence. Use existing project-local research paths:
 `docs/loom/<change-id>/research/<sequence>-<topic>.md` for an active change,
 otherwise `docs/loom/research/<YYYY-MM-DD>-<topic>.md`. Read existing records
 before choosing the next unused sequence or a collision suffix; do not invent
-an intent to obtain a directory. Resolve links from the saved record's directory.
+an intent to obtain a directory. Resolve links from the saved record's
+directory.
 
 Split independently answerable questions. For the same question and conditions,
-read and update its existing record's conclusion, findings, limitations, sources
-and `updated` date, preserving `created` and every source it already has, and
-renumber the list and the body citations together. If it uses an older layout,
-move only that record to the current template and keep its content. A follow-up
-challenge calls for reassessing support; it is not new factual evidence or an instruction to agree. Before
-delivering a changed recommendation, update the matching saved conclusion and
-explain the evidence or reasoning change. Explicitly withdraw an unsupported
-earlier recommendation when necessary; do not fabricate a justification.
-When conditions materially change, preserve the earlier decision's basis and
-create a linked revalidation under the new conditions. Respect frozen records
-and explicit no-edit boundaries.
+read and update its existing record's conclusion, findings, limitations,
+sources and `updated` date, preserving `created` and every source it already
+has, and renumber the list and the body citations together. If it uses an older
+layout, move only that record to the current template and keep its content and
+links. A follow-up challenge calls for reassessing support; it is not new
+factual evidence or an instruction to agree. Before delivering a changed
+recommendation, update the matching saved conclusion and explain the evidence
+or reasoning change. Explicitly withdraw an unsupported earlier recommendation
+when necessary; do not fabricate a justification. When conditions materially
+change, preserve the earlier decision's basis and create a linked revalidation
+under the new conditions. Respect frozen records and explicit no-edit
+boundaries.
 
 Keep flat metadata: `title`, `type: loom-research`, `status`, `created`, `updated`
 and `tags: [loom/research]`; add `change` only for a known active change.
 Dates use YYYY-MM-DD. Status is `in-progress`, `concluded` or `superseded`;
 concluded may mean the question remains unsettled, not acceptance or certainty.
-Retain decision impact, limitations and every source with the data the template's
-`Sources` section requires. Summarize evidence rather than copying private
-documents or complete transcripts.
+Summarize evidence rather than copying private documents or complete
+transcripts.
 
 Before reporting completion, read back the saved substantive conclusion,
-question, conditions, findings, limitations and sources; inspect changed content
-and affected claims for a longer update. Print the `Sources` entries in file
-order, for example with `grep '^- \[' <note>`, and renumber unless they count up
-from `[1]` without a gap; sorted numbers hide a wrong order. Check that the entry
-with each number cited in the body supports the claim citing it, that every
-listed source is cited, and that no user statement the note relies on lacks a
-number; after renumbering, repeat every check for all numbers. Verify local Markdown targets identify the intended evidence. File existence, a header or a successful write alone
-does not verify content. If saving is prohibited or unavailable, return an
-explicitly unsaved draft and identify the missing retained record.
+question, conditions, findings, limitations and sources; inspect changed
+content and affected claims for a longer update. Check the saved `Sources`, and
+correct what differs:
+
+- **Order:** `grep '^- \[' <note>` counts up from `[1]` without a gap; sorted
+  numbers hide a wrong order.
+- **Fields:** `grep -oE '^  [A-Z][a-z ]+:' <note> | sort | uniq -c` counts each
+  field of the template's form once for every entry, in all groups, and
+  `Language` once for every external one.
+- **Locations:** each link and path, as written and resolved from the record's
+  directory, opens the intended evidence. For code, external repositories
+  included, check the named commit: run `git cat-file -e <commit>:<path>` in
+  the clone that was read, or open the pinned link. In this repository, also
+  run `git branch -a --contains <commit>`; when it does not list the main
+  branch, the entry says `not on the main branch`.
+- **Claims:** the sources cited on a claim together support every part of it,
+  including each item it counts. Every listed source is cited, and every user
+  statement the note relies on has a number.
+
+After a correction, repeat all four. File existence, a header or a successful
+write alone does not verify content. If saving is prohibited or unavailable,
+return an explicitly unsaved draft and identify the missing retained record.
 
 ## Return to design
 
