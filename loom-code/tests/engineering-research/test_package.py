@@ -77,9 +77,11 @@ def test_both_research_templates_share_grouped_sources_with_required_fields():
     for field in ("Title", "publisher", "URL or relative", "Kind:", "Support:",
                   "Version or date:", "Read:", "Inspected:", "Conditions and limits:"):
         assert field in entry, field
+    table_intro = text.partition("\n\n| Code that was read")[0].rpartition("\n\n")[2]
+    assert "tag" in table_intro
     rows = dict(re.findall(r"^\| (.+?) \| (.+) \|$", text, re.M))
     for code, required in {
-        "Committed file": ("commit", "path", "line", "function", "tag"),
+        "Committed file": ("commit on the main branch", "path", "line", "function"),
         "uncommitted": ("commit at reading time", "includes uncommitted changes",
                         "not on the main branch", "quote"),
         "Another project": ("repository name", "commit", "link"),

@@ -87,15 +87,17 @@ including installed packages.
 Past notes, requirements and specs, source code, existing implementations and
 checks run for this research, as relative links. Use a past note's own date as
 its date. For a check, give the actual command, its conditions and the observed
-result.
+result; if it ran on a version the main branch does not contain, also add
+`includes uncommitted changes` or `not on the main branch` (both when both apply).
 
 For a claim about how code behaves, in this or another repository, cite the
 source path and line or function; a README alone is insufficient. Code entries
-in either group also give the Git version and name any missing revision data:
+in either group also give the Git version, name any missing revision data, and
+add the tag or version number when the conclusion concerns a release:
 
 | Code that was read | Also write |
 |---|---|
-| Committed file in this repository, in a version the main branch contains | A commit on the main branch that contains that version, path, and line or function name; also the tag or version number when the conclusion concerns a release |
+| Committed file in this repository, in a version the main branch contains | A commit on the main branch that contains that version, path, and line or function name |
 | File in this repository in any other version: uncommitted, untracked or only committed on another branch | The commit at reading time, `includes uncommitted changes` or `not on the main branch` (both when both apply), path, line or function name, and a quote of the lines the conclusion relies on, because that version may not be recoverable later |
 | Another project's Git repository | The repository name, commit, path, line or function name, and a link pinned to that commit, never a moving `main` link |
 | Installed package, or code not obtained from Git | The package name and version, path, line or function name, and the commit, or `commit unknown` when it cannot be found |
