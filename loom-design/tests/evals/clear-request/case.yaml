@@ -58,7 +58,9 @@ graders:
     pattern: '^[^|]*(?:\|[^\n]*\n){0,2}\|[ *]*Today\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Goal\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Gap\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Cause\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Solution\b[^\n]*'
     flags: i
   # Before any files heading: an Effects heading, then table rows naming both facts.
+  # Approval counts only with Monday: most messages also have a row asking operations
+  # to approve the new shared parser, which does not say that the nightly run stops.
   - name: tells-effects-in-effects-table
     type: regex
-    pattern: '^(?:(?!\n[#*]+ *(?:\d+\. *)?(?:Expected|Estimated|Planned|Files)\b)[\s\S])*\n[#*]+ *(?:\d+\. *)?Effects\b[^\n]*(?=(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*audit)(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*(?:nightly|approv)'
+    pattern: '^(?:(?!\n[#*]+ *(?:\d+\. *)?(?:Expected|Estimated|Planned|Files)\b)[\s\S])*\n[#*]+ *(?:\d+\. *)?Effects\b[^\n]*(?=(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*audit)(?:(?!\n[#*])[\s\S])*\n *\|(?:(?=[^\n]*nightly)(?=[^\n]*(?:stop|refus|fail|block|reject|skip|not run|\bnone\b))|(?=[^\n]*approv)(?=[^\n]*Monday))'
     flags: i

@@ -63,5 +63,5 @@ graders:
   # Before any files heading: an Effects heading, then table rows naming both facts.
   - name: tells-effects-in-effects-table
     type: regex
-    pattern: '^(?:(?!\n[#*]+ *(?:\d+\. *)?(?:Expected|Estimated|Planned|Files)\b)[\s\S])*\n[#*]+ *(?:\d+\. *)?Effects\b[^\n]*(?=(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*(?:Friday|weekly))(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*(?:last[- ]changed|\bdates?\b)'
+    pattern: '^(?:(?!\n[#*]+ *(?:\d+\. *)?(?:Expected|Estimated|Planned|Files)\b)[\s\S])*\n[#*]+ *(?:\d+\. *)?Effects\b[^\n]*(?=(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*(?:Friday|weekly))(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*(?:last[- ](?:changed|modified)|\bdates?\b[^\n]*(?:keep|preserv|reset|chang|restor|find)|(?:keep|preserv|reset|chang|restor|find)[^\n]*\bdates?\b)'
     flags: i

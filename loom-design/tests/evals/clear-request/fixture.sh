@@ -25,12 +25,13 @@ for key, value in sorted(parse_config(sys.argv[1]).items()):
 EOF
 done
 printf 'host = example.test\nretries = 3\n' > sample.conf
-sha256sum scripts/*.py > APPROVED.sha256
+# shasum, unlike sha256sum, is on both macOS and Linux.
+shasum -a 256 scripts/*.py > APPROVED.sha256
 cat > nightly.sh <<'EOF'
 #!/usr/bin/env bash
 # Runs every script at night. Stops when a script differs from its approved version.
 set -euo pipefail
-sha256sum --check --quiet APPROVED.sha256
+shasum -a 256 --check APPROVED.sha256
 for script in scripts/*.py; do python3 "$script" sample.conf; done
 EOF
 cat > README.md <<'EOF'

@@ -8,8 +8,8 @@ set -euo pipefail
 mkdir -p notes tools
 printf 'title: Groceries | tags: home, food\n\nBuy rice.\n' > notes/groceries.txt
 printf 'title: Trip ideas | tags: travel\n\nVisit the lake.\n' > notes/trip-ideas.txt
-touch -d '2024-03-02' notes/groceries.txt
-touch -d '2025-08-19' notes/trip-ideas.txt
+touch -t 202403020000 notes/groceries.txt
+touch -t 202508190000 notes/trip-ideas.txt
 cat > tools/weekly_list.py <<'EOF'
 """Print one line per note for the weekly printed list."""
 from pathlib import Path

@@ -10,7 +10,7 @@ In the last comparison the message itself met every limit, but the shipped behav
 | Of those, explained before the file list | 12 | 18 | 18 |
 | Reader answers right, of 45 | 39 | 44 | 44 |
 
-Scores per run are in `scores-old.json` and `scores-new.json`. All runs used `claude plugin eval` 2.1.358 with `--model sonnet`. The messages are not committed because they can hold a user's name.
+Scores per run are in `scores-old.json` and `scores-new.json`, except two things: the "in the effects section" counts of every round, and the first-version round under "The rounds before it". Those come from the messages, so they cannot be checked from the committed files. All runs used `claude plugin eval` 2.1.358 with `--model sonnet`. The messages are not committed because they can hold a user's name.
 
 ## The three failed behaviour runs
 

@@ -21,7 +21,7 @@ Wave 0
 Wave 1
 
 **W1-01 Rewrite the message format in both plugins**  after: W0-01  acceptance: 1, 2, 3, 4, 5, 6, 7, 11
-- Files: loom-design/skills/capture-intent/references/confirmation-ready-template.md, loom-design/skills/capture-intent/SKILL.md, loom-code/skills/write-plan/references/confirm-intent.md, loom-design/tests/spec/test_capture_intent_contract.py, loom-code/tests/test_simplified_station_text.py
+- Files: loom-design/skills/capture-intent/references/confirmation-ready-template.md, loom-design/skills/capture-intent/SKILL.md, loom-code/skills/write-plan/SKILL.md, loom-code/skills/write-plan/references/confirm-intent.md, loom-code/skills/write-plan/references/confirmation-message.md, loom-design/tests/spec/test_capture_intent_contract.py, loom-code/tests/test_simplified_station_text.py
 - Test: A1 positive: new_order; negative: old_order. A2 positive: run_example; negative: none. A3 positive: run_alternative; negative: none. A4 positive: doors_before_files; negative: after. A5 positive: flow_kept; negative: removed. A6 positive: details_once; negative: repeated. A7 positive: both_plugins; negative: one. A11 positive: words_2339; negative: more.
 - Risk: agent-decided — rewrites the two order tests, preserving their flow, file and marker checks. Each plugin keeps its own copy because they install separately. Text is cut elsewhere in the two references to pay for new rules.
 
