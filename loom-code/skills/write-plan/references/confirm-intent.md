@@ -35,8 +35,7 @@ When this station performs code-only intake, use the same capture boundary:
 ask only for missing required-field content, never a fixed intake question
 quota.
 Keep publication and merge authorisation out of intent sections and in the intent's
-`publication:` frontmatter line. Follow Planning policies for
-authorization records.
+`publication:` frontmatter line.
 Visible effects with an unknown surface and no spec require
 `needs-design: yes` with a surface-neutral reason; internal files alone do not.
 Proposed outcome holds the wanted capability, how the
@@ -88,28 +87,21 @@ else yourself.
 
 Compose **one message**. Everything below goes in it, in order; never stop twice.
 
-1. **The restatement.** Only when required facts are settled; otherwise continue
-   the interview without asking for confirmation. Use only supplied or evidenced
-   facts, requirements, boundaries and guarantees; never infer restrictions
-   from goals or examples. Preserve supplied ordering and conditions affecting
+1. **The restatement.** Only when required facts are settled; otherwise keep
+   interviewing. Use only supplied or evidenced facts, requirements, boundaries
+   and guarantees; never infer restrictions from goals or examples. Preserve supplied ordering and conditions affecting
    acceptance. Outside the expected files, avoid unneeded paths, identifiers and
    mechanism names.
 
    Read `confirmation-message.md` now and copy its form.
 
 2. **The engineering one-way doors found so far**, in consequence form, in
-   the Effects table. A pinned user choice is not asked again unless new facts or
-   needs are shown to defeat its reason. Ask for an
-   unresolved outcome preference only when alternatives materially change what
-   the user receives, or for missing authorization. A class (e) action
-   on the user's existing data needs explicit consent even when there is no
-   fork; when the user already authorized it, do **not** ask again, but restate
-   the handling as a consequence here ("this will rewrite
-   your ___, I am doing it the way you said: ___"). A product change's
+   the Effects table. Class (e) needs explicit consent even with no
+   fork. When a choice is pinned or an action already authorized, do **not** ask
+   again, but restate the handling as a consequence. A product change's
    unresolved outcome or authorization questions are asked at decision point ② of
    the station writing its spec (`write-spec`, or this station, step 4). They are
-   asked here instead when no spec will be written; a spec written
-   later does not ask them again at ②.
+   asked here when no spec will be written.
 
 3. **Expected files.**
 
@@ -117,11 +109,11 @@ Compose **one message**. Everything below goes in it, in order; never stop twice
    principles interview, if step 2 demanded it.
 
 5. **The carried details, `kind: engineering` only.** Show those not in
-   the message as a table, confirmed by the same yes; keep the list complete.
+   the message as a table, under the same yes; keep the list complete.
    A product change's appear only at ②.
 
-6. **What the user is confirming.** This closes the restatement. For the current
-   contract, opening the PR automatically is the default. Offer two answers in
+6. **What the user is confirming.** This closes the restatement. Opening the
+   PR automatically is the default. Offer two answers in
    plain words, each with its result. "Yes" starts the work and authorizes a
    later non-forced push and a Ready PR awaiting merge after `closing-review` and
    the PR-opening checks pass; the user is asked before the merge. "Yes, and

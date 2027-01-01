@@ -144,7 +144,8 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
                      .read_text(encoding="utf-8"))
     parts = ("which files are expected to change", "(agent added - confirm)",
              "<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
-             "**Today: ", "**Goal: ", "**Gap: ", "**Cause: ", "**Solution: ", "|Not chosen|",
+             "**Today: ", "**Goal: ", "**Gap: ", "For example", "**Cause: ", "**Solution: ",
+             "complete logic from start to end", "|Not chosen|",
              "**Effects you did not mention**", "one-way doors", "**Expected files**", "**What yes authorises.**")
     places = [template.index(part) for part in parts]
     assert places == sorted(places)
@@ -152,11 +153,15 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
     items = re.findall(r"^\d\. \*\*(.+?)\*\*", message, re.M)
     assert items[0] == "The restatement." and items[-1] == "What yes authorises."
     assert "Ready PR awaiting merge" in _flat(message).split("**What yes authorises.**", 1)[1]
+    # Agents copy the block and drop what is only said around it.
+    block = template.split("```text", 1)[1].split("```", 1)[0]
     flow = ("explain", "complete logic from start to end", "every branch with its condition")
     files = ("show", "files expected to be added, modified and deleted", "purpose")
-    assert affirms(template, *flow) and affirms(template, *files)
-    assert not affirms(template.replace("explain the complete", "do not explain the complete"), *flow)
-    assert "The before/after comparison never replaces this." in template
+    assert affirms(block, *flow) and affirms(template, *files)
+    assert not affirms(block.replace("explain the complete", "do not explain the complete"), *flow)
+    for replacement in ("Done when", "example"):
+        assert replacement in next(s for s in block.split(". ") if "never replace" in s)
+    assert affirms(template, "Before sending", "flow", "example")
     assert affirms(template, "Label", "estimate", "current state")
     assert "needs no new confirmation unless the outcome for the user changes" in template
     for removed in ("Only if the before/after", "Never repeat what", "Leave out files"):

@@ -136,18 +136,23 @@ def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
              "**The engineering one-way doors", "**Expected files.**",
              "**The carried details", "**What the user is confirming.**")
     form = ("<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
-            "**Today: ", "**Goal: ", "**Gap: ", "**Cause: ", "**Solution: ", "|Not chosen|",
+            "**Today: ", "**Goal: ", "**Gap: ", "For example", "**Cause: ", "**Solution: ",
+            "complete logic from start to end", "|Not chosen|",
             "**Effects you did not mention**", "one-way doors", "**Expected files**",
             "<remaining items, in order>")
-    for text, wanted in ((prose, parts), (message, form)):
+    # Agents copy the block and drop what is only said around it.
+    block = message.split("```text", 1)[1].split("```", 1)[0]
+    for text, wanted in ((prose, parts), (block, form)):
         places = [text.index(part) for part in wanted]
         assert places == sorted(places)
     assert "|**Today**|" not in prose, "the form has one home"
     flow = ("explain", "complete logic from start to end", "every branch with its condition")
     files = ("list", "files expected to be added, modified and deleted", "purpose")
-    assert affirms(message, *flow) and affirms(message, *files)
-    assert not affirms(message.replace("explain the complete", "do not explain the complete"), *flow)
-    assert "The before/after comparison never replaces this." in message
+    assert affirms(block, *flow) and affirms(message, *files)
+    assert not affirms(block.replace("explain the complete", "do not explain the complete"), *flow)
+    for replacement in ("Done when", "example"):
+        assert replacement in next(s for s in block.split(". ") if "never replace" in s)
+    assert affirms(message, "Before sending", "flow", "example")
     assert affirms(message, "Label", "estimate", "current state")
     assert affirms(prose, "Mark", "you added rather than the user", "user's language", "flowchart")
     assert "never present an inference as the user's words" in prose
