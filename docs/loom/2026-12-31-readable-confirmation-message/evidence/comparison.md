@@ -65,10 +65,13 @@ The comparison scored length, consequences and reader answers. It did not check 
 | Acceptance testing | `27a829cd` | 10 of 15 / 15 of 20 | 0 of 15 / not counted | 453 / 490 |
 | After the first fix | `f6f5adf5` | 13 of 13 / 15 of 15 | 13 of 13 / 15 of 15 | 505 / 456 |
 | After an attack on that fix | `ccd59eb8` | 9 of 9 / 9 of 10 | 8 of 9 / 8 of 10 | 492 / 465 |
+| After a second fix | `6cf0efce` | 12 of 12 / 12 of 12 | 12 of 12 / 12 of 12 | 525 / 496 |
 
-The requests differ between rows, and the author of the fix counted the last two, so they show that the large gaps closed, not small differences. In the last trial an effect row that says nothing useful still appeared in 7 of 25 messages, and an addition by the agent stood under "Done when" in 14 of 25, mostly marked as one.
+The requests differ between rows, and the authors of the fixes counted the last three, so they show that the large gaps closed, not small differences. The second fix was needed because the text at `ccd59eb8` let the agent omit the whole "Solution" part; acceptance testing then found 2 of 16 messages with both plugins without a flow. With the flow back in every message, the average length in the trial is 525 words, above the limit of 518.
 
-These later runs cost about 44 USD by the tool's estimate, acceptance testing and the attack included.
+In the trial at `ccd59eb8` an effect row that says nothing useful still appeared in 7 of 25 messages, and an addition by the agent stood under "Done when" in 14 of 25, mostly marked as one.
+
+These later runs cost about 70 USD by the tool's estimate, acceptance testing and the attacks included.
 
 ## How a message is scored
 

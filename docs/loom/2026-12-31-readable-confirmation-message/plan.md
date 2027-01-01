@@ -60,3 +60,4 @@ During Build — what — 最後一次比較有一項沒達標，要照原訂不
 6. More content and no more words pull against each other; when over the limit, keep assumptions and drop examples and exclusions first, as told to the user.
 7. user-decided — one more correction and comparison after the second one missed; adopt only if every requirement was met.
 8. user-decided — adopt although the last comparison passed 12 of 15 behaviour runs (Acceptance 10 not met); the PR says so.
+9. Acceptance testing found missing parts after that choice; two fix rounds followed, and the user decides at merge on every row still failing.
