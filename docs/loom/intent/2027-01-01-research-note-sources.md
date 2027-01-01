@@ -4,13 +4,15 @@ kind: engineering
 needs-design: no — 只改 agent 寫研究筆記時用的範本與說明；筆記的段落順序和來源寫法已完整寫在 Proposed outcome，沒有新的指令或畫面
 evidence: [loom-design/skills/design-research/templates/research.md, loom-design/skills/design-research/SKILL.md, loom-code/skills/engineering-research/templates/research.md, loom-code/skills/engineering-research/SKILL.md]
 status: confirmed 2027-01-01
-intent_confirmed_sha: a49ee342a3cf71baa70e296c834a0ea04fe9032c
+intent_confirmed_sha: cbfee00652f5d75dc97b2a420f822279e8a6ea4b
 publication: automatic, then merge — authorized 2027-01-01 by kouko
 
 ## Problem
 使用者讀 `design-research` 的研究筆記時，找不到資料來源。`engineering-research` 的筆記有相同問題。兩份現行範本都有 `Evidence` 段落，也要求附網址或檔案連結，但段落名稱不叫來源，沒有規定用清單逐條列出，也沒有要求 `Findings` 的說法標出對應的來源。repo 內 51 份同格式的研究筆記（`design-research` 和 `engineering-research` 共用格式，無法從檔案分辨是哪一個寫的）中，5 份沒有名稱含證據或來源的段落，沒有一份在內文使用 `[1]` 這種來源編號。讀者要自己比對哪個說法來自哪個來源。
 
 兩份範本也都沒有結論段落，讀者要讀完研究方法和發現，才知道結果。
+
+`engineering-research` 規定查外部資料時預設用英文和日文分開查，`design-research` 沒有語言規則，由 agent 自己決定，所以設計研究可能只查到一種語言的資料。
 
 ## Proposed outcome
 `design-research` 和 `engineering-research` 的新筆記使用同一個格式，參照 `obsidian-research` 的筆記格式：先寫結論，內文的說法標來源編號，最後一段是編號的來源清單。
@@ -46,12 +48,24 @@ publication: automatic, then merge — authorized 2027-01-01 by kouko
 | 完全沒有可用的來源 | 來源段落寫「沒有」和原因，結論寫明問題尚未解決 |
 | 更新舊格式的筆記 | 只有那一份改用新格式，原有的內容和來源保留 |
 
+`design-research` 查外部資料時的語言規則和 `engineering-research` 現有規則相同，但預設多一種法文：
+
+| 情況 | 用什麼語言查 |
+|---|---|
+| 需要查外部資料 | 英文、日文、法文分開查，用各語言自然的說法，不直接翻譯英文關鍵字 |
+| 主題、地區或產品的主要資料用其他語言，或查完仍有重要缺口 | 另外加該語言 |
+| repo 內的資料、已知的官方文件或現有證據已足夠 | 不為了湊語言再查 |
+| 某個預設語言查了沒有可用資料 | 在限制段落寫明 |
+| 同一份資料的翻譯或轉載 | 不算另一個獨立來源 |
+
+`engineering-research` 的預設語言維持英文和日文。兩個 skill 的每筆外部資料都標明語言。
+
 預計檔案：
 
 | 檔案 | 動作 | 用途 |
 |---|---|---|
 | `loom-design/skills/design-research/templates/research.md` | 修改 | 新的段落順序與來源寫法 |
-| `loom-design/skills/design-research/SKILL.md` | 修改 | 說明配合新格式；回覆前核對編號與來源清單；先查 repo 內的資料，再查外部資料 |
+| `loom-design/skills/design-research/SKILL.md` | 修改 | 說明配合新格式；回覆前核對編號與來源清單；先查 repo 內的資料，再查外部資料；查外部資料的語言規則 |
 | `loom-code/skills/engineering-research/templates/research.md` | 修改 | 相同的段落順序與來源寫法，保留較細的要求 |
 | `loom-code/skills/engineering-research/SKILL.md`、`references/evaluation-selection.md` | 修改 | 說明配合新格式；移除對舊 `Evidence` 段落的引用 |
 | 兩個 plugin 現有的研究 skill 測試檔 | 修改 | 檢查範本的段落與來源欄位，以及兩份範本的來源分組一致 |
@@ -66,13 +80,16 @@ publication: automatic, then merge — authorized 2027-01-01 by kouko
 5. 兩個 skill 各更新一份舊格式的筆記後，該筆記改用新格式，原有的來源都還在；其他舊筆記沒有改變。
 6. 程式檢查六份筆記的每一條 git 原始碼來源：都寫了 commit，commit 確實存在，而且該版本裡有寫出的路徑。六份之中至少一份讀到含未提交修改的檔案，該筆記標明這件事並附上依據的內容。
 7. `engineering-research` 修改前已有的每一項來源要求，修改後都還在；逐項全部檢查。
+8. 新的 agent 照 `design-research` 做需要外部資料的研究時，查詢紀錄裡有英文、日文和法文各自的查詢；只需要 repo 內資料的研究沒有為了湊語言而上網查。
+9. 程式檢查六份筆記的每一筆外部資料都標明語言。
 
 ## Constraints
 - 依 PRINCIPLES.md 第 4 條，不增加機制總數。
 - 筆記開頭的屬性欄位不變。
 
 ## Out of scope
-- 兩個 skill 的分工、研究方法和何時啟動。
+- 兩個 skill 的分工、何時啟動，以及語言規則以外的研究方法。
+- `engineering-research` 的預設查詢語言。
 - 回頭改寫既有的研究筆記。
 - obsidian 格式的其他部分：目錄、信心度標示、來源數量欄位、vault 內部連結、每個角度派一個 agent。
 - 筆記的語言；維持現行做法。
