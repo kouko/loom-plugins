@@ -75,7 +75,8 @@ def test_both_research_templates_share_grouped_sources_with_required_fields():
     ]
     (entry,) = re.findall(r"```text\n(.*?)```", text, re.S)
     for field in ("Title", "publisher", "URL or relative", "Kind:", "Support:",
-                  "Version or date:", "Read:", "Inspected:", "Conditions and limits:"):
+                  "Version or date:", "Read:", "Language:", "Inspected:",
+                  "Conditions and limits:"):
         assert field in entry, field
     table_intro = text.partition("\n\n| Code that was read")[0].rpartition("\n\n")[2]
     assert "tag" in table_intro

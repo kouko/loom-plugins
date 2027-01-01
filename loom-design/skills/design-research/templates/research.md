@@ -73,6 +73,7 @@ Write each entry in this form, with `unknown` for data that cannot be found:
   Kind: web page, documentation, paper, source code, past note, check, user statement, ...
   Support: runtime observation, source inspection, documentation, reported case or user statement.
   Version or date: ... Read: YYYY-MM-DD.
+  Language: external sources only; the human language of the text read, such as English.
   Inspected: what was actually read or run.
   Conditions and limits: where it applies and does not, including population and context.
 ```

@@ -68,6 +68,17 @@ inspected source's population, context, date/version and transfer limits. Search
 results and inaccessible sources are leads, not inspected evidence; reconcile
 contradictory accounts against their conditions instead of averaging certainty.
 
+When a search for external sources is needed, run separate English, Japanese and
+French queries for the same gap, in parallel when the tool allows it. Word each
+query naturally in its language instead of translating English keywords, and keep
+exact names unchanged. Add another language when primary material on the topic,
+region or product is in it, from the first round if that is already known, or
+when a consequential gap remains. Do not search merely to reach a language count
+when repository material, known official sources or existing evidence suffice.
+State in the limitations any default language that was searched and yielded
+nothing usable. Translations and republished copies of one source are not
+independent sources.
+
 Ask the current user only for a missing preference or fact that cannot be
 resolved independently and would change direction. Use neutral questions about
 concrete experience; do not lead them toward the preferred solution or ask them

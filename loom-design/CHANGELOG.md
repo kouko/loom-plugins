@@ -18,6 +18,8 @@ is the whole record. Their version numbers never continued here —
 - Sources are listed in three groups: external sources, this repository, and what you said or supplied. When nothing from outside or from the repository was used, the note says why.
 - Each source in code obtained from Git names a commit. When your repository's main branch does not contain the version that was read, such as uncommitted edits or work on another branch, the note says so and quotes the lines it relies on.
 - The agent checks your repository's past notes, source code and existing implementations before it looks for external sources.
+- When it needs to search for external sources, the agent now searches in English, Japanese and French separately, and adds another language when the main material is in that language or an important gap remains. Before, the agent chose the language itself, so a study could rest on one language. It does not search the web only to cover more languages, and the note says when one of the three languages gave nothing usable.
+- Each external source names the language it is written in.
 - Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
 
 ## [2.48.0] — 2026-12-31 — Design-system has one way to look up what it does not know
