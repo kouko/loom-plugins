@@ -10,6 +10,13 @@ tags:
 
 # <Research question>
 
+## Conclusion
+
+Answer the question first, in a few sentences, with the conditions under which
+the answer holds and the numbers of the sources it rests on. When the evidence
+is insufficient, or there is no usable source, say that the question is
+unsettled and what is missing.
+
 ## Question and scope
 
 State the pending design decision, users/context and applicable conditions.
@@ -26,12 +33,9 @@ mandatory constraints from preferences. No fixed matrix is required.
 
 Separate observed behavior, reported preferences, supported facts, inference
 and unknowns. Compare credible options under the same relevant conditions.
-
-## Evidence
-
-Cite inspected content using URLs or relative Markdown links. Identify source
-kind, population/context, date/version, applicability and limits. Retain actual
-commands and observed results for checks. Identify missing observations.
+Cite the supporting source after each claim as `[n]`. Label an inference as
+inference and cite the sources it rests on. When repository and external sources
+disagree, state both sides and the conditions of each.
 
 ## Decision impact
 
@@ -43,3 +47,56 @@ withdrawals. Link earlier records when conditions require separate revalidation.
 
 State uncertainty and conditions requiring revalidation. Do not treat user
 preference as consent or as evidence of feasibility or comparative superiority.
+
+## Sources
+
+Number sources continuously from `[1]` across the three groups, each source once.
+Every number cited above is listed here, and every source listed here is cited
+above. Give each number its own brackets: `[1] [2]`, not `[1, 2]` or `[1-2]`.
+
+A search result, or a page or file that was not opened, is not a source;
+report it under Limitations and open questions. Report missing observations and
+missing historical output there too; a fresh run does not recover past output.
+
+Keep the external and repository groups even when empty, with one line saying
+why: searched and nothing relevant found, or not needed and the reason. When
+there is no usable source at all, also write `None` and why before the groups.
+
+Write each entry in this form, with `unknown` for data that cannot be found:
+
+```text
+- [n] Title — publisher or author. URL or relative Markdown link.
+  Kind: web page, documentation, paper, source code, past note, check, user statement, ...
+  Support: runtime observation, source inspection, documentation, reported case or user statement.
+  Version or date: ... Read: YYYY-MM-DD.
+  Inspected: what was actually read or run.
+  Conditions and limits: where it applies and does not, including population and context.
+```
+
+### External sources
+
+Web pages, official documentation, papers and other projects' public code,
+including installed packages.
+
+### Repository sources
+
+Past notes, requirements and specs, source code, existing implementations and
+checks run for this research, as relative links. Use a past note's own date as
+its date. For a check, give the actual command, its conditions and the observed
+result.
+
+For a claim about how code behaves, in this or another repository, cite the
+source path and line or function; a README alone is insufficient. Code entries
+in either group also give the Git version and name any missing revision data:
+
+| Code that was read | Also write |
+|---|---|
+| Committed file in this repository | The commit at reading time, path, and line or function name; also the tag or version number when the conclusion concerns a release |
+| File in this repository with uncommitted changes, or not yet tracked | The base commit, `includes uncommitted changes`, path, line or function name, and a quote of the lines the conclusion relies on, because Git cannot recover them later |
+| Another project's Git repository | The repository name, commit, path, line or function name, and a link pinned to that commit, never a moving `main` link |
+| Installed package, or code not obtained from Git | The package name and version, path, line or function name, and the commit, or `commit unknown` when it cannot be found |
+
+### User statements
+
+What the user said in the conversation and the date; no link is needed. Omit
+this group when there are none.

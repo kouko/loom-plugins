@@ -10,6 +10,13 @@ tags:
 
 # <Research question>
 
+## Conclusion
+
+Answer the question first, in a few sentences, with the conditions under which
+the answer holds and the numbers of the sources it rests on. When the evidence
+is insufficient, or there is no usable source, say that the question is
+unsettled and what is missing.
+
 ## Question and scope
 
 State the pending decision, concrete unknowns and evidence sufficient to answer
@@ -30,26 +37,15 @@ needs no framework label or evaluation matrix.
 For each material evidence condition, state what is supported, unsupported or
 unresolved and why, distinguishing observations, source-supported facts and
 inference. Completed investigation does not mean every condition was met.
-
-## Evidence
-
-For each decision-critical claim, cite supporting content with URLs or relative
-Markdown links. Identify the source kind, applicable version/commit and relevant
-conditions, what was actually inspected, and whether support comes from a
-runtime observation, source inspection, documentation, a reported case or inference.
-Do not count a search result or inaccessible source as inspected content.
-For repository implementation claims, cite relevant source paths and anchors;
-a README citation alone is insufficient. Pin upstream code to a commit when
-available; identify any missing revision information.
-For measurements,
-retain the actual command, relevant conditions and observed result. Identify
-missing historical output; a fresh run does not recover it.
+Cite the supporting source after each claim as `[n]`. Label an inference as
+inference and cite the sources it rests on. When repository and external sources
+disagree, state both sides and the conditions of each.
 
 ## Structural relationships (optional; omit when unhelpful)
 
 Use a compact Mermaid diagram only if relationships clarify the question.
 Follow the structured-relationships reference. State the relationship meaning
-and evidence status in words; map decision-critical nodes/edges to evidence.
+and evidence status in words; map decision-critical nodes/edges to source numbers.
 Keep the findings understandable without the rendered diagram. Record actual
 syntax/render checks and their limits; do not invent successful validation.
 
@@ -69,3 +65,56 @@ Link a related spec, plan or earlier research only when the target exists.
 
 Record unmet conditions, missing evidence and affected decisions without lowering
 requirements to claim completion, plus changes that would require revalidation.
+
+## Sources
+
+Number sources continuously from `[1]` across the three groups, each source once.
+Every number cited above is listed here, and every source listed here is cited
+above. Give each number its own brackets: `[1] [2]`, not `[1, 2]` or `[1-2]`.
+
+A search result, or a page or file that was not opened, is not a source;
+report it under Limitations and open questions. Report missing observations and
+missing historical output there too; a fresh run does not recover past output.
+
+Keep the external and repository groups even when empty, with one line saying
+why: searched and nothing relevant found, or not needed and the reason. When
+there is no usable source at all, also write `None` and why before the groups.
+
+Write each entry in this form, with `unknown` for data that cannot be found:
+
+```text
+- [n] Title — publisher or author. URL or relative Markdown link.
+  Kind: web page, documentation, paper, source code, past note, check, user statement, ...
+  Support: runtime observation, source inspection, documentation, reported case or user statement.
+  Version or date: ... Read: YYYY-MM-DD.
+  Inspected: what was actually read or run.
+  Conditions and limits: where it applies and does not, including population and context.
+```
+
+### External sources
+
+Web pages, official documentation, papers and other projects' public code,
+including installed packages.
+
+### Repository sources
+
+Past notes, requirements and specs, source code, existing implementations and
+checks run for this research, as relative links. Use a past note's own date as
+its date. For a check, give the actual command, its conditions and the observed
+result.
+
+For a claim about how code behaves, in this or another repository, cite the
+source path and line or function; a README alone is insufficient. Code entries
+in either group also give the Git version and name any missing revision data:
+
+| Code that was read | Also write |
+|---|---|
+| Committed file in this repository | The commit at reading time, path, and line or function name; also the tag or version number when the conclusion concerns a release |
+| File in this repository with uncommitted changes, or not yet tracked | The base commit, `includes uncommitted changes`, path, line or function name, and a quote of the lines the conclusion relies on, because Git cannot recover them later |
+| Another project's Git repository | The repository name, commit, path, line or function name, and a link pinned to that commit, never a moving `main` link |
+| Installed package, or code not obtained from Git | The package name and version, path, line or function name, and the commit, or `commit unknown` when it cannot be found |
+
+### User statements
+
+What the user said in the conversation and the date; no link is needed. Omit
+this group when there are none.

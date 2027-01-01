@@ -10,8 +10,8 @@ Use enough evidence to support the pending design decision, preserving the
 user's established outcome, decisions and authorization. This is an on-demand
 capability, not a station or an additional confirmation point.
 
-Acquire new evidence only through online research and dialogue with the current
-user; use supplied existing materials as context. Do not recruit or contact
+Acquire evidence only by reading repository and supplied materials, through
+online research and through dialogue with the current user. Do not recruit or contact
 other participants, collect survey responses, convene groups or workshops,
 conduct field observation, operate a product walkthrough, build or test a
 prototype, run participant usability/accessibility tests, or run experiments
@@ -22,8 +22,12 @@ reading a study does not mean conducting it.
 ## Bound the question
 
 Identify what decision could change and the missing evidence. Inspect the
-conversation, supplied artifacts and existing research first. Reuse adequate,
-applicable evidence; routine facts and immaterial uncertainty need no new
+conversation, supplied artifacts and relevant repository material (past notes,
+source code and existing implementations) first, then external sources where
+they matter; do not add unrelated sources to fill a group. When the conclusion
+depends on an external source cited by a past note, reopen the original and list
+both; if it cannot be opened, state that only the past note was read. Reuse
+adequate, applicable evidence; routine facts and immaterial uncertainty need no new
 investigation. An invocation still retains its bounded finding as described
 below. Do not reopen settled preferences or impose an interview quota.
 
@@ -113,8 +117,10 @@ before choosing the next unused sequence or a collision suffix; do not invent
 an intent to obtain a directory. Resolve links from the saved record's directory.
 
 Split independently answerable questions. For the same question and conditions,
-read and update its existing record's findings, conclusion, limitations and
-`updated` date, preserving `created`. A follow-up challenge calls for reassessing
+read and update its existing record's conclusion, findings, limitations, sources
+and `updated` date, preserving `created`. If it uses an older layout, move only
+that record to the current template: keep its content, and number and cite every
+source it already has. A follow-up challenge calls for reassessing
 support; it is not new factual evidence or an instruction to agree. Before
 delivering a changed recommendation, update the matching saved conclusion and
 explain the evidence or reasoning change. Explicitly withdraw an unsupported
@@ -127,13 +133,14 @@ Keep flat metadata: `title`, `type: loom-research`, `status`, `created`, `update
 and `tags: [loom/research]`; add `change` only for a known active change.
 Dates use YYYY-MM-DD. Status is `in-progress`, `concluded` or `superseded`;
 concluded may mean the question remains unsettled, not acceptance or certainty.
-Retain source paths/URLs, inspected content and relevant conditions, commands
-and actual results for measurements, decision impact and limitations. Summarize
-evidence rather than copying private documents or complete transcripts.
+Retain decision impact, limitations and every source with the data the template's
+`Sources` section requires. Summarize evidence rather than copying private
+documents or complete transcripts.
 
-Before reporting completion, read back the saved substantive question,
-conditions, evidence, findings and limitations; inspect changed content and
-affected claims for a longer update. Verify local Markdown targets identify
+Before reporting completion, read back the saved substantive conclusion,
+question, conditions, findings, limitations and sources; inspect changed content
+and affected claims for a longer update. Check that every number cited in the
+body is in `Sources` and every listed source is cited. Verify local Markdown targets identify
 the intended evidence. File existence, a header or a successful write alone
 does not verify content. If saving is prohibited or unavailable, return an
 explicitly unsaved draft and identify the missing retained record.

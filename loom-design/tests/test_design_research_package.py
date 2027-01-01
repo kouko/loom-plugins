@@ -42,3 +42,16 @@ def test_design_research_template_keeps_flat_portable_metadata():
     assert data["created"] == data["updated"] == "YYYY-MM-DD"
     assert data["tags"] == ["loom/research"]
     assert all(not isinstance(value, dict) for value in data.values())
+
+
+def test_design_research_template_opens_with_conclusion_and_ends_with_sources():
+    text = (PACKAGE / "templates/research.md").read_text()
+    assert re.findall(r"^## (.+)$", text, re.M) == [
+        "Conclusion",
+        "Question and scope",
+        "Method and rationale",
+        "Findings",
+        "Decision impact",
+        "Limitations and open questions",
+        "Sources",
+    ]

@@ -46,6 +46,49 @@ def test_research_template_has_flat_portable_metadata():
     assert all(not isinstance(value, dict) for value in metadata.values())
 
 
+def test_research_template_opens_with_conclusion_and_ends_with_sources():
+    text = (PACKAGE / "templates/research.md").read_text()
+    assert re.findall(r"^## ([\w ]+?)(?: \(optional.*\))?$", text, re.M) == [
+        "Conclusion",
+        "Question and scope",
+        "Method and rationale",
+        "Findings",
+        "Structural relationships",
+        "Decision impact",
+        "Limitations and open questions",
+        "Sources",
+    ]
+
+
+def test_both_research_templates_share_grouped_sources_with_required_fields():
+    design = PACKAGE.parents[2] / "loom-design/skills/design-research"
+    sections = [
+        (package / "templates/research.md").read_bytes().partition(b"\n## Sources\n")[2]
+        for package in (PACKAGE, design)
+    ]
+    assert sections[0] and sections[0] == sections[1]
+    text = sections[0].decode()
+    assert re.findall(r"^### (.+)$", text, re.M) == [
+        "External sources",
+        "Repository sources",
+        "User statements",
+    ]
+    (entry,) = re.findall(r"```text\n(.*?)```", text, re.S)
+    for field in ("Title", "publisher", "URL or relative", "Kind:", "Support:",
+                  "Version or date:", "Read:", "Inspected:", "Conditions and limits:"):
+        assert field in entry, field
+    rows = dict(re.findall(r"^\| (.+?) \| (.+) \|$", text, re.M))
+    for code, required in {
+        "Committed file": ("commit", "path", "line", "function", "tag"),
+        "uncommitted changes": ("base commit", "includes uncommitted changes", "quote"),
+        "Another project": ("repository name", "commit", "link"),
+        "Installed package": ("name", "version", "commit unknown"),
+    }.items():
+        (record,) = [value for key, value in rows.items() if code in key]
+        for term in required:
+            assert term in record, (code, term)
+
+
 def test_entry_routes_every_core_resource_directly():
     text = (PACKAGE / "SKILL.md").read_text()
     targets = set(re.findall(r"\[[^\]]*\]\(([^)]+)\)", text))

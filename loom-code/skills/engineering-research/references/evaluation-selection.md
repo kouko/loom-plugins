@@ -74,7 +74,7 @@ experiments merely to fill all cells.
 Keep the existing question-based record, metadata, source policy and optional
 diagram contract. A new index, ADR, scorecard or named framework section is not
 required. Record fit/criteria in `Method and rationale`, actual support in
-`Evidence`, and implications/conditions in `Decision impact`.
+`Findings` with numbered `Sources`, and implications/conditions in `Decision impact`.
 
 Selecting a method does not authorize implementation, installation, contacting
 others, a production experiment, deployment, or irreversible data changes.
