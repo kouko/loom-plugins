@@ -98,5 +98,6 @@ in either group also give the Git version and name any missing revision data:
 
 ### User statements
 
-What the user said in the conversation and the date; no link is needed. Omit
-this group when there are none.
+What the user said in the conversation and the date; no link is needed. A file
+the user supplied from outside this repository also belongs here, with its name
+and date. Omit this group when there are none.

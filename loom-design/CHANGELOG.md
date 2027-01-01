@@ -12,6 +12,14 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.49.0] — 2027-01-01 — Design research notes start with the conclusion and end with their sources
+
+- `design-research`: a research note now starts with the conclusion. Claims in the findings carry numbers such as `[1]`, and the last section lists the source behind each number. Before, sources had no numbers, so you had to work out which one supported which claim.
+- Sources are listed in three groups: external sources, this repository, and what you said or supplied. When nothing from outside or from the repository was used, the note says why.
+- Each source in code obtained from Git names the commit that was read. When the file had uncommitted edits, the note says so and quotes the lines it relies on.
+- The agent checks your repository's past notes, source code and existing implementations before it looks for external sources.
+- Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
+
 ## [2.48.0] — 2026-12-31 — Design-system has one way to look up what it does not know
 
 - `design-system`: when neither `PRINCIPLES.md` nor your own words settle what a color, type, component or output convention means, such as which color shows a market rise, the agent now follows one route. A fact about your project comes from the project's documents or from you. A question that needs outside evidence goes to `design-research`; `design-system` does not search the web itself and does not guess. The old guidance told the agent both to search and never to search.

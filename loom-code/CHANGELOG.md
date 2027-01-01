@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.152.0] — 2027-01-01 — Engineering research notes start with the conclusion and end with their sources
+
+- `engineering-research`: a research note now starts with the conclusion. Claims in the findings carry numbers such as `[1]`, and the last section lists the source behind each number. Before, sources had no numbers, so you had to work out which one supported which claim.
+- Sources are listed in three groups: external sources, this repository, and what you said or supplied. When nothing from outside or from the repository was used, the note says why.
+- Each source in code obtained from Git names the commit that was read. When the file had uncommitted edits, the note says so and quotes the lines it relies on. An installed package is listed with its version.
+- The agent checks your repository's past notes, source code and existing implementations before it looks for external sources.
+- Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
+
 ## [3.151.0] — 2026-12-31 — You see which model actually ran each review
 
 - The pull request and the acceptance test report now carry one `Reviewer model:` line for each reviewer. The checker reads the model from Claude Code's own session logs. Before, the agent filled in the name itself and nothing checked it, so a review run by a local model could be reported as Claude.
