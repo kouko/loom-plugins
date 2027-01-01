@@ -1,6 +1,6 @@
 # Old and new confirmation message, compared
 
-In the last comparison the message itself met every limit, but the shipped behaviour cases passed 12 of 15 runs, not 15. By the rule fixed beforehand that is a miss.
+In the last comparison the message itself met every limit, but the shipped behaviour cases passed 12 of 15 runs, not 15. By the rule fixed beforehand that is a miss. The user read this result on 2027-01-01 and chose to adopt the new text anyway.
 
 | 9 runs per column | Old text (`02383b71`) | New text (`27a829cd`) | New text, without `loom-design` |
 |---|---|---|---|

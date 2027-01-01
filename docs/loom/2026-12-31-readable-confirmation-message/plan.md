@@ -48,6 +48,8 @@ Wave 3
 ① — what — 照上一版需求，加入這四種寫法後開始改嗎？包含接受三項影響，測試費用上限 10 美元。
 ① — what — 確認訊息裡什麼時候要列出未採用的解決方案和原因？
 During Build — what — raise the paid test cap from 10 to 15 USD?
+During Build — what — after the second comparison missed a requirement: correct and compare once more, or not adopt?
+During Build — what — 最後一次比較有一項沒達標，要照原訂不採用新格式，還是仍然採用？
 
 ## Risks
 1. user-decided — add the four writing techniques, open the PR when review passes, ask again before merging; paid runs capped at 10 USD in total.
@@ -56,3 +58,5 @@ During Build — what — raise the paid test cap from 10 to 15 USD?
 4. Two rounds of three runs per request are a small sample; the evidence reports totals per request and does not claim statistical significance.
 5. user-decided — the test cap in the intent's Constraints no longer applies: raised to 15 USD, then removed the same day (「不用在乎費用」).
 6. More content and no more words pull against each other; when over the limit, keep assumptions and drop examples and exclusions first, as told to the user.
+7. user-decided — one more correction and comparison after the second one missed; adopt only if every requirement was met.
+8. user-decided — adopt although the last comparison passed 12 of 15 behaviour runs (Acceptance 10 not met); the PR says so.
