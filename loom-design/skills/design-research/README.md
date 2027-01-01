@@ -11,7 +11,9 @@ navigation? Compare the relevant user outcomes before recommending an option.”
 
 Research retains sources, applicable conditions, findings and uncertainty in a
 question-scoped Markdown record. Follow-up recommendations update the matching
-record; changed conditions preserve earlier decisions in a linked revalidation.
+record. When conditions change, a linked revalidation preserves the earlier
+decision, unless you ask to update a named record: that record then keeps the
+dated earlier conclusion and says what changed.
 If saving is prohibited or unavailable, the result is an explicitly unsaved draft.
 
 Findings return to the original task within its confirmed goals, user decisions
