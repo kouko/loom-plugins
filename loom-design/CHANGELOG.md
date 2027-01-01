@@ -12,7 +12,7 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
-## [2.49.0] — 2027-01-01 — Design research notes start with the conclusion and end with their sources
+## [2.50.0] — 2027-01-01 — Design research notes start with the conclusion and end with their sources
 
 - `design-research`: a research note now starts with the conclusion. Claims in the findings carry numbers such as `[1]`, and the last section lists the source behind each number. Before, sources had no numbers, so you had to work out which one supported which claim.
 - Sources are listed in three groups: external sources, this repository, and what you said or supplied. When nothing from outside or from the repository was used, the note says why.
@@ -21,6 +21,16 @@ is the whole record. Their version numbers never continued here —
 - When it needs to search for external sources, the agent now searches in English, Japanese and French separately, and adds another language when the main material is in that language or an important gap remains. Before, the agent chose the language itself, so a study could rest on one language. It does not search the web only to cover more languages, and the note says when one of the three languages gave nothing usable.
 - Each external source names the language it is written in.
 - Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
+
+## [2.49.0] — 2026-12-31 — The confirmation message opens with a five-item summary
+
+- `capture-intent`: the message that asks you to confirm a change now opens with one sentence on what you get and a summary table with five rows: today, goal, gap, cause and solution. The details below follow the same five items in the same order. Each heading states its conclusion. The goal always has a detail; another one that would only repeat the table is left out.
+- When behaviour changes, the message gives one concrete example of today and after. When the change has a decision, a failure or a loop, and always when it rewrites or deletes your data, it also gives the complete flow with the result of every branch, starting with what happens when the first step fails; the "Done when" list does not stand in for it. A flow the change leaves alone is only named as unchanged.
+- A section named "Effects you did not mention" now comes before the expected files. It lists each effect found in the repository, even one that needs no decision, and each choice that is hard to undo, with a recommendation. Anything the agent added appears there, marked as its own addition; "Done when" lists only what you asked for. When there is no such effect, the section is left out. A question stands in this table only when the same yes can settle it; any other choice stands beside the yes, with its options and a recommendation. The opening says what you get, then that nothing has changed yet, then how many effects there are and how many need your answer.
+- When two of your demands conflict and the choice changes what the change achieves, the agent first asks only that question, with the result and cost of each choice, and sends the confirmation message after your answer. A conflict that only changes how the output looks is part of the confirmation message and costs no extra round.
+- When another approach would change your result, cost, limits or risk, even if you named the one to use, the message lists up to two that were not chosen, with what you would get and why not. The cause gives its evidence or is labelled a guess, and assumptions you can judge without reading code are stated with what happens if they are wrong.
+- What your yes authorises, and the two answers you can give, are unchanged.
+- For maintainers: two behaviour cases in `tests/evals/`, `clear-request` and `rewrite-existing-notes`, now check that the message opens with the summary table and lists both effects you did not mention in the effects table, before the expected files.
 
 ## [2.48.0] — 2026-12-31 — Design-system has one way to look up what it does not know
 

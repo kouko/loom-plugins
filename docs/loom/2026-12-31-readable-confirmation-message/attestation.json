@@ -1,0 +1,177 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2026-12-31-readable-confirmation-message",
+  "content_digest": "af967fffbb6e0810c99b50b9fea181b716bb8b1a",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "30f3e22313bff754ab128266c7dd8514ff996c48",
+        "ran_at": "2027-01-01T06:38:46.141981+00:00",
+        "content_digest": "af967fffbb6e0810c99b50b9fea181b716bb8b1a"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Five attack rounds on the instruction text used agent runs and reading. Every important finding was fixed in the text. No case was kept: the behaviour shows only in model runs, and a text pin would only repeat the corrected sentence."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "skill-reviewer (acc0f3d9ede9ba22b)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS",
+      "reviewed_sha": "16b3c35be0719cc8ced56b3b42dad20e25ccbb35",
+      "review_target_sha": "2f4ff15e344182fb38dba6765ff305b254d12e8d",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/write-plan/references/confirm-intent.md:67-73",
+          "text": "suggestion (non-blocking): This round deleted the pre-send check that every question asks for a want, a visible behaviour, acceptance, or an unresolved outcome or authorization, with 'Decide anything else yourself'. `one-way-door.md` still says to decide technical choices and to ask only for unresolved outcomes or authorization, so the rule is not lost. But the remaining pointer no longer says that file governs questions, while capture-intent still states the rule directly.",
+          "fix": "Change '- Load `one-way-door.md`.' to '- Load `one-way-door.md`; ask only what it allows, decide the rest.' That adds 7 words and only 3 are free under the 2339 limit, so trim at least 4 elsewhere, for example 'Follow the existing visualization skill when available' to 'Use any visualization skill' (saves 4)."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/write-plan/references/confirm-intent.md:26-28",
+          "text": "suggestion (non-blocking): The cut also removed 'chat shows text tables or diagrams, not Mermaid'. The form still requires a 'text flowchart' for the Solution flow, which is the usual place for a diagram, so the normal path is safe. No general ban is left for the rest of the ① message, while capture-intent keeps one and self-written-spec.md keeps one for ②.",
+          "fix": "Add 'Chat never shows Mermaid.' after '(Mermaid node ids included).' and offset the 4 words elsewhere in the same file."
+        },
+        {
+          "severity": "nit",
+          "dimension": "incorrect-fact",
+          "anchor": "docs/loom/2026-12-31-readable-confirmation-message/evidence/comparison.md:70",
+          "text": "issue (non-blocking): The line says acceptance testing of ccd59eb8 found '2 of 16 messages with both plugins without a flow'. The committed acceptance evidence for that text records 12 of 13 with a flow, so 1 of 13 missing, both at da4a4e3e and in the comparison column of the current evidence file. Nothing committed supports 2 of 16.",
+          "fix": "Write '1 of 13 messages that needed a flow, with both plugins, had none', or name the separate run and counting rule behind 2 of 16."
+        }
+      ],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    },
+    {
+      "reviewer": "code-reviewer (af5ff6b41c90f0ab6)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS",
+      "reviewed_sha": "16b3c35be0719cc8ced56b3b42dad20e25ccbb35",
+      "review_target_sha": "2f4ff15e344182fb38dba6765ff305b254d12e8d",
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS",
+        "naming": "PASS",
+        "tests": "PASS — the 118 tests in the three changed test files pass; both corrected graders reject one-fact messages and accept two-fact ones in my own checks",
+        "refactoring": "PASS — the message form is duplicated in two plugins on purpose, because they install separately",
+        "cross-task-coherence": "PASS",
+        "external-surface-grounding": "PASS — no new call into an outside API, SDK or service",
+        "principles-conformance": "PASS — one nit; one-way-door.md still limits what may be asked",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "nit",
+          "dimension": "principles-conformance",
+          "anchor": "loom-code/skills/write-plan/references/confirm-intent.md:67-76",
+          "text": "suggestion (non-blocking): this fix round deleted 'Before sending, check every question ... Decide anything else yourself', the one place in loom-code's own intake that covered every question, not only one-way doors. one-way-door.md still says to decide technical choices and ask only about outcomes or authorization, and the acceptance evidence saw no extra question, so the rule is weakened rather than lost. loom-design keeps its equivalent in capture-intent/SKILL.md.",
+          "fix": "Extend the 'Load `one-way-door.md`' bullet with one clause: 'its limit on what to ask covers every question in the message; decide anything else yourself'."
+        },
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "docs/loom/2026-12-31-readable-confirmation-message/evidence/comparison.md :: acceptance testing then found 2 of 16 messages with both plugins without a flow",
+          "text": "issue (non-blocking): this number does not match the acceptance evidence for the same text. At 8acc9c0f that evidence recorded 1 of 13 missing with both plugins and 3 of 13 without loom-design, and the current evidence repeats 12 of 13. No population of 16 with both plugins is defined anywhere.",
+          "fix": "Write '1 of 13 messages with both plugins and 3 of 13 without loom-design', or state which 16 messages were counted."
+        },
+        {
+          "severity": "nit",
+          "dimension": "cross-task-coherence",
+          "anchor": "docs/loom/2026-12-31-readable-confirmation-message/acceptance-test-report.md :: 平均字數是新版 498、舊版 519",
+          "text": "suggestion (non-blocking): the author's trial of the same instruction text averaged 525 words, over the old average. comparison.md and the acceptance evidence say so, and the evidence adds that nine messages can land on either side of the limit. The report the user decides from leaves this out and lists a shorter average as an advantage in its last section.",
+          "fix": "Add one sentence to row 8: 作者用同一份說明另外試跑時平均是 525 字，所以平均字數可能略高或略低於舊版. Soften 平均字數較少 in the last section to match."
+        }
+      ],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "aff3faa21af1d70ba44ceb2fd16226e8d02c8869",
+  "tested_commit": "30f3e223",
+  "reviewed_commit": "9edb17829e38d0ba2051f30334e43904789d00ff",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "fails"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "fails"
+    },
+    {
+      "acceptance": 5,
+      "status": "fails"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "fails"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    },
+    {
+      "acceptance": 10,
+      "status": "fails"
+    },
+    {
+      "acceptance": 11,
+      "status": "works"
+    }
+  ]
+}

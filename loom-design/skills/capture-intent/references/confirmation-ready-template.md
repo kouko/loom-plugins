@@ -1,58 +1,91 @@
 # Message formats
 
-One message has one job. Choose by the result of the motive check.
+Direction is not settled when the motive check leaves a choice, or demands conflict and
+the choice changes what the change achieves, not just how its output looks;
+other conflicts are Effects rows, never a separate message.
 
 ## Direction not settled
 
 Send only the choice: no acceptance list, no publication text. In order:
-the question in one plain sentence; two or three sentences with what the user
-said, what was found and where, and what you infer (labelled); a table with one
-row per choice giving its result and cost; your recommendation and the condition
-it rests on. The full confirmation follows the user's choice.
+the question in one plain sentence; two or three sentences: what the user said,
+what was found and where, what you infer (labelled); a table giving each
+choice's result and cost; your recommendation and the condition it rests on.
 
 ## Direction settled
 
-Before drafting the intent, establish:
+Before drafting, establish:
 
-- the before side, from the repository, not from the request;
-- whether the resulting behaviour has a decision or a loop;
-- which files are expected to change, from the repository's current state;
-- what the agent added rather than the user. Mark it `(agent added - confirm)`,
-  written in the user's language, in the table, the flowchart or one short
-  sentence. Never present an inference as the user's words.
+- the before side and its cause, from the repository, not the request;
+- approaches for the form's Not chosen row;
+- which files are expected to change;
+- what the agent, not the user, added. Mark it `(agent added - confirm)`,
+  in the user's language. Never present an inference as the user's words.
 
-Work nobody asked for never enters the scope; mention it in at most one sentence.
-A feasibility risk is one line here, not a separate question. Omit empty parts.
-Outside the expected files, leave out paths and code structure unless the user
-needs them to recognise the request. The saved intent carries the same
-description and file list; its flowchart is Mermaid.
+Work nobody asked for never enters the scope; mention it in one sentence at most.
+Outside the expected files, omit
+unneeded paths and code structure.
 
-The message, in this order:
+Say each thing once. Keep a small change's message under 350 English words,
+answers included: shorten sentences, never drop a required part or heading.
 
-1. **Purpose.** Two or three connected sentences: who is held up by what today,
-   why it matters, and what this change does about it. When the method came from
-   the user, end with the assumption line from the motive check.
-2. **Before and after.** When existing behaviour changes, show today and after
-   side by side in the same form and order (table or short boxes). Mark every
-   differing step or branch as removed (before), changed (after: was ...), or
-   added (after); leave unchanged ones unmarked and say so once. For something
-   entirely new, show only the after side and say nothing exists today.
-3. **How it will work.** Whenever the resulting behaviour has a decision or a
-   loop, explain the complete logic from start to end, every branch with its
-   condition and its result. The before/after comparison never replaces this.
-   - two or more levels of decision, or a loop: a text flowchart, split into
-     named charts when too long to read, every branch kept;
-   - one level of decision: a compact table;
-   - no branch: skip this section.
-4. **Expected files.** In a table, show the files expected to be added, modified
-   and deleted, each with its purpose and what this change does in it. Label it
-   an estimate from the repository's current state; say plainly what cannot be
-   determined yet, and say so when nothing is deleted. The change's own
-   records (intent, plan, reviews) count too. Those records, version-only files
-   and script-generated files may each share one row that names them all.
-   A later difference in files needs no new confirmation unless the outcome for
-   the user changes.
-5. **Done when.** A short numbered list derived from the above.
-6. **The other items of Step 4's message**, in its order: one-way doors
-   to product principles.
-7. **What yes authorises.** State it and ask for the yes as Step 4 says.
+Copy this form, not its facts, in the user's language (現狀、目標、差距、原因、解決方案).
+Headings read `Label: conclusion`; no others before Effects.
+
+```text
+<what the user gets>. <Nothing has changed yet.> **<N> effects you did not mention are below; <M> need your answer.** <omit if none>
+
+|**Today**|<1-2 short sentences>|
+|**Goal**|<what will be true, with the user's own numbers and limits>|
+|**Gap**|…|
+|**Cause**|…|
+|**Solution**|…|
+
+**Today: two hours lost**
+<only what the table lacks: who, how often, workaround; otherwise omit Today>
+**Goal: no order missing**
+Done when: <numbered, short, checkable lines: what the user asked for, nothing the agent
+added; unexpected exclusions>
+**Gap: orders cannot be saved**
+For example, <one real input or moment>: today <result>; after, <result>.
+<required when behaviour changes, otherwise omit Gap; several differences: table
+marking each removed, changed or added>
+**Cause: only one page read**
+<evidence, or labelled guess and whether the solution holds if wrong;
+each assumption the user can judge without reading code, as "I assume …; if
+wrong, <what fails>"; new: why impossible today; otherwise omit Cause>
+**Solution: export button**
+<flow, required for any decision, failure or loop, and always when user data is
+rewritten or deleted: explain the complete logic from start to end, the first step's
+failure first, every branch with its condition and result, as a text flowchart for a
+loop or 2+ levels (split when long), otherwise a table. Done when and the example
+never replace it. Untouched flow: say so>
+|Not chosen|You would get|Why not|
+<required when another reasonable approach, doing nothing, less or removal included,
+changes the user's result, cost, limits or risk, even if they named one or nothing
+branches; never invented, code-only or incomplete; at most two rows; otherwise omit>
+
+**Effects you did not mention**
+<none: omit. Table |Effect|Recommendation|: one row for each thing the change will
+break, stop, reset or ask of the user, found in the repository, even when nothing
+needs deciding; Step 4's one-way doors too. What the agent adds to handle it is the
+recommendation, marked (agent added - confirm); other added behaviour gets its own
+marked row, an added file its mark below. Never harmless by-products, routine file
+updates or session limits. Questions only if the same yes settles them; others
+beside the yes, with options and a recommendation>
+**Expected files**
+<table>
+<Step 4's other items, in order>
+```
+
+Before sending, check five rows, Goal heading, example, Solution with the complete
+flow for any decision, failure or loop, alternatives, one Effects row per consequence
+or addition; last, the opening's counts and order.
+
+Expected files: show the files expected to be added, modified and deleted, each
+with its purpose and change. Label it an estimate from the current state; say
+what is unknown and when nothing is deleted. Include change records (intent,
+plan, reviews), version-only and script-generated files, one row per kind naming
+all. A later difference needs no new confirmation unless the outcome for the
+user changes.
+
+**What yes authorises.** State it and ask for the yes as Step 4 says.

@@ -22,6 +22,9 @@ SHIP_PROSE = " ".join(SHIP.split())
 PLAN_CONFIRM = (
     ROOT / "loom-code/skills/write-plan/references/confirm-intent.md"
 ).read_text(encoding="utf-8")
+PLAN_MESSAGE = (
+    ROOT / "loom-code/skills/write-plan/references/confirmation-message.md"
+).read_text(encoding="utf-8")
 CONTRACT_MANIFEST = (ROOT / "loom-code/contract/manifest.yaml").read_text(encoding="utf-8")
 
 
@@ -124,28 +127,45 @@ def test_shared_intent_contract_names_altitude_without_new_schema() -> None:
 def test_code_only_confirmation_shows_full_flow_and_expected_files() -> None:
     """Without loom-design the message keeps the same flow and file rules."""
     prose = " ".join(PLAN_CONFIRM.split())
-    parts = ("**Earlier decisions.**", "**Expected file list.**", "Proposed outcome holds",
+    message = " ".join(PLAN_MESSAGE.split())
+    # The form is read right before composing, so its pointer sits in item 1.
+    parts = ("**Earlier decisions.**", "**Expected file list.**", "make it per `confirmation-message.md`",
+             "Proposed outcome holds",
              "(agent added - confirm)", "existing visualization skill", "Compose **one message**",
-             "**Purpose.**", "**Before and after.**", "**How it will work.**",
-             "**Expected files.**", "**Scope and acceptance.**", "**The engineering one-way doors",
+             "**The restatement.**", "Read `confirmation-message.md` now and copy its form",
+             "**The engineering one-way doors", "**Expected files.**",
              "**The carried details", "**What the user is confirming.**")
-    places = [prose.index(part) for part in parts]
-    assert places == sorted(places)
+    form = ("<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
+            "**Today: ", "**Goal: ", "**Gap: ", "For example", "**Cause: ", "**Solution: ",
+            "complete logic from start to end", "|Not chosen|",
+            "**Effects you did not mention**", "one-way doors", "**Expected files**",
+            "<remaining items, in order>")
+    # Agents copy the block and drop what is only said around it.
+    block = message.split("```text", 1)[1].split("```", 1)[0]
+    for text, wanted in ((prose, parts), (block, form)):
+        places = [text.index(part) for part in wanted]
+        assert places == sorted(places)
+    assert "|**Today**|" not in prose, "the form has one home"
     flow = ("explain", "complete logic from start to end", "every branch with its condition")
     files = ("list", "files expected to be added, modified and deleted", "purpose")
-    assert affirms(prose, *flow) and affirms(prose, *files)
-    assert not affirms(prose.replace("explain the complete", "do not explain the complete"), *flow)
-    assert "The before/after comparison never replaces this." in prose
-    assert affirms(prose, "Label", "estimate", "current state")
+    assert affirms(block, *flow) and affirms(message, *files)
+    assert not affirms(block.replace("explain the complete", "do not explain the complete"), *flow)
+    # An "omit Solution" way out beside the condition made agents drop the flow.
+    assert affirms(block, "required", "decision, failure or loop", "user data", "first step")
+    assert "omit Solution" not in block
+    for replacement in ("Done when", "example"):
+        assert replacement in next(s for s in block.split(". ") if "never replace" in s)
+    assert affirms(message, "Before sending", "flow", "example")
+    assert affirms(message, "Label", "estimate", "current state")
     assert affirms(prose, "Mark", "you added rather than the user", "user's language", "flowchart")
     assert "never present an inference as the user's words" in prose
-    assert "needs no new confirmation unless the outcome for the user changes" in prose
+    assert "needs no new confirmation unless the outcome for the user changes" in message
     assert affirms(prose, "Proposed outcome holds", "how the result behaves",
                    "every branch with its condition, result and reason", "Mermaid `flowchart`",
                    "expected file list", "author pass keeps all of these")
     assert "Behaviour beyond the Proposed outcome's flow defers to spec" in prose
     for removed in ("useful or requested flow", "loom-design", "confirmation-ready-template"):
-        assert removed not in prose, removed
+        assert removed not in prose + message, removed
 
 
 def test_intent_charter_allows_one_estimated_file_list() -> None:
