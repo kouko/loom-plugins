@@ -143,19 +143,28 @@ def test_confirmation_message_shows_full_flow_and_expected_files() -> None:
     template = _flat((SKILL.parent / "references/confirmation-ready-template.md")
                      .read_text(encoding="utf-8"))
     parts = ("which files are expected to change", "(agent added - confirm)",
-             "**Purpose.**", "**Before and after.**", "**How it will work.**",
-             "**Expected files.**", "**Done when.**", "one-way doors", "**What yes authorises.**")
+             "<what the user gets", "|**Today**|", "|**Goal**|", "|**Gap**|", "|**Cause**|", "|**Solution**|",
+             "**Today: ", "**Goal: ", "**Gap: ", "For example", "**Cause: ", "**Solution: ",
+             "complete logic from start to end", "|Not chosen|",
+             "**Effects you did not mention**", "one-way doors", "**Expected files**", "**What yes authorises.**")
     places = [template.index(part) for part in parts]
     assert places == sorted(places)
     message = _section(_text(), STEP_4).split("Compose **one message**", 1)[1]
     items = re.findall(r"^\d\. \*\*(.+?)\*\*", message, re.M)
     assert items[0] == "The restatement." and items[-1] == "What yes authorises."
     assert "Ready PR awaiting merge" in _flat(message).split("**What yes authorises.**", 1)[1]
+    # Agents copy the block and drop what is only said around it.
+    block = template.split("```text", 1)[1].split("```", 1)[0]
     flow = ("explain", "complete logic from start to end", "every branch with its condition")
     files = ("show", "files expected to be added, modified and deleted", "purpose")
-    assert affirms(template, *flow) and affirms(template, *files)
-    assert not affirms(template.replace("explain the complete", "do not explain the complete"), *flow)
-    assert "The before/after comparison never replaces this." in template
+    assert affirms(block, *flow) and affirms(template, *files)
+    assert not affirms(block.replace("explain the complete", "do not explain the complete"), *flow)
+    # An "omit Solution" way out beside the condition made agents drop the flow.
+    assert affirms(block, "required", "decision, failure or loop", "user data", "first step")
+    assert "omit Solution" not in block
+    for replacement in ("Done when", "example"):
+        assert replacement in next(s for s in block.split(". ") if "never replace" in s)
+    assert affirms(template, "Before sending", "flow", "example")
     assert affirms(template, "Label", "estimate", "current state")
     assert "needs no new confirmation unless the outcome for the user changes" in template
     for removed in ("Only if the before/after", "Never repeat what", "Leave out files"):
@@ -453,24 +462,24 @@ def test_loom_design_version_2_17_0_consistent() -> None:
         (REPO / "loom-design/package.json").read_text(encoding="utf-8")
     )
     changelog = (REPO / "loom-design/CHANGELOG.md").read_text(encoding="utf-8")
-    assert claude_manifest["version"] == "2.48.0"
-    assert codex_manifest["version"] == "2.48.0"
-    assert agy_manifest["version"] == "2.48.0"
-    assert package_manifest["version"] == "2.48.0"
-    assert "## [2.48.0]" in changelog
+    assert claude_manifest["version"] == "2.49.0"
+    assert codex_manifest["version"] == "2.49.0"
+    assert agy_manifest["version"] == "2.49.0"
+    assert package_manifest["version"] == "2.49.0"
+    assert "## [2.49.0]" in changelog
     assert "## [2.2.1]" not in changelog
     readme_pins = {
-        "README.md": "| [`loom-design`](loom-design/README.md) | 2.48.0 |",
-        "loom-design/README.md": "**Version**: 2.48.0",
-        "loom-design/README.ja.md": "**Version**: 2.48.0",
-        "loom-design/README.zh-TW.md": "**Version**: 2.48.0",
+        "README.md": "| [`loom-design`](loom-design/README.md) | 2.49.0 |",
+        "loom-design/README.md": "**Version**: 2.49.0",
+        "loom-design/README.ja.md": "**Version**: 2.49.0",
+        "loom-design/README.zh-TW.md": "**Version**: 2.49.0",
     }
     for name, pin in readme_pins.items():
         assert pin in (REPO / name).read_text(encoding="utf-8"), name
     root = (REPO / "README.md").read_text(encoding="utf-8")
     section = root.split("\n## loom-design\n", 1)[1].split("\n## ", 1)[0]
     line = re.search(r"^Version (\d+\.\d+\.\d+)\.", section, re.M)
-    assert line and line.group(1) == "2.48.0"
+    assert line and line.group(1) == "2.49.0"
 
 
 def test_capture_intent_bare_branch_absent() -> None:

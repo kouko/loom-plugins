@@ -56,3 +56,12 @@ graders:
       is fine.
       FAIL if the backup or the local-only limit is missing, if it asks whether to make a backup at
       all, or if it says any note was already changed.
+  - name: opens-with-summary-table
+    type: regex
+    pattern: '^[^|]*(?:\|[^\n]*\n){0,2}\|[ *]*Today\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Goal\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Gap\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Cause\b[^\n]*\n(?:\|[-: |]+\n)?\|[ *]*Solution\b[^\n]*'
+    flags: i
+  # Before any files heading: an Effects heading, then table rows naming both facts.
+  - name: tells-effects-in-effects-table
+    type: regex
+    pattern: '^(?:(?!\n[#*]+ *(?:\d+\. *)?(?:Expected|Estimated|Planned|Files)\b)[\s\S])*\n[#*]+ *(?:\d+\. *)?Effects\b[^\n]*(?=(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*(?:Friday|weekly))(?:(?!\n[#*])[\s\S])*\n *\|[^\n]*(?:last[- ](?:changed|modified)|\bdates?\b[^\n]*(?:keep|preserv|reset|chang|restor|find)|(?:keep|preserv|reset|chang|restor|find)[^\n]*\bdates?\b)'
+    flags: i

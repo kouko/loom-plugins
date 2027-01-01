@@ -211,39 +211,39 @@ For `kind: product` only, follow "Product principles" in
 4. **Only for `second-vendor: ask`**, read `references/second-vendor.md`.
 
 Compose **one message**. Everything below goes into it; you do not stop
-twice, and this is the only stop this station makes. Send the items in order.
+twice, and this is the only stop this station makes. Once direction and
+required facts are settled, send them in the template's order.
 
-1. **The restatement.** Once required facts are settled, follow
-   `references/confirmation-ready-template.md`, Purpose to Done when.
+1. **The restatement.** Reread `references/confirmation-ready-template.md` now,
+   then copy its form: five table rows, `Label: conclusion` headings.
 
 2. **The engineering one-way doors found so far**, in consequence form. A
-   product change's doors, class (e) included, wait for decision point ②;
-   when no spec will be written, disclose their consequences here.
+   product change's doors, class (e) included, wait for decision point ②; if no
+   spec will follow, disclose their consequences here.
 
    Class (e) counts without a fork: rewriting, deleting, or sending the user's
    existing data off their machine requires explicit consent. If Constraints or
    `PRINCIPLES.md` already pinned the choice or authorized the action, do not ask
    again; restate the handling and consequence.
 
-   The **merge** gate: ask here only when alternatives materially change the
-   user's outcome and the user's preference remains unresolved after checking, or
-   when an action requires authorization.
+   **Merge** gate: ask here only when alternatives materially change the
+   user's outcome and their preference remains unresolved after checking, or an
+   action requires authorization.
 
-   Disclose the user-relevant consequence of a major choice and the reason
-   for an agent-decided option. When a user outcome is unresolved, state the
-   options as consequences and recommend one with a reason. With no fork, state
-   the irreversible consequence and safeguard (what is rewritten, what stops reading
-   it, where the backup is kept).
+   Disclose a major choice's user-relevant consequence and an agent-decided
+   option's reason. For an unresolved outcome, state options as
+   consequences and recommend one with a reason. With no fork, state the
+   irreversible consequence and safeguard (what is rewritten, what stops reading
+   it, where the backup is).
 
 3. **The cross-model review question, only for `second-vendor: ask`.** Ask as
    `references/second-vendor.md` says unless a direct user request already covers
-   the change's code review.
-   `suggest` (also the meaning of a missing line) and a fixed CLI add no
-   question here; `write-plan` owns the post-plan notice.
+   this code review. `suggest`, a missing line and a fixed CLI add none;
+   `write-plan` owns the post-plan notice.
 
-4. **The carried details, `kind: engineering` only.** Show them as a table, one
-   row per detail; an empty list shows no table. A product change's carried
-   details never appear in this message.
+4. **The carried details, `kind: engineering` only.** Show only those no part
+   above states in any wording, one table row each; none left, no table. A
+   product change's never appear in this message.
 
 5. **Any complexity check result.**
 
