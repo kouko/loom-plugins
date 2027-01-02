@@ -15,7 +15,7 @@ is the whole record. Their version numbers never continued here —
 ## [2.51.0] — 2027-01-02 — Any request to change software is confirmed with you first
 
 - `capture-intent`: when you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first. Changing a single value in a configuration file is confirmed first too.
-- Edits that change only wording or names, with no effect on behaviour, are still made directly. Work you add to a change already under way continues inside that change.
+- An edit that touches nothing but wording or a name is still made directly when nobody and nothing outside the code relies on the old one. Renaming a setting, a script or a message that something else depends on is confirmed first, even when the agent would update the places that use it. Work you add to a change already under way continues inside that change.
 - Known limit: a model reads this rule, so it can still miss a request now and then. It was measured only in Claude Code; the other supported tools get the same text.
 - For maintainers: a sixth behaviour case in `tests/evals/`, `short-restructuring`, checks that a short request to restructure scripts is confirmed before any code is edited.
 

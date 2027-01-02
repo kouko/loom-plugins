@@ -1,7 +1,7 @@
 ---
 name: capture-intent
 description: |
-  Capture and confirm a change intent. Use for any request to change software, before editing files, even when loom is not named or the repo has no loom folder. Skip edits that change only wording or names, with no effect on behaviour (unless loom is asked for), skip non-software work, and skip a request inside an active change (its station continues it).
+  Capture and confirm a change intent. Use for any request to change software, before editing files, even when loom is not named or the repo has no loom folder. Skip an edit to nothing but wording or a name that nothing outside the code relies on (unless loom is asked for), non-software work, and a request inside an active change (its station continues it).
 version: 1.0.0
 ---
 

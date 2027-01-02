@@ -91,7 +91,7 @@ def test_routes_software_development_requests_into_loom(empty_repo):
     for sentence in (
         "Any request to change software, however small, starts at capture-intent (write-plan when loom-design is not installed) before you edit any file — in any repository, even when the user never says loom and there is no docs/loom folder.",
         "Inside an active change, the work continues in that change's station.",
-        "Edits that change only wording or names, with no effect on behaviour, and work that is not software development (research, notes) go direct unless the user asks for loom.",
+        "Unless the user asks for loom, only two things go direct: work that is not software development (research, notes), and an edit that touches nothing but wording or a name, when nobody and nothing outside the code relies on the old one.",
     ):
         assert pins_exact_sentence(routing, sentence), sentence
     for kind in ("feature", "bug-fix", "fixes a bug", "refactor", "restructur", "typo", "rename"):
