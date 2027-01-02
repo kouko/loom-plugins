@@ -3,7 +3,9 @@ originator: kouko
 kind: engineering
 needs-design: no — 只增加一份寫作與審查標準，沒有新的指令、畫面或狀態
 evidence: [AGENTS.md, loom-code/skills/engineering-quality/references/docs-standard.md, loom-code/skills/closing-review/references/lenses.md]
-status: open
+status: confirmed 2027-01-02
+intent_confirmed_sha: 76c47f58b1c0a90e39e4caf3b480bd4d6c14247f
+publication: automatic, then merge — authorized 2027-01-02 by kouko
 
 ## Problem
 skill 該怎麼寫的規範，目前只寫在本 repo 的 `AGENTS.md`，或還沒有寫下來。在其他專案用 loom 開發 skill 時，寫的 agent 和審查的 agent 都讀不到。結果是：漏掉一種說法就再加一個觸發詞、必要規則放在沒人打開的檔案、單一檔案越寫越長。使用者要自己記得、每次提醒。
