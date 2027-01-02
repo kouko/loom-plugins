@@ -1,0 +1,136 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2027-01-01-research-note-sources",
+  "content_digest": "5d8aee991aeb162ee90ae2fd68dc3be19accd789",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "6a04bb50348915eb49ab9217dd75100dbe4a1f6c",
+        "ran_at": "2027-01-02T02:09:13.116779+00:00",
+        "content_digest": "5d8aee991aeb162ee90ae2fd68dc3be19accd789"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Six attacks on instruction text found important wording defects, all fixed in Build: a feature-branch commit that vanishes after a squash merge, a dropped old source, swapped numbers, a user statement without fields, and a named record not updated in place. They are behaviour of agents following prose, shown by fresh agent runs; no executable case can hold them, so none was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "skill-reviewer (af3ea8aac868edcfd)",
+      "lens": "skill",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "reviewed_sha": "d9a7d4ac4f05f58604243cb6bffae2d0ca773daf",
+      "review_target_sha": "1ba9b13451fec8e980cd4f1d542363efd04037f8",
+      "findings": [],
+      "dimension_scores": {
+        "omission": "PASS — code that is in no commit now has a check it can pass, and both CHANGELOG entries describe the in-place update of a named note",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS — no 'four checks' text is left in either skill; the cited-versus-listed rule moved from Claims to Citations with its direction kept; the package test still holds the two Sources sections identical",
+        "incorrect-fact": "PASS — I ran the new Citations command on a sample note: it printed the body numbers in numeric order and ignored numbers after the Sources heading; the four changed test files gave 94 passed at this target",
+        "missing-population": "PASS — the updated report names its populations (18 of 101 cited claims, 17 external entries)",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS — the Citations check replaces the sentence removed from Claims and answers a recorded failure (fourth acceptance round, note E2, uncited [2]); the longer Locations text covers a case that had no workable check"
+      },
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    },
+    {
+      "reviewer": "code-reviewer (ad14bf223b10cb18a)",
+      "lens": "code",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "verdict": "PASS",
+      "reviewed_sha": "d9a7d4ac4f05f58604243cb6bffae2d0ca773daf",
+      "review_target_sha": "1ba9b13451fec8e980cd4f1d542363efd04037f8",
+      "findings": [],
+      "dimension_scores": {
+        "security": "PASS",
+        "architecture": "PASS",
+        "correctness": "PASS — the Locations check no longer requires a commit for code that is in none. On a sample note, the Citations command printed 1, 2, 10, 12 in numeric order, which exposed an uncited listed source and an unlisted citation",
+        "naming": "PASS",
+        "tests": "PASS — all four changed test files re-run at this target, no skips: 3, 10, 41 and 40 passed. The byte-identity test covers the changed Sources text",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — both SKILL.md files now say `the checks`, so they no longer depend on a count of four",
+        "external-surface-grounding": "PASS — the changed sed, grep, sort and git status commands were run with the GNU tools. I found no GNU-only option in them, but did not run them on BSD or macOS",
+        "principles-conformance": "PASS",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS — the Citations check replaces the prose sentence removed from Claims and answers an observed failure: the fourth acceptance round found a listed source that was never cited"
+      },
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "anchor": "Locations check, both templates/research.md",
+      "text": "`git status --short -uall` does not list a git-ignored file, so the command does not prompt for `includes uncommitted changes`; the table still requires it."
+    },
+    {
+      "severity": "nit",
+      "anchor": "Locations check, both templates/research.md",
+      "text": "In a shallow clone, `git cat-file -e` fails for an older commit that exists in the full repository."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "cbfee00652f5d75dc97b2a420f822279e8a6ea4b",
+  "tested_commit": "6a04bb50348915eb49ab9217dd75100dbe4a1f6c",
+  "reviewed_commit": "418fb4e746af6cfdffb674ec8734fa42436220ff",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    },
+    {
+      "acceptance": 8,
+      "status": "works"
+    },
+    {
+      "acceptance": 9,
+      "status": "works"
+    }
+  ]
+}

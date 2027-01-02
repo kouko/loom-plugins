@@ -25,7 +25,7 @@ improvement in agent understanding is assumed or established by this policy.
   adjacent keyed legend; colors and line styles alone are insufficient.
   Evidence that failed to support a hypothesis does not by itself disprove it.
 - Give nodes stable short IDs and meaningful labels. Map decision-critical
-  nodes/edges to evidence entries with source paths/anchors or experiment
+  nodes/edges to numbered `Sources` entries with source paths/anchors or experiment
   results and applicable conditions. A compact adjacent table is sufficient.
   Do not add a plausible edge as fact to make the diagram look complete.
 - Preserve material branches, exceptions, failures and unknown links. Keep the

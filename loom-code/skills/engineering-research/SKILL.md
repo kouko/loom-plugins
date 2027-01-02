@@ -33,13 +33,20 @@ Use evidence proportionate to the engineering question.
    sites. Record the chosen method and why it fits.
 
    Gather evidence when a factual uncertainty, contradiction, repeated
-   failed attempt, or unverified assumption could change the decision. For current project behavior, inspect local code,
-   configuration, tests, and history. For external support or practice, use
+   failed attempt, or unverified assumption could change the decision. Check
+   relevant repository material first: past notes in `docs/loom/research/` and
+   each change's `docs/loom/<change-id>/research/`, source code and existing
+   implementations. For current project behavior, inspect local code,
+   configuration, tests, and history. Then, for external support or practice, use
    applicable original documentation and relevant implementations or reports;
    do not infer industry consensus from a few examples. When feasibility
    depends on the environment or execution, use the smallest permitted
-   experiment that answers the question. Reading, external research, and
-   measurement are alternatives or complements, not mandatory steps in order.
+   experiment that answers the question. After the repository check, further
+   reading, external research, and measurement are alternatives or complements,
+   not mandatory steps in order; do not add unrelated sources to fill a group.
+   When the conclusion depends on an external source cited by a past note,
+   reopen the original and list both; if it cannot be opened, state that only
+   the past note was read.
    Use an existing research tool when its scope fits. Routine lookups do not
    require this capability when no consequential gap exists. A low-cost check
    still warrants research when its unresolved premise could change the
@@ -57,16 +64,16 @@ Use evidence proportionate to the engineering question.
 5. Verify this research's claims and records. Before declaring a finding,
    experiment or research document complete, inspect the actual evidence and
    use a read operation to return the saved record's substantive content:
-   question/conditions, findings, evidence/provenance and limitations. Read a
-   short record in full; for a longer update, inspect the changed content and
-   the claims it affects. Resolve local Markdown link targets from the saved
-   record's directory and check that they identify the intended evidence.
-   A header, hash, file existence or successful write alone does not inspect
-   those contents; a tool's completion message does not waive this check.
-   Reuse adequate verification and report only checks actually performed,
-   including any remaining uncertainty. If saving is prohibited or unavailable,
-   return the explicitly unsaved draft instead. Ordinary implementation and
-   delivery verification remains the owning task's responsibility.
+   conclusion, question/conditions, findings, sources/provenance and
+   limitations. Read a short record in full; for a longer update, inspect the
+   changed content and the claims it affects. Run the checks in the
+   `Sources` section of [the template](templates/research.md). A header, hash,
+   file existence or successful write alone does not inspect those contents; a
+   tool's completion message does not waive this check. Reuse adequate
+   verification and report only checks actually performed, including any
+   remaining uncertainty. If saving is prohibited or unavailable, return the
+   explicitly unsaved draft instead. Ordinary implementation and delivery
+   verification remains the owning task's responsibility.
 
 ## Repository research
 
@@ -137,29 +144,35 @@ without rendering; a diagram does not establish causality or replace sources.
 
 Every invocation produces or updates a Markdown research record, including an
 inconclusive investigation or a finding that existing evidence is sufficient.
-Use [the research template](templates/research.md). Keep metadata flat and the
-body readable in Obsidian, GitHub and plain Markdown editors. No Obsidian plugin
-is required. Use standard relative Markdown links to project artifacts and
-ordinary URLs for external sources; paths must resolve from the record.
+Use [the research template](templates/research.md). Right before writing the
+record, read it again in full, even if you read it earlier. Keep metadata flat
+and the body readable in Obsidian, GitHub and plain Markdown editors. No
+Obsidian plugin is required. Use standard relative Markdown links to project
+artifacts and ordinary URLs for external sources; paths must resolve from the
+record.
 
 - **Split by question, not invocation.** Create one file for each independently
   answerable question. Split unrelated questions from the same invocation.
   Reopen the existing file for a continuation of the same question under the
-  same conditions, adding evidence and updating the conclusion and date.
-- **Preserve earlier decisions.** If materially different versions, environments
-  or assumptions make the earlier answer inapplicable, retain that record and
-  create a separately scoped revalidation, linking the two. Do not silently
-  replace the evidence on which an earlier decision depended. Respect frozen
-  trial records and explicit no-edit boundaries.
+  same conditions, or when the user asks to continue or update a named record,
+  adding evidence and updating the conclusion and date. Keep every source it
+  already has, and renumber the list and the body citations together. If it
+  uses an older layout, move only that record to the current template and keep
+  its content and links.
+- **Preserve earlier decisions.** If materially different versions,
+  environments or assumptions make the earlier answer inapplicable, keep its
+  basis visible: in a record the user asked to update, keep the dated earlier
+  conclusion and its evidence and state what changed; otherwise retain that
+  record and create a separately scoped revalidation, linking the two. Do not
+  silently replace the evidence on which an earlier decision depended. Respect
+  frozen trial records and explicit no-edit boundaries.
 - **Keep the current conclusion consistent.** A follow-up challenge calls for
   reassessing support, not agreement or invented new evidence. Change evidence
   conditions or recommendations only on an explained evidentiary basis or
   correction, not the challenge alone. Before delivering the revision, update
-  the matching record's question/conditions, findings, evidence, decision impact,
-  limitations and date as affected. Explicitly withdraw an unsupported earlier
-  recommendation when necessary. Preserve separately scoped and frozen records
-  as above. If saving is prohibited or unavailable, identify the unsaved update
-  rather than claiming synchronization.
+  the matching record's conclusion, question/conditions, findings, decision impact,
+  limitations, sources and date as affected. Explicitly withdraw an unsupported earlier
+  recommendation when necessary.
 - **Use the active change.** Save under
   `docs/loom/<change-id>/research/<sequence>-<topic>.md`. Read existing records
   before allocating the next unused sequence; a matching filename alone is not
@@ -168,7 +181,6 @@ ordinary URLs for external sources; paths must resolve from the record.
 - **Without an active change**, save under
   `docs/loom/research/<YYYY-MM-DD>-<topic>.md`, adding a distinguishing suffix
   on a collision. Do not invent a goal or intent just to obtain a directory.
-  Later changes can reference that record without copying it.
 - **Metadata:** require `title`, `type: loom-research`, `status`, `created`,
   `updated` and a `tags` list containing `loom/research`. Add `change` only when
   an actual active change is known. Dates use YYYY-MM-DD. Preserve `created`
@@ -176,11 +188,10 @@ ordinary URLs for external sources; paths must resolve from the record.
 - `status` is `in-progress`, `concluded` or `superseded`; it describes the work,
   not evidence quality or user acceptance. `concluded` can still mean that a
   consequential question cannot currently be settled. Explain that in the body.
-- Retain the question and applicable conditions, findings, source or experiment
-  evidence, decision impact, and limitations/open questions. Evidence includes
-  relevant versions and conditions, source paths/URLs, and commands plus actual
-  results where measured. Do not fabricate missing observations. Save a useful
-  summary and links, not an entire browsing transcript.
+- Retain every required section of the template, and every source or experiment
+  with the data its `Sources` section requires. Do not fabricate missing
+  observations. Save a useful summary and links, not an entire browsing
+  transcript.
 - Specs and plans reference relevant research records; do not duplicate their
   evidence. A separate index is optional and contains links rather than a
   second copy of the conclusions.

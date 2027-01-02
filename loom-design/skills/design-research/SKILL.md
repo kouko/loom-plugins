@@ -10,8 +10,8 @@ Use enough evidence to support the pending design decision, preserving the
 user's established outcome, decisions and authorization. This is an on-demand
 capability, not a station or an additional confirmation point.
 
-Acquire new evidence only through online research and dialogue with the current
-user; use supplied existing materials as context. Do not recruit or contact
+Acquire evidence only by reading repository and supplied materials, through
+online research and through dialogue with the current user. Do not recruit or contact
 other participants, collect survey responses, convene groups or workshops,
 conduct field observation, operate a product walkthrough, build or test a
 prototype, run participant usability/accessibility tests, or run experiments
@@ -22,10 +22,14 @@ reading a study does not mean conducting it.
 ## Bound the question
 
 Identify what decision could change and the missing evidence. Inspect the
-conversation, supplied artifacts and existing research first. Reuse adequate,
-applicable evidence; routine facts and immaterial uncertainty need no new
-investigation. An invocation still retains its bounded finding as described
-below. Do not reopen settled preferences or impose an interview quota.
+conversation, supplied artifacts and relevant repository material (past notes in
+`docs/loom/research/` and each change's `docs/loom/<change-id>/research/`,
+source code and existing implementations) first, then external sources where
+they matter; do not add unrelated sources to fill a group. When the conclusion
+depends on an external source cited by a past note, reopen the original and list
+both; if it cannot be opened, state that only the past note was read. Reuse
+adequate, applicable evidence; routine facts and immaterial uncertainty need no new
+investigation. Do not reopen settled preferences or impose an interview quota.
 
 Own questions about affected people, workflow, outcome priorities, behavior
 options and design-owned architecture tradeoffs. Classify by the question,
@@ -63,6 +67,18 @@ studies, official documentation or applicable firsthand reports. Retain the
 inspected source's population, context, date/version and transfer limits. Search
 results and inaccessible sources are leads, not inspected evidence; reconcile
 contradictory accounts against their conditions instead of averaging certainty.
+
+When a search for external sources is needed, run separate English, Japanese and
+French queries for the same gap, in parallel when the tool allows it. Word each
+query naturally in its language instead of translating English keywords, and keep
+exact names unchanged. Add another language when primary material on the topic,
+region or product is in it, from the first round if that is already known, or
+when a consequential gap remains. Do not search merely to reach a language count
+when repository material, known official sources or existing evidence suffice.
+State in the limitations any default language that was searched and yielded
+nothing usable, and in Method and rationale any default language an external
+search left out and why. Translations and republished copies of one source are
+not independent sources.
 
 Ask the current user only for a missing preference or fact that cannot be
 resolved independently and would change direction. Use neutral questions about
@@ -104,39 +120,45 @@ adequate evidence still return directly.
 
 ## Retain and continue the conclusion
 
-Use [the self-contained research template](templates/research.md). Every
-invocation creates or updates a Markdown record, including inconclusive work
-or reuse of sufficient evidence. Use existing project-local research paths:
+Use [the self-contained research template](templates/research.md). Right before
+writing the record, read it again in full, even if you read it earlier. Every
+invocation creates or updates a Markdown record, including inconclusive work or
+reuse of sufficient evidence. Use existing project-local research paths:
 `docs/loom/<change-id>/research/<sequence>-<topic>.md` for an active change,
 otherwise `docs/loom/research/<YYYY-MM-DD>-<topic>.md`. Read existing records
 before choosing the next unused sequence or a collision suffix; do not invent
-an intent to obtain a directory. Resolve links from the saved record's directory.
+an intent to obtain a directory. Resolve links from the saved record's
+directory.
 
 Split independently answerable questions. For the same question and conditions,
-read and update its existing record's findings, conclusion, limitations and
-`updated` date, preserving `created`. A follow-up challenge calls for reassessing
-support; it is not new factual evidence or an instruction to agree. Before
-delivering a changed recommendation, update the matching saved conclusion and
-explain the evidence or reasoning change. Explicitly withdraw an unsupported
-earlier recommendation when necessary; do not fabricate a justification.
-When conditions materially change, preserve the earlier decision's basis and
-create a linked revalidation under the new conditions. Respect frozen records
-and explicit no-edit boundaries.
+or when the user asks to continue or update a named record, read and update
+that existing record's conclusion, findings, limitations, sources and `updated`
+date, preserving `created` and every source it already has, and renumber the
+list and the body citations together. If it uses an older layout, move only
+that record to the current template and keep its content and links. A follow-up
+challenge calls for reassessing support; it is not new factual evidence or an
+instruction to agree. Before delivering a changed recommendation, update the
+matching saved conclusion and explain the evidence or reasoning change.
+Explicitly withdraw an unsupported earlier recommendation when necessary; do
+not fabricate a justification. When conditions materially change, preserve the
+earlier decision's basis: in a record the user asked to update, keep the dated
+earlier conclusion and its evidence and state what changed; otherwise create a
+linked revalidation under the new conditions. Respect frozen records and
+explicit no-edit boundaries.
 
 Keep flat metadata: `title`, `type: loom-research`, `status`, `created`, `updated`
 and `tags: [loom/research]`; add `change` only for a known active change.
 Dates use YYYY-MM-DD. Status is `in-progress`, `concluded` or `superseded`;
 concluded may mean the question remains unsettled, not acceptance or certainty.
-Retain source paths/URLs, inspected content and relevant conditions, commands
-and actual results for measurements, decision impact and limitations. Summarize
-evidence rather than copying private documents or complete transcripts.
+Summarize evidence rather than copying private documents or complete
+transcripts.
 
-Before reporting completion, read back the saved substantive question,
-conditions, evidence, findings and limitations; inspect changed content and
-affected claims for a longer update. Verify local Markdown targets identify
-the intended evidence. File existence, a header or a successful write alone
-does not verify content. If saving is prohibited or unavailable, return an
-explicitly unsaved draft and identify the missing retained record.
+Before reporting completion, read back the saved substantive conclusion,
+question, conditions, findings, limitations and sources; inspect changed
+content and affected claims for a longer update. Run the checks in the
+template's `Sources` section. File existence, a header or a successful write
+alone does not verify content. If saving is prohibited or unavailable, return
+an explicitly unsaved draft and identify the missing retained record.
 
 ## Return to design
 
