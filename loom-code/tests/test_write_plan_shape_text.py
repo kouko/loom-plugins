@@ -2,6 +2,7 @@
 # concern: a rule that belongs to one step 4 branch moves into text every branch follows.
 
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -128,6 +129,20 @@ def test_lookupItem_searchesBothNoteFolders(folder: str) -> None:
     """A1: lookup_names_both_note_folders; fails when either folder is lost."""
     item = _section(_STEP5).split("1. **Look up.**", 1)[1].split("\n2. ", 1)[0]
     assert affirms(_flat(item), "Search", folder), item
+
+
+def test_lookupPattern_usedAsGitPathspec_findsChangeNote(tmp_path: Path) -> None:
+    """A wildcard path the lookup names finds a change's note when a search tool gets it as written."""
+    note = "docs/loom/2026-01-01-x/research/01-topic.md"
+    (tmp_path / note).parent.mkdir(parents=True)
+    (tmp_path / note).write_text("topic\n", encoding="utf-8")
+    item = _section(_STEP5).split("1. **Look up.**", 1)[1].split("\n2. ", 1)[0]
+    for pattern in re.findall(r"`(docs/loom/[^`]*\*[^`]*)`", item):
+        found = subprocess.run(
+            ["git", "grep", "--no-index", "-l", "topic", "--", pattern],
+            cwd=tmp_path, capture_output=True, text=True,
+        )
+        assert found.stdout.split() == [note], (pattern, found.stdout, found.stderr)
 
 
 def test_noBranchSpecPointer_firesOnAlreadyWrittenSpec() -> None:
