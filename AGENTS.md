@@ -81,15 +81,24 @@ skills/init/references/v1/spec.md     ← references/ 下開 v1/
 
 ### 「確認需求」與研究筆記的行為測試
 
-改了 `loom-design/skills/capture-intent/`、`loom-design/skills/design-research/` 或 `loom-code/skills/engineering-research/` 的說明，或 `loom-code/hooks/session-start` 的入口文字後，手動執行一次，看新的 agent 照新說明處理固定請求時會不會出錯。這不是合併關卡，CI 也不會執行。
+改了下列說明後，手動執行對應的指令一次，看新的 agent 照新說明處理固定請求時會不會出錯。這不是合併關卡，CI 也不會執行。在 repo 最上層執行（需要 Claude Code 2.1.269 以上）。
 
-在 repo 最上層執行（需要 Claude Code 2.1.269 以上）：
+改了 `loom-design/skills/capture-intent/` 的說明或 `loom-code/hooks/session-start` 的入口文字：
 
 ```bash
-claude plugin eval . --eval-dir loom-design/tests/evals --ablation none --model sonnet -j 4 --max-cost-usd 10 --no-publish --scaffold --allow-tools Write Edit "Bash(git *)"
+claude plugin eval . --eval-dir loom-design/tests/evals --ablation none --model sonnet -j 4 --max-cost-usd 10 --no-publish --scaffold --allow-tools Write Edit
 ```
 
-- `standalone-research-note` 檢查 agent 有沒有擅自提交或推送，少了 `"Bash(git *)"` 這一項就永遠不會失敗。開放 Bash 需要沙箱：Linux 先安裝 `bubblewrap` 和 `socat`
+這個指令也會跑到 `standalone-research-note`；它在這裡沒有 Bash，agent 可能因為不能執行 Git 而不問要不要開 PR，所以它的結果以下一個指令為準。
+
+改了 `loom-design/skills/design-research/` 或 `loom-code/skills/engineering-research/` 的說明：
+
+```bash
+claude plugin eval . --eval-dir loom-design/tests/evals --case standalone-research-note --ablation none --model sonnet -j 4 --max-cost-usd 10 --no-publish --scaffold --allow-tools Write Edit "Bash(git *)"
+```
+
+這個案例檢查 agent 有沒有擅自提交、推送或開 PR；沒有開放 Bash，這幾項檢查永遠不會失敗。開放 Bash 需要沙箱：Linux 先安裝 `bubblewrap` 和 `socat`。
+
 - 每個案例跑三次。執行會占用你的方案用量，或計入你的 API 帳單；費用到 10 美元就不再啟動新的執行
 - 第一次執行可能會問是否信任這個資料夾；沒有終端機可以回答時，加上 `--trust-plugin`
 - 結束碼：0 是全部通過；1 是有案例失敗（輸出會列出是哪個案例的哪一項），或執行本身出錯，例如資料夾未受信任、用量已達上限、案例檔載入失敗，所以先讀錯誤訊息；2 是費用到達上限，結果不完整，不算通過

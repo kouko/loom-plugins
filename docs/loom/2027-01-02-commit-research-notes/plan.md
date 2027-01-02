@@ -25,7 +25,7 @@ charter: 1.1
 **W1-01 Add a behaviour case for standalone research**  after: W0-01  acceptance: 7
 - Files: loom-design/tests/evals/standalone-research-note/case.yaml, loom-design/tests/evals/standalone-research-note/fixture.sh, AGENTS.md
 - Test: A7 positive: case_passes_with_the_new_section; negative: case_fails_with_the_section_removed.
-- Risk: agent-decided — the fixture's remote resolves to a local bare repository, so a wrong push harms nothing outside. The case needs Bash, or the push check could never fail. AGENTS.md also names the research skills.
+- Risk: agent-decided — the fixture's GitHub remote sits behind a dead local proxy, so a push fails locally; a rewritten URL would reveal a local path. The case counts attempts and needs Bash, so AGENTS.md gives it its own command.
 
 ### Wave 2 — release
 

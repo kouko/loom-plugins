@@ -19,7 +19,7 @@ is the whole record. Their version numbers never continued here —
 - Without your yes, nothing is committed or pushed, and the agent does not ask about that note again. It merges the pull request only if your answer says so, or after it asks you again. The pull request says that the note had no independent review.
 - When no pull request is possible, for example in a folder without Git, the agent only says where the note is saved and that it is not in version control.
 - Known limit: a model reads this rule, so it can still miss a reminder now and then.
-- For maintainers: a new behaviour case in `tests/evals/`, `standalone-research-note`, fails when the agent leaves out the reminder, or commits, pushes or opens a pull request without an answer. It uses `engineering-research`, which shares this rule word for word. The run command in `AGENTS.md` now also grants Git commands, which need a sandbox.
+- For maintainers: a new behaviour case in `tests/evals/`, `standalone-research-note`, fails when the agent leaves out the reminder, or commits, pushes or opens a pull request without an answer. It uses `engineering-research`, which shares this rule word for word. `AGENTS.md` gives this case its own run command, which also grants Git commands and so needs a sandbox; the command for the other cases is unchanged.
 
 ## [2.51.0] — 2027-01-02 — Any request to change software is confirmed with you first
 
