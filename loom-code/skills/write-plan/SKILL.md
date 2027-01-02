@@ -248,8 +248,8 @@ existing part:
    are in English. Open each note that may bear on the change; a file name is not
    enough. Notes may be outdated: first check each finding that bears on the change
    against the present code or a current outside source. In the plan, give the note's
-   path, use the findings that still hold, and say of the others what changed or why
-   they could not be verified. With no folder or related note, carry on.
+   path, base choices only on findings that still hold, and say of the others what
+   changed or why they could not be verified. With no folder or related note, carry on.
 2. **Judge** each earlier decision per `loom-workflow:git-memory`. One whose reason
    no longer leads to this choice yields to the present need: move every caller and
    existing data over, then remove the old way; never keep both. Otherwise keep it.
