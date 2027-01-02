@@ -28,7 +28,7 @@ Use loom-design:capture-intent for this bug: saved filters disappear after resta
 - When a domain term changes the requested outcome, the agent checks existing definitions, code or documentation, explains the behavioral difference and asks only the unresolved meaning. It does not invent a glossary or update one before the meaning is settled.
 - Missing product principles and applicable hard-to-reverse choices are handled within the intent conversation.
 - A confirmed intent goes to write-spec when design is needed, otherwise to loom-code:write-plan.
-- Unless you explicitly ask for Loom, only two things go directly: non-software work, and an edit that touches nothing but wording or a name, when nobody and nothing outside the code relies on the old one.
+- Unless you explicitly ask for Loom, only two things go directly: non-software work, and an edit that touches nothing but wording or a name, when neither the software's behavior nor anyone or anything outside the code depends on the old one.
 
 ## Further reading
 

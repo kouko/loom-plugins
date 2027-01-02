@@ -188,7 +188,7 @@ def test_entry_descriptions_claim_unnamed_software_change_requests() -> None:
     skills = _skills()
     entry = _description(skills["loom-design"]["capture-intent"]).lower()
     for phrase in ("use for any request to change software, before editing files", "loom is not named",
-                   "skip an edit to nothing but wording or a name that nothing outside the code relies on (unless loom is asked for), non-software work"):
+                   "skip an edit to nothing but wording or a name when neither behaviour nor anything outside the code depends on it (unless loom is asked for), non-software work, and a request inside an active change."):
         assert phrase in entry, phrase
     for kind in ("feature", "bug", "typo"):
         assert kind not in entry, kind
