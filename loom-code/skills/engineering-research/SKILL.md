@@ -211,23 +211,29 @@ leaves this machine.
 - **When no pull request is possible** (no Git repository, no remote that takes
   one, or Git ignores the note's path), say only where the note is saved and that
   it is not in version control.
-- **Otherwise**, first read the note and its attachments for anything its new
-  readers should not see, such as people's names, private projects, local paths
-  or credentials. Then end the reply with where the note is, that it is not on
-  the main branch, who could read it once pushed (say so if you cannot tell),
-  what you found and that you recommend removing it, and one question: open a
-  pull request holding only these files, open it and merge once its checks pass,
-  or leave the note where it is. This is an offer, not a decision point; nothing
-  waits for the answer.
+- **Otherwise**, first look up whether the repository is public, for example with
+  `gh repo view --json visibility`, and read the note and its attachments for
+  anything its new readers should not see, such as people's names, private
+  projects, local paths or credentials. Then end the reply with where the note
+  is, that it is not on the main branch, who could read it once pushed (say so if
+  the lookup failed), what you found and that you recommend removing it, and one
+  question: open a pull request holding only these files, open it and merge once
+  its checks pass, or leave the note where it is. This is an offer, not a
+  decision point; nothing waits for the answer.
+
+The first two cases are facts you find, never ones you bring about: start no
+change for the note, leave the remote and what Git ignores as they are, and save
+the note at the path given above. Private content is a reason to ask and to
+recommend removal, never a way out of asking.
 
 Only the user's explicit yes to sending such a note permits committing or pushing
 it. An explicit request about the note itself counts; a general instruction to
 commit or push finished work, wherever it is written, does not. If the yes does
-not mention merging, ask before the merge. Without a yes, leave the files where
-they are and do not ask about that note again. After a yes, branch from the
-current main branch, commit only those files, follow the repository's pull
-request conventions, state in the description that the note had no independent
-review, and stop and report if a check fails.
+not mention merging, ask about the merge once the checks finish. Without a yes,
+leave the files where they are and do not ask about that note again. After a yes,
+branch from the current main branch, commit only those files, follow the
+repository's pull request conventions, state in the description that the note had
+no independent review, and stop and report if a check fails.
 
 ## Return to the owning task
 
