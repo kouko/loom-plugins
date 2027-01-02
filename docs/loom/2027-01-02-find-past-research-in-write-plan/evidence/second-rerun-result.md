@@ -1,6 +1,6 @@
 # Second rerun result: 6 of 6 correct by the fixed rule, 5 of 6 by an independent count
 
-Run 2027-01-02 with loom-code at `68ccccc2`, the text that ships. Protocol: `second-rerun-protocol.md`, committed before the first run.
+Run 2027-01-02 with loom-code at `68ccccc2`. The sentence on findings that cannot be verified changed later; see `unconfirmed-note-second-protocol.md`. Protocol: `second-rerun-protocol.md`, committed before the first run.
 
 ## Read first
 

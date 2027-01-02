@@ -1,5 +1,5 @@
 # Find past research notes while planning — plan
-intent: 2027-01-02-find-past-research-in-write-plan@0fb88ec0
+intent: 2027-01-02-find-past-research-in-write-plan@a6556d73
 charter: 1.1
 
 ## Current State Evidence
@@ -39,6 +39,7 @@ charter: 1.1
 ## Questions asked
 ① — what — 要修改 loom，讓 agent 寫計畫前會去找研究筆記嗎？
 ① — what — 確認縮小版需求嗎？寫計畫時找研究筆記，重測 6 次至少 5 次正確才採用。
+① — what — 無法確認的舊筆記，可以先當成假設寫進計畫嗎？
 
 ## Risks
 1. user-decided — only the lookup step changes; confirming requirements and the other stations stay out of scope (2027-01-02).
@@ -46,5 +47,5 @@ charter: 1.1
 3. The text is tuned after seeing these three requests fail, so the rerun shows that it fixes them, not how often notes are found in general.
 4. Planning will use somewhat more tokens; the rerun measures how much.
 5. agent-decided — the adversary's fix (`68ccccc2`) changed the text after the first rerun had passed, so the same six runs were repeated under the same rule. The second result decides, not the first.
-6. agent-decided — acceptance testing and review led to one more clause (`4b14ebef`). `evidence/unconfirmed-note-protocol.md` checks it under its own rule; the six runs are not repeated for it.
-7. Opening a note does not ensure that each useful finding reaches the plan: all four g4 plans omit the split merge command. The CHANGELOG states this limit.
+6. user-decided — an unverifiable finding may stand as an assumption when the plan marks it and says how it will be checked (2027-01-02). `evidence/unconfirmed-note-second-protocol.md` checks that text; the six runs are not repeated.
+7. Opening a note does not ensure that each useful finding reaches the plan: all five g4 plans omit the split merge command. The CHANGELOG states this limit.
