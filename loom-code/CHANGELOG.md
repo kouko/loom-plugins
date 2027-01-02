@@ -7,6 +7,7 @@
 - Without your yes, nothing is committed or pushed, and the agent does not ask about that note again. It merges the pull request only if your answer says so, or after it asks you again. The pull request says that the note had no independent review.
 - When no pull request is possible, for example in a folder without Git, the agent only says where the note is saved and that it is not in version control.
 - Known limit: a model reads this rule, so it can still miss a reminder now and then.
+- For maintainers: a behaviour case in `tests/evals/`, `standalone-research-note`, fails when the agent leaves out the reminder, or commits, pushes or opens a pull request without an answer. It uses `engineering-research`; `design-research` in `loom-design` shares this rule word for word. `AGENTS.md` lists its run command, which grants Git commands and so needs a sandbox.
 
 ## [3.155.0] — 2027-01-02 — Planning also looks for your repository's past research notes
 

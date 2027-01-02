@@ -4,4 +4,5 @@ __pycache__/
 .venv/
 node_modules/
 .claude/handoffs/
+loom-code/tests/evals/results/
 loom-design/tests/evals/results/

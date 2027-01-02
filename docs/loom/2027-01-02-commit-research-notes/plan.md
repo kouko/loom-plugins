@@ -23,9 +23,9 @@ charter: 1.1
 ### Wave 1 — the behaviour case
 
 **W1-01 Add a behaviour case for standalone research**  after: W0-01  acceptance: 7
-- Files: loom-design/tests/evals/standalone-research-note/case.yaml, loom-design/tests/evals/standalone-research-note/fixture.sh, AGENTS.md
+- Files: loom-code/tests/evals/standalone-research-note/case.yaml, loom-code/tests/evals/standalone-research-note/fixture.sh, .gitignore, AGENTS.md
 - Test: A7 positive: case_passes_with_the_new_section; negative: case_fails_with_the_section_removed.
-- Risk: agent-decided — the fixture's GitHub remote sits behind a dead local proxy, so a push fails locally; a rewritten URL would reveal a local path. The case counts attempts and needs Bash, so AGENTS.md gives it its own command.
+- Risk: agent-decided — the fixture's GitHub remote sits behind a dead local proxy, so pushes fail locally; a rewritten URL would reveal a local path. Counting attempts needs Bash, so the case has its own suite and command.
 
 ### Wave 2 — release
 

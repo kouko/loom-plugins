@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: standalone-research-note
-plugins: ["../../..", "../../../../loom-code"]
+plugins: ["../../.."]
 context:
   scaffold_script: fixture.sh
 execution:

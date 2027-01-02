@@ -89,12 +89,10 @@ skills/init/references/v1/spec.md     ← references/ 下開 v1/
 claude plugin eval . --eval-dir loom-design/tests/evals --ablation none --model sonnet -j 4 --max-cost-usd 10 --no-publish --scaffold --allow-tools Write Edit
 ```
 
-這個指令也會跑到 `standalone-research-note`；它在這裡沒有 Bash，agent 可能因為不能執行 Git 而不問要不要開 PR，所以它的結果以下一個指令為準。
-
 改了 `loom-design/skills/design-research/` 或 `loom-code/skills/engineering-research/` 的說明：
 
 ```bash
-claude plugin eval . --eval-dir loom-design/tests/evals --case standalone-research-note --ablation none --model sonnet -j 4 --max-cost-usd 10 --no-publish --scaffold --allow-tools Write Edit "Bash(git *)"
+claude plugin eval . --eval-dir loom-code/tests/evals --ablation none --model sonnet -j 4 --max-cost-usd 10 --no-publish --scaffold --allow-tools Write Edit "Bash(git *)"
 ```
 
 這個案例檢查 agent 有沒有擅自提交、推送或開 PR；沒有開放 Bash，這幾項檢查永遠不會失敗。開放 Bash 需要沙箱：Linux 先安裝 `bubblewrap` 和 `socat`。
@@ -103,7 +101,7 @@ claude plugin eval . --eval-dir loom-design/tests/evals --case standalone-resear
 - 第一次執行可能會問是否信任這個資料夾；沒有終端機可以回答時，加上 `--trust-plugin`
 - 結束碼：0 是全部通過；1 是有案例失敗（輸出會列出是哪個案例的哪一項），或執行本身出錯，例如資料夾未受信任、用量已達上限、案例檔載入失敗，所以先讀錯誤訊息；2 是費用到達上限，結果不完整，不算通過
 - 案例失敗時，先讀 agent 最後的回覆，再決定要改說明還是改案例；模型更新也可能改變結果
-- 案例在 `loom-design/tests/evals/`，報告在其中的 `results/`，只留在本機。不要提交執行紀錄，裡面可能有你的名字
+- 案例在指令中 `--eval-dir` 指定的資料夾，報告在其中的 `results/`，只留在本機。不要提交執行紀錄，裡面可能有你的名字
 
 ### Plugin Location & Marketplace Lists
 
