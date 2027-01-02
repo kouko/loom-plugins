@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.153.0] — 2027-01-02 — Any request to change software is confirmed with you first
+
+- When you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first, so a request such as "stop these scripts duplicating code" was usually carried out at once. Changing a single value in a configuration file is confirmed first too.
+- Edits that change only wording or names, with no effect on behaviour, are still made directly, and so is work that changes no software, such as research or notes. Work you add to a change already under way continues inside that change.
+- With `loom-design` installed, `capture-intent` confirms the change; without it, `write-plan` does.
+- Known limit: a model reads this rule, so it can still miss a request now and then. It was measured only in Claude Code; the other supported tools get the same text.
+
 ## [3.152.0] — 2026-12-31 — The confirmation message opens with a five-item summary
 
 - `write-plan`: when `loom-design` is not installed, the message that asks you to confirm a change now opens with one sentence on what you get and a summary table with five rows: today, goal, gap, cause and solution. The details below follow the same five items in the same order. Each heading states its conclusion. The goal always has a detail; another one that would only repeat the table is left out.

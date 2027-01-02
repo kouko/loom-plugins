@@ -12,6 +12,13 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.50.0] — 2027-01-02 — Any request to change software is confirmed with you first
+
+- `capture-intent`: when you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first. Changing a single value in a configuration file is confirmed first too.
+- Edits that change only wording or names, with no effect on behaviour, are still made directly. Work you add to a change already under way continues inside that change.
+- Known limit: a model reads this rule, so it can still miss a request now and then. It was measured only in Claude Code; the other supported tools get the same text.
+- For maintainers: a sixth behaviour case in `tests/evals/`, `short-restructuring`, checks that a short request to restructure scripts is confirmed before any code is edited.
+
 ## [2.49.0] — 2026-12-31 — The confirmation message opens with a five-item summary
 
 - `capture-intent`: the message that asks you to confirm a change now opens with one sentence on what you get and a summary table with five rows: today, goal, gap, cause and solution. The details below follow the same five items in the same order. Each heading states its conclusion. The goal always has a detail; another one that would only repeat the table is left out.
