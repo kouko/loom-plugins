@@ -23,7 +23,7 @@ Wave 1
 **W1-01 Add the behaviour case and the skill-development rule, and release**  after: W0-01  acceptance: 5, 6, 7
 - Files: loom-design/tests/evals/short-restructuring/, AGENTS.md, loom-code/.claude-plugin/plugin.json, loom-design/.claude-plugin/plugin.json, loom-code/CHANGELOG.md, loom-design/CHANGELOG.md, loom-code/tests/test_write_plan_station_text.py, loom-design/tests/spec/test_capture_intent_contract.py
 - Test: A5 positive: new_text_passes; negative: old_text_fails. A6 positive: five_cases_hold; negative: no_early_edit. A7 positive: rule_stated; boundary: named_only_skill_excepted. Behaviour runs and one reading.
-- Risk: agent-decided — six plain scripts as fixture, three routing graders; AGENTS.md rule is a guideline, no gate; minor bumps 3.153.0 and 2.50.0, renumber if main takes them. Derived manifests and README version strings follow.
+- Risk: agent-decided — six plain scripts as fixture, three routing graders; AGENTS.md rule is a guideline, no gate; minor bumps 3.154.0 and 2.51.0, renumber if main takes them. Derived manifests and README version strings follow.
 
 ## Simplicity check
 - State the principle once in the routing paragraph and delete its two restatements — taken

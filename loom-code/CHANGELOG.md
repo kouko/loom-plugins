@@ -1,11 +1,21 @@
 # Changelog
 
-## [3.153.0] — 2027-01-02 — Any request to change software is confirmed with you first
+## [3.154.0] — 2027-01-02 — Any request to change software is confirmed with you first
 
 - When you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first, so a request such as "stop these scripts duplicating code" was usually carried out at once. Changing a single value in a configuration file is confirmed first too.
 - Edits that change only wording or names, with no effect on behaviour, are still made directly, and so is work that changes no software, such as research or notes. Work you add to a change already under way continues inside that change.
 - With `loom-design` installed, `capture-intent` confirms the change; without it, `write-plan` does.
 - Known limit: a model reads this rule, so it can still miss a request now and then. It was measured only in Claude Code; the other supported tools get the same text.
+
+## [3.153.0] — 2027-01-01 — Engineering research notes start with the conclusion and end with their sources
+
+- `engineering-research`: a research note now starts with the conclusion. Claims in the findings carry numbers such as `[1]`, and the last section lists the source behind each number. Before, sources had no numbers, so you had to work out which one supported which claim.
+- Sources are listed in three groups: external sources, this repository, and what you said or supplied. When nothing from outside or from the repository was used, the note says why.
+- Each source in code obtained from Git names a commit. When your repository's main branch does not contain the version that was read, such as uncommitted edits or work on another branch, the note says so and quotes the lines it relies on. An installed package is listed with its version.
+- The agent checks your repository's past notes, source code and existing implementations before it looks for external sources.
+- Each external source names the language it is written in.
+- Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
+- When you ask to update a note you name and its conditions have changed, such as a newer version, the agent updates that note and keeps the dated earlier conclusion and its evidence in it. Before, it wrote a separate note. Without such a request it still writes a separate note and links the two.
 
 ## [3.152.0] — 2026-12-31 — The confirmation message opens with a five-item summary
 
