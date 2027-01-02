@@ -1,0 +1,119 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2027-01-02-find-past-research-in-write-plan",
+  "content_digest": "1efb902bd1f9d394f6dc2d3f54c322d177545f2a",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "893af2c916a12673656c83524f615bbf16615308",
+        "ran_at": "2027-01-02T04:56:03.206715+00:00",
+        "content_digest": "1efb902bd1f9d394f6dc2d3f54c322d177545f2a"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "command": "python3 -m pytest loom-code/tests/test_write_plan_shape_text.py",
+      "artifact": "loom-code/tests/test_write_plan_shape_text.py",
+      "result": "pass",
+      "command_digest": "28f13ddacf83c4eaa4196564637380438c0834259f1b59a42ac2bce0616b0471"
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewer": "skill-reviewer (a735bcc9f37bd8bcb)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "skill",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "cc6679fcb68f9433b83e15629191486709054399",
+      "review_target_sha": "8a9dea7169d3b190350dba62162c39f1c9e145ac",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS",
+        "incorrect-fact": "PASS_WITH_NOTES — repository facts were checked, but what the runs did (note opening times, tokens, seconds, quotes from plans) rests on the recorded evidence, because the transcripts and trial plans are not in the repository",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    },
+    {
+      "reviewer": "code-docs-reviewer (a2bcdd37a81eaba04)",
+      "vendor": "anthropic",
+      "model": "inherited",
+      "lens": "code",
+      "verdict": "PASS_WITH_NOTES",
+      "reviewed_sha": "cc6679fcb68f9433b83e15629191486709054399",
+      "review_target_sha": "8a9dea7169d3b190350dba62162c39f1c9e145ac",
+      "dimension_scores": {
+        "security": "PASS — no production code changed; the records contain no private path, e-mail address, session id or model identifier.",
+        "architecture": "PASS",
+        "correctness": "PASS_WITH_NOTES — the lookup text, intent row 4, the Constraint, plan risk 6 and the CHANGELOG now state the same rule. The run transcripts are not in the repository, so the per-run facts (note opened, check made, plan quotes) were not independently checked; the recorded token totals add up.",
+        "naming": "PASS",
+        "tests": "PASS — both changed test files run with the locked requirements, 66 passed, none skipped; the wildcard test now fails when no pattern is found. That no test guards the unverified-assumption rule is disclosed in the acceptance report.",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — plan, protocols, results, evidence and report agree, including that the six counted runs used 68ccccc2 and not the final text.",
+        "external-surface-grounding": "PASS — the only external call, `git grep --no-index` with a pathspec, is executed by the test.",
+        "principles-conformance": "PASS — no new gate, field or fixed user question; weak results and the missing guard are disclosed to the user.",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md",
+        "deliberate-simplification": "PASS",
+        "deletion-first": "PASS — one paragraph in an existing item, justified by a recorded failure."
+      },
+      "findings": [],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    }
+  ],
+  "findings": [
+    {
+      "severity": "nit",
+      "dimension": "ambiguity",
+      "anchor": "loom-code/skills/write-plan/SKILL.md:251-253",
+      "text": "suggestion (non-blocking): No sentence directly forbids relying on an outdated finding, and 'One you cannot verify' can be read as an outdated one that cannot be verified.",
+      "fix": "Write 'never rely on an outdated finding; say what changed. A finding you cannot verify may serve only as an assumption'."
+    },
+    {
+      "severity": "nit",
+      "dimension": "ambiguity",
+      "anchor": "loom-code/skills/write-plan/SKILL.md:252-253",
+      "text": "suggestion (non-blocking): 'say how it will be checked' is satisfied by 'will be confirmed later'.",
+      "fix": "Ask who or what checks it, and where."
+    }
+  ],
+  "selection": null,
+  "intent_confirmed_sha": "5b4662055ce7a48eedf02c480d09b84941433f0b",
+  "tested_commit": "893af2c9",
+  "reviewed_commit": "14c61a956e20fc477119eb9af4f35baec1b62323",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    }
+  ]
+}

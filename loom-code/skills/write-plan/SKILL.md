@@ -243,7 +243,14 @@ existing part:
 
 1. **Look up.** Check existing decisions, project evidence, tests, and applicable
    external sources. Search decisions by changed file, or by topic for a new part
-   or a cross-file choice.
+   or a cross-file choice. Search past research notes by topic in
+   `docs/loom/research/` and `docs/loom/*/research/*`, with English words too: many
+   are in English. Open each note that may bear on the change; a file name is not
+   enough. Notes may be outdated: first check each finding that bears on the change
+   against the present code or a current outside source. In the plan, give the note's
+   path, base choices on findings that still hold, and say what changed in outdated
+   ones. One you cannot verify may serve only as an assumption: mark it unverified and
+   say how it will be checked. With no folder or related note, carry on.
 2. **Judge** each earlier decision per `loom-workflow:git-memory`. One whose reason
    no longer leads to this choice yields to the present need: move every caller and
    existing data over, then remove the old way; never keep both. Otherwise keep it.

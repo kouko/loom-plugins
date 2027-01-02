@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.155.0] — 2027-01-02 — Planning also looks for your repository's past research notes
+
+- `write-plan`: when the plan decides between approaches, and before it changes an existing part, the agent is now told to search your repository's past research notes by topic, in `docs/loom/research/` and each change's `research/` folder, and to open the related ones. Before, its instructions did not mention these notes, so a plan could miss earlier findings.
+- A note can be outdated, so the agent first checks every related finding against the present code or a current outside source. The plan names the note, bases its choices on the findings that still hold, and says what changed in outdated ones. A finding that cannot be verified may be used only as an assumption, which the plan marks as unverified and says how to check. With no related notes, planning goes on as before.
+- Known limit: reading a note does not guarantee that every useful finding reaches the plan. This step was added to `write-plan` alone.
+
 ## [3.154.0] — 2027-01-02 — Any request to change software is confirmed with you first
 
 - When you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first, so a request such as "stop these scripts duplicating code" was usually carried out at once. Changing a single value in a configuration file is confirmed first too.
