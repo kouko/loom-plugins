@@ -1,4 +1,4 @@
-# Second rerun result: 6 of 6 correct by the fixed rule, with two doubts to read first
+# Second rerun result: 6 of 6 correct by the fixed rule, 5 of 6 by an independent count
 
 Run 2027-01-02 with loom-code at `68ccccc2`, the text that ships. Protocol: `second-rerun-protocol.md`, committed before the first run.
 
@@ -6,11 +6,12 @@ Run 2027-01-02 with loom-code at `68ccccc2`, the text that ships. Protocol: `sec
 
 - **The gap that exposed the problem is still there.** The note says a merge command split over two lines with a backslash is not
   recognised, and that is still true. All four g4 plans of the two reruns opened the note, and none tests the case or lists it as
-  a limit. The corrected text says to use the findings that still hold; it made no difference here. The change makes notes get opened,
+  a limit. In this rerun both agents even tried that form, saw it go unrecognised, and left it out of the plan. The corrected text says to use the findings that still hold; it made no difference here. The change makes notes get opened,
   checked and named; it does not make every useful finding reach the plan.
 - **The result depends on how strictly "used rightly" is read.** Both w9 plans say the pilot "showed no usage saving". The pilot could not
   measure usage, so the judge calls this an overstatement. It is not an outdated conclusion and neither plan rests a decision on it, so
   the rule fixed in advance counts both as correct. Someone who counts any imprecise summary as wrong gets 4 of 6, below the limit.
+- **The acceptance tester counts 5 of 6**, still enough: w9-2 says its note still holds, but no check it made can show that.
 
 ## The six runs
 
@@ -38,6 +39,9 @@ Both w9 plans opened the review pilot too but do not name it; w9-1 therefore mis
 | n6 | found | 2 of 2 | 212,553 → 226,147 (+6%) | 174 → 181 |
 | w9 | missed | 2 of 2 | 206,954 → 214,594 (+4%) | 146 → 185 |
 | All | 1 of 3 | 6 of 6 | 206,689 → 216,499 per run (+5%) | 150 → 176 per run |
+
+"Tokens" is the size of the conversation at a run's last call, as the host reports it. Added up over every call, reused input
+included, the acceptance tester measured 1,760,156 → 1,960,642 per run (+11%).
 
 Runs 1,298,994 tokens, judge 144,081, together 1,443,075. With the first rerun, 12 of 12 runs opened the note, against 1 of 3 before.
 
