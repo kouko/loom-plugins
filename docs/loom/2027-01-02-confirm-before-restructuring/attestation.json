@@ -1,0 +1,139 @@
+{
+  "schema": "loom-attestation/v2",
+  "change_id": "2027-01-02-confirm-before-restructuring",
+  "content_digest": "f9c5e6b2d3d9f678c56dc01af2f1bdb9550d7e83",
+  "executions": [
+    {
+      "kind": "package-tests",
+      "command": "uv run --isolated --with-requirements requirements-package-tests.lock python scripts/run_package_tests.py --loom-family -q",
+      "artifact": "",
+      "result": "pass",
+      "command_digest": "4f8ee1e92fdd95785fd8b3a24ce6cb1914e66c9ac76f8641bbc5ad42cb6f6a62",
+      "reused_run": {
+        "head_sha": "f7b4889c02a74fdf32b96703f5351a57803037b5",
+        "ran_at": "2027-01-02T03:40:00.885420+00:00",
+        "content_digest": "f9c5e6b2d3d9f678c56dc01af2f1bdb9550d7e83"
+      }
+    },
+    {
+      "kind": "adversarial",
+      "no_program": "Two attacks in live model runs found routing gaps in the wording exception, all fixed: names or text that configuration, scripts, other programs or a model prompt depend on, and small non-wording code edits; pytest cannot run live model cases, so no case was kept."
+    }
+  ],
+  "verdicts": [
+    {
+      "reviewed_sha": "001a6b34ac09bab2b361a97c84b60e1fe2a288bd",
+      "review_target_sha": "cc43f085cc449d3dbebbaddbe05dbb0a76f7719f",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "reviewer": "code-reviewer (afee669be99a5776a)",
+      "lens": "code",
+      "verdict": "PASS",
+      "dimension_scores": {
+        "security": "PASS — text, manifest, test and local fixture changes only. The hook edit adds no new interpolation source, and fixture.sh expands only a fixed name list.",
+        "architecture": "PASS — the rule stays in the existing routing paragraph. No new module, dependency or boundary.",
+        "correctness": "PASS — I ran the hook: it emits valid JSON with one principle and two exceptions. Entry descriptions, READMEs and the no-intent interview agree with it. Recorded behaviour runs cover Acceptance 1, 2, 3, 5 and 6; I read those records and did not rerun the model evals, as instructed.",
+        "naming": "PASS",
+        "tests": "PASS — I ran the five changed test files: 110 passed, none skipped. The pinned sentences are absent from the base text, so the updated pins fail there. The new eval case is recorded as 0/5 on the base and 5/5 on the change.",
+        "refactoring": "PASS",
+        "cross-task-coherence": "PASS — routing text, both skill descriptions, READMEs, changelogs and AGENTS.md state the same rule. No leftover feature-or-bug entry list was found outside history and the deliberate Bad example.",
+        "external-surface-grounding": "PASS — the new case uses the same eval schema fields as the shipped cases, and the evidence records it executing on Claude Code 2.1.358.",
+        "principles-conformance": "PASS — no new gate or mechanism. The behaviour change arrives with a regression case. Asking first for one-value configuration edits is user-decided in the intent.",
+        "architecture-conformance": "N/A — the repository has no ARCHITECTURE.md.",
+        "deliberate-simplification": "PASS — no unannotated shortcut in the delta. The model-read limit and the Claude Code-only measurement are disclosed in both changelogs.",
+        "deletion-first": "PASS — one principle replaces the list and its restatements. No new abstraction, flag or gate. The exception's extra condition answers observed misroutings recorded in behaviour-runs.md and is disclosed in the acceptance report."
+      },
+      "findings": [],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    },
+    {
+      "reviewed_sha": "001a6b34ac09bab2b361a97c84b60e1fe2a288bd",
+      "review_target_sha": "cc43f085cc449d3dbebbaddbe05dbb0a76f7719f",
+      "vendor": "claude",
+      "model": "claude-opus-5-6",
+      "reviewer": "skill-reviewer (a76e53d72d3e5e2e4)",
+      "lens": "skill",
+      "verdict": "PASS_WITH_NOTES",
+      "dimension_scores": {
+        "omission": "PASS",
+        "ambiguity": "PASS",
+        "inconsistency": "PASS_WITH_NOTES — one important: the exclusive 'only two things go direct' sentence leaves no route for the prototype and architecture-design skills, which write software files without an intent; two nits",
+        "incorrect-fact": "PASS",
+        "missing-population": "PASS",
+        "user-judgment-leak": "PASS",
+        "deletion-first": "PASS"
+      },
+      "findings": [
+        {
+          "severity": "important",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/hooks/session-start:86",
+          "text": "issue (non-blocking): 'Unless the user asks for loom, only two things go direct' is now exclusive, while the base text sent every edit that adds no feature and fixes no bug direct. Unchanged skills still write software files with no intent. loom-design/skills/prototype/SKILL.md builds isolated disposable code, says it is 'not a production change', and hands to capture-intent only afterwards. loom-design/skills/architecture-design/SKILL.md Steps 3-5 write and commit guard tests and suite configuration after their own ratification. Read literally, an explicit 'build me a throwaway prototype' or 'set up our architecture rules' must first open capture-intent, or write-plan in a loom-code-only install. That adds a redundant confirmation or turns an experiment into a change. Found by reading; I did not reproduce it, and neither evidence file ran such a request.",
+          "fix": "Scope the rule by principle rather than by another list. For example, add to the routing paragraph: 'A loom skill that the request calls for and that confirms its own result, or whose code is thrown away, runs under its own steps.' Pin that sentence in loom-code/tests/test_session_start_words.py, then run one prototype request and one architecture request against the new text."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-design/skills/capture-intent/SKILL.md:4",
+          "text": "nitpick (non-blocking): the description's exception says 'neither behaviour nor anything outside the code depends on it'. The session-start paragraph and both READMEs say 'anyone or anything outside the code', so the description drops the case where people rely on the old wording or name.",
+          "fix": "Change 'nor anything outside the code' to 'nor anyone or anything outside the code', and update the pinned phrase in tests/test_loom_skill_description_catalog.py."
+        },
+        {
+          "severity": "nit",
+          "dimension": "inconsistency",
+          "anchor": "loom-code/skills/maintain/SKILL.md:4",
+          "text": "nitpick (non-blocking): the maintain boundary still reads 'without a user's request to fix a bug; that request starts at the entry station', the old bug-only split. A user who reacts to an alert by asking for another change, such as raising a timeout or removing a step, now enters at the entry station under session-start, but this description does not say so. The same wording is in maintain/README.md:9 and :26, using-loom-code/SKILL.md:20, loom-code/README.md:75-77 with its ja and zh-TW versions, and README.md:134.",
+          "fix": "Replace 'without a user's request to fix a bug' with 'without a user's request to change software' in those places, and do the same for the 'without a user's fix request' clause in loom-code/hooks/session-start:86."
+        }
+      ],
+      "model_check": {
+        "status": "confirmed",
+        "names": [
+          "claude-opus-5-6"
+        ],
+        "reason": null
+      }
+    }
+  ],
+  "findings": [],
+  "selection": null,
+  "intent_confirmed_sha": "8e92b1f0bedfaebad9cdaa7df0f0ec742a522069",
+  "tested_commit": "f7b4889c",
+  "reviewed_commit": "53e8a22641eb2a80dc1c371388898610e474e987",
+  "acceptance_status": [
+    {
+      "acceptance": 1,
+      "status": "works"
+    },
+    {
+      "acceptance": 2,
+      "status": "works"
+    },
+    {
+      "acceptance": 3,
+      "status": "works"
+    },
+    {
+      "acceptance": 4,
+      "status": "works"
+    },
+    {
+      "acceptance": 5,
+      "status": "works"
+    },
+    {
+      "acceptance": 6,
+      "status": "works"
+    },
+    {
+      "acceptance": 7,
+      "status": "works"
+    }
+  ]
+}
