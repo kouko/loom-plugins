@@ -96,6 +96,16 @@ def test_both_research_templates_share_grouped_sources_with_required_fields():
             assert term in record, (code, term)
 
 
+def test_both_research_skills_share_the_same_main_branch_section():
+    design = PACKAGE.parents[2] / "loom-design/skills/design-research"
+    heading = b"\n## Get the note to the main branch\n"
+    sections = [
+        (package / "SKILL.md").read_bytes().partition(heading)[2].partition(b"\n## ")[0]
+        for package in (PACKAGE, design)
+    ]
+    assert sections[0].strip() and sections[0] == sections[1]
+
+
 def test_entry_routes_every_core_resource_directly():
     text = (PACKAGE / "SKILL.md").read_text()
     targets = set(re.findall(r"\[[^\]]*\]\(([^)]+)\)", text))

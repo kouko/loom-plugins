@@ -200,12 +200,40 @@ record.
   it was retained, override that boundary, or treat a schema check as proof of
   research quality.
 
+## Get the note to the main branch
+
+A note helps later work only once it is on the main branch. It goes there with
+the change that uses it; for any other note, the user alone decides whether it
+leaves this machine.
+
+- **During an active change**, commit the note on that change's branch with its
+  other records and ask nothing.
+- **When no pull request is possible** (no Git repository, no remote that takes
+  one, or Git ignores the note's path), say only where the note is saved and that
+  it is not in version control.
+- **Otherwise**, first read the note and its attachments for anything its new
+  readers should not see, such as people's names, private projects, local paths
+  or credentials. Then end the reply with where the note is, that it is not on
+  the main branch, who could read it once pushed (say so if you cannot tell),
+  what you found and that you recommend removing it, and one question: open a
+  pull request holding only these files, open it and merge once its checks pass,
+  or leave the note where it is. This is an offer, not a decision point; nothing
+  waits for the answer.
+
+Only the user's explicit answer to that question permits committing or pushing
+such a note, and an answer that does not mention merging means you ask before the
+merge. Without a yes, leave the files where they are and do not ask about that
+note again. After a yes, branch from the current main branch, commit only those
+files, follow the repository's pull request conventions, state in the description
+that the note had no independent review, and stop and report if a check fails.
+
 ## Return to the owning task
 
 Return the decision, the actual saved record path, and remaining material
 uncertainty in the conversation; resume the owning task within its
-authorization. Do not start a new goal, install tools, publish, or advance a
-human decision point on the user's behalf.
+authorization. Do not start a new goal, install tools, publish anything the
+user's answer above does not cover, or advance a human decision point on the
+user's behalf.
 
 Research during review edits no reviewed artifact and replaces no reviewer or
 acceptance testing; during Maintain it implements no fix and replaces no intent

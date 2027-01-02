@@ -160,6 +160,33 @@ template's `Sources` section. File existence, a header or a successful write
 alone does not verify content. If saving is prohibited or unavailable, return
 an explicitly unsaved draft and identify the missing retained record.
 
+## Get the note to the main branch
+
+A note helps later work only once it is on the main branch. It goes there with
+the change that uses it; for any other note, the user alone decides whether it
+leaves this machine.
+
+- **During an active change**, commit the note on that change's branch with its
+  other records and ask nothing.
+- **When no pull request is possible** (no Git repository, no remote that takes
+  one, or Git ignores the note's path), say only where the note is saved and that
+  it is not in version control.
+- **Otherwise**, first read the note and its attachments for anything its new
+  readers should not see, such as people's names, private projects, local paths
+  or credentials. Then end the reply with where the note is, that it is not on
+  the main branch, who could read it once pushed (say so if you cannot tell),
+  what you found and that you recommend removing it, and one question: open a
+  pull request holding only these files, open it and merge once its checks pass,
+  or leave the note where it is. This is an offer, not a decision point; nothing
+  waits for the answer.
+
+Only the user's explicit answer to that question permits committing or pushing
+such a note, and an answer that does not mention merging means you ask before the
+merge. Without a yes, leave the files where they are and do not ask about that
+note again. After a yes, branch from the current main branch, commit only those
+files, follow the repository's pull request conventions, state in the description
+that the note had no independent review, and stop and report if a check fails.
+
 ## Return to design
 
 Return findings, the actual record path (or unsaved status) and remaining
