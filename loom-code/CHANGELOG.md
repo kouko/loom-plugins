@@ -1,10 +1,17 @@
 # Changelog
 
-## [3.154.0] — 2027-01-02 — Planning also looks for your repository's past research notes
+## [3.155.0] — 2027-01-02 — Planning also looks for your repository's past research notes
 
 - `write-plan`: when the plan decides between approaches, and before it changes an existing part, the agent is now told to search your repository's past research notes by topic, in `docs/loom/research/` and each change's `research/` folder, and to open the related ones. Before, its instructions did not mention these notes, so a plan could miss earlier findings.
 - A note can be outdated, so the agent first checks every related finding against the present code or a current outside source. The plan names the note, bases its choices on the findings that still hold, and says what changed in outdated ones. A finding that cannot be verified may be used only as an assumption, which the plan marks as unverified and says how to check. With no related notes, planning goes on as before.
 - Known limit: reading a note does not guarantee that every useful finding reaches the plan. This step was added to `write-plan` alone.
+
+## [3.154.0] — 2027-01-02 — Any request to change software is confirmed with you first
+
+- When you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first, so a request such as "stop these scripts duplicating code" was usually carried out at once. Changing a single value in a configuration file is confirmed first too.
+- An edit that touches nothing but wording or a name is still made directly when neither the software's behaviour nor anyone or anything outside the code depends on the old one, and so is work that changes no software, such as research or notes. Renaming a setting, a script or a message that something else depends on is confirmed first, even when the agent would update the places that use it. Rewording a prompt that the software sends to a model is confirmed first too. Work you add to a change already under way continues inside that change.
+- With `loom-design` installed, `capture-intent` confirms the change; without it, `write-plan` does.
+- Known limit: a model reads this rule, so it can still miss a request now and then. It was measured only in Claude Code; the other supported tools get the same text.
 
 ## [3.153.0] — 2027-01-01 — Engineering research notes start with the conclusion and end with their sources
 

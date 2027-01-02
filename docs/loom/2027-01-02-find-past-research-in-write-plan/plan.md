@@ -28,7 +28,7 @@ charter: 1.1
 
 ### Wave 2 — release, only when the rerun passes
 
-**W2-01 Release loom-code 3.154.0**  after: W1-01  acceptance: 1
+**W2-01 Release loom-code 3.155.0**  after: W1-01  acceptance: 1
 - Files: loom-code/.claude-plugin/plugin.json, derived manifests, loom-code/CHANGELOG.md, loom-code/README*.md, README.md, loom-code/tests/test_write_plan_station_text.py
 - Test: A1 positive: test_current_release_metadata_is_synchronized; negative: stale_version_fails.
 - Risk: agent-decided — minor, because station guidance changes. Another open change also edits write-plan and the version; whichever merges second takes the next number.
