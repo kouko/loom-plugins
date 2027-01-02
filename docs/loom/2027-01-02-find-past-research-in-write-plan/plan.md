@@ -16,7 +16,7 @@ charter: 1.1
 
 **W0-01 Name past research notes in the lookup step**  acceptance: 1
 - Files: loom-code/skills/write-plan/SKILL.md, loom-code/tests/test_write_plan_shape_text.py
-- Test: A1 positive: lookup_names_both_note_folders; negative: lookup_without_a_folder_fails.
+- Test: A1 positive: lookup_names_both_note_folders; negative: lookup_without_a_folder_fails; boundary: unverifiable_finding_is_marked_assumption.
 - Risk: agent-decided — one short paragraph inside item 1, covering search by topic, opening notes, checking conclusions, and naming the path; no new step, field or checker rule. Existing shape tests are preserved.
 
 ### Wave 1 — the rerun, which decides
@@ -48,4 +48,4 @@ charter: 1.1
 4. Planning will use somewhat more tokens; the rerun measures how much.
 5. agent-decided — the adversary's fix (`68ccccc2`) changed the text after the first rerun had passed, so the same six runs were repeated under the same rule. The second result decides, not the first.
 6. user-decided — an unverifiable finding may stand as an assumption when the plan marks it and says how it will be checked (2027-01-02). `evidence/unconfirmed-note-second-protocol.md` checks that text; the six runs are not repeated.
-7. Opening a note does not ensure that each useful finding reaches the plan: all five g4 plans omit the split merge command. The CHANGELOG states this limit.
+7. Opening a note does not ensure that each useful finding reaches the plan: all six g4 plans omit the split merge command. The CHANGELOG states this limit.

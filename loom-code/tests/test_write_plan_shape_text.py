@@ -131,13 +131,23 @@ def test_lookupItem_searchesBothNoteFolders(folder: str) -> None:
     assert affirms(_flat(item), "Search", folder), item
 
 
+def test_lookupItem_unverifiableFinding_isMarkedAssumption() -> None:
+    """A finding nobody can verify stands only as a marked assumption with a planned check."""
+    item = _flat(_section(_STEP5).split("1. **Look up.**", 1)[1].split("\n2. ", 1)[0])
+    rule = item.split("cannot verify", 1)[1].split(". ", 1)[0]
+    for part in ("only as an assumption", "mark it unverified", "how it will be checked"):
+        assert part in rule, (part, rule)
+
+
 def test_lookupPattern_usedAsGitPathspec_findsChangeNote(tmp_path: Path) -> None:
     """A wildcard path the lookup names finds a change's note when a search tool gets it as written."""
     note = "docs/loom/2026-01-01-x/research/01-topic.md"
     (tmp_path / note).parent.mkdir(parents=True)
     (tmp_path / note).write_text("topic\n", encoding="utf-8")
     item = _section(_STEP5).split("1. **Look up.**", 1)[1].split("\n2. ", 1)[0]
-    for pattern in re.findall(r"`(docs/loom/[^`]*\*[^`]*)`", item):
+    patterns = re.findall(r"`(docs/loom/[^`]*\*[^`]*)`", item)
+    assert patterns, item
+    for pattern in patterns:
         found = subprocess.run(
             ["git", "grep", "--no-index", "-l", "topic", "--", pattern],
             cwd=tmp_path, capture_output=True, text=True,
