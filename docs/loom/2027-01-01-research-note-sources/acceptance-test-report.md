@@ -8,6 +8,10 @@ Tried on 2027-01-02, in a clean copy of the project at 6a04bb50348915eb49ab9217d
 
 上次第 3 條的問題，在這六份筆記中沒有再出現。範本新增了一個核對編號的指令，六個存下筆記的 agent 都執行了。其中一份因此發現清單有一條沒有被引用，並自己改正。
 
+Reviewer model: skill-reviewer (af3ea8aac868edcfd) — confirmed Claude (claude-opus-5-6)
+
+Reviewer model: code-reviewer (ad14bf223b10cb18a) — confirmed Claude (claude-opus-5-6)
+
 ## 你要求的每一條
 
 | # | 你要求的內容 | Verdict | 發生了什麼 | 重新測試 |
