@@ -50,17 +50,20 @@ not followed.
 ## 4. Try changed when-to-use text
 
 After changing when-to-use text, run it several times each on phrasings it does
-not list and on requests that should not trigger the skill. Compare the results
-with the text before the change, and report both. Reading the text does not
-show which requests a model will act on.
+not list and on requests that should not trigger the skill, and compare with the
+text before the change. A brand-new skill has no earlier text, so its results
+after the change are enough. Reading the text does not show which requests a
+model will act on.
 
-If it cannot be run, say that it was not tested and why. Never report that as
-a pass.
+Put the results, or the reason why there are none, in the commit message of the
+change. The reviewer may never see the author's reply. Never report
+untested text as a pass. The reviewer reads the full commit messages of the
+change before recording "neither" below.
 
-| The author gives | The review records |
+| The commit messages give | The review records |
 |---|---|
-| results from before and after the change | judge the results |
-| a statement that it could not be run, and why | "unverified", not passed |
+| the results asked for above | its judgement of the results |
+| the reason why there are none | "unverified", not passed |
 | neither | a finding |
 
 ## 5. Write in the order the reader needs it

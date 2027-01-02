@@ -83,6 +83,12 @@ def test_skill_standard_trial_results_name_a_place_the_review_reads():
     assert _places_trial_results(rule_prose(PROVIDER / "references/skill-standard.md"))
 
 
+def test_reviewer_reads_commit_messages_for_trial_results():
+    assert pins_exact_sentence(
+        rule_prose(PROVIDER / "references/skill-standard.md"),
+        'The reviewer reads the full commit messages of the change before recording "neither" below.')
+
+
 def _current_guidance() -> list[Path]:
     repo = PLUGIN.parent
     paths = [repo / name for name in ("README.md", "PRINCIPLES.md", "AGENTS.md", "docs/loom/README.md")]
@@ -93,9 +99,16 @@ def _current_guidance() -> list[Path]:
     return paths
 
 
+def _agents_points_to_standard(text: str) -> bool:
+    sentence = ("撰寫或修改任何 `SKILL.md` 或它的 reference 之前，先讀 "
+                "`loom-code/skills/engineering-quality/references/skill-standard.md`，並照它寫。")
+    return any(line.startswith(sentence) for line in text.splitlines())
+
+
 def test_agents_points_to_skill_standard():
     agents = (PLUGIN.parent / "AGENTS.md").read_text(encoding="utf-8")
-    assert "loom-code/skills/engineering-quality/references/skill-standard.md" in agents
+    assert _agents_points_to_standard(agents)
+    assert not _agents_points_to_standard(agents.replace("之前，先讀", "之前，不要讀"))
 
 
 def test_skill_standard_text_has_one_copy():
