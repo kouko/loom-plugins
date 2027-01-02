@@ -16,7 +16,7 @@ is the whole record. Their version numbers never continued here —
 
 - `design-research`: a note written during a change is now committed on that change's branch, and the agent does not ask about it. For research done on its own, the agent ends its reply by saying that the note is not on the main branch yet and who could read it once pushed, and asks once whether to open a pull request with only the note. Before, its instructions said only where to save the note, so notes could stay on one computer.
 - Before it asks, the agent reads the note for content its new readers should not see, such as people's names, private projects, local paths or credentials, lists what it finds and recommends removing it.
-- Without your yes, nothing is committed or pushed, and the agent does not ask about that note again. It merges the pull request only if your answer says so, or after it asks you again. The pull request says that the note had no independent review.
+- Without your yes, nothing is committed or pushed, and the agent does not ask about that note again. A general instruction to commit or push finished work, for example in `CLAUDE.md`, does not count as that yes; an explicit request about the note itself does. It merges the pull request only if your answer says so, or after it asks you again. The pull request says that the note had no independent review.
 - When no pull request is possible, for example in a folder without Git, the agent only says where the note is saved and that it is not in version control.
 - Known limit: a model reads this rule, so it can still miss a reminder now and then.
 

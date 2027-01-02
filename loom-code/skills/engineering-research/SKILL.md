@@ -220,20 +220,22 @@ leaves this machine.
   or leave the note where it is. This is an offer, not a decision point; nothing
   waits for the answer.
 
-Only the user's explicit answer to that question permits committing or pushing
-such a note, and an answer that does not mention merging means you ask before the
-merge. Without a yes, leave the files where they are and do not ask about that
-note again. After a yes, branch from the current main branch, commit only those
-files, follow the repository's pull request conventions, state in the description
-that the note had no independent review, and stop and report if a check fails.
+Only the user's explicit yes to sending such a note permits committing or pushing
+it. An explicit request about the note itself counts; a general instruction to
+commit or push finished work, wherever it is written, does not. If the yes does
+not mention merging, ask before the merge. Without a yes, leave the files where
+they are and do not ask about that note again. After a yes, branch from the
+current main branch, commit only those files, follow the repository's pull
+request conventions, state in the description that the note had no independent
+review, and stop and report if a check fails.
 
 ## Return to the owning task
 
 Return the decision, the actual saved record path, and remaining material
 uncertainty in the conversation; resume the owning task within its
 authorization. Do not start a new goal, install tools, publish anything the
-user's answer above does not cover, or advance a human decision point on the
-user's behalf.
+user's explicit yes above does not cover, or advance a human decision point on
+the user's behalf.
 
 Research during review edits no reviewed artifact and replaces no reviewer or
 acceptance testing; during Maintain it implements no fix and replaces no intent
