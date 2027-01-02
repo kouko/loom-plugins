@@ -69,6 +69,20 @@ def test_skill_routing_matcher_rejects_negated():
     assert not _routes_skill_work(text.replace("Also", "Do not"), "consult")
 
 
+def _places_trial_results(text: str) -> bool:
+    return any(affirms(text, verb, place, "results") for verb in ("ut ", "ecord", "rite ", "ave ", "tate ", "ommit ")
+               for place in ("commit message", "evidence", "plan", "intent"))
+
+
+def test_skill_standard_trial_results_name_a_place_the_review_reads():
+    """Live trial: the writer ran the trials, reported them only in its reply, and the reviewer, who never
+    receives that reply, returned the missing results as an important finding."""
+    assert _places_trial_results("Put the results in the commit message.")
+    assert not _places_trial_results("Do not put the results in the commit message.")
+    assert not _places_trial_results("Compare the results with the text before the change, and report both.")
+    assert _places_trial_results(rule_prose(PROVIDER / "references/skill-standard.md"))
+
+
 def _current_guidance() -> list[Path]:
     repo = PLUGIN.parent
     paths = [repo / name for name in ("README.md", "PRINCIPLES.md", "AGENTS.md", "docs/loom/README.md")]
