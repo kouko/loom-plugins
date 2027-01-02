@@ -11,6 +11,7 @@ STANDARDS = (
     "tests-standard.md",
     "code-design-standard.md",
     "docs-standard.md",
+    "skill-standard.md",
     "fixing-standard.md",
     "backfill-rules.md",
     "existing-code-assessment.md",
@@ -39,6 +40,33 @@ def test_references_are_read_by_need():
                    "Legacy backfill, Code-first backfill and what such a failure proves."),
     ):
         assert pins_exact_sentence(text, sentence), sentence
+
+
+SKILL_FILES = "a file in a skill's folder that the agent is sent to read"
+
+
+def _routes_skill_work(text: str, verb: str) -> bool:
+    return affirms(text, verb, SKILL_FILES, "`skill`", "SKILL.md")
+
+
+def test_skill_standard_is_read_for_skill_work_only():
+    entry = rule_prose(PROVIDER / "SKILL.md")
+    lenses = rule_prose(PLUGIN / "skills/closing-review/references/lenses.md")
+    assert _routes_skill_work(entry, "depend on `skill` when the work writes, changes or judges")
+    assert _routes_skill_work(rule_prose(PLUGIN / "agents/implementer.md"), "`skill` only when it writes or changes")
+    assert _routes_skill_work(lenses, "consult the `skill` standard")
+    assert affirms(lenses, "arrives under", "the `docs` lens", "reference file")
+    for text, sentence in (
+        (entry, "work on other docs does not read it."),
+        (lenses, "When the delta changes no such file, do not load that standard."),
+    ):
+        assert pins_exact_sentence(text, sentence), sentence
+
+
+def test_skill_routing_matcher_rejects_negated():
+    text = f"Also consult the `skill` standard for a SKILL.md or {SKILL_FILES}."
+    assert _routes_skill_work(text, "consult")
+    assert not _routes_skill_work(text.replace("Also", "Do not"), "consult")
 
 
 def test_no_root_duplicate():

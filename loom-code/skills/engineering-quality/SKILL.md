@@ -17,7 +17,8 @@ Use the caller's requested topics. If the caller names only its role, a planner
 gets `code-design`; an implementer gets `baseline` and the applicable standards,
 with `fixing` before any fix; an adversary gets `tests`. An independent reviewer requests the topics for its
 assigned lenses: for code, `baseline`, `tests` and `code-design` as applicable;
-for `docs`, `skill`, `spec` or `spec+adversarial` lenses, `docs`.
+for `docs`, `skill`, `spec` or `spec+adversarial` lenses, `docs`, plus the
+`skill` topic when a skill's files are judged.
 
 | Topic | Standard |
 |---|---|
@@ -25,12 +26,16 @@ for `docs`, `skill`, `spec` or `spec+adversarial` lenses, `docs`.
 | `tests` | [references/tests-standard.md](references/tests-standard.md) |
 | `code-design` | [references/code-design-standard.md](references/code-design-standard.md) |
 | `docs` | [references/docs-standard.md](references/docs-standard.md) |
+| `skill` | [references/skill-standard.md](references/skill-standard.md) |
 | `fixing` | [references/fixing-standard.md](references/fixing-standard.md) |
 
 Read the selected references in full in the caller's context, including
 the topics they depend on. `baseline` depends on `tests` and `code-design`, and
 on `docs` when the work writes docs, a SKILL.md, an agent contract, a reference
-or rule text; `docs` depends on `code-design`. Preserve every rule and its conditions.
+or rule text; `docs` depends on `code-design`. `baseline` and `docs` also depend
+on `skill` when the work writes, changes or judges a SKILL.md or a file in a
+skill's folder that the agent is sent to read; work on other docs does not read
+it. Preserve every rule and its conditions.
 
 If a required reference or requested topic is unavailable, report what is
 missing and that consultation is incomplete, and stop; do not claim standards

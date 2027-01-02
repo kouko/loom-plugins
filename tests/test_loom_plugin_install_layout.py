@@ -293,7 +293,7 @@ def _assert_local_contract_graph(design_root: Path, code_root: Path) -> None:
     )
     for standard in (
         "engineering-baseline.md", "code-design-standard.md",
-        "tests-standard.md", "docs-standard.md", "fixing-standard.md",
+        "tests-standard.md", "docs-standard.md", "skill-standard.md", "fixing-standard.md",
     ):
         _resolve_local_contract(quality, f"references/{standard}", code_root)
     write_plan = code_root / "skills/write-plan/SKILL.md"
@@ -413,6 +413,7 @@ def _assert_local_behavior_executes(
         code_root / "skills/engineering-quality/references/code-design-standard.md",
         code_root / "skills/engineering-quality/references/tests-standard.md",
         code_root / "skills/engineering-quality/references/docs-standard.md",
+        code_root / "skills/engineering-quality/references/skill-standard.md",
         code_root / "skills/write-plan/references/one-way-door.md",
     )
     for contract in required_contracts:

@@ -79,7 +79,8 @@ verdict, and Ship may batch safe publication-only wording fixes.
 Independently load `loom-code:engineering-quality` for standards consultation
 before scoring a `code` lens (`baseline`, `tests`, `code-design`) or any lens
 that includes docs dimensions (`docs`, `skill`, `spec`, `spec+adversarial`: the
-`docs` standard and its `code-design` dependency). Use the host's named
+`docs` standard and its `code-design` dependency, plus `skill` in the case
+**Skill files** below names). Use the host's named
 skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository. For an external
 reviewer, the authorized packet may supply the named provider bundle as
@@ -119,6 +120,13 @@ scoring. The section numbers below refer to the consulted topic standards.
 against base, in the docs lens and so in the skill lens that scores these
 five dimensions: every changed sentence carrying a polarity word is judged
 against the consulted `docs` standard §6, severity by consequence.
+
+**Skill files.** Also consult the `skill` standard when the delta changes a
+`SKILL.md` or a file in a skill's folder that the agent is sent to read, and
+judge the changed text against it. Such a reference file arrives under the
+`docs` lens. When the delta changes no such file, do not load that standard. A
+breach is a finding in whichever docs dimension above fits it best, severity by
+consequence.
 
 <!-- gate: charter.plan-omission-narrow -->
 **Plan omission, narrowed by the charter.** Omission on a `plan` is

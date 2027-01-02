@@ -56,7 +56,9 @@ requirements in this contract remain in force unless explicitly skipped.
 
 Before writing any code, load `loom-code:engineering-quality` for standards
 consultation on `baseline`, including its dependencies (`docs` only when the
-task writes docs, a SKILL.md, an agent contract, a reference or rule text). Use the host's named
+task writes docs, a SKILL.md, an agent contract, a reference or rule text;
+`skill` only when it writes or changes a SKILL.md or a file in a skill's folder
+that the agent is sent to read). Use the host's named
 skill loader or its advertised public `SKILL.md` entry, resolved from the
 active loom-code installation, not the target repository.
 If consultation is incomplete, return `BLOCKED`.
