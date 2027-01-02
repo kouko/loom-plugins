@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.154.0] — 2027-01-02 — Any request to change software is confirmed with you first
+
+- When you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first, so a request such as "stop these scripts duplicating code" was usually carried out at once. Changing a single value in a configuration file is confirmed first too.
+- An edit that touches nothing but wording or a name is still made directly when neither the software's behaviour nor anyone or anything outside the code depends on the old one, and so is work that changes no software, such as research or notes. Renaming a setting, a script or a message that something else depends on is confirmed first, even when the agent would update the places that use it. Rewording a prompt that the software sends to a model is confirmed first too. Work you add to a change already under way continues inside that change.
+- With `loom-design` installed, `capture-intent` confirms the change; without it, `write-plan` does.
+- Known limit: a model reads this rule, so it can still miss a request now and then. It was measured only in Claude Code; the other supported tools get the same text.
+
 ## [3.153.0] — 2027-01-01 — Engineering research notes start with the conclusion and end with their sources
 
 - `engineering-research`: a research note now starts with the conclusion. Claims in the findings carry numbers such as `[1]`, and the last section lists the source behind each number. Before, sources had no numbers, so you had to work out which one supported which claim.

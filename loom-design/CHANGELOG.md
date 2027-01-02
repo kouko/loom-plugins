@@ -12,6 +12,13 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.51.0] — 2027-01-02 — Any request to change software is confirmed with you first
+
+- `capture-intent`: when you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first. Changing a single value in a configuration file is confirmed first too.
+- An edit that touches nothing but wording or a name is still made directly when neither the software's behaviour nor anyone or anything outside the code depends on the old one. Renaming a setting, a script or a message that something else depends on is confirmed first, even when the agent would update the places that use it. Rewording a prompt that the software sends to a model is confirmed first too. Work you add to a change already under way continues inside that change.
+- Known limit: a model reads this rule, so it can still miss a request now and then. It was measured only in Claude Code; the other supported tools get the same text.
+- For maintainers: a sixth behaviour case in `tests/evals/`, `short-restructuring`, checks that a short request to restructure scripts is confirmed before any code is edited.
+
 ## [2.50.0] — 2027-01-01 — Design research notes start with the conclusion and end with their sources
 
 - `design-research`: a research note now starts with the conclusion. Claims in the findings carry numbers such as `[1]`, and the last section lists the source behind each number. Before, sources had no numbers, so you had to work out which one supported which claim.
