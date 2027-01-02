@@ -4,6 +4,10 @@ Tried on 2027-01-02, in a clean copy of the project at f7b4889c. 每一條怎麼
 
 全部在 Claude Code 上用 sonnet 模型測試。新版共執行 85 次，修改前的版本執行 15 次作對照。
 
+Reviewer model: code-reviewer (afee669be99a5776a) — confirmed Claude (claude-opus-5-6)
+
+Reviewer model: skill-reviewer (a76e53d72d3e5e2e4) — confirmed Claude (claude-opus-5-6)
+
 ## 你要求的事，逐條說明
 
 | # | 你要求的事 | Verdict | 實際結果 | 重測 |
