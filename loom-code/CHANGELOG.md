@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.156.0] — 2027-01-02 — Engineering research asks whether to put a finished note on the main branch
+
+- `engineering-research`: a note written during a change is now committed on that change's branch, and the agent does not ask about it. For research done on its own, the agent ends its reply by saying that the note is not on the main branch yet and who could read it once pushed, and asks once whether to open a pull request with only the note. Before, its instructions said only where to save the note, so notes could stay on one computer.
+- Before it asks, the agent reads the note for content its new readers should not see, such as people's names, private projects, local paths or credentials, lists what it finds and recommends removing it.
+- Without your yes, nothing is committed or pushed, and the agent does not ask about that note again. It merges the pull request only if your answer says so, or after it asks you again. The pull request says that the note had no independent review.
+- When no pull request is possible, for example in a folder without Git, the agent only says where the note is saved and that it is not in version control.
+- Known limit: a model reads this rule, so it can still miss a reminder now and then.
+
 ## [3.155.0] — 2027-01-02 — Planning also looks for your repository's past research notes
 
 - `write-plan`: when the plan decides between approaches, and before it changes an existing part, the agent is now told to search your repository's past research notes by topic, in `docs/loom/research/` and each change's `research/` folder, and to open the related ones. Before, its instructions did not mention these notes, so a plan could miss earlier findings.

@@ -12,6 +12,15 @@ as the `## Predecessor plugin histories` section at the end, so this file
 is the whole record. Their version numbers never continued here —
 `loom-design` started fresh at 0.1.0.
 
+## [2.52.0] — 2027-01-02 — Design research asks whether to put a finished note on the main branch
+
+- `design-research`: a note written during a change is now committed on that change's branch, and the agent does not ask about it. For research done on its own, the agent ends its reply by saying that the note is not on the main branch yet and who could read it once pushed, and asks once whether to open a pull request with only the note. Before, its instructions said only where to save the note, so notes could stay on one computer.
+- Before it asks, the agent reads the note for content its new readers should not see, such as people's names, private projects, local paths or credentials, lists what it finds and recommends removing it.
+- Without your yes, nothing is committed or pushed, and the agent does not ask about that note again. It merges the pull request only if your answer says so, or after it asks you again. The pull request says that the note had no independent review.
+- When no pull request is possible, for example in a folder without Git, the agent only says where the note is saved and that it is not in version control.
+- Known limit: a model reads this rule, so it can still miss a reminder now and then.
+- For maintainers: a new behaviour case in `tests/evals/`, `standalone-research-note`, fails when the agent leaves out the reminder, or commits, pushes or opens a pull request without an answer. It uses `engineering-research`, which shares this rule word for word. The run command in `AGENTS.md` now also grants Git commands, which need a sandbox.
+
 ## [2.51.0] — 2027-01-02 — Any request to change software is confirmed with you first
 
 - `capture-intent`: when you ask for any change to software, whatever its kind or size, the agent now confirms the requirements with you before it edits a file. Before, only a new feature or a bug fix was confirmed first. Changing a single value in a configuration file is confirmed first too.
