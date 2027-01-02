@@ -22,7 +22,7 @@ charter: 1.1
 ### Wave 1 — the rerun, which decides
 
 **W1-01 Rerun the three requests twice with the new text**  after: W0-01  acceptance: 2, 3
-- Files: docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/rerun-protocol.md, docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/rerun-result.md
+- Files: docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/rerun-protocol.md, docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/rerun-result.md, docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/second-rerun-protocol.md, docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/second-rerun-result.md
 - Test: A2 positive: five_of_six_correct; negative: outdated_conclusion_relied_on_stops. A3 positive: six_results_and_usage_listed; negative: failed_run_kept.
 - Risk: agent-decided — commit the protocol before the first run; same requests, bases and brief as before. Below the limit, stop: no release, no pull request, only the report.
 
@@ -45,3 +45,5 @@ charter: 1.1
 2. user-decided — a note may be outdated, so its conclusion is checked again before use (2027-01-01).
 3. The text is tuned after seeing these three requests fail, so the rerun shows that it fixes them, not how often notes are found in general.
 4. Planning will use somewhat more tokens; the rerun measures how much.
+5. agent-decided — the adversary's fix (`68ccccc2`) changed the text after the first rerun had passed, so the same six runs were repeated on the corrected text under the same rule. Only the second result decides.
+6. Opening a note does not ensure that each useful finding reaches the plan: all four g4 plans omit the split merge command. The CHANGELOG states this limit.

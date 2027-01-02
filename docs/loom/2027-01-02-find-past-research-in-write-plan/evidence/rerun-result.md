@@ -1,4 +1,7 @@
-# Rerun result: 6 of 6 correct, so the text is adopted
+# Rerun result: 6 of 6 correct
+
+**Superseded:** the text was corrected after these runs, so they do not cover what ships. See `second-rerun-result.md`. Under the
+corrected text, w9-1's check, opening the pilot's own protocol, would not count.
 
 Run 2027-01-02 with loom-code at `42b2d0e1`. Protocol: `rerun-protocol.md`, committed before the first run and followed without departure.
 
