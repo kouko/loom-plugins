@@ -6,7 +6,7 @@ Turn a confirmed change request into an implementation plan with bounded tasks, 
 
 ## When to use
 
-Use this after the intent is confirmed and any required design is ready. With loom-code installed alone, this is also the entry for a new feature or bug-fix request: it captures and confirms the intent first.
+Use this after the intent is confirmed and any required design is ready. With loom-code installed alone, this is also the entry for any request to change software, however small: it captures and confirms the intent first. Edits that change only wording or names, with no effect on behavior, go directly unless you ask for Loom.
 
 ## What you get
 

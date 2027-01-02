@@ -29,7 +29,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from prose_pin import affirms
+from prose_pin import affirms, pins_exact_sentence
 
 REPO = Path(__file__).resolve().parents[2]
 HOOK = REPO / "loom-code" / "hooks" / "session-start"
@@ -84,12 +84,19 @@ def test_emits_only_the_canonical_context_key(empty_repo):
 
 
 def test_routes_software_development_requests_into_loom(empty_repo):
-    """A4: without outside rules, the text alone says which requests enter."""
+    """A4: one principle and its exceptions say which requests enter; no list
+    of change kinds, and no second copy of the principle."""
     context = _context(_run(empty_repo))
-    assert "adds a feature or fixes a bug starts at capture-intent (write-plan when loom-design is not installed) before you edit any file" in context
-    assert "in any repository, even when the user never says loom and there is no docs/loom folder" in context
-    assert "Outside an active change, a feature or bug-fix request goes through loom however small" in context
-    assert "edits that add no feature and fix no bug (a typo, a rename that changes no behaviour, comment or doc wording) and work that is not software development (research, notes) go direct unless the user asks for loom" in context
+    routing = next(p for p in context.split("\n\n") if "request to change software" in p)
+    for sentence in (
+        "Any request to change software, however small, starts at capture-intent (write-plan when loom-design is not installed) before you edit any file — in any repository, even when the user never says loom and there is no docs/loom folder.",
+        "Inside an active change, the work continues in that change's station.",
+        "Edits that change only wording or names, with no effect on behaviour, and work that is not software development (research, notes) go direct unless the user asks for loom.",
+    ):
+        assert pins_exact_sentence(routing, sentence), sentence
+    for kind in ("feature", "bug-fix", "fixes a bug", "refactor", "restructur", "typo", "rename"):
+        assert kind not in routing.lower(), kind
+    assert context.count("starts at capture-intent") == 1
     assert "this repo runs through stations" not in context
 
 
@@ -113,7 +120,7 @@ def test_names_three_easily_missed_skills_with_their_conditions(empty_repo):
     for line in context.splitlines():
         if "loom-design:design-research" in line or "loom-design:architecture-design" in line:
             assert installed in line
-    assert context.index("Any software-development request") < context.index(
+    assert context.index("Any request to change software") < context.index(
         "Three Loom skills") < context.index("When the user requests execution")
 
 

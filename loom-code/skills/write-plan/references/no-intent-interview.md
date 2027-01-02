@@ -4,7 +4,7 @@ Loaded by step 1 of `../SKILL.md` when no intent exists and `loom-design`
 is not installed. Relative paths here are relative to this file's
 directory; step numbers are that SKILL.md's.
 
-1. **Choose the route.** A feature or bug-fix request already describes the
+1. **Choose the route.** A request to change software already describes the
    change: run the short interview, and offer the template path only when the
    user asks for it. For any other request, hand the user the template path,
    `intent.md` in this reference directory, and stop there **unless** the user
