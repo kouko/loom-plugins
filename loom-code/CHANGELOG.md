@@ -8,6 +8,7 @@
 - The agent checks your repository's past notes, source code and existing implementations before it looks for external sources.
 - Each external source names the language it is written in.
 - Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
+- When you ask to update a note you name and its conditions have changed, such as a newer version, the agent updates that note and keeps the dated earlier conclusion and its evidence in it. Before, it wrote a separate note. Without such a request it still writes a separate note and links the two.
 
 ## [3.152.0] — 2026-12-31 — The confirmation message opens with a five-item summary
 

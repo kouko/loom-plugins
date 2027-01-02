@@ -89,12 +89,15 @@ four checks:
   field as often as Order prints entries, user statements included, and
   `Language` once for each external entry.
 - **Locations:** each link and path, as written and resolved from the note's
-  directory, opens the intended evidence. For code, external repositories
-  included, run `git cat-file -e <commit>:<path>` in the clone that was read, or
-  open the pinned link. In this repository, a file that `git status --short`
-  lists needs `includes uncommitted changes`. A commit needs
-  `not on the main branch` unless `git branch -a --contains <commit>` lists the
-  main branch, the remote's if there is one.
+  directory, opens the intended evidence. For code that is in a commit, external
+  repositories included, run `git cat-file -e <commit>:<path>` in the clone that
+  was read, or open the pinned link. For any other code, uncommitted lines
+  included, open the file that was read and compare it with the version, path
+  and lines the entry names or quotes. In this repository, a file that
+  `git status --short -uall` lists needs `includes uncommitted changes`. A
+  commit needs `not on the main branch` unless
+  `git branch -a --contains <commit>` lists the main branch, the remote's if
+  there is one.
 - **Claims:** the sources cited on a claim together support every part of it,
   including each item it counts. Every number cited is listed, every source
   listed is cited, and every user statement the note relies on has a number.

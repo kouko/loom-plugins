@@ -21,6 +21,7 @@ is the whole record. Their version numbers never continued here —
 - When it needs to search for external sources, the agent now searches in English, Japanese and French separately, and adds another language when the main material is in that language or an important gap remains. Before, the agent chose the language itself, so a study could rest on one language. It does not search the web only to cover more languages, and the note says when one of the three languages gave nothing usable.
 - Each external source names the language it is written in.
 - Existing notes are not rewritten. An old note moves to the new layout only when that note is updated, and keeps its content and sources.
+- When you ask to update a note you name and its conditions have changed, such as a different group of users, the agent updates that note and keeps the dated earlier conclusion and its evidence in it. Before, it wrote a separate note. Without such a request it still writes a separate note and links the two.
 
 ## [2.49.0] — 2026-12-31 — The confirmation message opens with a five-item summary
 
