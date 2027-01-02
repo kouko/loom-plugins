@@ -25,7 +25,7 @@ testing.
 
 Callers in the development flow consult this skill by name for their applicable
 topics: engineering baseline (`baseline`), test quality (`tests`), code design
-(`code-design`), documentation (`docs`) and fixes (`fixing`). Consultations
+(`code-design`), documentation (`docs`), skill writing (`skill`) and fixes (`fixing`). Consultations
 supply standards to the current task without starting a project assessment. Each caller reads its
 own standards; planning, implementation and independent review remain separate.
 Missing standards are reported as incomplete, not as a successful retrieval.

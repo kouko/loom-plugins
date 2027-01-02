@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.156.0] — 2027-01-02 — One standard for writing skills, shared by the writer and the reviewer
+
+- `engineering-quality`: a new `skill` topic, in `references/skill-standard.md`, says how to write a `SKILL.md` and the files in a skill's folder that the agent is sent to read. Before, loom-code had no such rules, so an agent writing a skill in your repository could answer a missed request by adding one more trigger word.
+- The standard has six rules: say when to use the skill as a principle; write principles where the agent judges and steps where the order is fixed; keep a rule for every run in `SKILL.md`; try changed when-to-use text before and after; write in the order the reader needs; split files by when they are needed.
+- The implementer reads it before it writes or changes a skill, and `closing-review` judges the same change by it. A breach in text the change adds or edits is a finding with a fix; old text the change leaves alone is not. Work that touches no skill does not load it.
+- Changed when-to-use text now needs trial results. When it cannot be run, the author says so and why, and the review records it as unverified, not as passed.
+- Known limit: models read and judge this standard and no program checks it, so a breach can still pass.
+
 ## [3.155.0] — 2027-01-02 — Planning also looks for your repository's past research notes
 
 - `write-plan`: when the plan decides between approaches, and before it changes an existing part, the agent is now told to search your repository's past research notes by topic, in `docs/loom/research/` and each change's `research/` folder, and to open the related ones. Before, its instructions did not mention these notes, so a plan could miss earlier findings.

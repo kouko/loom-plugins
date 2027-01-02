@@ -69,6 +69,33 @@ def test_skill_routing_matcher_rejects_negated():
     assert not _routes_skill_work(text.replace("Also", "Do not"), "consult")
 
 
+def _current_guidance() -> list[Path]:
+    repo = PLUGIN.parent
+    paths = [repo / name for name in ("README.md", "PRINCIPLES.md", "AGENTS.md", "docs/loom/README.md")]
+    for plugin in ("loom-code", "loom-design", "loom-workflow"):
+        paths += (repo / plugin).glob("README*.md")
+        for folder in ("skills", "agents", "contract"):
+            paths += (path for path in (repo / plugin / folder).rglob("*") if path.suffix in {".md", ".yaml"})
+    return paths
+
+
+def test_agents_points_to_skill_standard():
+    agents = (PLUGIN.parent / "AGENTS.md").read_text(encoding="utf-8")
+    assert "loom-code/skills/engineering-quality/references/skill-standard.md" in agents
+
+
+def test_skill_standard_text_has_one_copy():
+    standard = PROVIDER / "references/skill-standard.md"
+    # Eight words or more: shorter passages, such as a good example, may recur as ordinary wording.
+    passages = [part for part in re.split(r"[.:;]\s|`", " ".join(standard.read_text(encoding="utf-8").split()))
+                if len(part.split()) >= 8]
+    assert passages
+    copies = [(str(path), part) for path in _current_guidance() if path != standard
+              for text in [" ".join(path.read_text(encoding="utf-8").split())]
+              for part in passages if part in text]
+    assert copies == []
+
+
 def test_no_root_duplicate():
     for name in STANDARDS:
         assert not (PLUGIN / "references" / name).exists(), name
@@ -218,11 +245,6 @@ def test_only_the_user_or_the_checker_exempts_acceptance_testing():
                  "independent acceptance testing;")
     assert permitted in rule_prose(PLUGIN / "skills/closing-review/references/lenses.md")
     assert not AGENT_OMISSION.search(permitted)
-    surfaces = [repo / name for name in ("README.md", "PRINCIPLES.md", "AGENTS.md", "docs/loom/README.md")]
-    for plugin in ("loom-code", "loom-design", "loom-workflow"):
-        surfaces += (repo / plugin).glob("README*.md")
-        for folder in ("skills", "agents", "contract"):
-            surfaces += (path for path in (repo / plugin / folder).rglob("*") if path.suffix in {".md", ".yaml"})
-    offenders = [str(path.relative_to(repo)) for path in surfaces
+    offenders = [str(path.relative_to(repo)) for path in _current_guidance()
                  if AGENT_OMISSION.search(" ".join(path.read_text(encoding="utf-8").split()))]
     assert offenders == []

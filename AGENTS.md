@@ -41,14 +41,11 @@ skills/init/references/v1/spec.md     ← references/ 下開 v1/
 - Reference files 從 SKILL.md 直接引用，路徑都是 `<subfolder>/<file>` 一層 deep
 - **違規會讓 package suite 的 `tests/test_skill_folder_flatness.py` 失敗（例外與原因見該測試檔開頭）**；本 repo 寫入時不會回報，因為未註冊的 `.claude/hooks/validate-skill-folder-structure.sh` 會讓 loom-workflow 的 hook 跳過
 
-### 怎麼寫「何時使用這個 skill」
+### 怎麼寫 skill
 
-在 `description`、入口規則或路由文字裡，寫出 skill 的目的和適用情況，讓模型讀懂後依意思判斷。不要靠列舉觸發詞或要求的種類，因為沒列到的就會漏掉。
+撰寫或修改任何 `SKILL.md` 或它的 reference 之前，先讀 `loom-code/skills/engineering-quality/references/skill-standard.md`，並照它寫。「何時使用這個 skill」怎麼寫也在其中。
 
-- Good: `Use for any request to change software`
-- Bad: `Use to add a feature or fix a bug`
-- 原因：需求確認的入口文字原本只列「新功能」和「修錯誤」，實測簡短的重整要求 28 次只有 1 次進入確認（Claude Code，sonnet）
-- 例外：只有使用者點名才能執行的 skill，寫明必須點名，不寫適用情況讓模型自行判斷
+- 本檔的資料夾結構（Skill Structure）、`SKILL.md` token 上限和 Module Criteria 仍然適用，要和這份標準一起遵守
 - 既有 `description` 裡的觸發詞句另外排工作修改；審查時看到，不算違規
 - 這是寫作準則，不是關卡，沒有 checker 檢查
 
