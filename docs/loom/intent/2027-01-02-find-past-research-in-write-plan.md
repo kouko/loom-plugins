@@ -4,7 +4,7 @@ kind: engineering
 needs-design: no — 只改 agent 讀的「寫計畫」說明，不新增指令、畫面或檔案格式
 evidence: [docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/small-repository-result.md, docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/this-repository-result.md]
 status: confirmed 2027-01-02
-intent_confirmed_sha: ec180ab478e981cc16fc4b056441b87a5d3963ca
+intent_confirmed_sha: 5b4662055ce7a48eedf02c480d09b84941433f0b
 publication: automatic — authorized 2027-01-02 by kouko
 
 ## Problem
@@ -22,7 +22,7 @@ publication: automatic — authorized 2027-01-02 by kouko
 | 沒有研究資料夾，或沒有相關筆記 | 照常寫計畫 |
 | 有相關筆記，對照現況後仍成立 | 採用，並在計畫寫明筆記的路徑 |
 | 有相關筆記，但已過時 | 不採用，並在計畫寫明哪裡變了 |
-| 有相關筆記，但無法確認是否成立 | 不當作依據，並在計畫標明未驗證 |
+| 有相關筆記，但無法確認是否成立 | 可以先當成假設，但要在計畫標明未驗證，並寫明怎麼確認 |
 | 仍成立，而且會改變使用者已確認的結果 | 照現有規則先問使用者 |
 
 改完後重測：同樣 3 個題目各執行 2 次，共 6 次。至少 5 次正確，而且沒有任何一次把過時的結論當依據，才開 PR。否則不採用，只回報結果。
@@ -42,6 +42,7 @@ publication: automatic — authorized 2027-01-02 by kouko
 ## Constraints
 - user-decided — 既有筆記可能已經過時，可以參考，但要重新驗證（2027-01-01）。
 - user-decided — 只做縮小版：在查資料的步驟點名研究筆記，再用同樣的題目重測（2027-01-02）。
+- user-decided — 無法確認的舊筆記可以先當成假設寫進計畫，但要標明並安排確認（2027-01-02）。
 - 「改善 loom 研究筆記的格式」合併後才動手修改。
 - 不新增檢查程式的規則、必填欄位或固定要問使用者的問題。
 
