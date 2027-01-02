@@ -123,12 +123,14 @@ adequate evidence still return directly.
 Use [the self-contained research template](templates/research.md). Right before
 writing the record, read it again in full, even if you read it earlier. Every
 invocation creates or updates a Markdown record, including inconclusive work or
-reuse of sufficient evidence. Use existing project-local research paths:
+reuse of sufficient evidence. Save it under
 `docs/loom/<change-id>/research/<sequence>-<topic>.md` for an active change,
-otherwise `docs/loom/research/<YYYY-MM-DD>-<topic>.md`. Read existing records
-before choosing the next unused sequence or a collision suffix; do not invent
-an intent to obtain a directory. Resolve links from the saved record's
-directory.
+otherwise under `docs/loom/research/<YYYY-MM-DD>-<topic>.md`, even when the note
+holds private content: saving sends nothing, and you ask before sending. Only a
+place named by the user or a project rule replaces this second path. Read
+existing records before choosing the next unused sequence or a collision suffix;
+do not invent an intent to obtain a directory. Resolve links from the saved
+record's directory.
 
 Split independently answerable questions. For the same question and conditions,
 or when the user asks to continue or update a named record, read and update
@@ -181,10 +183,9 @@ leaves this machine.
   its checks pass, or leave the note where it is. This is an offer, not a
   decision point; nothing waits for the answer.
 
-The first two cases are facts you find, never ones you bring about: start no
-change for the note, leave the remote and what Git ignores as they are, and save
-the note at the path given above. Private content is a reason to ask and to
-recommend removal, never a way out of asking.
+The first two cases are facts you find, never ones you bring about by starting a
+change, altering the remote or what Git ignores, or choosing an ignored folder
+yourself. If you did, the third case applies.
 
 Only the user's explicit yes to sending such a note permits committing or pushing
 it. An explicit request about the note itself counts; a general instruction to

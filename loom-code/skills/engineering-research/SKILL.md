@@ -179,7 +179,9 @@ record.
   proof that two records answer the same question. Use descriptive lowercase
   hyphenated filenames. Do not overwrite a different question on a collision.
 - **Without an active change**, save under
-  `docs/loom/research/<YYYY-MM-DD>-<topic>.md`, adding a distinguishing suffix
+  `docs/loom/research/<YYYY-MM-DD>-<topic>.md`, even when the note holds private
+  content: saving sends nothing, and you ask before sending. Only a place named
+  by the user or a project rule replaces this path. Add a distinguishing suffix
   on a collision. Do not invent a goal or intent just to obtain a directory.
 - **Metadata:** require `title`, `type: loom-research`, `status`, `created`,
   `updated` and a `tags` list containing `loom/research`. Add `change` only when
@@ -221,10 +223,9 @@ leaves this machine.
   its checks pass, or leave the note where it is. This is an offer, not a
   decision point; nothing waits for the answer.
 
-The first two cases are facts you find, never ones you bring about: start no
-change for the note, leave the remote and what Git ignores as they are, and save
-the note at the path given above. Private content is a reason to ask and to
-recommend removal, never a way out of asking.
+The first two cases are facts you find, never ones you bring about by starting a
+change, altering the remote or what Git ignores, or choosing an ignored folder
+yourself. If you did, the third case applies.
 
 Only the user's explicit yes to sending such a note permits committing or pushing
 it. An explicit request about the note itself counts; a general instruction to
