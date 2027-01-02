@@ -51,8 +51,8 @@ not followed.
 
 After changing when-to-use text, run it several times each on phrasings it does
 not list and on requests that should not trigger the skill, and compare with the
-text before the change. A brand-new skill has no earlier text, so its results
-after the change are enough. Reading the text does not show which requests a
+text before the change. A brand-new skill has no earlier text, so it needs only
+the runs after the change. Reading the text does not show which requests a
 model will act on.
 
 Put the results, or the reason why there are none, in the commit message of the
@@ -62,7 +62,7 @@ change before recording "neither" below.
 
 | The commit messages give | The review records |
 |---|---|
-| the results asked for above | its judgement of the results |
+| several runs each of both kinds of request, compared as above | enough, because more samples could always be asked for: a wrong choice the results show is a finding, wanting more samples is not |
 | the reason why there are none | "unverified", not passed |
 | neither | a finding |
 
