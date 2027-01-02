@@ -2,9 +2,9 @@
 
 ## [3.154.0] — 2027-01-02 — Planning also looks for your repository's past research notes
 
-- `write-plan`: before it plans, the agent is now told to search your repository's past research notes by topic, in `docs/loom/research/` and each change's `research/` folder, and to open the related ones. Before, its instructions did not mention these notes, so a plan could miss what an earlier study had found.
-- A note can be outdated, so the agent first checks any conclusion the plan would rely on against the present code or source. The plan names the note and, for a conclusion it does not rely on, says what has changed or that it is unverified. When there are no related notes, planning goes on as before.
-- Known limit: reading a note does not guarantee that every finding in it reaches the plan. Only `write-plan` has this step; confirming requirements and the other stations do not search the notes.
+- `write-plan`: when the plan decides between approaches, and before it changes an existing part, the agent is now told to search your repository's past research notes by topic, in `docs/loom/research/` and each change's `research/` folder, and to open the related ones. Before, its instructions did not mention these notes, so a plan could miss earlier findings.
+- A note can be outdated, so the agent first checks every related finding against the present code or a current outside source. The plan names the note and uses the findings that still hold; for the others it says what changed or why they could not be verified. With no related notes, planning goes on as before.
+- Known limit: reading a note does not guarantee that every useful finding reaches the plan. This step was added to `write-plan` alone.
 
 ## [3.153.0] — 2027-01-01 — Engineering research notes start with the conclusion and end with their sources
 

@@ -124,7 +124,7 @@ def test_specPointer_onNoAndAbsentBranches_notInstalledYes() -> None:
     assert _text().count("self-written-spec") == 3
 
 
-@pytest.mark.parametrize("folder", ["`docs/loom/research/`", "`docs/loom/*/research/`"])
+@pytest.mark.parametrize("folder", ["`docs/loom/research/`", "`docs/loom/*/research/*`"])
 def test_lookupItem_searchesBothNoteFolders(folder: str) -> None:
     """A1: lookup_names_both_note_folders; fails when either folder is lost."""
     item = _section(_STEP5).split("1. **Look up.**", 1)[1].split("\n2. ", 1)[0]
