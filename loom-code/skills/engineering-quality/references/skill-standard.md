@@ -80,9 +80,12 @@ An agent acts on what it has read so far, so put each thing where it is needed.
 
 ## 6. Split files by when they are needed
 
-Keep in `SKILL.md` only what every run needs. Put what only one situation needs
-in its own reference, and say when to read it at the step that uses it. This
-way a run does not load text for situations it is not in.
+Keep in `SKILL.md` only what every run needs. Put what only some situations need
+in its own reference, and say when to read it at the step that uses it. A
+section inside `SKILL.md` is loaded on every run whatever its heading, so
+headings do not separate situations: give each situation its own file, and have
+the step that picks the situation name the file to read. Rules common to all
+situations stay in `SKILL.md` (§3) and are not copied into the references.
 
 Exception, which wins over splitting: content that is always read together
 stays in one file.
