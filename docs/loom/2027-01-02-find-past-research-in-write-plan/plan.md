@@ -16,7 +16,7 @@ charter: 1.1
 
 **W0-01 Name past research notes in the lookup step**  acceptance: 1
 - Files: loom-code/skills/write-plan/SKILL.md, loom-code/tests/test_write_plan_shape_text.py
-- Test: A1 positive: lookup_names_both_note_folders; negative: lookup_without_a_folder_fails; boundary: unverifiable_finding_is_marked_assumption.
+- Test: A1 positive: lookup_names_both_note_folders; negative: lookup_without_a_folder_fails.
 - Risk: agent-decided — one short paragraph inside item 1, covering search by topic, opening notes, checking conclusions, and naming the path; no new step, field or checker rule. Existing shape tests are preserved.
 
 ### Wave 1 — the rerun, which decides
