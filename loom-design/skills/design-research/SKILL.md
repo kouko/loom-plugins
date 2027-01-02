@@ -155,7 +155,7 @@ transcripts.
 
 Before reporting completion, read back the saved substantive conclusion,
 question, conditions, findings, limitations and sources; inspect changed
-content and affected claims for a longer update. Run the four checks in the
+content and affected claims for a longer update. Run the checks in the
 template's `Sources` section. File existence, a header or a successful write
 alone does not verify content. If saving is prohibited or unavailable, return
 an explicitly unsaved draft and identify the missing retained record.

@@ -81,10 +81,14 @@ between entries, with `unknown` for data that cannot be found:
 ```
 
 Check the saved note, correct what differs, and after a correction repeat all
-four checks:
+these checks:
 
 - **Order:** `grep '^- \[[0-9]' <note>` counts up from `[1]` without a gap;
   sorted numbers hide a wrong order.
+- **Citations:**
+  `sed '/^## Sources/,$d' <note> | grep -oE '\[[0-9]+\]' | sort -t'[' -k2 -nu`
+  prints the numbers cited before the list: every number Order prints and no
+  other. A number in quoted code is not a citation.
 - **Fields:** `grep -oE '^ +[A-Z][a-z ]+:' <note> | sort | uniq -c` counts every
   field as often as Order prints entries, user statements included, and
   `Language` once for each external entry.
@@ -99,8 +103,8 @@ four checks:
   `git branch -a --contains <commit>` lists the main branch, the remote's if
   there is one.
 - **Claims:** the sources cited on a claim together support every part of it,
-  including each item it counts. Every number cited is listed, every source
-  listed is cited, and every user statement the note relies on has a number.
+  including each item it counts. Every user statement the note relies on has a
+  number.
 
 ### External sources
 

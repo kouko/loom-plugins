@@ -66,7 +66,7 @@ Use evidence proportionate to the engineering question.
    use a read operation to return the saved record's substantive content:
    conclusion, question/conditions, findings, sources/provenance and
    limitations. Read a short record in full; for a longer update, inspect the
-   changed content and the claims it affects. Run the four checks in the
+   changed content and the claims it affects. Run the checks in the
    `Sources` section of [the template](templates/research.md). A header, hash,
    file existence or successful write alone does not inspect those contents; a
    tool's completion message does not waive this check. Reuse adequate
