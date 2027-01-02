@@ -3,6 +3,10 @@
 Tried on 2027-01-02, in a clean copy of the project at 893af2c9.
 每一項怎麼試、得到什麼：`docs/loom/2027-01-02-find-past-research-in-write-plan/evidence/acceptance-test-evidence.md`。
 
+Reviewer model: skill-reviewer (a735bcc9f37bd8bcb) — confirmed Claude (claude-opus-5-6)
+
+Reviewer model: code-docs-reviewer (a2bcdd37a81eaba04) — confirmed Claude (claude-opus-5-6)
+
 ## 你要求的事，逐項結果
 
 | # | 你要求的 | Verdict | 結果 | 重測 |
